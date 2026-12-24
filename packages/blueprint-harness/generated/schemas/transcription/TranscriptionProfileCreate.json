@@ -40,6 +40,7 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": {
+            "title": "Language",
             "type": "string",
             "description": "Preferred language (BCP 47 language tag).",
             "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$"
@@ -54,6 +55,7 @@
       }
     },
     {
+      "title": "NewId",
       "type": "object",
       "description": "The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.\n",
       "properties": {

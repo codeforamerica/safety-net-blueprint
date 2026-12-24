@@ -79,42 +79,42 @@ var BlueprintDemo = (() => {
 
   // packages/blueprint-core/src/contract-types.js
   var CONTRACT_TYPES = {
-    openapi: { suffix: "-openapi.yaml", domain: "required", definesDomain: true },
-    asyncapi: { suffix: "-asyncapi.yaml", domain: "required", definesDomain: true },
+    openapi: { description: "An API: its endpoints, and the resources they read and change, in OpenAPI.", suffix: "-openapi.yaml", domain: "required", definesDomain: true },
+    asyncapi: { description: "The events a domain sends and receives, in AsyncAPI.", suffix: "-asyncapi.yaml", domain: "required", definesDomain: true },
     // An Arazzo scenario: a sequence of calls toward a goal, which runs as a test
     // and draws a sequence diagram. It declares its domain in info.x-domain, as
     // OpenAPI does — a flow across domains declares the one that owns it.
-    arazzo: { suffix: ".arazzo.yaml", domain: "required" },
+    arazzo: { description: "A scenario: API calls in order toward a goal, in Arazzo, which runs as a test.", suffix: ".arazzo.yaml", domain: "required" },
     // A document with no machines is a library — guards and procedures any
     // domain inherits through `extends` — and is shared; see requiresDomain.
-    "state-machine": { schema: "state-machine-schema.yaml", suffix: "-state-machine.yaml", authored: true, domain: "required" },
-    rules: { schema: "rules-schema.yaml", suffix: "-rules.yaml", authored: true, domain: "required", definesDomain: true },
-    "rules-examples": { schema: "rules-examples-schema.yaml", suffix: "-rules-examples.yaml", domain: "required" },
-    graph: { schema: "graph-schema.yaml", suffix: "-graph.yaml", domain: "required" },
-    compositions: { schema: "compositions-schema.yaml", suffix: "-compositions.yaml", authored: true, domain: "required" },
-    annotations: { schema: "annotations-schema.yaml", suffix: "-annotations.yaml", aliases: ["-annotations-docs.yaml"], authored: true, domain: "required" },
+    "state-machine": { description: "A resource's states, and what it does when acted on or when an event arrives.", schema: "state-machine-schema.yaml", suffix: "-state-machine.yaml", authored: true, domain: "required" },
+    rules: { description: "Decisions a domain makes, such as whether something qualifies, worked out from what it's given.", schema: "rules-schema.yaml", suffix: "-rules.yaml", authored: true, domain: "required", definesDomain: true },
+    "rules-examples": { description: "Example inputs for a domain's rules, to try them on and see what they decide.", schema: "rules-examples-schema.yaml", suffix: "-rules-examples.yaml", domain: "required" },
+    graph: { description: "A domain's rules compiled for tools to run, worked out from its rules.", schema: "graph-schema.yaml", suffix: "-graph.yaml", domain: "required" },
+    compositions: { description: "Views that bring several resources together, read and changed as one.", schema: "compositions-schema.yaml", suffix: "-compositions.yaml", authored: true, domain: "required" },
+    annotations: { description: "Notes on a domain's fields, operations and states, such as the policies behind them.", schema: "annotations-schema.yaml", suffix: "-annotations.yaml", aliases: ["-annotations-docs.yaml"], authored: true, domain: "required" },
     // Registries are generic: core knows the format, not which types exist. A
     // type like 'policies' is declared by the contracts that need it.
-    registry: { schema: "registry-schema.yaml", domain: "required" },
-    "sla-types": { schema: "sla-types-schema.yaml", suffix: "-sla-types.yaml", authored: true, domain: "required" },
-    metrics: { schema: "metrics-schema.yaml", suffix: "-metrics.yaml", authored: true, domain: "required" },
+    registry: { description: "A named list of entries that other contracts cite, such as policies.", schema: "registry-schema.yaml", domain: "required" },
+    "sla-types": { description: "Deadlines a domain's work must meet, such as how many days a record may stay in a state.", schema: "sla-types-schema.yaml", suffix: "-sla-types.yaml", authored: true, domain: "required" },
+    metrics: { description: "Measures worked out from a domain's resources, such as how many records are in each state.", schema: "metrics-schema.yaml", suffix: "-metrics.yaml", authored: true, domain: "required" },
     // A domain's own resource schemas, or a building block several share.
-    schema: { suffix: "-schema.yaml", domain: "optional" },
-    "mock-data": { suffix: "-mock-data.yaml", domain: "required" },
-    config: { schema: "config-schema.yaml", suffix: "-config.yaml", domain: "required" },
+    schema: { description: "Definitions of resources, or parts several domains share, in JSON Schema.", suffix: "-schema.yaml", domain: "optional" },
+    "mock-data": { description: "Sample resources the mock server starts with.", suffix: "-mock-data.yaml", domain: "required" },
+    config: { description: "Entries a domain's API serves that a deploy adds, such as a list of queues.", schema: "config-schema.yaml", suffix: "-config.yaml", domain: "required" },
     // Carries `actions:` to apply. One that still carries a `config:` block of
     // settings is an overlay too, so the build can say those settings now go
     // in the set's blueprint.yaml (build/settings.js).
-    overlay: { suffix: "-overlay.yaml", domain: "none" },
-    components: { domain: "none" },
+    overlay: { description: "Changes applied to other contracts as they're built.", suffix: "-overlay.yaml", domain: "none" },
+    components: { description: "Parts of an API, such as resource schemas and parameters, kept in a file of their own.", domain: "none" },
     // A package's blueprint.yaml: its sources and the URL prefix its files are
     // known by. It describes the package, and is no contract of it.
-    package: { schema: "blueprint-schema.yaml", domain: "none" },
+    package: { description: "Describes a package: where its contracts are, the settings a project can give it, and what it adds to the build.", schema: "blueprint-schema.yaml", domain: "none" },
     // A contract following a schema a package declares, not one of the
     // framework's: the assistant's profile, say. Its $schema names that schema
     // by URL, which says what kind of contract it is. It belongs to a domain an
     // OpenAPI or rules document defines, as a state machine does.
-    custom: { domain: "required" }
+    custom: { description: "A contract following a schema a package defines, which its own schema describes.", domain: "required" }
   };
   function isDeprecated(content) {
     return content?.info?.["x-status"] === "deprecated";
@@ -258,7 +258,7 @@ var BlueprintDemo = (() => {
     return entry;
   }
   function toPascalCase(name) {
-    return name.charAt(0).toUpperCase() + name.slice(1);
+    return name.split(/[-_]+/).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join("");
   }
   function extractIndividualResources(examples) {
     const resources = [];
@@ -953,7 +953,7 @@ var BlueprintDemo = (() => {
       api: type === "openapi" || type === "asyncapi" ? extractApi(content) : null,
       // What the API is reached over; none for an events document. See protocolsOf.
       protocols: protocolsOf(type, content),
-      // An API answered outside the contracts, such as a state's adapter; see isAdapter.
+      // An API answered outside the contracts, such as the deployment's own service; see isAdapter.
       adapter: isAdapter(type, content),
       type,
       content,
@@ -1472,12 +1472,12 @@ var BlueprintDemo = (() => {
         "404": { $ref: "./components/responses.yaml#/NotFound" },
         "409": {
           $ref: "./components/responses.yaml#/Conflict",
-          description: "The data changed since it was read: a test operation failed, a path names a record or field that isn't there, or a record is in a state its change can't start from. Nothing was saved."
+          description: "The data changed since it was read: a test operation failed, or a record is in a state its change can't start from. Nothing was saved."
         },
         "415": { description: "The request body is not application/json-patch+json." },
         "422": {
           $ref: "./components/responses.yaml#/UnprocessableEntity",
-          description: "A change is refused because its record's own operation refuses it, such as one to a field marked readOnly, or because it moves a record to another root. Nothing was saved."
+          description: "The patch can't be applied: a path names nothing in the document, a change's own operation refuses it, such as one to a field marked readOnly, or a change moves a record to another root. Nothing was saved."
         },
         "500": { $ref: "./components/responses.yaml#/InternalError" }
       }
@@ -1705,7 +1705,7 @@ var BlueprintDemo = (() => {
   function buildRequestBody(requestSchema, defs = {}) {
     if (!requestSchema) return null;
     return {
-      // Written only when true: false is OpenAPI's default (naming.yaml, omit_defaults).
+      // Written only when true: false is OpenAPI's default (naming.md, omit_defaults).
       ...requiresSomething(requestSchema, defs) ? { required: true } : {},
       content: {
         "application/json": {
@@ -2121,7 +2121,7 @@ ${CALL_FAILURE}` : described,
             version: first.content?.info?.version ?? "0.0.0",
             "x-domain": domain,
             ...declared ? { "x-api": declared } : {},
-            description: `The events ${declared ? `${domain}'s ${declared} API` : `${domain}'s API`} and the state machines attached to its resources send, and the events those machines receive. Generated by resolve; not edited by hand.`
+            description: `The events ${declared ? `${domain}'s ${declared} API` : `${domain}'s API`} and the state machines attached to its resources send, and the events those machines receive. Generated by build; not edited by hand.`
           },
           channels,
           operations,
@@ -2644,7 +2644,7 @@ An endpoint generated from another contract comes from that contract; remove it 
   @media (max-width: 800px) { .pg-demo { grid-template-columns: 1fr; } }
   .pg-conversation { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
   .pg-modes { display: flex; gap: 0; margin-bottom: .75rem; }
-  .pg-modes button { font: 600 13px system-ui, sans-serif; padding: 4px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  .pg-modes button { font: inherit; font-weight: 600; font-size: 13px; padding: 4px 14px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
   .pg-modes button:first-child { border-radius: 4px 0 0 4px; }
   .pg-modes button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
   .pg-modes button[aria-pressed="true"] { background: var(--accent); color: #fff; }
@@ -2655,10 +2655,10 @@ An endpoint generated from another contract comes from that contract; remove it 
   .pg-uses { color: var(--muted); font-size: 14px; display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
   .pg-uses a { color: var(--accent); }
   .pg-option { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
-  .pg-choose { font: 600 12px system-ui, sans-serif; padding: 2px 10px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; margin-left: .25rem; }
+  .pg-choose { font: inherit; font-weight: 600; font-size: 12px; padding: 2px 10px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; margin-left: .25rem; }
   .pg-chosen { font-size: 13px; color: var(--muted); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
   .pg-controls { display: flex; gap: .5rem; flex-wrap: wrap; }
-  .pg-controls button { font: 600 14px system-ui, sans-serif; padding: 6px 16px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
+  .pg-controls button { font: inherit; font-weight: 600; font-size: 14px; padding: 6px 16px; border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
   .pg-controls button + button { background: #fff; color: var(--accent); }
   .pg-controls button:disabled { opacity: .5; cursor: default; }
   .pg-status { color: var(--muted); margin: .5rem 0; min-height: 1.5em; }
@@ -2672,7 +2672,7 @@ An endpoint generated from another contract comes from that contract; remove it 
   .pg-compose { display: grid; gap: .4rem; margin-top: .75rem; }
   .pg-message { display: flex; gap: .5rem; align-items: center; }
   .pg-message input { flex: 1; font: inherit; padding: 4px 8px; border: 1px solid #c7c4ea; border-radius: 4px; }
-  .pg-message button { font: 600 13px system-ui, sans-serif; padding: 4px 12px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
+  .pg-message button { font: inherit; font-weight: 600; font-size: 13px; padding: 4px 12px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; }
   .pg-profile { margin-bottom: .75rem; }
   .pg-profile-box { border: 1px solid var(--line); border-radius: 6px; padding: .5rem .75rem; background: var(--soft); font-size: 14px; }
   .pg-profile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }

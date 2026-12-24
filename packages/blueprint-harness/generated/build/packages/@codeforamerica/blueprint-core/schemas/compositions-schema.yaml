@@ -14,7 +14,7 @@ properties:
       No longer read, and refused by validation (version-removed): $schema names the schema the document follows, by its URL.
   domain:
     type: string
-    description: Domain namespace (e.g., intake, eligibility).
+    description: Domain namespace (e.g., tickets, orders).
   compositions:
     type: object
     description: |
@@ -24,6 +24,7 @@ properties:
       $ref: "#/$defs/Composition"
 $defs:
   Composition:
+    title: Composition
     description: |
       A named composition declaration. compositeType chooses its schema: view (the default), sectionView or editable.
     if:
@@ -46,6 +47,7 @@ $defs:
       else:
         $ref: "#/$defs/CompositionView"
   CompositionBase:
+    title: CompositionBase
     type: object
     description: What every type of composition has.
     required:
@@ -80,6 +82,7 @@ $defs:
           Where the composition is served. Every composition is reachable at the path it declares; the path names which record the view is for.
         $ref: "#/$defs/Endpoint"
   CompositionViewBase:
+    title: CompositionViewBase
     description: |
       What every view shares, a view and a sectionView alike: records put together to read. Its endpoint answers get; change the records at their own endpoints, which links can point to.
     allOf:
@@ -89,6 +92,7 @@ $defs:
       include:
         $ref: "#/$defs/IncludeMap"
   CompositionView:
+    title: CompositionView
     description: |
       compositeType view, the default: a view served at one endpoint.
     allOf:
@@ -98,6 +102,7 @@ $defs:
         const: view
     unevaluatedProperties: false
   CompositionSectionView:
+    title: CompositionSectionView
     description: |
       compositeType sectionView: a view a worker steps through by section. Its endpoint answers get with a section index, each section is served at its own panel path, and review progress is kept in state.
     allOf:
@@ -125,8 +130,9 @@ $defs:
         $ref: "#/$defs/StateResource"
     unevaluatedProperties: false
   CompositionEditable:
+    title: CompositionEditable
     description: |
-      compositeType editable: a composition a caller can change as well as read, with a JSON Patch (RFC 6902, application/json-patch+json) sent as its generated update operation. It's the records a change touches together, what domain-driven design calls an aggregate. Each include is keyed by record id, so a path like /incomes/{incomeId}/amount names one record. Records come whole: there's no fields, filter, flatten, sections or panel, since a patch has to see every record and know whose field it names. A patch applies all or nothing: each change is made through its record's own operation, as the caller, with that operation's permissions, guards and events, and if any change is refused, nothing is saved and no events are sent. A change may add a record under an id the caller chooses, and another change in the same patch may name it. A change that record's own operation would refuse, such as one to a field marked readOnly, or to the field binding a record to the root, is refused with 422. The update operation requires an Idempotency-Key, and answers 200 with the document after the patch, 400 for a body that isn't a JSON Patch, 409 when the data changed since it was read (a test fails, a path names nothing, or a record's state refuses its change), and 415 for another media type, as RFC 5789 sets out.
+      compositeType editable: a composition a caller can change as well as read, with a JSON Patch (RFC 6902, application/json-patch+json) sent as its generated update operation. It's the records a change touches together, what domain-driven design calls an aggregate. Each include is keyed by record id, so a path like /comments/{commentId}/body names one record. Records come whole: there's no fields, filter, flatten, sections or panel, since a patch has to see every record and know whose field it names. A patch applies all or nothing: each change is made through its record's own operation, as the caller, with that operation's permissions, guards and events, and if any change is refused, nothing is saved and no events are sent. A change may add a record under an id the caller chooses, and another change in the same patch may name it. The update operation requires an Idempotency-Key, and answers, as RFC 5789 sets out: 200 with the document after the patch; 400 for a body that isn't a JSON Patch; 409 when the data changed since it was read (a test operation fails, or a record's state refuses its change); 415 for another media type; and 422 for a patch that can't be applied: a path that names nothing in the document, or a change that record's own operation would refuse, such as one to a field marked readOnly, or to the field binding a record to the root.
     allOf:
       - $ref: "#/$defs/CompositionBase"
     required:
@@ -138,6 +144,7 @@ $defs:
         $ref: "#/$defs/IncludeMapEditable"
     unevaluatedProperties: false
   ResponseShaping:
+    title: ResponseShaping
     description: |
       How a view or sectionView, or one of its includes, shapes its response: which records it returns, which of their fields, and where they sit. An editable composition has none of these: a patch has to see every record, whole, and know whose field it names.
     properties:
@@ -151,26 +158,31 @@ $defs:
           Remove the composition key and promote the node's fields to the parent level. Mutually exclusive with links. Default false.
         default: false
   ResourceName:
+    title: ResourceName
     type: string
     pattern: ^[A-Z][A-Za-z0-9]*$
     description: |
-      A resource, named by the schema its endpoints return, as x-relationship and a state machine's object name one: ApplicationMember, not the path's members.
+      A resource, named by the schema its endpoints return, as x-relationship and a state machine's object name one: Comment, not the path's comments.
   Filter:
+    title: Filter
     type: string
     description: |
       CEL expression evaluated per record at read time, reading the record as `item` and, in a sectionView, the section it fills as `section` (`item.category == section.name`); only records it's true for are returned. Reading a field the record doesn't have is an error, and the record isn't returned; test for one with has(). Read-only: it doesn't limit what can be written.
   IncludeMap:
+    title: IncludeMap
     type: object
     description: |
       Map of named includes in a view or sectionView. Each key is the include name; the value is an include.
     additionalProperties:
       $ref: "#/$defs/Include"
   IncludeMapEditable:
+    title: IncludeMapEditable
     type: object
     description: Map of named includes in an editable composition.
     additionalProperties:
       $ref: "#/$defs/IncludeEditable"
   IncludeBase:
+    title: IncludeBase
     type: object
     description: |
       A related resource pulled into a composition, found by its binding field; one entry under include. It answers with a list of the records it finds, or, in an editable composition, an object of them keyed by id. An include of a singleton resource (one per parent, at a path with no id of its own) answers with that one record as an object, or null when there isn't one.
@@ -191,6 +203,7 @@ $defs:
         description: |
           Singleton resources only. Default is null when not found; 'empty' returns {} instead.
   Include:
+    title: Include
     description: An include in a view or sectionView.
     allOf:
       - $ref: "#/$defs/IncludeBase"
@@ -200,12 +213,14 @@ $defs:
         $ref: "#/$defs/IncludeMap"
     unevaluatedProperties: false
   IncludeEditable:
+    title: IncludeEditable
     description: |
       An include in an editable composition: every record, whole, so a patch can name any of them. Includes don't nest: every one sits directly under the root, bound to it, so a patch path is always /{include}/{id}/{field}, and records refer to each other by id, as they're stored.
     allOf:
       - $ref: "#/$defs/IncludeBase"
     unevaluatedProperties: false
   Section:
+    title: Section
     type: object
     description: A section in a sectionView composition.
     required:
@@ -269,6 +284,7 @@ $defs:
       state:
         $ref: "#/$defs/StateResource"
   Endpoint:
+    title: Endpoint
     type: object
     description: Consumer-facing endpoint declaration for this composition.
     required:
@@ -280,7 +296,7 @@ $defs:
         format: uri-template
         pattern: ^(/[^/]+)+$
         description: |
-          URL path for the composition endpoint, within the server of the API document that declares its resource, e.g. /applications/{applicationId}/review.
+          URL path for the composition endpoint, within the server of the API document that declares its resource, e.g. /tickets/{ticketId}/review.
       methods:
         type: array
         description: |
@@ -297,6 +313,7 @@ $defs:
           Inject _links.{compositionKey} into the parent resource's GET by ID response. Default false.
         default: false
   StateResource:
+    title: StateResource
     type: object
     description: |
       Composition-owned state resource. The framework creates, persists, and exposes this as a first-class resource with generated GET/PUT/PATCH endpoints. Schema defines the client-writable fields inline; the build pipeline generates the writable and read-only OpenAPI schemas from this definition.
@@ -343,19 +360,21 @@ $defs:
         description: Promote state fields to the parent level in GET responses. Default false.
         default: false
   Bind:
+    title: Bind
     description: |
-      Field name(s) on the child resource matching the parent's identifier. Single string for simple joins; array for compound joins.
+      Field name(s) on the child resource that join it to its parent. Each field takes the parent record's field of the same name, else the path parameter of that name, else the parent's id. A single string for one field; an array for a compound join.
     oneOf:
       - type: string
-        description: Single bind field name (e.g., applicationId).
+        description: Single bind field name (e.g., ticketId).
       - type: array
         items:
           type: string
         minItems: 2
         description: Compound bind — list of field names for multi-key joins.
   Fields:
+    title: Fields
     description: |
-      Field selection list. Plain names ('firstName'), aliased names ('applicationId as clientApplicationId'), or ['*'] for all fields.
+      Field selection list. Plain names ('body'), aliased names ('ticketId as caseId'), or ['*'] for all fields.
     type: array
     items:
       type: string

@@ -39,7 +39,7 @@ export type SuggestionCommon = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -77,6 +77,8 @@ export type SuggestionCommon = {
 export type OperationSuggestionFields = {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -103,6 +105,8 @@ export type OperationSuggestionFields = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -129,7 +133,7 @@ export type OperationSuggestionFields = {
 export type InformingSuggestionFields = unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -138,7 +142,7 @@ export type InformingSuggestionFields = unknown & {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -198,7 +202,7 @@ export type SuggestionEvidence = {
     /**
      * For a suggestion whose call carries a JSON Patch, the change this
      * backs up: the `path` of one of the patch's changes, such as
-     * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+     * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
      * A path no change in the patch has is refused with `409`.
      *
      */
@@ -233,7 +237,7 @@ export type SuggestionCreate = ({
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -274,6 +278,8 @@ export type SuggestionCreate = ({
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -300,6 +306,8 @@ export type SuggestionCreate = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -340,7 +348,7 @@ export type SuggestionCreate = ({
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -381,7 +389,7 @@ export type SuggestionCreate = ({
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -390,7 +398,7 @@ export type SuggestionCreate = ({
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -430,7 +438,7 @@ export type OperationSuggestionCreate = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -471,6 +479,8 @@ export type OperationSuggestionCreate = {
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -497,6 +507,8 @@ export type OperationSuggestionCreate = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -542,7 +554,7 @@ export type InformingSuggestionCreate = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -583,7 +595,7 @@ export type InformingSuggestionCreate = {
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -592,7 +604,7 @@ export type InformingSuggestionCreate = {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -629,7 +641,7 @@ export type Suggestion = ({
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -665,6 +677,8 @@ export type Suggestion = ({
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -691,6 +705,8 @@ export type Suggestion = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -739,6 +755,8 @@ export type Suggestion = ({
     readonly updatedAt: string;
 } & {
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -765,6 +783,8 @@ export type Suggestion = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -798,7 +818,7 @@ export type Suggestion = ({
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -834,7 +854,7 @@ export type Suggestion = ({
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -843,7 +863,7 @@ export type Suggestion = ({
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -908,7 +928,7 @@ export type OperationSuggestion = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -944,6 +964,8 @@ export type OperationSuggestion = {
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -970,6 +992,8 @@ export type OperationSuggestion = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1018,6 +1042,8 @@ export type OperationSuggestion = {
     readonly updatedAt: string;
 } & {
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -1044,6 +1070,8 @@ export type OperationSuggestion = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1082,7 +1110,7 @@ export type InformingSuggestion = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1118,7 +1146,7 @@ export type InformingSuggestion = {
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -1127,7 +1155,7 @@ export type InformingSuggestion = {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -1190,7 +1218,7 @@ export type SuggestionList = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -1226,6 +1254,8 @@ export type SuggestionList = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -1252,6 +1282,8 @@ export type SuggestionList = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -1300,6 +1332,8 @@ export type SuggestionList = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -1326,6 +1360,8 @@ export type SuggestionList = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -1359,7 +1395,7 @@ export type SuggestionList = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -1395,7 +1431,7 @@ export type SuggestionList = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -1404,7 +1440,7 @@ export type SuggestionList = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -1464,8 +1500,13 @@ export type SuggestionList = {
     hasNext?: boolean;
 };
 
+/**
+ * AcceptRequest
+ */
 export type AcceptRequest = {
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -1492,6 +1533,8 @@ export type AcceptRequest = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1508,6 +1551,9 @@ export type AcceptRequest = {
     };
 };
 
+/**
+ * DismissRequest
+ */
 export type DismissRequest = {
     /**
      * Why the person said no.
@@ -1534,7 +1580,7 @@ export type SuggestionCommonWritable = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1575,7 +1621,7 @@ export type SuggestionEvidenceWritable = {
     /**
      * For a suggestion whose call carries a JSON Patch, the change this
      * backs up: the `path` of one of the patch's changes, such as
-     * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+     * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
      * A path no change in the patch has is refused with `409`.
      *
      */
@@ -1601,7 +1647,7 @@ export type SuggestionCreateWritable = ({
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1633,6 +1679,8 @@ export type SuggestionCreateWritable = ({
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -1659,6 +1707,8 @@ export type SuggestionCreateWritable = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1699,7 +1749,7 @@ export type SuggestionCreateWritable = ({
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1731,7 +1781,7 @@ export type SuggestionCreateWritable = ({
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -1740,7 +1790,7 @@ export type SuggestionCreateWritable = ({
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -1780,7 +1830,7 @@ export type OperationSuggestionCreateWritable = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1812,6 +1862,8 @@ export type OperationSuggestionCreateWritable = {
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -1838,6 +1890,8 @@ export type OperationSuggestionCreateWritable = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1883,7 +1937,7 @@ export type InformingSuggestionCreateWritable = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1915,7 +1969,7 @@ export type InformingSuggestionCreateWritable = {
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -1924,7 +1978,7 @@ export type InformingSuggestionCreateWritable = {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -1961,7 +2015,7 @@ export type SuggestionWritable = ({
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1988,6 +2042,8 @@ export type SuggestionWritable = ({
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -2014,6 +2070,8 @@ export type SuggestionWritable = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -2054,7 +2112,7 @@ export type SuggestionWritable = ({
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -2081,7 +2139,7 @@ export type SuggestionWritable = ({
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -2090,7 +2148,7 @@ export type SuggestionWritable = ({
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -2130,7 +2188,7 @@ export type OperationSuggestionWritable = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -2157,6 +2215,8 @@ export type OperationSuggestionWritable = {
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -2183,6 +2243,8 @@ export type OperationSuggestionWritable = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -2228,7 +2290,7 @@ export type InformingSuggestionWritable = {
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -2255,7 +2317,7 @@ export type InformingSuggestionWritable = {
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -2264,7 +2326,7 @@ export type InformingSuggestionWritable = {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -2302,7 +2364,7 @@ export type SuggestionListWritable = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -2329,6 +2391,8 @@ export type SuggestionListWritable = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -2355,6 +2419,8 @@ export type SuggestionListWritable = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -2395,7 +2461,7 @@ export type SuggestionListWritable = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -2422,7 +2488,7 @@ export type SuggestionListWritable = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -2431,7 +2497,7 @@ export type SuggestionListWritable = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -2487,9 +2553,9 @@ export type ListSuggestionsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -2507,10 +2573,10 @@ export type ListSuggestionsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -2519,19 +2585,19 @@ export type ListSuggestionsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -2548,8 +2614,8 @@ export type ListSuggestionsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -2593,8 +2659,8 @@ export type ListSuggestionsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -2675,7 +2741,7 @@ export type ListSuggestionsResponses = {
                 /**
                  * For a suggestion whose call carries a JSON Patch, the change this
                  * backs up: the `path` of one of the patch's changes, such as
-                 * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                 * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                  * A path no change in the patch has is refused with `409`.
                  *
                  */
@@ -2706,7 +2772,7 @@ export type ListSuggestionsResponses = {
             authorId?: string;
             /**
              * Context from other domains, by the cross-domain pass-through
-             * convention — `intake.interviewId`, say — so everything proposed
+             * convention — `support.conversationId`, say — so everything proposed
              * during something can be listed together.
              *
              */
@@ -2720,6 +2786,8 @@ export type ListSuggestionsResponses = {
         } & {
             kind: 'operation';
             /**
+             * OperationCall
+             *
              * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
              * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
              *
@@ -2746,6 +2814,8 @@ export type ListSuggestionsResponses = {
                     value: unknown;
                 }>;
                 /**
+                 * RequestBody
+                 *
                  * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
                  *
                  */
@@ -2794,6 +2864,8 @@ export type ListSuggestionsResponses = {
             readonly updatedAt: string;
         } & {
             /**
+             * OperationCall
+             *
              * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
              * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
              *
@@ -2820,6 +2892,8 @@ export type ListSuggestionsResponses = {
                     value: unknown;
                 }>;
                 /**
+                 * RequestBody
+                 *
                  * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
                  *
                  */
@@ -2853,7 +2927,7 @@ export type ListSuggestionsResponses = {
                 /**
                  * For a suggestion whose call carries a JSON Patch, the change this
                  * backs up: the `path` of one of the patch's changes, such as
-                 * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                 * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                  * A path no change in the patch has is refused with `409`.
                  *
                  */
@@ -2884,7 +2958,7 @@ export type ListSuggestionsResponses = {
             authorId?: string;
             /**
              * Context from other domains, by the cross-domain pass-through
-             * convention — `intake.interviewId`, say — so everything proposed
+             * convention — `support.conversationId`, say — so everything proposed
              * during something can be listed together.
              *
              */
@@ -2898,7 +2972,7 @@ export type ListSuggestionsResponses = {
         } & unknown & {
             kind: 'informing';
             /**
-             * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+             * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
              *
              */
             subjectType: 'application_income' | 'application_member';
@@ -2907,7 +2981,7 @@ export type ListSuggestionsResponses = {
              */
             subjectId: string;
             /**
-             * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+             * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
              */
             path?: string;
             /**
@@ -2990,7 +3064,7 @@ export type CreateSuggestionData = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -3021,7 +3095,7 @@ export type CreateSuggestionData = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3040,6 +3114,8 @@ export type CreateSuggestionData = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3066,6 +3142,8 @@ export type CreateSuggestionData = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3106,7 +3184,7 @@ export type CreateSuggestionData = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -3137,7 +3215,7 @@ export type CreateSuggestionData = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3156,7 +3234,7 @@ export type CreateSuggestionData = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -3165,7 +3243,7 @@ export type CreateSuggestionData = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -3291,7 +3369,7 @@ export type CreateSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -3322,7 +3400,7 @@ export type CreateSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3336,6 +3414,8 @@ export type CreateSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3362,6 +3442,8 @@ export type CreateSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3410,6 +3492,8 @@ export type CreateSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3436,6 +3520,8 @@ export type CreateSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3469,7 +3555,7 @@ export type CreateSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -3500,7 +3586,7 @@ export type CreateSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3514,7 +3600,7 @@ export type CreateSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -3523,7 +3609,7 @@ export type CreateSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -3647,7 +3733,7 @@ export type GetSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -3678,7 +3764,7 @@ export type GetSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3692,6 +3778,8 @@ export type GetSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3718,6 +3806,8 @@ export type GetSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3766,6 +3856,8 @@ export type GetSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3792,6 +3884,8 @@ export type GetSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3825,7 +3919,7 @@ export type GetSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -3856,7 +3950,7 @@ export type GetSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3870,7 +3964,7 @@ export type GetSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -3879,7 +3973,7 @@ export type GetSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -3926,8 +4020,13 @@ export type GetSuggestionResponses = {
 export type GetSuggestionResponse = GetSuggestionResponses[keyof GetSuggestionResponses];
 
 export type AcceptSuggestionData = {
+    /**
+     * AcceptRequest
+     */
     body?: {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3954,6 +4053,8 @@ export type AcceptSuggestionData = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -4121,7 +4222,7 @@ export type AcceptSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -4152,7 +4253,7 @@ export type AcceptSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -4166,6 +4267,8 @@ export type AcceptSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -4192,6 +4295,8 @@ export type AcceptSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -4240,6 +4345,8 @@ export type AcceptSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -4266,6 +4373,8 @@ export type AcceptSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -4299,7 +4408,7 @@ export type AcceptSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -4330,7 +4439,7 @@ export type AcceptSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -4344,7 +4453,7 @@ export type AcceptSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -4353,7 +4462,7 @@ export type AcceptSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -4400,6 +4509,9 @@ export type AcceptSuggestionResponses = {
 export type AcceptSuggestionResponse = AcceptSuggestionResponses[keyof AcceptSuggestionResponses];
 
 export type DismissSuggestionData = {
+    /**
+     * DismissRequest
+     */
     body: {
         /**
          * Why the person said no.
@@ -4558,7 +4670,7 @@ export type DismissSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -4589,7 +4701,7 @@ export type DismissSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -4603,6 +4715,8 @@ export type DismissSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -4629,6 +4743,8 @@ export type DismissSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -4677,6 +4793,8 @@ export type DismissSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -4703,6 +4821,8 @@ export type DismissSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -4736,7 +4856,7 @@ export type DismissSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -4767,7 +4887,7 @@ export type DismissSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -4781,7 +4901,7 @@ export type DismissSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -4790,7 +4910,7 @@ export type DismissSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -4971,7 +5091,7 @@ export type ExpireSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -5002,7 +5122,7 @@ export type ExpireSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -5016,6 +5136,8 @@ export type ExpireSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -5042,6 +5164,8 @@ export type ExpireSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -5090,6 +5214,8 @@ export type ExpireSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -5116,6 +5242,8 @@ export type ExpireSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -5149,7 +5277,7 @@ export type ExpireSuggestionResponses = {
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -5180,7 +5308,7 @@ export type ExpireSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -5194,7 +5322,7 @@ export type ExpireSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -5203,7 +5331,7 @@ export type ExpireSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**

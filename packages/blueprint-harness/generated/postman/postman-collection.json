@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Safety Net API Collection",
+    "name": "@codeforamerica/blueprint-harness API Collection",
     "description": "Auto-generated from OpenAPI specifications",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_postman_id": "b6f74b5e-ed2d-5b52-b3e5-6b22475536e8"
@@ -869,7 +869,7 @@
                     {
                       "key": "type",
                       "value": "example",
-                      "description": "Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).\n"
+                      "description": "Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).\n"
                     }
                   ]
                 }
@@ -919,7 +919,7 @@
                     {
                       "key": "source",
                       "value": "example",
-                      "description": "Filter by CloudEvents source (the domain that produced the event, e.g., `/intake`, `/workflow`)."
+                      "description": "Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`)."
                     }
                   ]
                 }
@@ -969,7 +969,7 @@
                     {
                       "key": "subject",
                       "value": "example",
-                      "description": "Filter by CloudEvents subject — the entity ID the event pertains to. Because every domain uses the same subject for the same entity, this returns a complete cross-domain timeline for that entity.\n"
+                      "description": "Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.\n"
                     }
                   ]
                 }
@@ -6874,7 +6874,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"whisper\",\n  \"description\": \"An interview in English, transcribed by Whisper, which a state runs itself, or a page runs with no service or account.\",\n  \"provider\": \"whisper\",\n  \"languages\": [\n    \"en-US\"\n  ],\n  \"idleTimeout\": \"PT30M\"\n}",
+                  "raw": "{\n  \"name\": \"whisper\",\n  \"description\": \"An interview in English, transcribed by Whisper, which an organization runs itself, or a page runs with no service or account.\",\n  \"provider\": \"whisper\",\n  \"languages\": [\n    \"en-US\"\n  ],\n  \"idleTimeout\": \"PT30M\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -6991,7 +6991,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"whisper\",\n  \"description\": \"An interview in English, transcribed by Whisper, which a state runs itself, or a page runs with no service or account.\",\n  \"provider\": \"whisper\"\n}",
+                  "raw": "{\n  \"name\": \"whisper\",\n  \"description\": \"An interview in English, transcribed by Whisper, which an organization runs itself, or a page runs with no service or account.\",\n  \"provider\": \"whisper\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"

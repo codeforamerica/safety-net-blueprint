@@ -14,6 +14,8 @@ export type ApplicationWritable = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -35,6 +37,8 @@ export type ApplicationWritable = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -72,6 +76,8 @@ export type ApplicationWritable = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -103,6 +109,8 @@ export type Application = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -124,6 +132,8 @@ export type Application = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -161,6 +171,8 @@ export type Application = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -187,6 +199,8 @@ export type Application = {
      */
     proofOfIncomeDocumentId?: string;
     /**
+     * Household
+     *
      * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
      *
      */
@@ -338,6 +352,8 @@ export type Application = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -389,6 +405,8 @@ export type Application = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -585,6 +603,8 @@ export type ApplicationCreate = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -606,6 +626,8 @@ export type ApplicationCreate = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -643,6 +665,8 @@ export type ApplicationCreate = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -676,6 +700,8 @@ export type ApplicationUpdate = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -697,6 +723,8 @@ export type ApplicationUpdate = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -734,6 +762,8 @@ export type ApplicationUpdate = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -1195,6 +1225,8 @@ export type ApplicationList = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -1216,6 +1248,8 @@ export type ApplicationList = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -1253,6 +1287,8 @@ export type ApplicationList = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -1279,6 +1315,8 @@ export type ApplicationList = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -1430,6 +1468,8 @@ export type ApplicationList = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -1481,6 +1521,8 @@ export type ApplicationList = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -1702,6 +1744,8 @@ export type ApplicationMemberWritable = {
      */
     relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -1753,6 +1797,8 @@ export type ApplicationMemberWritable = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -1828,6 +1874,8 @@ export type ApplicationMember = {
      */
     relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -1879,6 +1927,8 @@ export type ApplicationMember = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -1989,6 +2039,8 @@ export type ApplicationMemberCreate = {
      */
     relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -2040,6 +2092,8 @@ export type ApplicationMemberCreate = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -2119,6 +2173,8 @@ export type ApplicationMemberUpdate = {
      */
     relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -2170,6 +2226,8 @@ export type ApplicationMemberUpdate = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -2248,6 +2306,8 @@ export type ApplicationMemberList = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -2299,6 +2359,8 @@ export type ApplicationMemberList = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -2434,6 +2496,8 @@ export type ElectronicVerification = {
 export type MailNotification = {
     channel: 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address: {
@@ -2479,6 +2543,9 @@ export type SmsNotification = {
     phone: string;
 };
 
+/**
+ * CloseRequest
+ */
 export type CloseRequest = {
     /**
      * Whether the application was approved or denied at close.
@@ -2596,6 +2663,8 @@ export type ApplicationDetailsResponse = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -2617,6 +2686,8 @@ export type ApplicationDetailsResponse = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -2654,6 +2725,8 @@ export type ApplicationDetailsResponse = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -2680,6 +2753,8 @@ export type ApplicationDetailsResponse = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -2831,6 +2906,8 @@ export type ApplicationDetailsResponse = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -2882,6 +2959,8 @@ export type ApplicationDetailsResponse = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -3089,6 +3168,8 @@ export type ApplicationDetailsResponse = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -3140,6 +3221,8 @@ export type ApplicationDetailsResponse = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -3287,6 +3370,8 @@ export type ApplicationDetailsResponse = {
  */
 export type InterviewFlagsRequest = {
     /**
+     * Household
+     *
      * A household's circumstances at one point in time.
      */
     current?: {
@@ -3363,6 +3448,8 @@ export type InterviewFlagsRequest = {
         }>;
     };
     /**
+     * Household
+     *
      * A household's circumstances at one point in time.
      */
     previous?: {
@@ -4162,6 +4249,8 @@ export type ApplicationWritableWritable = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -4183,6 +4272,8 @@ export type ApplicationWritableWritable = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -4220,6 +4311,8 @@ export type ApplicationWritableWritable = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4242,6 +4335,8 @@ export type ApplicationWritable2 = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -4263,6 +4358,8 @@ export type ApplicationWritable2 = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -4300,6 +4397,8 @@ export type ApplicationWritable2 = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4333,6 +4432,8 @@ export type ApplicationWritable2 = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -4384,6 +4485,8 @@ export type ApplicationWritable2 = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -4484,6 +4587,8 @@ export type ApplicationCreateWritable = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -4505,6 +4610,8 @@ export type ApplicationCreateWritable = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -4542,6 +4649,8 @@ export type ApplicationCreateWritable = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4566,6 +4675,8 @@ export type ApplicationUpdateWritable = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -4587,6 +4698,8 @@ export type ApplicationUpdateWritable = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -4624,6 +4737,8 @@ export type ApplicationUpdateWritable = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4849,6 +4964,8 @@ export type ApplicationListWritable = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -4870,6 +4987,8 @@ export type ApplicationListWritable = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -4907,6 +5026,8 @@ export type ApplicationListWritable = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4940,6 +5061,8 @@ export type ApplicationListWritable = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -4991,6 +5114,8 @@ export type ApplicationListWritable = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -5119,6 +5244,8 @@ export type ApplicationMemberWritable2 = {
      */
     relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -5170,6 +5297,8 @@ export type ApplicationMemberWritable2 = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -5260,6 +5389,8 @@ export type ApplicationMemberListWritable = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -5311,6 +5442,8 @@ export type ApplicationMemberListWritable = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -5439,6 +5572,8 @@ export type ApplicationDetailsResponseWritable = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -5460,6 +5595,8 @@ export type ApplicationDetailsResponseWritable = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -5497,6 +5634,8 @@ export type ApplicationDetailsResponseWritable = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -5530,6 +5669,8 @@ export type ApplicationDetailsResponseWritable = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -5581,6 +5722,8 @@ export type ApplicationDetailsResponseWritable = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -5692,6 +5835,8 @@ export type ApplicationDetailsResponseWritable = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -5743,6 +5888,8 @@ export type ApplicationDetailsResponseWritable = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -5864,9 +6011,9 @@ export type ListApplicationsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -5884,10 +6031,10 @@ export type ListApplicationsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -5896,19 +6043,19 @@ export type ListApplicationsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -5925,8 +6072,8 @@ export type ListApplicationsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -5970,8 +6117,8 @@ export type ListApplicationsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -6054,6 +6201,8 @@ export type ListApplicationsResponses = {
              */
             channel?: 'online' | 'phone' | 'in_person' | 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address?: {
@@ -6075,6 +6224,8 @@ export type ListApplicationsResponses = {
                 zip: string;
             };
             /**
+             * ContactInfo
+             *
              * Contact details for the primary applicant.
              */
             contactInfo?: {
@@ -6112,6 +6263,8 @@ export type ListApplicationsResponses = {
                 [key: string]: string;
             };
             /**
+             * Received
+             *
              * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
              */
             applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -6138,6 +6291,8 @@ export type ListApplicationsResponses = {
              */
             proofOfIncomeDocumentId?: string;
             /**
+             * Household
+             *
              * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
              *
              */
@@ -6289,6 +6444,8 @@ export type ListApplicationsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -6340,6 +6497,8 @@ export type ListApplicationsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -6557,6 +6716,8 @@ export type CreateApplicationData = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -6578,6 +6739,8 @@ export type CreateApplicationData = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -6615,6 +6778,8 @@ export type CreateApplicationData = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -6739,6 +6904,8 @@ export type CreateApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -6760,6 +6927,8 @@ export type CreateApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -6797,6 +6966,8 @@ export type CreateApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -6823,6 +6994,8 @@ export type CreateApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -6974,6 +7147,8 @@ export type CreateApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -7025,6 +7200,8 @@ export type CreateApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -7366,6 +7543,8 @@ export type GetApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -7387,6 +7566,8 @@ export type GetApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -7424,6 +7605,8 @@ export type GetApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -7450,6 +7633,8 @@ export type GetApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -7601,6 +7786,8 @@ export type GetApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -7652,6 +7839,8 @@ export type GetApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -7852,6 +8041,8 @@ export type UpdateApplicationData = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -7873,6 +8064,8 @@ export type UpdateApplicationData = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -7910,6 +8103,8 @@ export type UpdateApplicationData = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -8034,6 +8229,8 @@ export type UpdateApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -8055,6 +8252,8 @@ export type UpdateApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -8092,6 +8291,8 @@ export type UpdateApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -8118,6 +8319,8 @@ export type UpdateApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -8269,6 +8472,8 @@ export type UpdateApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -8320,6 +8525,8 @@ export type UpdateApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -8530,9 +8737,9 @@ export type ListIncomeVerificationsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -8550,10 +8757,10 @@ export type ListIncomeVerificationsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -8562,19 +8769,19 @@ export type ListIncomeVerificationsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -8591,8 +8798,8 @@ export type ListIncomeVerificationsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -9027,9 +9234,9 @@ export type ListApplicationIncomesData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -9047,10 +9254,10 @@ export type ListApplicationIncomesData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -9059,19 +9266,19 @@ export type ListApplicationIncomesData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -9088,8 +9295,8 @@ export type ListApplicationIncomesData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -9707,9 +9914,9 @@ export type ListApplicationInterviewsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -9727,10 +9934,10 @@ export type ListApplicationInterviewsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -9739,19 +9946,19 @@ export type ListApplicationInterviewsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -9768,8 +9975,8 @@ export type ListApplicationInterviewsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -10142,9 +10349,9 @@ export type ListApplicationMembersData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -10162,10 +10369,10 @@ export type ListApplicationMembersData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -10174,19 +10381,19 @@ export type ListApplicationMembersData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -10203,8 +10410,8 @@ export type ListApplicationMembersData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -10248,8 +10455,8 @@ export type ListApplicationMembersData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -10332,6 +10539,8 @@ export type ListApplicationMembersResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -10383,6 +10592,8 @@ export type ListApplicationMembersResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -10514,6 +10725,8 @@ export type CreateApplicationMemberData = {
          */
         relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -10565,6 +10778,8 @@ export type CreateApplicationMemberData = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -10757,6 +10972,8 @@ export type CreateApplicationMemberResponses = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -10808,6 +11025,8 @@ export type CreateApplicationMemberResponses = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -11071,6 +11290,8 @@ export type GetApplicationMemberResponses = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -11122,6 +11343,8 @@ export type GetApplicationMemberResponses = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -11236,6 +11459,8 @@ export type UpdateApplicationMemberData = {
          */
         relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -11287,6 +11512,8 @@ export type UpdateApplicationMemberData = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -11459,6 +11686,8 @@ export type UpdateApplicationMemberResponses = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -11510,6 +11739,8 @@ export type UpdateApplicationMemberResponses = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -11731,6 +11962,8 @@ export type SubmitApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -11752,6 +11985,8 @@ export type SubmitApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -11789,6 +12024,8 @@ export type SubmitApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -11815,6 +12052,8 @@ export type SubmitApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -11966,6 +12205,8 @@ export type SubmitApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -12017,6 +12258,8 @@ export type SubmitApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -12332,6 +12575,8 @@ export type OpenApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -12353,6 +12598,8 @@ export type OpenApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -12390,6 +12637,8 @@ export type OpenApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -12416,6 +12665,8 @@ export type OpenApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -12567,6 +12818,8 @@ export type OpenApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -12618,6 +12871,8 @@ export type OpenApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -12808,6 +13063,9 @@ export type OpenApplicationResponses = {
 export type OpenApplicationResponse = OpenApplicationResponses[keyof OpenApplicationResponses];
 
 export type CloseApplicationData = {
+    /**
+     * CloseRequest
+     */
     body: {
         /**
          * Whether the application was approved or denied at close.
@@ -12961,6 +13219,8 @@ export type CloseApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -12982,6 +13242,8 @@ export type CloseApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -13019,6 +13281,8 @@ export type CloseApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -13045,6 +13309,8 @@ export type CloseApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -13196,6 +13462,8 @@ export type CloseApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -13247,6 +13515,8 @@ export type CloseApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -13562,6 +13832,8 @@ export type WithdrawApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -13583,6 +13855,8 @@ export type WithdrawApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -13620,6 +13894,8 @@ export type WithdrawApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -13646,6 +13922,8 @@ export type WithdrawApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -13797,6 +14075,8 @@ export type WithdrawApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -13848,6 +14128,8 @@ export type WithdrawApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -14700,9 +14982,9 @@ export type GetApplicationReviewDemographicsSectionData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -14720,10 +15002,10 @@ export type GetApplicationReviewDemographicsSectionData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -14732,19 +15014,19 @@ export type GetApplicationReviewDemographicsSectionData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -14761,8 +15043,8 @@ export type GetApplicationReviewDemographicsSectionData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -14806,8 +15088,8 @@ export type GetApplicationReviewDemographicsSectionData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -14896,9 +15178,9 @@ export type GetApplicationReviewContactSectionData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -14916,10 +15198,10 @@ export type GetApplicationReviewContactSectionData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -14928,19 +15210,19 @@ export type GetApplicationReviewContactSectionData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -14957,8 +15239,8 @@ export type GetApplicationReviewContactSectionData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -15002,8 +15284,8 @@ export type GetApplicationReviewContactSectionData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -15096,9 +15378,9 @@ export type ListReviewProgressBySectionData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -15116,10 +15398,10 @@ export type ListReviewProgressBySectionData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -15128,19 +15410,19 @@ export type ListReviewProgressBySectionData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -15157,8 +15439,8 @@ export type ListReviewProgressBySectionData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -15202,8 +15484,8 @@ export type ListReviewProgressBySectionData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -15953,6 +16235,8 @@ export type GetApplicationDetailsResponses = {
              */
             channel?: 'online' | 'phone' | 'in_person' | 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address?: {
@@ -15974,6 +16258,8 @@ export type GetApplicationDetailsResponses = {
                 zip: string;
             };
             /**
+             * ContactInfo
+             *
              * Contact details for the primary applicant.
              */
             contactInfo?: {
@@ -16011,6 +16297,8 @@ export type GetApplicationDetailsResponses = {
                 [key: string]: string;
             };
             /**
+             * Received
+             *
              * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
              */
             applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -16037,6 +16325,8 @@ export type GetApplicationDetailsResponses = {
              */
             proofOfIncomeDocumentId?: string;
             /**
+             * Household
+             *
              * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
              *
              */
@@ -16188,6 +16478,8 @@ export type GetApplicationDetailsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -16239,6 +16531,8 @@ export type GetApplicationDetailsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -16446,6 +16740,8 @@ export type GetApplicationDetailsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -16497,6 +16793,8 @@ export type GetApplicationDetailsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -16644,6 +16942,8 @@ export type GetApplicationDetailsResponse = GetApplicationDetailsResponses[keyof
 
 export type UpdateApplicationDetailsData = {
     /**
+     * JsonPatchOperation
+     *
      * One change in a JSON Patch.
      */
     body: Array<unknown & {
@@ -16653,7 +16953,7 @@ export type UpdateApplicationDetailsData = {
          */
         op: 'add' | 'remove' | 'replace' | 'move' | 'copy' | 'test';
         /**
-         * Where the change applies, e.g. `/incomes/{incomeId}/amount`.
+         * Where the change applies, e.g. `/comments/{commentId}/body`.
          */
         path: string;
         /**
@@ -16832,6 +17132,8 @@ export type UpdateApplicationDetailsResponses = {
              */
             channel?: 'online' | 'phone' | 'in_person' | 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address?: {
@@ -16853,6 +17155,8 @@ export type UpdateApplicationDetailsResponses = {
                 zip: string;
             };
             /**
+             * ContactInfo
+             *
              * Contact details for the primary applicant.
              */
             contactInfo?: {
@@ -16890,6 +17194,8 @@ export type UpdateApplicationDetailsResponses = {
                 [key: string]: string;
             };
             /**
+             * Received
+             *
              * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
              */
             applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -16916,6 +17222,8 @@ export type UpdateApplicationDetailsResponses = {
              */
             proofOfIncomeDocumentId?: string;
             /**
+             * Household
+             *
              * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
              *
              */
@@ -17067,6 +17375,8 @@ export type UpdateApplicationDetailsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -17118,6 +17428,8 @@ export type UpdateApplicationDetailsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -17325,6 +17637,8 @@ export type UpdateApplicationDetailsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -17376,6 +17690,8 @@ export type UpdateApplicationDetailsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -17527,6 +17843,8 @@ export type EvaluateInterviewFlagsData = {
      */
     body: {
         /**
+         * Household
+         *
          * A household's circumstances at one point in time.
          */
         current?: {
@@ -17603,6 +17921,8 @@ export type EvaluateInterviewFlagsData = {
             }>;
         };
         /**
+         * Household
+         *
          * A household's circumstances at one point in time.
          */
         previous?: {

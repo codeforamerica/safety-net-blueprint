@@ -11,7 +11,7 @@ user.id: { type: uuid }
 user.idpSubject: { type: string }
 user.email: { type: email }
 user.name: { type: string }
-user.roles: { type: object }
+user.roles: { type: Role }
 user.roles.name: { type: enum, values: [applicant, case_worker, supervisor, county_admin, state_admin, partner_readonly, system] }
 user.roles.permissions[]: { type: string }
 user.status: { type: enum, values: [active, inactive, pending, suspended] }

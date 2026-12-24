@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Safety Net Blueprint — Events</title>
@@ -8,6 +8,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -29,7 +30,7 @@
     #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
 
     /* Nav links */
-    a.nav-link {
+    a.nav-link, span.nav-link {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
       padding: 4px 0.75rem; font-size: 11px;
       color: rgba(255,255,255,0.65); text-decoration: none;
@@ -45,6 +46,18 @@
       font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
       color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
     }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
     .nav-count {
       font-size: 0.65rem; font-weight: 400;
       background: rgba(255,255,255,0.15); border-radius: 8px;
@@ -75,7 +88,7 @@
     
     a { color: var(--color-secondary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: var(--color-accent-warm-lighter); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--color-accent-warm); color: #2a2a2a; }
+    code { font-family: var(--font-mono); font-size: 12px; background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 3px; color: inherit; }
     table { border-collapse: collapse; width: 100%; }
     th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
     td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
@@ -86,446 +99,416 @@
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
-    <div style="background:var(--color-primary);color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;">
-    <span style="font-size:1.1rem;font-weight:800;">Events</span>
-    <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Every event, by the context that sends it. Each opens what it carries, who sends it and who receives it.</span>
-  </div>
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../docs/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0.7rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Events</span><span style="font-size:13px;color:var(--color-base-light);">Every event, by the domain that sends it. Each opens what it carries, who sends it and who receives it.</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"></span></div></header>
   </div>
   <div class="page-layout">
     <nav id="sidebar">
       
+      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          aria-label="Filter navigation" />
+      </div>
       <div id="sidebar-nav">
-        <div class="nav-section">
-      <a class="nav-link" href="case-management.html" style="font-weight:700;color:white;">Case Management</a>
-      <a class="nav-link" href="case-management.html#event-case-management.case.created" style="padding-left:1.5rem;">case</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="client-management.html" style="font-weight:700;color:white;">Client Management</a>
-      <a class="nav-link" href="client-management.html#event-client-management.person.created" style="padding-left:1.5rem;">person</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="communication.html" style="font-weight:700;color:white;">Communication</a>
-      <a class="nav-link" href="communication.html#event-communication.notice.sent" style="padding-left:1.5rem;">notice</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="data-exchange.html" style="font-weight:700;color:white;">Data Exchange</a>
-      <a class="nav-link" href="data-exchange.html#event-data-exchange.call.completed" style="padding-left:1.5rem;">call</a><a class="nav-link" href="data-exchange.html#event-data-exchange.external_service_call.created" style="padding-left:1.5rem;">external service call</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="document-management.html" style="font-weight:700;color:white;">Document Management</a>
-      <a class="nav-link" href="document-management.html#event-document-management.document.created" style="padding-left:1.5rem;">document</a><a class="nav-link" href="document-management.html#event-document-management.document_link.created" style="padding-left:1.5rem;">document link</a><a class="nav-link" href="document-management.html#event-document-management.document_type.created" style="padding-left:1.5rem;">document type</a><a class="nav-link" href="document-management.html#event-document-management.document_version.created" style="padding-left:1.5rem;">document version</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="eligibility.html" style="font-weight:700;color:white;">Eligibility</a>
-      <a class="nav-link" href="eligibility.html#event-eligibility.decision.completed" style="padding-left:1.5rem;">decision</a><a class="nav-link" href="eligibility.html#event-eligibility.determination.completed" style="padding-left:1.5rem;">determination</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="identity-access.html" style="font-weight:700;color:white;">Identity Access</a>
-      <a class="nav-link" href="identity-access.html#event-identity-access.user.created" style="padding-left:1.5rem;">user</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="intake.html" style="font-weight:700;color:white;">Intake</a>
-      <a class="nav-link" href="intake.html#event-intake.application.approval_needed" style="padding-left:1.5rem;">application</a><a class="nav-link" href="intake.html#event-intake.application_member.created" style="padding-left:1.5rem;">application member</a><a class="nav-link" href="intake.html#event-intake.asset.created" style="padding-left:1.5rem;">asset</a><a class="nav-link" href="intake.html#event-intake.asset_disposal.created" style="padding-left:1.5rem;">asset disposal</a><a class="nav-link" href="intake.html#event-intake.authorized_representative.created" style="padding-left:1.5rem;">authorized representative</a><a class="nav-link" href="intake.html#event-intake.contact.created" style="padding-left:1.5rem;">contact</a><a class="nav-link" href="intake.html#event-intake.deduction.created" style="padding-left:1.5rem;">deduction</a><a class="nav-link" href="intake.html#event-intake.disability_benefit.created" style="padding-left:1.5rem;">disability benefit</a><a class="nav-link" href="intake.html#event-intake.expense.created" style="padding-left:1.5rem;">expense</a><a class="nav-link" href="intake.html#event-intake.health_enrollment.created" style="padding-left:1.5rem;">health enrollment</a><a class="nav-link" href="intake.html#event-intake.health_plan.created" style="padding-left:1.5rem;">health plan</a><a class="nav-link" href="intake.html#event-intake.income.created" style="padding-left:1.5rem;">income</a><a class="nav-link" href="intake.html#event-intake.job.created" style="padding-left:1.5rem;">job</a><a class="nav-link" href="intake.html#event-intake.organization.created" style="padding-left:1.5rem;">organization</a><a class="nav-link" href="intake.html#event-intake.person_relationship.created" style="padding-left:1.5rem;">person relationship</a><a class="nav-link" href="intake.html#event-intake.signature.created" style="padding-left:1.5rem;">signature</a><a class="nav-link" href="intake.html#event-intake.sponsor.created" style="padding-left:1.5rem;">sponsor</a><a class="nav-link" href="intake.html#event-intake.tax_filer.created" style="padding-left:1.5rem;">tax filer</a><a class="nav-link" href="intake.html#event-intake.verification.accepted" style="padding-left:1.5rem;">verification</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="platform.html" style="font-weight:700;color:white;">Platform</a>
-      <a class="nav-link" href="platform.html#event-platform.timer.cancelled" style="padding-left:1.5rem;">timer</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="scheduling.html" style="font-weight:700;color:white;">Scheduling</a>
-      <a class="nav-link" href="scheduling.html#event-scheduling.appointment.created" style="padding-left:1.5rem;">appointment</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="workflow.html" style="font-weight:700;color:white;">Workflow</a>
-      <a class="nav-link" href="workflow.html#event-workflow.queue.created" style="padding-left:1.5rem;">queue</a><a class="nav-link" href="workflow.html#event-workflow.task.approved" style="padding-left:1.5rem;">task</a>
-    </div>
+        <div class="nav-section"><a class="nav-link nav-group" href="case-management.html">Case Management</a><a class="nav-link nav-group-item" href="case-management.html#event-case-management.case.created">case</a></div><div class="nav-section"><a class="nav-link nav-group" href="client-management.html">Client Management</a><a class="nav-link nav-group-item" href="client-management.html#event-client-management.person.created">person</a></div><div class="nav-section"><a class="nav-link nav-group" href="communication.html">Communication</a><a class="nav-link nav-group-item" href="communication.html#event-communication.notice.sent">notice</a></div><div class="nav-section"><a class="nav-link nav-group" href="data-exchange.html">Data Exchange</a><a class="nav-link nav-group-item" href="data-exchange.html#event-data-exchange.call.completed">call</a><a class="nav-link nav-group-item" href="data-exchange.html#event-data-exchange.external_service_call.created">external service call</a></div><div class="nav-section"><a class="nav-link nav-group" href="document-management.html">Document Management</a><a class="nav-link nav-group-item" href="document-management.html#event-document-management.document.created">document</a><a class="nav-link nav-group-item" href="document-management.html#event-document-management.document_link.created">document link</a><a class="nav-link nav-group-item" href="document-management.html#event-document-management.document_type.created">document type</a><a class="nav-link nav-group-item" href="document-management.html#event-document-management.document_version.created">document version</a></div><div class="nav-section"><a class="nav-link nav-group" href="eligibility.html">Eligibility</a><a class="nav-link nav-group-item" href="eligibility.html#event-eligibility.decision.completed">decision</a><a class="nav-link nav-group-item" href="eligibility.html#event-eligibility.determination.completed">determination</a></div><div class="nav-section"><a class="nav-link nav-group" href="identity-access.html">Identity Access</a><a class="nav-link nav-group-item" href="identity-access.html#event-identity-access.user.created">user</a></div><div class="nav-section"><a class="nav-link nav-group" href="intake.html">Intake</a><a class="nav-link nav-group-item" href="intake.html#event-intake.application.approval_needed">application</a><a class="nav-link nav-group-item" href="intake.html#event-intake.application_member.created">application member</a><a class="nav-link nav-group-item" href="intake.html#event-intake.asset.created">asset</a><a class="nav-link nav-group-item" href="intake.html#event-intake.asset_disposal.created">asset disposal</a><a class="nav-link nav-group-item" href="intake.html#event-intake.authorized_representative.created">authorized representative</a><a class="nav-link nav-group-item" href="intake.html#event-intake.contact.created">contact</a><a class="nav-link nav-group-item" href="intake.html#event-intake.deduction.created">deduction</a><a class="nav-link nav-group-item" href="intake.html#event-intake.disability_benefit.created">disability benefit</a><a class="nav-link nav-group-item" href="intake.html#event-intake.expense.created">expense</a><a class="nav-link nav-group-item" href="intake.html#event-intake.health_enrollment.created">health enrollment</a><a class="nav-link nav-group-item" href="intake.html#event-intake.health_plan.created">health plan</a><a class="nav-link nav-group-item" href="intake.html#event-intake.income.created">income</a><a class="nav-link nav-group-item" href="intake.html#event-intake.job.created">job</a><a class="nav-link nav-group-item" href="intake.html#event-intake.organization.created">organization</a><a class="nav-link nav-group-item" href="intake.html#event-intake.person_relationship.created">person relationship</a><a class="nav-link nav-group-item" href="intake.html#event-intake.signature.created">signature</a><a class="nav-link nav-group-item" href="intake.html#event-intake.sponsor.created">sponsor</a><a class="nav-link nav-group-item" href="intake.html#event-intake.tax_filer.created">tax filer</a><a class="nav-link nav-group-item" href="intake.html#event-intake.verification.accepted">verification</a></div><div class="nav-section"><a class="nav-link nav-group" href="platform.html">Platform</a><a class="nav-link nav-group-item" href="platform.html#event-platform.timer.cancelled">timer</a></div><div class="nav-section"><a class="nav-link nav-group" href="scheduling.html">Scheduling</a><a class="nav-link nav-group-item" href="scheduling.html#event-scheduling.appointment.created">appointment</a></div><div class="nav-section"><a class="nav-link nav-group" href="workflow.html">Workflow</a><a class="nav-link nav-group-item" href="workflow.html#event-workflow.queue.created">queue</a><a class="nav-link nav-group-item" href="workflow.html#event-workflow.task.approved">task</a></div>
       </div>
     </nav>
     <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
       <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:8px;overflow:hidden;"><table>
       <thead><tr><th>Event</th><th>What it says</th></tr></thead>
-      <tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="case-management.html">Case Management</a></th></tr><tr>
+      <tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="case-management.html">Case Management</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="case-management.html#event-case-management.case.created"><code>case-management.case.created</code></a></td>
       <td>A Case was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="case-management.html#event-case-management.case.deleted"><code>case-management.case.deleted</code></a></td>
       <td>A Case was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="case-management.html#event-case-management.case.updated"><code>case-management.case.updated</code></a></td>
       <td>A Case was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="client-management.html">Client Management</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="client-management.html">Client Management</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="client-management.html#event-client-management.person.created"><code>client-management.person.created</code></a></td>
       <td>A Person was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="client-management.html#event-client-management.person.deleted"><code>client-management.person.deleted</code></a></td>
       <td>A Person was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="client-management.html#event-client-management.person.match_resolved"><code>client-management.person.match_resolved</code></a></td>
       <td>Emitted once per applying member after Client Management attempts to match against existing person records.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="client-management.html#event-client-management.person.updated"><code>client-management.person.updated</code></a></td>
       <td>A Person was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="communication.html">Communication</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="communication.html">Communication</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="communication.html#event-communication.notice.sent"><code>communication.notice.sent</code></a></td>
       <td>Emitted when Communication sends a notice to a client.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="data-exchange.html">Data Exchange</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="data-exchange.html">Data Exchange</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="data-exchange.html#event-data-exchange.call.completed"><code>data-exchange.call.completed</code></a></td>
       <td>Emitted when an external service call returns a conclusive, inconclusive, or partial result.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="data-exchange.html#event-data-exchange.call.failed"><code>data-exchange.call.failed</code></a></td>
       <td>Emitted when an external service call fails due to a connection, service, or authentication error.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="data-exchange.html#event-data-exchange.call.submitted"><code>data-exchange.call.submitted</code></a></td>
       <td>Emitted when a service call is submitted to an external service.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="data-exchange.html#event-data-exchange.call.timed_out"><code>data-exchange.call.timed_out</code></a></td>
       <td>Emitted when a service call exceeds its timeout threshold.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="data-exchange.html#event-data-exchange.external_service_call.created"><code>data-exchange.external_service_call.created</code></a></td>
       <td>A ExternalServiceCall was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="data-exchange.html#event-data-exchange.external_service_call.deleted"><code>data-exchange.external_service_call.deleted</code></a></td>
       <td>A ExternalServiceCall was deleted. The subject is the record's id.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="document-management.html">Document Management</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="document-management.html">Document Management</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document_link.created"><code>document-management.document_link.created</code></a></td>
       <td>A DocumentLink was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document_type.created"><code>document-management.document_type.created</code></a></td>
       <td>A DocumentType was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document_type.deleted"><code>document-management.document_type.deleted</code></a></td>
       <td>A DocumentType was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document_version.created"><code>document-management.document_version.created</code></a></td>
       <td>Emitted when a new document version is uploaded; intake subscribes to check whether the upload satisfies a pending verification obligation.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document.created"><code>document-management.document.created</code></a></td>
       <td>A Document was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document.deleted"><code>document-management.document.deleted</code></a></td>
       <td>A Document was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document.updated"><code>document-management.document.updated</code></a></td>
       <td>A Document was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="eligibility.html">Eligibility</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="eligibility.html">Eligibility</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.decision.completed"><code>eligibility.decision.completed</code></a></td>
       <td>Intake records the outcome per member; Determination checks if all Decisions are resolved.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.decision.created"><code>eligibility.decision.created</code></a></td>
       <td>A Decision was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.completed"><code>eligibility.determination.completed</code></a></td>
       <td>Signals all program Decisions are resolved; Intake subscribes to close the application.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.created"><code>eligibility.determination.created</code></a></td>
       <td>Emitted when a Determination record is first created (auto-emitted on POST).</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.expedited"><code>eligibility.determination.expedited</code></a></td>
-      <td>Intake stores the flag; Workflow switches the intake task to the expedited SLA track (7 CFR § 273.2(i)).</td>
-    </tr><tr>
+      <td>Intake stores the flag; Workflow sets isExpedited on the intake review task and raises its priority (7 CFR § 273.2(i)).</td>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.withdrawn"><code>eligibility.determination.withdrawn</code></a></td>
       <td>Emitted when a Determination is withdrawn; already-resolved Decisions are preserved as the audit record.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="identity-access.html">Identity Access</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="identity-access.html">Identity Access</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="identity-access.html#event-identity-access.user.created"><code>identity-access.user.created</code></a></td>
       <td>A User was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="identity-access.html#event-identity-access.user.deleted"><code>identity-access.user.deleted</code></a></td>
       <td>A User was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="identity-access.html#event-identity-access.user.updated"><code>identity-access.user.updated</code></a></td>
       <td>A User was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="intake.html">Intake</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="intake.html">Intake</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.created"><code>intake.application_member.created</code></a></td>
       <td>A ApplicationMember was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.deleted"><code>intake.application_member.deleted</code></a></td>
       <td>A ApplicationMember was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.updated"><code>intake.application_member.updated</code></a></td>
       <td>A ApplicationMember was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.approval_needed"><code>intake.application.approval_needed</code></a></td>
       <td>Triggers supervisor approval task creation; states configure approval thresholds via rules overlay.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.closed"><code>intake.application.closed</code></a></td>
       <td>Signals intake is complete; triggers case creation.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.created"><code>intake.application.created</code></a></td>
       <td>A Application was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.deleted"><code>intake.application.deleted</code></a></td>
       <td>A Application was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.determination_rejected"><code>intake.application.determination_rejected</code></a></td>
       <td>Signals the determination was rejected; workflow returns the caseworker task to in_progress.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.opened"><code>intake.application.opened</code></a></td>
       <td>Signals caseworker has begun active review.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.review_completed"><code>intake.application.review_completed</code></a></td>
       <td>Signals data collection is complete; triggers eligibility determination. No state change.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.submitted"><code>intake.application.submitted</code></a></td>
       <td>Starts the regulatory clock; triggers caseworker task creation, confirmation notice, and person matching.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.updated"><code>intake.application.updated</code></a></td>
       <td>A Application was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.withdrawn"><code>intake.application.withdrawn</code></a></td>
       <td>Triggers open task cancellation and withdrawal notice.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.asset_disposal.created"><code>intake.asset_disposal.created</code></a></td>
       <td>A AssetDisposal was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.asset_disposal.deleted"><code>intake.asset_disposal.deleted</code></a></td>
       <td>A AssetDisposal was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.asset_disposal.updated"><code>intake.asset_disposal.updated</code></a></td>
       <td>A AssetDisposal was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.asset.created"><code>intake.asset.created</code></a></td>
       <td>A Asset was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.asset.deleted"><code>intake.asset.deleted</code></a></td>
       <td>A Asset was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.asset.updated"><code>intake.asset.updated</code></a></td>
       <td>A Asset was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.authorized_representative.created"><code>intake.authorized_representative.created</code></a></td>
       <td>A AuthorizedRepresentative was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.authorized_representative.deleted"><code>intake.authorized_representative.deleted</code></a></td>
       <td>A AuthorizedRepresentative was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.authorized_representative.updated"><code>intake.authorized_representative.updated</code></a></td>
       <td>A AuthorizedRepresentative was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.contact.created"><code>intake.contact.created</code></a></td>
       <td>A Contact was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.contact.deleted"><code>intake.contact.deleted</code></a></td>
       <td>A Contact was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.contact.updated"><code>intake.contact.updated</code></a></td>
       <td>A Contact was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.deduction.created"><code>intake.deduction.created</code></a></td>
       <td>A Deduction was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.deduction.deleted"><code>intake.deduction.deleted</code></a></td>
       <td>A Deduction was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.deduction.updated"><code>intake.deduction.updated</code></a></td>
       <td>A Deduction was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.disability_benefit.created"><code>intake.disability_benefit.created</code></a></td>
       <td>A DisabilityBenefit was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.disability_benefit.deleted"><code>intake.disability_benefit.deleted</code></a></td>
       <td>A DisabilityBenefit was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.disability_benefit.updated"><code>intake.disability_benefit.updated</code></a></td>
       <td>A DisabilityBenefit was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.expense.created"><code>intake.expense.created</code></a></td>
       <td>A Expense was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.expense.deleted"><code>intake.expense.deleted</code></a></td>
       <td>A Expense was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.expense.updated"><code>intake.expense.updated</code></a></td>
       <td>A Expense was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.health_enrollment.created"><code>intake.health_enrollment.created</code></a></td>
       <td>A HealthEnrollment was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.health_enrollment.deleted"><code>intake.health_enrollment.deleted</code></a></td>
       <td>A HealthEnrollment was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.health_enrollment.updated"><code>intake.health_enrollment.updated</code></a></td>
       <td>A HealthEnrollment was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.health_plan.created"><code>intake.health_plan.created</code></a></td>
       <td>A HealthPlan was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.health_plan.deleted"><code>intake.health_plan.deleted</code></a></td>
       <td>A HealthPlan was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.health_plan.updated"><code>intake.health_plan.updated</code></a></td>
       <td>A HealthPlan was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.income.created"><code>intake.income.created</code></a></td>
       <td>A Income was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.income.deleted"><code>intake.income.deleted</code></a></td>
       <td>A Income was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.income.updated"><code>intake.income.updated</code></a></td>
       <td>A Income was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.job.created"><code>intake.job.created</code></a></td>
       <td>A Job was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.job.deleted"><code>intake.job.deleted</code></a></td>
       <td>A Job was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.job.updated"><code>intake.job.updated</code></a></td>
       <td>A Job was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.organization.created"><code>intake.organization.created</code></a></td>
       <td>A Organization was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.organization.deleted"><code>intake.organization.deleted</code></a></td>
       <td>A Organization was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.organization.updated"><code>intake.organization.updated</code></a></td>
       <td>A Organization was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.person_relationship.created"><code>intake.person_relationship.created</code></a></td>
       <td>A PersonRelationship was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.person_relationship.deleted"><code>intake.person_relationship.deleted</code></a></td>
       <td>A PersonRelationship was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.person_relationship.updated"><code>intake.person_relationship.updated</code></a></td>
       <td>A PersonRelationship was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.signature.created"><code>intake.signature.created</code></a></td>
       <td>A Signature was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.signature.deleted"><code>intake.signature.deleted</code></a></td>
       <td>A Signature was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.signature.updated"><code>intake.signature.updated</code></a></td>
       <td>A Signature was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.sponsor.created"><code>intake.sponsor.created</code></a></td>
       <td>A Sponsor was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.sponsor.deleted"><code>intake.sponsor.deleted</code></a></td>
       <td>A Sponsor was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.sponsor.updated"><code>intake.sponsor.updated</code></a></td>
       <td>A Sponsor was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.tax_filer.created"><code>intake.tax_filer.created</code></a></td>
       <td>A TaxFiler was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.tax_filer.deleted"><code>intake.tax_filer.deleted</code></a></td>
       <td>A TaxFiler was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.tax_filer.updated"><code>intake.tax_filer.updated</code></a></td>
       <td>A TaxFiler was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.verification.accepted"><code>intake.verification.accepted</code></a></td>
       <td>Caseworker has reviewed and accepted electronic evidence as sufficient to satisfy the obligation.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.verification.cannot_verify"><code>intake.verification.cannot_verify</code></a></td>
       <td>Signals all available verification methods are exhausted.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.verification.created"><code>intake.verification.created</code></a></td>
       <td>A Verification was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.verification.deleted"><code>intake.verification.deleted</code></a></td>
       <td>A Verification was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.verification.inconclusive"><code>intake.verification.inconclusive</code></a></td>
       <td>Triggers document fallback creation via intake rule subscription.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.verification.satisfied"><code>intake.verification.satisfied</code></a></td>
       <td>Signals the obligation is fulfilled.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.verification.updated"><code>intake.verification.updated</code></a></td>
       <td>A Verification was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.verification.waived"><code>intake.verification.waived</code></a></td>
       <td>Signals the obligation is resolved without evidence.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="platform.html">Platform</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="platform.html">Platform</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.cancelled"><code>platform.timer.cancelled</code></a></td>
       <td>Cancels a pending timer; a no-op if it has already fired.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.requested"><code>platform.timer.requested</code></a></td>
       <td>Asks for a timer; the scheduler registers it and publishes the callback event when it fires.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="scheduling.html">Scheduling</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="scheduling.html">Scheduling</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="scheduling.html#event-scheduling.appointment.created"><code>scheduling.appointment.created</code></a></td>
       <td>A Appointment was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="scheduling.html#event-scheduling.appointment.deleted"><code>scheduling.appointment.deleted</code></a></td>
       <td>A Appointment was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="scheduling.html#event-scheduling.appointment.updated"><code>scheduling.appointment.updated</code></a></td>
       <td>A Appointment was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="workflow.html">Workflow</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="workflow.html">Workflow</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.queue.created"><code>workflow.queue.created</code></a></td>
       <td>A Queue was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.queue.deleted"><code>workflow.queue.deleted</code></a></td>
       <td>A Queue was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.queue.updated"><code>workflow.queue.updated</code></a></td>
       <td>A Queue was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.approved"><code>workflow.task.approved</code></a></td>
       <td>Records supervisor approval of a submitted-for-review task.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.assigned"><code>workflow.task.assigned</code></a></td>
       <td>Records direct assignment of a task to a worker or queue.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.awaiting_client"><code>workflow.task.awaiting_client</code></a></td>
       <td>Records that the task is blocked waiting on client action.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.awaiting_verification"><code>workflow.task.awaiting_verification</code></a></td>
       <td>Records that the task is blocked waiting on a verification result.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.cancelled"><code>workflow.task.cancelled</code></a></td>
       <td>Records cancellation of a task. When system-triggered (e.g., client unresponsive), `causationid` carries the ID of the triggering event and `reason` is `client_unresponsive`.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.claimed"><code>workflow.task.claimed</code></a></td>
       <td>Records the claim and who claimed the task.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.client_timeout"><code>workflow.task.client_timeout</code></a></td>
       <td>30-calendar-day limit on client unresponsiveness before auto-cancellation Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.completed"><code>workflow.task.completed</code></a></td>
       <td>Records the completion and its outcome.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.created"><code>workflow.task.created</code></a></td>
       <td>A Task was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.creation_deadline"><code>workflow.task.creation_deadline</code></a></td>
       <td>72-business-hour deadline to act on a newly created task before auto-escalation Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.de_escalated"><code>workflow.task.de_escalated</code></a></td>
       <td>Records de-escalation of a task.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.deleted"><code>workflow.task.deleted</code></a></td>
       <td>A Task was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.escalated"><code>workflow.task.escalated</code></a></td>
       <td>Records the escalation and its reason.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.priority_changed"><code>workflow.task.priority_changed</code></a></td>
       <td>Records the priority change.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.released"><code>workflow.task.released</code></a></td>
       <td>Records the release and its reason.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.reopened"><code>workflow.task.reopened</code></a></td>
       <td>Records the reopen and its reason.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.resumed"><code>workflow.task.resumed</code></a></td>
       <td>Records resumption from an awaiting state. When system-triggered (timer or verification result), `causationid` carries the ID of the triggering event.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.returned_to_worker"><code>workflow.task.returned_to_worker</code></a></td>
       <td>Records the return for revision and its reason.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.sla_breach"><code>workflow.task.sla_breach</code></a></td>
       <td>Fired at the task SLA deadline to record a breach and escalate Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.sla_breached"><code>workflow.task.sla_breached</code></a></td>
       <td>Records an SLA deadline breach for federal compliance reporting.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.sla_warning"><code>workflow.task.sla_warning</code></a></td>
       <td>Warning fired 48 hours before the task SLA deadline Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.submitted_for_review"><code>workflow.task.submitted_for_review</code></a></td>
       <td>Records submission for supervisor review.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.updated"><code>workflow.task.updated</code></a></td>
       <td>A Task was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="workflow.html#event-workflow.task.verification_timeout"><code>workflow.task.verification_timeout</code></a></td>
       <td>7-calendar-day wait on a verification result before auto-resuming Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
     </tr></tbody></table></div>
@@ -596,10 +579,145 @@
       setActive(sections[0].id);
     })();
     
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
     // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
     // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
     (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
       function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
         const hash = window.location.hash;
         if (!hash) return;
         const el = document.getElementById(decodeURIComponent(hash.slice(1)));

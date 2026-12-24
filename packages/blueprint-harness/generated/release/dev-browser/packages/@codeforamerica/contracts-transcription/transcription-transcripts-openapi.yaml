@@ -70,8 +70,8 @@ paths:
     post:
       summary: Start a transcript
       description: |
-        Start recording a conversation, under a profile, once everyone the
-        state requires has consented: `consentGiven: true`, or it is refused
+        Start recording a conversation, under a profile, once everyone whose
+        consent is required has consented: `consentGiven: true`, or it is refused
         with `422`. The transcript begins in `recording`. It is refused when
         the profile does not exist, or when the profile names a transcription
         service and no `model` is given.
@@ -996,7 +996,7 @@ components:
               const: true
               writeOnly: true
               description: |
-                Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+                Everyone whose consent is required has consented to recording, one-party or all-party, as the software applies the policy that governs it. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
             profileId:
               type: string
               format: uuid
@@ -1395,6 +1395,7 @@ components:
           type: boolean
           description: Whether more profiles are available beyond this page.
     AtRequest:
+      title: AtRequest
       type: object
       additionalProperties: false
       required:
@@ -1405,6 +1406,7 @@ components:
           format: date-time
           description: When it happened, by the client's clock.
     ResumeRequest:
+      title: ResumeRequest
       type: object
       additionalProperties: false
       required:

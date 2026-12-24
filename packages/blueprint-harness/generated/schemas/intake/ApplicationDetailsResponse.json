@@ -47,6 +47,7 @@
               "description": "Channel through which the application was submitted."
             },
             "address": {
+              "title": "Address",
               "type": "object",
               "description": "Mailing or residential address.",
               "required": [
@@ -78,6 +79,7 @@
               }
             },
             "contactInfo": {
+              "title": "ContactInfo",
               "type": "object",
               "description": "Contact details for the primary applicant.",
               "properties": {
@@ -128,6 +130,7 @@
               "description": "Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.\n"
             },
             "applicationDocumentsReceived": {
+              "title": "Received",
               "type": "array",
               "uniqueItems": true,
               "items": {
@@ -176,6 +179,7 @@
             "previousHousehold": {
               "readOnly": true,
               "description": "The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.\n",
+              "title": "Household",
               "type": "object",
               "properties": {
                 "size": {
@@ -200,6 +204,7 @@
                 "members": {
                   "type": "array",
                   "items": {
+                    "title": "HouseholdMember",
                     "type": "object",
                     "required": [
                       "id"
@@ -223,6 +228,7 @@
                 "jobs": {
                   "type": "array",
                   "items": {
+                    "title": "HouseholdJob",
                     "type": "object",
                     "required": [
                       "id",
@@ -246,6 +252,7 @@
                 "incomes": {
                   "type": "array",
                   "items": {
+                    "title": "HouseholdIncome",
                     "type": "object",
                     "required": [
                       "id",
@@ -304,6 +311,7 @@
                 "expenses": {
                   "type": "array",
                   "items": {
+                    "title": "HouseholdExpense",
                     "type": "object",
                     "required": [
                       "type",
@@ -398,6 +406,7 @@
               "items": {
                 "allOf": [
                   {
+                    "title": "SlaInfo",
                     "type": "object",
                     "description": "Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.\n",
                     "additionalProperties": false,
@@ -497,9 +506,11 @@
                         "description": "Relationship of this member to the primary applicant."
                       },
                       "incomeSource": {
+                        "title": "IncomeSource",
                         "description": "Income reported by a household member. Type discriminator determines the variant.",
                         "oneOf": [
                           {
+                            "title": "EmploymentIncome",
                             "type": "object",
                             "description": "Income from wages or salary employment.",
                             "required": [
@@ -524,6 +535,7 @@
                             }
                           },
                           {
+                            "title": "SelfEmploymentIncome",
                             "type": "object",
                             "description": "Income from self-employment or a sole proprietorship.",
                             "required": [
@@ -548,6 +560,7 @@
                             }
                           },
                           {
+                            "title": "BenefitIncome",
                             "type": "object",
                             "description": "Income from a government benefit program.",
                             "required": [
@@ -637,6 +650,7 @@
                                 ]
                               },
                               "address": {
+                                "title": "Address",
                                 "type": "object",
                                 "description": "Mailing or residential address.",
                                 "required": [
@@ -1037,9 +1051,11 @@
                 "description": "Relationship of this member to the primary applicant."
               },
               "incomeSource": {
+                "title": "IncomeSource",
                 "description": "Income reported by a household member. Type discriminator determines the variant.",
                 "oneOf": [
                   {
+                    "title": "EmploymentIncome",
                     "type": "object",
                     "description": "Income from wages or salary employment.",
                     "required": [
@@ -1064,6 +1080,7 @@
                     }
                   },
                   {
+                    "title": "SelfEmploymentIncome",
                     "type": "object",
                     "description": "Income from self-employment or a sole proprietorship.",
                     "required": [
@@ -1088,6 +1105,7 @@
                     }
                   },
                   {
+                    "title": "BenefitIncome",
                     "type": "object",
                     "description": "Income from a government benefit program.",
                     "required": [
@@ -1177,6 +1195,7 @@
                         ]
                       },
                       "address": {
+                        "title": "Address",
                         "type": "object",
                         "description": "Mailing or residential address.",
                         "required": [

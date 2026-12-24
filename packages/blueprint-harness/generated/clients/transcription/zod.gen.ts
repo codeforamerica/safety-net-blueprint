@@ -301,10 +301,16 @@ export const zSessionCreate = z.object({
     id: z.optional(z.uuid())
 }));
 
+/**
+ * AtRequest
+ */
 export const zAtRequest = z.object({
     at: z.iso.datetime({ offset: true })
 });
 
+/**
+ * ResumeRequest
+ */
 export const zResumeRequest = z.object({
     at: z.iso.datetime({ offset: true }),
     consentGiven: z.literal(true)

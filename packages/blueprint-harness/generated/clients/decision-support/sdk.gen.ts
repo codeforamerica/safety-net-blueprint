@@ -23,7 +23,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * List suggestions
  *
  * Retrieve a paginated list of suggestions. Search on `metadata` for the
- * ones proposed during something — `q=metadata.intake.interviewId:…` —
+ * ones proposed during something — `q=metadata.support.conversationId:…` —
  * and on `status` for the ones still open.
  *
  */
@@ -71,7 +71,7 @@ export const listSuggestions = <ThrowOnError extends boolean = false>(options?: 
  * category nor a message, or when its `path` isn't a JSON Pointer.
  *
  * One with a subject and a category whose `subjectType` isn't its
- * category's, such as a `name-mismatch` about an income, is refused with
+ * category's, such as a `name-mismatch` about a ticket, is refused with
  * `409`, as is one with an `evidence` entry whose `path` is no change's
  * path in its patch.
  *

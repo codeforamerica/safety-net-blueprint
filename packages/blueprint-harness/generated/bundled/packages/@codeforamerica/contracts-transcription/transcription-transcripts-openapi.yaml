@@ -49,9 +49,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -69,10 +69,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -81,19 +81,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -110,8 +110,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -133,8 +133,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -149,7 +149,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -201,8 +201,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -397,6 +397,7 @@ paths:
                                       minItems: 1
                                       uniqueItems: true
                                       items:
+                                        title: Language
                                         type: string
                                         description: Preferred language (BCP 47 language tag).
                                         pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -426,6 +427,7 @@ paths:
                                       readOnly: true
                                       description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                                     source:
+                                      title: ConfigSource
                                       type: string
                                       readOnly: true
                                       description: |
@@ -528,8 +530,8 @@ paths:
     post:
       summary: Start a transcript
       description: |
-        Start recording a conversation, under a profile, once everyone the
-        state requires has consented: `consentGiven: true`, or it is refused
+        Start recording a conversation, under a profile, once everyone whose
+        consent is required has consented: `consentGiven: true`, or it is refused
         with `422`. The transcript begins in `recording`. It is refused when
         the profile does not exist, or when the profile names a transcription
         service and no `model` is given.
@@ -585,7 +587,8 @@ paths:
                       pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
                       description: The software that wrote its lines, as `name/version` — a transcription client, or a chat.
                       example: interview-assistant/0.1.0
-                - type: object
+                - title: NewId
+                  type: object
                   description: |
                     The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                   properties:
@@ -611,7 +614,7 @@ paths:
                       const: true
                       writeOnly: true
                       description: |
-                        Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+                        Everyone whose consent is required has consented to recording, one-party or all-party, as the software applies the policy that governs it. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
                     profileId:
                       type: string
                       format: uuid
@@ -797,6 +800,7 @@ paths:
                                 minItems: 1
                                 uniqueItems: true
                                 items:
+                                  title: Language
                                   type: string
                                   description: Preferred language (BCP 47 language tag).
                                   pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -826,6 +830,7 @@ paths:
                                 readOnly: true
                                 description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                               source:
+                                title: ConfigSource
                                 type: string
                                 readOnly: true
                                 description: |
@@ -1131,6 +1136,7 @@ paths:
                                 minItems: 1
                                 uniqueItems: true
                                 items:
+                                  title: Language
                                   type: string
                                   description: Preferred language (BCP 47 language tag).
                                   pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -1160,6 +1166,7 @@ paths:
                                 readOnly: true
                                 description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                               source:
+                                title: ConfigSource
                                 type: string
                                 readOnly: true
                                 description: |
@@ -1485,6 +1492,7 @@ paths:
                                 minItems: 1
                                 uniqueItems: true
                                 items:
+                                  title: Language
                                   type: string
                                   description: Preferred language (BCP 47 language tag).
                                   pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -1514,6 +1522,7 @@ paths:
                                 readOnly: true
                                 description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                               source:
+                                title: ConfigSource
                                 type: string
                                 readOnly: true
                                 description: |
@@ -1779,9 +1788,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -1799,10 +1808,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -1811,19 +1820,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -1840,8 +1849,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -1863,8 +1872,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -1879,7 +1888,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -1931,8 +1940,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -2047,6 +2056,7 @@ paths:
                           maximum: 1
                           description: The transcription service's confidence in the line. Spoken lines only.
                         language:
+                          title: Language
                           type: string
                           description: Preferred language (BCP 47 language tag).
                           pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -2228,7 +2238,8 @@ paths:
               oneOf:
                 - type: object
                   allOf:
-                    - type: object
+                    - title: NewId
+                      type: object
                       description: |
                         The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                       properties:
@@ -2274,12 +2285,14 @@ paths:
                       minimum: 0
                       maximum: 1
                     language:
+                      title: Language
                       type: string
                       description: Preferred language (BCP 47 language tag).
                       pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
                 - type: object
                   allOf:
-                    - type: object
+                    - title: NewId
+                      type: object
                       description: |
                         The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                       properties:
@@ -2405,6 +2418,7 @@ paths:
                     maximum: 1
                     description: The transcription service's confidence in the line. Spoken lines only.
                   language:
+                    title: Language
                     type: string
                     description: Preferred language (BCP 47 language tag).
                     pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -2690,6 +2704,7 @@ paths:
                     maximum: 1
                     description: The transcription service's confidence in the line. Spoken lines only.
                   language:
+                    title: Language
                     type: string
                     description: Preferred language (BCP 47 language tag).
                     pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -2873,6 +2888,7 @@ paths:
                     maximum: 1
                     description: The transcription service's confidence in the line. Spoken lines only.
                   language:
+                    title: Language
                     type: string
                     description: Preferred language (BCP 47 language tag).
                     pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -3043,9 +3059,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -3063,10 +3079,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -3075,19 +3091,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -3104,8 +3120,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -3127,8 +3143,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -3143,7 +3159,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -3195,8 +3211,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -3285,6 +3301,7 @@ paths:
                               minItems: 1
                               uniqueItems: true
                               items:
+                                title: Language
                                 type: string
                                 description: Preferred language (BCP 47 language tag).
                                 pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -3314,6 +3331,7 @@ paths:
                               readOnly: true
                               description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                             source:
+                              title: ConfigSource
                               type: string
                               readOnly: true
                               description: |
@@ -3470,6 +3488,7 @@ paths:
                       minItems: 1
                       uniqueItems: true
                       items:
+                        title: Language
                         type: string
                         description: Preferred language (BCP 47 language tag).
                         pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -3491,7 +3510,8 @@ paths:
                         transcript closes between one and two of these after it was last
                         heard from. Absent, a transcript never closes for being idle.
                       example: PT30M
-                - type: object
+                - title: NewId
+                  type: object
                   description: |
                     The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                   properties:
@@ -3568,6 +3588,7 @@ paths:
                         minItems: 1
                         uniqueItems: true
                         items:
+                          title: Language
                           type: string
                           description: Preferred language (BCP 47 language tag).
                           pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -3597,6 +3618,7 @@ paths:
                         readOnly: true
                         description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                       source:
+                        title: ConfigSource
                         type: string
                         readOnly: true
                         description: |
@@ -3793,6 +3815,7 @@ paths:
                         minItems: 1
                         uniqueItems: true
                         items:
+                          title: Language
                           type: string
                           description: Preferred language (BCP 47 language tag).
                           pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -3822,6 +3845,7 @@ paths:
                         readOnly: true
                         description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                       source:
+                        title: ConfigSource
                         type: string
                         readOnly: true
                         description: |
@@ -3970,6 +3994,7 @@ paths:
                       minItems: 1
                       uniqueItems: true
                       items:
+                        title: Language
                         type: string
                         description: Preferred language (BCP 47 language tag).
                         pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -4052,6 +4077,7 @@ paths:
                         minItems: 1
                         uniqueItems: true
                         items:
+                          title: Language
                           type: string
                           description: Preferred language (BCP 47 language tag).
                           pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -4081,6 +4107,7 @@ paths:
                         readOnly: true
                         description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                       source:
+                        title: ConfigSource
                         type: string
                         readOnly: true
                         description: |
@@ -4230,6 +4257,7 @@ paths:
         content:
           application/json:
             schema:
+              title: AtRequest
               type: object
               additionalProperties: false
               required:
@@ -4403,6 +4431,7 @@ paths:
                                 minItems: 1
                                 uniqueItems: true
                                 items:
+                                  title: Language
                                   type: string
                                   description: Preferred language (BCP 47 language tag).
                                   pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -4432,6 +4461,7 @@ paths:
                                 readOnly: true
                                 description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                               source:
+                                title: ConfigSource
                                 type: string
                                 readOnly: true
                                 description: |
@@ -4632,6 +4662,7 @@ paths:
         content:
           application/json:
             schema:
+              title: ResumeRequest
               type: object
               additionalProperties: false
               required:
@@ -4812,6 +4843,7 @@ paths:
                                 minItems: 1
                                 uniqueItems: true
                                 items:
+                                  title: Language
                                   type: string
                                   description: Preferred language (BCP 47 language tag).
                                   pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -4841,6 +4873,7 @@ paths:
                                 readOnly: true
                                 description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                               source:
+                                title: ConfigSource
                                 type: string
                                 readOnly: true
                                 description: |
@@ -5041,6 +5074,7 @@ paths:
         content:
           application/json:
             schema:
+              title: AtRequest
               type: object
               additionalProperties: false
               required:
@@ -5214,6 +5248,7 @@ paths:
                                 minItems: 1
                                 uniqueItems: true
                                 items:
+                                  title: Language
                                   type: string
                                   description: Preferred language (BCP 47 language tag).
                                   pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -5243,6 +5278,7 @@ paths:
                                 readOnly: true
                                 description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                               source:
+                                title: ConfigSource
                                 type: string
                                 readOnly: true
                                 description: |
@@ -5651,6 +5687,7 @@ components:
                       minItems: 1
                       uniqueItems: true
                       items:
+                        title: Language
                         type: string
                         description: Preferred language (BCP 47 language tag).
                         pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -5680,6 +5717,7 @@ components:
                       readOnly: true
                       description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                     source:
+                      title: ConfigSource
                       type: string
                       readOnly: true
                       description: |
@@ -5742,7 +5780,8 @@ components:
               pattern: ^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$
               description: The software that wrote its lines, as `name/version` — a transcription client, or a chat.
               example: interview-assistant/0.1.0
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -5768,7 +5807,7 @@ components:
               const: true
               writeOnly: true
               description: |
-                Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+                Everyone whose consent is required has consented to recording, one-party or all-party, as the software applies the policy that governs it. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
             profileId:
               type: string
               format: uuid
@@ -5999,6 +6038,7 @@ components:
                             minItems: 1
                             uniqueItems: true
                             items:
+                              title: Language
                               type: string
                               description: Preferred language (BCP 47 language tag).
                               pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -6028,6 +6068,7 @@ components:
                             readOnly: true
                             description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                           source:
+                            title: ConfigSource
                             type: string
                             readOnly: true
                             description: |
@@ -6154,6 +6195,7 @@ components:
           maximum: 1
           description: The transcription service's confidence in the line. Spoken lines only.
         language:
+          title: Language
           type: string
           description: Preferred language (BCP 47 language tag).
           pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -6188,7 +6230,8 @@ components:
       oneOf:
         - type: object
           allOf:
-            - type: object
+            - title: NewId
+              type: object
               description: |
                 The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
               properties:
@@ -6234,12 +6277,14 @@ components:
               minimum: 0
               maximum: 1
             language:
+              title: Language
               type: string
               description: Preferred language (BCP 47 language tag).
               pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
         - type: object
           allOf:
-            - type: object
+            - title: NewId
+              type: object
               description: |
                 The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
               properties:
@@ -6278,7 +6323,8 @@ components:
     TranscriptLineCreate:
       type: object
       allOf:
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -6324,13 +6370,15 @@ components:
           minimum: 0
           maximum: 1
         language:
+          title: Language
           type: string
           description: Preferred language (BCP 47 language tag).
           pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
     TranscriptGapCreate:
       type: object
       allOf:
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -6448,6 +6496,7 @@ components:
                 maximum: 1
                 description: The transcription service's confidence in the line. Spoken lines only.
               language:
+                title: Language
                 type: string
                 description: Preferred language (BCP 47 language tag).
                 pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -6537,6 +6586,7 @@ components:
           minItems: 1
           uniqueItems: true
           items:
+            title: Language
             type: string
             description: Preferred language (BCP 47 language tag).
             pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -6611,6 +6661,7 @@ components:
               minItems: 1
               uniqueItems: true
               items:
+                title: Language
                 type: string
                 description: Preferred language (BCP 47 language tag).
                 pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -6640,6 +6691,7 @@ components:
               readOnly: true
               description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
             source:
+              title: ConfigSource
               type: string
               readOnly: true
               description: |
@@ -6702,6 +6754,7 @@ components:
               minItems: 1
               uniqueItems: true
               items:
+                title: Language
                 type: string
                 description: Preferred language (BCP 47 language tag).
                 pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -6723,7 +6776,8 @@ components:
                 transcript closes between one and two of these after it was last
                 heard from. Absent, a transcript never closes for being idle.
               example: PT30M
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -6781,6 +6835,7 @@ components:
               minItems: 1
               uniqueItems: true
               items:
+                title: Language
                 type: string
                 description: Preferred language (BCP 47 language tag).
                 pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -6869,6 +6924,7 @@ components:
                     minItems: 1
                     uniqueItems: true
                     items:
+                      title: Language
                       type: string
                       description: Preferred language (BCP 47 language tag).
                       pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -6898,6 +6954,7 @@ components:
                     readOnly: true
                     description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
                   source:
+                    title: ConfigSource
                     type: string
                     readOnly: true
                     description: |
@@ -6932,6 +6989,7 @@ components:
           type: boolean
           description: Whether more profiles are available beyond this page.
     AtRequest:
+      title: AtRequest
       type: object
       additionalProperties: false
       required:
@@ -6942,6 +7000,7 @@ components:
           format: date-time
           description: When it happened, by the client's clock.
     ResumeRequest:
+      title: ResumeRequest
       type: object
       additionalProperties: false
       required:

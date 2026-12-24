@@ -5,7 +5,7 @@ profiles:
   entries:
     - id: 7a1e0c2d-0000-4000-8000-0000000000b1
       name: whisper
-      description: An interview in English, transcribed by Whisper, which a state runs itself, or a page runs with no service or account.
+      description: An interview in English, transcribed by Whisper, which an organization runs itself, or a page runs with no service or account.
       provider: whisper
       languages:
         - en-US

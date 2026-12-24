@@ -1723,12 +1723,12 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "409":
           $ref: ../blueprint-core/components/responses.yaml#/Conflict
-          description: "The data changed since it was read: a test operation failed, a path names a record or field that isn't there, or a record is in a state its change can't start from. Nothing was saved."
+          description: "The data changed since it was read: a test operation failed, or a record is in a state its change can't start from. Nothing was saved."
         "415":
           description: The request body is not application/json-patch+json.
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
-          description: A change is refused because its record's own operation refuses it, such as one to a field marked readOnly, or because it moves a record to another root. Nothing was saved.
+          description: "The patch can't be applied: a path names nothing in the document, a change's own operation refuses it, such as one to a field marked readOnly, or a change moves a record to another root. Nothing was saved."
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
       tags:
@@ -1831,6 +1831,7 @@ components:
           description: |
             Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
         applicationDocumentsReceived:
+          title: Received
           type: array
           uniqueItems: true
           items:
@@ -2632,6 +2633,7 @@ components:
           pattern: ^\+[1-9][0-9]{1,14}$
           example: "+15551234567"
     CloseRequest:
+      title: CloseRequest
       type: object
       required:
         - outcome

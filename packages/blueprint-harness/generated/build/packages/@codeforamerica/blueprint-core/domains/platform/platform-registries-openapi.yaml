@@ -130,7 +130,7 @@ paths:
       - name: entryId
         in: path
         required: true
-        description: The entry's stable id, e.g. `snap-processing-clock`.
+        description: The entry's stable id, e.g. `resolution_notice`.
         schema:
           type: string
     get:

@@ -4,9 +4,12 @@ export type ClientOptions = {
     baseURL: 'http://localhost:1080/platform' | (string & {});
 };
 
+/**
+ * Event
+ */
 export type Event = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -41,7 +44,7 @@ export type Event = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -67,17 +70,17 @@ export type Event = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -110,9 +113,12 @@ export type EventList = {
      */
     hasNext?: boolean;
 } & {
+    /**
+     * Event
+     */
     items: Array<{
         /**
-         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
          *
          */
         type: string;
@@ -147,7 +153,7 @@ export type EventList = {
          */
         id: string;
         /**
-         * Domain base path that produced the event (e.g., /intake, /workflow).
+         * Domain base path that produced the event (e.g., /tickets, /orders).
          */
         source: string;
         /**
@@ -173,17 +179,17 @@ export type EventList = {
          */
         causationid?: string | null;
         /**
-         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
          *
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
          *
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -528,18 +534,18 @@ export type MetricListWritable = {
 };
 
 /**
- * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
+ * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
  *
  */
 export type TypeFilter = string;
 
 /**
- * Filter by CloudEvents source (the domain that produced the event, e.g., `/intake`, `/workflow`).
+ * Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
  */
 export type SourceFilter = string;
 
 /**
- * Filter by CloudEvents subject — the entity ID the event pertains to. Because every domain uses the same subject for the same entity, this returns a complete cross-domain timeline for that entity.
+ * Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.
  *
  */
 export type SubjectFilter = string;
@@ -557,8 +563,8 @@ export type MetricIdParam = string;
 /**
  * Which records the metric counts, in the `q` search syntax, on the
  * metric's dimensions only. For example,
- * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab programType:snap,tanf`
- * counts the records in that queue for SNAP or TANF.
+ * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
+ * counts the records in that queue with high or urgent priority.
  *
  */
 export type MetricQueryParam = string;
@@ -607,9 +613,9 @@ export type ListEventsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -627,10 +633,10 @@ export type ListEventsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -639,19 +645,19 @@ export type ListEventsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -668,8 +674,8 @@ export type ListEventsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -705,8 +711,8 @@ export type ListEventsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -717,16 +723,16 @@ export type ListEventsData = {
          */
         sort?: string;
         /**
-         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
+         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
          *
          */
         type?: string;
         /**
-         * Filter by CloudEvents source (the domain that produced the event, e.g., `/intake`, `/workflow`).
+         * Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
          */
         source?: string;
         /**
-         * Filter by CloudEvents subject — the entity ID the event pertains to. Because every domain uses the same subject for the same entity, this returns a complete cross-domain timeline for that entity.
+         * Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.
          *
          */
         subject?: string;
@@ -825,9 +831,12 @@ export type ListEventsResponses = {
          */
         hasNext?: boolean;
     } & {
+        /**
+         * Event
+         */
         items: Array<{
             /**
-             * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+             * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
              *
              */
             type: string;
@@ -862,7 +871,7 @@ export type ListEventsResponses = {
              */
             id: string;
             /**
-             * Domain base path that produced the event (e.g., /intake, /workflow).
+             * Domain base path that produced the event (e.g., /tickets, /orders).
              */
             source: string;
             /**
@@ -888,17 +897,17 @@ export type ListEventsResponses = {
              */
             causationid?: string | null;
             /**
-             * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+             * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
              *
              */
             partitionkey?: string | null;
             /**
-             * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+             * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
              *
              */
             authid?: string | null;
             /**
-             * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+             * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
              *
              */
             authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -915,9 +924,12 @@ export type ListEventsResponses = {
 export type ListEventsResponse = ListEventsResponses[keyof ListEventsResponses];
 
 export type PublishEventData = {
+    /**
+     * Event
+     */
     body: {
         /**
-         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
          *
          */
         type: string;
@@ -952,7 +964,7 @@ export type PublishEventData = {
          */
         id: string;
         /**
-         * Domain base path that produced the event (e.g., /intake, /workflow).
+         * Domain base path that produced the event (e.g., /tickets, /orders).
          */
         source: string;
         /**
@@ -978,17 +990,17 @@ export type PublishEventData = {
          */
         causationid?: string | null;
         /**
-         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
          *
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
          *
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -1068,11 +1080,13 @@ export type PublishEventError = PublishEventErrors[keyof PublishEventErrors];
 
 export type PublishEventResponses = {
     /**
+     * Event
+     *
      * Event published successfully.
      */
     201: {
         /**
-         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
          *
          */
         type: string;
@@ -1107,7 +1121,7 @@ export type PublishEventResponses = {
          */
         id: string;
         /**
-         * Domain base path that produced the event (e.g., /intake, /workflow).
+         * Domain base path that produced the event (e.g., /tickets, /orders).
          */
         source: string;
         /**
@@ -1133,17 +1147,17 @@ export type PublishEventResponses = {
          */
         causationid?: string | null;
         /**
-         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
          *
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
          *
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -1169,16 +1183,16 @@ export type StreamEventsData = {
     path?: never;
     query?: {
         /**
-         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
+         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
          *
          */
         type?: string;
         /**
-         * Filter by CloudEvents source (the domain that produced the event, e.g., `/intake`, `/workflow`).
+         * Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
          */
         source?: string;
         /**
-         * Filter by CloudEvents subject — the entity ID the event pertains to. Because every domain uses the same subject for the same entity, this returns a complete cross-domain timeline for that entity.
+         * Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.
          *
          */
         subject?: string;
@@ -1231,11 +1245,13 @@ export type StreamEventsError = StreamEventsErrors[keyof StreamEventsErrors];
 
 export type StreamEventsResponses = {
     /**
+     * Event
+     *
      * SSE stream of domain events.
      */
     200: {
         /**
-         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
          *
          */
         type: string;
@@ -1270,7 +1286,7 @@ export type StreamEventsResponses = {
          */
         id: string;
         /**
-         * Domain base path that produced the event (e.g., /intake, /workflow).
+         * Domain base path that produced the event (e.g., /tickets, /orders).
          */
         source: string;
         /**
@@ -1296,17 +1312,17 @@ export type StreamEventsResponses = {
          */
         causationid?: string | null;
         /**
-         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
          *
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
          *
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -1378,11 +1394,13 @@ export type GetEventError = GetEventErrors[keyof GetEventErrors];
 
 export type GetEventResponses = {
     /**
+     * Event
+     *
      * Domain event retrieved successfully.
      */
     200: {
         /**
-         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+         * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
          *
          */
         type: string;
@@ -1417,7 +1435,7 @@ export type GetEventResponses = {
          */
         id: string;
         /**
-         * Domain base path that produced the event (e.g., /intake, /workflow).
+         * Domain base path that produced the event (e.g., /tickets, /orders).
          */
         source: string;
         /**
@@ -1443,17 +1461,17 @@ export type GetEventResponses = {
          */
         causationid?: string | null;
         /**
-         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+         * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
          *
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+         * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
          *
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -1484,9 +1502,9 @@ export type ListMetricsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -1504,10 +1522,10 @@ export type ListMetricsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -1516,19 +1534,19 @@ export type ListMetricsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -1545,8 +1563,8 @@ export type ListMetricsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -1598,8 +1616,8 @@ export type ListMetricsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -1766,8 +1784,8 @@ export type GetMetricData = {
         /**
          * Which records the metric counts, in the `q` search syntax, on the
          * metric's dimensions only. For example,
-         * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab programType:snap,tanf`
-         * counts the records in that queue for SNAP or TANF.
+         * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
+         * counts the records in that queue with high or urgent priority.
          *
          */
         q?: string;
@@ -1943,9 +1961,9 @@ export type ListRegistryTypesData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -1963,10 +1981,10 @@ export type ListRegistryTypesData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -1975,19 +1993,19 @@ export type ListRegistryTypesData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -2004,8 +2022,8 @@ export type ListRegistryTypesData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -2049,8 +2067,8 @@ export type ListRegistryTypesData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -2154,9 +2172,9 @@ export type ListRegistryEntriesData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -2174,10 +2192,10 @@ export type ListRegistryEntriesData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -2186,19 +2204,19 @@ export type ListRegistryEntriesData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -2215,8 +2233,8 @@ export type ListRegistryEntriesData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -2260,8 +2278,8 @@ export type ListRegistryEntriesData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -2372,7 +2390,7 @@ export type GetRegistryEntryData = {
          */
         type: string;
         /**
-         * The entry's stable id, e.g. `snap-processing-clock`.
+         * The entry's stable id, e.g. `resolution_notice`.
          */
         entryId: string;
     };

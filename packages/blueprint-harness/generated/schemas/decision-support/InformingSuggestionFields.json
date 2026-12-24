@@ -23,7 +23,7 @@
     },
     "subjectType": {
       "type": "string",
-      "description": "What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.\n",
+      "description": "What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.\n",
       "enum": [
         "application_income",
         "application_member"
@@ -37,7 +37,7 @@
     "path": {
       "type": "string",
       "format": "json-pointer",
-      "description": "The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record."
+      "description": "The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record."
     },
     "category": {
       "type": "string",

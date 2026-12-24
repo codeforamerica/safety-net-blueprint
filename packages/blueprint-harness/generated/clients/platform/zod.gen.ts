@@ -2,6 +2,9 @@
 
 import { z } from 'zod';
 
+/**
+ * Event
+ */
 export const zEvent = z.object({
     type: z.string(),
     description: z.optional(z.string())
@@ -284,18 +287,18 @@ export const zMetricListWritable = z.object({
 }));
 
 /**
- * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
+ * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
  *
  */
 export const zTypeFilter = z.string();
 
 /**
- * Filter by CloudEvents source (the domain that produced the event, e.g., `/intake`, `/workflow`).
+ * Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
  */
 export const zSourceFilter = z.string();
 
 /**
- * Filter by CloudEvents subject — the entity ID the event pertains to. Because every domain uses the same subject for the same entity, this returns a complete cross-domain timeline for that entity.
+ * Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.
  *
  */
 export const zSubjectFilter = z.uuid();
@@ -313,8 +316,8 @@ export const zMetricIdParam = z.string();
 /**
  * Which records the metric counts, in the `q` search syntax, on the
  * metric's dimensions only. For example,
- * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab programType:snap,tanf`
- * counts the records in that queue for SNAP or TANF.
+ * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
+ * counts the records in that queue with high or urgent priority.
  *
  */
 export const zMetricQueryParam = z.string();
@@ -462,6 +465,8 @@ export const zPublishEventData = z.object({
 });
 
 /**
+ * Event
+ *
  * Event published successfully.
  */
 export const zPublishEventResponse = z.object({
@@ -519,6 +524,8 @@ export const zStreamEventsData = z.object({
 });
 
 /**
+ * Event
+ *
  * SSE stream of domain events.
  */
 export const zStreamEventsResponse = z.object({
@@ -571,6 +578,8 @@ export const zGetEventData = z.object({
 });
 
 /**
+ * Event
+ *
  * Domain event retrieved successfully.
  */
 export const zGetEventResponse = z.object({

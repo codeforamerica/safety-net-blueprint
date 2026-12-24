@@ -27,82 +27,102 @@ settingsSchema:
       additionalProperties: false
       properties:
         primary:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         secondary:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         secondary-light:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         secondary-lighter:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         accent-cool:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         accent-warm:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         accent-warm-lighter:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         base:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         base-light:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         base-lightest:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         info:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         info-lighter:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         success:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         success-lighter:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         warning:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         warning-lighter:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         error:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         error-lighter:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         emergency:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
         emergency-lighter:
+          title: color
           description: A CSS hex color, such as "#1d4f91".
           type: string
           pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
@@ -120,7 +140,7 @@ settingsSchema:
           type: string
           format: uri
     annotations:
-      description: Allowlist of annotation field types to display across all explorer views (data dictionary, annotations explorer, etc.). If absent, all annotation fields are shown. Use this to suppress internal or structural annotation types that are not meaningful to your audience.
+      description: Allowlist of annotation field types to display across all Explorer views (data dictionary, the annotations pages, etc.). If absent, all annotation fields are shown. Use this to suppress internal or structural annotation types that are not meaningful to your audience.
       type: array
       items:
         type: string
@@ -130,12 +150,9 @@ settingsSchema:
       type: string
       pattern: ^(?!/)(?!.*\.\.).+\.js$
     pages:
-      description: A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each Markdown page is rendered in the explorer's layout as an HTML page of the same name, titled by its first heading; anything else is copied as it is. Link a page from featured_links (e.g. pages/getting-started.html).
+      description: A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each Markdown page is rendered in the Explorer's layout as an HTML page of the same name, titled by its first heading; anything else is copied as it is. Link a page from featured_links (e.g. pages/getting-started.html).
       type: string
       pattern: ^(?!/)(?!.*\.\.)[^/]+(/[^/]+)*/?$
-    blueprint_pages:
-      description: Whether the site includes the Blueprint's own pages for state leadership (executive summary, adoption model, architecture principles), under authored/. Defaults to false.
-      type: boolean
     hide:
       description: "Sections the site leaves out: they aren't built, and the home page has no card for them."
       type: array
@@ -148,6 +165,7 @@ settingsSchema:
           - rules-docs
           - event-catalog
           - api-reference
+          - docs
           - scenarios
           - playground
       uniqueItems: true
@@ -169,11 +187,12 @@ settingsSchema:
           href:
             type: string
     featured_heading:
-      description: A label before the featured links (e.g. For state leadership). None by default.
+      description: A label before the featured links (e.g. For maintainers). None by default.
       type: string
       minLength: 1
   $defs:
     color:
+      title: color
       description: A CSS hex color, such as "#1d4f91".
       type: string
       pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
@@ -182,11 +201,14 @@ generators:
       - node
       - generators/curl-samples.js
     phase: build:core
+    description: Adds a curl sample to every operation.
   - command:
       - node
       - generators/typescript-samples.js
     phase: build:core
+    description: Adds a TypeScript sample to every operation, a call through the generated client.
   - command:
       - node
       - generators/site.js
     phase: build:validate
+    description: Writes a site documenting the contracts, with a mock that runs them in the page.

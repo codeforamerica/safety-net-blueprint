@@ -21,6 +21,7 @@ properties:
     type: array
     description: Metric definitions.
     items:
+      title: Metric
       type: object
       description: A single metric definition with source, aggregate, and optional targets.
       required:
@@ -49,12 +50,14 @@ properties:
         source:
           description: |
             Data source for count and ratio metrics. Required when aggregate is count or ratio.
+          title: MetricSource
           type: object
           required:
             - collection
           properties:
             collection:
               description: Which collection to query.
+              title: MetricCollection
               type: string
               enum:
                 - events
@@ -69,12 +72,14 @@ properties:
         total:
           description: |
             Denominator source for ratio metrics. When absent, defaults to all records in the same collection as source. Explicit total allows cross-collection ratios (e.g., release events / total tasks created).
+          title: MetricSource
           type: object
           required:
             - collection
           properties:
             collection:
               description: Which collection to query.
+              title: MetricCollection
               type: string
               enum:
                 - events
@@ -89,12 +94,14 @@ properties:
         from:
           description: |
             Start event source for duration metrics. Required when aggregate is duration.
+          title: MetricSource
           type: object
           required:
             - collection
           properties:
             collection:
               description: Which collection to query.
+              title: MetricCollection
               type: string
               enum:
                 - events
@@ -109,12 +116,14 @@ properties:
         to:
           description: |
             End event source for duration metrics. Required when aggregate is duration.
+          title: MetricSource
           type: object
           required:
             - collection
           properties:
             collection:
               description: Which collection to query.
+              title: MetricCollection
               type: string
               enum:
                 - events
@@ -141,6 +150,7 @@ properties:
         targets:
           type: array
           items:
+            title: MetricTarget
             type: object
             description: A threshold or goal for the metric.
             required:
@@ -186,6 +196,7 @@ properties:
     minItems: 1
 $defs:
   Metric:
+    title: Metric
     type: object
     description: A single metric definition with source, aggregate, and optional targets.
     required:
@@ -214,12 +225,14 @@ $defs:
       source:
         description: |
           Data source for count and ratio metrics. Required when aggregate is count or ratio.
+        title: MetricSource
         type: object
         required:
           - collection
         properties:
           collection:
             description: Which collection to query.
+            title: MetricCollection
             type: string
             enum:
               - events
@@ -234,12 +247,14 @@ $defs:
       total:
         description: |
           Denominator source for ratio metrics. When absent, defaults to all records in the same collection as source. Explicit total allows cross-collection ratios (e.g., release events / total tasks created).
+        title: MetricSource
         type: object
         required:
           - collection
         properties:
           collection:
             description: Which collection to query.
+            title: MetricCollection
             type: string
             enum:
               - events
@@ -254,12 +269,14 @@ $defs:
       from:
         description: |
           Start event source for duration metrics. Required when aggregate is duration.
+        title: MetricSource
         type: object
         required:
           - collection
         properties:
           collection:
             description: Which collection to query.
+            title: MetricCollection
             type: string
             enum:
               - events
@@ -274,12 +291,14 @@ $defs:
       to:
         description: |
           End event source for duration metrics. Required when aggregate is duration.
+        title: MetricSource
         type: object
         required:
           - collection
         properties:
           collection:
             description: Which collection to query.
+            title: MetricCollection
             type: string
             enum:
               - events
@@ -306,6 +325,7 @@ $defs:
       targets:
         type: array
         items:
+          title: MetricTarget
           type: object
           description: A threshold or goal for the metric.
           required:
@@ -349,6 +369,7 @@ $defs:
         minItems: 1
     additionalProperties: false
   MetricSource:
+    title: MetricSource
     type: object
     description: A filtered collection query.
     required:
@@ -356,6 +377,7 @@ $defs:
     properties:
       collection:
         description: Which collection to query.
+        title: MetricCollection
         type: string
         enum:
           - events
@@ -368,6 +390,7 @@ $defs:
           Optional CEL condition that reads each record as `item` (e.g., `item.type == "workflow.task.created"`). When provided, only records where the condition evaluates to true are included. Reading a field the record doesn't have is an error, and the record does not match; test for one with has() (e.g., `!has(item.assignedToId)` for an unassigned task).
     additionalProperties: false
   MetricTarget:
+    title: MetricTarget
     type: object
     description: A threshold or goal for the metric.
     required:

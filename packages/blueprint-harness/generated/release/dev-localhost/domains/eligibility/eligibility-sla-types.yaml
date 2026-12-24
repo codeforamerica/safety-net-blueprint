@@ -7,4 +7,4 @@ slaTypes:
       amount: 7
       unit: days
     warningThresholdPercent: 70
-    pauseWhen: object.status == "complete"
+    completedWhen: object.status == "completed"

@@ -562,6 +562,7 @@ components:
             `client`, `startedAt` and `consentGiven` for a new transcript. id, status,
             createdAt and updatedAt are set by the server.
     AtRequest:
+      title: AtRequest
       type: object
       additionalProperties: false
       required:
@@ -574,6 +575,7 @@ components:
           format: date-time
           description: When it happened, by the client's clock.
     ResumeRequest:
+      title: ResumeRequest
       type: object
       additionalProperties: false
       required:

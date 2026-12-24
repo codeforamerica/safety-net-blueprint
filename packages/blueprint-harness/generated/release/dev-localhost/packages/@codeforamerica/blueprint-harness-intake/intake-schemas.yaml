@@ -1,5 +1,6 @@
 $defs:
   IncomeSource:
+    title: IncomeSource
     description: Income reported by a household member. Type discriminator determines the variant.
     oneOf:
       - $ref: "#/$defs/EmploymentIncome"
@@ -12,6 +13,7 @@ $defs:
         self_employment: "#/$defs/SelfEmploymentIncome"
         benefit: "#/$defs/BenefitIncome"
   EmploymentIncome:
+    title: EmploymentIncome
     type: object
     description: Income from wages or salary employment.
     required:
@@ -30,6 +32,7 @@ $defs:
         minimum: 0
         description: Monthly gross income before deductions (dollars).
   SelfEmploymentIncome:
+    title: SelfEmploymentIncome
     type: object
     description: Income from self-employment or a sole proprietorship.
     required:
@@ -48,6 +51,7 @@ $defs:
         minimum: 0
         description: Monthly net income after business expenses (dollars).
   BenefitIncome:
+    title: BenefitIncome
     type: object
     description: Income from a government benefit program.
     required:

@@ -8,11 +8,11 @@ slaTypes:
       unit: days
     warningThresholdPercent: 80
     autoAssignWhen: "\"snap\" in object.programsAppliedFor"
-    pauseWhen: object.status in ["withdrawn"]
+    completedWhen: object.status in ["withdrawn", "closed"]
   - id: medicaid_standard
     name: Medicaid Standard Processing
     duration:
       amount: 45
       unit: days
     warningThresholdPercent: 80
-    pauseWhen: object.status in ["withdrawn"]
+    completedWhen: object.status in ["withdrawn", "closed"]

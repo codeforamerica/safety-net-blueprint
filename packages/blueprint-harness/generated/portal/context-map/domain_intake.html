@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Blueprint Harness — Intake</title>
@@ -8,6 +8,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -29,7 +30,7 @@
     #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
 
     /* Nav links */
-    a.nav-link {
+    a.nav-link, span.nav-link {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
       padding: 4px 0.75rem; font-size: 11px;
       color: rgba(255,255,255,0.65); text-decoration: none;
@@ -45,6 +46,18 @@
       font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
       color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
     }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
     .nav-count {
       font-size: 0.65rem; font-weight: 400;
       background: rgba(255,255,255,0.15); border-radius: 8px;
@@ -73,31 +86,60 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
+    a { color: var(--color-secondary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: 12px; background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 3px; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
   .ctx-panel p { font-size:14px; line-height:1.6; }
   .ctx-panel { background:#FFFFFF; border:1px solid var(--color-accent-warm); border-radius:8px; padding:16px 20px; margin-bottom:16px; }
   .ctx-panel h2 { font-size:15px; margin:0 0 12px; }
-  .ctx-legend { display:flex; gap:16px; justify-content:flex-end; font-size:12px; color:var(--color-base-light); margin-bottom:8px; }
+  .ctx-intro { color:var(--color-base-light); margin:-6px 0 12px; }
+  .ctx-legend { display:flex; align-items:baseline; font-size:12px; color:var(--color-base-light); margin-bottom:6px; }
+  .ctx-legend b { color:var(--color-base); flex:none; width:5.5rem; }
+  .ctx-legend > div { display:flex; flex-wrap:wrap; gap:6px 16px; }
+  .ctx-legend span { display:inline-flex; align-items:center; gap:6px; }
   .ctx-none { font-size:13px; color:var(--color-base-light); }
-  .ctx-relationships { font-size:13px; border-collapse:collapse; margin-top:12px; }
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:12.5px; padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:13px; color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
+  .ctx-relationships { font-size:13px; border-collapse:collapse; margin-top:12px; width:100%; }
   .ctx-relationships th { text-align:left; font-weight:700; color:var(--color-base-light); padding:4px 16px 4px 0; }
   .ctx-relationships td { padding:4px 16px 4px 0; border-top:1px solid var(--color-accent-warm); }
-  .ctx-note { font-size:12px !important; color:var(--color-base-light); margin:8px 0 0; }
 
   </style>
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Intake" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Intake</span><a href="../context-map/domain_intake.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../rules-docs/intake-interviewFlags.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../data-dictionaries/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../annotations-explorer/intake.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end --><!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../playground/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a><a href="../docs/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);"><a href="../index.html" style="color:inherit;text-decoration:none;">Domain</a></span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Intake</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"><!-- end --><!-- /end --></span></div><nav class="context-tabs" aria-label="Intake" style="display:flex;gap:1.25rem;overflow-x:auto;font-size:13px;margin-top:0.25rem;"><a href="../context-map/domain_intake.html" aria-current="page" style="color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:700;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../state-machine-docs/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../rules-docs/intake-interviewFlags.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../annotations-explorer/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a></nav></header><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
     <nav id="sidebar">
       
+      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          aria-label="Filter navigation" />
+      </div>
       <div id="sidebar-nav">
         
-    <!-- context links --><div class="nav-section"><div class="nav-section-label">Intake</div><a class="nav-link nav-active" href="../context-map/domain_intake.html">Overview</a><a class="nav-link" href="../api-reference/intake.html">Reference</a><a class="nav-link" href="../state-machine-docs/intake.html">State machines</a><a class="nav-link" href="../event-catalog/intake.html">Events</a><a class="nav-link" href="../rules-docs/intake-interviewFlags.html">Rules</a><a class="nav-link" href="../data-dictionaries/intake.html">Data dictionary</a><a class="nav-link" href="../annotations-explorer/intake.html">Annotations</a></div><!-- /context links -->
     <div class="nav-section">
-      <div class="nav-section-label">Other contexts</div>
+      <div class="nav-section-label">Intake</div>
+      <a class="nav-link" href="#about">About</a>
+      <a class="nav-link" href="#relationships">Context map</a>
+      <a class="nav-link" href="#needs">What it needs</a>
+      <a class="nav-link" href="#adds">What it adds to the build</a>
+      <a class="nav-link" href="#files">Files</a>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Other domains</div>
       <a class="nav-link" href="domain_decision_support.html">Decision Support</a>
       <a class="nav-link" href="domain_document_management.html">Document Management</a>
       <a class="nav-link" href="domain_eligibility.html">Eligibility</a>
@@ -107,63 +149,82 @@
       </div>
     </nav>
     <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
       
-    <section id="about" class="ctx-panel"><div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Application intake and eligibility screening.</p></div></div><p style="margin:.5rem 0 0;font-size:14px;">Records: <a href="../data-dictionaries/intake.html#sec-Application">Application</a>, <a href="../data-dictionaries/intake.html#sec-IncomeVerification">IncomeVerification</a>, <a href="../data-dictionaries/intake.html#sec-ApplicationIncome">ApplicationIncome</a>, <a href="../data-dictionaries/intake.html#sec-Interview">Interview</a>, <a href="../data-dictionaries/intake.html#sec-ApplicationMember">ApplicationMember</a>, ReviewProgress.</p></section>
+    <section id="about" class="ctx-panel"><h2>About</h2><div><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Application intake and eligibility screening.</p></div></div><p style="margin:.5rem 0 0;font-size:14px;">Resources: <a href="../data-dictionaries/intake.html#sec-Application">Application</a>, <a href="../data-dictionaries/intake.html#sec-IncomeVerification">IncomeVerification</a>, <a href="../data-dictionaries/intake.html#sec-ApplicationIncome">ApplicationIncome</a>, <a href="../data-dictionaries/intake.html#sec-Interview">Interview</a>, <a href="../data-dictionaries/intake.html#sec-ApplicationMember">ApplicationMember</a>, ReviewProgress.</p></section>
     <section id="relationships" class="ctx-panel">
-      <h2>Relationships</h2>
-      <div class="ctx-legend"><span>→ depends on</span><span style="color:var(--color-accent-cool)">⚡ listens to its events</span><span style="color:var(--color-primary)">⇄ calls its API</span><span style="color:#64748b">↗ uses its records or schemas</span><span>SK shares definitions</span></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="-237 -237 474 474" width="100%" style="display:block;max-width:474px;margin:0 auto;" role="img" aria-label="Intake and the domains it exchanges calls, events or references with, or shares a kernel with">
-<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--color-accent-warm)"/></marker></defs>
-<line x1="48.6" y1="58.5" x2="100.1" y2="110.0" style="stroke:var(--color-accent-warm)" stroke-width="2" marker-end="url(#nb-arrow)"/>
-<text x="64.5" y="98.2" text-anchor="end" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:var(--color-primary)">⇄</tspan></text>
-<line x1="58.5" y1="48.6" x2="110.0" y2="100.1" style="stroke:var(--color-accent-warm)" stroke-width="2" marker-start="url(#nb-arrow)"/>
-<text x="94.2" y="68.5" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:#64748b">↗</tspan></text>
-<line x1="-53.5" y1="53.5" x2="-105.1" y2="105.1" style="stroke:var(--color-accent-warm)" stroke-width="2" marker-end="url(#nb-arrow)"/>
-<text x="-69.4" y="93.2" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:#64748b">↗</tspan></text>
-<line x1="-53.5" y1="-53.5" x2="-105.1" y2="-105.1" style="stroke:var(--color-accent-warm)" stroke-width="2" marker-start="url(#nb-arrow)"/>
-<text x="-69.4" y="-85.2" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:var(--color-accent-cool)">⚡</tspan> <tspan style="fill:#64748b">↗</tspan> <tspan style="fill:#64748b">SK</tspan></text>
-<line x1="53.5" y1="-53.5" x2="105.1" y2="-105.1" style="stroke:var(--color-accent-warm)" stroke-width="2" marker-start="url(#nb-arrow)"/>
-<text x="89.2" y="-65.4" text-anchor="start" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:#64748b">↗</tspan></text>
+      <h2>Context map</h2>
+      <p class="ctx-intro">How Intake relates to other domains.</p>
+      <div class="ctx-legend"><b>Relationship</b><div><span><svg width="30" height="12" viewBox="0 0 30 12" aria-hidden="true" style="vertical-align:middle;"><line x1="1" y1="6" x2="24" y2="6" style="stroke:var(--color-base-light)" stroke-width="2"/><path d="M22,2L29,6L22,10z" style="fill:var(--color-base-light)"/></svg> Conformist: depends on the other domain, using its contract as published</span></div></div><div class="ctx-legend"><b>How</b><div><span style="color:var(--color-accent-cool)">⚡ listens to its events</span><span style="color:var(--color-primary)">⇄ calls its API</span><span style="color:#64748b">↗ uses its resources, schemas or registries</span></div></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="-307 -345 665 690" width="100%" style="display:block;max-width:665px;" role="img" aria-label="Intake and the domains it exchanges calls, events or references with, or shares a kernel with">
+<defs><marker id="nb-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--color-base-light)"/></marker></defs>
+<line x1="73.3" y1="-6.5" x2="210.6" y2="-6.5" style="stroke:var(--color-base-light)" stroke-width="2" marker-end="url(#nb-arrow)"/>
+<rect x="102.5" y="-15.5" width="24" height="18" rx="9" style="fill:#FFFFFF;stroke:var(--color-base-light)" stroke-width="1"/>
+<text x="114.5" y="-2.0" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:var(--color-primary)">⇄</tspan></text>
+<line x1="73.3" y1="6.5" x2="210.6" y2="6.5" style="stroke:var(--color-base-light)" stroke-width="2" marker-start="url(#nb-arrow)"/>
+<rect x="157.4" y="-2.5" width="24" height="18" rx="9" style="fill:#FFFFFF;stroke:var(--color-base-light)" stroke-width="1"/>
+<text x="169.4" y="11.0" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:#64748b">↗</tspan></text>
+<line x1="23.1" y1="71.2" x2="64.7" y2="199.1" style="stroke:var(--color-base-light)" stroke-width="2" marker-end="url(#nb-arrow)"/>
+<rect x="31.9" y="126.1" width="24" height="18" rx="9" style="fill:#FFFFFF;stroke:var(--color-base-light)" stroke-width="1"/>
+<text x="43.9" y="139.6" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:#64748b">↗</tspan></text>
+<line x1="-64.6" y1="46.9" x2="-166.1" y2="120.7" style="stroke:var(--color-base-light)" stroke-width="2" marker-start="url(#nb-arrow)"/>
+<rect x="-136.4" y="74.8" width="42" height="18" rx="9" style="fill:#FFFFFF;stroke:var(--color-base-light)" stroke-width="1"/>
+<text x="-115.4" y="88.3" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:var(--color-accent-cool)">⚡</tspan> <tspan style="fill:#64748b">↗</tspan></text>
+<line x1="-64.6" y1="-46.9" x2="-166.1" y2="-120.7" style="stroke:var(--color-base-light)" stroke-width="2" marker-end="url(#nb-arrow)"/>
+<rect x="-127.4" y="-92.8" width="24" height="18" rx="9" style="fill:#FFFFFF;stroke:var(--color-base-light)" stroke-width="1"/>
+<text x="-115.4" y="-79.3" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:#64748b">↗</tspan></text>
+<line x1="23.1" y1="-71.2" x2="64.7" y2="-199.1" style="stroke:var(--color-base-light)" stroke-width="2" marker-start="url(#nb-arrow)"/>
+<rect x="31.9" y="-144.1" width="24" height="18" rx="9" style="fill:#FFFFFF;stroke:var(--color-base-light)" stroke-width="1"/>
+<text x="43.9" y="-130.6" text-anchor="middle" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="13" font-weight="700"><tspan style="fill:#64748b">↗</tspan></text>
 <a href="domain_decision_support.html">
-<polygon points="203.9,180.5 148.5,212.5 93.1,180.5 93.1,116.5 148.5,84.5 203.9,116.5" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
-<text x="148.5" y="124.8" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Decision</text>
-<text x="148.5" y="140.8" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Support</text>
-<text x="148.5" y="161.8" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Suggestions put</text>
-<text x="148.5" y="173.8" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">in front of a</text>
-<text x="148.5" y="185.8" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">person, and…</text>
+<polygon points="325.4,32.0 270.0,64.0 214.6,32.0 214.6,-32.0 270.0,-64.0 325.4,-32.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="270.0" y="-23.7" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Decision</text>
+<text x="270.0" y="-7.7" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Support</text>
+<text x="270.0" y="13.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Suggestions put</text>
+<text x="270.0" y="25.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">in front of a</text>
+<text x="270.0" y="37.3" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">person, and…</text>
 </a>
 <a href="domain_document_management.html">
-<polygon points="-93.1,180.5 -148.5,212.5 -203.9,180.5 -203.9,116.5 -148.5,84.5 -93.1,116.5" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
-<text x="-148.5" y="124.8" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Document</text>
-<text x="-148.5" y="140.8" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Management</text>
-<text x="-148.5" y="161.8" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Uploading</text>
-<text x="-148.5" y="173.8" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">documents and</text>
-<text x="-148.5" y="185.8" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">reading back…</text>
+<polygon points="138.9,288.8 83.4,320.8 28.0,288.8 28.0,224.8 83.4,192.8 138.9,224.8" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="83.4" y="233.1" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Document</text>
+<text x="83.4" y="249.1" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Management</text>
+<text x="83.4" y="270.1" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Uploading</text>
+<text x="83.4" y="282.1" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">documents and</text>
+<text x="83.4" y="294.1" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">reading back…</text>
 </a>
 <a href="domain_eligibility.html">
-<polygon points="-93.1,-116.5 -148.5,-84.5 -203.9,-116.5 -203.9,-180.5 -148.5,-212.5 -93.1,-180.5" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
-<text x="-148.5" y="-164.2" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
-<text x="-148.5" y="-143.2" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
-<text x="-148.5" y="-131.2" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">determination</text>
-<text x="-148.5" y="-119.2" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">and benefit…</text>
+<polygon points="-163.0,190.7 -218.4,222.7 -273.9,190.7 -273.9,126.7 -218.4,94.7 -163.0,126.7" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="-218.4" y="143.0" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
+<text x="-218.4" y="164.0" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Eligibility</text>
+<text x="-218.4" y="176.0" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">determination</text>
+<text x="-218.4" y="188.0" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">and benefit…</text>
+</a>
+<a href="domain_platform.html">
+<polygon points="-163.0,-126.7 -218.4,-94.7 -273.9,-126.7 -273.9,-190.7 -218.4,-222.7 -163.0,-190.7" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="-218.4" y="-174.4" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Platform</text>
+<text x="-218.4" y="-153.4" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">The centralized</text>
+<text x="-218.4" y="-141.4" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">log of domain</text>
+<text x="-218.4" y="-129.4" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">events across…</text>
 </a>
 <a href="domain_transcription.html">
-<polygon points="203.9,-116.5 148.5,-84.5 93.1,-116.5 93.1,-180.5 148.5,-212.5 203.9,-180.5" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
-<text x="148.5" y="-164.2" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Transcription</text>
-<text x="148.5" y="-143.2" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">How a</text>
-<text x="148.5" y="-131.2" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">transcription</text>
-<text x="148.5" y="-119.2" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">session reaches…</text>
+<polygon points="138.9,-224.8 83.4,-192.8 28.0,-224.8 28.0,-288.8 83.4,-320.8 138.9,-288.8" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="2"/>
+<text x="83.4" y="-272.5" font-size="13" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Transcription</text>
+<text x="83.4" y="-251.5" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">How a</text>
+<text x="83.4" y="-239.5" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">transcription</text>
+<text x="83.4" y="-227.5" font-size="9" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">session reaches…</text>
 </a>
 <polygon points="69.3,40.0 0.0,80.0 -69.3,40.0 -69.3,-40.0 -0.0,-80.0 69.3,-40.0" style="fill:var(--color-secondary-lighter);stroke:var(--color-secondary)" stroke-width="3"/>
 <text x="0.0" y="-14.8" font-size="16" text-anchor="middle" font-weight="700" style="fill:#000000" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Intake</text>
 <text x="0.0" y="9.2" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">Application intake</text>
 <text x="0.0" y="21.2" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">and eligibility</text>
 <text x="0.0" y="33.2" font-size="9.5" text-anchor="middle" style="fill:#6b7280" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">screening.</text>
-</svg><table class="ctx-relationships"><thead><tr><th>Context</th><th>Kind</th><th>How</th></tr></thead><tbody><tr><td><a href="domain_decision_support.html">Decision Support</a></td><td>Conformist</td><td>Intake depends on Decision Support: calls createSuggestion, expireSuggestion</td></tr><tr><td><a href="domain_decision_support.html">Decision Support</a></td><td>Conformist</td><td>Decision Support depends on Intake: uses Interview, ApplicationMember, ApplicationIncome</td></tr><tr><td><a href="domain_document_management.html">Document Management</a></td><td>Conformist</td><td>Intake depends on Document Management: uses Document</td></tr><tr><td><a href="domain_eligibility.html">Eligibility</a></td><td>Conformist</td><td>Eligibility depends on Intake: listens to intake.application.submitted; uses Application</td></tr><tr><td><a href="domain_eligibility.html">Eligibility</a></td><td>Shared kernel</td><td>Intake and Eligibility share definitions from blueprint-harness-registries</td></tr><tr><td><a href="domain_transcription.html">Transcription</a></td><td>Conformist</td><td>Transcription depends on Intake: uses Interview</td></tr></tbody></table>
-      <p class="ctx-note">Conformist: uses the other context's contract as it's published. Shared kernel: both use the definitions of one package.</p>
+</svg><table class="ctx-relationships"><thead><tr><th>Domain</th><th>Relationship</th><th>How</th></tr></thead><tbody><tr><td><a href="domain_decision_support.html">Decision Support</a></td><td>Conformist</td><td>Intake depends on Decision Support: calls createSuggestion, expireSuggestion</td></tr><tr><td><a href="domain_decision_support.html">Decision Support</a></td><td>Conformist</td><td>Decision Support depends on Intake: uses Interview, ApplicationMember, ApplicationIncome</td></tr><tr><td><a href="domain_document_management.html">Document Management</a></td><td>Conformist</td><td>Intake depends on Document Management: uses Document</td></tr><tr><td><a href="domain_eligibility.html">Eligibility</a></td><td>Conformist</td><td>Eligibility depends on Intake: listens to intake.application.submitted; uses Application</td></tr><tr><td><a href="domain_platform.html">Platform</a></td><td>Conformist</td><td>Intake depends on Platform: uses patterns registry, policies registry</td></tr><tr><td><a href="domain_transcription.html">Transcription</a></td><td>Conformist</td><td>Transcription depends on Intake: uses Interview</td></tr></tbody></table>
     </section>
-    <section id="needs" class="ctx-panel"><h2>What it needs</h2><p style="margin:0;font-size:14px;">Settings, which a set gives under <code>packages</code> in its <code>blueprint.yaml</code>:</p><ul style="padding-left:1.25rem;margin:.25rem 0 .75rem;font-size:14px;line-height:1.7;"><li><code>receivedOn</code>: The schema in intake's API that each checklist's field of items received goes on, such as ApplicationWritable, which the build's generator (generators/checklist-fields.js) adds the field to.
- This set gives <code>&quot;ApplicationWritable&quot;</code>.</li></ul></section>
-    <section id="sources" class="ctx-panel"><h2>Made from</h2><ul style="list-style:none;padding:0;margin:0;font-size:13px;line-height:1.9;"><li>API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-openapi.yaml"><code>intake-openapi.yaml</code></a></li><li>State machine: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-state-machine.yaml"><code>intake-state-machine.yaml</code></a></li><li>Annotations: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-annotations.yaml"><code>intake-annotations.yaml</code></a></li><li>Compositions: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-compositions.yaml"><code>intake-compositions.yaml</code></a></li><li>Document Checklist: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/intake/intake-document-checklist.yaml"><code>intake-document-checklist.yaml</code></a></li><li>Metrics: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-metrics.yaml"><code>intake-metrics.yaml</code></a></li><li>Mock Data: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-mock-data.yaml"><code>intake-mock-data.yaml</code></a></li><li>Registry Suggestion Authors: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-registry-suggestion-authors.yaml"><code>intake-registry-suggestion-authors.yaml</code></a></li><li>Registry Suggestion Categories: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-registry-suggestion-categories.yaml"><code>intake-registry-suggestion-categories.yaml</code></a></li><li>Registry Suggestion Subjects: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-registry-suggestion-subjects.yaml"><code>intake-registry-suggestion-subjects.yaml</code></a></li><li>Rules: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-rules.yaml"><code>intake-rules.yaml</code></a></li><li>Rules Examples: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-rules-examples.yaml"><code>intake-rules-examples.yaml</code></a></li><li>Schemas: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-schemas.yaml"><code>intake-schemas.yaml</code></a></li><li>Sla Types: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-sla-types.yaml"><code>intake-sla-types.yaml</code></a></li></ul></section>
+    <section id="needs" class="ctx-panel"><h2>What it needs</h2><p style="margin:0;font-size:14px;">Settings, which each project using the package chooses for itself, so they're in the project's <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/blueprint.yaml" title="packages/blueprint-harness/blueprint.yaml">blueprint.yaml</a>, not the package's:</p><pre style="margin:.4rem 0 .5rem;padding:.5rem .75rem;background:var(--color-accent-warm-lighter);border:1px solid var(--color-accent-warm);border-radius:4px;font-size:12px;overflow-x:auto;"><code style="background:none;border:none;padding:0;">packages:
+  '@codeforamerica/blueprint-harness-intake':
+    receivedOn: ApplicationWritable
+</code></pre><ul style="padding-left:1.25rem;margin:.25rem 0 .75rem;font-size:14px;line-height:1.7;"><li><code>receivedOn</code> <span style="color:var(--color-base-light);">(string, default <code>ApplicationWritable</code>)</span>: The schema in intake's API that gets a field for each checklist, listing the checklist's items received so far.</li></ul></section>
+    <section id="adds" class="ctx-panel"><h2>What it adds to the build</h2><p style="margin:0;font-size:14px;">Contract types, each a schema that other files follow:</p><ul style="padding-left:1.25rem;margin:.25rem 0 .75rem;font-size:14px;line-height:1.7;"><li><a href="#file--codeforamerica-blueprint-harness-intake-contracts-schemas-checklist-schema-yaml">checklist-schema.yaml</a> (Checklist): The items someone works through for one task in a domain, such as the documents to collect for an application.</li></ul><p style="margin:0;font-size:14px;">Validators, which run checks the schemas can't:</p><ul style="padding-left:1.25rem;margin:.25rem 0 .75rem;font-size:14px;line-height:1.7;"><li><a href="#file--codeforamerica-blueprint-harness-intake-validators-checklists-js">validators/checklists.js</a>: Checks that each item's id is unique within its checklist.</li></ul><p style="margin:0;font-size:14px;">Generators, which add contracts or files to the build:</p><ul style="padding-left:1.25rem;margin:.25rem 0 .75rem;font-size:14px;line-height:1.7;"><li><a href="#file--codeforamerica-blueprint-harness-intake-generators-checklist-fields-js">generators/checklist-fields.js</a>, after the contracts load: Adds a field to applications for each checklist, listing the checklist's items received so far.</li></ul></section>
+    <section id="files" class="ctx-panel"><h2>Files</h2><p style="margin:0 0 .25rem;font-size:14px;">The package <code>@codeforamerica/blueprint-harness-intake</code>, in packages/blueprint-harness/packages/intake:</p><table class="ctx-tree"><tr><td class="ctx-file" style="padding-left:0.0rem">contracts/</td><td></td></tr><tr><td class="ctx-file" style="padding-left:1.1rem">overlays/</td><td></td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-overlays-enums-yaml"><td class="ctx-file" style="padding-left:2.2rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/overlays/enums.yaml">enums.yaml</a></td><td class="ctx-about">Changes applied to other contracts as they're built.</td></tr><tr><td class="ctx-file" style="padding-left:1.1rem">schemas/</td><td></td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-schemas-checklist-schema-yaml"><td class="ctx-file" style="padding-left:2.2rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/schemas/checklist-schema.yaml">checklist-<wbr>schema.yaml</a></td><td class="ctx-about">Defines a contract type, Checklist, which other files follow.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-schemas-household-yaml"><td class="ctx-file" style="padding-left:2.2rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/schemas/household.yaml">household.yaml</a></td><td class="ctx-about">Parts of an API, such as resource schemas and parameters, kept in a file of their own.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-schemas-shared-yaml"><td class="ctx-file" style="padding-left:2.2rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/schemas/shared.yaml">shared.yaml</a></td><td class="ctx-about">Parts of an API, such as resource schemas and parameters, kept in a file of their own.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-annotations-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-annotations.yaml">intake-<wbr>annotations.yaml</a></td><td class="ctx-about">Notes on a domain's fields, operations and states, such as the policies behind them.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-compositions-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-compositions.yaml">intake-<wbr>compositions.yaml</a></td><td class="ctx-about">Views that bring several resources together, read and changed as one.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-metrics-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-metrics.yaml">intake-<wbr>metrics.yaml</a></td><td class="ctx-about">Measures worked out from a domain's resources, such as how many records are in each state.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-mock-data-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-mock-data.yaml">intake-<wbr>mock-<wbr>data.yaml</a></td><td class="ctx-about">Sample resources the mock server starts with.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-openapi-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-openapi.yaml">intake-<wbr>openapi.yaml</a></td><td class="ctx-about">An API: its endpoints, and the resources they read and change, in OpenAPI.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-registry-suggestion-authors-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-registry-suggestion-authors.yaml">intake-<wbr>registry-<wbr>suggestion-<wbr>authors.yaml</a></td><td class="ctx-about">Adds entries to Decision Support's suggestion-authors registry.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-registry-suggestion-categories-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-registry-suggestion-categories.yaml">intake-<wbr>registry-<wbr>suggestion-<wbr>categories.yaml</a></td><td class="ctx-about">Adds entries to Decision Support's suggestion-categories registry.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-registry-suggestion-subjects-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-registry-suggestion-subjects.yaml">intake-<wbr>registry-<wbr>suggestion-<wbr>subjects.yaml</a></td><td class="ctx-about">Adds entries to Decision Support's suggestion-subjects registry.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-rules-examples-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-rules-examples.yaml">intake-<wbr>rules-<wbr>examples.yaml</a></td><td class="ctx-about">Example inputs for a domain's rules, to try them on and see what they decide.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-rules-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-rules.yaml">intake-<wbr>rules.yaml</a></td><td class="ctx-about">Decisions a domain makes, such as whether something qualifies, worked out from what it's given.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-schemas-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-schemas.yaml">intake-<wbr>schemas.yaml</a></td><td class="ctx-about">Parts of an API, such as resource schemas and parameters, kept in a file of their own.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-sla-types-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-sla-types.yaml">intake-<wbr>sla-<wbr>types.yaml</a></td><td class="ctx-about">Deadlines a domain's work must meet, such as how many days a record may stay in a state.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-contracts-intake-state-machine-yaml"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-state-machine.yaml">intake-<wbr>state-<wbr>machine.yaml</a></td><td class="ctx-about">A resource's states, and what it does when acted on or when an event arrives.</td></tr><tr><td class="ctx-file" style="padding-left:0.0rem">generators/</td><td></td></tr><tr id="file--codeforamerica-blueprint-harness-intake-generators-checklist-fields-js"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/generators/checklist-fields.js">checklist-<wbr>fields.js</a></td><td class="ctx-about">Generator: Adds a field to applications for each checklist, listing the checklist's items received so far.</td></tr><tr><td class="ctx-file" style="padding-left:0.0rem">validators/</td><td></td></tr><tr id="file--codeforamerica-blueprint-harness-intake-validators-checklists-js"><td class="ctx-file" style="padding-left:1.1rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/validators/checklists.js">checklists.js</a></td><td class="ctx-about">Validator: Checks that each item's id is unique within its checklist.</td></tr><tr id="file--codeforamerica-blueprint-harness-intake-blueprint-yaml"><td class="ctx-file" style="padding-left:0.0rem"><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/blueprint.yaml">blueprint.yaml</a></td><td class="ctx-about">Describes a package: where its contracts are, the settings a project can give it, and what it adds to the build.</td></tr></table></section>
     
     </main>
   </div>
@@ -232,10 +293,145 @@
       setActive(sections[0].id);
     })();
     
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
     // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
     // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
     (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
       function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
         const hash = window.location.hash;
         if (!hash) return;
         const el = document.getElementById(decodeURIComponent(hash.slice(1)));

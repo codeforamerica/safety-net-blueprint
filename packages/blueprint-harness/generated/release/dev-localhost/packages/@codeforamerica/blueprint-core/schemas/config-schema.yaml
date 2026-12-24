@@ -20,6 +20,7 @@ additionalProperties:
   $ref: "#/$defs/Catalog"
 $defs:
   Catalog:
+    title: Catalog
     type: object
     description: |
       Entries of one resource, seeded as records its API serves. The resource's schema declares `source`, the shared `ConfigSource`, which is `system` on these entries.

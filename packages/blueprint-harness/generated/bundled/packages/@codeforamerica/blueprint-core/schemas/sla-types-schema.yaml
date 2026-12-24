@@ -21,6 +21,7 @@ properties:
     type: array
     description: SLA type definitions.
     items:
+      title: SlaType
       type: object
       description: A single SLA type with duration and optional clock conditions.
       required:
@@ -30,12 +31,13 @@ properties:
       properties:
         id:
           type: string
-          description: Unique identifier for overlay targeting (e.g., snap_expedited).
+          description: Unique identifier for overlay targeting (e.g., first_response).
         name:
           type: string
           description: Human-readable label.
         duration:
           description: Clock duration.
+          title: Duration
           type: object
           required:
             - amount
@@ -50,7 +52,7 @@ properties:
                 - minutes
                 - hours
                 - days
-              description: Federal regulatory deadlines use days; operational SLAs may use hours or minutes.
+              description: Deadlines set by regulation or agreement usually use days; operational SLAs may use hours or minutes.
           additionalProperties: false
         warningThresholdPercent:
           type: integer
@@ -82,7 +84,7 @@ properties:
           type: string
           minLength: 1
           description: |
-            Optional CEL condition. When true, the SLA is marked completed. Defaults to resource status = completed.
+            Optional CEL condition. When true, the SLA is marked completed. Without it, the SLA never completes.
         resetWhen:
           type: string
           minLength: 1
@@ -92,6 +94,7 @@ properties:
     minItems: 1
 $defs:
   Duration:
+    title: Duration
     type: object
     description: A quantity with a time unit.
     required:
@@ -107,9 +110,10 @@ $defs:
           - minutes
           - hours
           - days
-        description: Federal regulatory deadlines use days; operational SLAs may use hours or minutes.
+        description: Deadlines set by regulation or agreement usually use days; operational SLAs may use hours or minutes.
     additionalProperties: false
   SlaType:
+    title: SlaType
     type: object
     description: A single SLA type with duration and optional clock conditions.
     required:
@@ -119,12 +123,13 @@ $defs:
     properties:
       id:
         type: string
-        description: Unique identifier for overlay targeting (e.g., snap_expedited).
+        description: Unique identifier for overlay targeting (e.g., first_response).
       name:
         type: string
         description: Human-readable label.
       duration:
         description: Clock duration.
+        title: Duration
         type: object
         required:
           - amount
@@ -139,7 +144,7 @@ $defs:
               - minutes
               - hours
               - days
-            description: Federal regulatory deadlines use days; operational SLAs may use hours or minutes.
+            description: Deadlines set by regulation or agreement usually use days; operational SLAs may use hours or minutes.
         additionalProperties: false
       warningThresholdPercent:
         type: integer
@@ -171,7 +176,7 @@ $defs:
         type: string
         minLength: 1
         description: |
-          Optional CEL condition. When true, the SLA is marked completed. Defaults to resource status = completed.
+          Optional CEL condition. When true, the SLA is marked completed. Without it, the SLA never completes.
       resetWhen:
         type: string
         minLength: 1

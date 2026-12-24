@@ -3,6 +3,7 @@ title: Application documents received
 description: Generated from domains/intake/intake-document-checklist.yaml, the Application documents checklist.
 $defs:
   Received:
+    title: Received
     type: array
     uniqueItems: true
     items:

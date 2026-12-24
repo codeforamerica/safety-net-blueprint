@@ -1,8 +1,11 @@
 {
+  "title": "Event",
   "allOf": [
     {
+      "title": "EventBase",
       "allOf": [
         {
+          "title": "EventRef",
           "type": "object",
           "required": [
             "type"
@@ -10,7 +13,7 @@
           "properties": {
             "type": {
               "type": "string",
-              "description": "Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.\n"
+              "description": "Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.\n"
             },
             "description": {
               "type": "string",
@@ -61,7 +64,7 @@
         },
         "source": {
           "type": "string",
-          "description": "Domain base path that produced the event (e.g., /intake, /workflow)."
+          "description": "Domain base path that produced the event (e.g., /tickets, /orders)."
         },
         "subject": {
           "type": "string",
@@ -99,14 +102,14 @@
             "null"
           ],
           "minLength": 1,
-          "description": "CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.\n"
+          "description": "CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.\n"
         },
         "authid": {
           "type": [
             "string",
             "null"
           ],
-          "description": "CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.\n"
+          "description": "CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.\n"
         },
         "authtype": {
           "type": [
@@ -122,7 +125,7 @@
             "unknown",
             null
           ],
-          "description": "CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.\n"
+          "description": "CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.\n"
         },
         "data": {
           "type": "object",

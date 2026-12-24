@@ -41,9 +41,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -61,10 +61,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -73,19 +73,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -102,8 +102,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -125,8 +125,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -141,7 +141,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -193,8 +193,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -272,6 +272,7 @@ paths:
                                 - mail
                               description: Channel through which the application was submitted.
                             address:
+                              title: Address
                               type: object
                               description: Mailing or residential address.
                               required:
@@ -296,6 +297,7 @@ paths:
                                   pattern: ^\d{5}(-\d{4})?$
                                   description: ZIP code or ZIP+4.
                             contactInfo:
+                              title: ContactInfo
                               type: object
                               description: Contact details for the primary applicant.
                               properties:
@@ -341,6 +343,7 @@ paths:
                               description: |
                                 Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                             applicationDocumentsReceived:
+                              title: Received
                               type: array
                               uniqueItems: true
                               items:
@@ -383,6 +386,7 @@ paths:
                               readOnly: true
                               description: |
                                 The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                              title: Household
                               type: object
                               properties:
                                 size:
@@ -403,6 +407,7 @@ paths:
                                 members:
                                   type: array
                                   items:
+                                    title: HouseholdMember
                                     type: object
                                     required:
                                       - id
@@ -419,6 +424,7 @@ paths:
                                 jobs:
                                   type: array
                                   items:
+                                    title: HouseholdJob
                                     type: object
                                     required:
                                       - id
@@ -435,6 +441,7 @@ paths:
                                 incomes:
                                   type: array
                                   items:
+                                    title: HouseholdIncome
                                     type: object
                                     required:
                                       - id
@@ -479,6 +486,7 @@ paths:
                                 expenses:
                                   type: array
                                   items:
+                                    title: HouseholdExpense
                                     type: object
                                     required:
                                       - type
@@ -556,7 +564,8 @@ paths:
                               readOnly: true
                               items:
                                 allOf:
-                                  - type: object
+                                  - title: SlaInfo
+                                    type: object
                                     description: |
                                       Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                                     additionalProperties: false
@@ -638,9 +647,11 @@ paths:
                                           - other
                                         description: Relationship of this member to the primary applicant.
                                       incomeSource:
+                                        title: IncomeSource
                                         description: Income reported by a household member. Type discriminator determines the variant.
                                         oneOf:
-                                          - type: object
+                                          - title: EmploymentIncome
+                                            type: object
                                             description: Income from wages or salary employment.
                                             required:
                                               - type
@@ -657,7 +668,8 @@ paths:
                                                 type: number
                                                 minimum: 0
                                                 description: Monthly gross income before deductions (dollars).
-                                          - type: object
+                                          - title: SelfEmploymentIncome
+                                            type: object
                                             description: Income from self-employment or a sole proprietorship.
                                             required:
                                               - type
@@ -674,7 +686,8 @@ paths:
                                                 type: number
                                                 minimum: 0
                                                 description: Monthly net income after business expenses (dollars).
-                                          - type: object
+                                          - title: BenefitIncome
+                                            type: object
                                             description: Income from a government benefit program.
                                             required:
                                               - type
@@ -743,6 +756,7 @@ paths:
                                                 enum:
                                                   - mail
                                               address:
+                                                title: Address
                                                 type: object
                                                 description: Mailing or residential address.
                                                 required:
@@ -1142,6 +1156,7 @@ paths:
                         - mail
                       description: Channel through which the application was submitted.
                     address:
+                      title: Address
                       type: object
                       description: Mailing or residential address.
                       required:
@@ -1166,6 +1181,7 @@ paths:
                           pattern: ^\d{5}(-\d{4})?$
                           description: ZIP code or ZIP+4.
                     contactInfo:
+                      title: ContactInfo
                       type: object
                       description: Contact details for the primary applicant.
                       properties:
@@ -1211,6 +1227,7 @@ paths:
                       description: |
                         Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                     applicationDocumentsReceived:
+                      title: Received
                       type: array
                       uniqueItems: true
                       items:
@@ -1233,7 +1250,8 @@ paths:
                           type: string
                           format: uri-reference
                           description: Link to the related Document resource.
-                - type: object
+                - title: NewId
+                  type: object
                   description: |
                     The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                   properties:
@@ -1288,6 +1306,7 @@ paths:
                           - mail
                         description: Channel through which the application was submitted.
                       address:
+                        title: Address
                         type: object
                         description: Mailing or residential address.
                         required:
@@ -1312,6 +1331,7 @@ paths:
                             pattern: ^\d{5}(-\d{4})?$
                             description: ZIP code or ZIP+4.
                       contactInfo:
+                        title: ContactInfo
                         type: object
                         description: Contact details for the primary applicant.
                         properties:
@@ -1357,6 +1377,7 @@ paths:
                         description: |
                           Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                       applicationDocumentsReceived:
+                        title: Received
                         type: array
                         uniqueItems: true
                         items:
@@ -1399,6 +1420,7 @@ paths:
                         readOnly: true
                         description: |
                           The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                        title: Household
                         type: object
                         properties:
                           size:
@@ -1419,6 +1441,7 @@ paths:
                           members:
                             type: array
                             items:
+                              title: HouseholdMember
                               type: object
                               required:
                                 - id
@@ -1435,6 +1458,7 @@ paths:
                           jobs:
                             type: array
                             items:
+                              title: HouseholdJob
                               type: object
                               required:
                                 - id
@@ -1451,6 +1475,7 @@ paths:
                           incomes:
                             type: array
                             items:
+                              title: HouseholdIncome
                               type: object
                               required:
                                 - id
@@ -1495,6 +1520,7 @@ paths:
                           expenses:
                             type: array
                             items:
+                              title: HouseholdExpense
                               type: object
                               required:
                                 - type
@@ -1572,7 +1598,8 @@ paths:
                         readOnly: true
                         items:
                           allOf:
-                            - type: object
+                            - title: SlaInfo
+                              type: object
                               description: |
                                 Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                               additionalProperties: false
@@ -1654,9 +1681,11 @@ paths:
                                     - other
                                   description: Relationship of this member to the primary applicant.
                                 incomeSource:
+                                  title: IncomeSource
                                   description: Income reported by a household member. Type discriminator determines the variant.
                                   oneOf:
-                                    - type: object
+                                    - title: EmploymentIncome
+                                      type: object
                                       description: Income from wages or salary employment.
                                       required:
                                         - type
@@ -1673,7 +1702,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly gross income before deductions (dollars).
-                                    - type: object
+                                    - title: SelfEmploymentIncome
+                                      type: object
                                       description: Income from self-employment or a sole proprietorship.
                                       required:
                                         - type
@@ -1690,7 +1720,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly net income after business expenses (dollars).
-                                    - type: object
+                                    - title: BenefitIncome
+                                      type: object
                                       description: Income from a government benefit program.
                                       required:
                                         - type
@@ -1759,6 +1790,7 @@ paths:
                                           enum:
                                             - mail
                                         address:
+                                          title: Address
                                           type: object
                                           description: Mailing or residential address.
                                           required:
@@ -2197,6 +2229,7 @@ paths:
                           - mail
                         description: Channel through which the application was submitted.
                       address:
+                        title: Address
                         type: object
                         description: Mailing or residential address.
                         required:
@@ -2221,6 +2254,7 @@ paths:
                             pattern: ^\d{5}(-\d{4})?$
                             description: ZIP code or ZIP+4.
                       contactInfo:
+                        title: ContactInfo
                         type: object
                         description: Contact details for the primary applicant.
                         properties:
@@ -2266,6 +2300,7 @@ paths:
                         description: |
                           Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                       applicationDocumentsReceived:
+                        title: Received
                         type: array
                         uniqueItems: true
                         items:
@@ -2308,6 +2343,7 @@ paths:
                         readOnly: true
                         description: |
                           The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                        title: Household
                         type: object
                         properties:
                           size:
@@ -2328,6 +2364,7 @@ paths:
                           members:
                             type: array
                             items:
+                              title: HouseholdMember
                               type: object
                               required:
                                 - id
@@ -2344,6 +2381,7 @@ paths:
                           jobs:
                             type: array
                             items:
+                              title: HouseholdJob
                               type: object
                               required:
                                 - id
@@ -2360,6 +2398,7 @@ paths:
                           incomes:
                             type: array
                             items:
+                              title: HouseholdIncome
                               type: object
                               required:
                                 - id
@@ -2404,6 +2443,7 @@ paths:
                           expenses:
                             type: array
                             items:
+                              title: HouseholdExpense
                               type: object
                               required:
                                 - type
@@ -2481,7 +2521,8 @@ paths:
                         readOnly: true
                         items:
                           allOf:
-                            - type: object
+                            - title: SlaInfo
+                              type: object
                               description: |
                                 Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                               additionalProperties: false
@@ -2563,9 +2604,11 @@ paths:
                                     - other
                                   description: Relationship of this member to the primary applicant.
                                 incomeSource:
+                                  title: IncomeSource
                                   description: Income reported by a household member. Type discriminator determines the variant.
                                   oneOf:
-                                    - type: object
+                                    - title: EmploymentIncome
+                                      type: object
                                       description: Income from wages or salary employment.
                                       required:
                                         - type
@@ -2582,7 +2625,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly gross income before deductions (dollars).
-                                    - type: object
+                                    - title: SelfEmploymentIncome
+                                      type: object
                                       description: Income from self-employment or a sole proprietorship.
                                       required:
                                         - type
@@ -2599,7 +2643,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly net income after business expenses (dollars).
-                                    - type: object
+                                    - title: BenefitIncome
+                                      type: object
                                       description: Income from a government benefit program.
                                       required:
                                         - type
@@ -2668,6 +2713,7 @@ paths:
                                           enum:
                                             - mail
                                         address:
+                                          title: Address
                                           type: object
                                           description: Mailing or residential address.
                                           required:
@@ -3039,6 +3085,7 @@ paths:
                         - mail
                       description: Channel through which the application was submitted.
                     address:
+                      title: Address
                       type: object
                       description: Mailing or residential address.
                       required:
@@ -3063,6 +3110,7 @@ paths:
                           pattern: ^\d{5}(-\d{4})?$
                           description: ZIP code or ZIP+4.
                     contactInfo:
+                      title: ContactInfo
                       type: object
                       description: Contact details for the primary applicant.
                       properties:
@@ -3108,6 +3156,7 @@ paths:
                       description: |
                         Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                     applicationDocumentsReceived:
+                      title: Received
                       type: array
                       uniqueItems: true
                       items:
@@ -3169,6 +3218,7 @@ paths:
                           - mail
                         description: Channel through which the application was submitted.
                       address:
+                        title: Address
                         type: object
                         description: Mailing or residential address.
                         required:
@@ -3193,6 +3243,7 @@ paths:
                             pattern: ^\d{5}(-\d{4})?$
                             description: ZIP code or ZIP+4.
                       contactInfo:
+                        title: ContactInfo
                         type: object
                         description: Contact details for the primary applicant.
                         properties:
@@ -3238,6 +3289,7 @@ paths:
                         description: |
                           Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                       applicationDocumentsReceived:
+                        title: Received
                         type: array
                         uniqueItems: true
                         items:
@@ -3280,6 +3332,7 @@ paths:
                         readOnly: true
                         description: |
                           The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                        title: Household
                         type: object
                         properties:
                           size:
@@ -3300,6 +3353,7 @@ paths:
                           members:
                             type: array
                             items:
+                              title: HouseholdMember
                               type: object
                               required:
                                 - id
@@ -3316,6 +3370,7 @@ paths:
                           jobs:
                             type: array
                             items:
+                              title: HouseholdJob
                               type: object
                               required:
                                 - id
@@ -3332,6 +3387,7 @@ paths:
                           incomes:
                             type: array
                             items:
+                              title: HouseholdIncome
                               type: object
                               required:
                                 - id
@@ -3376,6 +3432,7 @@ paths:
                           expenses:
                             type: array
                             items:
+                              title: HouseholdExpense
                               type: object
                               required:
                                 - type
@@ -3453,7 +3510,8 @@ paths:
                         readOnly: true
                         items:
                           allOf:
-                            - type: object
+                            - title: SlaInfo
+                              type: object
                               description: |
                                 Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                               additionalProperties: false
@@ -3535,9 +3593,11 @@ paths:
                                     - other
                                   description: Relationship of this member to the primary applicant.
                                 incomeSource:
+                                  title: IncomeSource
                                   description: Income reported by a household member. Type discriminator determines the variant.
                                   oneOf:
-                                    - type: object
+                                    - title: EmploymentIncome
+                                      type: object
                                       description: Income from wages or salary employment.
                                       required:
                                         - type
@@ -3554,7 +3614,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly gross income before deductions (dollars).
-                                    - type: object
+                                    - title: SelfEmploymentIncome
+                                      type: object
                                       description: Income from self-employment or a sole proprietorship.
                                       required:
                                         - type
@@ -3571,7 +3632,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly net income after business expenses (dollars).
-                                    - type: object
+                                    - title: BenefitIncome
+                                      type: object
                                       description: Income from a government benefit program.
                                       required:
                                         - type
@@ -3640,6 +3702,7 @@ paths:
                                           enum:
                                             - mail
                                         address:
+                                          title: Address
                                           type: object
                                           description: Mailing or residential address.
                                           required:
@@ -4151,9 +4214,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -4171,10 +4234,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -4183,19 +4246,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -4212,8 +4275,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -4235,8 +4298,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -4251,7 +4314,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -4472,7 +4535,8 @@ paths:
                         - semimonthly
                         - monthly
                       description: For a pay stub, how often the pay it shows is paid.
-                - type: object
+                - title: NewId
+                  type: object
                   description: |
                     The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                   properties:
@@ -4879,9 +4943,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -4899,10 +4963,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -4911,19 +4975,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -4940,8 +5004,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -4963,8 +5027,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -4979,7 +5043,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -5229,7 +5293,8 @@ paths:
                           type: string
                           format: uri-reference
                           description: Link to the related ApplicationMember resource.
-                - type: object
+                - title: NewId
+                  type: object
                   description: |
                     The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                   properties:
@@ -5923,9 +5988,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -5943,10 +6008,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -5955,19 +6020,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -5984,8 +6049,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -6007,8 +6072,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -6023,7 +6088,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -6215,7 +6280,8 @@ paths:
                       type: string
                       format: date
                       description: The date the interview is scheduled for.
-                - type: object
+                - title: NewId
+                  type: object
                   description: |
                     The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                   properties:
@@ -6614,9 +6680,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -6634,10 +6700,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -6646,19 +6712,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -6675,8 +6741,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -6698,8 +6764,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -6714,7 +6780,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -6766,8 +6832,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -6839,9 +6905,11 @@ paths:
                                 - other
                               description: Relationship of this member to the primary applicant.
                             incomeSource:
+                              title: IncomeSource
                               description: Income reported by a household member. Type discriminator determines the variant.
                               oneOf:
-                                - type: object
+                                - title: EmploymentIncome
+                                  type: object
                                   description: Income from wages or salary employment.
                                   required:
                                     - type
@@ -6858,7 +6926,8 @@ paths:
                                       type: number
                                       minimum: 0
                                       description: Monthly gross income before deductions (dollars).
-                                - type: object
+                                - title: SelfEmploymentIncome
+                                  type: object
                                   description: Income from self-employment or a sole proprietorship.
                                   required:
                                     - type
@@ -6875,7 +6944,8 @@ paths:
                                       type: number
                                       minimum: 0
                                       description: Monthly net income after business expenses (dollars).
-                                - type: object
+                                - title: BenefitIncome
+                                  type: object
                                   description: Income from a government benefit program.
                                   required:
                                     - type
@@ -6944,6 +7014,7 @@ paths:
                                       enum:
                                         - mail
                                     address:
+                                      title: Address
                                       type: object
                                       description: Mailing or residential address.
                                       required:
@@ -7202,9 +7273,11 @@ paths:
                         - other
                       description: Relationship of this member to the primary applicant.
                     incomeSource:
+                      title: IncomeSource
                       description: Income reported by a household member. Type discriminator determines the variant.
                       oneOf:
-                        - type: object
+                        - title: EmploymentIncome
+                          type: object
                           description: Income from wages or salary employment.
                           required:
                             - type
@@ -7221,7 +7294,8 @@ paths:
                               type: number
                               minimum: 0
                               description: Monthly gross income before deductions (dollars).
-                        - type: object
+                        - title: SelfEmploymentIncome
+                          type: object
                           description: Income from self-employment or a sole proprietorship.
                           required:
                             - type
@@ -7238,7 +7312,8 @@ paths:
                               type: number
                               minimum: 0
                               description: Monthly net income after business expenses (dollars).
-                        - type: object
+                        - title: BenefitIncome
+                          type: object
                           description: Income from a government benefit program.
                           required:
                             - type
@@ -7307,6 +7382,7 @@ paths:
                               enum:
                                 - mail
                             address:
+                              title: Address
                               type: object
                               description: Mailing or residential address.
                               required:
@@ -7367,7 +7443,8 @@ paths:
                             notes:
                               type: string
                               description: Optional caseworker notes on the verification outcome.
-                - type: object
+                - title: NewId
+                  type: object
                   description: |
                     The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                   properties:
@@ -7421,9 +7498,11 @@ paths:
                           - other
                         description: Relationship of this member to the primary applicant.
                       incomeSource:
+                        title: IncomeSource
                         description: Income reported by a household member. Type discriminator determines the variant.
                         oneOf:
-                          - type: object
+                          - title: EmploymentIncome
+                            type: object
                             description: Income from wages or salary employment.
                             required:
                               - type
@@ -7440,7 +7519,8 @@ paths:
                                 type: number
                                 minimum: 0
                                 description: Monthly gross income before deductions (dollars).
-                          - type: object
+                          - title: SelfEmploymentIncome
+                            type: object
                             description: Income from self-employment or a sole proprietorship.
                             required:
                               - type
@@ -7457,7 +7537,8 @@ paths:
                                 type: number
                                 minimum: 0
                                 description: Monthly net income after business expenses (dollars).
-                          - type: object
+                          - title: BenefitIncome
+                            type: object
                             description: Income from a government benefit program.
                             required:
                               - type
@@ -7526,6 +7607,7 @@ paths:
                                 enum:
                                   - mail
                               address:
+                                title: Address
                                 type: object
                                 description: Mailing or residential address.
                                 required:
@@ -7860,9 +7942,11 @@ paths:
                           - other
                         description: Relationship of this member to the primary applicant.
                       incomeSource:
+                        title: IncomeSource
                         description: Income reported by a household member. Type discriminator determines the variant.
                         oneOf:
-                          - type: object
+                          - title: EmploymentIncome
+                            type: object
                             description: Income from wages or salary employment.
                             required:
                               - type
@@ -7879,7 +7963,8 @@ paths:
                                 type: number
                                 minimum: 0
                                 description: Monthly gross income before deductions (dollars).
-                          - type: object
+                          - title: SelfEmploymentIncome
+                            type: object
                             description: Income from self-employment or a sole proprietorship.
                             required:
                               - type
@@ -7896,7 +7981,8 @@ paths:
                                 type: number
                                 minimum: 0
                                 description: Monthly net income after business expenses (dollars).
-                          - type: object
+                          - title: BenefitIncome
+                            type: object
                             description: Income from a government benefit program.
                             required:
                               - type
@@ -7965,6 +8051,7 @@ paths:
                                 enum:
                                   - mail
                               address:
+                                title: Address
                                 type: object
                                 description: Mailing or residential address.
                                 required:
@@ -8197,9 +8284,11 @@ paths:
                         - other
                       description: Relationship of this member to the primary applicant.
                     incomeSource:
+                      title: IncomeSource
                       description: Income reported by a household member. Type discriminator determines the variant.
                       oneOf:
-                        - type: object
+                        - title: EmploymentIncome
+                          type: object
                           description: Income from wages or salary employment.
                           required:
                             - type
@@ -8216,7 +8305,8 @@ paths:
                               type: number
                               minimum: 0
                               description: Monthly gross income before deductions (dollars).
-                        - type: object
+                        - title: SelfEmploymentIncome
+                          type: object
                           description: Income from self-employment or a sole proprietorship.
                           required:
                             - type
@@ -8233,7 +8323,8 @@ paths:
                               type: number
                               minimum: 0
                               description: Monthly net income after business expenses (dollars).
-                        - type: object
+                        - title: BenefitIncome
+                          type: object
                           description: Income from a government benefit program.
                           required:
                             - type
@@ -8302,6 +8393,7 @@ paths:
                               enum:
                                 - mail
                             address:
+                              title: Address
                               type: object
                               description: Mailing or residential address.
                               required:
@@ -8405,9 +8497,11 @@ paths:
                           - other
                         description: Relationship of this member to the primary applicant.
                       incomeSource:
+                        title: IncomeSource
                         description: Income reported by a household member. Type discriminator determines the variant.
                         oneOf:
-                          - type: object
+                          - title: EmploymentIncome
+                            type: object
                             description: Income from wages or salary employment.
                             required:
                               - type
@@ -8424,7 +8518,8 @@ paths:
                                 type: number
                                 minimum: 0
                                 description: Monthly gross income before deductions (dollars).
-                          - type: object
+                          - title: SelfEmploymentIncome
+                            type: object
                             description: Income from self-employment or a sole proprietorship.
                             required:
                               - type
@@ -8441,7 +8536,8 @@ paths:
                                 type: number
                                 minimum: 0
                                 description: Monthly net income after business expenses (dollars).
-                          - type: object
+                          - title: BenefitIncome
+                            type: object
                             description: Income from a government benefit program.
                             required:
                               - type
@@ -8510,6 +8606,7 @@ paths:
                                 enum:
                                   - mail
                               address:
+                                title: Address
                                 type: object
                                 description: Mailing or residential address.
                                 required:
@@ -8901,6 +8998,7 @@ paths:
                           - mail
                         description: Channel through which the application was submitted.
                       address:
+                        title: Address
                         type: object
                         description: Mailing or residential address.
                         required:
@@ -8925,6 +9023,7 @@ paths:
                             pattern: ^\d{5}(-\d{4})?$
                             description: ZIP code or ZIP+4.
                       contactInfo:
+                        title: ContactInfo
                         type: object
                         description: Contact details for the primary applicant.
                         properties:
@@ -8970,6 +9069,7 @@ paths:
                         description: |
                           Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                       applicationDocumentsReceived:
+                        title: Received
                         type: array
                         uniqueItems: true
                         items:
@@ -9012,6 +9112,7 @@ paths:
                         readOnly: true
                         description: |
                           The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                        title: Household
                         type: object
                         properties:
                           size:
@@ -9032,6 +9133,7 @@ paths:
                           members:
                             type: array
                             items:
+                              title: HouseholdMember
                               type: object
                               required:
                                 - id
@@ -9048,6 +9150,7 @@ paths:
                           jobs:
                             type: array
                             items:
+                              title: HouseholdJob
                               type: object
                               required:
                                 - id
@@ -9064,6 +9167,7 @@ paths:
                           incomes:
                             type: array
                             items:
+                              title: HouseholdIncome
                               type: object
                               required:
                                 - id
@@ -9108,6 +9212,7 @@ paths:
                           expenses:
                             type: array
                             items:
+                              title: HouseholdExpense
                               type: object
                               required:
                                 - type
@@ -9185,7 +9290,8 @@ paths:
                         readOnly: true
                         items:
                           allOf:
-                            - type: object
+                            - title: SlaInfo
+                              type: object
                               description: |
                                 Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                               additionalProperties: false
@@ -9267,9 +9373,11 @@ paths:
                                     - other
                                   description: Relationship of this member to the primary applicant.
                                 incomeSource:
+                                  title: IncomeSource
                                   description: Income reported by a household member. Type discriminator determines the variant.
                                   oneOf:
-                                    - type: object
+                                    - title: EmploymentIncome
+                                      type: object
                                       description: Income from wages or salary employment.
                                       required:
                                         - type
@@ -9286,7 +9394,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly gross income before deductions (dollars).
-                                    - type: object
+                                    - title: SelfEmploymentIncome
+                                      type: object
                                       description: Income from self-employment or a sole proprietorship.
                                       required:
                                         - type
@@ -9303,7 +9412,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly net income after business expenses (dollars).
-                                    - type: object
+                                    - title: BenefitIncome
+                                      type: object
                                       description: Income from a government benefit program.
                                       required:
                                         - type
@@ -9372,6 +9482,7 @@ paths:
                                           enum:
                                             - mail
                                         address:
+                                          title: Address
                                           type: object
                                           description: Mailing or residential address.
                                           required:
@@ -9838,6 +9949,7 @@ paths:
                           - mail
                         description: Channel through which the application was submitted.
                       address:
+                        title: Address
                         type: object
                         description: Mailing or residential address.
                         required:
@@ -9862,6 +9974,7 @@ paths:
                             pattern: ^\d{5}(-\d{4})?$
                             description: ZIP code or ZIP+4.
                       contactInfo:
+                        title: ContactInfo
                         type: object
                         description: Contact details for the primary applicant.
                         properties:
@@ -9907,6 +10020,7 @@ paths:
                         description: |
                           Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                       applicationDocumentsReceived:
+                        title: Received
                         type: array
                         uniqueItems: true
                         items:
@@ -9949,6 +10063,7 @@ paths:
                         readOnly: true
                         description: |
                           The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                        title: Household
                         type: object
                         properties:
                           size:
@@ -9969,6 +10084,7 @@ paths:
                           members:
                             type: array
                             items:
+                              title: HouseholdMember
                               type: object
                               required:
                                 - id
@@ -9985,6 +10101,7 @@ paths:
                           jobs:
                             type: array
                             items:
+                              title: HouseholdJob
                               type: object
                               required:
                                 - id
@@ -10001,6 +10118,7 @@ paths:
                           incomes:
                             type: array
                             items:
+                              title: HouseholdIncome
                               type: object
                               required:
                                 - id
@@ -10045,6 +10163,7 @@ paths:
                           expenses:
                             type: array
                             items:
+                              title: HouseholdExpense
                               type: object
                               required:
                                 - type
@@ -10122,7 +10241,8 @@ paths:
                         readOnly: true
                         items:
                           allOf:
-                            - type: object
+                            - title: SlaInfo
+                              type: object
                               description: |
                                 Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                               additionalProperties: false
@@ -10204,9 +10324,11 @@ paths:
                                     - other
                                   description: Relationship of this member to the primary applicant.
                                 incomeSource:
+                                  title: IncomeSource
                                   description: Income reported by a household member. Type discriminator determines the variant.
                                   oneOf:
-                                    - type: object
+                                    - title: EmploymentIncome
+                                      type: object
                                       description: Income from wages or salary employment.
                                       required:
                                         - type
@@ -10223,7 +10345,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly gross income before deductions (dollars).
-                                    - type: object
+                                    - title: SelfEmploymentIncome
+                                      type: object
                                       description: Income from self-employment or a sole proprietorship.
                                       required:
                                         - type
@@ -10240,7 +10363,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly net income after business expenses (dollars).
-                                    - type: object
+                                    - title: BenefitIncome
+                                      type: object
                                       description: Income from a government benefit program.
                                       required:
                                         - type
@@ -10309,6 +10433,7 @@ paths:
                                           enum:
                                             - mail
                                         address:
+                                          title: Address
                                           type: object
                                           description: Mailing or residential address.
                                           required:
@@ -10743,6 +10868,7 @@ paths:
         content:
           application/json:
             schema:
+              title: CloseRequest
               type: object
               required:
                 - outcome
@@ -10793,6 +10919,7 @@ paths:
                           - mail
                         description: Channel through which the application was submitted.
                       address:
+                        title: Address
                         type: object
                         description: Mailing or residential address.
                         required:
@@ -10817,6 +10944,7 @@ paths:
                             pattern: ^\d{5}(-\d{4})?$
                             description: ZIP code or ZIP+4.
                       contactInfo:
+                        title: ContactInfo
                         type: object
                         description: Contact details for the primary applicant.
                         properties:
@@ -10862,6 +10990,7 @@ paths:
                         description: |
                           Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                       applicationDocumentsReceived:
+                        title: Received
                         type: array
                         uniqueItems: true
                         items:
@@ -10904,6 +11033,7 @@ paths:
                         readOnly: true
                         description: |
                           The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                        title: Household
                         type: object
                         properties:
                           size:
@@ -10924,6 +11054,7 @@ paths:
                           members:
                             type: array
                             items:
+                              title: HouseholdMember
                               type: object
                               required:
                                 - id
@@ -10940,6 +11071,7 @@ paths:
                           jobs:
                             type: array
                             items:
+                              title: HouseholdJob
                               type: object
                               required:
                                 - id
@@ -10956,6 +11088,7 @@ paths:
                           incomes:
                             type: array
                             items:
+                              title: HouseholdIncome
                               type: object
                               required:
                                 - id
@@ -11000,6 +11133,7 @@ paths:
                           expenses:
                             type: array
                             items:
+                              title: HouseholdExpense
                               type: object
                               required:
                                 - type
@@ -11077,7 +11211,8 @@ paths:
                         readOnly: true
                         items:
                           allOf:
-                            - type: object
+                            - title: SlaInfo
+                              type: object
                               description: |
                                 Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                               additionalProperties: false
@@ -11159,9 +11294,11 @@ paths:
                                     - other
                                   description: Relationship of this member to the primary applicant.
                                 incomeSource:
+                                  title: IncomeSource
                                   description: Income reported by a household member. Type discriminator determines the variant.
                                   oneOf:
-                                    - type: object
+                                    - title: EmploymentIncome
+                                      type: object
                                       description: Income from wages or salary employment.
                                       required:
                                         - type
@@ -11178,7 +11315,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly gross income before deductions (dollars).
-                                    - type: object
+                                    - title: SelfEmploymentIncome
+                                      type: object
                                       description: Income from self-employment or a sole proprietorship.
                                       required:
                                         - type
@@ -11195,7 +11333,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly net income after business expenses (dollars).
-                                    - type: object
+                                    - title: BenefitIncome
+                                      type: object
                                       description: Income from a government benefit program.
                                       required:
                                         - type
@@ -11264,6 +11403,7 @@ paths:
                                           enum:
                                             - mail
                                         address:
+                                          title: Address
                                           type: object
                                           description: Mailing or residential address.
                                           required:
@@ -11757,6 +11897,7 @@ paths:
                           - mail
                         description: Channel through which the application was submitted.
                       address:
+                        title: Address
                         type: object
                         description: Mailing or residential address.
                         required:
@@ -11781,6 +11922,7 @@ paths:
                             pattern: ^\d{5}(-\d{4})?$
                             description: ZIP code or ZIP+4.
                       contactInfo:
+                        title: ContactInfo
                         type: object
                         description: Contact details for the primary applicant.
                         properties:
@@ -11826,6 +11968,7 @@ paths:
                         description: |
                           Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                       applicationDocumentsReceived:
+                        title: Received
                         type: array
                         uniqueItems: true
                         items:
@@ -11868,6 +12011,7 @@ paths:
                         readOnly: true
                         description: |
                           The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                        title: Household
                         type: object
                         properties:
                           size:
@@ -11888,6 +12032,7 @@ paths:
                           members:
                             type: array
                             items:
+                              title: HouseholdMember
                               type: object
                               required:
                                 - id
@@ -11904,6 +12049,7 @@ paths:
                           jobs:
                             type: array
                             items:
+                              title: HouseholdJob
                               type: object
                               required:
                                 - id
@@ -11920,6 +12066,7 @@ paths:
                           incomes:
                             type: array
                             items:
+                              title: HouseholdIncome
                               type: object
                               required:
                                 - id
@@ -11964,6 +12111,7 @@ paths:
                           expenses:
                             type: array
                             items:
+                              title: HouseholdExpense
                               type: object
                               required:
                                 - type
@@ -12041,7 +12189,8 @@ paths:
                         readOnly: true
                         items:
                           allOf:
-                            - type: object
+                            - title: SlaInfo
+                              type: object
                               description: |
                                 Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                               additionalProperties: false
@@ -12123,9 +12272,11 @@ paths:
                                     - other
                                   description: Relationship of this member to the primary applicant.
                                 incomeSource:
+                                  title: IncomeSource
                                   description: Income reported by a household member. Type discriminator determines the variant.
                                   oneOf:
-                                    - type: object
+                                    - title: EmploymentIncome
+                                      type: object
                                       description: Income from wages or salary employment.
                                       required:
                                         - type
@@ -12142,7 +12293,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly gross income before deductions (dollars).
-                                    - type: object
+                                    - title: SelfEmploymentIncome
+                                      type: object
                                       description: Income from self-employment or a sole proprietorship.
                                       required:
                                         - type
@@ -12159,7 +12311,8 @@ paths:
                                           type: number
                                           minimum: 0
                                           description: Monthly net income after business expenses (dollars).
-                                    - type: object
+                                    - title: BenefitIncome
+                                      type: object
                                       description: Income from a government benefit program.
                                       required:
                                         - type
@@ -12228,6 +12381,7 @@ paths:
                                           enum:
                                             - mail
                                         address:
+                                          title: Address
                                           type: object
                                           description: Mailing or residential address.
                                           required:
@@ -13600,9 +13754,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -13620,10 +13774,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -13632,19 +13786,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -13661,8 +13815,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -13684,8 +13838,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -13700,7 +13854,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -13752,8 +13906,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -13881,9 +14035,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -13901,10 +14055,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -13913,19 +14067,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -13942,8 +14096,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -13965,8 +14119,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -13981,7 +14135,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -14033,8 +14187,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -14173,9 +14327,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -14193,10 +14347,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -14205,19 +14359,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -14234,8 +14388,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -14257,8 +14411,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -14273,7 +14427,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -14325,8 +14479,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -15476,6 +15630,7 @@ paths:
                               - mail
                             description: Channel through which the application was submitted.
                           address:
+                            title: Address
                             type: object
                             description: Mailing or residential address.
                             required:
@@ -15500,6 +15655,7 @@ paths:
                                 pattern: ^\d{5}(-\d{4})?$
                                 description: ZIP code or ZIP+4.
                           contactInfo:
+                            title: ContactInfo
                             type: object
                             description: Contact details for the primary applicant.
                             properties:
@@ -15545,6 +15701,7 @@ paths:
                             description: |
                               Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                           applicationDocumentsReceived:
+                            title: Received
                             type: array
                             uniqueItems: true
                             items:
@@ -15587,6 +15744,7 @@ paths:
                             readOnly: true
                             description: |
                               The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                            title: Household
                             type: object
                             properties:
                               size:
@@ -15607,6 +15765,7 @@ paths:
                               members:
                                 type: array
                                 items:
+                                  title: HouseholdMember
                                   type: object
                                   required:
                                     - id
@@ -15623,6 +15782,7 @@ paths:
                               jobs:
                                 type: array
                                 items:
+                                  title: HouseholdJob
                                   type: object
                                   required:
                                     - id
@@ -15639,6 +15799,7 @@ paths:
                               incomes:
                                 type: array
                                 items:
+                                  title: HouseholdIncome
                                   type: object
                                   required:
                                     - id
@@ -15683,6 +15844,7 @@ paths:
                               expenses:
                                 type: array
                                 items:
+                                  title: HouseholdExpense
                                   type: object
                                   required:
                                     - type
@@ -15760,7 +15922,8 @@ paths:
                             readOnly: true
                             items:
                               allOf:
-                                - type: object
+                                - title: SlaInfo
+                                  type: object
                                   description: |
                                     Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                                   additionalProperties: false
@@ -15842,9 +16005,11 @@ paths:
                                         - other
                                       description: Relationship of this member to the primary applicant.
                                     incomeSource:
+                                      title: IncomeSource
                                       description: Income reported by a household member. Type discriminator determines the variant.
                                       oneOf:
-                                        - type: object
+                                        - title: EmploymentIncome
+                                          type: object
                                           description: Income from wages or salary employment.
                                           required:
                                             - type
@@ -15861,7 +16026,8 @@ paths:
                                               type: number
                                               minimum: 0
                                               description: Monthly gross income before deductions (dollars).
-                                        - type: object
+                                        - title: SelfEmploymentIncome
+                                          type: object
                                           description: Income from self-employment or a sole proprietorship.
                                           required:
                                             - type
@@ -15878,7 +16044,8 @@ paths:
                                               type: number
                                               minimum: 0
                                               description: Monthly net income after business expenses (dollars).
-                                        - type: object
+                                        - title: BenefitIncome
+                                          type: object
                                           description: Income from a government benefit program.
                                           required:
                                             - type
@@ -15947,6 +16114,7 @@ paths:
                                               enum:
                                                 - mail
                                             address:
+                                              title: Address
                                               type: object
                                               description: Mailing or residential address.
                                               required:
@@ -16269,9 +16437,11 @@ paths:
                                 - other
                               description: Relationship of this member to the primary applicant.
                             incomeSource:
+                              title: IncomeSource
                               description: Income reported by a household member. Type discriminator determines the variant.
                               oneOf:
-                                - type: object
+                                - title: EmploymentIncome
+                                  type: object
                                   description: Income from wages or salary employment.
                                   required:
                                     - type
@@ -16288,7 +16458,8 @@ paths:
                                       type: number
                                       minimum: 0
                                       description: Monthly gross income before deductions (dollars).
-                                - type: object
+                                - title: SelfEmploymentIncome
+                                  type: object
                                   description: Income from self-employment or a sole proprietorship.
                                   required:
                                     - type
@@ -16305,7 +16476,8 @@ paths:
                                       type: number
                                       minimum: 0
                                       description: Monthly net income after business expenses (dollars).
-                                - type: object
+                                - title: BenefitIncome
+                                  type: object
                                   description: Income from a government benefit program.
                                   required:
                                     - type
@@ -16374,6 +16546,7 @@ paths:
                                       enum:
                                         - mail
                                     address:
+                                      title: Address
                                       type: object
                                       description: Mailing or residential address.
                                       required:
@@ -16696,10 +16869,12 @@ paths:
         content:
           application/json-patch+json:
             schema:
+              title: JsonPatch
               type: array
               description: |
                 A JSON Patch (RFC 6902), sent as application/json-patch+json: changes applied in order, all or nothing. Each change's path is a JSON Pointer (RFC 6901). A change may carry members the RFC doesn't define, such as evidence; the RFC says they're ignored when the patch is applied.
               items:
+                title: JsonPatchOperation
                 type: object
                 description: One change in a JSON Patch.
                 required:
@@ -16720,7 +16895,7 @@ paths:
                   path:
                     type: string
                     format: json-pointer
-                    description: Where the change applies, e.g. `/incomes/{incomeId}/amount`.
+                    description: Where the change applies, e.g. `/comments/{commentId}/body`.
                   value:
                     description: The value to add, replace with, or test for.
                   from:
@@ -16807,6 +16982,7 @@ paths:
                               - mail
                             description: Channel through which the application was submitted.
                           address:
+                            title: Address
                             type: object
                             description: Mailing or residential address.
                             required:
@@ -16831,6 +17007,7 @@ paths:
                                 pattern: ^\d{5}(-\d{4})?$
                                 description: ZIP code or ZIP+4.
                           contactInfo:
+                            title: ContactInfo
                             type: object
                             description: Contact details for the primary applicant.
                             properties:
@@ -16876,6 +17053,7 @@ paths:
                             description: |
                               Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                           applicationDocumentsReceived:
+                            title: Received
                             type: array
                             uniqueItems: true
                             items:
@@ -16918,6 +17096,7 @@ paths:
                             readOnly: true
                             description: |
                               The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                            title: Household
                             type: object
                             properties:
                               size:
@@ -16938,6 +17117,7 @@ paths:
                               members:
                                 type: array
                                 items:
+                                  title: HouseholdMember
                                   type: object
                                   required:
                                     - id
@@ -16954,6 +17134,7 @@ paths:
                               jobs:
                                 type: array
                                 items:
+                                  title: HouseholdJob
                                   type: object
                                   required:
                                     - id
@@ -16970,6 +17151,7 @@ paths:
                               incomes:
                                 type: array
                                 items:
+                                  title: HouseholdIncome
                                   type: object
                                   required:
                                     - id
@@ -17014,6 +17196,7 @@ paths:
                               expenses:
                                 type: array
                                 items:
+                                  title: HouseholdExpense
                                   type: object
                                   required:
                                     - type
@@ -17091,7 +17274,8 @@ paths:
                             readOnly: true
                             items:
                               allOf:
-                                - type: object
+                                - title: SlaInfo
+                                  type: object
                                   description: |
                                     Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                                   additionalProperties: false
@@ -17173,9 +17357,11 @@ paths:
                                         - other
                                       description: Relationship of this member to the primary applicant.
                                     incomeSource:
+                                      title: IncomeSource
                                       description: Income reported by a household member. Type discriminator determines the variant.
                                       oneOf:
-                                        - type: object
+                                        - title: EmploymentIncome
+                                          type: object
                                           description: Income from wages or salary employment.
                                           required:
                                             - type
@@ -17192,7 +17378,8 @@ paths:
                                               type: number
                                               minimum: 0
                                               description: Monthly gross income before deductions (dollars).
-                                        - type: object
+                                        - title: SelfEmploymentIncome
+                                          type: object
                                           description: Income from self-employment or a sole proprietorship.
                                           required:
                                             - type
@@ -17209,7 +17396,8 @@ paths:
                                               type: number
                                               minimum: 0
                                               description: Monthly net income after business expenses (dollars).
-                                        - type: object
+                                        - title: BenefitIncome
+                                          type: object
                                           description: Income from a government benefit program.
                                           required:
                                             - type
@@ -17278,6 +17466,7 @@ paths:
                                               enum:
                                                 - mail
                                             address:
+                                              title: Address
                                               type: object
                                               description: Mailing or residential address.
                                               required:
@@ -17600,9 +17789,11 @@ paths:
                                 - other
                               description: Relationship of this member to the primary applicant.
                             incomeSource:
+                              title: IncomeSource
                               description: Income reported by a household member. Type discriminator determines the variant.
                               oneOf:
-                                - type: object
+                                - title: EmploymentIncome
+                                  type: object
                                   description: Income from wages or salary employment.
                                   required:
                                     - type
@@ -17619,7 +17810,8 @@ paths:
                                       type: number
                                       minimum: 0
                                       description: Monthly gross income before deductions (dollars).
-                                - type: object
+                                - title: SelfEmploymentIncome
+                                  type: object
                                   description: Income from self-employment or a sole proprietorship.
                                   required:
                                     - type
@@ -17636,7 +17828,8 @@ paths:
                                       type: number
                                       minimum: 0
                                       description: Monthly net income after business expenses (dollars).
-                                - type: object
+                                - title: BenefitIncome
+                                  type: object
                                   description: Income from a government benefit program.
                                   required:
                                     - type
@@ -17705,6 +17898,7 @@ paths:
                                       enum:
                                         - mail
                                     address:
+                                      title: Address
                                       type: object
                                       description: Mailing or residential address.
                                       required:
@@ -18143,6 +18337,7 @@ components:
             - mail
           description: Channel through which the application was submitted.
         address:
+          title: Address
           type: object
           description: Mailing or residential address.
           required:
@@ -18167,6 +18362,7 @@ components:
               pattern: ^\d{5}(-\d{4})?$
               description: ZIP code or ZIP+4.
         contactInfo:
+          title: ContactInfo
           type: object
           description: Contact details for the primary applicant.
           properties:
@@ -18212,6 +18408,7 @@ components:
           description: |
             Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
         applicationDocumentsReceived:
+          title: Received
           type: array
           uniqueItems: true
           items:
@@ -18266,6 +18463,7 @@ components:
                 - mail
               description: Channel through which the application was submitted.
             address:
+              title: Address
               type: object
               description: Mailing or residential address.
               required:
@@ -18290,6 +18488,7 @@ components:
                   pattern: ^\d{5}(-\d{4})?$
                   description: ZIP code or ZIP+4.
             contactInfo:
+              title: ContactInfo
               type: object
               description: Contact details for the primary applicant.
               properties:
@@ -18335,6 +18534,7 @@ components:
               description: |
                 Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
             applicationDocumentsReceived:
+              title: Received
               type: array
               uniqueItems: true
               items:
@@ -18377,6 +18577,7 @@ components:
               readOnly: true
               description: |
                 The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+              title: Household
               type: object
               properties:
                 size:
@@ -18397,6 +18598,7 @@ components:
                 members:
                   type: array
                   items:
+                    title: HouseholdMember
                     type: object
                     required:
                       - id
@@ -18413,6 +18615,7 @@ components:
                 jobs:
                   type: array
                   items:
+                    title: HouseholdJob
                     type: object
                     required:
                       - id
@@ -18429,6 +18632,7 @@ components:
                 incomes:
                   type: array
                   items:
+                    title: HouseholdIncome
                     type: object
                     required:
                       - id
@@ -18473,6 +18677,7 @@ components:
                 expenses:
                   type: array
                   items:
+                    title: HouseholdExpense
                     type: object
                     required:
                       - type
@@ -18550,7 +18755,8 @@ components:
               readOnly: true
               items:
                 allOf:
-                  - type: object
+                  - title: SlaInfo
+                    type: object
                     description: |
                       Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                     additionalProperties: false
@@ -18632,9 +18838,11 @@ components:
                           - other
                         description: Relationship of this member to the primary applicant.
                       incomeSource:
+                        title: IncomeSource
                         description: Income reported by a household member. Type discriminator determines the variant.
                         oneOf:
-                          - type: object
+                          - title: EmploymentIncome
+                            type: object
                             description: Income from wages or salary employment.
                             required:
                               - type
@@ -18651,7 +18859,8 @@ components:
                                 type: number
                                 minimum: 0
                                 description: Monthly gross income before deductions (dollars).
-                          - type: object
+                          - title: SelfEmploymentIncome
+                            type: object
                             description: Income from self-employment or a sole proprietorship.
                             required:
                               - type
@@ -18668,7 +18877,8 @@ components:
                                 type: number
                                 minimum: 0
                                 description: Monthly net income after business expenses (dollars).
-                          - type: object
+                          - title: BenefitIncome
+                            type: object
                             description: Income from a government benefit program.
                             required:
                               - type
@@ -18737,6 +18947,7 @@ components:
                                 enum:
                                   - mail
                               address:
+                                title: Address
                                 type: object
                                 description: Mailing or residential address.
                                 required:
@@ -19041,6 +19252,7 @@ components:
                 - mail
               description: Channel through which the application was submitted.
             address:
+              title: Address
               type: object
               description: Mailing or residential address.
               required:
@@ -19065,6 +19277,7 @@ components:
                   pattern: ^\d{5}(-\d{4})?$
                   description: ZIP code or ZIP+4.
             contactInfo:
+              title: ContactInfo
               type: object
               description: Contact details for the primary applicant.
               properties:
@@ -19110,6 +19323,7 @@ components:
               description: |
                 Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
             applicationDocumentsReceived:
+              title: Received
               type: array
               uniqueItems: true
               items:
@@ -19132,7 +19346,8 @@ components:
                   type: string
                   format: uri-reference
                   description: Link to the related Document resource.
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -19167,6 +19382,7 @@ components:
                 - mail
               description: Channel through which the application was submitted.
             address:
+              title: Address
               type: object
               description: Mailing or residential address.
               required:
@@ -19191,6 +19407,7 @@ components:
                   pattern: ^\d{5}(-\d{4})?$
                   description: ZIP code or ZIP+4.
             contactInfo:
+              title: ContactInfo
               type: object
               description: Contact details for the primary applicant.
               properties:
@@ -19236,6 +19453,7 @@ components:
               description: |
                 Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
             applicationDocumentsReceived:
+              title: Received
               type: array
               uniqueItems: true
               items:
@@ -19393,7 +19611,8 @@ components:
                 - semimonthly
                 - monthly
               description: For a pay stub, how often the pay it shows is paid.
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -19674,7 +19893,8 @@ components:
                   type: string
                   format: uri-reference
                   description: Link to the related ApplicationMember resource.
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -19923,7 +20143,8 @@ components:
               type: string
               format: date
               description: The date the interview is scheduled for.
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -20061,6 +20282,7 @@ components:
                       - mail
                     description: Channel through which the application was submitted.
                   address:
+                    title: Address
                     type: object
                     description: Mailing or residential address.
                     required:
@@ -20085,6 +20307,7 @@ components:
                         pattern: ^\d{5}(-\d{4})?$
                         description: ZIP code or ZIP+4.
                   contactInfo:
+                    title: ContactInfo
                     type: object
                     description: Contact details for the primary applicant.
                     properties:
@@ -20130,6 +20353,7 @@ components:
                     description: |
                       Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                   applicationDocumentsReceived:
+                    title: Received
                     type: array
                     uniqueItems: true
                     items:
@@ -20172,6 +20396,7 @@ components:
                     readOnly: true
                     description: |
                       The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                    title: Household
                     type: object
                     properties:
                       size:
@@ -20192,6 +20417,7 @@ components:
                       members:
                         type: array
                         items:
+                          title: HouseholdMember
                           type: object
                           required:
                             - id
@@ -20208,6 +20434,7 @@ components:
                       jobs:
                         type: array
                         items:
+                          title: HouseholdJob
                           type: object
                           required:
                             - id
@@ -20224,6 +20451,7 @@ components:
                       incomes:
                         type: array
                         items:
+                          title: HouseholdIncome
                           type: object
                           required:
                             - id
@@ -20268,6 +20496,7 @@ components:
                       expenses:
                         type: array
                         items:
+                          title: HouseholdExpense
                           type: object
                           required:
                             - type
@@ -20345,7 +20574,8 @@ components:
                     readOnly: true
                     items:
                       allOf:
-                        - type: object
+                        - title: SlaInfo
+                          type: object
                           description: |
                             Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                           additionalProperties: false
@@ -20427,9 +20657,11 @@ components:
                                 - other
                               description: Relationship of this member to the primary applicant.
                             incomeSource:
+                              title: IncomeSource
                               description: Income reported by a household member. Type discriminator determines the variant.
                               oneOf:
-                                - type: object
+                                - title: EmploymentIncome
+                                  type: object
                                   description: Income from wages or salary employment.
                                   required:
                                     - type
@@ -20446,7 +20678,8 @@ components:
                                       type: number
                                       minimum: 0
                                       description: Monthly gross income before deductions (dollars).
-                                - type: object
+                                - title: SelfEmploymentIncome
+                                  type: object
                                   description: Income from self-employment or a sole proprietorship.
                                   required:
                                     - type
@@ -20463,7 +20696,8 @@ components:
                                       type: number
                                       minimum: 0
                                       description: Monthly net income after business expenses (dollars).
-                                - type: object
+                                - title: BenefitIncome
+                                  type: object
                                   description: Income from a government benefit program.
                                   required:
                                     - type
@@ -20532,6 +20766,7 @@ components:
                                       enum:
                                         - mail
                                     address:
+                                      title: Address
                                       type: object
                                       description: Mailing or residential address.
                                       required:
@@ -20853,9 +21088,11 @@ components:
             - other
           description: Relationship of this member to the primary applicant.
         incomeSource:
+          title: IncomeSource
           description: Income reported by a household member. Type discriminator determines the variant.
           oneOf:
-            - type: object
+            - title: EmploymentIncome
+              type: object
               description: Income from wages or salary employment.
               required:
                 - type
@@ -20872,7 +21109,8 @@ components:
                   type: number
                   minimum: 0
                   description: Monthly gross income before deductions (dollars).
-            - type: object
+            - title: SelfEmploymentIncome
+              type: object
               description: Income from self-employment or a sole proprietorship.
               required:
                 - type
@@ -20889,7 +21127,8 @@ components:
                   type: number
                   minimum: 0
                   description: Monthly net income after business expenses (dollars).
-            - type: object
+            - title: BenefitIncome
+              type: object
               description: Income from a government benefit program.
               required:
                 - type
@@ -20958,6 +21197,7 @@ components:
                   enum:
                     - mail
                 address:
+                  title: Address
                   type: object
                   description: Mailing or residential address.
                   required:
@@ -21054,9 +21294,11 @@ components:
                 - other
               description: Relationship of this member to the primary applicant.
             incomeSource:
+              title: IncomeSource
               description: Income reported by a household member. Type discriminator determines the variant.
               oneOf:
-                - type: object
+                - title: EmploymentIncome
+                  type: object
                   description: Income from wages or salary employment.
                   required:
                     - type
@@ -21073,7 +21315,8 @@ components:
                       type: number
                       minimum: 0
                       description: Monthly gross income before deductions (dollars).
-                - type: object
+                - title: SelfEmploymentIncome
+                  type: object
                   description: Income from self-employment or a sole proprietorship.
                   required:
                     - type
@@ -21090,7 +21333,8 @@ components:
                       type: number
                       minimum: 0
                       description: Monthly net income after business expenses (dollars).
-                - type: object
+                - title: BenefitIncome
+                  type: object
                   description: Income from a government benefit program.
                   required:
                     - type
@@ -21159,6 +21403,7 @@ components:
                       enum:
                         - mail
                     address:
+                      title: Address
                       type: object
                       description: Mailing or residential address.
                       required:
@@ -21323,9 +21568,11 @@ components:
                 - other
               description: Relationship of this member to the primary applicant.
             incomeSource:
+              title: IncomeSource
               description: Income reported by a household member. Type discriminator determines the variant.
               oneOf:
-                - type: object
+                - title: EmploymentIncome
+                  type: object
                   description: Income from wages or salary employment.
                   required:
                     - type
@@ -21342,7 +21589,8 @@ components:
                       type: number
                       minimum: 0
                       description: Monthly gross income before deductions (dollars).
-                - type: object
+                - title: SelfEmploymentIncome
+                  type: object
                   description: Income from self-employment or a sole proprietorship.
                   required:
                     - type
@@ -21359,7 +21607,8 @@ components:
                       type: number
                       minimum: 0
                       description: Monthly net income after business expenses (dollars).
-                - type: object
+                - title: BenefitIncome
+                  type: object
                   description: Income from a government benefit program.
                   required:
                     - type
@@ -21428,6 +21677,7 @@ components:
                       enum:
                         - mail
                     address:
+                      title: Address
                       type: object
                       description: Mailing or residential address.
                       required:
@@ -21488,7 +21738,8 @@ components:
                     notes:
                       type: string
                       description: Optional caseworker notes on the verification outcome.
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -21526,9 +21777,11 @@ components:
                 - other
               description: Relationship of this member to the primary applicant.
             incomeSource:
+              title: IncomeSource
               description: Income reported by a household member. Type discriminator determines the variant.
               oneOf:
-                - type: object
+                - title: EmploymentIncome
+                  type: object
                   description: Income from wages or salary employment.
                   required:
                     - type
@@ -21545,7 +21798,8 @@ components:
                       type: number
                       minimum: 0
                       description: Monthly gross income before deductions (dollars).
-                - type: object
+                - title: SelfEmploymentIncome
+                  type: object
                   description: Income from self-employment or a sole proprietorship.
                   required:
                     - type
@@ -21562,7 +21816,8 @@ components:
                       type: number
                       minimum: 0
                       description: Monthly net income after business expenses (dollars).
-                - type: object
+                - title: BenefitIncome
+                  type: object
                   description: Income from a government benefit program.
                   required:
                     - type
@@ -21631,6 +21886,7 @@ components:
                       enum:
                         - mail
                     address:
+                      title: Address
                       type: object
                       description: Mailing or residential address.
                       required:
@@ -21740,9 +21996,11 @@ components:
                       - other
                     description: Relationship of this member to the primary applicant.
                   incomeSource:
+                    title: IncomeSource
                     description: Income reported by a household member. Type discriminator determines the variant.
                     oneOf:
-                      - type: object
+                      - title: EmploymentIncome
+                        type: object
                         description: Income from wages or salary employment.
                         required:
                           - type
@@ -21759,7 +22017,8 @@ components:
                             type: number
                             minimum: 0
                             description: Monthly gross income before deductions (dollars).
-                      - type: object
+                      - title: SelfEmploymentIncome
+                        type: object
                         description: Income from self-employment or a sole proprietorship.
                         required:
                           - type
@@ -21776,7 +22035,8 @@ components:
                             type: number
                             minimum: 0
                             description: Monthly net income after business expenses (dollars).
-                      - type: object
+                      - title: BenefitIncome
+                        type: object
                         description: Income from a government benefit program.
                         required:
                           - type
@@ -21845,6 +22105,7 @@ components:
                             enum:
                               - mail
                           address:
+                            title: Address
                             type: object
                             description: Mailing or residential address.
                             required:
@@ -22042,6 +22303,7 @@ components:
           enum:
             - mail
         address:
+          title: Address
           type: object
           description: Mailing or residential address.
           required:
@@ -22097,6 +22359,7 @@ components:
           pattern: ^\+[1-9][0-9]{1,14}$
           example: "+15551234567"
     CloseRequest:
+      title: CloseRequest
       type: object
       required:
         - outcome
@@ -22317,6 +22580,7 @@ components:
                     - mail
                   description: Channel through which the application was submitted.
                 address:
+                  title: Address
                   type: object
                   description: Mailing or residential address.
                   required:
@@ -22341,6 +22605,7 @@ components:
                       pattern: ^\d{5}(-\d{4})?$
                       description: ZIP code or ZIP+4.
                 contactInfo:
+                  title: ContactInfo
                   type: object
                   description: Contact details for the primary applicant.
                   properties:
@@ -22386,6 +22651,7 @@ components:
                   description: |
                     Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
                 applicationDocumentsReceived:
+                  title: Received
                   type: array
                   uniqueItems: true
                   items:
@@ -22428,6 +22694,7 @@ components:
                   readOnly: true
                   description: |
                     The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
+                  title: Household
                   type: object
                   properties:
                     size:
@@ -22448,6 +22715,7 @@ components:
                     members:
                       type: array
                       items:
+                        title: HouseholdMember
                         type: object
                         required:
                           - id
@@ -22464,6 +22732,7 @@ components:
                     jobs:
                       type: array
                       items:
+                        title: HouseholdJob
                         type: object
                         required:
                           - id
@@ -22480,6 +22749,7 @@ components:
                     incomes:
                       type: array
                       items:
+                        title: HouseholdIncome
                         type: object
                         required:
                           - id
@@ -22524,6 +22794,7 @@ components:
                     expenses:
                       type: array
                       items:
+                        title: HouseholdExpense
                         type: object
                         required:
                           - type
@@ -22601,7 +22872,8 @@ components:
                   readOnly: true
                   items:
                     allOf:
-                      - type: object
+                      - title: SlaInfo
+                        type: object
                         description: |
                           Engine-managed SLA tracking entry. Returned in resource responses. All fields except slaTypeCode are populated and managed by the engine.
                         additionalProperties: false
@@ -22683,9 +22955,11 @@ components:
                               - other
                             description: Relationship of this member to the primary applicant.
                           incomeSource:
+                            title: IncomeSource
                             description: Income reported by a household member. Type discriminator determines the variant.
                             oneOf:
-                              - type: object
+                              - title: EmploymentIncome
+                                type: object
                                 description: Income from wages or salary employment.
                                 required:
                                   - type
@@ -22702,7 +22976,8 @@ components:
                                     type: number
                                     minimum: 0
                                     description: Monthly gross income before deductions (dollars).
-                              - type: object
+                              - title: SelfEmploymentIncome
+                                type: object
                                 description: Income from self-employment or a sole proprietorship.
                                 required:
                                   - type
@@ -22719,7 +22994,8 @@ components:
                                     type: number
                                     minimum: 0
                                     description: Monthly net income after business expenses (dollars).
-                              - type: object
+                              - title: BenefitIncome
+                                type: object
                                 description: Income from a government benefit program.
                                 required:
                                   - type
@@ -22788,6 +23064,7 @@ components:
                                     enum:
                                       - mail
                                   address:
+                                    title: Address
                                     type: object
                                     description: Mailing or residential address.
                                     required:
@@ -23110,9 +23387,11 @@ components:
                       - other
                     description: Relationship of this member to the primary applicant.
                   incomeSource:
+                    title: IncomeSource
                     description: Income reported by a household member. Type discriminator determines the variant.
                     oneOf:
-                      - type: object
+                      - title: EmploymentIncome
+                        type: object
                         description: Income from wages or salary employment.
                         required:
                           - type
@@ -23129,7 +23408,8 @@ components:
                             type: number
                             minimum: 0
                             description: Monthly gross income before deductions (dollars).
-                      - type: object
+                      - title: SelfEmploymentIncome
+                        type: object
                         description: Income from self-employment or a sole proprietorship.
                         required:
                           - type
@@ -23146,7 +23426,8 @@ components:
                             type: number
                             minimum: 0
                             description: Monthly net income after business expenses (dollars).
-                      - type: object
+                      - title: BenefitIncome
+                        type: object
                         description: Income from a government benefit program.
                         required:
                           - type
@@ -23215,6 +23496,7 @@ components:
                             enum:
                               - mail
                           address:
+                            title: Address
                             type: object
                             description: Mailing or residential address.
                             required:

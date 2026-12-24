@@ -2,6 +2,7 @@ $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://contracts.codeforamerica.org/core/defs/events.yaml
 $defs:
   EventRef:
+    title: EventRef
     type: object
     required:
       - type
@@ -9,20 +10,22 @@ $defs:
       type:
         type: string
         description: |
-          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
       description:
         type: string
         description: Human-readable annotation for state machine authors. Not a CloudEvents field.
   EventBase:
+    title: EventBase
     allOf:
-      - type: object
+      - title: EventRef
+        type: object
         required:
           - type
         properties:
           type:
             type: string
             description: |
-              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
           description:
             type: string
             description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -41,16 +44,19 @@ $defs:
             additionalProperties: true
             description: Event-specific payload. Field values are value expressions resolved at emit time.
   Event:
+    title: Event
     allOf:
-      - allOf:
-          - type: object
+      - title: EventBase
+        allOf:
+          - title: EventRef
+            type: object
             required:
               - type
             properties:
               type:
                 type: string
                 description: |
-                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
               description:
                 type: string
                 description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -87,8 +93,8 @@ $defs:
             description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
           source:
             type: string
-            description: Domain base path that produced the event (e.g., /intake, /workflow).
-            example: /intake
+            description: Domain base path that produced the event (e.g., /tickets, /orders).
+            example: /tickets
           subject:
             type: string
             format: uuid
@@ -120,13 +126,13 @@ $defs:
               - "null"
             minLength: 1
             description: |
-              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
           authid:
             type:
               - string
               - "null"
             description: |
-              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
           authtype:
             type:
               - string
@@ -140,11 +146,12 @@ $defs:
               - unknown
               - null
             description: |
-              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
           data:
             type: object
             description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
   FieldChange:
+    title: FieldChange
     type: object
     description: A single field change recorded in an updated event.
     additionalProperties: false
@@ -162,6 +169,7 @@ $defs:
       after:
         description: Value of the field after the update.
   ResourceUpdatedEvent:
+    title: ResourceUpdatedEvent
     type: object
     description: |
       Payload for a CRUD-emitted updated event. Contains a field-level diff
@@ -177,6 +185,7 @@ $defs:
         type: array
         description: List of fields that changed, with before and after values.
         items:
+          title: FieldChange
           type: object
           description: A single field change recorded in an updated event.
           additionalProperties: false
@@ -194,6 +203,7 @@ $defs:
             after:
               description: Value of the field after the update.
   ResourceDeletedEvent:
+    title: ResourceDeletedEvent
     type: object
     description: |
       Payload for a CRUD-emitted deleted event. Carries no data — the entity
@@ -201,6 +211,7 @@ $defs:
       removed.
     properties: {}
   TimerCancelledEvent:
+    title: TimerCancelledEvent
     type: object
     description: |
       Payload for a timer cancellation request sent to the timer service.
@@ -212,6 +223,7 @@ $defs:
         type: string
         description: The timer to cancel.
   TimerRequestedEvent:
+    title: TimerRequestedEvent
     type: object
     description: |
       Payload for a timer request sent to the timer service. The timer
@@ -229,7 +241,7 @@ $defs:
       timerId:
         type: string
         description: |
-          Deterministic timer identifier in the form domain.timerType.objectId (e.g., workflow.creation_deadline.task-123). Used as the cancellation key — safe to register idempotently with the same ID.
+          Deterministic timer identifier in the form domain.timerType.objectId (e.g., tickets.response_deadline.ticket-123). Used as the cancellation key — safe to register idempotently with the same ID.
       fireAfter:
         type: string
         format: duration
@@ -258,12 +270,13 @@ $defs:
           event:
             type: string
             description: |
-              CloudEvents type of the domain-specific event to emit when the timer expires (e.g., workflow.task.creation_deadline). The timer service passes this through unchanged — it does not derive or modify the event name.
+              CloudEvents type of the domain-specific event to emit when the timer expires (e.g., tickets.ticket.response_deadline). The timer service passes this through unchanged — it does not derive or modify the event name.
           data:
             type: object
             description: Payload to include in the callback event, passed through unchanged. The timer service adds timerId to this payload before delivery.
             additionalProperties: true
   TimerCallbackEvent:
+    title: TimerCallbackEvent
     type: object
     description: |
       Payload delivered by the timer service when a timer expires. Contains
@@ -272,7 +285,7 @@ $defs:
 
       The timer service adds nothing to the payload but timerId. The event name
       is the domain-specific name from callback.event in the original request
-      (e.g., workflow.task.creation_deadline), not a generic scheduler.timer.fired
+      (e.g., tickets.ticket.response_deadline), not a generic scheduler.timer.fired
       event.
 
       The callback's envelope carries the timer request's subject, the record the

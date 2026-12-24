@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Blueprint Harness — Events</title>
@@ -8,6 +8,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -29,7 +30,7 @@
     #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
 
     /* Nav links */
-    a.nav-link {
+    a.nav-link, span.nav-link {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
       padding: 4px 0.75rem; font-size: 11px;
       color: rgba(255,255,255,0.65); text-decoration: none;
@@ -45,6 +46,18 @@
       font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
       color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
     }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
     .nav-count {
       font-size: 0.65rem; font-weight: 400;
       background: rgba(255,255,255,0.15); border-radius: 8px;
@@ -75,7 +88,7 @@
     
     a { color: var(--color-secondary); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: var(--color-accent-warm-lighter); padding: 1px 5px; border-radius: 3px; border: 1px solid var(--color-accent-warm); color: #2a2a2a; }
+    code { font-family: var(--font-mono); font-size: 12px; background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 3px; color: inherit; }
     table { border-collapse: collapse; width: 100%; }
     th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
     td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
@@ -86,192 +99,177 @@
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../playground/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
-    <div style="background:var(--color-primary);color:#FFFFFF;padding:0.75rem 1.25rem 0.9rem;">
-    <span style="font-size:1.1rem;font-weight:800;">Events</span>
-    <span style="font-size:13px;color:rgba(255,255,255,0.7);margin-left:0.75rem;">Every event, by the context that sends it. Each opens what it carries, who sends it and who receives it.</span>
-  </div>
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../playground/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a><a href="../docs/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0.7rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Events</span><span style="font-size:13px;color:var(--color-base-light);">Every event, by the domain that sends it. Each opens what it carries, who sends it and who receives it.</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"></span></div></header>
   </div>
   <div class="page-layout">
     <nav id="sidebar">
       
+      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          aria-label="Filter navigation" />
+      </div>
       <div id="sidebar-nav">
-        <div class="nav-section">
-      <a class="nav-link" href="decision-support.html" style="font-weight:700;color:white;">Decision Support</a>
-      <a class="nav-link" href="decision-support.html#event-decision-support.suggestion.accepted" style="padding-left:1.5rem;">suggestion</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="document-management.html" style="font-weight:700;color:white;">Document Management</a>
-      <a class="nav-link" href="document-management.html#event-document-management.document.created" style="padding-left:1.5rem;">document</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="eligibility.html" style="font-weight:700;color:white;">Eligibility</a>
-      <a class="nav-link" href="eligibility.html#event-eligibility.determination.complete" style="padding-left:1.5rem;">determination</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="intake.html" style="font-weight:700;color:white;">Intake</a>
-      <a class="nav-link" href="intake.html#event-intake.application.closed" style="padding-left:1.5rem;">application</a><a class="nav-link" href="intake.html#event-intake.application_income.created" style="padding-left:1.5rem;">application income</a><a class="nav-link" href="intake.html#event-intake.application_member.created" style="padding-left:1.5rem;">application member</a><a class="nav-link" href="intake.html#event-intake.income_verification.created" style="padding-left:1.5rem;">income verification</a><a class="nav-link" href="intake.html#event-intake.interview.completed" style="padding-left:1.5rem;">interview</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="platform.html" style="font-weight:700;color:white;">Platform</a>
-      <a class="nav-link" href="platform.html#event-platform.timer.cancelled" style="padding-left:1.5rem;">timer</a>
-    </div><div class="nav-section">
-      <a class="nav-link" href="transcription.html" style="font-weight:700;color:white;">Transcription</a>
-      <a class="nav-link" href="transcription.html#event-transcription.session.closed" style="padding-left:1.5rem;">session</a><a class="nav-link" href="transcription.html#event-transcription.transcript.closed" style="padding-left:1.5rem;">transcript</a><a class="nav-link" href="transcription.html#event-transcription.transcript_entry.created" style="padding-left:1.5rem;">transcript entry</a><a class="nav-link" href="transcription.html#event-transcription.transcription_profile.created" style="padding-left:1.5rem;">transcription profile</a>
-    </div>
+        <div class="nav-section"><a class="nav-link nav-group" href="decision-support.html">Decision Support</a><a class="nav-link nav-group-item" href="decision-support.html#event-decision-support.suggestion.accepted">suggestion</a></div><div class="nav-section"><a class="nav-link nav-group" href="document-management.html">Document Management</a><a class="nav-link nav-group-item" href="document-management.html#event-document-management.document.created">document</a></div><div class="nav-section"><a class="nav-link nav-group" href="eligibility.html">Eligibility</a><a class="nav-link nav-group-item" href="eligibility.html#event-eligibility.determination.complete">determination</a></div><div class="nav-section"><a class="nav-link nav-group" href="intake.html">Intake</a><a class="nav-link nav-group-item" href="intake.html#event-intake.application.closed">application</a><a class="nav-link nav-group-item" href="intake.html#event-intake.application_income.created">application income</a><a class="nav-link nav-group-item" href="intake.html#event-intake.application_member.created">application member</a><a class="nav-link nav-group-item" href="intake.html#event-intake.income_verification.created">income verification</a><a class="nav-link nav-group-item" href="intake.html#event-intake.interview.completed">interview</a></div><div class="nav-section"><a class="nav-link nav-group" href="platform.html">Platform</a><a class="nav-link nav-group-item" href="platform.html#event-platform.timer.cancelled">timer</a></div><div class="nav-section"><a class="nav-link nav-group" href="transcription.html">Transcription</a><a class="nav-link nav-group-item" href="transcription.html#event-transcription.session.closed">session</a><a class="nav-link nav-group-item" href="transcription.html#event-transcription.transcript.closed">transcript</a><a class="nav-link nav-group-item" href="transcription.html#event-transcription.transcript_entry.created">transcript entry</a><a class="nav-link nav-group-item" href="transcription.html#event-transcription.transcription_profile.created">transcription profile</a></div>
       </div>
     </nav>
     <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
       <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:8px;overflow:hidden;"><table>
       <thead><tr><th>Event</th><th>What it says</th></tr></thead>
-      <tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="decision-support.html">Decision Support</a></th></tr><tr>
+      <tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="decision-support.html">Decision Support</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.accepted"><code>decision-support.suggestion.accepted</code></a></td>
       <td>A person said yes; for an operation suggestion, the call was made, and its own events name this one as their cause.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.created"><code>decision-support.suggestion.created</code></a></td>
       <td>A Suggestion was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.dismissed"><code>decision-support.suggestion.dismissed</code></a></td>
       <td>A person said no, with a reason.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.expired"><code>decision-support.suggestion.expired</code></a></td>
       <td>It stopped applying before anyone decided.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.refused"><code>decision-support.suggestion.refused</code></a></td>
       <td>A person said yes, and the call could not be made. Carries the call and the error.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="decision-support.html#event-decision-support.suggestion.suggestion_expiry"><code>decision-support.suggestion.suggestion_expiry</code></a></td>
       <td>Expires a suggestion nobody decided by its expiresAt. Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="document-management.html">Document Management</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="document-management.html">Document Management</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="document-management.html#event-document-management.document.created"><code>document-management.document.created</code></a></td>
       <td>A Document was created. Carries the record as created.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="eligibility.html">Eligibility</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="eligibility.html">Eligibility</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.complete"><code>eligibility.determination.complete</code></a></td>
       <td>Published when a determination is complete, every program's result resolved. Eligibility's metrics count it.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.created"><code>eligibility.determination.created</code></a></td>
       <td>A Determination was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="eligibility.html#event-eligibility.determination.updated"><code>eligibility.determination.updated</code></a></td>
       <td>A Determination was changed. Carries each changed field, before and after.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="intake.html">Intake</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="intake.html">Intake</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_income.created"><code>intake.application_income.created</code></a></td>
       <td>A ApplicationIncome was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_income.updated"><code>intake.application_income.updated</code></a></td>
       <td>A ApplicationIncome was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.created"><code>intake.application_member.created</code></a></td>
       <td>A ApplicationMember was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.deleted"><code>intake.application_member.deleted</code></a></td>
       <td>A ApplicationMember was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application_member.updated"><code>intake.application_member.updated</code></a></td>
       <td>A ApplicationMember was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.closed"><code>intake.application.closed</code></a></td>
       <td>Published when a caseworker closes an application once intake processing is complete.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.created"><code>intake.application.created</code></a></td>
       <td>A Application was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.deleted"><code>intake.application.deleted</code></a></td>
       <td>A Application was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.review_overdue"><code>intake.application.review_overdue</code></a></td>
       <td>Emitted when an application has been awaiting caseworker review for too long.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.review_reminder"><code>intake.application.review_reminder</code></a></td>
       <td>Fires when an application has been awaiting caseworker review for too long. The callback event (intake.application.review_reminder) triggers an escalation notice.
  Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.submitted"><code>intake.application.submitted</code></a></td>
       <td>Published when an application is submitted for review. Eligibility creates a pending determination for it.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.updated"><code>intake.application.updated</code></a></td>
       <td>A Application was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.application.withdrawn"><code>intake.application.withdrawn</code></a></td>
       <td>Published when the household, or a caseworker acting for it, withdraws an application.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.income_verification.created"><code>intake.income_verification.created</code></a></td>
       <td>A IncomeVerification was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.interview.completed"><code>intake.interview.completed</code></a></td>
       <td>The interview finished.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.interview.created"><code>intake.interview.created</code></a></td>
       <td>A Interview was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="intake.html#event-intake.interview.started"><code>intake.interview.started</code></a></td>
       <td>The interview started.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="platform.html">Platform</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="platform.html">Platform</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.cancelled"><code>platform.timer.cancelled</code></a></td>
       <td>Cancels a pending timer; a no-op if it has already fired.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="platform.html#event-platform.timer.requested"><code>platform.timer.requested</code></a></td>
       <td>Asks for a timer; the scheduler registers it and publishes the callback event when it fires.</td>
-    </tr><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="transcription.html">Transcription</a></th></tr><tr>
+    </tr></tbody><tbody><tr><th colspan="2" style="background:var(--color-secondary-lighter);"><a href="transcription.html">Transcription</a></th></tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.closed"><code>transcription.session.closed</code></a></td>
       <td>The session is done and the transcript closed, whoever closed it.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.connected"><code>transcription.session.connected</code></a></td>
       <td>The connection to the service is open. A stretch with nothing captured before it, after a reconnect or when carrying on a transcript, is its gap; the transcript records it.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.connecting"><code>transcription.session.connecting</code></a></td>
       <td>The session started or resumed; its adapter is getting a credential and opening the connection.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.created"><code>transcription.session.created</code></a></td>
       <td>A Session was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.disconnected"><code>transcription.session.disconnected</code></a></td>
       <td>The connection dropped; it's trying again.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.ended"><code>transcription.session.ended</code></a></td>
       <td>The session stopped the adapter, and it's done. The last line is published and the connection closed.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.failed"><code>transcription.session.failed</code></a></td>
       <td>It gave up connecting or reconnecting. The transcript is still open.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.line_finished"><code>transcription.session.line_finished</code></a></td>
       <td>A finished line. The transcript keeps it, once for its key, and its entry's created event names this event as its cause, in causationid, so a consumer can tell which entry a line became; one the transcript refuses, closed say, isn't kept.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.line_updated"><code>transcription.session.line_updated</code></a></td>
       <td>A line in progress, to show. Not kept.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.paused"><code>transcription.session.paused</code></a></td>
       <td>Off the record. The adapter closes the connection, so no audio goes to the service, whoever paused it — the app, or someone pausing the transcript.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.session.stopping"><code>transcription.session.stopping</code></a></td>
       <td>Stop was asked for. The adapter sends the end of the audio and publishes the last text, then ended.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript_entry.created"><code>transcription.transcript_entry.created</code></a></td>
       <td>A TranscriptEntry was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript_entry.updated"><code>transcription.transcript_entry.updated</code></a></td>
       <td>A TranscriptEntry was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.closed"><code>transcription.transcript.closed</code></a></td>
       <td>The transcript has ended.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.created"><code>transcription.transcript.created</code></a></td>
       <td>A Transcript was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.deleted"><code>transcription.transcript.deleted</code></a></td>
       <td>A Transcript was deleted. The subject is the record's id.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.idle_check"><code>transcription.transcript.idle_check</code></a></td>
       <td>Whether a recording transcript has gone quiet for its profile's idleTimeout. Published by the timer service when the timer fires; the subject is the record the timer is for.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.paused"><code>transcription.transcript.paused</code></a></td>
       <td>The conversation went off the record. Anything said until it resumes is not stored.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.resumed"><code>transcription.transcript.resumed</code></a></td>
       <td>The conversation is back on the record.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcript.updated"><code>transcription.transcript.updated</code></a></td>
       <td>A Transcript was changed. Carries each changed field, before and after.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcription_profile.created"><code>transcription.transcription_profile.created</code></a></td>
       <td>A TranscriptionProfile was created. Carries the record as created.</td>
-    </tr><tr>
+    </tr><tr class="content-item">
       <td style="white-space:nowrap;"><a href="transcription.html#event-transcription.transcription_profile.updated"><code>transcription.transcription_profile.updated</code></a></td>
       <td>A TranscriptionProfile was changed. Carries each changed field, before and after.</td>
     </tr></tbody></table></div>
@@ -342,10 +340,145 @@
       setActive(sections[0].id);
     })();
     
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
     // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
     // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
     (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
       function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
         const hash = window.location.hash;
         if (!hash) return;
         const el = document.getElementById(decodeURIComponent(hash.slice(1)));

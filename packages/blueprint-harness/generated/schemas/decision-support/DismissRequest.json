@@ -1,4 +1,5 @@
 {
+  "title": "DismissRequest",
   "type": "object",
   "additionalProperties": false,
   "required": [

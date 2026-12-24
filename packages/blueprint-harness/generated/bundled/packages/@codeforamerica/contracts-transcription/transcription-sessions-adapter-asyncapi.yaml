@@ -26,16 +26,19 @@ channels:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
               allOf:
-                - allOf:
-                    - allOf:
-                        - type: object
+                - title: Event
+                  allOf:
+                    - title: EventBase
+                      allOf:
+                        - title: EventRef
+                          type: object
                           required:
                             - type
                           properties:
                             type:
                               type: string
                               description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                             description:
                               type: string
                               description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -72,8 +75,8 @@ channels:
                           description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                         source:
                           type: string
-                          description: Domain base path that produced the event (e.g., /intake, /workflow).
-                          example: /intake
+                          description: Domain base path that produced the event (e.g., /tickets, /orders).
+                          example: /tickets
                         subject:
                           type: string
                           format: uuid
@@ -105,13 +108,13 @@ channels:
                             - "null"
                           minLength: 1
                           description: |
-                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                         authid:
                           type:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -125,7 +128,7 @@ channels:
                             - unknown
                             - null
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
                           description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -188,16 +191,19 @@ channels:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
               allOf:
-                - allOf:
-                    - allOf:
-                        - type: object
+                - title: Event
+                  allOf:
+                    - title: EventBase
+                      allOf:
+                        - title: EventRef
+                          type: object
                           required:
                             - type
                           properties:
                             type:
                               type: string
                               description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                             description:
                               type: string
                               description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -234,8 +240,8 @@ channels:
                           description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                         source:
                           type: string
-                          description: Domain base path that produced the event (e.g., /intake, /workflow).
-                          example: /intake
+                          description: Domain base path that produced the event (e.g., /tickets, /orders).
+                          example: /tickets
                         subject:
                           type: string
                           format: uuid
@@ -267,13 +273,13 @@ channels:
                             - "null"
                           minLength: 1
                           description: |
-                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                         authid:
                           type:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -287,7 +293,7 @@ channels:
                             - unknown
                             - null
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
                           description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -340,16 +346,19 @@ channels:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
               allOf:
-                - allOf:
-                    - allOf:
-                        - type: object
+                - title: Event
+                  allOf:
+                    - title: EventBase
+                      allOf:
+                        - title: EventRef
+                          type: object
                           required:
                             - type
                           properties:
                             type:
                               type: string
                               description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                             description:
                               type: string
                               description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -386,8 +395,8 @@ channels:
                           description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                         source:
                           type: string
-                          description: Domain base path that produced the event (e.g., /intake, /workflow).
-                          example: /intake
+                          description: Domain base path that produced the event (e.g., /tickets, /orders).
+                          example: /tickets
                         subject:
                           type: string
                           format: uuid
@@ -419,13 +428,13 @@ channels:
                             - "null"
                           minLength: 1
                           description: |
-                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                         authid:
                           type:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -439,7 +448,7 @@ channels:
                             - unknown
                             - null
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
                           description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -491,16 +500,19 @@ channels:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
               allOf:
-                - allOf:
-                    - allOf:
-                        - type: object
+                - title: Event
+                  allOf:
+                    - title: EventBase
+                      allOf:
+                        - title: EventRef
+                          type: object
                           required:
                             - type
                           properties:
                             type:
                               type: string
                               description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                             description:
                               type: string
                               description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -537,8 +549,8 @@ channels:
                           description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                         source:
                           type: string
-                          description: Domain base path that produced the event (e.g., /intake, /workflow).
-                          example: /intake
+                          description: Domain base path that produced the event (e.g., /tickets, /orders).
+                          example: /tickets
                         subject:
                           type: string
                           format: uuid
@@ -570,13 +582,13 @@ channels:
                             - "null"
                           minLength: 1
                           description: |
-                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                         authid:
                           type:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -590,7 +602,7 @@ channels:
                             - unknown
                             - null
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
                           description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -658,16 +670,19 @@ channels:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
               allOf:
-                - allOf:
-                    - allOf:
-                        - type: object
+                - title: Event
+                  allOf:
+                    - title: EventBase
+                      allOf:
+                        - title: EventRef
+                          type: object
                           required:
                             - type
                           properties:
                             type:
                               type: string
                               description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                             description:
                               type: string
                               description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -704,8 +719,8 @@ channels:
                           description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                         source:
                           type: string
-                          description: Domain base path that produced the event (e.g., /intake, /workflow).
-                          example: /intake
+                          description: Domain base path that produced the event (e.g., /tickets, /orders).
+                          example: /tickets
                         subject:
                           type: string
                           format: uuid
@@ -737,13 +752,13 @@ channels:
                             - "null"
                           minLength: 1
                           description: |
-                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                         authid:
                           type:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -757,7 +772,7 @@ channels:
                             - unknown
                             - null
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
                           description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -844,16 +859,19 @@ channels:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
               allOf:
-                - allOf:
-                    - allOf:
-                        - type: object
+                - title: Event
+                  allOf:
+                    - title: EventBase
+                      allOf:
+                        - title: EventRef
+                          type: object
                           required:
                             - type
                           properties:
                             type:
                               type: string
                               description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                             description:
                               type: string
                               description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -890,8 +908,8 @@ channels:
                           description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                         source:
                           type: string
-                          description: Domain base path that produced the event (e.g., /intake, /workflow).
-                          example: /intake
+                          description: Domain base path that produced the event (e.g., /tickets, /orders).
+                          example: /tickets
                         subject:
                           type: string
                           format: uuid
@@ -923,13 +941,13 @@ channels:
                             - "null"
                           minLength: 1
                           description: |
-                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                            CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                         authid:
                           type:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -943,7 +961,7 @@ channels:
                             - unknown
                             - null
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                            CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
                           description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -1002,16 +1020,19 @@ operations:
               schemaFormat: application/vnd.oai.openapi;version=3.1.0
               schema:
                 allOf:
-                  - allOf:
-                      - allOf:
-                          - type: object
+                  - title: Event
+                    allOf:
+                      - title: EventBase
+                        allOf:
+                          - title: EventRef
+                            type: object
                             required:
                               - type
                             properties:
                               type:
                                 type: string
                                 description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                               description:
                                 type: string
                                 description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -1048,8 +1069,8 @@ operations:
                             description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                           source:
                             type: string
-                            description: Domain base path that produced the event (e.g., /intake, /workflow).
-                            example: /intake
+                            description: Domain base path that produced the event (e.g., /tickets, /orders).
+                            example: /tickets
                           subject:
                             type: string
                             format: uuid
@@ -1081,13 +1102,13 @@ operations:
                               - "null"
                             minLength: 1
                             description: |
-                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                           authid:
                             type:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1101,7 +1122,7 @@ operations:
                               - unknown
                               - null
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
                             description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -1167,16 +1188,19 @@ operations:
               schemaFormat: application/vnd.oai.openapi;version=3.1.0
               schema:
                 allOf:
-                  - allOf:
-                      - allOf:
-                          - type: object
+                  - title: Event
+                    allOf:
+                      - title: EventBase
+                        allOf:
+                          - title: EventRef
+                            type: object
                             required:
                               - type
                             properties:
                               type:
                                 type: string
                                 description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                               description:
                                 type: string
                                 description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -1213,8 +1237,8 @@ operations:
                             description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                           source:
                             type: string
-                            description: Domain base path that produced the event (e.g., /intake, /workflow).
-                            example: /intake
+                            description: Domain base path that produced the event (e.g., /tickets, /orders).
+                            example: /tickets
                           subject:
                             type: string
                             format: uuid
@@ -1246,13 +1270,13 @@ operations:
                               - "null"
                             minLength: 1
                             description: |
-                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                           authid:
                             type:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1266,7 +1290,7 @@ operations:
                               - unknown
                               - null
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
                             description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -1322,16 +1346,19 @@ operations:
               schemaFormat: application/vnd.oai.openapi;version=3.1.0
               schema:
                 allOf:
-                  - allOf:
-                      - allOf:
-                          - type: object
+                  - title: Event
+                    allOf:
+                      - title: EventBase
+                        allOf:
+                          - title: EventRef
+                            type: object
                             required:
                               - type
                             properties:
                               type:
                                 type: string
                                 description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                               description:
                                 type: string
                                 description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -1368,8 +1395,8 @@ operations:
                             description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                           source:
                             type: string
-                            description: Domain base path that produced the event (e.g., /intake, /workflow).
-                            example: /intake
+                            description: Domain base path that produced the event (e.g., /tickets, /orders).
+                            example: /tickets
                           subject:
                             type: string
                             format: uuid
@@ -1401,13 +1428,13 @@ operations:
                               - "null"
                             minLength: 1
                             description: |
-                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                           authid:
                             type:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1421,7 +1448,7 @@ operations:
                               - unknown
                               - null
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
                             description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -1476,16 +1503,19 @@ operations:
               schemaFormat: application/vnd.oai.openapi;version=3.1.0
               schema:
                 allOf:
-                  - allOf:
-                      - allOf:
-                          - type: object
+                  - title: Event
+                    allOf:
+                      - title: EventBase
+                        allOf:
+                          - title: EventRef
+                            type: object
                             required:
                               - type
                             properties:
                               type:
                                 type: string
                                 description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                               description:
                                 type: string
                                 description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -1522,8 +1552,8 @@ operations:
                             description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                           source:
                             type: string
-                            description: Domain base path that produced the event (e.g., /intake, /workflow).
-                            example: /intake
+                            description: Domain base path that produced the event (e.g., /tickets, /orders).
+                            example: /tickets
                           subject:
                             type: string
                             format: uuid
@@ -1555,13 +1585,13 @@ operations:
                               - "null"
                             minLength: 1
                             description: |
-                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                           authid:
                             type:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1575,7 +1605,7 @@ operations:
                               - unknown
                               - null
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
                             description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -1646,16 +1676,19 @@ operations:
               schemaFormat: application/vnd.oai.openapi;version=3.1.0
               schema:
                 allOf:
-                  - allOf:
-                      - allOf:
-                          - type: object
+                  - title: Event
+                    allOf:
+                      - title: EventBase
+                        allOf:
+                          - title: EventRef
+                            type: object
                             required:
                               - type
                             properties:
                               type:
                                 type: string
                                 description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                               description:
                                 type: string
                                 description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -1692,8 +1725,8 @@ operations:
                             description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                           source:
                             type: string
-                            description: Domain base path that produced the event (e.g., /intake, /workflow).
-                            example: /intake
+                            description: Domain base path that produced the event (e.g., /tickets, /orders).
+                            example: /tickets
                           subject:
                             type: string
                             format: uuid
@@ -1725,13 +1758,13 @@ operations:
                               - "null"
                             minLength: 1
                             description: |
-                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                           authid:
                             type:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1745,7 +1778,7 @@ operations:
                               - unknown
                               - null
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
                             description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
@@ -1835,16 +1868,19 @@ operations:
               schemaFormat: application/vnd.oai.openapi;version=3.1.0
               schema:
                 allOf:
-                  - allOf:
-                      - allOf:
-                          - type: object
+                  - title: Event
+                    allOf:
+                      - title: EventBase
+                        allOf:
+                          - title: EventRef
+                            type: object
                             required:
                               - type
                             properties:
                               type:
                                 type: string
                                 description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                               description:
                                 type: string
                                 description: Human-readable annotation for state machine authors. Not a CloudEvents field.
@@ -1881,8 +1917,8 @@ operations:
                             description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                           source:
                             type: string
-                            description: Domain base path that produced the event (e.g., /intake, /workflow).
-                            example: /intake
+                            description: Domain base path that produced the event (e.g., /tickets, /orders).
+                            example: /tickets
                           subject:
                             type: string
                             format: uuid
@@ -1914,13 +1950,13 @@ operations:
                               - "null"
                             minLength: 1
                             description: |
-                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                              CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                           authid:
                             type:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1934,7 +1970,7 @@ operations:
                               - unknown
                               - null
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                              CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
                             description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.

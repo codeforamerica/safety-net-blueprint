@@ -1,2 +1,43 @@
 # decision-support field inventory
 # Do not edit — regenerate with: node generate-field-inventory.mjs --domain=decision-support
+
+# ── Suggestion ──────────────────────────────────────────────────────────────────
+
+suggestion.authorId: { type: uuid, relationship: Polymorphic }
+suggestion.id: { type: uuid }
+suggestion.subjectId: { type: uuid, relationship: Polymorphic, appliesWhen: 'kind = informing' }
+suggestion.evidence[]: { type: list(SuggestionEvidence) }
+suggestion.evidence[].sourceId: { type: uuid, relationship: Polymorphic }
+suggestion.evidence[].sourceType: { type: enum, values: [transcript_entry] }
+suggestion.evidence[].path: { type: string }
+suggestion.evidence[].links: { type: object }
+suggestion.evidence[].links.source: { type: string }
+suggestion.confidence: { type: number }
+suggestion.authorType: { type: enum, values: [assistant_session, interview] }
+suggestion.metadata: { type: object }
+suggestion.expiresAt: { type: datetime }
+suggestion.kind: { type: enum, values: [operation, informing] }
+suggestion.call: { type: OperationCall, appliesWhen: 'kind = operation' }
+suggestion.call.operationId: { type: string, appliesWhen: 'kind = operation' }
+suggestion.call.parameters[]: { type: list, appliesWhen: 'kind = operation' }
+suggestion.call.parameters[].name: { type: string, appliesWhen: 'kind = operation' }
+suggestion.call.parameters[].in: { type: enum, values: [path, query, header, cookie], appliesWhen: 'kind = operation' }
+suggestion.call.parameters[].value: { type: string, appliesWhen: 'kind = operation' }
+suggestion.call.requestBody: { type: RequestBody, appliesWhen: 'kind = operation' }
+suggestion.call.requestBody.contentType: { type: string, appliesWhen: 'kind = operation' }
+suggestion.call.requestBody.payload: { type: string, appliesWhen: 'kind = operation' }
+suggestion.category: { type: enum, values: [cash-or-self-employment-income, earned-income-varies, missing-income, name-mismatch] }
+suggestion.status: { type: enum, values: [proposed, accepted, refused, dismissed, expired] }
+suggestion.reason: { type: string }
+suggestion.performed: { type: OperationCall, appliesWhen: 'kind = operation' }
+suggestion.performed.operationId: { type: string, appliesWhen: 'kind = operation' }
+suggestion.performed.parameters[]: { type: list, appliesWhen: 'kind = operation' }
+suggestion.performed.parameters[].name: { type: string, appliesWhen: 'kind = operation' }
+suggestion.performed.parameters[].in: { type: enum, values: [path, query, header, cookie], appliesWhen: 'kind = operation' }
+suggestion.performed.parameters[].value: { type: string, appliesWhen: 'kind = operation' }
+suggestion.performed.requestBody: { type: RequestBody, appliesWhen: 'kind = operation' }
+suggestion.performed.requestBody.contentType: { type: string, appliesWhen: 'kind = operation' }
+suggestion.performed.requestBody.payload: { type: string, appliesWhen: 'kind = operation' }
+suggestion.subjectType: { type: enum, values: [application_income, application_member], appliesWhen: 'kind = informing' }
+suggestion.path: { type: string, appliesWhen: 'kind = informing' }
+suggestion.message: { type: string, appliesWhen: 'kind = informing' }

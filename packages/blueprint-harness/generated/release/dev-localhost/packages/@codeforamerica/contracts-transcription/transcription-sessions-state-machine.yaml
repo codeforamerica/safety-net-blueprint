@@ -4,28 +4,20 @@ machines:
   - object: Session
     states:
       - id: created
-        slaClock: stopped
         description: Started, not yet streaming.
       - id: connecting
-        slaClock: stopped
         description: The adapter is getting a credential and opening the connection.
       - id: connected
-        slaClock: stopped
         description: Audio is going to the service and text is coming back.
       - id: disconnected
-        slaClock: stopped
         description: The connection dropped, and the adapter is trying again.
       - id: paused
-        slaClock: stopped
         description: Off the record. The connection is closed, so no audio goes to the service.
       - id: stopping
-        slaClock: stopped
         description: Stop was asked for; the adapter sends the last audio and the last text is still coming.
       - id: closed
-        slaClock: stopped
         description: Done, and the transcript is closed. It can't be started again.
       - id: failed
-        slaClock: stopped
         description: The adapter gave up connecting or reconnecting. The transcript stays open; a new session can carry on under it. This one can't be started again.
     initialState: created
     guards:
@@ -506,6 +498,7 @@ machines:
                 - transcriptExists
 $defs:
   AtRequest:
+    title: AtRequest
     type: object
     additionalProperties: false
     required:
@@ -518,6 +511,7 @@ $defs:
         format: date-time
         description: When it happened, by the client's clock.
   ResumeRequest:
+    title: ResumeRequest
     type: object
     additionalProperties: false
     required:

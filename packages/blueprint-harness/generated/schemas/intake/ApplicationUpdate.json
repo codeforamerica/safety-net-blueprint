@@ -27,6 +27,7 @@
           "description": "Channel through which the application was submitted."
         },
         "address": {
+          "title": "Address",
           "type": "object",
           "description": "Mailing or residential address.",
           "required": [
@@ -58,6 +59,7 @@
           }
         },
         "contactInfo": {
+          "title": "ContactInfo",
           "type": "object",
           "description": "Contact details for the primary applicant.",
           "properties": {
@@ -108,6 +110,7 @@
           "description": "Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.\n"
         },
         "applicationDocumentsReceived": {
+          "title": "Received",
           "type": "array",
           "uniqueItems": true,
           "items": {

@@ -1393,6 +1393,9 @@ export const zSmsNotification = z.object({
     phone: z.string().regex(/^\+[1-9][0-9]{1,14}$/)
 });
 
+/**
+ * CloseRequest
+ */
 export const zCloseRequest = z.object({
     outcome: z.enum(['approved', 'denied']),
     notes: z.optional(z.string())

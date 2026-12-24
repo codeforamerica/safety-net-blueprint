@@ -10,6 +10,7 @@ generators:
       - node
       - generators/checklist-page.js
     phase: build:validate
+    description: Writes the harness's own printable page of each checklist, in place of intake's.
 packages:
   "@codeforamerica/blueprint-explorer":
     name: Blueprint Harness

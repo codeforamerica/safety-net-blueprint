@@ -20,7 +20,7 @@ properties:
             domain:
               type: string
               minLength: 1
-              description: The context the resource is in, such as intake.
+              description: The context the resource is in, such as tickets.
             external: false
         - required:
             - external

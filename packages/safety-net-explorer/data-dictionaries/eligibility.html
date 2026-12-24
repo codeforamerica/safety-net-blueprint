@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;}</style>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Safety Net Blueprint — Data Dictionary — Eligibility</title>
@@ -8,6 +8,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -29,7 +30,7 @@
     #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
 
     /* Nav links */
-    a.nav-link {
+    a.nav-link, span.nav-link {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
       padding: 4px 0.75rem; font-size: 11px;
       color: rgba(255,255,255,0.65); text-decoration: none;
@@ -45,6 +46,18 @@
       font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
       color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
     }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
     .nav-count {
       font-size: 0.65rem; font-weight: 400;
       background: rgba(255,255,255,0.15); border-radius: 8px;
@@ -88,10 +101,10 @@
 }
 .csv-btn {
   font-size: 0.78rem; padding: 0.25rem 0.65rem;
-  border: 1px solid rgba(255,255,255,0.3); border-radius: 4px;
-  background: rgba(255,255,255,0.1); color: white; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--color-secondary); border-radius: 4px;
+  background: #FFFFFF; color: var(--color-primary); cursor: pointer; white-space: nowrap;
 }
-.csv-btn:hover { background: rgba(255,255,255,0.2); }
+.csv-btn:hover { background: var(--color-base-lightest); }
 .no-results { padding: 2rem; text-align: center; color: #888; font-style: italic; }
 .hidden { display: none !important; }
 .dict-section { margin-bottom: 2.5rem; scroll-margin-top: 1rem; }
@@ -151,7 +164,7 @@
 </head>
 <body>
   <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Contexts</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><nav class="context-tabs" aria-label="Eligibility" style="background:var(--color-primary);padding:0.25rem 1.25rem 0;display:flex;align-items:center;gap:1.1rem;overflow-x:auto;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;border-bottom:1px solid rgba(255,255,255,0.12);"><span style="color:#FFFFFF;font-weight:800;white-space:nowrap;">Eligibility</span><a href="../context-map/domain_eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Reference</a><a href="../state-machine-docs/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../event-catalog/eligibility.html" style="color:var(--color-secondary-light);border-bottom-color:transparent;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../data-dictionaries/eligibility.html" aria-current="page" style="color:#FFFFFF;border-bottom-color:#FFFFFF;font-weight:700;border-bottom-width:2px;border-bottom-style:solid;padding:0.35rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><span class="context-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;padding-bottom:0.25rem;font-size:11px;color:rgba(255,255,255,0.55);white-space:nowrap;"><!-- end -->18 fields <button class="csv-btn" onclick="exportCsv()">Export CSV</button><!-- /end --></span></nav><!-- /context tabs -->
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../docs/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);"><a href="../index.html" style="color:inherit;text-decoration:none;">Domain</a></span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Eligibility</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"><!-- end -->18 fields <button class="csv-btn" onclick="exportCsv()">Export CSV</button><!-- /end --></span></div><nav class="context-tabs" aria-label="Eligibility" style="display:flex;gap:1.25rem;overflow-x:auto;font-size:13px;margin-top:0.25rem;"><a href="../context-map/domain_eligibility.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/eligibility.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/eligibility.html" aria-current="page" style="color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:700;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/eligibility.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../state-machine-docs/eligibility.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../docs/blueprint-safety-net-contracts/eligibility-architecture.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Docs</a></nav></header><!-- /context tabs -->
     
   </div>
   <div class="page-layout">
@@ -167,12 +180,13 @@
       </div>
     </nav>
     <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
       <section class="dict-section" id="sec-Determination">
       <h2 class="section-title">Determination</h2>
-      <div class="cards-grid"><div class="card content-item" id="field-determination.id" data-path="determination.id"><div class="card-header"><code class="field-path">determination.id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-determination.applicationId" data-path="determination.applicationId"><div class="card-header"><code class="field-path">determination.applicationId</code><span class="type-badge">uuid(Application)</span></div></div><div class="card content-item" id="field-determination.status" data-path="determination.status"><div class="card-header"><code class="field-path">determination.status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>pending</code> <code>in_progress</code> <code>completed</code> <code>withdrawn</code></span></div></div></div><div class="card content-item" id="field-determination.expeditedFlagged" data-path="determination.expeditedFlagged"><div class="card-header"><code class="field-path">determination.expeditedFlagged</code><span class="type-badge">boolean</span></div></div></div>
+      <div class="cards-grid"><div class="card content-item" id="field-determination.id" data-path="determination.id" data-type="uuid" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-determination.applicationId" data-path="determination.applicationId" data-type="uuid(Application)" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.applicationId</code><span class="type-badge">uuid(Application)</span></div></div><div class="card content-item" id="field-determination.status" data-path="determination.status" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>pending</code> <code>in_progress</code> <code>completed</code> <code>withdrawn</code></span></div></div></div><div class="card content-item" id="field-determination.expeditedFlagged" data-path="determination.expeditedFlagged" data-type="boolean" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.expeditedFlagged</code><span class="type-badge">boolean</span></div></div></div>
     </section><section class="dict-section" id="sec-Decision">
       <h2 class="section-title">Decision</h2>
-      <div class="cards-grid"><div class="card content-item" id="field-determination.decisions[]" data-path="determination.decisions[]"><div class="card-header"><code class="field-path">determination.decisions[]</code><span class="type-badge">list(Decision)</span></div></div><div class="card content-item" id="field-determination.decisions[].id" data-path="determination.decisions[].id"><div class="card-header"><code class="field-path">determination.decisions[].id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-determination.decisions[].determinationId" data-path="determination.decisions[].determinationId"><div class="card-header"><code class="field-path">determination.decisions[].determinationId</code><span class="type-badge">uuid(Determination)</span></div></div><div class="card content-item" id="field-determination.decisions[].applicationId" data-path="determination.decisions[].applicationId"><div class="card-header"><code class="field-path">determination.decisions[].applicationId</code><span class="type-badge">uuid(Application)</span></div></div><div class="card content-item" id="field-determination.decisions[].memberId" data-path="determination.decisions[].memberId"><div class="card-header"><code class="field-path">determination.decisions[].memberId</code><span class="type-badge">uuid(ApplicationMember)</span></div></div><div class="card content-item" id="field-determination.decisions[].program" data-path="determination.decisions[].program"><div class="card-header"><code class="field-path">determination.decisions[].program</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>snap</code> <code>medicaid</code> <code>chip</code> <code>tanf</code> <code>aca</code></span></div></div></div><div class="card content-item" id="field-determination.decisions[].status" data-path="determination.decisions[].status"><div class="card-header"><code class="field-path">determination.decisions[].status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>pending</code> <code>approved</code> <code>denied</code> <code>ineligible</code></span></div></div></div><div class="card content-item" id="field-determination.decisions[].path" data-path="determination.decisions[].path"><div class="card-header"><code class="field-path">determination.decisions[].path</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>auto</code> <code>manual</code></span></div></div></div><div class="card content-item" id="field-determination.decisions[].decidedAt" data-path="determination.decisions[].decidedAt"><div class="card-header"><code class="field-path">determination.decisions[].decidedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-determination.decisions[].denialReasonCode" data-path="determination.decisions[].denialReasonCode"><div class="card-header"><code class="field-path">determination.decisions[].denialReasonCode</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-determination.decisions[].electronicChecks[]" data-path="determination.decisions[].electronicChecks[]"><div class="card-header"><code class="field-path">determination.decisions[].electronicChecks[]</code><span class="type-badge">list(ElectronicCheckSummary)</span></div></div><div class="card content-item" id="field-determination.decisions[].electronicChecks[].serviceType" data-path="determination.decisions[].electronicChecks[].serviceType"><div class="card-header"><code class="field-path">determination.decisions[].electronicChecks[].serviceType</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-determination.decisions[].electronicChecks[].result" data-path="determination.decisions[].electronicChecks[].result"><div class="card-header"><code class="field-path">determination.decisions[].electronicChecks[].result</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-determination.decisions[].electronicChecks[].checkedAt" data-path="determination.decisions[].electronicChecks[].checkedAt"><div class="card-header"><code class="field-path">determination.decisions[].electronicChecks[].checkedAt</code><span class="type-badge">datetime</span></div></div></div>
+      <div class="cards-grid"><div class="card content-item" id="field-determination.decisions[]" data-path="determination.decisions[]" data-type="list(Decision)" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[]</code><span class="type-badge">list(Decision)</span></div></div><div class="card content-item" id="field-determination.decisions[].id" data-path="determination.decisions[].id" data-type="uuid" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-determination.decisions[].determinationId" data-path="determination.decisions[].determinationId" data-type="uuid(Determination)" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].determinationId</code><span class="type-badge">uuid(Determination)</span></div></div><div class="card content-item" id="field-determination.decisions[].applicationId" data-path="determination.decisions[].applicationId" data-type="uuid(Application)" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].applicationId</code><span class="type-badge">uuid(Application)</span></div></div><div class="card content-item" id="field-determination.decisions[].memberId" data-path="determination.decisions[].memberId" data-type="uuid(ApplicationMember)" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].memberId</code><span class="type-badge">uuid(ApplicationMember)</span></div></div><div class="card content-item" id="field-determination.decisions[].program" data-path="determination.decisions[].program" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].program</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>snap</code> <code>medicaid</code> <code>chip</code> <code>tanf</code> <code>aca</code></span></div></div></div><div class="card content-item" id="field-determination.decisions[].status" data-path="determination.decisions[].status" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>pending</code> <code>approved</code> <code>denied</code> <code>ineligible</code></span></div></div></div><div class="card content-item" id="field-determination.decisions[].path" data-path="determination.decisions[].path" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].path</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>auto</code> <code>manual</code></span></div></div></div><div class="card content-item" id="field-determination.decisions[].decidedAt" data-path="determination.decisions[].decidedAt" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].decidedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-determination.decisions[].denialReasonCode" data-path="determination.decisions[].denialReasonCode" data-type="string" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].denialReasonCode</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-determination.decisions[].electronicChecks[]" data-path="determination.decisions[].electronicChecks[]" data-type="list(ElectronicCheckSummary)" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].electronicChecks[]</code><span class="type-badge">list(ElectronicCheckSummary)</span></div></div><div class="card content-item" id="field-determination.decisions[].electronicChecks[].serviceType" data-path="determination.decisions[].electronicChecks[].serviceType" data-type="string" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].electronicChecks[].serviceType</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-determination.decisions[].electronicChecks[].result" data-path="determination.decisions[].electronicChecks[].result" data-type="string" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].electronicChecks[].result</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-determination.decisions[].electronicChecks[].checkedAt" data-path="determination.decisions[].electronicChecks[].checkedAt" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">determination.decisions[].electronicChecks[].checkedAt</code><span class="type-badge">datetime</span></div></div></div>
     </section>
     </main>
   </div>
@@ -258,9 +272,14 @@
           parent?.normalize();
         });
       }
-      // Only highlight text in visible nodes (skip closed <details> bodies)
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
       function highlightInElement(root, q) {
         function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
           if (node.tagName === 'DETAILS' && !node.open) {
             // Only walk the summary
             const summary = node.querySelector('summary');
@@ -293,7 +312,7 @@
       document.getElementById('nav-search')?.addEventListener('input', function () {
         const q = this.value.trim().toLowerCase();
         clearHighlights();
-        document.querySelectorAll('#content section').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
         document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
           const id = a.getAttribute('href').slice(1);
           const el = document.getElementById(id);
@@ -314,9 +333,25 @@
             }
           }
         });
-        // A section of items, when the nav links to the items themselves,
-        // hides with the last of them.
-        document.querySelectorAll('#content section').forEach(sec => {
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
           const items = [...sec.querySelectorAll('.content-item')];
           if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
         });
@@ -324,19 +359,41 @@
           const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
           sec.style.display = any ? '' : 'none';
         });
-        if (q) {
-          // Highlight within visible content items; fall back to top-level id'd sections without content items
-          document.querySelectorAll('#content .content-item:not([style*="display: none"])').forEach(el => highlightInElement(el, q));
-          document.querySelectorAll('#content > *[id]:not([style*="display: none"])').forEach(el => {
-            if (!el.querySelector('.content-item')) highlightInElement(el, q);
-          });
-        }
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
       });
     })();
     // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
     // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
     (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
       function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
         const hash = window.location.hash;
         if (!hash) return;
         const el = document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -365,17 +422,15 @@
   setTimeout(function() { el.classList.remove('field-highlight'); }, 2000);
 })();
 
+// The fields shown, the search's matches when there is one (layout.js hides
+// the rest, and sections with none, with style.display), each from the
+// values its card carries (renderFieldCard).
 function exportCsv() {
-  const rows = [['path', 'type', 'programs', 'policies', 'dataClassification']];
-  document.querySelectorAll('.card:not(.hidden)').forEach(card => {
-    const path = card.dataset.path ?? '';
-    const type = card.querySelector('.type-badge')?.textContent ?? '';
-    const getAnnRow = label => [...card.querySelectorAll('.ann-row')]
-      .find(r => r.querySelector('.ann-label')?.textContent.trim().toLowerCase() === label);
-    const programs = [...(getAnnRow('programs')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    const policies = [...(getAnnRow('policies')?.querySelectorAll('code') ?? [])].map(b => b.textContent).join(';');
-    const dc = [...(getAnnRow('classification')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    rows.push([path, type, programs, policies, dc]);
+  const rows = [['path', 'type', 'policies', 'dataClassification']];
+  document.querySelectorAll('.card').forEach(card => {
+    if (card.style.display === 'none' || card.closest('.dict-section')?.style.display === 'none') return;
+    const d = card.dataset;
+    rows.push([d.path ?? '', d.type ?? '', d.policies ?? '', d.classification ?? '']);
   });
   const csv = rows.map(r => r.map(v => JSON.stringify(v)).join(',')).join('\n');
   const a = document.createElement('a');

@@ -53,12 +53,15 @@ paths:
             application/json:
               schema:
                 allOf:
-                  - type: object
+                  - title: EvaluationResult
+                    type: object
                     description: |
-                      The ruleset's output facts, keyed by output name, so a result is read by name — `#/eligible/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.
+                      The ruleset's output facts, keyed by output name, so a result is read by name — `#/freeShipping/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.
                     additionalProperties:
+                      title: EvaluationFact
                       oneOf:
-                        - type: object
+                        - title: EvaluationFactComplete
+                          type: object
                           required:
                             - state
                             - value
@@ -69,7 +72,8 @@ paths:
                                 - complete
                             value:
                               description: The computed value.
-                        - type: object
+                        - title: EvaluationFactPlaceholder
+                          type: object
                           required:
                             - state
                             - value
@@ -80,7 +84,8 @@ paths:
                                 - placeholder
                             value:
                               description: The computed value, derived using one or more schema defaults.
-                        - type: object
+                        - title: EvaluationFactMissing
+                          type: object
                           required:
                             - state
                             - missing
@@ -97,7 +102,8 @@ paths:
                               description: Input paths required to resolve this fact.
                               items:
                                 type: string
-                        - type: object
+                        - title: EvaluationFactError
+                          type: object
                           required:
                             - state
                             - message
@@ -120,8 +126,10 @@ paths:
                     properties:
                       isExpeditedEligible:
                         allOf:
-                          - oneOf:
-                              - type: object
+                          - title: EvaluationFact
+                            oneOf:
+                              - title: EvaluationFactComplete
+                                type: object
                                 required:
                                   - state
                                   - value
@@ -132,7 +140,8 @@ paths:
                                       - complete
                                   value:
                                     description: The computed value.
-                              - type: object
+                              - title: EvaluationFactPlaceholder
+                                type: object
                                 required:
                                   - state
                                   - value
@@ -143,7 +152,8 @@ paths:
                                       - placeholder
                                   value:
                                     description: The computed value, derived using one or more schema defaults.
-                              - type: object
+                              - title: EvaluationFactMissing
+                                type: object
                                 required:
                                   - state
                                   - missing
@@ -160,7 +170,8 @@ paths:
                                     description: Input paths required to resolve this fact.
                                     items:
                                       type: string
-                              - type: object
+                              - title: EvaluationFactError
+                                type: object
                                 required:
                                   - state
                                   - message
@@ -283,12 +294,15 @@ components:
               description: Liquid resource threshold for expedited eligibility (7 CFR § 273.2(i)(1)(i)).
     ExpeditedSnapResponse:
       allOf:
-        - type: object
+        - title: EvaluationResult
+          type: object
           description: |
-            The ruleset's output facts, keyed by output name, so a result is read by name — `#/eligible/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.
+            The ruleset's output facts, keyed by output name, so a result is read by name — `#/freeShipping/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.
           additionalProperties:
+            title: EvaluationFact
             oneOf:
-              - type: object
+              - title: EvaluationFactComplete
+                type: object
                 required:
                   - state
                   - value
@@ -299,7 +313,8 @@ components:
                       - complete
                   value:
                     description: The computed value.
-              - type: object
+              - title: EvaluationFactPlaceholder
+                type: object
                 required:
                   - state
                   - value
@@ -310,7 +325,8 @@ components:
                       - placeholder
                   value:
                     description: The computed value, derived using one or more schema defaults.
-              - type: object
+              - title: EvaluationFactMissing
+                type: object
                 required:
                   - state
                   - missing
@@ -327,7 +343,8 @@ components:
                     description: Input paths required to resolve this fact.
                     items:
                       type: string
-              - type: object
+              - title: EvaluationFactError
+                type: object
                 required:
                   - state
                   - message
@@ -350,8 +367,10 @@ components:
           properties:
             isExpeditedEligible:
               allOf:
-                - oneOf:
-                    - type: object
+                - title: EvaluationFact
+                  oneOf:
+                    - title: EvaluationFactComplete
+                      type: object
                       required:
                         - state
                         - value
@@ -362,7 +381,8 @@ components:
                             - complete
                         value:
                           description: The computed value.
-                    - type: object
+                    - title: EvaluationFactPlaceholder
+                      type: object
                       required:
                         - state
                         - value
@@ -373,7 +393,8 @@ components:
                             - placeholder
                         value:
                           description: The computed value, derived using one or more schema defaults.
-                    - type: object
+                    - title: EvaluationFactMissing
+                      type: object
                       required:
                         - state
                         - missing
@@ -390,7 +411,8 @@ components:
                           description: Input paths required to resolve this fact.
                           items:
                             type: string
-                    - type: object
+                    - title: EvaluationFactError
+                      type: object
                       required:
                         - state
                         - message
