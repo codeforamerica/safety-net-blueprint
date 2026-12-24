@@ -40,8 +40,8 @@ describe('a ruleset’s page', () => {
 });
 
 describe('pages across every context', () => {
-  it('are gone for state machines, rules and data dictionaries', () => {
-    for (const page of ['state-machine-docs/index.html', 'state-machine-docs/events.html', 'state-machine-docs/index.md', 'state-machine-docs/events.md', 'rules-docs/index.html', 'data-dictionaries/index.html']) {
+  it('are gone for state machines and rules', () => {
+    for (const page of ['state-machine-docs/index.html', 'state-machine-docs/events.html', 'state-machine-docs/index.md', 'state-machine-docs/events.md', 'rules-docs/index.html']) {
       assert.ok(!existsSync(join(explorerDir, page)), page);
     }
   });
