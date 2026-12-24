@@ -12,8 +12,12 @@ import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } fr
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SECTIONS } from './lib/config.js';
-import { pagesUnder } from './lib/paths.js';
+import { pagesUnder, setRepository } from './lib/paths.js';
+import { packagesWithSettings, settingFiles } from './lib/package-settings.js';
 import { HIDDEN_SECTIONS_ID, unlinkHidden } from './lib/hidden-sections.js';
+import { addSiteTabs } from './lib/site-tabs.js';
+import { addContextTabs } from './lib/context-tabs.js';
+import { domainsFromContracts } from './context-map/resolve-config.js';
 import { build as buildAnnotationsExplorer } from './annotations-explorer/build.js';
 import { build as buildContextMap } from './context-map/build.js';
 import { build as buildDataDictionaries } from './data-dictionaries/build.js';
@@ -22,6 +26,7 @@ import { build as buildRulesDocs } from './rules-docs/build.js';
 import { build as buildEventCatalog } from './event-catalog.js';
 import { build as buildApiReference } from './api-reference.js';
 import { build as buildHub } from './hub.js';
+import { build as buildPackageDocs } from './package-docs.js';
 
 /** The sections a portal adds, which run the contracts in the page (portal.js). */
 export const PORTAL_SECTIONS = ['scenarios', 'playground'];
@@ -51,17 +56,17 @@ export function unlinkHiddenSections(outDir, hidden) {
  * @param {object} options.config - The site's settings (settingsSchema in the explorer's blueprint.yaml)
  * @param {string} options.configDir - The folder of the set's blueprint.yaml, which the files they name are relative to
  * @param {string} options.outDir - Where the site goes
- * @param {string} [options.authoredDir] - The authored pages; defaults to the package's own
  * @param {string|null} [options.only] - Build this section only, then the hub
  * @returns {Promise<void>}
  * @throws {Error} When `only` names no section or a hidden one, or a file the settings name is missing
  */
-export async function siteFrom({ docs, config: settings, configDir, outDir, authoredDir, only = null }) {
-  const config = { name: 'Blueprint', ...settings };
+export async function siteFrom({ docs, config: settings, configDir, outDir, only = null }) {
+  // With the set's repository, from its package.json, which the site links to.
+  const config = { name: 'Blueprint', ...settings, repository: setRepository(docs) };
   if (only && !SECTIONS.includes(only)) throw new Error(`No section named ${only}. The sections: ${SECTIONS.join(', ')}.`);
   const { hide = [] } = config;
-  if (only && hide.includes(only)) throw new Error(`${only} is hidden in the explorer's settings (hide), so it isn't built.`);
-  if (configDir !== outDir) copyNamed(config, configDir, outDir);
+  if (only && hide.includes(only)) throw new Error(`${only} is hidden in the Explorer's settings (hide), so it isn't built.`);
+  if (configDir !== outDir) copyNamed(config, docs, configDir, outDir);
 
   if (only && PORTAL_SECTIONS.includes(only)) throw new Error(`${only} is a portal's (blueprint-portal), not the documentation's.`);
   const wanted = (section) => !hide.includes(section) && (!only || only === section);
@@ -69,29 +74,39 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
   // A hidden section's pages from an earlier build don't ship.
   for (const section of hide) rmSync(join(outDir, section), { recursive: true, force: true });
   if (wanted('annotations-explorer')) buildAnnotationsExplorer({ contentDir, docs, config });
-  if (wanted('context-map')) buildContextMap({ contentDir, docs, config });
   if (wanted('data-dictionaries')) await buildDataDictionaries({ contentDir, docs, config });
+  // After the data dictionaries, which a context's overview links into.
+  if (wanted('context-map')) buildContextMap({ contentDir, docs, config });
   if (wanted('state-machine-docs')) buildStateMachineDocs({ contentDir, docs });
   if (wanted('rules-docs')) buildRulesDocs({ contentDir, docs });
   if (wanted('event-catalog')) buildEventCatalog({ contentDir, docs, config });
   if (wanted('api-reference')) await buildApiReference({ contentDir, docs, config });
+  if (wanted('docs')) buildPackageDocs({ contentDir, docs, config });
   // The hub is built last, so it can scan every page's output.
-  buildHub({ contentDir, authoredDir, config });
+  buildHub({ contentDir, docs, config });
+  addContextTabs(outDir, domainsFromContracts(docs));
+  addSiteTabs(outDir, config);
   unlinkHiddenSections(outDir, hide);
 }
 
 /**
  * Copy the files the settings name, relative to the set's blueprint.yaml, to
- * where the site goes, at the same paths: its own script, logo and pages, and
- * the playground's sample, which a portal's playground page offers.
+ * where the site goes, at the same paths: the explorer's own script, logo and
+ * pages, and the files the set's settings for its packages name, such as a
+ * demo's sample, which a portal's playground gives the demo
+ * (lib/package-settings.js).
  */
-function copyNamed(config, configDir, outDir) {
+function copyNamed(config, docs, configDir, outDir) {
   mkdirSync(outDir, { recursive: true });
-  const named = { script: config.script, logo: config.logo, pages: config.pages, 'playground sample': config.playground?.moments?.conversation?.sample };
-  for (const [key, path] of Object.entries(named)) {
+  const named = [
+    ...Object.entries({ script: config.script, logo: config.logo, pages: config.pages }).map(([key, path]) => [`The Explorer's settings name ${key}`, path]),
+    ...packagesWithSettings(docs).flatMap((name) => settingFiles(docs, name)
+      .map(({ at, path }) => [`The set's settings for ${name} name ${at.join('.')}`, path])),
+  ];
+  for (const [said, path] of named) {
     if (typeof path !== 'string') continue;
     if (!existsSync(join(configDir, path))) {
-      throw new Error(`The explorer's settings name ${key}: ${path}, but ${join(configDir, path)} doesn't exist.`);
+      throw new Error(`${said}: ${path}, but ${join(configDir, path)} doesn't exist.`);
     }
     mkdirSync(dirname(join(outDir, path)), { recursive: true });
     cpSync(join(configDir, path), join(outDir, path), { recursive: true });

@@ -4,19 +4,14 @@ machines:
   - object: Suggestion
     states:
       - id: proposed
-        slaClock: stopped
         description: Waiting for a person to decide.
       - id: accepted
-        slaClock: stopped
         description: A person said yes, and for an operation suggestion, the call was made. Terminal.
       - id: refused
-        slaClock: stopped
         description: A person said yes, and the call could not be made. It can be accepted again until it expires.
       - id: dismissed
-        slaClock: stopped
         description: A person said no, with a reason. Terminal.
       - id: expired
-        slaClock: stopped
         description: It stopped applying before anyone decided. Terminal.
     initialState: proposed
     timers:
@@ -35,6 +30,7 @@ machines:
           properties:
             call:
               description: The call that was tried, the corrected one sent or else the one proposed.
+              title: OperationCall
               type: object
               additionalProperties: false
               required:
@@ -70,6 +66,7 @@ machines:
                       value:
                         description: The parameter's value.
                 requestBody:
+                  title: RequestBody
                   type: object
                   description: |
                     The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -82,6 +79,7 @@ machines:
                     payload:
                       description: The request body, in the operation's request schema.
             error:
+              title: CallError
               type: object
               description: |
                 Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
@@ -153,11 +151,13 @@ machines:
           to: accepted
         schema:
           request:
+            title: AcceptRequest
             type: object
             additionalProperties: false
             properties:
               call:
                 description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
+                title: OperationCall
                 type: object
                 additionalProperties: false
                 required:
@@ -193,6 +193,7 @@ machines:
                         value:
                           description: The parameter's value.
                   requestBody:
+                    title: RequestBody
                     type: object
                     description: |
                       The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -252,6 +253,7 @@ machines:
           to: dismissed
         schema:
           request:
+            title: DismissRequest
             type: object
             additionalProperties: false
             required:
@@ -317,11 +319,13 @@ machines:
             timerId: decision-support.suggestion_expiry.{$object.id}
 $defs:
   AcceptRequest:
+    title: AcceptRequest
     type: object
     additionalProperties: false
     properties:
       call:
         description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
+        title: OperationCall
         type: object
         additionalProperties: false
         required:
@@ -357,6 +361,7 @@ $defs:
                 value:
                   description: The parameter's value.
           requestBody:
+            title: RequestBody
             type: object
             description: |
               The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -369,6 +374,7 @@ $defs:
               payload:
                 description: The request body, in the operation's request schema.
   DismissRequest:
+    title: DismissRequest
     type: object
     additionalProperties: false
     required:

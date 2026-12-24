@@ -30,6 +30,7 @@
       }
     },
     {
+      "title": "NewId",
       "type": "object",
       "description": "The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.\n",
       "properties": {
@@ -53,7 +54,7 @@
         "consentGiven": {
           "const": true,
           "writeOnly": true,
-          "description": "Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.\n"
+          "description": "Everyone whose consent is required has consented to recording, one-party or all-party, as the software applies the policy that governs it. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.\n"
         },
         "profileId": {
           "type": "string",

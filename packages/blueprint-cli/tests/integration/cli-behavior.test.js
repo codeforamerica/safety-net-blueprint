@@ -30,8 +30,7 @@ const SCRIPTS_REQUIRING_ARGS = [
   'export-schemas.js',
   'generate-ts-clients.js',
   'generate-postman-collection.js',
-  'scaffold-api.js',
-  'add-api-resource.js',
+  'scaffold.js',
 ];
 
 const ALL_SCRIPTS = [
@@ -59,7 +58,7 @@ describe('cli behavior — a contract file that is not valid YAML', () => {
   const invocations = [
     ['validate.js', () => [`--spec=${dir}`]],
     ['build.js', () => [`--spec=${dir}`, `--out=${join(dir, 'out')}`]],
-    ['generate-postman-collection.js', () => [`--spec=${dir}`, `--out=${join(dir, 'postman.json')}`]],
+    ['generate-postman-collection.js', () => [`--spec=${dir}`, `--out=${join(dir, 'postman')}`]],
   ];
 
   for (const [script, args] of invocations) {
@@ -79,4 +78,12 @@ describe('cli behavior — unknown flags', () => {
       assert.equal(status, 1, `${script} should exit 1 for unknown flags`);
     });
   }
+});
+
+describe('cli behavior — removed flags', () => {
+  it('validate.js refuses --resolved, the former name of --spec', () => {
+    const { status, stderr } = run('validate.js', '--resolved=.');
+    assert.equal(status, 1);
+    assert.match(stderr, /Unknown option '--resolved'/);
+  });
 });

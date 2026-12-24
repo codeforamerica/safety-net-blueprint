@@ -13,14 +13,12 @@
  *
  * Only extensions listed here are checked. Contracts carry plenty of others —
  * x-data-classification, x-derived and the like — and
- * states are free to invent more; nothing below restricts that. What it
+ * contract authors are free to invent more; nothing below restricts that. What it
  * catches is a *blueprint* extension written somewhere blueprint tooling
  * provably will not look for it.
  *
- * Kept in step with docs/conventions/extensions.yaml by
- * tests/check-extension-locations.js, since the convention doc is the human
- * description of the same rule and core cannot read it — `docs/` is not part
- * of the published package.
+ * packages/blueprint-core/docs/conventions/extensions.md describes the same
+ * rule for people; keep the two in step by hand.
  */
 
 /**

@@ -118,6 +118,7 @@ paths:
                       type: array
                       minItems: 1
                       items:
+                        title: Language
                         type: string
                         description: Preferred language (BCP 47 language tag).
                         pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -208,6 +209,19 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.startStream({
+              body: {{$request.body}},
+            });
   /streams/{sessionId}/pause:
     post:
       summary: Pause streaming
@@ -309,6 +323,22 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams/{{$request.path.sessionId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.pauseStream({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /streams/{sessionId}/stop:
     post:
       summary: Stop streaming
@@ -411,6 +441,22 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams/{{$request.path.sessionId}}/stop' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.stopStream({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /credentials:
     post:
       summary: Request credentials for a transcription service
@@ -484,6 +530,7 @@ paths:
                       type: array
                       minItems: 1
                       items:
+                        title: Language
                         type: string
                         description: Preferred language (BCP 47 language tag).
                         pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -734,6 +781,19 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_SESSIONS_ADAPTER_URL}/credentials' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.requestCredentials({
+              body: {{$request.body}},
+            });
 components:
   parameters:
     SessionIdParam:
@@ -818,6 +878,7 @@ components:
               type: array
               minItems: 1
               items:
+                title: Language
                 type: string
                 description: Preferred language (BCP 47 language tag).
                 pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
@@ -907,6 +968,7 @@ components:
               type: array
               minItems: 1
               items:
+                title: Language
                 type: string
                 description: Preferred language (BCP 47 language tag).
                 pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$

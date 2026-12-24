@@ -125,8 +125,8 @@ export function buildRelationshipIndex(docs) {
  * Keyed `domain/collection` — the non-parameter path segments joined and
  * prefixed by `x-domain` — so a state machine's `call:` target can be checked
  * against a real endpoint. Nested item endpoints also register the shorthand
- * the state machine convention uses: `intake/application-members` for
- * `/applications/{id}/members/{id}`.
+ * the state machine convention uses: `tickets/ticket-comments` for
+ * `/tickets/{id}/comments/{id}`.
  *
  * @param {import('../types.js').Doc[]} docs
  * @returns {Map<string, string|null>} Collection key → response schema name
@@ -231,6 +231,29 @@ export function buildSpecsByDomain(docs) {
  * @returns {Set<string>}
  */
 export function buildActionIndex(docs) {
+  return machineKeys(docs, 'actions');
+}
+
+/**
+ * State keys state machines define, as `{object}.{stateId}`.
+ *
+ * This is the vocabulary an annotation's `state-machine:` section may name.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @returns {Set<string>}
+ */
+export function buildStateIndex(docs) {
+  return machineKeys(docs, 'states');
+}
+
+/**
+ * `{object}.{id}` for each item of a list every state machine has.
+ *
+ * @param {import('../types.js').Doc[]} docs
+ * @param {'actions'|'states'} list
+ * @returns {Set<string>}
+ */
+function machineKeys(docs, list) {
   const index = new Set();
 
   for (const doc of docs) {
@@ -238,8 +261,8 @@ export function buildActionIndex(docs) {
 
     for (const machine of doc.model?.machines ?? []) {
       if (!machine.object) continue;
-      for (const action of machine.actions ?? []) {
-        if (action.id) index.add(`${machine.object.toLowerCase()}.${action.id}`);
+      for (const item of Array.isArray(machine[list]) ? machine[list] : []) {
+        if (item?.id) index.add(`${machine.object.toLowerCase()}.${item.id}`);
       }
     }
   }
@@ -249,7 +272,7 @@ export function buildActionIndex(docs) {
 
 /**
  * Facts each ruleset declares, by the domain that owns it and its name
- * (`intake/interviewFlags`): a ruleset's name is a name in its domain, so two
+ * (`tickets/priority`): a ruleset's name is a name in its domain, so two
  * domains can each have one of a name.
  *
  * Read from the rules documents, which declare the facts, and from compiled

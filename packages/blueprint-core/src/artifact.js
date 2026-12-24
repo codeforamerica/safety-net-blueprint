@@ -28,7 +28,7 @@
 import { toDoc } from './doc.js';
 import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { frameworkLibraryOf } from './contract-readers.js';
-import { buildManifest, setSettings, urlFrom, packageFrom } from './manifest.js';
+import { buildManifest, setSettings, urlFrom, packageFrom, repositoryFrom } from './manifest.js';
 
 /**
  * Bumped when the layout below changes in a way a reader must notice. 2 adds
@@ -69,8 +69,8 @@ function plainDoc(doc) {
  * The documents one or more domains need, and nothing else.
  *
  * A domain filter alone is not enough and fails in a way that only shows up at
- * runtime: `intake`'s specs reference the framework's `components/parameters.yaml` and
- * `common/schemas/income.yaml`, which belong to no domain. Dropping those
+ * runtime: `orders`' specs reference the framework's `components/parameters.yaml` and
+ * a set's `common/schemas/address.yaml`, which belong to no domain. Dropping those
  * leaves an artifact that parses and then cannot resolve a ref. So the named
  * domains are a starting set, and this follows every `$ref` out of them, and
  * every state machine's `extends`, until nothing new is reached.
@@ -205,5 +205,5 @@ export function docsFromArtifact(artifact) {
     throw new Error('extract(artifact, \'docs\'): artifact carries no documents.');
   }
 
-  return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc), package: packageFrom(artifact.manifest, doc) }));
+  return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc), package: packageFrom(artifact.manifest, doc), repository: repositoryFrom(artifact.manifest, doc) }));
 }

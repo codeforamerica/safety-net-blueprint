@@ -47,11 +47,31 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/BadRequest
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${TRANSCRIPTION_URL}/transcripts' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.listTranscripts({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Start a transcript
       description: |
-        Start recording a conversation, under a profile, once everyone the
-        state requires has consented: `consentGiven: true`, or it is refused
+        Start recording a conversation, under a profile, once everyone whose
+        consent is required has consented: `consentGiven: true`, or it is refused
         with `422`. The transcript begins in `recording`. It is refused when
         the profile does not exist, or when the profile names a transcription
         service and no `model` is given.
@@ -94,6 +114,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.createTranscript({
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -117,6 +150,18 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.getTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+            });
     patch:
       summary: Update a transcript
       description: |
@@ -147,6 +192,22 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.updateTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
     delete:
       summary: Delete a transcript
       description: |
@@ -164,6 +225,18 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/Conflict
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl -X DELETE '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.deleteTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+            });
   /transcripts/{transcriptId}/entries:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -210,6 +283,31 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}' \
+              --data-urlencode 'kind={{$request.query.kind}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.listTranscriptEntries({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+                kind: '{{$request.query.kind}}', // transcription.TranscriptEntryKind: 'line' | 'gap' | 'pause'
+              },
+            });
     post:
       summary: Add an entry to a transcript
       description: |
@@ -269,6 +367,26 @@ paths:
                 $ref: ../blueprint-core/components/responses.yaml#/Error
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries' \
+              -H 'Idempotency-Key: {{$request.header.Idempotency-Key}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.addTranscriptEntry({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              headers: {
+                'Idempotency-Key': '{{$request.header.Idempotency-Key}}',
+              },
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}/entries/{entryId}:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -290,6 +408,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.getTranscriptEntry({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+                entryId: '{{$request.path.entryId}}',
+              },
+            });
     patch:
       summary: End a pause entry
       description: |
@@ -320,6 +451,23 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.updateTranscriptEntry({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+                entryId: '{{$request.path.entryId}}',
+              },
+              body: {{$request.body}},
+            });
   /profiles:
     get:
       summary: List transcription profiles
@@ -349,6 +497,26 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/BadRequest
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${TRANSCRIPTION_URL}/profiles' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.listTranscriptionProfiles({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Add a transcription profile
       description: |
@@ -384,6 +552,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/profiles' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.createTranscriptionProfile({
+              body: {{$request.body}},
+            });
   /profiles/{profileId}:
     parameters:
       - $ref: "#/components/parameters/ProfileIdParam"
@@ -407,6 +588,18 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${TRANSCRIPTION_URL}/profiles/{{$request.path.profileId}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.getTranscriptionProfile({
+              path: {
+                profileId: '{{$request.path.profileId}}',
+              },
+            });
     patch:
       summary: Change a transcription profile
       description: |
@@ -438,6 +631,22 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${TRANSCRIPTION_URL}/profiles/{{$request.path.profileId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.updateTranscriptionProfile({
+              path: {
+                profileId: '{{$request.path.profileId}}',
+              },
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}/pause:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -484,6 +693,22 @@ paths:
         domain: transcription
         resource: Transcript
         id: pause
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.pauseTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}/resume:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -530,6 +755,22 @@ paths:
         domain: transcription
         resource: Transcript
         id: resume
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/resume' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.resumeTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
   /transcripts/{transcriptId}/close:
     parameters:
       - $ref: "#/components/parameters/TranscriptIdParam"
@@ -576,6 +817,22 @@ paths:
         domain: transcription
         resource: Transcript
         id: close
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/close' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.closeTranscript({
+              path: {
+                transcriptId: '{{$request.path.transcriptId}}',
+              },
+              body: {{$request.body}},
+            });
 components:
   parameters:
     TranscriptIdParam:
@@ -739,7 +996,7 @@ components:
               const: true
               writeOnly: true
               description: |
-                Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+                Everyone whose consent is required has consented to recording, one-party or all-party, as the software applies the policy that governs it. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
             profileId:
               type: string
               format: uuid
@@ -1138,6 +1395,7 @@ components:
           type: boolean
           description: Whether more profiles are available beyond this page.
     AtRequest:
+      title: AtRequest
       type: object
       additionalProperties: false
       required:
@@ -1148,6 +1406,7 @@ components:
           format: date-time
           description: When it happened, by the client's clock.
     ResumeRequest:
+      title: ResumeRequest
       type: object
       additionalProperties: false
       required:

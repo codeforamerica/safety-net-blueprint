@@ -1,4 +1,5 @@
 {
+  "title": "ResumeRequest",
   "type": "object",
   "additionalProperties": false,
   "required": [

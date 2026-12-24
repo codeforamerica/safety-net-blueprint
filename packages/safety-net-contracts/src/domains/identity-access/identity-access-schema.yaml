@@ -11,6 +11,7 @@ description: >
 
 $defs:
   Role:
+    title: Role
     type: object
     description: Role and permissions for authorization.
     required:
@@ -31,6 +32,7 @@ $defs:
           - "persons:read"
 
   BackendAuthContext:
+    title: BackendAuthContext
     type: object
     description: |
       Minimal authorization context for backend API authorization. Stored in the
@@ -53,6 +55,7 @@ $defs:
         $ref: "#/$defs/Role"
 
   JwtClaims:
+    title: JwtClaims
     type: object
     description: |
       Expected JWT claims structure for domain API authentication.
@@ -105,6 +108,7 @@ $defs:
       - $ref: "#/$defs/BackendAuthContext"
 
   FrontendAuthContext:
+    title: FrontendAuthContext
     type: object
     description: |
       Authorization context for frontend applications. Extends BackendAuthContext
@@ -148,6 +152,7 @@ $defs:
               itemsPerPage: 25
 
   User:
+    title: User
     type: object
     description: >
       Writable fields for a User account. OpenAPI specs compose this with

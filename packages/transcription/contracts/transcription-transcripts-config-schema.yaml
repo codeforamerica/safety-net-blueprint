@@ -38,6 +38,7 @@ unevaluatedProperties: false
 
 $defs:
   ProfileConfig:
+    title: ProfileConfig
     type: object
     description: A profile, as the TranscriptionProfile resource has it.
     required: [id, name, provider]

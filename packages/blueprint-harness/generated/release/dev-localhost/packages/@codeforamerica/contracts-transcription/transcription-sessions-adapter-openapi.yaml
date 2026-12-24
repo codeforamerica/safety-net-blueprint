@@ -67,6 +67,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/BadRequest
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/streams' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.startStream({
+              body: {{$request.body}},
+            });
   /streams/{sessionId}/pause:
     post:
       summary: Pause streaming
@@ -96,6 +109,22 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/streams/{{$request.path.sessionId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.pauseStream({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /streams/{sessionId}/stop:
     post:
       summary: Stop streaming
@@ -126,6 +155,22 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/streams/{{$request.path.sessionId}}/stop' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.stopStream({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /credentials:
     post:
       summary: Request credentials for a transcription service
@@ -184,6 +229,19 @@ paths:
                 $ref: ../blueprint-core/components/responses.yaml#/Error
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/credentials' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.requestCredentials({
+              body: {{$request.body}},
+            });
 components:
   parameters:
     SessionIdParam:

@@ -8,7 +8,7 @@
  * the contracts it routes, so a typo fails before anything runs rather than
  * on a call. The runtime that reads routing (the mock server, the explorer,
  * an app running the mock in its page) runs the same checks, so the messages
- * are the same everywhere (docs/conventions/patterns/routing.yaml).
+ * are the same everywhere (packages/blueprint-core/docs/patterns/routing.md).
  *
  * Runs in a browser as well as in Node: the schema comes from its JSON copy.
  */

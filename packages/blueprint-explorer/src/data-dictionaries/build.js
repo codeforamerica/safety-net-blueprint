@@ -2,29 +2,29 @@
 /**
  * Data Dictionary build
  *
- * Generates a static data dictionary from:
- *   - packages/explorer/data-explorer/output/{domain}-field-inventory.yaml  (field paths + types)
- *   - packages/contracts/{domain}-annotations.yaml                      (programs, policies, classification)
- *   - packages/generated/{domain}-openapi.yaml                           (version number)
+ * Generates a static data dictionary, a page for each domain, from the build:
+ *   - each domain's OpenAPI documents: its fields and their types, written
+ *     first to data-dictionaries/{domain}-field-inventory.yaml in the site
+ *     (generate-field-inventory.mjs)
+ *   - each domain's annotations files ({domain}-annotations.yaml): each
+ *     field's annotations, such as policies and dataClassification
+ *     (annotations.js)
  */
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync, mkdirSync } from 'fs';
-import { resolve, dirname, sep, relative, join } from 'path';
+import { resolve, dirname, sep, join } from 'path';
 import { fileURLToPath } from 'url';
 import yaml from 'js-yaml';
 import { loadAnnotations } from '../annotations.js';
 import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
-import { esc as h, titleCase, headerMetaSubtitle, annotationChips } from '../lib/html.js';
-import { twoColumnPage, singleColumnPage } from '../lib/layout.js';
-import { specSourcePairs } from '../lib/paths.js';
+import { esc as h, titleCase, titleBand, groupedMenu, annotationRows, ANNOTATION_CSS } from '../lib/html.js';
+import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
+import { parseDataModel } from '../lib/field-inventory.js';
 import { generateFromDocs as generateFieldInventory } from './generate-field-inventory.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(__dirname, '../../..');
-
-// Resolved source files this tool reads — shown in each page's header metadata.
-const SOURCE_SUFFIXES = ['openapi', 'annotations'];
 
 /**
  * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
@@ -32,8 +32,7 @@ const SOURCE_SUFFIXES = ['openapi', 'annotations'];
  */
 export async function build({ contentDir, docs, config }) {
 const outputDir = resolve(contentDir, 'data-dictionaries');
-const hubHref = relative(outputDir, join(contentDir, 'index.html'));
-const { name: projectName, repo } = config;
+const { name: projectName } = config;
 mkdirSync(outputDir, { recursive: true });
 
 // Clean stale field inventories before regenerating.
@@ -60,36 +59,6 @@ function safeLoad(filePath) {
 }
 
 const domainLabel = titleCase;
-
-// ── Data model YAML parser ────────────────────────────────────────────────────
-
-function parseDataModel(filePath) {
-  const lines = readFileSync(filePath, 'utf8').split('\n');
-  const sections = [];
-  let current = null;
-
-  for (const line of lines) {
-    const sectionMatch = line.match(/^# ── (.+?) ─+$/);
-    if (sectionMatch) {
-      current = { name: sectionMatch[1].trim(), fields: [] };
-      sections.push(current);
-      continue;
-    }
-    if (!current) continue;
-    const fieldMatch = line.match(/^([^#\s][^:]+):\s*(\{.+\})\s*$/);
-    if (!fieldMatch) continue;
-    const path = fieldMatch[1].trim();
-    let meta;
-    try {
-      meta = yaml.load(fieldMatch[2], { schema: yaml.CORE_SCHEMA }) ?? {};
-    } catch {
-      meta = {};
-    }
-    current.fields.push({ path, meta });
-  }
-
-  return sections;
-}
 
 // ── Annotation matching ───────────────────────────────────────────────────────
 
@@ -133,11 +102,10 @@ function buildAnnotationResolver(mergedSchema, docs = []) {
 
   return function resolve(fieldPath) {
     const ann            = all[fieldPath] ?? null;
-    const programs       = inheritedValue(fieldPath, 'programs');
     const policies       = inheritedValue(fieldPath, 'policies');
     const dataClassification = inheritedValue(fieldPath, 'dataClassification');
-    const s = (programs || policies || dataClassification)
-      ? { programs, policies, dataClassification }
+    const s = (policies || dataClassification)
+      ? { policies, dataClassification }
       : null;
     if (!s && !ann) return null;
     return { ...s, ...ann };
@@ -171,50 +139,7 @@ function renderFieldCard(path, meta, ann, allowedAnnotations, registries = new M
   const show = allowedAnnotations
     ? (field) => allowedAnnotations.includes(field)
     : () => true;
-
-  // Known annotation fields to skip (metadata, not display fields)
-  const SKIP_ANN_FIELDS = new Set(['$schema', 'version', 'domain']);
-
-  // Longest an annotation value may be and still sit on a shared row. Program
-  // codes and field names fit; the interview questions annotations carry do
-  // not, and those read better stacked.
-  const INLINE_VALUE_MAX = 40;
-
-  let annHtml = '';
-  if (ann) {
-    const parts = [];
-    for (const [field, value] of Object.entries(ann)) {
-      if (SKIP_ANN_FIELDS.has(field)) continue;
-      if (!show(field)) continue;
-      const label = field.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
-      if (Array.isArray(value) && value.length > 0) {
-        if (registries.has(field)) {
-          const items = annotationChips(field, value, '../annotations-explorer', undefined, registries.get(field));
-          parts.push(`<div class="ann-row"><span class="ann-label">${h(label)}</span>${items}</div>`);
-        } else if (value.length === 1) {
-          parts.push(`<p class="ann-reason"><span class="ann-label">${h(label)}</span>${h(String(value[0]).replace(/\s+/g, ' ').trim())}</p>`);
-        } else {
-          const values = value.map(v => String(v).replace(/\s+/g, ' ').trim());
-          // Short values go inline, the same way the enum row above renders
-          // its allowed values. Three single words became three bullets on
-          // three lines, directly under four of the same words laid out
-          // horizontally. Long ones stay stacked — wrapping a sentence
-          // across a row is worse than a list.
-          if (values.every(v => v.length <= INLINE_VALUE_MAX)) {
-            const chips = values.map(v => `<code>${h(v)}</code>`).join(' ');
-            parts.push(`<div class="ann-row"><span class="ann-label">${h(label)}</span><span class="val-list">${chips}</span></div>`);
-          } else {
-            const items = values.map(v => `<li>${h(v)}</li>`).join('');
-            parts.push(`<div class="ann-row ann-row--col"><span class="ann-label">${h(label)}</span><ul class="ann-list">${items}</ul></div>`);
-          }
-        }
-      } else if (typeof value === 'string' && value.trim()) {
-        const text = value.replace(/\s+/g, ' ').trim();
-        parts.push(`<p class="ann-reason"><span class="ann-label">${h(label)}</span>${h(text)}</p>`);
-      }
-    }
-    if (parts.length) annHtml = `<div class="card-ann">${parts.join('')}</div>`;
-  }
+  const annHtml = annotationRows(ann, registries, show);
 
   let valHtml = '';
   if (meta?.values?.length) {
@@ -230,7 +155,17 @@ function renderFieldCard(path, meta, ann, allowedAnnotations, registries = new M
     ? `<div class="card-body">${appliesHtml}${valHtml}${annHtml}</div>`
     : '';
 
-  return `<div class="card content-item" id="field-${h(path)}" data-path="${h(path)}">` +
+  // What Export CSV writes for the field: its type, and the values of the
+  // annotation fields it exports where the card shows them, separated by
+  // semicolons. A titled link, such as a source, is written as its title.
+  const csvValue = (field) => {
+    const value = show(field) ? ann?.[field] : undefined;
+    const values = Array.isArray(value) ? value : (value == null ? [] : [value]);
+    return values.map((v) => (v && typeof v === 'object' ? String(v.title ?? '') : String(v))).join(';');
+  };
+
+  return `<div class="card content-item" id="field-${h(path)}" data-path="${h(path)}" data-type="${h(type ?? '')}"` +
+    ` data-policies="${h(csvValue('policies'))}" data-classification="${h(csvValue('dataClassification'))}">` +
     `<div class="card-header"><code class="field-path">${h(path)}</code>${typeBadge}${relBadge}</div>` +
     bodyHtml +
     `</div>`;
@@ -254,10 +189,10 @@ const FIELD_CSS = `
 }
 .csv-btn {
   font-size: 0.78rem; padding: 0.25rem 0.65rem;
-  border: 1px solid rgba(255,255,255,0.3); border-radius: 4px;
-  background: rgba(255,255,255,0.1); color: white; cursor: pointer; white-space: nowrap;
+  border: 1px solid ${COLORS.midBlue}; border-radius: 4px;
+  background: ${COLORS.white}; color: ${COLORS.darkBlue}; cursor: pointer; white-space: nowrap;
 }
-.csv-btn:hover { background: rgba(255,255,255,0.2); }
+.csv-btn:hover { background: ${COLORS.bg}; }
 .no-results { padding: 2rem; text-align: center; color: #888; font-style: italic; }
 .hidden { display: none !important; }
 .dict-section { margin-bottom: 2.5rem; scroll-margin-top: 1rem; }
@@ -286,23 +221,10 @@ const FIELD_CSS = `
 }
 .applies-expr { font-size: 0.72rem; background: var(--yellow-light); border-radius: 3px; padding: 0.05rem 0.4rem; color: #5a4000; }
 .card-body { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
-.ann-reason { font-size: 0.78rem; color: #333; line-height: 1.5; margin: 0; }
 .ann-modeling { font-size: 0.75rem; color: #555; line-height: 1.5; margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
 .ann-modeling .ann-label { flex-shrink: 0; }
-.card-ann { display: flex; flex-direction: column; gap: 0.3rem; }
-.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; }
-.ann-row--col { align-items: flex-start; }
-.ann-label {
-  display: inline-block; font-size: 0.6rem; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.05em;
-  border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
-  vertical-align: middle; white-space: nowrap; flex-shrink: 0;
-  background: var(--sand-light); color: #6b4c3b; border: 1px solid var(--sand);
-}
 .badge { font-size: 0.65rem; font-weight: 600; border-radius: 3px; padding: 0.1rem 0.35rem; letter-spacing: 0.03em; background: #e8e8e8; color: #444; }
-.ann-chip { text-decoration: none; background: var(--lb-light); color: var(--blue-mid); border: 1px solid var(--blue-light); }
-.ann-chip:hover { background: var(--blue-light); }
-.val-list code { font-size: 0.72rem; background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+${ANNOTATION_CSS}
 @keyframes field-highlight {
   0%   { background: #fef9c3; border-left-color: #ca8a04; }
   100% { background: #fff;    border-left-color: var(--blue-mid); }
@@ -340,17 +262,15 @@ const DOMAIN_JS = `
   setTimeout(function() { el.classList.remove('field-highlight'); }, 2000);
 })();
 
+// The fields shown, the search's matches when there is one (layout.js hides
+// the rest, and sections with none, with style.display), each from the
+// values its card carries (renderFieldCard).
 function exportCsv() {
-  const rows = [['path', 'type', 'programs', 'policies', 'dataClassification']];
-  document.querySelectorAll('.card:not(.hidden)').forEach(card => {
-    const path = card.dataset.path ?? '';
-    const type = card.querySelector('.type-badge')?.textContent ?? '';
-    const getAnnRow = label => [...card.querySelectorAll('.ann-row')]
-      .find(r => r.querySelector('.ann-label')?.textContent.trim().toLowerCase() === label);
-    const programs = [...(getAnnRow('programs')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    const policies = [...(getAnnRow('policies')?.querySelectorAll('code') ?? [])].map(b => b.textContent).join(';');
-    const dc = [...(getAnnRow('classification')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    rows.push([path, type, programs, policies, dc]);
+  const rows = [['path', 'type', 'policies', 'dataClassification']];
+  document.querySelectorAll('.card').forEach(card => {
+    if (card.style.display === 'none' || card.closest('.dict-section')?.style.display === 'none') return;
+    const d = card.dataset;
+    rows.push([d.path ?? '', d.type ?? '', d.policies ?? '', d.classification ?? '']);
   });
   const csv = rows.map(r => r.map(v => JSON.stringify(v)).join(',')).join('\\n');
   const a = document.createElement('a');
@@ -362,35 +282,6 @@ function exportCsv() {
 
 // ── Page builders ─────────────────────────────────────────────────────────────
 
-function buildIndexPage(domains) {
-  const cards = domains.map(d => {
-    const label = domainLabel(d.domain);
-    const totalFields = d.sections.reduce((n, s) => n + s.fields.length, 0);
-    const annotatedCount = d.sections.reduce((n, s) => n + s.fields.filter(f => d.resolveAnn(f.path)).length, 0);
-    const metaParts = [];
-    if (d.version) metaParts.push(`v${h(d.version)}`);
-    metaParts.push(`${totalFields} fields`);
-    if (annotatedCount) metaParts.push(`${annotatedCount} annotated`);
-    return `<a href="${h(d.domain)}.html" class="domain-card">` +
-      `<div class="domain-card-title">${h(label)}</div>` +
-      `<div class="domain-card-meta">${metaParts.join(' · ')}</div>` +
-      `</a>`;
-  }).join('');
-
-  return singleColumnPage({
-    title: `${projectName} \u2014 Data Dictionary`,
-    breadcrumbs: [{ label: 'Explorer', href: hubHref }, { label: 'Data Dictionary' }],
-    bodyHtml: `
-      <div class="index-layout">
-        <div class="index-header">
-          <h1>Data Dictionary</h1>
-          <p class="index-sub">Field-level reference for the ${projectName} data model. Select a domain to browse its fields.</p>
-        </div>
-        <div class="domain-grid">${cards}</div>
-      </div>`,
-    extraStyle: INDEX_CSS,
-  });
-}
 
 function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, registries = new Map()) {
   const label = domainLabel(domain);
@@ -401,7 +292,6 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
     return `<a href="#${h(id)}" class="nav-link">${h(s.name)} <span class="nav-count">${s.fields.length}</span></a>`;
   }).join('');
 
-  const metaSubtitle = headerMetaSubtitle(domain, specSourcePairs(domain, docs, { include: SOURCE_SUFFIXES }, repo));
 
   const mainHtml = sections.map(s => {
     const id = `sec-${s.name}`;
@@ -413,29 +303,56 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
     </section>`;
   }).join('');
 
-  const headerHtml = `<div style="background:${COLORS.darkBlue};color:white;">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">${h(label)}</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.45);font-family:monospace;">${totalFields} fields</span>
-      <button class="csv-btn" onclick="exportCsv()" style="margin-left:auto;">Export CSV</button>
-    </div>
-    ${metaSubtitle}
-  </div>`;
+  // A context's page: its tabs say where it is, and end with its count and export.
+  const contextEnd = `${totalFields} fields <button class="csv-btn" onclick="exportCsv()">Export CSV</button>`;
 
   return twoColumnPage({
     title: `${projectName} \u2014 Data Dictionary \u2014 ${h(label)}`,
-    breadcrumbs: [
-      { label: 'Explorer',        href: hubHref },
-      { label: 'Data Dictionary', href: 'index.html'       },
-      { label: label },
-    ],
-    headerHtml,
+    breadcrumbs: [],
+    headerHtml: '',
+    contextEnd,
     navHtml,
     mainHtml,
     navWidth: 240,
     navSearch: true,
     extraStyle: FIELD_CSS,
     extraScript: DOMAIN_JS,
+  });
+}
+
+/**
+ * The Data dictionary page: every context's records, one row each with its
+ * number of fields, opening its section on the context's page, with a menu
+ * of the contexts and their records on the left, as the APIs page lists
+ * every API. For finding a field when you don't know its context.
+ */
+function buildIndexPage(domains) {
+  const navHtml = groupedMenu(domains.map(({ domain, sections }) => ({
+    label: titleCase(domain), href: `${domain}.html`, items: sections.map((s) => ({ label: s.name, href: `${domain}.html#sec-${s.name}`, count: s.fields.length })),
+  })));
+
+  const rows = domains.flatMap(({ domain, sections }) => sections.map((s) => `<tr class="content-item">
+      <td><a href="${h(domain)}.html">${h(domainLabel(domain))}</a></td>
+      <td><a href="${h(domain)}.html#${h(`sec-${s.name}`)}"><strong>${h(s.name)}</strong></a></td>
+      <td style="white-space:nowrap;">${s.fields.length}</td>
+    </tr>`)).join('');
+
+  const headerHtml = titleBand({
+    title: 'Data dictionary',
+    about: `Every record, by domain, for ${domains.length} domains. Each opens its fields in its domain's data dictionary.`,
+  });
+
+  return twoColumnPage({
+    title: `${projectName} \u2014 Data dictionary`,
+    breadcrumbs: [],
+    headerHtml,
+    navHtml,
+    mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
+      <thead><tr><th>Domain</th><th>Record</th><th>Fields</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`,
+    navWidth: 240,
+    navSearch: true,
+    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
   });
 }
 
@@ -497,13 +414,16 @@ function main() {
     }
   }
 
-  writeFileSync(resolve(outputDir, 'index.html'), buildIndexPage(domains), 'utf8');
-  console.error(`  Written: index.html`);
-
   for (const d of domains) {
     const pageHtml = buildDomainPage(d.domain, d.sections, d.resolveAnn, d.allowedAnnotations, d.registries);
     writeFileSync(resolve(outputDir, `${d.domain}.html`), pageHtml, 'utf8');
     console.error(`  Written: ${d.domain}.html`);
+  }
+  // A site with one context has no index across contexts: its Data
+  // dictionary tab is the list, as for the APIs page.
+  if (domains.length > 1) {
+    writeFileSync(resolve(outputDir, 'index.html'), buildIndexPage(domains), 'utf8');
+    console.error('  Written: index.html');
   }
 
   console.error(`  ✓ Generated data dictionary (${domains.length} domain${domains.length === 1 ? '' : 's'})`);

@@ -26,12 +26,12 @@
               "sourceId": {
                 "type": "string",
                 "format": "uuid",
-                "description": "The record it cites. `sourceType` says what kind, and\n`links.source` is where to read it.\n"
+                "description": "The record it cites. `sourceType` says what kind, and\n`links.source` is where to read it. It's kept at least as long as\nthe suggestion: deleting it is refused with `409` while this\nsuggestion cites it.\n"
               },
               "path": {
                 "type": "string",
                 "format": "json-pointer",
-                "description": "For a suggestion whose call carries a JSON Patch, the change this\nbacks up: the `path` of one of the patch's changes, such as\n`/incomes/e218…/amount`. Absent, it backs up the whole suggestion.\nA path no change in the patch has is refused with `409`.\n"
+                "description": "For a suggestion whose call carries a JSON Patch, the change this\nbacks up: the `path` of one of the patch's changes, such as\n`/items/e218…/quantity`. Absent, it backs up the whole suggestion.\nA path no change in the patch has is refused with `409`.\n"
               },
               "links": {
                 "type": "object",
@@ -69,7 +69,7 @@
         },
         "metadata": {
           "type": "object",
-          "description": "Context from other domains, by the cross-domain pass-through\nconvention — `intake.interviewId`, say — so everything proposed\nduring something can be listed together.\n"
+          "description": "Context from other domains, by the cross-domain pass-through\nconvention — `support.conversationId`, say — so everything proposed\nduring something can be listed together.\n"
         },
         "expiresAt": {
           "type": "string",
@@ -89,6 +89,7 @@
           "const": "operation"
         },
         "call": {
+          "title": "OperationCall",
           "type": "object",
           "description": "An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.\nA record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.\n",
           "additionalProperties": false,
@@ -132,6 +133,7 @@
               }
             },
             "requestBody": {
+              "title": "RequestBody",
               "type": "object",
               "description": "The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.\n",
               "additionalProperties": false,
@@ -209,6 +211,7 @@
       "type": "object",
       "properties": {
         "performed": {
+          "title": "OperationCall",
           "type": "object",
           "description": "An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.\nA record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.\n",
           "additionalProperties": false,
@@ -252,6 +255,7 @@
               }
             },
             "requestBody": {
+              "title": "RequestBody",
               "type": "object",
               "description": "The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.\n",
               "additionalProperties": false,

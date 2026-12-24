@@ -1,0 +1,130 @@
+overlay: 1.0.0
+info:
+  title: curl samples for packages/@codeforamerica/contracts-transcription/transcription-transcripts-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/transcription/transcription-transcripts-openapi.yaml
+actions:
+  - target: $.paths['/transcripts'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${TRANSCRIPTION_URL}/transcripts' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+  - target: $.paths['/transcripts'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/transcripts/{transcriptId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}'
+  - target: $.paths['/transcripts/{transcriptId}'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/transcripts/{transcriptId}'].delete
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X DELETE '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}'
+  - target: $.paths['/transcripts/{transcriptId}/entries'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}' \
+              --data-urlencode 'kind={{$request.query.kind}}'
+  - target: $.paths['/transcripts/{transcriptId}/entries'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries' \
+              -H 'Idempotency-Key: {{$request.header.Idempotency-Key}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/transcripts/{transcriptId}/entries/{entryId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}'
+  - target: $.paths['/transcripts/{transcriptId}/entries/{entryId}'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/profiles'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${TRANSCRIPTION_URL}/profiles' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+  - target: $.paths['/profiles'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/profiles' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/profiles/{profileId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '${TRANSCRIPTION_URL}/profiles/{{$request.path.profileId}}'
+  - target: $.paths['/profiles/{profileId}'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${TRANSCRIPTION_URL}/profiles/{{$request.path.profileId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/transcripts/{transcriptId}/pause'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/transcripts/{transcriptId}/resume'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/resume' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/transcripts/{transcriptId}/close'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/close' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'

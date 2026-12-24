@@ -11,12 +11,12 @@
  */
 
 import { readdirSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'fs';
-import { dirname, join, relative } from 'path';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { extract } from '@codeforamerica/blueprint-core';
 import { citedRegistries } from '../annotations.js';
-import { generateRulesetHtml, generateIndexHtml } from './generate-html.js';
+import { generateRulesetHtml } from './generate-html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -26,7 +26,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  */
 export function build({ contentDir, docs }) {
 const outputDir  = join(contentDir, 'rules-docs');
-const hubHref    = relative(outputDir, join(contentDir, 'index.html'));
 
 mkdirSync(outputDir, { recursive: true });
 readdirSync(outputDir).filter(f => f.endsWith('.html') || f === 'rules-engine.js')
@@ -120,7 +119,6 @@ copyFileSync(bundleSrc, join(outputDir, 'rules-engine.js'));
 
 console.error(`Generating rules docs for ${graphFiles.length} graph(s)...`);
 
-const allRulesets = [];
 for (const graph of graphFiles) {
   if (!graph?.ruleset || !graph?.domain) continue;
 
@@ -143,12 +141,10 @@ for (const graph of graphFiles) {
   // The registries this domain's annotations cite, each its own domain's.
   const cited = citedRegistries(domain, fileMap);
   const citedEntries = Object.fromEntries([...cited].map(([field, from]) => [field, registries[from]?.[field] ?? {}]));
-  const html = generateRulesetHtml(graph, annotations, citedEntries, examples, rulesetInputs, { hubHref, outputDir, endpointInfo, registryDomains: cited });
+  const html = generateRulesetHtml(graph, annotations, citedEntries, examples, rulesetInputs, { outputDir, endpointInfo, registryDomains: cited });
   writeFileSync(join(outputDir, `${slug}.html`), html);
-  allRulesets.push({ domain, rulesetName, slug });
   console.error(`  ✓ ${domain}/${rulesetName}`);
 }
 
-generateIndexHtml(allRulesets, outputDir, hubHref);
 console.error('Done.');
 } // end build()

@@ -81,6 +81,40 @@ paths:
           $ref: ../../components/responses.yaml#/BadRequest
         "500":
           $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G 'http://localhost:1080/platform/events' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'sort={{$request.query.sort}}' \
+              --data-urlencode 'type={{$request.query.type}}' \
+              --data-urlencode 'source={{$request.query.source}}' \
+              --data-urlencode 'subject={{$request.query.subject}}' \
+              --data-urlencode 'traceid={{$request.query.traceid}}' \
+              --data-urlencode 'causationid={{$request.query.causationid}}' \
+              --data-urlencode 'start={{$request.query.start}}' \
+              --data-urlencode 'end={{$request.query.end}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.listEvents({
+              query: {
+                q: '{{$request.query.q}}',
+                sort: '{{$request.query.sort}}',
+                type: '{{$request.query.type}}',
+                source: '{{$request.query.source}}',
+                subject: '{{$request.query.subject}}',
+                traceid: '{{$request.query.traceid}}',
+                causationid: '{{$request.query.causationid}}',
+                start: '{{$request.query.start}}',
+                end: '{{$request.query.end}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
     post:
       summary: Publish an event
       description: |
@@ -114,6 +148,19 @@ paths:
           $ref: ../../components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/platform/events' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.publishEvent({
+              body: {{$request.body}},
+            });
   /events/stream:
     get:
       summary: Stream domain events (SSE)
@@ -171,6 +218,28 @@ paths:
             application/json:
               schema:
                 $ref: ../../components/responses.yaml#/Error
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G 'http://localhost:1080/platform/events/stream' \
+              --data-urlencode 'type={{$request.query.type}}' \
+              --data-urlencode 'source={{$request.query.source}}' \
+              --data-urlencode 'subject={{$request.query.subject}}' \
+              -H 'Last-Event-ID: {{$request.header.Last-Event-ID}}'
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.streamEvents({
+              query: {
+                type: '{{$request.query.type}}',
+                source: '{{$request.query.source}}',
+                subject: '{{$request.query.subject}}',
+              },
+              headers: {
+                'Last-Event-ID': '{{$request.header.Last-Event-ID}}',
+              },
+            });
   /events/{eventId}:
     parameters:
       - name: eventId
@@ -197,28 +266,40 @@ paths:
           $ref: ../../components/responses.yaml#/NotFound
         "500":
           $ref: ../../components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl 'http://localhost:1080/platform/events/{{$request.path.eventId}}'
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.getEvent({
+              path: {
+                eventId: '{{$request.path.eventId}}',
+              },
+            });
 components:
   parameters:
     TypeFilter:
       name: type
       in: query
       description: |
-        Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
+        Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
       schema:
         type: string
-      example: intake.application.submitted
+      example: tickets.ticket.opened
     SourceFilter:
       name: source
       in: query
-      description: Filter by CloudEvents source (the domain that produced the event, e.g., `/intake`, `/workflow`).
+      description: Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
       schema:
         type: string
-      example: /intake
+      example: /tickets
     SubjectFilter:
       name: subject
       in: query
       description: |
-        Filter by CloudEvents subject — the entity ID the event pertains to. Because every domain uses the same subject for the same entity, this returns a complete cross-domain timeline for that entity.
+        Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.
       schema:
         type: string
         format: uuid

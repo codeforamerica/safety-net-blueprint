@@ -9,7 +9,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync, realpathSyn
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { findPackages } from '../../src/packages.js';
-import { readPackage } from '../../src/read-package.js';
+import { readPackage, repositoryIn } from '../../src/read-package.js';
 import { discover, packageFiles } from '../../src/discover.js';
 import { load } from '../../src/load.js';
 
@@ -38,13 +38,28 @@ beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'packages-')); });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 describe('readPackage', () => {
-  test('reads the name, version, source folders and URL', () => {
+  test('reads the name, version, source folders, URL and repository', () => {
     const dir = writePackage(join(root, 'permits'), {
       name: 'permits', version: '1.2.0', blueprint: { sources: ['contracts', 'overlays'], url: 'https://example.org/permits/' },
+      repository: { type: 'git', url: 'git+https://github.com/example/permits.git', directory: 'packages/permits' },
     });
     assert.deepEqual(readPackage(dir), {
-      name: 'permits', version: '1.2.0', dir, sources: [join(dir, 'contracts'), join(dir, 'overlays')], url: 'https://example.org/permits/', settings: {},
+      name: 'permits', version: '1.2.0', dir, sources: [join(dir, 'contracts'), join(dir, 'overlays')], url: 'https://example.org/permits/',
+      repository: { url: 'https://github.com/example/permits', directory: 'packages/permits' }, settings: {},
     });
+  });
+
+  test('a repository is written as the web address a browser opens, from each of the forms npm takes', () => {
+    const at = (repository) => repositoryIn({ repository });
+    const permits = { url: 'https://github.com/example/permits', directory: '' };
+    assert.deepEqual(at('github:example/permits'), permits);
+    assert.deepEqual(at('example/permits'), permits);
+    assert.deepEqual(at('gitlab:example/permits'), { url: 'https://gitlab.com/example/permits', directory: '' });
+    assert.deepEqual(at({ url: 'git@github.com:example/permits.git' }), permits);
+    assert.deepEqual(at({ url: 'git://github.com/example/permits.git' }), permits);
+    assert.deepEqual(at({ url: 'https://github.com/example/permits', directory: './packages/permits/' }), { ...permits, directory: 'packages/permits' });
+    assert.equal(at(undefined), null);
+    assert.equal(at('gist:11081aaa281'), null);
   });
 
   test("sources defaults to the package's own folder", () => {
@@ -419,6 +434,21 @@ describe('discover brings along the contract packages a set uses', () => {
       'packages/@x/addresses/schemas/address-openapi.yaml': '@x/addresses',
       'packages/@x/documents/documents-openapi.yaml': '@x/documents',
     });
+  });
+
+  test("each file with where it is in its package's repository, its source folder included, when its package.json names one", () => {
+    const set = intake();
+    writePackage(join(set, 'node_modules/@x/documents'), {
+      name: '@x/documents', version: '1.0.0', dependencies: { '@x/addresses': '1.0.0' },
+      repository: { type: 'git', url: 'git+https://github.com/x/blueprint.git', directory: 'packages/documents' },
+    });
+    const files = withoutFramework(discover(join(set, 'blueprint.yaml')));
+    const blueprint = 'https://github.com/x/blueprint';
+    assert.deepEqual(Object.fromEntries(files.filter((f) => f.package === '@x/documents').map((f) => [f.relativePath, f.repository])), {
+      'packages/@x/documents/blueprint.yaml': { url: blueprint, path: 'packages/documents/blueprint.yaml' },
+      'packages/@x/documents/documents-openapi.yaml': { url: blueprint, path: 'packages/documents/contracts/documents-openapi.yaml' },
+    });
+    assert.equal(files.find((f) => f.relativePath === 'domains/intake/intake-openapi.yaml').repository, null);
   });
 
   test("with the set's blueprint.yaml and each package's, which give the build each one's URL", () => {

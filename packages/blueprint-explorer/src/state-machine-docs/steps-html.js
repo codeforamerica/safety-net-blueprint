@@ -69,7 +69,7 @@ export function humanizeCondition(expr) {
 }
 
 /** An event type, linked to its entry in the event catalog. */
-export const eventChip = (type, href = eventCatalogHref(type)) => `<a href="${esc(href)}" style="font-family:monospace;font-size:12px;background:${COLORS.sandMid};padding:1px 5px;border-radius:3px;border:1px solid ${COLORS.sandDark};color:${COLORS.midBlue};text-decoration:none;">${esc(type).replaceAll('.', '.<wbr>')}</a>`;
+export const eventChip = (type, href = eventCatalogHref(type)) => `<a href="${esc(href)}" style="font-family:var(--font-mono);font-size:12px;background:${COLORS.sandMid};padding:1px 5px;border-radius:3px;border:1px solid ${COLORS.sandDark};color:${COLORS.midBlue};text-decoration:none;">${esc(type).replaceAll('.', '.<wbr>')}</a>`;
 
 /**
  * The steps, as a list.

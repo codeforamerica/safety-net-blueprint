@@ -1,11 +1,14 @@
 {
   "allOf": [
     {
+      "title": "EvaluationResult",
       "type": "object",
-      "description": "The ruleset's output facts, keyed by output name, so a result is read by name — `#/eligible/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.\n",
+      "description": "The ruleset's output facts, keyed by output name, so a result is read by name — `#/freeShipping/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.\n",
       "additionalProperties": {
+        "title": "EvaluationFact",
         "oneOf": [
           {
+            "title": "EvaluationFactComplete",
             "type": "object",
             "required": [
               "state",
@@ -24,6 +27,7 @@
             }
           },
           {
+            "title": "EvaluationFactPlaceholder",
             "type": "object",
             "required": [
               "state",
@@ -42,6 +46,7 @@
             }
           },
           {
+            "title": "EvaluationFactMissing",
             "type": "object",
             "required": [
               "state",
@@ -68,6 +73,7 @@
             }
           },
           {
+            "title": "EvaluationFactError",
             "type": "object",
             "required": [
               "state",
@@ -102,8 +108,10 @@
         "isExpeditedEligible": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -122,6 +130,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -140,6 +149,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -166,6 +176,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",

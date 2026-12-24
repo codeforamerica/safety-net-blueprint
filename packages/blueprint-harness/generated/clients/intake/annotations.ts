@@ -162,6 +162,8 @@ export const Annotations = {
       ]
     }
   },
+  "state-machine": {},
+  "registry": {},
   "events": {
     "intake.application.submitted": {
       "policies": [

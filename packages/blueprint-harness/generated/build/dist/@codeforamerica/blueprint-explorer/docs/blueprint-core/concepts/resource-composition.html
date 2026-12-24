@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blueprint Harness — Resource Composition</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--color-primary);
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { transition: border-color 0.1s; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
+    details summary { transition: background 0.1s; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: 10px; text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+    a { color: var(--color-secondary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: 12px; background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 3px; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
+  .prose { font-size: 14px; line-height: 1.65; max-width: 860px; }
+  .prose h1 { font-size: 1.5rem; font-weight: 800; color: var(--color-primary); margin: 0 0 1rem; }
+  .prose h2 { font-size: 1.15rem; font-weight: 800; color: var(--color-primary); margin: 2rem 0 0.6rem; }
+  .prose h3 { font-size: 1rem; font-weight: 700; color: var(--color-primary); margin: 1.5rem 0 0.5rem; }
+  .prose h4 { font-size: 0.9rem; font-weight: 700; color: var(--color-primary); margin: 1.25rem 0 0.4rem; }
+  .prose p, .prose ul, .prose ol, .prose table, .prose pre, .prose blockquote { margin: 0 0 1rem; }
+  .prose ul, .prose ol { padding-left: 1.5rem; }
+  .prose li { margin: 0.2rem 0; }
+  .prose pre { background: var(--color-accent-warm-lighter); border: 1px solid var(--color-accent-warm); border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: 12px; }
+  .prose pre code { background: none; padding: 0; }
+  .prose blockquote { border-left: 3px solid var(--color-accent-warm); padding: 0.25rem 1rem; color: var(--color-base-light); }
+  .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--color-accent-warm); }
+  .prose img { max-width: 100%; }
+  .prose > :first-child { margin-top: 0; }
+
+  </style>
+</head>
+<body>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../../../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../../../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../../../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../../../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../../../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../../../docs/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0.7rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);">Concepts</span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Resource Composition</span><span style="font-size:13px;color:var(--color-base-light);">One endpoint, declared rather than written, that puts several of a domain's resources together into the shape a screen, an export or another domain needs.</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"></span></div></header>
+  </div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/getting-started/README.html">Getting started</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/getting-started/what-is-the-blueprint.html">What is the blueprint?</a><a class="nav-link nav-group-item" href="../../blueprint-core/getting-started/glossary.html">Glossary</a><a class="nav-link nav-group-item" href="../../blueprint-core/getting-started/new-domain-builders.html">Getting Started: Building a New Domain</a></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/guides/README.html">Guides</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-packages.html">Contract Packages</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-sets.html">Contract Sets</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-types.html">Contract Types</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/creating-apis.html">Creating APIs</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-portal.html">Explorer Portal</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-settings.html">Explorer Settings</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/javascript-api.html">JavaScript API</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/overlay-guide.html">Overlay Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/releasing.html">Releasing to an Environment</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/rules-guide.html">Rules Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/testing-contracts.html">Testing Your Contracts</a></details><details class="nav-section nav-fold" open><summary><a class="nav-link nav-group" href="../../blueprint-core/concepts/README.html">Concepts</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/adapters.html">Adapters</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/api-architecture.html">API Architecture</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/architecture-patterns.html">Architecture Patterns</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/architecture-philosophy.html">Architecture Philosophy</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/behavioral-contract-dsl.html">Behavioral Contract DSL</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0001-cel-as-the-expression-language.html" style="padding-left:3rem;">CEL as the expression language</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0002-evaluating-standards-as-alternatives-to-the-custom-dsl.html" style="padding-left:3rem;">Evaluating standards as alternatives to the custom DSL</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0003-internal-consistency.html" style="padding-left:3rem;">Internal consistency</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0004-fully-event-driven-model.html" style="padding-left:3rem;">Fully event-driven model</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0005-timer-as-event.html" style="padding-left:3rem;">Timer-as-event</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0006-named-rpc-transitions-not-patch.html" style="padding-left:3rem;">Named RPC transitions, not PATCH</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0007-effects-declared-in-state-machine-yaml.html" style="padding-left:3rem;">Effects declared in state machine YAML</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0008-reactive-cross-domain-coordination-via-event-subscriptions.html" style="padding-left:3rem;">Reactive cross-domain coordination via event subscriptions</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/browser-vendor-stream.html">Browser-to-Vendor Stream</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/build-and-release.html">Build and Release</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/build-and-release-0001-state-customization-mechanism.html" style="padding-left:3rem;">State customization mechanism</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/build-and-release-0002-how-an-environment-differs.html" style="padding-left:3rem;">How an environment differs</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/contract-metadata.html">Contract Metadata</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0001-separate-policy-and-annotation-files.html" style="padding-left:3rem;">Separate policy and annotation files</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0002-annotation-file-sections.html" style="padding-left:3rem;">Annotation file sections</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0003-multiple-file-support.html" style="padding-left:3rem;">Multiple file support</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0004-annotation-endpoint-placement.html" style="padding-left:3rem;">Annotation endpoint placement</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0005-element-path-format.html" style="padding-left:3rem;">Element path format</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0006-citation-url.html" style="padding-left:3rem;">Citation URL</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.html" style="padding-left:3rem;">dataClassification vocabulary and inheritance</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0008-programs-property-and-strength.html" style="padding-left:3rem;">programs property and strength</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0009-annotation-filtering-is-a-client-side-concern.html" style="padding-left:3rem;">Annotation filtering is a client-side concern</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0010-a-section-for-each-kind-of-element.html" style="padding-left:3rem;">A section for each kind of element</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0011-annotations-reach-apps-through-the-generated-client.html" style="padding-left:3rem;">Annotations reach apps through the generated client</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0012-programs-is-not-a-framework-property.html" style="padding-left:3rem;">`programs` is not a framework property</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/contract-driven-architecture.html">Contract-Driven Architecture</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/contracts.html">Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/domains.html">Domains</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/inter-domain-communication.html">Events</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/identity-access.html">Identity and Access</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0001-oauth-scope-granularity.html" style="padding-left:3rem;">OAuth scope granularity</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0002-service-to-service-authentication.html" style="padding-left:3rem;">Service-to-service authentication</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0003-event-actor-provenance.html" style="padding-left:3rem;">Event actor provenance</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0004-api-security-declarations.html" style="padding-left:3rem;">API security declarations</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0005-guards-check-the-callers-roles.html" style="padding-left:3rem;">Guards check the caller's roles</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/platform.html">Platform</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0001-the-event-log-belongs-to-the-framework.html" style="padding-left:3rem;">The event log belongs to the framework</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0002-registries-are-served-from-their-files.html" style="padding-left:3rem;">Registries are served from their files</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0003-the-platform-is-infrastructure-only.html" style="padding-left:3rem;">The platform is infrastructure only</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0004-metrics-are-served-by-the-platform.html" style="padding-left:3rem;">Metrics are served by the platform</a></details><details class="nav-subsection nav-fold" open><summary><a class="nav-link nav-group-item nav-active" href="../../blueprint-core/concepts/resource-composition.html">Resource Composition</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0001-declarative-config-over-hand-authored-endpoints.html" style="padding-left:3rem;">Declarative config over hand-authored endpoints</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0002-hypermedia-links-in-composition-responses.html" style="padding-left:3rem;">Hypermedia links in composition responses</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0003-compositetype-as-a-named-discriminant.html" style="padding-left:3rem;">compositeType as a named discriminant</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0004-sectionview-as-a-first-class-composite-type.html" style="padding-left:3rem;">sectionView as a first-class composite type</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0005-composition-owned-state.html" style="padding-left:3rem;">Composition-owned state</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0006-section-keys-as-url-path-segments.html" style="padding-left:3rem;">Section keys as URL path segments</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.html" style="padding-left:3rem;">Runtime filtering via standard search params</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0008-parentlink-for-composition-discovery.html" style="padding-left:3rem;">parentLink for composition discovery</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0009-static-per-section-panel-paths.html" style="padding-left:3rem;">Static per-section panel paths</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0010-compositions-for-other-domains.html" style="padding-left:3rem;">Compositions for other domains</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/routing.html">Routing</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/rules-contracts.html">Rules Contracts</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0001-expression-language.html" style="padding-left:3rem;">Expression language</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0002-partial-evaluation-as-the-core-model.html" style="padding-left:3rem;">Partial evaluation as the core model</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0003-two-artifact-split-authored-vs-compiled.html" style="padding-left:3rem;">Two-artifact split: authored vs. compiled</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.html" style="padding-left:3rem;">Reference implementation, not a mandated engine</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0005-three-invocation-modes-one-evaluation-contract.html" style="padding-left:3rem;">Three invocation modes, one evaluation contract</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0006-how-the-graph-format-grows.html" style="padding-left:3rem;">How the graph format grows</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/scenarios.html">Scenarios</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/concepts/explorer.html">The Explorer</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/timers.html">Timers</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/validation.html">Validation</a></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/conventions/README.html">Conventions</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/contract-files.html">Contract Files, Packages and Docs</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/docs.html">Docs</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/events.html">Events</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/extensions.html">Extensions</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/http.html">HTTP Conventions</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/naming.html">Naming &amp; Authoring Style</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/resources.html">REST Resource Patterns</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/rpc.html">RPC &amp; Behavioral Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/security.html">Security</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/standards.html">Standards</a></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/patterns/README.html">Patterns</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/adapter.html">Adapter</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/patterns/analysis.html">Analysis</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/audit-trail.html">Audit trail</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/browser-vendor-stream.html">Browser-to-vendor stream</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/composition.html">Composition</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/context-passthrough.html">Context passthrough</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/cross-domain-communication.html">Cross-domain communication</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/overlay-customization.html">Overlay customization</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/routing.html">Routing</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/timers.html">Timers</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/timers-0001-event-based-contract-boundary.html" style="padding-left:3rem;">Event-based contract boundary</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/timers-0002-predictable-timer-ids.html" style="padding-left:3rem;">Predictable timer IDs</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/timers-0003-timer-types-as-named-domain-events.html" style="padding-left:3rem;">Timer types as named domain events</a></details></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../contracts-decision-support/decision-support.html">Domains</a></summary><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../contracts-decision-support/decision-support.html">Decision Support</a></summary><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0001-a-package-of-its-own.html" style="padding-left:3rem;">A package of its own</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0002-two-kinds-a-proposed-operation-or-information.html" style="padding-left:3rem;">Two kinds: a proposed operation, or information</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0003-one-suggestion-is-one-change.html" style="padding-left:3rem;">One suggestion is one change</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0004-accepting-performs-the-change-as-the-person-who.html" style="padding-left:3rem;">Accepting performs the change as the person who accepts</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0005-a-failed-accept-is-recorded-and-can-be.html" style="padding-left:3rem;">A failed accept is recorded and can be retried</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0006-evidence-refers-it-does-not-quote.html" style="padding-left:3rem;">Evidence refers, it does not quote</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0007-the-same-suggestion-is-not-proposed-twice.html" style="padding-left:3rem;">The same suggestion is not proposed twice</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0008-whatever-gives-suggestions-their-context-creates-and-closes.html" style="padding-left:3rem;">Whatever gives suggestions their context creates and closes them</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../contracts-transcription/transcription.html">Transcription</a></summary><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0001-a-context-of-its-own.html" style="padding-left:3rem;">A context of its own</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0002-live-transcription-is-not-a-data-exchange-call.html" style="padding-left:3rem;">Live transcription is not a request-and-answer adapter call</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0003-audio-never-passes-through-the-blueprint.html" style="padding-left:3rem;">Audio never passes through the blueprint</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0004-one-timeline-of-entries.html" style="padding-left:3rem;">One timeline of entries</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0005-an-entry-is-judged-by-when-it-started.html" style="padding-left:3rem;">An entry is judged by when it started</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0006-one-clock-the-softwares.html" style="padding-left:3rem;">One clock: the software's</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0007-entries-do-not-change.html" style="padding-left:3rem;">Entries do not change</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0008-a-retry-is-recognized-by-a-key.html" style="padding-left:3rem;">A retry is recognized by a key</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0009-a-dropped-connection-is-a-gap-not-an.html" style="padding-left:3rem;">A dropped connection is a gap, not an event</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0010-a-transcript-names-its-profile-the-profiles-history.html" style="padding-left:3rem;">A transcript names its profile; the profile's history is the record</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0011-the-adapter-asks-the-credential-service-how-to.html" style="padding-left:3rem;">The adapter asks the credential service how to stream, in one shape for every service</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0012-a-service-a-browser-cant-reach-gets-an.html" style="padding-left:3rem;">A service a browser can't reach gets an adapter of its own</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0013-superseded-the-relay-contracts-messages.html" style="padding-left:3rem;">Superseded: the relay contract's messages</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0014-the-sessions-states-follow-webrtcs-named-to-match.html" style="padding-left:3rem;">The session's states follow WebRTC's, named to match its actions</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0015-going-off-the-record-stops-the-audio.html" style="padding-left:3rem;">Going off the record stops the audio</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0016-the-apps-actions-go-in-and-the-adapter.html" style="padding-left:3rem;">The app's actions go in, and the adapter reports by publishing the session's events</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0017-a-line-in-progress-is-tied-to-its.html" style="padding-left:3rem;">A line in progress is tied to its finished line by the adapter's key</a></details></details>
+      </div>
+    </nav>
+    <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="prose"><p>A composition is a <a href="contracts.html">resource</a> made from several of a
+<a href="domains.html">domain</a>&#39;s other resources, served at one endpoint, so a client
+can read them, or change them, as one. It&#39;s declared in a contract file
+rather than written as a handler: the build adds its endpoint to the domain&#39;s
+API, and a generic runtime puts the response together.</p>
+<p>Use one when a client needs several related resources together, such as a
+support ticket with its comments and attachments, and would otherwise make a
+call for each and join them itself; or when another domain needs this
+domain&#39;s data put together in a way its resources don&#39;t give
+(<a href="inter-domain-communication.html#reading-another-domains-data">reading another domain&#39;s data</a>).
+Don&#39;t use one when a single resource already gives the client what it needs.
+The rules for choosing and writing one are in the
+<a href="../patterns/composition.html">composition pattern</a>.</p>
+<h2 id="why-declare-it">Why declare it</h2>
+<p>The usual ways to give a client data from several resources are a handler
+written for each client, a Backend-for-Frontend (BFF) service per client, or
+leaving the client to make several calls. A composition applies GraphQL&#39;s
+main idea on the server instead: a generic runtime works from a declaration
+rather than a handler per query. Where GraphQL lets a client choose its query
+when it asks, a composition fixes the query in the contract, so each client
+gets one response shaped for it, without a BFF to build and maintain, and the
+contract and the assembly can&#39;t drift apart.</p>
+<p>A composition has three parts:</p>
+<ol>
+<li><strong>The declaration</strong>, in a <code>{domain}-compositions.yaml</code> file beside the
+domain&#39;s OpenAPI document: which resources it puts together, how they&#39;re
+joined and filtered, which fields it includes, where it&#39;s served, and, for
+one type, what progress it keeps.</li>
+<li><strong>The build</strong>, which adds the composition&#39;s endpoints and schemas to the
+OpenAPI document that declares its root resource, and links to it from
+that resource when asked to.</li>
+<li><strong>The runtime</strong>, which answers the endpoint by reading the records the
+declaration names. The <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-mock-server/docs/mock-server.md">mock server</a>
+is the reference implementation; a production system provides its own.</li>
+</ol>
+<h2 id="the-three-types">The three types</h2>
+<p><code>compositeType</code> chooses what a composition is:</p>
+<ul>
+<li><strong><code>view</code></strong>, the default: records put together to read, at one endpoint.
+Clients change the records at their own endpoints, which the view can link
+to.</li>
+<li><strong><code>sectionView</code></strong>: named sections, each backed by its own resource and
+served at its own endpoint, with an index that links to them, for a screen
+someone steps through section by section. It can keep progress per section.</li>
+<li><strong><code>editable</code></strong>: the records that change together, read as one document and
+changed with one JSON Patch, all or nothing.</li>
+</ul>
+<h2 id="the-declaration">The declaration</h2>
+<p>The file names its domain and its compositions:</p>
+<pre><code class="language-yaml">$schema: https://contracts.codeforamerica.org/core/schemas/compositions-schema.yaml
+domain: tickets
+
+compositions:
+  ticketSummary:
+    resource: Ticket                   # the root resource, by its schema name
+    fields: [id, name, status]         # optional; omit for every field
+    links: true                        # optional; _links.self on the record
+    include:                           # optional; related records
+      comments:
+        resource: Comment
+        bind: ticketId                 # the field on a Comment holding its ticket&#39;s id
+        filter: &quot;item.visibility == &#39;public&#39;&quot;
+        fields: [id, body, createdAt]
+    endpoint:
+      path: /tickets/{ticketId}/summary
+      parentLink: true                 # optional; link to it from the ticket
+</code></pre>
+<p>Every composition has a <code>resource</code> and an <code>endpoint</code>. A resource is named by
+the schema its endpoints return (<code>Comment</code>), not by its path.</p>
+<h3 id="joining-records-bind">Joining records: <code>bind</code></h3>
+<p><code>bind</code> names the field on the included records that holds the parent&#39;s id,
+such as <code>ticketId</code>. The parent is the record the include sits in: the root,
+or, for an include nested inside another include, each record that include
+finds. Each field takes its value from the parent&#39;s field of the same name,
+when it has one; otherwise from the endpoint&#39;s path parameter of the same
+name; otherwise the parent&#39;s id. A list of fields joins on several at once,
+such as <code>[orderId, productId]</code>. A sectionView&#39;s sections and panel includes
+have no parent record, so they take path parameters.</p>
+<p>An include returns a list of the records it finds, or <code>[]</code> when there are
+none. An include of a singleton resource, one per parent at a path with no id
+of its own, returns that one record, or <code>null</code> when there isn&#39;t one;
+<code>missing: empty</code> returns <code>{}</code> instead.</p>
+<h3 id="choosing-fields-fields">Choosing fields: <code>fields</code></h3>
+<p><code>fields</code> lists the fields to return; leaving it out, or <code>[&#39;*&#39;]</code>, returns them
+all. A dot path returns a nested field in its place (<code>customer.name</code>), and
+<code>as</code> returns a field under another name (<code>ticketId as caseId</code>), so a
+composition can give a client the names it expects. Validation checks each
+field against the resource&#39;s schema.</p>
+<h3 id="choosing-records-filter">Choosing records: <code>filter</code></h3>
+<p>A <code>filter</code> is a <a href="https://cel.dev/">CEL</a> expression evaluated for each record
+when the composition is read, with the record as <code>item</code>; only records it&#39;s
+true for are returned. Reading a field the record doesn&#39;t have is an error,
+and the record isn&#39;t returned; test for one with <code>has(item.field)</code>. A filter
+always applies and can&#39;t be changed by the caller. It only limits what&#39;s
+read, not what can be written.</p>
+<p>The same resource can back several includes with different filters, such as
+a ticket&#39;s <code>publicComments</code> and <code>internalNotes</code>, both from <code>Comment</code>.</p>
+<p>On a sectionView&#39;s panel endpoints and its state lists, a caller narrows
+what&#39;s returned with the same search, pagination and sort parameters as any
+list endpoint, and on its index with the same search and pagination
+parameters. A composition over one record has no list to narrow, so its
+endpoint doesn&#39;t take them. See
+<a href="../decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.html">runtime filtering via standard search params</a>.
+Which elements matter for a given use, as recorded in
+<a href="contract-metadata.html">annotations</a>, is for the client to filter.</p>
+<h3 id="promoting-fields-flatten">Promoting fields: <code>flatten</code></h3>
+<p><code>flatten: true</code> drops an include&#39;s key and puts its fields directly on the
+parent. For a collection, the first matching record is used, so validation
+requires <code>bind</code> or <code>filter</code> beside it. Where a field&#39;s name is already on the
+parent, the parent&#39;s own value stays. A flattened node has no key to put
+links on, so validation refuses <code>flatten</code> and <code>links</code> together.</p>
+<h3 id="links">Links</h3>
+<p><code>links: true</code> on a node adds <code>_links.self</code> to each record, its URL at its own
+endpoint, so a client knows where to write a change. Validation checks that
+the resource has a GET by id for the link to point to. Links don&#39;t carry down to includes:
+each node opts in.</p>
+<p><code>parentLink: true</code> on the <code>endpoint</code> is different: it adds
+<code>_links.{compositionId}</code> to the root resource&#39;s own GET response, and to its
+schema, so a client can find the composition from the record rather than
+building its path:</p>
+<pre><code class="language-json">// GET /tickets/abc-123
+{
+  &quot;id&quot;: &quot;abc-123&quot;,
+  &quot;_links&quot;: { &quot;ticketSummary&quot;: &quot;/tickets/abc-123/summary&quot; }
+}
+</code></pre>
+<h2 id="sectionview">sectionView</h2>
+<p>A <code>sectionView</code> is a set of named sections, each backed by its own resource,
+with an index at the composition&#39;s endpoint and a panel endpoint for each
+section, such as the details, comments and attachments of a ticket on a
+review screen:</p>
+<pre><code class="language-yaml">compositions:
+  ticketReview:
+    compositeType: sectionView
+    resource: Ticket
+    endpoint:
+      path: /tickets/{ticketId}/review
+      parentLink: true
+    state:
+      schema:
+        name: ReviewProgress
+        type: object
+        properties:
+          status: { type: string, enum: [not_started, in_progress, complete], default: not_started }
+    sections:
+      comments:
+        resource: Comment
+        bind: ticketId
+        index:
+          fields: [id, body]
+      attachments:
+        resource: Attachment
+        bind: ticketId
+    panel:
+      include:
+        notes:
+          resource: ReviewNote
+          bind: ticketId
+          filter: &quot;item.section == section.name&quot;
+</code></pre>
+<p><strong>Index</strong> (<code>GET /tickets/{ticketId}/review</code>). The index is for moving
+between sections, so each section is a link to its panel (<code>{ name, href }</code>)
+by default. <code>index:</code> on a section adds its data: <code>index: { fields: [...] }</code>
+those fields, <code>[&#39;*&#39;]</code> all of them, with an optional <code>filter</code>. The sections are
+a list: <code>q</code> narrows them, such as to those whose state isn&#39;t complete, and
+<code>limit</code> and <code>offset</code> page them, with <code>total</code>, <code>limit</code>, <code>offset</code> and <code>hasNext</code>
+beside <code>sections</code>. The index doesn&#39;t take <code>sort</code>.</p>
+<p><strong>Panel</strong> (<code>GET /tickets/{ticketId}/review/{sectionName}</code>). Each section&#39;s
+panel path is the endpoint&#39;s path followed by the section&#39;s key; it isn&#39;t
+declared. A panel returns the section&#39;s records, with all fields unless the
+section lists <code>fields</code>, plus everything in <code>panel.include</code>. In a filter,
+<code>section.name</code> is the section being read. A section can declare <code>sortable</code>,
+the fields its panel can be sorted by, as <code>x-sortable</code> does on a list
+endpoint.</p>
+<p><strong>Sections enum.</strong> The build makes the section keys an enum named for the
+composition, <code>TicketReviewSections</code>, so the list of sections is kept in one
+place.</p>
+<h3 id="composition-state">Composition state</h3>
+<p>A <code>sectionView</code> can keep progress of its own, such as whether each section
+has been reviewed, with <code>state:</code>. The framework creates, stores and serves
+these records; no resource needs a field added for them.</p>
+<p><code>state:</code> declares the fields a client can write as JSON Schema, with a PascalCase
+<code>name</code>, and the build generates the record&#39;s schemas and its GET, PUT and
+PATCH endpoints. There&#39;s one record per section, or per item of a section
+backed by a collection: a section&#39;s path lists its records, and an item&#39;s
+path reads or writes one. A record is created by the first PUT or PATCH to
+it; until then, reads return the schema&#39;s defaults. There&#39;s no POST or
+DELETE, since the framework manages the records. <code>state:</code> goes on the
+sectionView, for every section, or on one section. A
+<a href="behavioral-contract-dsl.html">state machine</a> can govern a state resource like
+any other. The rules for naming and paths are in the
+<a href="../patterns/composition.html">composition pattern</a>.</p>
+<h2 id="editable">editable</h2>
+<p>An <code>editable</code> composition is the records that change together, what
+domain-driven design calls an aggregate, such as an order with its items and
+payments. The client reads them as one document and changes any of them with
+one JSON Patch (<a href="https://www.rfc-editor.org/rfc/rfc6902">RFC 6902</a>):</p>
+<pre><code class="language-yaml">compositions:
+  orderDetails:
+    compositeType: editable
+    resource: Order
+    include:
+      items:
+        resource: OrderItem
+        bind: orderId
+      payments:
+        resource: Payment
+        bind: orderId
+    endpoint:
+      path: /orders/{orderId}/details
+      parentLink: true
+</code></pre>
+<p><strong>Operations.</strong> The build generates a GET and a PATCH at the endpoint
+(<code>getOrderDetails</code>, <code>updateOrderDetails</code>). The PATCH takes
+<code>application/json-patch+json</code> and requires an <code>Idempotency-Key</code>.</p>
+<p><strong>Response.</strong> The root record is under its resource name with a lowercase
+first letter (<code>order</code>). Each collection include is an object keyed by record
+id, so a patch path such as <code>/items/{itemId}/quantity</code> names the same record
+however the list changes. A singleton include is one record or <code>null</code>.</p>
+<pre><code class="language-json">{
+  &quot;order&quot;: { &quot;id&quot;: &quot;abc-123&quot;, &quot;status&quot;: &quot;draft&quot; },
+  &quot;items&quot;: { &quot;i-1&quot;: { &quot;id&quot;: &quot;i-1&quot;, &quot;orderId&quot;: &quot;abc-123&quot;, &quot;quantity&quot;: 2 } },
+  &quot;payments&quot;: {}
+}
+</code></pre>
+<p><strong>What it leaves out.</strong> Records come whole: there&#39;s no <code>fields</code>, <code>filter</code> or
+<code>flatten</code>, and includes don&#39;t nest, because a patch has to see every record
+and know whose field it names. There&#39;s no <code>sections</code>, <code>panel</code> or <code>state</code>.</p>
+<p><strong>Applying a patch.</strong> The server applies the patch to the document, works
+out which records it adds, changes and removes, and makes each change through
+that record&#39;s own operation (<code>createOrderItem</code>, <code>updatePayment</code>,
+<code>deleteOrderItem</code>), as the caller, so each operation&#39;s permissions, guards,
+<code>readOnly</code> fields and events apply. The patch is kept whole or not at all: if
+any change is refused, nothing is saved and no events are sent.</p>
+<p>A change can add a record under an id the client chooses, and another change
+in the same patch can refer to it; removing a record deletes it through its
+delete operation, along with records that refer to it where their
+<a href="../conventions/extensions.html#x-relationship">x-relationship</a> says to cascade,
+and is otherwise refused.</p>
+<p><strong>Errors.</strong> They follow <a href="https://www.rfc-editor.org/rfc/rfc5789">RFC 5789</a>,
+and nothing is saved:</p>
+<ul>
+<li><code>400</code>: the body isn&#39;t a JSON Patch.</li>
+<li><code>403</code>: a change&#39;s own operation doesn&#39;t let the caller make it.</li>
+<li><code>409</code>: the data changed since it was read: a <code>test</code> operation failed, or a
+record&#39;s state refuses its change.</li>
+<li><code>415</code>: the body isn&#39;t <code>application/json-patch+json</code>.</li>
+<li><code>422</code>: the patch can&#39;t be applied: a path names nothing in the document,
+or a change&#39;s own operation refuses it, such as one to a <code>readOnly</code> field.</li>
+</ul>
+<p><strong>Detecting changes since a read.</strong> Put a <code>test</code> operation before the
+changes, with the value the client read. If the value is different now, the
+patch is refused with <code>409</code> and nothing is saved, so the client can read the
+document again rather than overwrite someone else&#39;s change:</p>
+<pre><code class="language-json">[
+  { &quot;op&quot;: &quot;test&quot;, &quot;path&quot;: &quot;/items/i-1/quantity&quot;, &quot;value&quot;: 2 },
+  { &quot;op&quot;: &quot;replace&quot;, &quot;path&quot;: &quot;/items/i-1/quantity&quot;, &quot;value&quot;: 3 }
+]
+</code></pre>
+<h2 id="overlay-extensibility">Overlay extensibility</h2>
+<p>A set changes a package&#39;s compositions with an
+<a href="../guides/overlay-guide.html">overlay</a> that names the domain with <code>x-domain</code>
+(<a href="../guides/overlay-guide.html#naming-what-an-overlay-changes">naming what an overlay changes</a>),
+using the same <code>overlay: 1.0.0</code> format and JSONPath targets as for OpenAPI
+documents:</p>
+<pre><code class="language-yaml">overlay: 1.0.0
+info:
+  title: Add an escalation history composition
+  version: 1.0.0
+x-domain: tickets
+actions:
+  - target: $.compositions.escalationHistory
+    description: Escalations of a ticket, newest first
+    add:
+      resource: Escalation
+      bind: ticketId
+      fields: [id, reason, escalatedAt]
+      endpoint:
+        path: /tickets/{ticketId}/escalation-history
+</code></pre>
+<p>Use <code>add:</code> for a new key: it creates the key only if it&#39;s absent, and stops
+the build rather than overwriting. Use <code>update:</code> to merge into an existing
+node, and <code>remove:</code> to drop one that doesn&#39;t apply. An <code>add:</code> value can be a
+<code>$ref</code> to a file of its own, for a composition too large to write inline.</p>
+<p>Common targets:</p>
+<table>
+<thead>
+<tr>
+<th>What to add</th>
+<th>Target path</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A composition</td>
+<td><code>$.compositions.{name}</code></td>
+</tr>
+<tr>
+<td>A section in a sectionView</td>
+<td><code>$.compositions.{name}.sections.{sectionName}</code></td>
+</tr>
+<tr>
+<td>An include</td>
+<td><code>$.compositions.{name}.include.{key}</code></td>
+</tr>
+<tr>
+<td>An include in every panel</td>
+<td><code>$.compositions.{name}.panel.include.{key}</code></td>
+</tr>
+</tbody></table>
+<p>A section added by overlay appears in the index, gets its panel path, and is
+added to the sections enum. See the
+<a href="../guides/overlay-guide.html#composition-overlays">Overlay Guide</a> for a full
+example, and <a href="../guides/overlay-guide.html#add-a-new-key">Add a New Key</a> for
+<code>add:</code>.</p>
+<h2 id="contract-artifacts">Contract artifacts</h2>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A domain&#39;s compositions</td>
+<td><code>{domain}-compositions.yaml</code>, beside its OpenAPI document</td>
+</tr>
+<tr>
+<td>The schema for composition files</td>
+<td><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/compositions-schema.yaml"><code>base-contracts/schemas/compositions-schema.yaml</code></a> in blueprint-core</td>
+</tr>
+<tr>
+<td>State machines for <code>state:</code> resources</td>
+<td>the domain&#39;s <code>{domain}-state-machine.yaml</code></td>
+</tr>
+</tbody></table>
+<h2 id="key-design-decisions">Key design decisions</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Summary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="../decisions/resource-composition-0001-declarative-config-over-hand-authored-endpoints.html">Declarative config over hand-authored endpoints</a></td>
+<td>A generic runtime working from a declaration, GraphQL&#39;s model applied on the server, instead of endpoint code for each client</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="../decisions/resource-composition-0002-hypermedia-links-in-composition-responses.html">Hypermedia links in composition responses</a></td>
+<td>Responses can link to each record&#39;s own endpoint, so clients know where to write; opt-in per node</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="../decisions/resource-composition-0003-compositetype-as-a-named-discriminant.html">compositeType as a named discriminant</a></td>
+<td>A <code>compositeType</code> field chooses the behavior, rather than the declaration&#39;s shape implying it</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="../decisions/resource-composition-0004-sectionview-as-a-first-class-composite-type.html">sectionView: navigation index with derived panels</a></td>
+<td>The index is links by default, with panel paths from section keys</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="../decisions/resource-composition-0005-composition-owned-state.html">Composition-owned state</a></td>
+<td>Progress through a composition is declared in it, and its endpoints generated with the composition&#39;s</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="../decisions/resource-composition-0006-section-keys-as-url-path-segments.html">Section keys as URL path segments</a></td>
+<td>Panel paths come from section keys; none declared per section</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="../decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.html">Runtime filtering via standard search params</a></td>
+<td>A sectionView&#39;s panel endpoints and state lists take the same search, pagination and sort parameters as other list endpoints, and its index the same search and pagination parameters</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="../decisions/resource-composition-0008-parentlink-for-composition-discovery.html">parentLink for composition discovery</a></td>
+<td>A link on the root record, so clients follow links rather than building paths</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="../decisions/resource-composition-0009-static-per-section-panel-paths.html">Static per-section panel paths</a></td>
+<td>Each section gets its own path, so each can have its own sort settings</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="../decisions/resource-composition-0010-compositions-for-other-domains.html">Compositions for other domains</a></td>
+<td>The owning domain serves a composition another domain needs, named for what it holds; the reader maps it into its own model if its terms differ</td>
+</tr>
+</tbody></table>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="../patterns/composition.html">Composition pattern</a></li>
+<li><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/compositions-schema.yaml">Composition file schema</a></li>
+<li><a href="build-and-release.html">Build and Release</a></li>
+<li><a href="behavioral-contract-dsl.html">Behavioral Contract DSL</a></li>
+</ul>
+</div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+</body>
+</html>

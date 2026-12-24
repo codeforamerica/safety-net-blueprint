@@ -9,6 +9,7 @@ description: >
 
 $defs:
   DecisionStatus:
+    title: DecisionStatus
     type: string
     enum:
       - pending
@@ -24,6 +25,7 @@ $defs:
       bar, age limit).
 
   DecisionPath:
+    title: DecisionPath
     type: string
     enum:
       - auto

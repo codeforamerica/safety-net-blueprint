@@ -2,8 +2,10 @@
  * A typed node in a rules evaluation result.
  *
  * Each fact in the graph resolves to one of four states:
- *   complete    — resolved; all inputs explicitly provided
- *   placeholder — resolved; at least one input used a schema default
+ *   complete    — resolved; every input it read was supplied
+ *   placeholder — resolved, but depending on a stand-in: an input that fell
+ *                 back to its declared default, a `null` list read as empty,
+ *                 or another fact that is itself a placeholder
  *   missing     — could not compute; one or more required inputs are absent
  *   error       — threw during evaluation (e.g. dependency error or bad expression)
  */
@@ -28,10 +30,18 @@ export interface FactDefinition {
   description?: string;
 }
 
+/** A ruleset's constant, bound when the graph is compiled. */
+export interface ConstantNode {
+  value: unknown;
+  /** `integer` for a number compared with an integer; otherwise a number is a double. */
+  type?: string;
+  description?: string;
+}
+
 /**
  * A compiled rule graph, as this engine needs it.
  *
- * These are the four fields `evaluate` reads. A graph produced by
+ * These are the fields `evaluate` reads. A graph produced by
  * blueprint-core carries more — `$schema`, `domain`, `ruleset` — and
  * satisfies this structurally, so it can be passed straight in. This
  * package deliberately states what it requires rather than mirroring the
@@ -47,6 +57,13 @@ export interface Graph {
   dependencies: Record<string, string[]>;
   /** The facts that are the graph's answers, as opposed to intermediates. */
   outputs: string[];
+  /**
+   * The edition of the graph format, as major.minor; absent means 1.0.
+   * `evaluate` throws on a later minor or another major than it knows.
+   */
+  formatVersion?: string;
+  /** The ruleset's constants, in scope as `constants.NAME`: given values, not inputs. */
+  constants?: Record<string, ConstantNode>;
 }
 
 /**
@@ -60,6 +77,7 @@ export interface Graph {
  * @param graph - A compiled graph, e.g. from `generate(docs, 'graph')`
  * @param inputs - Namespace-keyed input values
  * @returns Every fact in the graph by name, inputs excluded
+ * @throws When the graph's `formatVersion` is one this engine doesn't run
  */
 export declare function evaluate(
   graph: Graph,

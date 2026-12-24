@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blueprint Harness — Build and Release</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--color-primary);
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { transition: border-color 0.1s; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
+    details summary { transition: background 0.1s; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: 10px; text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+    a { color: var(--color-secondary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: 12px; background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 3px; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
+  .prose { font-size: 14px; line-height: 1.65; max-width: 860px; }
+  .prose h1 { font-size: 1.5rem; font-weight: 800; color: var(--color-primary); margin: 0 0 1rem; }
+  .prose h2 { font-size: 1.15rem; font-weight: 800; color: var(--color-primary); margin: 2rem 0 0.6rem; }
+  .prose h3 { font-size: 1rem; font-weight: 700; color: var(--color-primary); margin: 1.5rem 0 0.5rem; }
+  .prose h4 { font-size: 0.9rem; font-weight: 700; color: var(--color-primary); margin: 1.25rem 0 0.4rem; }
+  .prose p, .prose ul, .prose ol, .prose table, .prose pre, .prose blockquote { margin: 0 0 1rem; }
+  .prose ul, .prose ol { padding-left: 1.5rem; }
+  .prose li { margin: 0.2rem 0; }
+  .prose pre { background: var(--color-accent-warm-lighter); border: 1px solid var(--color-accent-warm); border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: 12px; }
+  .prose pre code { background: none; padding: 0; }
+  .prose blockquote { border-left: 3px solid var(--color-accent-warm); padding: 0.25rem 1rem; color: var(--color-base-light); }
+  .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--color-accent-warm); }
+  .prose img { max-width: 100%; }
+  .prose > :first-child { margin-top: 0; }
+
+  </style>
+</head>
+<body>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../../../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../../../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../../../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../../../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../../../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../../../docs/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0.7rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);">Concepts</span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Build and Release</span><span style="font-size:13px;color:var(--color-base-light);">How the build applies overlays and adds what the contracts imply, and how a release fills in each environment.</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"></span></div></header>
+  </div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/getting-started/README.html">Getting started</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/getting-started/what-is-the-blueprint.html">What is the blueprint?</a><a class="nav-link nav-group-item" href="../../blueprint-core/getting-started/glossary.html">Glossary</a><a class="nav-link nav-group-item" href="../../blueprint-core/getting-started/new-domain-builders.html">Getting Started: Building a New Domain</a></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/guides/README.html">Guides</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-packages.html">Contract Packages</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-sets.html">Contract Sets</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-types.html">Contract Types</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/creating-apis.html">Creating APIs</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-portal.html">Explorer Portal</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-settings.html">Explorer Settings</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/javascript-api.html">JavaScript API</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/overlay-guide.html">Overlay Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/releasing.html">Releasing to an Environment</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/rules-guide.html">Rules Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/testing-contracts.html">Testing Your Contracts</a></details><details class="nav-section nav-fold" open><summary><a class="nav-link nav-group" href="../../blueprint-core/concepts/README.html">Concepts</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/adapters.html">Adapters</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/api-architecture.html">API Architecture</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/architecture-patterns.html">Architecture Patterns</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/architecture-philosophy.html">Architecture Philosophy</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/behavioral-contract-dsl.html">Behavioral Contract DSL</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0001-cel-as-the-expression-language.html" style="padding-left:3rem;">CEL as the expression language</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0002-evaluating-standards-as-alternatives-to-the-custom-dsl.html" style="padding-left:3rem;">Evaluating standards as alternatives to the custom DSL</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0003-internal-consistency.html" style="padding-left:3rem;">Internal consistency</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0004-fully-event-driven-model.html" style="padding-left:3rem;">Fully event-driven model</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0005-timer-as-event.html" style="padding-left:3rem;">Timer-as-event</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0006-named-rpc-transitions-not-patch.html" style="padding-left:3rem;">Named RPC transitions, not PATCH</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0007-effects-declared-in-state-machine-yaml.html" style="padding-left:3rem;">Effects declared in state machine YAML</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0008-reactive-cross-domain-coordination-via-event-subscriptions.html" style="padding-left:3rem;">Reactive cross-domain coordination via event subscriptions</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/browser-vendor-stream.html">Browser-to-Vendor Stream</a><details class="nav-subsection nav-fold" open><summary><a class="nav-link nav-group-item nav-active" href="../../blueprint-core/concepts/build-and-release.html">Build and Release</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/build-and-release-0001-state-customization-mechanism.html" style="padding-left:3rem;">State customization mechanism</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/build-and-release-0002-how-an-environment-differs.html" style="padding-left:3rem;">How an environment differs</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/contract-metadata.html">Contract Metadata</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0001-separate-policy-and-annotation-files.html" style="padding-left:3rem;">Separate policy and annotation files</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0002-annotation-file-sections.html" style="padding-left:3rem;">Annotation file sections</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0003-multiple-file-support.html" style="padding-left:3rem;">Multiple file support</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0004-annotation-endpoint-placement.html" style="padding-left:3rem;">Annotation endpoint placement</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0005-element-path-format.html" style="padding-left:3rem;">Element path format</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0006-citation-url.html" style="padding-left:3rem;">Citation URL</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.html" style="padding-left:3rem;">dataClassification vocabulary and inheritance</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0008-programs-property-and-strength.html" style="padding-left:3rem;">programs property and strength</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0009-annotation-filtering-is-a-client-side-concern.html" style="padding-left:3rem;">Annotation filtering is a client-side concern</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0010-a-section-for-each-kind-of-element.html" style="padding-left:3rem;">A section for each kind of element</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0011-annotations-reach-apps-through-the-generated-client.html" style="padding-left:3rem;">Annotations reach apps through the generated client</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0012-programs-is-not-a-framework-property.html" style="padding-left:3rem;">`programs` is not a framework property</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/contract-driven-architecture.html">Contract-Driven Architecture</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/contracts.html">Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/domains.html">Domains</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/inter-domain-communication.html">Events</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/identity-access.html">Identity and Access</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0001-oauth-scope-granularity.html" style="padding-left:3rem;">OAuth scope granularity</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0002-service-to-service-authentication.html" style="padding-left:3rem;">Service-to-service authentication</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0003-event-actor-provenance.html" style="padding-left:3rem;">Event actor provenance</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0004-api-security-declarations.html" style="padding-left:3rem;">API security declarations</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0005-guards-check-the-callers-roles.html" style="padding-left:3rem;">Guards check the caller's roles</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/platform.html">Platform</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0001-the-event-log-belongs-to-the-framework.html" style="padding-left:3rem;">The event log belongs to the framework</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0002-registries-are-served-from-their-files.html" style="padding-left:3rem;">Registries are served from their files</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0003-the-platform-is-infrastructure-only.html" style="padding-left:3rem;">The platform is infrastructure only</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0004-metrics-are-served-by-the-platform.html" style="padding-left:3rem;">Metrics are served by the platform</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/resource-composition.html">Resource Composition</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0001-declarative-config-over-hand-authored-endpoints.html" style="padding-left:3rem;">Declarative config over hand-authored endpoints</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0002-hypermedia-links-in-composition-responses.html" style="padding-left:3rem;">Hypermedia links in composition responses</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0003-compositetype-as-a-named-discriminant.html" style="padding-left:3rem;">compositeType as a named discriminant</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0004-sectionview-as-a-first-class-composite-type.html" style="padding-left:3rem;">sectionView as a first-class composite type</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0005-composition-owned-state.html" style="padding-left:3rem;">Composition-owned state</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0006-section-keys-as-url-path-segments.html" style="padding-left:3rem;">Section keys as URL path segments</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.html" style="padding-left:3rem;">Runtime filtering via standard search params</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0008-parentlink-for-composition-discovery.html" style="padding-left:3rem;">parentLink for composition discovery</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0009-static-per-section-panel-paths.html" style="padding-left:3rem;">Static per-section panel paths</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0010-compositions-for-other-domains.html" style="padding-left:3rem;">Compositions for other domains</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/routing.html">Routing</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/rules-contracts.html">Rules Contracts</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0001-expression-language.html" style="padding-left:3rem;">Expression language</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0002-partial-evaluation-as-the-core-model.html" style="padding-left:3rem;">Partial evaluation as the core model</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0003-two-artifact-split-authored-vs-compiled.html" style="padding-left:3rem;">Two-artifact split: authored vs. compiled</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.html" style="padding-left:3rem;">Reference implementation, not a mandated engine</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0005-three-invocation-modes-one-evaluation-contract.html" style="padding-left:3rem;">Three invocation modes, one evaluation contract</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0006-how-the-graph-format-grows.html" style="padding-left:3rem;">How the graph format grows</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/scenarios.html">Scenarios</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/concepts/explorer.html">The Explorer</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/timers.html">Timers</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/validation.html">Validation</a></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/conventions/README.html">Conventions</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/contract-files.html">Contract Files, Packages and Docs</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/docs.html">Docs</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/events.html">Events</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/extensions.html">Extensions</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/http.html">HTTP Conventions</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/naming.html">Naming &amp; Authoring Style</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/resources.html">REST Resource Patterns</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/rpc.html">RPC &amp; Behavioral Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/security.html">Security</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/standards.html">Standards</a></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/patterns/README.html">Patterns</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/adapter.html">Adapter</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/patterns/analysis.html">Analysis</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/audit-trail.html">Audit trail</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/browser-vendor-stream.html">Browser-to-vendor stream</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/composition.html">Composition</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/context-passthrough.html">Context passthrough</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/cross-domain-communication.html">Cross-domain communication</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/overlay-customization.html">Overlay customization</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/routing.html">Routing</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/timers.html">Timers</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/timers-0001-event-based-contract-boundary.html" style="padding-left:3rem;">Event-based contract boundary</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/timers-0002-predictable-timer-ids.html" style="padding-left:3rem;">Predictable timer IDs</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/timers-0003-timer-types-as-named-domain-events.html" style="padding-left:3rem;">Timer types as named domain events</a></details></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../contracts-decision-support/decision-support.html">Domains</a></summary><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../contracts-decision-support/decision-support.html">Decision Support</a></summary><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0001-a-package-of-its-own.html" style="padding-left:3rem;">A package of its own</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0002-two-kinds-a-proposed-operation-or-information.html" style="padding-left:3rem;">Two kinds: a proposed operation, or information</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0003-one-suggestion-is-one-change.html" style="padding-left:3rem;">One suggestion is one change</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0004-accepting-performs-the-change-as-the-person-who.html" style="padding-left:3rem;">Accepting performs the change as the person who accepts</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0005-a-failed-accept-is-recorded-and-can-be.html" style="padding-left:3rem;">A failed accept is recorded and can be retried</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0006-evidence-refers-it-does-not-quote.html" style="padding-left:3rem;">Evidence refers, it does not quote</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0007-the-same-suggestion-is-not-proposed-twice.html" style="padding-left:3rem;">The same suggestion is not proposed twice</a><a class="nav-link nav-group-item" href="../../contracts-decision-support/decisions/decision-support-0008-whatever-gives-suggestions-their-context-creates-and-closes.html" style="padding-left:3rem;">Whatever gives suggestions their context creates and closes them</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../contracts-transcription/transcription.html">Transcription</a></summary><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0001-a-context-of-its-own.html" style="padding-left:3rem;">A context of its own</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0002-live-transcription-is-not-a-data-exchange-call.html" style="padding-left:3rem;">Live transcription is not a request-and-answer adapter call</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0003-audio-never-passes-through-the-blueprint.html" style="padding-left:3rem;">Audio never passes through the blueprint</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0004-one-timeline-of-entries.html" style="padding-left:3rem;">One timeline of entries</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0005-an-entry-is-judged-by-when-it-started.html" style="padding-left:3rem;">An entry is judged by when it started</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0006-one-clock-the-softwares.html" style="padding-left:3rem;">One clock: the software's</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0007-entries-do-not-change.html" style="padding-left:3rem;">Entries do not change</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0008-a-retry-is-recognized-by-a-key.html" style="padding-left:3rem;">A retry is recognized by a key</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0009-a-dropped-connection-is-a-gap-not-an.html" style="padding-left:3rem;">A dropped connection is a gap, not an event</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0010-a-transcript-names-its-profile-the-profiles-history.html" style="padding-left:3rem;">A transcript names its profile; the profile's history is the record</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0011-the-adapter-asks-the-credential-service-how-to.html" style="padding-left:3rem;">The adapter asks the credential service how to stream, in one shape for every service</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0012-a-service-a-browser-cant-reach-gets-an.html" style="padding-left:3rem;">A service a browser can't reach gets an adapter of its own</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0013-superseded-the-relay-contracts-messages.html" style="padding-left:3rem;">Superseded: the relay contract's messages</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0014-the-sessions-states-follow-webrtcs-named-to-match.html" style="padding-left:3rem;">The session's states follow WebRTC's, named to match its actions</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0015-going-off-the-record-stops-the-audio.html" style="padding-left:3rem;">Going off the record stops the audio</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0016-the-apps-actions-go-in-and-the-adapter.html" style="padding-left:3rem;">The app's actions go in, and the adapter reports by publishing the session's events</a><a class="nav-link nav-group-item" href="../../contracts-transcription/decisions/transcription-0017-a-line-in-progress-is-tied-to-its.html" style="padding-left:3rem;">A line in progress is tied to its finished line by the adapter's key</a></details></details>
+      </div>
+    </nav>
+    <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="prose"><p>The build puts a <a href="../guides/contract-sets.html">contract set</a> together: its own contracts, the framework&#39;s and its packages&#39;, with its <a href="../guides/overlay-guide.html">overlays</a> applied and what the contracts imply generated, then validated. It&#39;s done once, the same for every environment. A release then fills in one environment&#39;s settings. Overlays are how a set changes contracts it took from a package without editing them. For validation and what else runs around the build, see <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/contracts-pipeline.md">Contracts Build and Validation Pipeline</a>.</p>
+<h2 id="overview">Overview</h2>
+<pre><code>contract set (--spec=blueprint.yaml)
+  blueprint.yaml    ← sources, URL, settings
+  package.json      ← the packages it uses
+  contracts/
+    tickets-openapi.yaml
+    tickets-state-machine.yaml
+    tickets-compositions.yaml
+    scenarios/tickets.arazzo.yaml
+        │
+        ▼
+1. Discover: the set&#39;s files, the framework&#39;s, and each contract package&#39;s
+        │
+        ▼
+2. Apply overlays  ◄──  the packages&#39; overlays, then the set&#39;s (--overlay)
+        │
+        ▼
+3. Generation: action and composition requests, rules APIs and graphs,
+   events AsyncAPI, enum values, event types, API addresses
+        │
+        ▼
+4. Relationship resolution
+        │
+        ▼
+5. Example transform
+        │
+        ▼
+6. JSON Schema validation
+        │
+        ▼
+8. Output (--out), each $ref by URL rewritten to a relative path (section 1)
+     tickets-openapi.yaml           (merged, URLs rewritten)
+     tickets-events-asyncapi.yaml   (generated)
+     tickets-state-machine.yaml     (copied)
+     tickets-compositions.yaml      (copied)
+     scenarios/tickets.arazzo.yaml  (copied)
+     packages/
+       @codeforamerica/blueprint-core/   (the framework&#39;s contracts)
+       NAME/                             (each contract package the set uses)
+     generated/NAME/                (what contract packages&#39; generators add)
+     dist/NAME/                     (what generators make for people)
+     blueprint.yaml                 (the set&#39;s, and each package&#39;s in its folder)
+     .blueprint/manifest.yaml       (marks the folder as built)
+</code></pre>
+<h2 id="pipeline-stages">Pipeline stages</h2>
+<h3 id="1-the-framework-and-contract-packages">1. The framework and contract packages</h3>
+<p>A contract set&#39;s files aren&#39;t only its own. The build starts with <code>discover</code>, which finds:</p>
+<ul>
+<li><strong>The set&#39;s own files.</strong> A set that uses contract packages is given as its <code>blueprint.yaml</code> (<code>--spec=path/to/blueprint.yaml</code>), and its files are those in the folders it lists as <code>sources</code> (the whole folder when it has none). A set given as a folder is that folder&#39;s files, and uses no packages, even when the folder is inside one.</li>
+<li><strong>The framework&#39;s contracts</strong>, from the <code>blueprint-core</code> the build runs with (<code>blueprint-core/base-contracts/</code>). They&#39;re shared schemas, components and the platform domain, always kept. A domain with business meaning, such as transcription, is a package of its own, which comes along when the set depends on it.</li>
+<li><strong>Each contract package the set uses,</strong> when it&#39;s given as its <code>blueprint.yaml</code>. A contract package is an npm package with a <code>blueprint.yaml</code> at its root. The set uses one by listing it as a dependency in the <code>package.json</code> beside its <code>blueprint.yaml</code>, and a package that depends on another brings that one too.</li>
+</ul>
+<p>A file&#39;s kind, such as state machine, rules or overlay, comes from its content: the schema its <code>$schema</code> names, or its <code>openapi</code>, <code>asyncapi</code> or <code>overlay</code> field, not its file name.</p>
+<p>Each file is known by a URL, as <a href="../guides/contract-packages.html#naming-files-by-url">Naming files by URL</a> explains; the framework&#39;s prefix is <code>https://contracts.codeforamerica.org/core/</code>. A <code>$ref</code> to a URL that no file in the set or its packages has, and that no schema declares as its <code>$id</code>, is a validation error: the package isn&#39;t installed, or the set was given as a folder instead of its <code>blueprint.yaml</code>.</p>
+<p>The build stops, naming what&#39;s wrong, when:</p>
+<ul>
+<li>a package the set uses gives no <code>url</code>;</li>
+<li>two packages use the same URL prefix, or one&#39;s is inside another&#39;s, since a URL under it could then mean a file in either;</li>
+<li>one package has two files at the same URL;</li>
+<li>one package is installed twice, naming where each copy is;</li>
+<li>a package the set uses makes settings, which only the set&#39;s own <code>blueprint.yaml</code> makes.</li>
+</ul>
+<p>Validation also reports two files with the same URL, such as two schemas declaring one <code>$id</code> (<code>duplicate-url</code>), a scenario source that names no document in the set (<code>unknown-source</code>), and, in a domain that spans packages, two files that define the same route, resource name, event type, or operation id within one API, naming both.</p>
+<pre><code class="language-yaml"># In source spec (contracts/tickets-openapi.yaml)
+parameters:
+  - $ref: &quot;https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam&quot;
+  - $ref: &quot;https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam&quot;
+</code></pre>
+<p>At the end of the build, it writes each package&#39;s files under <code>packages/</code>, in a folder named for the package (<code>packages/@codeforamerica/blueprint-core/</code> for the framework), and rewrites every <code>$ref</code>, and every scenario source&#39;s <code>url</code>, that names a file by its URL into a relative path:</p>
+<pre><code class="language-yaml"># In build output (build/tickets-openapi.yaml)
+parameters:
+  - $ref: packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+  - $ref: packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
+</code></pre>
+<p>The relative path depends on where the file is in the output, so files at different depths get different prefixes. This follows the JSON Schema and OpenAPI practice of naming a document by a URL that identifies it, its <code>$id</code>, rather than by where it sits. Nothing is fetched from these URLs.</p>
+<p>It also writes <code>.blueprint/manifest.yaml</code>, which describes the build: each package&#39;s folder in it, with its name, URL prefix, repository and source folders, the files the build made, a digest of the contracts, and the set&#39;s event source:</p>
+<pre><code class="language-yaml"># Written by blueprint-build. Don&#39;t edit.
+build: sha256:ce4ff00c…         # a digest of the build&#39;s contracts
+events:
+  source: https://tickets.example.org/   # the set&#39;s events.source; left out when it sets none
+dist: dist                      # what generators made for people, never contracts
+packages:
+  - name: &#39;@your-org/tickets&#39;
+    url: https://contracts.example.org/tickets/
+    folder: .
+    repository:                 # from its package.json, as a browser opens it
+      url: https://github.com/your-org/tickets
+    sources: [contracts]        # from its blueprint.yaml
+    generated:                  # what the build made in its folder, in no repository
+      - tickets-events-asyncapi.yaml
+  - name: &#39;@codeforamerica/blueprint-core&#39;
+    url: https://contracts.codeforamerica.org/core/
+    folder: packages/@codeforamerica/blueprint-core
+    repository:
+      url: https://github.com/codeforamerica/safety-net-blueprint
+      directory: packages/blueprint-core
+    sources: [base-contracts]
+</code></pre>
+<p>With it, the tools that read a build or a release:</p>
+<ul>
+<li><strong>know the folder is built,</strong> so they don&#39;t add the framework a second time; a folder that holds the framework&#39;s files but no manifest is refused;</li>
+<li><strong>know each file&#39;s URL and package,</strong> so an overlay at release still names a file by its URL, and release can run each package&#39;s generators;</li>
+<li><strong>can link each file to its source,</strong> as the Explorer does;</li>
+<li><strong>give the mock server&#39;s events the set&#39;s <code>source</code>;</strong></li>
+<li><strong>skip the folders that hold no contracts,</strong> <code>dist</code> and, in a release, <code>config</code>;</li>
+<li><strong>can tell several releases are of one build,</strong> by the digest, as <code>blueprint-portal</code> does.</li>
+</ul>
+<p><code>blueprint-release</code> writes the manifest into each release, with the environment&#39;s name, and <code>blueprint-bundle-contracts</code> carries it into the single JSON file it bundles a set into.</p>
+<h3 id="2-apply-overlays">2. Apply overlays</h3>
+<p>If <code>--overlay</code> is given, <code>blueprint-build</code> applies the overlay files there to the contracts. Overlays can target any YAML contract, including <code>*-openapi.yaml</code>, <code>*-state-machine.yaml</code> and <code>*-compositions.yaml</code> files. See <a href="../guides/overlay-guide.html#overlay-actions">Overlay Actions</a> for what an overlay can do.</p>
+<p><code>--overlay</code> takes a file or a directory. In a directory, the build finds every <code>.yaml</code> file with <code>overlay: 1.0.0</code> at its top level, at any depth, and applies them in alphabetical order. <code>--overlay</code> can be given more than once, and the paths are applied in the order given. They come after the overlays of the contract packages the set uses, which the build applies itself: the overlay files in each package&#39;s sources, each package&#39;s after those of the packages it uses, as Kustomize applies a base&#39;s own patches before those of the overlay that uses it.</p>
+<p>Settings that apply to the whole set, such as <code>relationships.style</code> and <code>events.source</code>, are in the set&#39;s <code>blueprint.yaml</code>, not in an overlay: they change no document. See <a href="../guides/contract-sets.html#settings">Settings</a> for the full reference. Build a set that has settings from its <code>blueprint.yaml</code>: one given as a folder whose <code>blueprint.yaml</code> makes settings is refused, since they&#39;d be left out. A value the schema allows that the build doesn&#39;t support, such as <code>casing: snake_case</code>, stops the build, naming the value that works.</p>
+<h3 id="3-generation">3. Generation</h3>
+<p>After overlays have been applied, <code>blueprint-build</code> adds what the contracts imply:</p>
+<p><strong>Action requests</strong> — from each <code>*-state-machine.yaml</code>, a request for each action (e.g. <code>POST /tickets/{ticketId}/resolve</code>).</p>
+<p><strong>Composition requests and schemas</strong> — from each <code>*-compositions.yaml</code>, composite view requests (e.g. <code>GET /orders/{orderId}/summary</code>), state requests (e.g. <code>PATCH /orders/{orderId}/review-progress/{section}</code>), and their request and response schemas. A composition whose <code>endpoint</code> sets <code>parentLink: true</code> also adds <code>_links.&lt;compositionId&gt;</code> to the parent resource&#39;s response schema. See <a href="resource-composition.html">Resource Composition</a>.</p>
+<p><strong>Rules APIs</strong> — beside each rules file, an OpenAPI document of its evaluate requests (<code>orders-rules-openapi.yaml</code> beside <code>orders-rules.yaml</code>).</p>
+<p><strong>Events AsyncAPI</strong> — beside each OpenAPI document, <code>&lt;name&gt;-events-asyncapi.yaml</code>: every event its resources send — created, updated and deleted, and each attached state machine&#39;s <code>emits:</code> — with the shape of each event&#39;s data. A hand-written AsyncAPI document holds only events not backed by a resource.</p>
+<p><strong>Enum values</strong> — a field with <a href="../conventions/extensions.html#x-enum-source"><code>x-enum-source</code></a> takes its allowed values from another contract, such as a state machine&#39;s states, a domain&#39;s SLA types or a registry&#39;s entries; the build writes them in as the field&#39;s <code>enum</code>, so they can&#39;t fall out of step.</p>
+<p><strong>Event types</strong> — an <code>emit:</code> step that names an event by its short id gets the event&#39;s full type, <code>{domain}.{resource}.{id}</code>.</p>
+<p><strong>Rules graphs</strong> — beside each rules file, one compiled graph per ruleset (<code>orders-discount-graph.yaml</code>), which the rules engine evaluates. They&#39;re compiled from the rules as overlays left them, and validated against <code>graph-schema.yaml</code> like any contract.</p>
+<p><strong>Each API&#39;s address</strong> — where an API is deployed differs by environment, so a contract doesn&#39;t say: the build gives every OpenAPI document one server, a placeholder its environment&#39;s env file fills in at release. It&#39;s named for the API&#39;s domain, upper-cased, with dashes as underscores and <code>_URL</code> after: every document in <code>tickets</code> is at <code>${TICKETS_URL}</code>, since a domain&#39;s documents are one API, and <code>order-payments</code>&#39; at <code>${ORDER_PAYMENTS_URL}</code>. An adapter&#39;s operations are answered by a service of their own, so they&#39;re at their API&#39;s adapter address: the domain&#39;s, <code>${TICKETS_ADAPTER_URL}</code>, or for an API declared within it (<code>info.x-api</code>), the domain&#39;s and the API&#39;s, <code>${TRANSCRIPTION_SESSIONS_ADAPTER_URL}</code>. Servers a contract declares are replaced, with a warning. Until release, the address is still the placeholder, so the API&#39;s path isn&#39;t known: the route check compares only APIs that share a placeholder, which share an address in every release.</p>
+<pre><code class="language-yaml"># The build&#39;s tickets-openapi.yaml
+servers:
+  - url: ${TICKETS_URL}
+</code></pre>
+<p>Generation runs after overlays, so a set&#39;s changes to state machines, compositions and rulesets are reflected in everything generated from them: a moved endpoint, a described event, a changed constant. An overlay targets the authored documents, never a generated one. Only the framework applies what generation implies, inside <code>build</code>, so a caller passes only the set&#39;s own overlays.</p>
+<h3 id="4-relationship-resolution">4. Relationship resolution</h3>
+<p>A field holding another record&#39;s id, such as <code>assignedToId</code>, can declare the record it refers to with <a href="../conventions/extensions.html#x-relationship"><code>x-relationship</code></a>. The build decides how each such field appears in responses. The set&#39;s <code>relationships.style</code>, in its <code>blueprint.yaml</code>, sets the style for every relationship, and a relationship&#39;s own <code>style</code> overrides it:</p>
+<table>
+<thead>
+<tr>
+<th>Style</th>
+<th>Effect</th>
+<th>Schema change</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>none (default)</td>
+<td><code>x-relationship</code> stays as metadata only</td>
+<td><code>assignedToId</code> unchanged</td>
+</tr>
+<tr>
+<td><code>links-only</code></td>
+<td><code>links</code> object added beside the id field</td>
+<td><code>assignedToId</code> + <code>links.assignedTo: &quot;/users/{id}&quot;</code></td>
+</tr>
+<tr>
+<td><code>expand</code></td>
+<td>Id field replaced with the full record (or the fields <code>fields</code> lists)</td>
+<td><code>assignedToId</code> → <code>assignedTo: {...}</code></td>
+</tr>
+<tr>
+<td><code>include</code>, <code>embed</code></td>
+<td>Not supported; the build stops</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p><strong><code>x-relationship</code> stays in the build</strong> after resolution, on both <code>expand</code> and <code>links-only</code> fields. The mock server reads it at runtime to decide which fields to expand and which to fill with links. <code>blueprint-generate-ts-clients</code> strips it before passing specs to <code>@hey-api/openapi-ts</code>.</p>
+<h3 id="5-example-transform">5. Example transform</h3>
+<p>After resolving relationships, the build applies the same changes to each <code>*-openapi-examples.yaml</code> file:</p>
+<ul>
+<li>For <strong>expand</strong> fields: replaces each id with the related record from the examples.</li>
+<li>For <strong>links-only</strong> fields: adds a <code>links</code> object with URI values (<code>&quot;links.assignedTo&quot;: &quot;/users/{id}&quot;</code>).</li>
+</ul>
+<p>The examples from every file are indexed by resource type, so a record in one API&#39;s examples can be found from another&#39;s.</p>
+<h3 id="6-json-schema-validation">6. JSON Schema validation</h3>
+<p>After generation, the build validates every document whose <code>$schema</code> names a schema by its URL, such as state machines, annotations, registries, config files and contracts of a package&#39;s own type, against that schema. OpenAPI documents are validated separately after the build. A document that fails its schema stops the build before anything is written.</p>
+<p>It runs here, not earlier, because:</p>
+<ul>
+<li><strong>Overlays have been applied.</strong> The framework&#39;s enums, such as <code>RoleType</code> in <code>defs/enums.yaml</code>, are minimal; a set extends them with an overlay, such as adding its own roles to <code>RoleType</code>. Validating before overlays would reject every file that uses an added value.</li>
+<li><strong>URLs haven&#39;t been rewritten yet.</strong> Cross-schema <code>$ref</code>s still name files by their URLs, which is how the validator finds them.</li>
+</ul>
+<p>A <code>$schema</code> naming a framework schema by file name alone is an error giving the URL to use.</p>
+<h3 id="packages-generators">Packages&#39; generators</h3>
+<p>A contract package can add files to the build with generators (<code>blueprint.yaml</code>, <code>generators</code>): commands in any language that read the set as JSON on stdin and write the files they add as JSON on stdout. Each is given the set&#39;s documents, what core reads out of them, and the set&#39;s settings for its package (<code>packages</code> in the set&#39;s <code>blueprint.yaml</code>). Each names the step of the build or release it runs after: <code>build:load</code>, <code>build:overlay</code>, <code>build:core</code>, <code>build:validate</code> or <code>release</code>. Within a phase, generators run in the order overlays apply: each package&#39;s after those of the packages it uses, and the set&#39;s own last, each package&#39;s in the order its <code>blueprint.yaml</code> lists them. Their overlays apply in that order too, so when two add to one array, such as an operation&#39;s <code>x-codeSamples</code>, the package used comes first. Loading ends with the set&#39;s overlays that extend a package&#39;s <code>blueprint.yaml</code>, so every generator reads each package as the set has it, and a set can replace a package&#39;s generator with its own.</p>
+<p>Where a generator&#39;s files go depends on its phase:</p>
+<ul>
+<li><strong><code>build:load</code>, <code>build:overlay</code> and <code>build:core</code>:</strong> what it returns joins the set, <code>.yaml</code> files as contracts and overlays as changes to documents already in it, so the steps after them, validation included, apply to it. It goes under <code>generated/PACKAGE-NAME/</code>, or the folder the set&#39;s <code>outputs.generators</code> setting names. The manifest maps each package&#39;s folder there to its URL prefix, so those contracts keep their URLs when the build is read back.</li>
+<li><strong><code>build:validate</code> and <code>release</code>:</strong> these run once the build or the release passes validation, and none runs on one with errors. What they return is for people and tools, such as a site or clients, never contracts. It goes under <code>dist/PACKAGE-NAME/</code>, or the folder the set&#39;s <code>outputs.dist</code> setting names. The manifest names that folder, so nothing reads it as contracts, and a release doesn&#39;t carry the build&#39;s.</li>
+</ul>
+<p>A generator that means to make contracts belongs in a phase before validation, so they&#39;re checked. See <a href="../guides/contract-packages.html#adding-to-the-build">Adding to the build</a>.</p>
+<h3 id="7-release">7. Release</h3>
+<p>Everything above is the build: <code>blueprint-build</code>, once, the same for every environment. <code>blueprint-release</code> releases it for an environment: the build together with that environment&#39;s config, as the Twelve-Factor App defines a release. Release never builds again: it reads the build&#39;s folder, writes the documents it changes, and copies the rest as built, except the build&#39;s <code>dist</code>.</p>
+<p>An environment is a folder, as Kustomize keeps an overlay folder per environment:</p>
+<pre><code>environments/production/
+  .env            its values for the ${VAR}s
+  sign-in.yaml    an overlay: how its callers sign in
+  routing.yaml    where its calls go, when something other than the mock answers them
+  portal.yaml     any other file: config a tool reads for this environment
+</code></pre>
+<pre><code class="language-bash">blueprint-build --spec=... --overlay=... --out=./build
+blueprint-release --spec=./build --out=./release --environment=environments/production
+</code></pre>
+<p>The environment is named after its folder. Its values are the folder&#39;s <code>.env</code>, which it must have. Each OpenAPI Overlay document in it is an overlay, applied in name order. Its <code>routing.yaml</code> is its <a href="routing.html">routing</a>, and any other file is config the release carries. <code>--environment</code> is repeatable, for several environments in one run.</p>
+<p>An environment can also be given as files, <code>--env-variables</code> with <code>--env-overlay</code>, <code>--routing</code> and <code>--config</code> for each:</p>
+<pre><code class="language-bash">blueprint-release --spec=./build --out=./release \
+  --env-variables=production.env --env-overlay=sign-in.yaml --routing=routing.yaml --config=portal.yaml
+</code></pre>
+<p>Then it&#39;s named after its env file: <code>production.env</code> is production, and so is <code>.env.production</code>. A plain <code>.env</code> takes its folder&#39;s name. A file that names no environment, a name that can&#39;t be a folder&#39;s, <code>dist</code>, and two environments of one name are refused.</p>
+<p>Release does these things, in order:</p>
+<ol>
+<li><strong>The environment&#39;s overlay</strong>, if it has one, changes how callers sign in: the framework&#39;s <code>components/security-schemes.yaml</code>, and nothing else. An environment that signs in as the build does, such as a sandbox, has none. An overlay that changes any other document is refused: what the build generated from that document, such as a ruleset&#39;s graph or a state machine&#39;s endpoints, wouldn&#39;t follow the change. So is an action that doesn&#39;t apply, such as one whose file or target isn&#39;t there: it would leave the build&#39;s sign-in in place.</li>
+<li><strong>The environment&#39;s env file</strong>, <code>NAME=value</code> lines, fills in every <code>${NAME}</code> in every document: each domain&#39;s address, which the build gave its APIs (<code>TICKETS_URL</code>), and any other value that differs by environment. A placeholder can be written in a contract, a build overlay or the environment&#39;s overlay; the build leaves it as written and carries it into what it generates, so a ruleset&#39;s <code>${REVIEW_THRESHOLD}</code> is in its graph and its API too, and release fills them all in with the same value. A placeholder that is a whole value takes its value&#39;s type, so <code>default: ${REVIEW_THRESHOLD}</code> with <code>REVIEW_THRESHOLD=150</code> is the number 150. The process environment overrides a value the file declares, and supplies no others. A placeholder with no value stops the release, and nothing is written.</li>
+<li><strong>Every domain API requires the release&#39;s sign-in</strong>: a top-level <code>security</code> listing each scheme in the framework&#39;s <code>components/security-schemes.yaml</code>, and a <code>$ref</code> to each in <code>components.securitySchemes</code>. It&#39;s worked out here, once, from the schemes the release has, so the build has none. See <a href="identity-access.html#api-security-declarations">API security declarations</a>.</li>
+<li><strong>The release is validated and, when it passes, packages&#39; <code>release</code> generators run</strong> on it, so what they make, such as clients, has the environment&#39;s addresses and sign-in. <code>blueprint-release</code> writes what they return in the release&#39;s <code>dist/PACKAGE-NAME/</code>.</li>
+<li><strong>The environment&#39;s config goes in the release&#39;s <code>config/</code>.</strong> Its routing is checked against the release first. Each module a routing entry names as its handler, an adapter, is bundled with what it imports into <code>config/adapters/</code>, and the routing is rewritten to name the bundle. So adapters can live anywhere in the source, shared by several environments, and the release still holds them. A package an adapter imports by name stays an import, found where the release runs. The other config files are copied as they are. Neither <code>.env</code> nor the overlays are copied, since the release has applied them.</li>
+</ol>
+<p>Each release goes in a folder of its environment&#39;s name under <code>--out</code>:</p>
+<pre><code>release/production/
+  .blueprint/manifest.yaml    the build&#39;s, with environment: production and config: config
+  tickets-openapi.yaml … packages/…   the contracts, released
+  config/
+    routing.yaml
+    adapters/whisper.js
+    portal.yaml
+  dist/                       what release-phase generators made, if any
+</code></pre>
+<p>A release stands on its own: whatever runs it needs nothing outside its folder.</p>
+<p>Keep the set&#39;s overlays apart from an environment&#39;s. The set&#39;s own overlays apply to every environment: its changes to its packages&#39; contracts, how its callers sign in, its sample data, in its <code>overlays/</code> folder, passed to <code>blueprint-build</code> with <code>--overlay</code>. Each environment has its own folder in <code>environments/</code>, with an overlay where its sign-in differs and an env file of its values.</p>
+<p>This overlay replaces the framework&#39;s default sign-in, the <code>callerId</code> scheme (an <code>X-Caller-Id</code> header naming the caller), with OpenID Connect. <code>x-caller</code> names the token claims that identify the caller, as <a href="identity-access.html#api-security-declarations">API security declarations</a> explains:</p>
+<pre><code class="language-yaml"># environments/production/sign-in.yaml
+overlay: 1.0.0
+info:
+  title: Production sign-in
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/core/components/security-schemes.yaml
+actions:
+  - target: $
+    description: Callers sign in with the organization&#39;s identity provider
+    update:
+      signIn:
+        type: openIdConnect
+        openIdConnectUrl: ${SIGN_IN_URL}
+        x-caller:
+          id: sub
+          roles: roles
+  - target: $.callerId
+    description: Callers sign in instead of naming themselves
+    remove: true
+</code></pre>
+<pre><code class="language-bash"># environments/production/.env
+TICKETS_URL=https://api.example.org/tickets
+NOTIFICATIONS_URL=https://api.example.org/notifications
+PLATFORM_URL=https://api.example.org/platform
+SIGN_IN_URL=https://login.example.org/.well-known/openid-configuration
+</code></pre>
+<p>The env file names every domain in the release, the framework&#39;s <code>platform</code> included: release stops at the first address it has no value for, and names it. The address can be anywhere, with a path or without (<code>https://tickets.example.org</code>), or relative (<code>/tickets</code>) when the API is served beside whatever calls it, as the Explorer&#39;s page does.</p>
+<p>Everything released is published: the Explorer shows it, and clients are generated from it. Never write a secret in a contract, an overlay or an env file. What calls an outside service, such as an adapter, holds that service&#39;s credentials in its own deployment.</p>
+<h3 id="what-uses-a-release">What uses a release</h3>
+<p>This follows the split the Twelve-Factor App calls build, release, run (<a href="https://12factor.net/build-release-run">https://12factor.net/build-release-run</a>): build once, release that build for each environment, and run only a release. Running the contracts in production is the implementer&#39;s application. The blueprint&#39;s own reference implementation is the mock, and like any runtime it takes a release:</p>
+<ul>
+<li><strong>The mock server</strong>, <code>blueprint-mock --spec=release/production</code>, uses the release&#39;s routing, <code>config/routing.yaml</code>, unless it&#39;s given <code>--routing</code>.</li>
+<li><strong>The Explorer&#39;s portal</strong>, <code>blueprint-portal --build=build --release=release/dev --release=release/prod --out=portal</code>, puts together the Explorer&#39;s site from the build with each release, so a reader can switch between them. See <a href="../../blueprint-explorer/guides/explorer-portal.html">Explorer Portal</a>.</li>
+</ul>
+<p>An environment&#39;s routing and adapters are for the runtime that environment runs in. An adapter written for a page, such as one that transcribes with Whisper in the browser, belongs to an environment that runs in a page.</p>
+<p>See <a href="../decisions/build-and-release-0002-how-an-environment-differs.html">Decision 2</a>.</p>
+<h3 id="8-output">8. Output</h3>
+<p>Built specs are written to the path specified by <code>--out</code>. The build keeps the folders of the set&#39;s sources, without the source folder itself, but contains fully-merged, URL-rewritten, relationship-resolved contracts, with the framework&#39;s and each contract package&#39;s files under <code>packages/</code> and the manifest in <code>.blueprint/</code> (see <a href="#1-the-framework-and-contract-packages">section 1</a>).</p>
+<p>Built specs keep every <code>$ref</code>; nothing is inlined. This keeps the output readable and lets downstream tools follow references normally. For a tool that can&#39;t follow a <code>$ref</code> into another file, <code>blueprint-dereference</code> writes a copy of a build or release with every <code>$ref</code> inlined. It reads the folder that&#39;s already written, so nothing is built a second time and no generator runs again, and it leaves out the <code>dist</code> folder.</p>
+<pre><code class="language-bash">blueprint-dereference --spec=./build --out=./dereferenced
+</code></pre>
+<p>The other tools take a build or a release:</p>
+<ul>
+<li><code>blueprint-validate</code> runs every validation layer, on either.</li>
+<li><code>blueprint-generate-postman-collection</code> produces a Postman collection, from either.</li>
+<li><code>blueprint-mock</code> serves a release; the mock relies on the <code>x-relationship</code> annotations to drive expand and links-only behavior at runtime.</li>
+<li><code>blueprint-generate-ts-clients</code> generates TypeScript clients, from a release, so each API&#39;s address is the environment&#39;s.</li>
+</ul>
+<h2 id="invoking-the-pipeline">Invoking the pipeline</h2>
+<p>The build is <code>blueprint-build</code> and the release <code>blueprint-release</code>, both from <code>@codeforamerica/blueprint-cli</code>:</p>
+<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
+npx blueprint-release --spec=./build --environment=./environments/local --out=./release
+</code></pre>
+<p>For all flags:</p>
+<pre><code class="language-bash">npx blueprint-build --help
+npx blueprint-release --help
+</code></pre>
+<h2 id="key-design-decisions">Key design decisions</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Summary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="../decisions/build-and-release-0001-state-customization-mechanism.html">Customization mechanism</a></td>
+<td>OpenAPI Overlay Specification over allOf inheritance, a separate copy of the specs for each deployment, or config-driven variants</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="../decisions/build-and-release-0002-how-an-environment-differs.html">How an environment differs</a></td>
+<td>At release, an overlay for sign-in, then an env file filling every <code>${VAR}</code>; the environment&#39;s routing and other config travel in the release</td>
+</tr>
+</tbody></table>
+</div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+</body>
+</html>

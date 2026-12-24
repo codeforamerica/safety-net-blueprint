@@ -1,25 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>interviewFlags — Rules Docs</title>
+  <title>Interview flags — Rules Docs</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; font-size: 14px; line-height: 1.6; }
-    a { color: #5650BE; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
-    table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--color-primary);
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -35,36 +85,87 @@
     tr:hover .permalink,
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
-    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:#E6EBF9; color:#2B1A78; border:1px solid #C2C0E8; margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
+    
+    a { color: var(--color-secondary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: 12px; background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 3px; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
+    
+  .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
+  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
+  .try-code .tabs button { font: 600 11px var(--font-sans); padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
+  .try-code .tabs button.on { background: var(--color-primary); color: #fff; }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px var(--font-mono); }
+  .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
+  .try-code .tabs.variants { background: #fff; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: var(--color-primary); }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 var(--font-mono); overflow: auto; max-height: 24rem; white-space: pre; }
+  /* What Try it lets you edit in the code, and when it isn't JSON. */
+  .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
+  .try-code .body-edit.invalid { text-decoration: wavy underline #f87171; }
+
+    #content { font-size: 14px; line-height: 1.6; }
+    #sidebar a.rules-view { word-break: break-word; }
+    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
   </style>
 </head>
 <body>
-  <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">Rules Docs</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">interviewFlags</a></div>
-  <script src="rules-engine.js"></script>
-<div style="max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem 4rem;">
-<div style="margin-bottom:1.5rem">
-  <div style="display:flex;align-items:baseline;gap:0;flex-wrap:wrap;">
-    <h1 style="font-size:1.25rem;font-weight:800;color:#111827;display:inline;margin:0;">interviewFlags</h1><span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;background:#E6EBF9;color:#2B1A78;border:1px solid #C2C0E8;margin-left:8px;">intake</span><a data-pointer href="../api-reference/intake.html#op-post-applications-evaluate-interview-flags" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;font-size:11px;border-radius:4px;padding:2px 8px;margin-left:10px;">API endpoint →</a>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../playground/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a><a href="../docs/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);"><a href="../index.html" style="color:inherit;text-decoration:none;">Domain</a></span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Intake</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"><!-- end -->21 facts · 18 outputs · 59 inputs <a href="../api-reference/intake.html#op-post-applications-evaluate-interview-flags" style="color:var(--color-secondary);text-decoration:none;">API endpoint →</a><!-- /end --></span></div><nav class="context-tabs" aria-label="Intake" style="display:flex;gap:1.25rem;overflow-x:auto;font-size:13px;margin-top:0.25rem;"><a href="../context-map/domain_intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../state-machine-docs/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../rules-docs/intake-interviewFlags.html" aria-current="page" style="color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:700;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../annotations-explorer/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a></nav></header><!-- /context tabs -->
+    
   </div>
-  <div style="font-size:12px;color:#6b7280;margin-top:4px;">21 facts &middot; 18 outputs &middot; 59 inputs</div>
-</div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">Interview flags</div>
+      <a class="nav-link rules-view" href="#all-facts">Every fact</a></div>
+    <div class="nav-section"><div class="nav-section-label">flagged</div>
+      <a class="nav-link rules-view" href="#output-flagged.cashOrSelfEmploymentIncome" title="flagged.cashOrSelfEmploymentIncome">cashOrSelfEmploymentIncome</a>
+      <a class="nav-link rules-view" href="#output-flagged.earnedIncomeVaries" title="flagged.earnedIncomeVaries">earnedIncomeVaries</a>
+      <a class="nav-link rules-view" href="#output-flagged.incomeDiffersFromPayStub" title="flagged.incomeDiffersFromPayStub">incomeDiffersFromPayStub</a></div>
+    <div class="nav-section"><div class="nav-section-label">inconsistencies</div>
+      <a class="nav-link rules-view" href="#output-inconsistencies.earnedIncomeWithoutJob" title="inconsistencies.earnedIncomeWithoutJob">earnedIncomeWithoutJob</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.householdSizeDiffersFromMembers" title="inconsistencies.householdSizeDiffersFromMembers">householdSizeDiffersFromMembers</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.incomeBelowExpenses" title="inconsistencies.incomeBelowExpenses">incomeBelowExpenses</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.incomeDiffersFromPayStub" title="inconsistencies.incomeDiffersFromPayStub">incomeDiffersFromPayStub</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.jobWithoutEarnedIncome" title="inconsistencies.jobWithoutEarnedIncome">jobWithoutEarnedIncome</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.utilitiesIncludedButBilled" title="inconsistencies.utilitiesIncludedButBilled">utilitiesIncludedButBilled</a>
+      <a class="nav-link rules-view" href="#output-inconsistencies.wagesDifferFromWageRecords" title="inconsistencies.wagesDifferFromWageRecords">wagesDifferFromWageRecords</a></div>
+    <div class="nav-section"><div class="nav-section-label">risks</div>
+      <a class="nav-link rules-view" href="#output-risks.cashOrSelfEmploymentIncome" title="risks.cashOrSelfEmploymentIncome">cashOrSelfEmploymentIncome</a>
+      <a class="nav-link rules-view" href="#output-risks.childrenAndEarnersWithoutDependentCare" title="risks.childrenAndEarnersWithoutDependentCare">childrenAndEarnersWithoutDependentCare</a>
+      <a class="nav-link rules-view" href="#output-risks.earnedIncomeVaries" title="risks.earnedIncomeVaries">earnedIncomeVaries</a>
+      <a class="nav-link rules-view" href="#output-risks.elderlyOrDisabledWithoutMedicalCosts" title="risks.elderlyOrDisabledWithoutMedicalCosts">elderlyOrDisabledWithoutMedicalCosts</a>
+      <a class="nav-link rules-view" href="#output-risks.householdChangedSincePrevious" title="risks.householdChangedSincePrevious">householdChangedSincePrevious</a>
+      <a class="nav-link rules-view" href="#output-risks.incomeChangedSincePrevious" title="risks.incomeChangedSincePrevious">incomeChangedSincePrevious</a>
+      <a class="nav-link rules-view" href="#output-risks.multipleProgramsApplied" title="risks.multipleProgramsApplied">multipleProgramsApplied</a>
+      <a class="nav-link rules-view" href="#output-risks.shelterCostsCarriedOver" title="risks.shelterCostsCarriedOver">shelterCostsCarriedOver</a></div>
+      </div>
+    </nav>
+    <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <script src="rules-engine.js"></script>
+<div style="max-width:1100px;">
 
 <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
   <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
-      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#E2F9F6;border:1.5px solid #00AD93;"></span>Input
+      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--color-success-lighter);border:1.5px solid var(--color-accent-cool);"></span>Input
     </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
       <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#FFF8E1;border:1.5px solid #E65100;"></span>Intermediate fact
     </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
-      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:rgba(43,26,120,0.08);border:1.5px solid #2B1A78;"></span>Output
+      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:color-mix(in srgb, var(--color-primary) 8%, transparent);border:1.5px solid var(--color-primary);"></span>Output
     </span>
   <span style="font-size:11px;color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
-</div>
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:#374151;">
-  <label for="graph-output">Show</label>
-  <select id="graph-output" style="font:12px ui-monospace,monospace;padding:3px 6px;border:1px solid #d1d5db;border-radius:4px;background:#fff;max-width:100%;">
-    <option value="">every fact</option><option value="flagged.cashOrSelfEmploymentIncome">flagged.cashOrSelfEmploymentIncome</option><option value="flagged.earnedIncomeVaries">flagged.earnedIncomeVaries</option><option value="flagged.incomeDiffersFromPayStub">flagged.incomeDiffersFromPayStub</option><option value="inconsistencies.earnedIncomeWithoutJob">inconsistencies.earnedIncomeWithoutJob</option><option value="inconsistencies.householdSizeDiffersFromMembers">inconsistencies.householdSizeDiffersFromMembers</option><option value="inconsistencies.incomeBelowExpenses">inconsistencies.incomeBelowExpenses</option><option value="inconsistencies.incomeDiffersFromPayStub">inconsistencies.incomeDiffersFromPayStub</option><option value="inconsistencies.jobWithoutEarnedIncome">inconsistencies.jobWithoutEarnedIncome</option><option value="inconsistencies.utilitiesIncludedButBilled">inconsistencies.utilitiesIncludedButBilled</option><option value="inconsistencies.wagesDifferFromWageRecords">inconsistencies.wagesDifferFromWageRecords</option><option value="risks.cashOrSelfEmploymentIncome">risks.cashOrSelfEmploymentIncome</option><option value="risks.childrenAndEarnersWithoutDependentCare">risks.childrenAndEarnersWithoutDependentCare</option><option value="risks.earnedIncomeVaries">risks.earnedIncomeVaries</option><option value="risks.elderlyOrDisabledWithoutMedicalCosts">risks.elderlyOrDisabledWithoutMedicalCosts</option><option value="risks.householdChangedSincePrevious">risks.householdChangedSincePrevious</option><option value="risks.incomeChangedSincePrevious">risks.incomeChangedSincePrevious</option><option value="risks.multipleProgramsApplied">risks.multipleProgramsApplied</option><option value="risks.shelterCostsCarriedOver">risks.shelterCostsCarriedOver</option>
-  </select>
-  <span style="color:#9ca3af;">or one output and what it depends on</span>
 </div>
 <div class="graph-viewport" style="position:relative;height:440px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;overflow:hidden;cursor:grab;touch-action:none;">
   <svg width="100%" data-graph-width="1104" height="100%" data-graph-height="984" preserveAspectRatio="xMidYMid meet" style="display:block;" viewBox="0 0 1104 984" xmlns="http://www.w3.org/2000/svg">
@@ -106,57 +207,57 @@
 <path class="sg-edge" data-from="current" data-to="flagged.incomeDiffersFromPayStub" d="M160,460.125 C448.5,460.125 448.5,438.75 737,438.75" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow-interviewFlags)"/>
 <path class="sg-edge" data-from="verified[]" data-to="flagged.incomeDiffersFromPayStub" d="M160,580.125 C448.5,580.125 448.5,438.75 737,438.75" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow-interviewFlags)"/>
 <path class="sg-edge" data-from="monthlyFactor" data-to="flagged.incomeDiffersFromPayStub" d="M422,42 C579.5,42 579.5,438.75 737,438.75" fill="none" stroke="#6b7280" stroke-width="1.5" marker-end="url(#arrow-interviewFlags)"/>
-<g class="sg-node" data-node="current" data-x="20" data-y="438.125" title="current" style="cursor:pointer"><rect x="20" y="438.125" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="current" data-x="20" data-y="438.125" title="current" style="cursor:pointer"><rect x="20" y="438.125" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="462.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">current</text></g>
-<g class="sg-node" data-node="previous" data-x="20" data-y="498.125" title="previous" style="cursor:pointer"><rect x="20" y="498.125" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="previous" data-x="20" data-y="498.125" title="previous" style="cursor:pointer"><rect x="20" y="498.125" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="522.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">previous</text></g>
-<g class="sg-node" data-node="verified[]" data-x="20" data-y="558.125" title="verified[]" style="cursor:pointer"><rect x="20" y="558.125" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="verified[]" data-x="20" data-y="558.125" title="verified[]" style="cursor:pointer"><rect x="20" y="558.125" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="582.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">verified[]</text></g>
-<g class="sg-node" data-node="asOf" data-x="20" data-y="618.125" title="asOf" style="cursor:pointer"><rect x="20" y="618.125" width="140" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="asOf" data-x="20" data-y="618.125" title="asOf" style="cursor:pointer"><rect x="20" y="618.125" width="140" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="642.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">asOf</text></g>
-<g class="sg-node" data-node="programsAppliedFor[]" data-x="20" data-y="678.125" title="programsAppliedFor[]" style="cursor:pointer"><rect x="20" y="678.125" width="172" height="44" rx="6" fill="#E2F9F6" stroke="#00AD93" stroke-width="1.5"/>
+<g class="sg-node" data-node="programsAppliedFor[]" data-x="20" data-y="678.125" title="programsAppliedFor[]" style="cursor:pointer"><rect x="20" y="678.125" width="172" height="44" rx="6" style="fill:var(--color-success-lighter);stroke:var(--color-accent-cool)" stroke-width="1.5"/>
 <text x="32" y="702.125" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">programsAppliedFor[]</text></g>
-<g class="sg-node" data-node="monthlyFactor" data-x="282" data-y="20" title="monthlyFactor" style="cursor:pointer"><rect x="282" y="20" width="140" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="monthlyFactor" data-x="282" data-y="20" title="monthlyFactor" style="cursor:pointer"><rect x="282" y="20" width="140" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="294" y="44" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">monthlyFactor</text></g>
-<g class="sg-node" data-node="hasElderlyOrDisabledMember" data-x="282" data-y="800" title="hasElderlyOrDisabledMember" style="cursor:pointer"><rect x="282" y="800" width="216" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="hasElderlyOrDisabledMember" data-x="282" data-y="800" title="hasElderlyOrDisabledMember" style="cursor:pointer"><rect x="282" y="800" width="216" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="294" y="824" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">hasElderlyOrDisabledMember</text></g>
-<g class="sg-node" data-node="hasChild" data-x="282" data-y="860" title="hasChild" style="cursor:pointer"><rect x="282" y="860" width="140" height="44" rx="6" fill="#FFF8E1" stroke="#E65100" stroke-width="1.5"/>
+<g class="sg-node" data-node="hasChild" data-x="282" data-y="860" title="hasChild" style="cursor:pointer"><rect x="282" y="860" width="140" height="44" rx="6" style="fill:#FFF8E1;stroke:#E65100" stroke-width="1.5"/>
 <text x="294" y="884" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">hasChild</text></g>
-<g class="sg-node" data-node="risks.earnedIncomeVaries" data-x="282" data-y="80" title="risks.earnedIncomeVaries" style="cursor:pointer"><rect x="282" y="80" width="201" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.earnedIncomeVaries" data-x="282" data-y="80" title="risks.earnedIncomeVaries" style="cursor:pointer"><rect x="282" y="80" width="201" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="104" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.earnedIncomeVaries</text></g>
-<g class="sg-node" data-node="risks.cashOrSelfEmploymentIncome" data-x="282" data-y="140" title="risks.cashOrSelfEmploymentIncome" style="cursor:pointer"><rect x="282" y="140" width="259" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.cashOrSelfEmploymentIncome" data-x="282" data-y="140" title="risks.cashOrSelfEmploymentIncome" style="cursor:pointer"><rect x="282" y="140" width="259" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="164" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.cashOrSelfEmploymentIncome</text></g>
-<g class="sg-node" data-node="risks.incomeChangedSincePrevious" data-x="282" data-y="620" title="risks.incomeChangedSincePrevious" style="cursor:pointer"><rect x="282" y="620" width="259" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.incomeChangedSincePrevious" data-x="282" data-y="620" title="risks.incomeChangedSincePrevious" style="cursor:pointer"><rect x="282" y="620" width="259" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="644" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.incomeChangedSincePrevious</text></g>
-<g class="sg-node" data-node="risks.householdChangedSincePrevious" data-x="282" data-y="680" title="risks.householdChangedSincePrevious" style="cursor:pointer"><rect x="282" y="680" width="280" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.householdChangedSincePrevious" data-x="282" data-y="680" title="risks.householdChangedSincePrevious" style="cursor:pointer"><rect x="282" y="680" width="280" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="704" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.householdChangedSincePrevious</text></g>
-<g class="sg-node" data-node="risks.shelterCostsCarriedOver" data-x="282" data-y="740" title="risks.shelterCostsCarriedOver" style="cursor:pointer"><rect x="282" y="740" width="237" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.shelterCostsCarriedOver" data-x="282" data-y="740" title="risks.shelterCostsCarriedOver" style="cursor:pointer"><rect x="282" y="740" width="237" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="764" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.shelterCostsCarriedOver</text></g>
-<g class="sg-node" data-node="risks.elderlyOrDisabledWithoutMedicalCosts" data-x="739" data-y="577.0625" title="risks.elderlyOrDisabledWithoutMedicalCosts" style="cursor:pointer"><rect x="739" y="577.0625" width="331" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.elderlyOrDisabledWithoutMedicalCosts" data-x="739" data-y="577.0625" title="risks.elderlyOrDisabledWithoutMedicalCosts" style="cursor:pointer"><rect x="739" y="577.0625" width="331" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="601.0625" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.elderlyOrDisabledWithoutMedicalCosts</text></g>
-<g class="sg-node" data-node="risks.childrenAndEarnersWithoutDependentCare" data-x="739" data-y="637.0625" title="risks.childrenAndEarnersWithoutDependentCare" style="cursor:pointer"><rect x="739" y="637.0625" width="345" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.childrenAndEarnersWithoutDependentCare" data-x="739" data-y="637.0625" title="risks.childrenAndEarnersWithoutDependentCare" style="cursor:pointer"><rect x="739" y="637.0625" width="345" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="661.0625" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.childrenAndEarnersWithoutDependentCare</text></g>
-<g class="sg-node" data-node="risks.multipleProgramsApplied" data-x="282" data-y="920" title="risks.multipleProgramsApplied" style="cursor:pointer"><rect x="282" y="920" width="237" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="risks.multipleProgramsApplied" data-x="282" data-y="920" title="risks.multipleProgramsApplied" style="cursor:pointer"><rect x="282" y="920" width="237" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="944" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">risks.multipleProgramsApplied</text></g>
-<g class="sg-node" data-node="inconsistencies.incomeBelowExpenses" data-x="282" data-y="200" title="inconsistencies.incomeBelowExpenses" style="cursor:pointer"><rect x="282" y="200" width="280" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.incomeBelowExpenses" data-x="282" data-y="200" title="inconsistencies.incomeBelowExpenses" style="cursor:pointer"><rect x="282" y="200" width="280" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="224" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.incomeBelowExpenses</text></g>
-<g class="sg-node" data-node="inconsistencies.wagesDifferFromWageRecords" data-x="739" data-y="296.75" title="inconsistencies.wagesDifferFromWageRecords" style="cursor:pointer"><rect x="739" y="296.75" width="331" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.wagesDifferFromWageRecords" data-x="739" data-y="296.75" title="inconsistencies.wagesDifferFromWageRecords" style="cursor:pointer"><rect x="739" y="296.75" width="331" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="320.75" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.wagesDifferFromWageRecords</text></g>
-<g class="sg-node" data-node="inconsistencies.incomeDiffersFromPayStub" data-x="739" data-y="356.75" title="inconsistencies.incomeDiffersFromPayStub" style="cursor:pointer"><rect x="739" y="356.75" width="316" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.incomeDiffersFromPayStub" data-x="739" data-y="356.75" title="inconsistencies.incomeDiffersFromPayStub" style="cursor:pointer"><rect x="739" y="356.75" width="316" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="380.75" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.incomeDiffersFromPayStub</text></g>
-<g class="sg-node" data-node="inconsistencies.householdSizeDiffersFromMembers" data-x="282" data-y="260" title="inconsistencies.householdSizeDiffersFromMembers" style="cursor:pointer"><rect x="282" y="260" width="367" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.householdSizeDiffersFromMembers" data-x="282" data-y="260" title="inconsistencies.householdSizeDiffersFromMembers" style="cursor:pointer"><rect x="282" y="260" width="367" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="284" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.householdSizeDiffersFromMembers</text></g>
-<g class="sg-node" data-node="inconsistencies.jobWithoutEarnedIncome" data-x="282" data-y="320" title="inconsistencies.jobWithoutEarnedIncome" style="cursor:pointer"><rect x="282" y="320" width="302" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.jobWithoutEarnedIncome" data-x="282" data-y="320" title="inconsistencies.jobWithoutEarnedIncome" style="cursor:pointer"><rect x="282" y="320" width="302" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="344" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.jobWithoutEarnedIncome</text></g>
-<g class="sg-node" data-node="inconsistencies.earnedIncomeWithoutJob" data-x="282" data-y="380" title="inconsistencies.earnedIncomeWithoutJob" style="cursor:pointer"><rect x="282" y="380" width="302" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.earnedIncomeWithoutJob" data-x="282" data-y="380" title="inconsistencies.earnedIncomeWithoutJob" style="cursor:pointer"><rect x="282" y="380" width="302" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="404" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.earnedIncomeWithoutJob</text></g>
-<g class="sg-node" data-node="inconsistencies.utilitiesIncludedButBilled" data-x="282" data-y="440" title="inconsistencies.utilitiesIncludedButBilled" style="cursor:pointer"><rect x="282" y="440" width="331" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="inconsistencies.utilitiesIncludedButBilled" data-x="282" data-y="440" title="inconsistencies.utilitiesIncludedButBilled" style="cursor:pointer"><rect x="282" y="440" width="331" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="464" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">inconsistencies.utilitiesIncludedButBilled</text></g>
-<g class="sg-node" data-node="flagged.earnedIncomeVaries" data-x="282" data-y="500" title="flagged.earnedIncomeVaries" style="cursor:pointer"><rect x="282" y="500" width="216" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="flagged.earnedIncomeVaries" data-x="282" data-y="500" title="flagged.earnedIncomeVaries" style="cursor:pointer"><rect x="282" y="500" width="216" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="524" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">flagged.earnedIncomeVaries</text></g>
-<g class="sg-node" data-node="flagged.cashOrSelfEmploymentIncome" data-x="282" data-y="560" title="flagged.cashOrSelfEmploymentIncome" style="cursor:pointer"><rect x="282" y="560" width="273" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="flagged.cashOrSelfEmploymentIncome" data-x="282" data-y="560" title="flagged.cashOrSelfEmploymentIncome" style="cursor:pointer"><rect x="282" y="560" width="273" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="294" y="584" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">flagged.cashOrSelfEmploymentIncome</text></g>
-<g class="sg-node" data-node="flagged.incomeDiffersFromPayStub" data-x="739" data-y="416.75" title="flagged.incomeDiffersFromPayStub" style="cursor:pointer"><rect x="739" y="416.75" width="259" height="44" rx="6" fill="rgba(43,26,120,0.08)" stroke="#2B1A78" stroke-width="1.5"/>
+<g class="sg-node" data-node="flagged.incomeDiffersFromPayStub" data-x="739" data-y="416.75" title="flagged.incomeDiffersFromPayStub" style="cursor:pointer"><rect x="739" y="416.75" width="259" height="44" rx="6" style="fill:color-mix(in srgb, var(--color-primary) 8%, transparent);stroke:var(--color-primary)" stroke-width="1.5"/>
 <text x="751" y="440.75" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">flagged.incomeDiffersFromPayStub</text></g>
 </svg>
   <div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;">
@@ -175,22 +276,168 @@
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #e5e7eb;border-radius:6px;margin-top:8px;background:#fafafa;">
 
   <div style="padding:16px;border-right:1px solid #e5e7eb;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;">Inputs</div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <button id="evaluate-btn" onclick="runEval()" style="display:none;padding:3px 10px;background:#2B1A78;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Evaluate</button>
-        <button id="experiment-btn" onclick="toggleExperimentMode()" style="padding:3px 10px;background:none;color:#2B1A78;border:1px solid #2B1A78;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Try it</button>
-      </div>
-    </div>
+    <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Inputs</div>
     
   <div id="example-nav" style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;">
     <button onclick="loadExample(-1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">‹</button>
     <span id="example-label" style="font-size:11px;color:#374151;flex:1;">A renewal where much has changed and the answers don't agree</span>
     <button onclick="loadExample(1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">›</button>
   </div>
-    <textarea id="eval-inputs" rows="20"
-      style="width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;padding:6px 8px;border:1px solid #d1d5db;border-radius:4px;resize:vertical;box-sizing:border-box;background:#f9fafb;color:#374151;"
-      readonly>{
+    <p style="font-size:12px;color:#555;margin:0 0 6px;">The generated client can evaluate this ruleset itself, with no request to the service:</p>
+    <div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="TypeScript" class="on">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="TypeScript" data-sample="0">import { intake } from './generated'; // where you generated the client
+
+const result = intake.Rules.interviewFlags.evaluate({
+  &quot;asOf&quot;: &quot;2026-10-14&quot;,
+  &quot;programsAppliedFor&quot;: [
+    &quot;snap&quot;
+  ],
+  &quot;previous&quot;: {
+    &quot;size&quot;: 3,
+    &quot;utilitiesIncludedInRent&quot;: true,
+    &quot;monthlyIncome&quot;: 2400,
+    &quot;monthlyExpenses&quot;: 1500,
+    &quot;members&quot;: [
+      {
+        &quot;id&quot;: &quot;client&quot;,
+        &quot;dateOfBirth&quot;: &quot;1985-03-02&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;daughter&quot;,
+        &quot;dateOfBirth&quot;: &quot;2007-06-10&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;son&quot;,
+        &quot;dateOfBirth&quot;: &quot;2018-01-15&quot;,
+        &quot;isDisabled&quot;: false
+      }
+    ],
+    &quot;jobs&quot;: [
+      {
+        &quot;id&quot;: &quot;warehouse&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;employer&quot;: &quot;Northgate Distribution&quot;
+      }
+    ],
+    &quot;incomes&quot;: [
+      {
+        &quot;id&quot;: &quot;wages&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;jobId&quot;: &quot;warehouse&quot;,
+        &quot;source&quot;: &quot;earned&quot;,
+        &quot;amount&quot;: 1110,
+        &quot;frequency&quot;: &quot;biweekly&quot;,
+        &quot;paidInCash&quot;: false,
+        &quot;amountVaries&quot;: false
+      }
+    ],
+    &quot;expenses&quot;: [
+      {
+        &quot;type&quot;: &quot;rent&quot;,
+        &quot;amount&quot;: 1150,
+        &quot;frequency&quot;: &quot;monthly&quot;
+      }
+    ]
+  },
+  &quot;current&quot;: {
+    &quot;size&quot;: 3,
+    &quot;utilitiesIncludedInRent&quot;: true,
+    &quot;monthlyIncome&quot;: 2200,
+    &quot;monthlyExpenses&quot;: 2600,
+    &quot;members&quot;: [
+      {
+        &quot;id&quot;: &quot;client&quot;,
+        &quot;dateOfBirth&quot;: &quot;1985-03-02&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;daughter&quot;,
+        &quot;dateOfBirth&quot;: &quot;2007-06-10&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;son&quot;,
+        &quot;dateOfBirth&quot;: &quot;2018-01-15&quot;,
+        &quot;isDisabled&quot;: false
+      },
+      {
+        &quot;id&quot;: &quot;mother&quot;,
+        &quot;dateOfBirth&quot;: &quot;1958-05-20&quot;,
+        &quot;isDisabled&quot;: false
+      }
+    ],
+    &quot;jobs&quot;: [
+      {
+        &quot;id&quot;: &quot;warehouse&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;employer&quot;: &quot;Northgate Distribution&quot;
+      }
+    ],
+    &quot;incomes&quot;: [
+      {
+        &quot;id&quot;: &quot;wages&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;jobId&quot;: &quot;warehouse&quot;,
+        &quot;source&quot;: &quot;earned&quot;,
+        &quot;amount&quot;: 510,
+        &quot;frequency&quot;: &quot;biweekly&quot;,
+        &quot;paidInCash&quot;: false,
+        &quot;amountVaries&quot;: true
+      },
+      {
+        &quot;id&quot;: &quot;cleaning&quot;,
+        &quot;memberId&quot;: &quot;client&quot;,
+        &quot;source&quot;: &quot;self_employment&quot;,
+        &quot;amount&quot;: 200,
+        &quot;frequency&quot;: &quot;irregular&quot;,
+        &quot;paidInCash&quot;: true,
+        &quot;amountVaries&quot;: true
+      },
+      {
+        &quot;id&quot;: &quot;ss&quot;,
+        &quot;memberId&quot;: &quot;mother&quot;,
+        &quot;source&quot;: &quot;unearned&quot;,
+        &quot;amount&quot;: 900,
+        &quot;frequency&quot;: &quot;monthly&quot;,
+        &quot;paidInCash&quot;: false,
+        &quot;amountVaries&quot;: false
+      }
+    ],
+    &quot;expenses&quot;: [
+      {
+        &quot;type&quot;: &quot;rent&quot;,
+        &quot;amount&quot;: 1400,
+        &quot;frequency&quot;: &quot;monthly&quot;
+      },
+      {
+        &quot;type&quot;: &quot;utilities&quot;,
+        &quot;amount&quot;: 128,
+        &quot;frequency&quot;: &quot;monthly&quot;
+      }
+    ]
+  },
+  &quot;verified&quot;: [
+    {
+      &quot;kind&quot;: &quot;wage_record&quot;,
+      &quot;memberId&quot;: &quot;client&quot;,
+      &quot;period&quot;: &quot;2026-Q3&quot;,
+      &quot;amount&quot;: 5400
+    },
+    {
+      &quot;kind&quot;: &quot;pay_stub&quot;,
+      &quot;memberId&quot;: &quot;client&quot;,
+      &quot;incomeId&quot;: &quot;wages&quot;,
+      &quot;period&quot;: &quot;2026-09-26&quot;,
+      &quot;amount&quot;: 840,
+      &quot;frequency&quot;: &quot;biweekly&quot;
+    }
+  ]
+});</pre>
+  </div>
+    <textarea id="eval-inputs" hidden>{
   &quot;asOf&quot;: &quot;2026-10-14&quot;,
   &quot;programsAppliedFor&quot;: [
     &quot;snap&quot;
@@ -342,8 +589,8 @@
 
   <div style="padding:16px;">
     <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px;">Outputs</div>
-    <div id="eval-errors" style="margin-bottom:6px;font-size:10px;color:#991b1b;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;display:none;white-space:pre-wrap;"></div>
-    <div id="eval-results-body" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;color:#9ca3af;">Evaluating…</div>
+    <div id="eval-errors" style="margin-bottom:6px;font-size:10px;color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
+    <div id="eval-results-body" style="font-family:var(--font-mono);font-size:10.5px;color:#9ca3af;">Evaluating…</div>
   </div>
 
 </div>
@@ -420,8 +667,29 @@ const EXAMPLES = [{"description":"A renewal where much has changed and the answe
 const RULESET_INPUTS = {"current":{"$ref":"./schemas/household.yaml#/$defs/Household"},"previous":{"$ref":"./schemas/household.yaml#/$defs/Household"},"verified":{"type":"array","description":"What outside records show for this application.","items":{"$ref":"./intake-openapi.yaml#/components/schemas/IncomeVerificationWritable"}},"asOf":{"type":"string","format":"date","description":"The date ages are measured from — the interview date."},"programsAppliedFor":{"type":"array","items":{"type":"string"},"description":"The programs the household applied for."}};
 // Each annotation field backed by a registry, with the domain whose registry it is.
 const REGISTRY_FIELDS = new Map(Object.entries({"policies":"platform","patterns":"platform"}));
+const CLIENT_CALL = ["import { intake } from './generated'; // where you generated the client\n\nconst result = intake.Rules.interviewFlags.evaluate(",");"];
+const STARTING_INPUTS = document.getElementById('eval-inputs').value;
 let exampleIndex = 0;
-let isExperimentMode = !EXAMPLES.length; // start unlocked when no examples
+let isExperimentMode = false;
+
+// The client's call, with the inputs as they are now between its
+// parentheses, where they're edited; redrawn unless they're what was just typed.
+const inputsEdit = Object.assign(document.createElement('span'), { className: 'body-edit', spellcheck: false });
+inputsEdit.contentEditable = 'false';
+function showCode({ typed = false } = {}) {
+  const pre = document.querySelector('.code-samples pre');
+  const inputs = document.getElementById('eval-inputs').value.trim();
+  pre.dataset.copy = CLIENT_CALL[0] + inputs + CLIENT_CALL[1];
+  if (!typed) inputsEdit.textContent = inputs;
+  if (inputsEdit.parentNode !== pre) pre.replaceChildren(document.createTextNode(CLIENT_CALL[0]), inputsEdit, document.createTextNode(CLIENT_CALL[1]));
+}
+inputsEdit.addEventListener('input', () => {
+  if (!isExperimentMode) return;
+  document.getElementById('eval-inputs').value = inputsEdit.textContent;
+  try { JSON.parse(inputsEdit.textContent); inputsEdit.classList.remove('invalid'); } catch { inputsEdit.classList.add('invalid'); }
+  showCode({ typed: true });
+  runEval();
+});
 
 function loadExample(delta) {
   if (!EXAMPLES.length || isExperimentMode) return;
@@ -430,50 +698,75 @@ function loadExample(delta) {
   document.getElementById('eval-inputs').value = JSON.stringify(ex.inputs, null, 2);
   const label = document.getElementById('example-label');
   if (label) { label.textContent = ex.description; label.title = ex.description; }
+  showCode();
+  // The examples can start alike, so the code shows it changed.
+  flashHighlight(document.querySelector('.code-samples pre'), '#4b4390');
   runEval();
-}
-
-function toggleExperimentMode() {
-  if (isExperimentMode) { resetToExample(); } else { enterExperimentMode(); }
-}
-
-function experimentEls() {
-  return {
-    textarea:    document.getElementById('eval-inputs'),
-    nav:         document.getElementById('example-nav'),
-    btn:         document.getElementById('experiment-btn'),
-    evaluateBtn: document.getElementById('evaluate-btn'),
-  };
 }
 
 function enterExperimentMode() {
   isExperimentMode = true;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
-  textarea.removeAttribute('readonly');
-  textarea.style.background    = '#fff';
-  textarea.style.borderColor   = '#2B1A78';
-  if (nav)         nav.style.display         = 'none';
-  if (btn)         btn.textContent            = 'Reset';
-  if (evaluateBtn) evaluateBtn.style.display  = '';
+  inputsEdit.contentEditable = 'plaintext-only';
+  const nav = document.getElementById('example-nav');
+  if (nav) nav.style.display = 'none';
 }
 
 function resetToExample() {
   isExperimentMode = false;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
+  const textarea = document.getElementById('eval-inputs');
+  const nav = document.getElementById('example-nav');
+  inputsEdit.contentEditable = 'false';
+  inputsEdit.classList.remove('invalid');
   if (EXAMPLES.length) {
     const ex = EXAMPLES[exampleIndex];
     textarea.value = JSON.stringify(ex.inputs, null, 2);
     const label = document.getElementById('example-label');
     if (label) { label.textContent = ex.description; label.title = ex.description; }
+  } else {
+    textarea.value = STARTING_INPUTS;
   }
-  textarea.setAttribute('readonly', '');
-  textarea.style.background  = '#f9fafb';
-  textarea.style.borderColor = '#d1d5db';
-  if (nav)         nav.style.display        = '';
-  if (btn)         btn.textContent          = 'Try it';
-  if (evaluateBtn) evaluateBtn.style.display = 'none';
+  if (nav) nav.style.display = '';
+  showCode();
   runEval();
 }
+
+// The site's Try it switch (control-panel.js): on, the inputs are editable,
+// and the outputs and the code follow them as they change.
+const followTryIt = () => {
+  const on = document.documentElement.dataset.tryIt === 'on';
+  if (on && !isExperimentMode) enterExperimentMode();
+  if (!on && isExperimentMode) resetToExample();
+};
+new MutationObserver(followTryIt).observe(document.documentElement, { attributes: true, attributeFilter: ['data-try-it'] });
+showCode();
+
+  const showSample = (block, lang, sample) => {
+    const variants = block.querySelector('.variants[data-lang="' + CSS.escape(lang) + '"]');
+    sample ??= variants?.querySelector('button.on')?.dataset.sample ?? '0';
+    for (const tab of block.querySelectorAll(':scope > .tabs:not(.variants) button[data-lang]')) tab.classList.toggle('on', tab.dataset.lang === lang);
+    for (const row of block.querySelectorAll('.variants')) row.hidden = row !== variants;
+    for (const tab of variants?.querySelectorAll('button') ?? []) tab.classList.toggle('on', tab.dataset.sample === sample);
+    for (const pre of block.querySelectorAll('pre')) pre.hidden = !(pre.dataset.lang === lang && pre.dataset.sample === sample);
+  };
+  document.addEventListener('click', async (event) => {
+    const block = event.target.closest('.code-samples');
+    if (!block) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.classList.contains('copy')) {
+      // As filled in by Try it, where it has (try-it/send-panel.js), else as shown.
+      const shown = block.querySelector('pre:not([hidden])');
+      try { await navigator.clipboard.writeText(shown.dataset.copy ?? shown.textContent); button.textContent = 'Copied'; } catch { button.textContent = 'Select and copy'; }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    } else if (button.closest('.variants')) {
+      showSample(block, button.closest('.variants').dataset.lang, button.dataset.sample);
+    } else if (button.dataset.lang) {
+      for (const other of document.querySelectorAll('.code-samples')) {
+        if (other.querySelector('pre[data-lang="' + CSS.escape(button.dataset.lang) + '"]')) showSample(other, button.dataset.lang);
+      }
+    }
+  });
+
 
 // ── Click-to-highlight (ported from spike's visualize-graph-html.js) ──────────
 // Clicking a node dims unconnected nodes/edges, highlights connected ones,
@@ -538,7 +831,7 @@ document.addEventListener('click', function (e) {
         ring.setAttribute('height', parseFloat(rect.getAttribute('height')) + 6);
         ring.setAttribute('rx', parseFloat(rect.getAttribute('rx') || 0) + 2);
         ring.setAttribute('fill', 'none');
-        ring.setAttribute('stroke', '#2B1A78');
+        ring.setAttribute('stroke', 'var(--color-primary)');
         ring.setAttribute('stroke-width', '2.5');
         ring.setAttribute('stroke-dasharray', '4 2');
         ring.classList.add('sg-selected-ring');
@@ -549,7 +842,7 @@ document.addEventListener('click', function (e) {
   allEdges.forEach(l => {
     const hit = connected.has(l.dataset.from) && connected.has(l.dataset.to);
     l.style.opacity = hit ? '1' : '0.1';
-    l.setAttribute('stroke', hit ? '#2B1A78' : '#6b7280');
+    l.setAttribute('stroke', hit ? 'var(--color-primary)' : '#6b7280');
     l.setAttribute('stroke-width', hit ? '2.5' : '1.5');
   });
   showDetail(node);
@@ -623,9 +916,9 @@ function showDetail(nodeName) {
   const isOutput = outputSet.has(nodeName);
   const isIntermediate = !isInput && !isOutput;
   const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate fact';
-  const roleColor = isInput ? '#00AD93' : isOutput ? '#2B1A78' : '#E65100';
+  const roleColor = isInput ? 'var(--color-accent-cool)' : isOutput ? 'var(--color-primary)' : '#E65100';
 
-  let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:ui-monospace,monospace">' + escHtml(nodeName) + '</div>';
+  let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:var(--font-mono)">' + escHtml(nodeName) + '</div>';
   html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';
 
   // Current value — only for intermediate facts (outputs shown in panel, inputs have no computed value)
@@ -634,7 +927,7 @@ function showDetail(nodeName) {
     if (node && (node.state === 'complete' || node.state === 'placeholder')) {
       const stateLabel = node.state === 'placeholder' ? ' <span style="font-size:9px;font-weight:600;color:#92400e;background:#fef3c7;padding:1px 4px;border-radius:2px;margin-left:4px;">placeholder</span>' : '';
       html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Current value' + stateLabel + '</div>';
-      html += '<code style="display:block;font-size:11px;padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:ui-monospace,monospace;color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
+      html += '<code style="display:block;font-size:11px;padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
     } else if (node?.state === 'error') {
       html += '<div style="font-size:10px;color:#991b1b;margin-bottom:10px;font-style:italic;">Error: ' + escHtml(node.message) + '</div>';
     } else if (node?.state === 'missing') {
@@ -646,7 +939,7 @@ function showDetail(nodeName) {
     const paths = Object.entries(GRAPH.inputs).filter(([p]) => p.slice(2).split('.')[0] === nodeName);
     html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Paths</div>';
     html += '<ul style="margin:0 0 10px;padding-left:14px;">' + paths.map(([p, def]) =>
-      '<li style="font-size:10.5px;font-family:ui-monospace,monospace;color:#374151;margin-bottom:3px;">' + escHtml(p) +
+      '<li style="font-size:10.5px;font-family:var(--font-mono);color:#374151;margin-bottom:3px;">' + escHtml(p) +
       (def?.type ? ' <span style="color:#9ca3af;">(' + escHtml(def.type) + ')</span>' : '') +
       (def?.description ? '<br><span style="font-size:10px;color:#9ca3af;">' + escHtml(def.description) + '</span>' : '') +
       '</li>'
@@ -659,7 +952,7 @@ function showDetail(nodeName) {
 
   if (fact?.expression) {
     html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Expression</div>';
-    html += '<code style="display:block;font-size:10.5px;padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:ui-monospace,monospace;">' + escHtml(fact.expression) + '</code>';
+    html += '<code style="display:block;font-size:10.5px;padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);">' + escHtml(fact.expression) + '</code>';
   }
 
   if (annot) {
@@ -749,9 +1042,9 @@ function renderOutputs(nodes, prevNodes) {
   }
 }
 
-function flashHighlight(el) {
+function flashHighlight(el, color = '#fef9c3') {
   el.style.transition = 'none';
-  el.style.background = '#fef9c3';
+  el.style.background = color;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     el.style.transition = 'background 1.5s ease-out';
     el.style.background = '';
@@ -910,11 +1203,12 @@ runEval();
 // own graph — the output and everything it transitively reads — stays small. The
 // picker lays that subset out with the same function the build used, moves the
 // nodes there and hides the rest, so clicking, highlighting and the detail panel
-// work as they do on the whole graph.
+// work as they do on the whole graph. The menu's links pick it: #all-facts, or
+// #output-{name}.
 (function () {
-  const select = document.getElementById('graph-output');
   const svg = document.querySelector('.graph-viewport svg');
-  if (!select || !svg || !window.graphViewport) return;
+  if (!svg || !window.graphViewport) return;
+  const views = Array.from(document.querySelectorAll('#sidebar a.rules-view'));
   const nodes = Array.from(svg.querySelectorAll('.sg-node'));
   const edges = Array.from(svg.querySelectorAll('.sg-edge'));
   const whole = { width: Number(svg.dataset.graphWidth), height: Number(svg.dataset.graphHeight) };
@@ -953,16 +1247,12 @@ runEval();
   // A link can open one output's view: #output-risks.cashIncome.
   function fromHash() {
     const hash = window.location.hash;
-    if (!hash.startsWith('#output-')) return;
-    const output = decodeURIComponent(hash.slice('#output-'.length));
-    if (!GRAPH.outputs.includes(output)) return;
-    select.value = output;
-    show(output);
+    const output = hash.startsWith('#output-') ? decodeURIComponent(hash.slice('#output-'.length)) : '';
+    if (output && !GRAPH.outputs.includes(output)) return;
+    if (output || hash === '#all-facts') show(output);
+    const current = output ? '#output-' + encodeURIComponent(output) : '#all-facts';
+    views.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === current));
   }
-  select.addEventListener('change', () => {
-    show(select.value);
-    history.replaceState(null, '', select.value ? '#output-' + encodeURIComponent(select.value) : location.pathname + location.search);
-  });
   window.addEventListener('hashchange', fromHash);
   fromHash();
 })();
@@ -990,7 +1280,20 @@ function activateFactFromHash() {
 document.addEventListener('DOMContentLoaded', activateFactFromHash);
 window.addEventListener('hashchange', activateFactFromHash);
 </script></div>
+    </main>
+  </div>
   <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
     document.querySelectorAll('[data-expand-id]').forEach(btn => {
       const target = document.getElementById(btn.getAttribute('data-expand-id'));
       if (!target) return;
@@ -1001,6 +1304,205 @@ window.addEventListener('hashchange', activateFactFromHash);
         if (ch) ch.textContent = visible ? '▶' : '▼';
       });
     });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
     
   </script>
 <!-- the site's environments -->
@@ -1014,8 +1516,8 @@ window.addEventListener('hashchange', activateFactFromHash);
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;
@@ -1030,6 +1532,87 @@ window.addEventListener('hashchange', activateFactFromHash);
         || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
     }
   } catch { /* nothing saved */ }
+})();
+</script>
+<style>
+  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-sans);
+    color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
+  #try-it-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; transition: background .15s; }
+  #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
+  #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
+  #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
+  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: var(--color-primary); }
+  .op-try { display: block; margin: 0 0 .6rem auto; font: 600 12px var(--font-sans); color: #fff; background: var(--color-secondary);
+    border: 0; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  html[data-try-it="on"] .op-try { display: none; }
+
+</style>
+<script>
+(() => {
+  const root = new URL('../', location.href);
+  const scope = new URL('mock/', root).href;
+  const key = 'blueprint-try-it:' + scope;
+  const stored = () => { try { return sessionStorage.getItem(key) === 'on'; } catch { return false; } };
+  const remember = (on) => { try { if (on) sessionStorage.setItem(key, 'on'); else sessionStorage.removeItem(key); } catch { /* this page only */ } };
+  const load = (src) => new Promise((resolve, reject) => document.head.append(
+    Object.assign(document.createElement('script'), { src, onload: resolve, onerror: reject })));
+  // A page that runs the mock has it loading already; any other loads it now.
+  const ready = () => {
+    if (globalThis.BlueprintMock) return Promise.resolve();
+    if (document.querySelector('script[src$="mock/mock.js"]')) {
+      return new Promise((resolve) => (document.readyState === 'complete' ? resolve() : addEventListener('load', resolve)));
+    }
+    return load(new URL('mock/mock.js', root).href);
+  };
+
+  // A page that sends to the mock has Try it on each operation, as Swagger UI
+  // and Redocly do, where its form is; any other, one switch in the top bar.
+  let toggle = null;
+  const tryButtons = [];
+  if (false) {
+    for (const side of document.querySelectorAll('[data-try-op] .op-side')) {
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'op-try', textContent: 'Try it' });
+      button.title = 'Send this request to the mock running in this page';
+      button.setAttribute('aria-controls', 'mock-panel');
+      button.onclick = () => turn(true);
+      side.prepend(button);
+      tryButtons.push(button);
+    }
+  } else {
+    toggle = document.createElement('button');
+    toggle.id = 'try-it-switch';
+    toggle.type = 'button';
+    toggle.setAttribute('role', 'switch');
+    toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
+    const controls = document.querySelector('.page-controls');
+    if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  }
+
+  const show = (on) => {
+    document.documentElement.dataset.tryIt = on ? 'on' : 'off';
+    if (!toggle) return;
+    toggle.setAttribute('aria-checked', String(on));
+    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to edit the inputs';
+  };
+  const turn = (on) => {
+    remember(on);
+    show(on);
+    // In the environment the reader picked, as released (try-it/environments.js).
+    // No mock here: the page follows data-try-it itself.
+  };
+  if (toggle) toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
+  // The panel's own Close turns it off.
+  addEventListener('try-it', (event) => { remember(event.detail.on); show(event.detail.on); });
+  show(stored());
+  // Wait until every script on the page has run: environments.js, which lists
+  // the environments, comes after this one. A site with none, the
+  // documentation alone, has nothing to try, so Try it goes.
+  const settle = () => {
+    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle?.remove(); for (const button of tryButtons) button.remove(); return; }
+    if (stored()) turn(true);
+  };
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });
+  else settle();
 })();
 </script>
 </body>

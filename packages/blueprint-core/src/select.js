@@ -39,8 +39,8 @@
  * - **External for what was left out.** A relationship names its resource
  *   by name. A plain one whose resource was left out becomes `resource:
  *   External`, keeping its `domain`; a polymorphic one names resources by type
- *   (a transcript's `subjectType: interview` maps to `{ resource: Interview,
- *   domain: intake }`), and a
+ *   (a comment's `subjectType: order` maps to `{ resource: Order,
+ *   domain: orders }`), and a
  *   type whose resource was left out is mapped to `External` in its
  *   `discriminator.mapping`. `External` is the reserved resource for a record
  *   outside the contracts (contract-types.js), so the part validates on its
@@ -176,7 +176,7 @@ function asExternal(doc) {
       if (pathItem?.[method]) pathItem[method]['x-relationship'] = { type: 'external' };
     }
   }
-  return toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, domain: doc.domain, type: doc.type, content });
+  return toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, repository: doc.repository, domain: doc.domain, type: doc.type, content });
 }
 
 /**
@@ -257,7 +257,7 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
       }
     }
   }
-  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, domain: doc.domain, type: doc.type, content }) : doc;
+  return changed ? toDoc({ path: doc.path, relativePath: doc.relativePath, url: doc.url, package: doc.package, repository: doc.repository, domain: doc.domain, type: doc.type, content }) : doc;
 }
 
 /**

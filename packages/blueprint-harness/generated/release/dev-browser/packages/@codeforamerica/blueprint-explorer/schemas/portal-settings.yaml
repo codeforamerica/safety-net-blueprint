@@ -1,7 +1,7 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://contracts.codeforamerica.org/explorer/schemas/portal-settings.yaml
 title: Portal settings
-description: "An environment's settings for the explorer's portal: portal.yaml in its folder, which blueprint-release carries into the release's config/, where blueprint-portal reads it. Where its calls go is its routing, routing.yaml beside it, which any runtime of the release uses; these are what's the portal's alone. Without the file, the page runs the mock and signs in as no client."
+description: "An environment's settings for the Explorer's portal: portal.yaml in its folder, which blueprint-release carries into the release's config/, where blueprint-portal reads it. Where its calls go is its routing, routing.yaml beside it, which any runtime of the release uses; these are what's the portal's alone. Without the file, the page runs the mock and signs in as no client."
 type: object
 additionalProperties: false
 properties:
@@ -33,3 +33,25 @@ properties:
         additionalProperties:
           type: string
         description: More query parameters for the provider's sign-in page, such as an audience.
+  notice:
+    description: A strip across the top of every page while this environment is the one picked, saying what it's for, such as a sandbox's "Fictional data only", as GOV.UK's phase banner says a service is in alpha. Its colors are its type's, from the site's colors (colors, in the Explorer's settingsSchema).
+    type: object
+    required:
+      - text
+    additionalProperties: false
+    properties:
+      type:
+        description: "What kind of notice it is, as the U.S. Web Design System's alerts name them: info, warning, such as a sandbox, or emergency, such as an outage."
+        enum:
+          - info
+          - warning
+          - emergency
+        default: info
+      label:
+        type: string
+        minLength: 1
+        description: A word or two before the text, such as Sandbox.
+      text:
+        type: string
+        minLength: 1
+        description: What it says, in Markdown, such as "Fictional data only."

@@ -3,7 +3,7 @@
  *
  * An example under `components.examples` is matched to a schema by its key,
  * without the `Example` and number at its end (`ApplicationExample1` is an
- * `Application`); one whose schema the document doesn't declare is left alone.
+ * `Ticket`); one whose schema the document doesn't declare is left alone.
  *
  * The schema's `$ref`s are followed within the set, by relative path or by the
  * URL a package gives a file, as the build reads them: nothing is read from

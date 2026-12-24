@@ -1,0 +1,52 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/contracts-transcription/transcription-sessions-adapter-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/transcription/transcription-sessions-adapter-openapi.yaml
+actions:
+  - target: $.paths['/streams'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.startStream({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/streams/{sessionId}/pause'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.pauseStream({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/streams/{sessionId}/stop'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.stopStream({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/credentials'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.requestCredentials({
+              body: {{$request.body}},
+            });

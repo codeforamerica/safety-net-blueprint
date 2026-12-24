@@ -21,7 +21,7 @@ actions:
 
   - target: "$.paths['/applications'].get.x-sortable.fields"
     description: Applications can be sorted by county
-    append: [countyCode]
+    update: [countyCode]
 
   - target: "$.schema['applicationWritable.countyCode']"
     description: The county field shows a field an overlay adds

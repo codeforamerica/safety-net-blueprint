@@ -406,7 +406,7 @@ application.incomes[].jobId: { type: uuid, relationship: Job, appliesWhen: 'type
 application.incomes[].id: { type: uuid }
 application.incomes[].memberId: { type: uuid, relationship: ApplicationMember }
 application.incomes[].applicationId: { type: uuid, relationship: Application }
-application.incomes[].type: { type: enum, values: [employed, self_employed, unearned, lump_sum, in_kind_support, tribal, education_grant, other, prior_period] }
+application.incomes[].type: { type: enum, values: [employed, self_employed, unearned, in_kind_support, lump_sum, tribal, education_grant, other, prior_period] }
 application.incomes[].typeOther: { type: string }
 application.incomes[].amount: { type: number }
 application.incomes[].frequency: { type: enum, values: [daily, weekly, every_two_weeks, twice_monthly, monthly, yearly, variable] }
@@ -424,7 +424,7 @@ application.assets[]: { type: list(Asset) }
 application.assets[].id: { type: uuid }
 application.assets[].memberId: { type: uuid, relationship: ApplicationMember }
 application.assets[].applicationId: { type: uuid, relationship: Application }
-application.assets[].type: { type: enum, values: [liquid, vehicle, real_property, retirement_account, insurance, other] }
+application.assets[].type: { type: enum, values: [liquid, retirement_account, vehicle, insurance, real_property, other] }
 application.assets[].typeOther: { type: string }
 application.assets[].value: { type: number }
 application.assets[].financialInstitutionName: { type: string, appliesWhen: 'type in [liquid, retirement_account]' }

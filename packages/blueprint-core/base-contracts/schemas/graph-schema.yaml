@@ -7,42 +7,42 @@
 # Example:
 #
 #   $schema: "https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml"
-#   domain: intake
-#   ruleset: workRequirements
+#   domain: orders
+#   ruleset: shippingQuote
 #   outputs:
-#     - eligible
+#     - freeShipping
 #   inputs:
-#     $.person.age:
-#       type: integer
-#       description: Applicant age in years
-#     $.person.income:
+#     $.order.destinationCountry:
+#       type: string
+#       description: Country the order ships to
+#     $.order.subtotal:
 #       type: number
-#       description: Monthly gross income
-#     $.household.members[]:
+#       description: Order subtotal
+#     $.order.items[]:
 #       type: array
-#       description: Array of household members
-#     $.household.members[].age:
+#       description: Array of order items
+#     $.order.items[].quantity:
 #       type: integer
-#       description: Age of each household member
+#       description: Quantity of each item
 #   facts:
-#     ageVerified:
-#       expression: "person.age >= 18"
+#     isInternational:
+#       expression: "order.destinationCountry != 'US'"
 #       type: boolean
-#     eligible:
-#       expression: "ageVerified && person.income < 150"
+#     freeShipping:
+#       expression: "!isInternational && order.subtotal > 50.0"
 #       type: boolean
 #   dependencies:
-#     ageVerified:
-#       - $.person.age
-#     eligible:
-#       - ageVerified
-#       - $.person.income
+#     isInternational:
+#       - $.order.destinationCountry
+#     freeShipping:
+#       - isInternational
+#       - $.order.subtotal
 #
 # Input keys use JSONPath-style field paths: '$.' followed by dot-separated
 # segments, with '[]' suffix on array segments. The compiler expands object-typed
 # inputs from *-rules.yaml into their referenced field paths. This makes the
 # graph self-contained for evaluation, FactGraph translation, and missing-input
-# tracking. The evaluator binds the top-level object name (e.g., 'person') as
+# tracking. The evaluator binds the top-level object name (e.g., 'order') as
 # a whole object in the CEL context; leaf paths describe structure for type info.
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
@@ -56,11 +56,11 @@ description: >
 
   Two maps of nodes:
   - inputs: Input nodes keyed by '$.' followed by a single camelCase
-    identifier (e.g. '$.person', '$.household'). Each key is the CEL
+    identifier (e.g. '$.order', '$.customer'). Each key is the CEL
     binding name — the variable name CEL sees. Values the caller supplies;
     no expression. Type is the primitive type or 'object' for structured
     inputs.
-  - facts: Derived nodes keyed by camelCase identifier (e.g. 'eligible').
+  - facts: Derived nodes keyed by camelCase identifier (e.g. 'freeShipping').
     Computed from inputs or other facts via a CEL expression.
 
   The 'outputs' list declares which facts are returned to the caller.
@@ -101,7 +101,7 @@ properties:
 
   domain:
     type: string
-    description: Domain namespace this graph belongs to (e.g., intake, eligibility).
+    description: Domain namespace this graph belongs to (e.g., tickets, orders).
 
   ruleset:
     type: string
@@ -122,10 +122,10 @@ properties:
     description: >
       Map of JSONPath-style field paths to input node definitions. Keys are
       '$.' followed by dot-separated camelCase segments. Array segments are
-      suffixed with '[]' (e.g. '$.household.members[]', '$.household.members[].age').
+      suffixed with '[]' (e.g. '$.order.items[]', '$.order.items[].quantity').
       The compiler expands object-typed inputs from *-rules.yaml into the
       individual field paths referenced in CEL expressions. The evaluator
-      binds the top-level segment (e.g. 'household') as a whole object in
+      binds the top-level segment (e.g. 'order') as a whole object in
       the CEL context; leaf paths exist for type info and missing-input tracking.
     minProperties: 1
     additionalProperties:
@@ -169,9 +169,9 @@ properties:
     description: >
       Map of fact paths to derived node definitions. Facts are computed from
       inputs or other facts via CEL expressions. Keys are the paths the rules
-      contract declares: camelCase identifiers (e.g. 'eligible'), which a dot
-      may group (e.g. 'risks.earnedIncomeVaries'). A key with `[].` is a
-      fact on each item of a list fact (e.g. 'reviewMonths[].qualifies').
+      contract declares: camelCase identifiers (e.g. 'freeShipping'), which a dot
+      may group (e.g. 'quote.shipping'). A key with `[].` is a
+      fact on each item of a list fact (e.g. 'parcels[].overweight').
     minProperties: 1
     additionalProperties:
       $ref: "#/$defs/Node"
@@ -183,8 +183,8 @@ properties:
     description: >
       Dependency map for derived facts. Each key is a fact name (the 'to'
       side); the list items are what it depends on (the 'from' side).
-      Items may reference an input binding (e.g. '$.household'), a specific
-      field within an input (e.g. '$.household.monthlyIncome') for
+      Items may reference an input binding (e.g. '$.order'), a specific
+      field within an input (e.g. '$.order.subtotal') for
       fine-grained missing-input tracking, or another fact (plain camelCase
       name). Input bindings never appear as keys.
     additionalProperties:
@@ -197,6 +197,7 @@ properties:
 $defs:
 
   Node:
+    title: Node
     type: object
     description: >
       A single node in the dependency graph. Input nodes ($.prefix) have

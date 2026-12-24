@@ -8,6 +8,7 @@ slaTypes:
       unit: days
     warningThresholdPercent: 75
     pauseWhen: object.status in ["awaiting_client", "awaiting_verification"]
+    completedWhen: object.status in ["completed", "cancelled"]
   - id: snap_standard
     name: SNAP Standard
     duration:
@@ -15,6 +16,7 @@ slaTypes:
       unit: days
     warningThresholdPercent: 75
     pauseWhen: object.status in ["awaiting_client", "awaiting_verification"]
+    completedWhen: object.status in ["completed", "cancelled"]
   - id: medicaid_standard
     name: Medicaid Standard
     duration:
@@ -22,6 +24,7 @@ slaTypes:
       unit: days
     warningThresholdPercent: 75
     pauseWhen: object.status in ["awaiting_client", "awaiting_verification"]
+    completedWhen: object.status in ["completed", "cancelled"]
   - id: medicaid_disability
     name: Medicaid Disability
     duration:
@@ -29,3 +32,4 @@ slaTypes:
       unit: days
     warningThresholdPercent: 75
     pauseWhen: object.status in ["awaiting_client", "awaiting_verification"]
+    completedWhen: object.status in ["completed", "cancelled"]

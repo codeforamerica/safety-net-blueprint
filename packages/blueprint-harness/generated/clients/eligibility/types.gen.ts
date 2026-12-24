@@ -461,9 +461,9 @@ export type ListDeterminationsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -481,10 +481,10 @@ export type ListDeterminationsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -493,19 +493,19 @@ export type ListDeterminationsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -522,8 +522,8 @@ export type ListDeterminationsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -567,8 +567,8 @@ export type ListDeterminationsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -1119,9 +1119,9 @@ export type ListDecisionsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -1139,10 +1139,10 @@ export type ListDecisionsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -1151,19 +1151,19 @@ export type ListDecisionsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -1180,8 +1180,8 @@ export type ListDecisionsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */

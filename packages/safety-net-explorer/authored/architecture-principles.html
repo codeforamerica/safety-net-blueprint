@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Safety Net Blueprint — Architecture Principles</title>
@@ -351,8 +351,8 @@
     <div class="cta">
       <h3>Go deeper</h3>
       <p>
-        For the specific software patterns used to realize these principles, see <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/docs/architecture/architecture-patterns.md">Architecture Patterns</a> in the repository.
-        For the specific decisions made in each domain, see the <a href="https://github.com/codeforamerica/safety-net-blueprint/tree/refactor/blueprint-core-package/docs/architecture">architecture docs</a>.
+        For the specific software patterns used to realize these principles, see <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/docs/architecture/architecture-patterns.md">Architecture Patterns</a> in the repository.
+        For the specific decisions made in each domain, see the <a href="https://github.com/codeforamerica/safety-net-blueprint/tree/HEAD/docs/architecture">architecture docs</a>.
       </p>
     </div>
 
@@ -364,6 +364,10 @@
     Code for America
   </footer>
 
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
 <!-- the mock: control panel -->
 <script>
 (() => {
@@ -371,8 +375,8 @@
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;
@@ -389,9 +393,5 @@
   } catch { /* nothing saved */ }
 })();
 </script>
-<!-- the site's environments -->
-<script src="../environments.js"></script>
-<!-- what runs the contracts, removed without environments -->
-<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
 </body>
 </html>

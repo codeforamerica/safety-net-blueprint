@@ -15,7 +15,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, relative } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -59,5 +59,19 @@ describe('export-schemas golden', () => {
       assert.strictEqual(actual, golden,
         `${file} differs from golden — regenerate with export-schemas.js against generated/build/ and update generated/schemas/ if intentional`);
     });
+  }
+});
+
+// A path given relative to the folder it's run in, as people type one.
+it('export-schemas takes --spec relative to the folder it runs in', () => {
+  const outDir = mkdtempSync(join(tmpdir(), 'snb-export-schemas-relative-'));
+  try {
+    const result = spawnSync(process.execPath, [SCRIPT, `--spec=${relative(projectRoot, INPUTS)}`, `--out=${outDir}`], {
+      cwd: projectRoot,
+      encoding: 'utf8',
+    });
+    assert.equal(result.status, 0, `export-schemas failed:\n${result.stderr}`);
+  } finally {
+    rmSync(outDir, { recursive: true, force: true });
   }
 });

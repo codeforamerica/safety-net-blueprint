@@ -1,6 +1,6 @@
 /**
  * Null and absent, where value expressions fill something in
- * (docs/conventions/resources.yaml, null_and_absent): an expression that
+ * (packages/blueprint-core/docs/conventions/resources.md, null_and_absent): an expression that
  * finds nothing leaves its field out, and a null is left out where the
  * schema it goes into doesn't accept one.
  */

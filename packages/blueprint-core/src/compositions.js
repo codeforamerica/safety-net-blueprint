@@ -41,8 +41,8 @@ const LIST_QUERY_PARAMS = [
  * Extract the resource slug from an OpenAPI path.
  * The slug is the last path segment that is not a path parameter.
  *
- * "/applications/{id}/member-incomes/{memberId}" → "member-incomes"
- * "/household-info"                               → "household-info"
+ * "/tickets/{id}/comments/{commentId}" → "comments"
+ * "/ticket-summary"                    → "ticket-summary"
  *
  * @param {string} path
  * @returns {string|null}
@@ -111,7 +111,7 @@ export function collectSchemaProperties(schema, specsByFile = new Map()) {
  * names.
  *
  * A composition names a resource as x-relationship and a state machine's
- * `object:` do: by the schema its endpoints return, such as `ApplicationMember`.
+ * `object:` do: by the schema its endpoints return, such as `Comment`.
  * For each OpenAPI file, every GET answering with a local schema ref
  * (`#/components/schemas/Foo`) indexes that schema's properties under the
  * file's domain and `Foo`. A schema name is unique only within a domain.
@@ -196,7 +196,7 @@ export function validateResourceNames(compositionDoc, resourceSchemaIndex) {
     if (!node || typeof node !== 'object') return;
     if (typeof node.resource === 'string' && !resourceSchemaIndex.has(domain, node.resource)) {
       errors.push({
-        message: `resource "${node.resource}" names no resource in domain "${domain}". Name it by the schema its endpoints return, such as ApplicationMember.`,
+        message: `resource "${node.resource}" names no resource in domain "${domain}". Name it by the schema its endpoints return, such as Comment, not the path's comments.`,
         path: nodePath,
       });
     }
@@ -206,6 +206,77 @@ export function validateResourceNames(compositionDoc, resourceSchemaIndex) {
   }
 
   const { domain, doc } = compositionDoc;
+  for (const [name, composition] of Object.entries(doc.compositions || {})) {
+    checkNode(composition, pointer('compositions', name));
+  }
+  return errors;
+}
+
+/**
+ * Index the resources, by domain and schema name, that have an item GET: a
+ * GET on a path ending in a parameter, answering 200 with the resource's
+ * schema. That GET is the URL `_links.self` points to.
+ *
+ * @param {Array<{ relativePath: string, spec: Object }>} yamlFiles
+ * @returns {import('./indexes.js').SchemaIndex} domain and schema name → true
+ */
+export function buildItemGetIndex(yamlFiles) {
+  const entries = [];
+  for (const { spec } of yamlFiles) {
+    for (const [path, pathItem] of Object.entries(spec?.paths ?? {})) {
+      if (!path.trimEnd().endsWith('}')) continue;
+      const ref = pathItem?.get?.responses?.['200']?.content?.['application/json']?.schema?.$ref;
+      const name = ref?.match(/^#\/components\/schemas\/(.+)$/)?.[1];
+      if (name) entries.push([extractDomain(spec), name, true]);
+    }
+  }
+  return schemaIndexOf(entries);
+}
+
+/**
+ * Report the composition nodes whose `flatten` and `links` don't fit:
+ *
+ * - `flatten` with neither `bind` nor `filter`: a flattened collection takes
+ *   its first record, which only a join or a filter can make the right one.
+ * - `flatten` with `links`: a flattened node has no key to put links on.
+ * - `links` on a resource with no item GET: there's no URL for `_links.self`.
+ *   A resource that names nothing is left to validateResourceNames.
+ *
+ * @param {Object} compositionDoc - { domain, doc: { compositions } }
+ * @param {import('./indexes.js').SchemaIndex} resourceSchemaIndex - Resources by domain and name
+ * @param {import('./indexes.js').SchemaIndex} itemGetIndex - From buildItemGetIndex
+ * @returns {Array<{ message: string, path: string }>}
+ */
+export function validateFlattenAndLinks(compositionDoc, resourceSchemaIndex, itemGetIndex) {
+  const errors = [];
+  const { domain, doc } = compositionDoc;
+
+  function checkNode(node, nodePath) {
+    if (!node || typeof node !== 'object') return;
+    if (node.flatten === true && !node.bind && !node.filter) {
+      errors.push({
+        message: 'flatten takes the first record the node finds, so it needs a bind or a filter to choose that record. Add one.',
+        path: nodePath,
+      });
+    }
+    if (node.flatten === true && node.links === true) {
+      errors.push({
+        message: 'flatten and links can\'t both be set: a flattened node has no key to put _links on. Remove one.',
+        path: nodePath,
+      });
+    }
+    if (node.links === true && typeof node.resource === 'string'
+      && resourceSchemaIndex.has(domain, node.resource) && !itemGetIndex.has(domain, node.resource)) {
+      errors.push({
+        message: `links needs a GET for each ${node.resource} by its id, for _links.self to point to, and domain "${domain}" has none. Add the GET, or remove links.`,
+        path: nodePath,
+      });
+    }
+    for (const [key, child] of Object.entries(node.include ?? {})) checkNode(child, `${nodePath}${pointer('include', key)}`);
+    for (const [key, child] of Object.entries(node.sections ?? {})) checkNode(child, `${nodePath}${pointer('sections', key)}`);
+    for (const [key, child] of Object.entries(node.panel?.include ?? {})) checkNode(child, `${nodePath}${pointer('panel', 'include', key)}`);
+  }
+
   for (const [name, composition] of Object.entries(doc.compositions || {})) {
     checkNode(composition, pointer('compositions', name));
   }
@@ -882,12 +953,12 @@ function editableUpdateOperation(compositionName, schemaName) {
       '404': { $ref: './components/responses.yaml#/NotFound' },
       '409': {
         $ref: './components/responses.yaml#/Conflict',
-        description: 'The data changed since it was read: a test operation failed, a path names a record or field that isn\'t there, or a record is in a state its change can\'t start from. Nothing was saved.',
+        description: 'The data changed since it was read: a test operation failed, or a record is in a state its change can\'t start from. Nothing was saved.',
       },
       '415': { description: 'The request body is not application/json-patch+json.' },
       '422': {
         $ref: './components/responses.yaml#/UnprocessableEntity',
-        description: 'A change is refused because its record\'s own operation refuses it, such as one to a field marked readOnly, or because it moves a record to another root. Nothing was saved.',
+        description: 'The patch can\'t be applied: a path names nothing in the document, a change\'s own operation refuses it, such as one to a field marked readOnly, or a change moves a record to another root. Nothing was saved.',
       },
       '500': { $ref: './components/responses.yaml#/InternalError' },
     },
@@ -967,6 +1038,11 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
       const sections = composition.sections || {};
       const panel = generateSectionViewPanelEndpoints(compositionName, endpointPath, sections, paramIndex);
 
+      // The index is a list of sections, so it takes the same search and
+      // pagination parameters as any list endpoint. Not sort: nothing
+      // declares which of a section's fields it can be sorted by.
+      pathsUpdate[endpointPath].get.parameters = LIST_QUERY_PARAMS.filter((p) => !p.$ref.endsWith('/SortParam'));
+
       // Collect named views from the composition-level views map
       const viewNames = Object.keys(composition.views || {});
       if (viewNames.length > 0) {
@@ -1040,7 +1116,7 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
           extraActions.push({
             target: `$.components.schemas.${parentInfo.schemaName}.allOf`,
             description: `Inject _links.${compositionName} into ${parentInfo.schemaName}`,
-            append: linksBlock,
+            update: linksBlock,
           });
         } else {
           extraActions.push({

@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Safety Net Blueprint — Validation</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: var(--color-primary);
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { transition: border-color 0.1s; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
+    details summary { transition: background 0.1s; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: 10px; text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+    a { color: var(--color-secondary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: 12px; background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 3px; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
+  .prose { font-size: 14px; line-height: 1.65; max-width: 860px; }
+  .prose h1 { font-size: 1.5rem; font-weight: 800; color: var(--color-primary); margin: 0 0 1rem; }
+  .prose h2 { font-size: 1.15rem; font-weight: 800; color: var(--color-primary); margin: 2rem 0 0.6rem; }
+  .prose h3 { font-size: 1rem; font-weight: 700; color: var(--color-primary); margin: 1.5rem 0 0.5rem; }
+  .prose h4 { font-size: 0.9rem; font-weight: 700; color: var(--color-primary); margin: 1.25rem 0 0.4rem; }
+  .prose p, .prose ul, .prose ol, .prose table, .prose pre, .prose blockquote { margin: 0 0 1rem; }
+  .prose ul, .prose ol { padding-left: 1.5rem; }
+  .prose li { margin: 0.2rem 0; }
+  .prose pre { background: var(--color-accent-warm-lighter); border: 1px solid var(--color-accent-warm); border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: 12px; }
+  .prose pre code { background: none; padding: 0; }
+  .prose blockquote { border-left: 3px solid var(--color-accent-warm); padding: 0.25rem 1rem; color: var(--color-base-light); }
+  .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--color-accent-warm); }
+  .prose img { max-width: 100%; }
+  .prose > :first-child { margin-top: 0; }
+
+  </style>
+</head>
+<body>
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../../../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../../../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../../../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../../../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../../../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../../../docs/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><!-- end --><!-- /end --><!-- /context tabs -->
+    <header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0.7rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);">Concepts</span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Validation</span><span style="font-size:13px;color:var(--color-base-light);">What validation checks in a contract set, and every rule it reports: what each means and how to fix it.</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"></span></div></header>
+  </div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/getting-started/README.html">Getting started</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/getting-started/what-is-the-blueprint.html">What is the blueprint?</a><a class="nav-link nav-group-item" href="../../blueprint-core/getting-started/glossary.html">Glossary</a><a class="nav-link nav-group-item" href="../../blueprint-core/getting-started/new-domain-builders.html">Getting Started: Building a New Domain</a></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/guides/README.html">Guides</a></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/guides/adopting.html">Adopting the Safety Net Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-packages.html">Contract Packages</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-sets.html">Contract Sets</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-types.html">Contract Types</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/creating-apis.html">Creating APIs</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-portal.html">Explorer Portal</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-settings.html">Explorer Settings</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/javascript-api.html">JavaScript API</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/overlay-guide.html">Overlay Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/releasing.html">Releasing to an Environment</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/rules-guide.html">Rules Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/testing-contracts.html">Testing Your Contracts</a></details><details class="nav-section nav-fold" open><summary><a class="nav-link nav-group" href="../../blueprint-core/concepts/README.html">Concepts</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/adapters.html">Adapters</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/api-architecture.html">API Architecture</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/architecture-patterns.html">Architecture Patterns</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/architecture-philosophy.html">Architecture Philosophy</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/behavioral-contract-dsl.html">Behavioral Contract DSL</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0001-cel-as-the-expression-language.html" style="padding-left:3rem;">CEL as the expression language</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0002-evaluating-standards-as-alternatives-to-the-custom-dsl.html" style="padding-left:3rem;">Evaluating standards as alternatives to the custom DSL</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0003-internal-consistency.html" style="padding-left:3rem;">Internal consistency</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0004-fully-event-driven-model.html" style="padding-left:3rem;">Fully event-driven model</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0005-timer-as-event.html" style="padding-left:3rem;">Timer-as-event</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0006-named-rpc-transitions-not-patch.html" style="padding-left:3rem;">Named RPC transitions, not PATCH</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0007-effects-declared-in-state-machine-yaml.html" style="padding-left:3rem;">Effects declared in state machine YAML</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/behavioral-contract-dsl-0008-reactive-cross-domain-coordination-via-event-subscriptions.html" style="padding-left:3rem;">Reactive cross-domain coordination via event subscriptions</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/browser-vendor-stream.html">Browser-to-Vendor Stream</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/build-and-release.html">Build and Release</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/build-and-release-0001-state-customization-mechanism.html" style="padding-left:3rem;">State customization mechanism</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/build-and-release-0002-how-an-environment-differs.html" style="padding-left:3rem;">How an environment differs</a></details><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/concepts/compliance.html">Compliance</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/contract-metadata.html">Contract Metadata</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0001-separate-policy-and-annotation-files.html" style="padding-left:3rem;">Separate policy and annotation files</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0002-annotation-file-sections.html" style="padding-left:3rem;">Annotation file sections</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0003-multiple-file-support.html" style="padding-left:3rem;">Multiple file support</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0004-annotation-endpoint-placement.html" style="padding-left:3rem;">Annotation endpoint placement</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0005-element-path-format.html" style="padding-left:3rem;">Element path format</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0006-citation-url.html" style="padding-left:3rem;">Citation URL</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.html" style="padding-left:3rem;">dataClassification vocabulary and inheritance</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0008-programs-property-and-strength.html" style="padding-left:3rem;">programs property and strength</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0009-annotation-filtering-is-a-client-side-concern.html" style="padding-left:3rem;">Annotation filtering is a client-side concern</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0010-a-section-for-each-kind-of-element.html" style="padding-left:3rem;">A section for each kind of element</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0011-annotations-reach-apps-through-the-generated-client.html" style="padding-left:3rem;">Annotations reach apps through the generated client</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/contract-metadata-0012-programs-is-not-a-framework-property.html" style="padding-left:3rem;">`programs` is not a framework property</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/contract-driven-architecture.html">Contract-Driven Architecture</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/contracts.html">Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/concepts/domain-design.html">Domain Design</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/domains.html">Domains</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/inter-domain-communication.html">Events</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/identity-access.html">Identity and Access</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0001-oauth-scope-granularity.html" style="padding-left:3rem;">OAuth scope granularity</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0002-service-to-service-authentication.html" style="padding-left:3rem;">Service-to-service authentication</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0003-event-actor-provenance.html" style="padding-left:3rem;">Event actor provenance</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0004-api-security-declarations.html" style="padding-left:3rem;">API security declarations</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/identity-access-0005-guards-check-the-callers-roles.html" style="padding-left:3rem;">Guards check the caller's roles</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/platform.html">Platform</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0001-the-event-log-belongs-to-the-framework.html" style="padding-left:3rem;">The event log belongs to the framework</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0002-registries-are-served-from-their-files.html" style="padding-left:3rem;">Registries are served from their files</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0003-the-platform-is-infrastructure-only.html" style="padding-left:3rem;">The platform is infrastructure only</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/platform-0004-metrics-are-served-by-the-platform.html" style="padding-left:3rem;">Metrics are served by the platform</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/resource-composition.html">Resource Composition</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0001-declarative-config-over-hand-authored-endpoints.html" style="padding-left:3rem;">Declarative config over hand-authored endpoints</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0002-hypermedia-links-in-composition-responses.html" style="padding-left:3rem;">Hypermedia links in composition responses</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0003-compositetype-as-a-named-discriminant.html" style="padding-left:3rem;">compositeType as a named discriminant</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0004-sectionview-as-a-first-class-composite-type.html" style="padding-left:3rem;">sectionView as a first-class composite type</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0005-composition-owned-state.html" style="padding-left:3rem;">Composition-owned state</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0006-section-keys-as-url-path-segments.html" style="padding-left:3rem;">Section keys as URL path segments</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.html" style="padding-left:3rem;">Runtime filtering via standard search params</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0008-parentlink-for-composition-discovery.html" style="padding-left:3rem;">parentLink for composition discovery</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0009-static-per-section-panel-paths.html" style="padding-left:3rem;">Static per-section panel paths</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/resource-composition-0010-compositions-for-other-domains.html" style="padding-left:3rem;">Compositions for other domains</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/routing.html">Routing</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/rules-contracts.html">Rules Contracts</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0001-expression-language.html" style="padding-left:3rem;">Expression language</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0002-partial-evaluation-as-the-core-model.html" style="padding-left:3rem;">Partial evaluation as the core model</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0003-two-artifact-split-authored-vs-compiled.html" style="padding-left:3rem;">Two-artifact split: authored vs. compiled</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.html" style="padding-left:3rem;">Reference implementation, not a mandated engine</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0005-three-invocation-modes-one-evaluation-contract.html" style="padding-left:3rem;">Three invocation modes, one evaluation contract</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/rules-contracts-0006-how-the-graph-format-grows.html" style="padding-left:3rem;">How the graph format grows</a></details><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/scenarios.html">Scenarios</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/concepts/explorer.html">The Explorer</a><a class="nav-link nav-group-item" href="../../blueprint-core/concepts/timers.html">Timers</a><a class="nav-link nav-group-item nav-active" href="../../blueprint-core/concepts/validation.html">Validation</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/concepts/writing-domain-docs.html">Writing Domain Docs</a></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/conventions/README.html">Conventions</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/contract-files.html">Contract Files, Packages and Docs</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/docs.html">Docs</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/events.html">Events</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/extensions.html">Extensions</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/http.html">HTTP Conventions</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/naming.html">Naming &amp; Authoring Style</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/resources.html">REST Resource Patterns</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/rpc.html">RPC &amp; Behavioral Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/security.html">Security</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/standards.html">Standards</a></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-core/patterns/README.html">Patterns</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/adapter.html">Adapter</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/audit-trail.html">Audit trail</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/browser-vendor-stream.html">Browser-to-vendor stream</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/composition.html">Composition</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/context-passthrough.html">Context passthrough</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/cross-domain-communication.html">Cross-domain communication</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/overlay-customization.html">Overlay customization</a><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/routing.html">Routing</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-core/patterns/timers.html">Timers</a></summary><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/timers-0001-event-based-contract-boundary.html" style="padding-left:3rem;">Event-based contract boundary</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/timers-0002-predictable-timer-ids.html" style="padding-left:3rem;">Predictable timer IDs</a><a class="nav-link nav-group-item" href="../../blueprint-core/decisions/timers-0003-timer-types-as-named-domain-events.html" style="padding-left:3rem;">Timer types as named domain events</a></details></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-safety-net-contracts/case-management-architecture.html">Domains</a></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/case-management-architecture.html">Case Management</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/client-management-architecture.html">Client Management</a></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/client-management-0001-pii-stays-off-the-event-bus.html" style="padding-left:3rem;">PII stays off the event bus</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/client-management-0002-no-person-record-created-on-no-match-at-application.html" style="padding-left:3rem;">No person record created on no-match at application time</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/client-management-0003-match-only-applying-members.html" style="padding-left:3rem;">Match only applying members</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/client-management-0004-one-personmatchresolved-event-per-member.html" style="padding-left:3rem;">One `person.match_resolved` event per member</a></details><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/communication-architecture.html">Communication</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/data-exchange-architecture.html">Data Exchange</a></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0001-facade-pattern.html" style="padding-left:3rem;">Facade pattern</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0002-sync-and-async-call-modes.html" style="padding-left:3rem;">Sync and async call modes</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0003-external-service-catalog-as-domain-level-config.html" style="padding-left:3rem;">External service catalog as domain-level config</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0004-verificationsource-superseded.html" style="padding-left:3rem;">VerificationSource superseded</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0005-events-as-audit-trail-externalservicecall-for-lifecycle.html" style="padding-left:3rem;">Events as audit trail; ExternalServiceCall for lifecycle</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0006-calling-domains-own-subscription-logic.html" style="padding-left:3rem;">Calling domains own subscription logic</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0007-service-type-model.html" style="padding-left:3rem;">Service type model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0008-idempotency-via-requestingresourceid-serviceid.html" style="padding-left:3rem;">Idempotency via requestingResourceId + serviceId</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0009-credentials-not-in-config.html" style="padding-left:3rem;">Credentials not in config</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0010-failure-classification-via-failurereason.html" style="padding-left:3rem;">Failure classification via failureReason</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0011-partial-results-for-multi-component-service-calls.html" style="padding-left:3rem;">Partial results for multi-component service calls</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0012-event-delivery-and-audit-separation.html" style="padding-left:3rem;">Event delivery and audit separation</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0013-no-pii-in-request-payload.html" style="padding-left:3rem;">No PII in request payload</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0014-resource-type-in-service-config.html" style="padding-left:3rem;">Resource type in service config</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/data-exchange-0015-per-service-input-schemas.html" style="padding-left:3rem;">Per-service input schemas</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/document-management-architecture.html">Document Management</a></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0001-two-level-document-model.html" style="padding-left:3rem;">Two-level document model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0002-context-pass-through-model.html" style="padding-left:3rem;">Context pass-through model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0003-document-subject-association-model.html" style="padding-left:3rem;">Document-subject association model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0004-documenttype-as-config-managed-resource.html" style="padding-left:3rem;">DocumentType as config-managed resource</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0005-legal-hold-modeling.html" style="padding-left:3rem;">Legal hold modeling</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0006-file-retrieval-model.html" style="padding-left:3rem;">File retrieval model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0007-duplicate-detection.html" style="padding-left:3rem;">Duplicate detection</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0008-virus-scanning-model.html" style="padding-left:3rem;">Virus scanning model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0009-document-creation-model.html" style="padding-left:3rem;">Document creation model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0010-retention-trigger-evaluation-model.html" style="padding-left:3rem;">Retention trigger evaluation model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0011-destruction-scope-and-metadata-retention.html" style="padding-left:3rem;">Destruction scope and metadata retention</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0012-metadata-mutability-and-update-model.html" style="padding-left:3rem;">Metadata mutability and update model</a></details><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/eligibility-architecture.html">Eligibility</a></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0001-eligibility-trigger-at-submission.html" style="padding-left:3rem;">Eligibility trigger at submission</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0002-determination-entity-model.html" style="padding-left:3rem;">Determination entity model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0003-ownership-of-expedited-screening.html" style="padding-left:3rem;">Ownership of expedited screening</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0004-submission-time-electronic-evaluation-scope.html" style="padding-left:3rem;">Submission-time electronic evaluation scope</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0005-all-determined-tracking.html" style="padding-left:3rem;">All-determined tracking</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0006-conditions-for-automatic-decision-resolution.html" style="padding-left:3rem;">Conditions for automatic Decision resolution</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0007-determination-rest-query-surface.html" style="padding-left:3rem;">Determination REST query surface</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0008-eligibility-trust-boundary-with-intake.html" style="padding-left:3rem;">Eligibility trust boundary with Intake</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0009-data-exchange-service-call-ownership.html" style="padding-left:3rem;">Data exchange service call ownership</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0010-notice-of-action-trigger.html" style="padding-left:3rem;">Notice of Action trigger</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0011-eligibility-rules-engine-scope.html" style="padding-left:3rem;">Eligibility rules engine scope</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0012-who-creates-determination-and-decision-records.html" style="padding-left:3rem;">Who creates Determination and Decision records</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0013-application-data-snapshot.html" style="padding-left:3rem;">Application data snapshot</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0014-evaluation-trigger-alignment.html" style="padding-left:3rem;">Evaluation trigger alignment</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0015-evaluation-runs-and-history.html" style="padding-left:3rem;">Evaluation runs and history</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.html" style="padding-left:3rem;">Eligibility creates the Determination, Intake creates the Decisions</a></details><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/identity-access-architecture.html">Identity Access</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/intake-architecture.html">Intake</a></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0001-role-vs-relationship-on-applicationmember.html" style="padding-left:3rem;">Role vs. relationship on ApplicationMember</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0002-programs-applied-for-placement.html" style="padding-left:3rem;">Programs applied for — placement</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0003-authorized-representative-modeling.html" style="padding-left:3rem;">Authorized representative — modeling</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0004-intake-phase-end-lifecycle-state.html" style="padding-left:3rem;">Intake phase end — lifecycle state</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0005-submitted-underreview-transition-trigger.html" style="padding-left:3rem;">submitted → under_review transition trigger</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0006-member-to-member-relationship-matrix-magi.html" style="padding-left:3rem;">Member-to-member relationship matrix (MAGI)</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0007-person-identity-matching.html" style="padding-left:3rem;">Person identity matching</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0008-post-submission-program-routing-task-creation-and-automated-eligibility.html" style="padding-left:3rem;">Post-submission program routing — task creation and automated eligibility</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0009-verification-checklist-generation.html" style="padding-left:3rem;">Verification checklist generation</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0010-interview-entity-model.html" style="padding-left:3rem;">Interview entity model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0011-external-service-verification-write-backs.html" style="padding-left:3rem;">External service verification write-backs</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0012-data-exchange-orchestration.html" style="padding-left:3rem;">Data exchange orchestration</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0013-unified-verification-entity.html" style="padding-left:3rem;">Unified Verification entity</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0014-existing-coverage-check-ownership.html" style="padding-left:3rem;">Existing coverage check ownership</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0015-applicationmember-composes-from-memberyaml.html" style="padding-left:3rem;">ApplicationMember composes from member.yaml</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0016-review-surface-uses-the-composite-view-pattern.html" style="padding-left:3rem;">Review surface uses the composite view pattern</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0017-review-progress-is-a-composition-state-resource.html" style="padding-left:3rem;">Review-progress is a composition state resource</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0018-notes-are-a-field-on-section-review-progress.html" style="padding-left:3rem;">Notes are a field on section review progress</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0019-application-submitted-event-payload-lean-vs-enriched.html" style="padding-left:3rem;">Application submitted event payload — lean vs. enriched</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0020-relationships-between-any-two-people-are-personrelationship-records.html" style="padding-left:3rem;">Relationships between any two people are PersonRelationship records</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/intake-0021-applicationmember-is-defined-in-intakes-schema.html" style="padding-left:3rem;">ApplicationMember is defined in intake's schema</a></details><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/scheduling-architecture.html">Scheduling</a><details class="nav-subsection nav-fold"><summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/workflow-architecture.html">Workflow</a></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0001-task-state-is-explicit-not-derived.html" style="padding-left:3rem;">Task state is explicit, not derived</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.html" style="padding-left:3rem;">`awaiting_client` and `awaiting_verification` as separate first-class states</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.html" style="padding-left:3rem;">`pending_review` as a dedicated supervisor sign-off state</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0004-calendartype-is-explicit-per-timer-transition.html" style="padding-left:3rem;">`calendarType` is explicit per timer transition</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.html" style="padding-left:3rem;">`cancel` is supervisor-only; no `notify` effect</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.html" style="padding-left:3rem;">Automated verification uses a dedicated system-triggered transition</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.html" style="padding-left:3rem;">Guards on `taskType` enable multiple lifecycles per state machine</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0008-routing-and-priority-procedures-are-independently-replaceable.html" style="padding-left:3rem;">Routing and priority procedures are independently replaceable</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0009-numeric-integer-priority.html" style="padding-left:3rem;">Numeric integer priority</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0010-slaclock-required-on-every-state.html" style="padding-left:3rem;">`slaClock` required on every state</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0011-awaiting-states-pause-the-sla-clock.html" style="padding-left:3rem;">`awaiting_*` states pause the SLA clock</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0012-sla-type-definitions-are-independently-replaceable.html" style="padding-left:3rem;">SLA type definitions are independently replaceable</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0013-multiple-sla-types-can-apply-per-task.html" style="padding-left:3rem;">Multiple SLA types can apply per task</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0014-pausewhen-resumewhen-per-sla-type.html" style="padding-left:3rem;">`pauseWhen`/`resumeWhen` per SLA type</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0015-the-audit-trail-is-immutable.html" style="padding-left:3rem;">The audit trail is immutable</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0016-metrics-as-yaml-contract-artifacts.html" style="padding-left:3rem;">Metrics as YAML contract artifacts</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0017-duration-metrics-via-event-pairs.html" style="padding-left:3rem;">Duration metrics via event pairs</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0018-pre-aggregation-is-an-adapter-layer-concern.html" style="padding-left:3rem;">Pre-aggregation is an adapter-layer concern</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0019-queue-definitions-in-workflow-configyaml.html" style="padding-left:3rem;">Queue definitions in `workflow-config.yaml`</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0020-deadlines-pause-and-complete-through-sla-types.html" style="padding-left:3rem;">Deadlines pause and complete through SLA types</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0021-automated-resume-sends-the-same-resumed-event.html" style="padding-left:3rem;">Automated resume sends the same resumed event</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/workflow-0022-supervisors-and-the-system-can-cancel.html" style="padding-left:3rem;">Supervisors and the system can cancel</a></details></details><details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="../../blueprint-safety-net-contracts/search-architecture.html">Blueprint Safety Net Contracts</a></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/search-architecture.html">Search (Cross-Cutting)</a></details>
+      </div>
+    </nav>
+    <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="prose"><p>Validation checks a whole <a href="../guides/contract-sets.html">contract set</a> at once:
+each contract against its schema, and the contracts against each other, such as
+a state machine naming a field its resource has. It runs when the set is built
+(<code>blueprint-build</code>), when the build is released for an environment
+(<code>blueprint-release</code>), and when you run <code>blueprint-validate</code> on a build or a
+release. For how to run it, see the CLI&#39;s
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/validation.md">Validation guide</a>. In code, it&#39;s
+<code>validate(docs)</code>; see the <a href="../guides/javascript-api.html">JavaScript API</a>.</p>
+<p>It checks the set as built, not the contracts as written: the build has
+applied the set&#39;s <a href="../guides/overlay-guide.html">overlays</a>, brought in the
+framework&#39;s files and the files of the contract packages the set uses, and
+added what the contracts generate. So a finding can be about a file you didn&#39;t
+write, such as an event document the build generated from your API.</p>
+<h2 id="reading-a-finding">Reading a finding</h2>
+<p>Each finding has a rule, a severity, a message and a place:</p>
+<pre><code>  ✗ …/tickets-metrics.yaml
+      error   unknown-metric-dimension (at /metrics/0/dimensions/1): Metric m lists dimension &quot;region&quot;, …
+</code></pre>
+<ul>
+<li>The <strong>rule</strong> is the id in the tables below. Find it here to see what it
+means and how to fix it.</li>
+<li>The <strong>severity</strong> is <code>error</code> or <code>warning</code>. An error fails validation:
+<code>blueprint-validate</code> exits 1, and a build or release with an error writes
+nothing. A warning is reported and doesn&#39;t fail anything.</li>
+<li>The <strong>place</strong> is the document&#39;s path, then a JSON Pointer into it, shown
+after the rule as <code>(at /metrics/0/dimensions/1)</code>.</li>
+</ul>
+<p>A rule with a package&#39;s name before it, such as
+<code>@your-org/tickets/duplicate-label</code>, comes from that package&#39;s own validator,
+not the framework&#39;s: see its package&#39;s docs. To add checks of your own, see
+<a href="../guides/contract-types.html#checks-across-contracts">Contract Types</a>.</p>
+<h2 id="what-it-checks">What it checks</h2>
+<ul>
+<li><strong>Schemas.</strong> Every contract matches its schema: an OpenAPI document the
+OpenAPI 3.1 schema, any other contract the schema its <code>$schema</code> names, and
+every <code>x-</code> extension its definition in the framework&#39;s
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/extensions.yaml"><code>defs/extensions.yaml</code></a>.</li>
+<li><strong>References.</strong> Every <code>$ref</code> and every <code>x-relationship.resource</code> names
+something that&#39;s there.</li>
+<li><strong>API conventions.</strong> The <a href="../conventions/README.html">conventions</a> for APIs,
+such as a list&#39;s paging and a create answering <code>201</code>.</li>
+<li><strong>Across contracts.</strong> State machines, rules, events, compositions,
+annotations, SLA types, metrics and scenarios against the APIs and schemas
+they name.</li>
+<li><strong>Packages.</strong> A package&#39;s settings, the files it publishes, and its
+validators.</li>
+</ul>
+<p>Every contract type is either checked or reported as having no check
+(<code>no-validator</code>), so a type nothing checks shows up instead of passing.</p>
+<p>Why validation is one pass over the whole set, rather than separate tools, is
+in the CLI&#39;s decision record
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/decisions/contracts-pipeline-0003-one-validation-pass.md">One validation pass</a>.</p>
+<h2 id="rules">Rules</h2>
+<h3 id="schemas-and-files">Schemas and files</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it means</th>
+<th>How to fix it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>schema-conformance</code></td>
+<td>error</td>
+<td>The contract doesn&#39;t match its schema. The message gives the place and what&#39;s wrong.</td>
+<td>Change the contract to match the schema named in the message.</td>
+</tr>
+<tr>
+<td><code>schema-conformance-unchecked</code></td>
+<td>warning</td>
+<td>The contract couldn&#39;t be checked against its schema, usually because the schema&#39;s own refs don&#39;t resolve.</td>
+<td>Check that the schema the contract&#39;s <code>$schema</code> names is in the set and that its refs resolve.</td>
+</tr>
+<tr>
+<td><code>extension-shape</code></td>
+<td>error</td>
+<td>An <code>x-</code> extension holds a value its definition in <code>defs/extensions.yaml</code> doesn&#39;t allow.</td>
+<td>Write the value in the shape the definition gives; see <a href="../conventions/extensions.html">Extensions</a>.</td>
+</tr>
+<tr>
+<td><code>extension-misplaced</code></td>
+<td>error</td>
+<td>An extension is written where nothing reads it, such as <code>x-status</code> at the document root instead of under <code>info</code>.</td>
+<td>Move it to the place the message names.</td>
+</tr>
+<tr>
+<td><code>extends-unsupported</code></td>
+<td>error</td>
+<td>A package&#39;s schema extends a framework schema other than the registry&#39;s or config&#39;s.</td>
+<td>Write a schema of its own instead; its contracts are type <code>custom</code>.</td>
+</tr>
+<tr>
+<td><code>unrecognized-contract-type</code></td>
+<td>error</td>
+<td>A file has no <code>$schema</code> and no file name suffix that says what it is.</td>
+<td>Add a <code>$schema</code>, give it a recognized suffix, or move it out of the contracts.</td>
+</tr>
+<tr>
+<td><code>no-validator</code></td>
+<td>error</td>
+<td>A contract type has no checks at all. This is a bug in the framework.</td>
+<td>Report it.</td>
+</tr>
+<tr>
+<td><code>unreadable-model</code></td>
+<td>error</td>
+<td>An OpenAPI document or state machine can&#39;t be read as one, so nothing can use it.</td>
+<td>Fix the schema errors reported on the same file.</td>
+</tr>
+<tr>
+<td><code>duplicate-url</code></td>
+<td>error</td>
+<td>Two files have the same URL, such as two schemas with the same <code>$id</code>, so a <code>$ref</code> to it could mean either.</td>
+<td>Give one a different <code>$id</code>.</td>
+</tr>
+<tr>
+<td><code>schema-title-missing</code></td>
+<td>warning</td>
+<td>A named schema in a <code>$defs</code> block has no <code>title</code>, so code generators and docs can&#39;t name its type. One that is only a <code>$ref</code> is skipped.</td>
+<td>Add <code>title</code>, equal to its key. See <a href="../conventions/naming.html#schema-titles">Naming</a>.</td>
+</tr>
+<tr>
+<td><code>version-removed</code></td>
+<td>error</td>
+<td>The contract has a <code>version:</code>, which is no longer read.</td>
+<td>Remove it: <code>$schema</code> says which schema the contract follows.</td>
+</tr>
+<tr>
+<td><code>nullable-keyword</code></td>
+<td>error</td>
+<td>The schema uses <code>nullable</code>, which OpenAPI 3.1 removed.</td>
+<td>Write <code>type: [string, &quot;null&quot;]</code>, or for a <code>$ref</code>, <code>anyOf: [{ $ref: … }, { type: &quot;null&quot; }]</code>.</td>
+</tr>
+<tr>
+<td><code>x-environments-ignored</code></td>
+<td>warning</td>
+<td><code>x-environments</code> is ignored: the node is kept in every environment.</td>
+<td>Write what differs in an environment in its overlay, and remove the marker.</td>
+</tr>
+<tr>
+<td><code>x-visibility-ignored</code></td>
+<td>warning</td>
+<td><code>x-visibility</code> is ignored.</td>
+<td>Remove it. Who may call an API or operation is its <code>security</code>.</td>
+</tr>
+<tr>
+<td><code>x-events-ignored</code></td>
+<td>warning</td>
+<td><code>x-events</code> on an API is ignored: the build generates the events an API sends.</td>
+<td>Remove it. Declare a machine&#39;s events under its <code>emits:</code>.</td>
+</tr>
+</tbody></table>
+<h3 id="domains">Domains</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it means</th>
+<th>How to fix it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>missing-domain</code></td>
+<td>error</td>
+<td>A contract of a type that belongs to a domain doesn&#39;t say which.</td>
+<td>Add <code>info.x-domain</code> to an OpenAPI, AsyncAPI or Arazzo document, or a top-level <code>domain</code> to any other.</td>
+</tr>
+<tr>
+<td><code>undefined-domain</code></td>
+<td>error</td>
+<td>A contract names a domain that no OpenAPI, AsyncAPI or rules document defines, usually a typo.</td>
+<td>Fix the name, or define the domain.</td>
+</tr>
+<tr>
+<td><code>invalid-api-name</code></td>
+<td>error</td>
+<td>A contract other than an OpenAPI or AsyncAPI document has <code>info.x-api</code>.</td>
+<td>Remove it. Only an API&#39;s documents belong to an API.</td>
+</tr>
+<tr>
+<td><code>duplicate-resource</code></td>
+<td>error</td>
+<td>Two documents in one domain serve a resource of the same name.</td>
+<td>Rename one, or serve it from one document.</td>
+</tr>
+<tr>
+<td><code>duplicate-route</code></td>
+<td>error</td>
+<td>Two operations, or an operation and a generated endpoint, claim the same method and path. Paths differing only in a parameter&#39;s name are the same route.</td>
+<td>Change one path, or remove one.</td>
+</tr>
+<tr>
+<td><code>duplicate-operation-id</code></td>
+<td>error</td>
+<td>Two documents declare the same <code>operationId</code>, which must be unique in the set.</td>
+<td>Give each operation its own.</td>
+</tr>
+<tr>
+<td><code>operation-id-repeated</code></td>
+<td>error</td>
+<td>One document declares the same <code>operationId</code> on more than one operation.</td>
+<td>Give each operation its own.</td>
+</tr>
+<tr>
+<td><code>duplicate-sla-type</code>, <code>duplicate-metric</code>, <code>duplicate-ruleset</code>, <code>duplicate-registry-entry</code></td>
+<td>error</td>
+<td>A domain defines the same SLA type, metric, ruleset or registry entry id more than once, across its files.</td>
+<td>Give each its own id, or remove the copy.</td>
+</tr>
+</tbody></table>
+<h3 id="references-and-relationships">References and relationships</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it means</th>
+<th>How to fix it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>unresolved-fragment-ref</code></td>
+<td>error</td>
+<td>A <code>$ref</code> such as <code>#/components/schemas/Ticket</code> names nothing in its own document.</td>
+<td>Fix the pointer, or add what it names.</td>
+</tr>
+<tr>
+<td><code>unresolved-external-ref</code></td>
+<td>error</td>
+<td>A <code>$ref</code> to another file or a URL names no document in the set. A path missing a folder is an error, not a reference that does nothing.</td>
+<td>Fix the path or URL, or add the file to the set.</td>
+</tr>
+<tr>
+<td><code>unresolved-relationship-resource</code></td>
+<td>error</td>
+<td><code>x-relationship.resource</code> names no schema, so the field stays a plain id nothing can follow.</td>
+<td>Use the schema&#39;s name in PascalCase; name another domain&#39;s with <code>domain</code> beside it.</td>
+</tr>
+<tr>
+<td><code>fk-x-relationship-required</code></td>
+<td>error</td>
+<td>A field named <code>…Id</code> holding a uuid has no <code>x-relationship</code>.</td>
+<td>Add <code>x-relationship: { resource: Name }</code>, or <code>resource: External</code> for something outside the set, or <code>resource: Polymorphic</code> beside a <code>…Type</code> field.</td>
+</tr>
+<tr>
+<td><code>id-without-relationship</code></td>
+<td>error</td>
+<td>The same check in every contract, not only an API&#39;s components: a <code>…Id</code> uuid field with no <code>x-relationship</code>. Fields that are <code>readOnly</code> or <code>x-derived</code> are set by the server, so they&#39;re skipped.</td>
+<td>As for <code>fk-x-relationship-required</code>.</td>
+</tr>
+<tr>
+<td><code>fk-x-relationship-missing-domain</code></td>
+<td>warning</td>
+<td><code>x-relationship.resource</code> names a resource this API&#39;s domain doesn&#39;t define, and gives no <code>domain</code>.</td>
+<td>If it&#39;s another domain&#39;s, add <code>domain:</code>.</td>
+</tr>
+<tr>
+<td><code>fk-on-delete-unknown</code></td>
+<td>error</td>
+<td><code>onDelete</code> is something other than <code>cascade</code>, or is on a field naming <code>External</code>.</td>
+<td>Use <code>cascade</code>, or leave it out to refuse deleting a record this one names.</td>
+</tr>
+<tr>
+<td><code>root-x-relationship-not-external</code></td>
+<td>error</td>
+<td>The document&#39;s root <code>x-relationship</code> has a type other than <code>external</code>.</td>
+<td>At the root, use only <code>{ type: external }</code>, for an API answered outside the contracts.</td>
+</tr>
+<tr>
+<td><code>polymorphic-type-field</code></td>
+<td>error</td>
+<td>A <code>Polymorphic</code> id field doesn&#39;t name the field beside it that holds its type.</td>
+<td>Set <code>x-relationship.discriminator.propertyName</code> to that field.</td>
+</tr>
+<tr>
+<td><code>polymorphic-type-no-values</code></td>
+<td>error, or warning when the field isn&#39;t required</td>
+<td>The type field of a <code>Polymorphic</code> id has no enum values, so no type can be given.</td>
+<td>Add the values with an overlay, and map each in <code>discriminator.mapping</code>.</td>
+</tr>
+<tr>
+<td><code>polymorphic-mapping</code></td>
+<td>error</td>
+<td>A <code>discriminator.mapping</code> entry isn&#39;t a resource or <code>External</code>.</td>
+<td>Map it to <code>{ resource, domain }</code> or <code>External</code>.</td>
+</tr>
+<tr>
+<td><code>polymorphic-type-names-nothing</code></td>
+<td>error</td>
+<td>A type value maps to a resource that doesn&#39;t exist in the domain named.</td>
+<td>Fix the mapping, or map it to <code>External</code>.</td>
+</tr>
+</tbody></table>
+<h3 id="apis">APIs</h3>
+<p>See <a href="../conventions/resources.html">Resources</a>, <a href="../conventions/http.html">HTTP</a>
+and <a href="../conventions/security.html">Security</a> for the conventions behind these.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it means</th>
+<th>How to fix it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>list-endpoint-search-param</code></td>
+<td>error</td>
+<td>A list operation has no <code>q</code> parameter.</td>
+<td>Add <code>$ref</code> to the framework&#39;s <code>SearchQueryParam</code>.</td>
+</tr>
+<tr>
+<td><code>list-endpoint-limit-param</code></td>
+<td>error</td>
+<td>A list operation has no <code>limit</code> parameter.</td>
+<td>Add <code>$ref</code> to <code>LimitParam</code>.</td>
+</tr>
+<tr>
+<td><code>list-endpoint-offset-param</code></td>
+<td>error</td>
+<td>A list operation has no <code>offset</code> parameter.</td>
+<td>Add <code>$ref</code> to <code>OffsetParam</code>.</td>
+</tr>
+<tr>
+<td><code>list-endpoint-200-response</code></td>
+<td>error</td>
+<td>A list operation has no <code>200</code> response.</td>
+<td>Add one.</td>
+</tr>
+<tr>
+<td><code>list-endpoint-response-schema</code></td>
+<td>error</td>
+<td>A list operation&#39;s <code>200</code> has no <code>application/json</code> schema.</td>
+<td>Add one.</td>
+</tr>
+<tr>
+<td><code>list-endpoint-response-items</code>, <code>-total</code>, <code>-limit</code>, <code>-offset</code></td>
+<td>error</td>
+<td>A list response lacks that property. <code>$ref</code>s within the document are followed, and a <code>$ref</code> to the framework&#39;s <code>pagination.yaml</code> gives all but <code>items</code>.</td>
+<td>Add the property, or <code>allOf</code> the shared <code>Pagination</code> beside <code>items</code>.</td>
+</tr>
+<tr>
+<td><code>list-endpoint-response-has-next</code></td>
+<td>warning</td>
+<td>A list response has no <code>hasNext</code>.</td>
+<td>Add it, or use the shared <code>Pagination</code>.</td>
+</tr>
+<tr>
+<td><code>list-endpoint-items-array</code></td>
+<td>error</td>
+<td>A list response&#39;s <code>items</code> isn&#39;t an array.</td>
+<td>Make it <code>type: array</code>.</td>
+</tr>
+<tr>
+<td><code>post-request-body</code></td>
+<td>error</td>
+<td>A POST has no request body.</td>
+<td>Add one.</td>
+</tr>
+<tr>
+<td><code>post-201-response</code></td>
+<td>error</td>
+<td>A POST that creates a record has no <code>201</code> response.</td>
+<td>Add one, or mark an operation answered outside the contracts with <code>x-relationship: { type: external }</code>.</td>
+</tr>
+<tr>
+<td><code>post-location-header</code></td>
+<td>warning</td>
+<td>A POST&#39;s <code>201</code> response has no <code>Location</code> header.</td>
+<td>Add one, giving the new record&#39;s URL.</td>
+</tr>
+<tr>
+<td><code>patch-request-body</code></td>
+<td>error</td>
+<td>A PATCH has no request body.</td>
+<td>Add one.</td>
+</tr>
+<tr>
+<td><code>patch-200-response</code></td>
+<td>error</td>
+<td>A PATCH doesn&#39;t answer <code>200</code> with the record.</td>
+<td>Add a <code>200</code> response.</td>
+</tr>
+<tr>
+<td><code>update-takes-read-only-field</code></td>
+<td>error</td>
+<td>A PATCH takes a field the record marks <code>readOnly</code>, which the server sets.</td>
+<td>Take it off the update&#39;s schema; if a state machine sets it, change it through an action.</td>
+</tr>
+<tr>
+<td><code>delete-204-response</code></td>
+<td>error</td>
+<td>A DELETE doesn&#39;t answer <code>204</code>.</td>
+<td>Add a <code>204</code> response.</td>
+</tr>
+<tr>
+<td><code>get-single-404</code></td>
+<td>error</td>
+<td>A GET of one record doesn&#39;t answer <code>404</code>.</td>
+<td>Add a <code>404</code> response.</td>
+</tr>
+<tr>
+<td><code>shared-400-response</code>, <code>shared-404-response</code>, <code>shared-500-response</code></td>
+<td>warning</td>
+<td>A <code>400</code>, <code>404</code> or <code>500</code> response is written out instead of using the shared one.</td>
+<td><code>$ref</code> the framework&#39;s <code>components/responses.yaml</code>.</td>
+</tr>
+<tr>
+<td><code>operation-id-camel-case</code></td>
+<td>error</td>
+<td>An <code>operationId</code> isn&#39;t camelCase.</td>
+<td>Write it as a letter, then letters and digits, the first lower case, such as <code>listTickets</code>.</td>
+</tr>
+<tr>
+<td><code>event-stream-message-schema</code></td>
+<td>error</td>
+<td>A <code>text/event-stream</code> response&#39;s schema describes the stream as a string, not one event.</td>
+<td>Give the schema of each event&#39;s data, such as a <code>$ref</code> to the event.</td>
+</tr>
+<tr>
+<td><code>sort-without-x-sortable</code></td>
+<td>warning</td>
+<td>An operation declares a <code>sort</code> parameter but no <code>x-sortable</code>, so every sort is refused.</td>
+<td>Add <code>x-sortable</code> with the fields that may be sorted, or remove the parameter.</td>
+</tr>
+<tr>
+<td><code>sortable-param-required</code></td>
+<td>error</td>
+<td>An operation has <code>x-sortable</code> but no sort parameter.</td>
+<td>Add <code>$ref</code> to <code>SortParam</code>.</td>
+</tr>
+<tr>
+<td><code>sortable-field-unknown</code></td>
+<td>error</td>
+<td>A field in <code>x-sortable.fields</code> isn&#39;t on the list&#39;s item schema.</td>
+<td>Fix the name, or remove it.</td>
+</tr>
+<tr>
+<td><code>sortable-default-not-in-fields</code></td>
+<td>error</td>
+<td><code>x-sortable.default</code> names a field not in <code>fields</code>.</td>
+<td>Add it to <code>fields</code>, or change the default.</td>
+</tr>
+<tr>
+<td><code>sortable-tie-breaker-unknown</code></td>
+<td>error</td>
+<td><code>x-sortable.tieBreaker</code> isn&#39;t on the list&#39;s item schema.</td>
+<td>Fix the name.</td>
+</tr>
+<tr>
+<td><code>sortable-sensitive-field</code></td>
+<td>warning</td>
+<td>A sortable field looks sensitive: it&#39;s marked <code>x-pii</code> or has an <code>x-data-classification</code>, or has a name such as <code>email</code> or <code>dateOfBirth</code>. Sort order can reveal a value even when the field isn&#39;t returned.</td>
+<td>Remove it from <code>fields</code>, or leave it if sorting by it is intended.</td>
+</tr>
+<tr>
+<td><code>top-level-security</code></td>
+<td>error</td>
+<td>A domain API&#39;s top-level <code>security</code> names a scheme that isn&#39;t one of the framework&#39;s shared ones, which release sets.</td>
+<td>Remove it, change the shared schemes with an overlay, or set <code>security</code> on the operations that differ.</td>
+</tr>
+<tr>
+<td><code>adapter-name-and-mark</code></td>
+<td>warning</td>
+<td>An API is named as an <a href="adapters.html">adapter</a> (<code>…-adapter-openapi.yaml</code>) but not marked one with a root <code>x-relationship: { type: external }</code>, or the other way around.</td>
+<td>Name and mark it both, or neither.</td>
+</tr>
+<tr>
+<td><code>invalid-example</code></td>
+<td>error</td>
+<td>An example under <code>components.examples</code> doesn&#39;t match the schema its name gives: <code>TicketExample1</code> is a <code>Ticket</code>.</td>
+<td>Change the example, or the schema.</td>
+</tr>
+</tbody></table>
+<h4 id="fixing-an-example">Fixing an example</h4>
+<p>The message after <code>invalid-example</code> says what doesn&#39;t match:</p>
+<ul>
+<li><code>must NOT have unevaluated properties</code> (or <code>additional properties</code>): the
+example has a property the schema doesn&#39;t. Remove it, or add it to the
+schema.</li>
+<li><code>must have required property &#39;name&#39;</code>: add the field to the example.</li>
+<li><code>/name: must be string</code>: use the type the schema declares (<code>&quot;Printer jam&quot;</code>,
+not <code>42</code>).</li>
+<li><code>/status: must be one of open, resolved</code>: use one of the values listed.</li>
+</ul>
+<h3 id="state-machines">State machines</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it means</th>
+<th>How to fix it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>unknown-object</code></td>
+<td>error</td>
+<td>A machine&#39;s <code>object</code> isn&#39;t a schema in any API.</td>
+<td>Fix the name, or add the resource.</td>
+</tr>
+<tr>
+<td><code>resource-not-nested</code></td>
+<td>error</td>
+<td>A machine governs a resource that isn&#39;t nested under its object&#39;s path.</td>
+<td>Nest the resource under the object, or govern it from a machine of its own.</td>
+</tr>
+<tr>
+<td><code>unknown-state</code></td>
+<td>error</td>
+<td>A transition&#39;s <code>from</code> or <code>to</code> isn&#39;t one of the machine&#39;s states.</td>
+<td>Fix the name, or add the state.</td>
+</tr>
+<tr>
+<td><code>duplicate-id</code></td>
+<td>error</td>
+<td>Two states, actions, procedures, guards or emitted events in one machine have the same id.</td>
+<td>Rename one.</td>
+</tr>
+<tr>
+<td><code>unknown-guard</code></td>
+<td>error</td>
+<td>A guard condition names a guard neither this file nor the framework declares.</td>
+<td>Fix the name, or declare the guard.</td>
+</tr>
+<tr>
+<td><code>invalid-actor-role</code></td>
+<td>error</td>
+<td>An actor role isn&#39;t a value of the set&#39;s <code>RoleType</code> enum.</td>
+<td>Fix the role, or add it to <code>RoleType</code> with an overlay.</td>
+</tr>
+<tr>
+<td><code>missing-role-vocabulary</code></td>
+<td>error</td>
+<td>The set has no <code>RoleType</code> enum, so roles can&#39;t be checked.</td>
+<td>Validate the built set, which has the framework&#39;s.</td>
+</tr>
+<tr>
+<td><code>unknown-callable</code></td>
+<td>error</td>
+<td>A <code>call:</code> by name names no procedure or action.</td>
+<td>Fix the name, or declare it.</td>
+</tr>
+<tr>
+<td><code>unknown-param</code></td>
+<td>error</td>
+<td>A procedure reads <code>$params.x</code> for a parameter it doesn&#39;t declare.</td>
+<td>Declare it under <code>parameters:</code>.</td>
+</tr>
+<tr>
+<td><code>unknown-operation</code></td>
+<td>error</td>
+<td>A <code>call:</code> by <code>operationId</code>, or a scenario step, names no operation in the set.</td>
+<td>Fix the id.</td>
+</tr>
+<tr>
+<td><code>ambiguous-operation</code></td>
+<td>error</td>
+<td>A <code>call:</code> names an operation id more than one document declares.</td>
+<td>Give each operation its own id.</td>
+</tr>
+<tr>
+<td><code>unknown-call-path</code></td>
+<td>error</td>
+<td>A <code>call: { METHOD: path }</code> names no endpoint.</td>
+<td>Fix the path, or call by <code>operationId</code>.</td>
+</tr>
+<tr>
+<td><code>call-by-path-across-domains</code></td>
+<td>warning</td>
+<td>A call by path goes into another domain, so it skips that API and routing.</td>
+<td>Call the operation by its <code>operationId</code>.</td>
+</tr>
+<tr>
+<td><code>catch-never-runs</code></td>
+<td>error</td>
+<td><code>catch:</code> on a call that can&#39;t fail, such as a call to a procedure.</td>
+<td>Call the operation by its <code>operationId</code>, or remove <code>catch:</code>.</td>
+</tr>
+<tr>
+<td><code>bind-never-binds</code></td>
+<td>error</td>
+<td><code>bind:</code> on a call that answers nothing.</td>
+<td>Call the operation by its <code>operationId</code>, or remove <code>bind:</code>.</td>
+</tr>
+<tr>
+<td><code>unknown-endpoint</code></td>
+<td>error</td>
+<td>A context&#39;s <code>from:</code> names no endpoint.</td>
+<td>Fix the path.</td>
+</tr>
+<tr>
+<td><code>unknown-registry</code></td>
+<td>error</td>
+<td>A context&#39;s <code>from:</code> names a registry the domain doesn&#39;t have.</td>
+<td>Fix the domain or type.</td>
+</tr>
+<tr>
+<td><code>unknown-field</code></td>
+<td>error</td>
+<td><code>$variable.field</code> reads a field the bound schema doesn&#39;t have.</td>
+<td>Fix the field, or add it to the schema.</td>
+</tr>
+<tr>
+<td><code>invalid-enum-value</code></td>
+<td>error</td>
+<td>A CEL expression compares a field with a value its enum doesn&#39;t have.</td>
+<td>Use one of the values listed.</td>
+</tr>
+<tr>
+<td><code>invalid-push-enum-value</code></td>
+<td>error</td>
+<td>A step pushes a value onto a list field that its items&#39; enum doesn&#39;t have.</td>
+<td>Use one of the values listed.</td>
+</tr>
+<tr>
+<td><code>unknown-set-field</code></td>
+<td>error</td>
+<td>A <code>set:</code> step names a field the machine&#39;s object doesn&#39;t have.</td>
+<td>Fix the field, or add it.</td>
+</tr>
+<tr>
+<td><code>undeclared-emit</code></td>
+<td>error</td>
+<td>A step emits an event the machine doesn&#39;t declare under <code>emits</code>.</td>
+<td>Declare it under <code>emits</code>.</td>
+</tr>
+<tr>
+<td><code>emit-data</code></td>
+<td>error</td>
+<td>The data a step emits doesn&#39;t fit the schema the event declares.</td>
+<td>Change the data, or the event&#39;s schema.</td>
+</tr>
+<tr>
+<td><code>object-from-another-resource</code></td>
+<td>error</td>
+<td>A step reads <code>$object</code> in a handler for an event about another resource, where there is none.</td>
+<td>Read the record&#39;s id from <code>$this.subject</code> and its data from <code>$this.data</code>.</td>
+</tr>
+<tr>
+<td><code>transition-on-unrelated-event</code></td>
+<td>error</td>
+<td>A handler transitions on an event about a resource this machine&#39;s object doesn&#39;t relate to, or relates to through more than one field.</td>
+<td>Relate the fields with <code>x-relationship</code>, or drop <code>transition:</code> and work from <code>$this.subject</code>.</td>
+</tr>
+<tr>
+<td><code>unknown-ruleset</code></td>
+<td>error</td>
+<td>An <code>evaluate:</code> step names a ruleset its domain doesn&#39;t have.</td>
+<td>Fix the name; a step evaluates its own domain&#39;s rulesets.</td>
+</tr>
+<tr>
+<td><code>procedure-conditions</code></td>
+<td>error</td>
+<td>A procedure has <code>conditions:</code>, which never run.</td>
+<td>Write each as an <code>if:</code> step with a CEL condition.</td>
+</tr>
+<tr>
+<td><code>json-logic-expression</code></td>
+<td>error</td>
+<td>A condition is JSON Logic, which contracts no longer take.</td>
+<td>Write it as CEL; the message gives the CEL to write.</td>
+</tr>
+<tr>
+<td><code>renamed-key</code></td>
+<td>error</td>
+<td>A machine has <code>events:</code>, now <code>on:</code>.</td>
+<td>Rename it <code>on:</code>.</td>
+</tr>
+<tr>
+<td><code>extends-removed</code></td>
+<td>error</td>
+<td>A state machine has <code>extends:</code>, which is no longer read.</td>
+<td>Remove it, and declare guards and procedures in the document.</td>
+</tr>
+<tr>
+<td><code>deprecated-events-spec</code></td>
+<td>warning</td>
+<td><code>eventsSpec</code> is ignored.</td>
+<td>Remove it; declare events under <code>emits:</code>.</td>
+</tr>
+<tr>
+<td><code>deprecated-api-spec</code></td>
+<td>warning</td>
+<td><code>apiSpec</code> is ignored: a machine attaches to the resource named for its object.</td>
+<td>Remove it.</td>
+</tr>
+<tr>
+<td><code>deprecated-call-body</code></td>
+<td>warning</td>
+<td>A call has <code>body:</code>, which is deprecated.</td>
+<td>Write <code>requestBody: { payload: … }</code>.</td>
+</tr>
+<tr>
+<td><code>deprecated-schema-response</code></td>
+<td>warning</td>
+<td>An action has <code>schema.response</code>, which is deprecated.</td>
+<td>Write <code>response: { schema, payload }</code>.</td>
+</tr>
+</tbody></table>
+<h3 id="events">Events</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it means</th>
+<th>How to fix it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>event-name-shape</code></td>
+<td>error</td>
+<td>An event type isn&#39;t <code>{domain}.{resource}.{event}</code>, with the resource and event in snake_case. A version suffix such as <code>.v2</code> is allowed.</td>
+<td>Rename it, such as <code>tickets.ticket.opened</code>.</td>
+</tr>
+<tr>
+<td><code>emit-type-undeclared</code></td>
+<td>error</td>
+<td>A machine emits an event type the set doesn&#39;t document.</td>
+<td>Declare it under the machine&#39;s <code>emits</code>, or in an AsyncAPI document.</td>
+</tr>
+<tr>
+<td><code>subscription-type-undeclared</code></td>
+<td>error</td>
+<td>A machine listens for an event type the set doesn&#39;t document.</td>
+<td>Fix the type, or declare the event where it&#39;s sent.</td>
+</tr>
+<tr>
+<td><code>duplicate-channel</code></td>
+<td>error</td>
+<td>Two AsyncAPI documents declare the same event.</td>
+<td>Declare it in one, and <code>$ref</code> it from the other.</td>
+</tr>
+<tr>
+<td><code>channel-generated</code></td>
+<td>error</td>
+<td>An AsyncAPI document declares an event the build generates.</td>
+<td>Remove it from the document.</td>
+</tr>
+</tbody></table>
+<h3 id="rules-1">Rules</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it means</th>
+<th>How to fix it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>cel-syntax</code></td>
+<td>error</td>
+<td>An expression isn&#39;t valid CEL.</td>
+<td>Fix the expression; the message says what&#39;s wrong.</td>
+</tr>
+<tr>
+<td><code>no-cycles</code></td>
+<td>error</td>
+<td>Facts depend on each other in a cycle.</td>
+<td>Break the cycle.</td>
+</tr>
+<tr>
+<td><code>no-unreachable</code></td>
+<td>error</td>
+<td>A fact isn&#39;t used and isn&#39;t an output.</td>
+<td>Use it, add it to <code>outputs</code>, or remove it.</td>
+</tr>
+<tr>
+<td><code>duplicate-fact</code></td>
+<td>error</td>
+<td>A fact is declared more than once.</td>
+<td>Remove the copy.</td>
+</tr>
+<tr>
+<td><code>constants-input</code></td>
+<td>error</td>
+<td>An input is named <code>constants</code>, which hides the ruleset&#39;s constants.</td>
+<td>Rename the input.</td>
+</tr>
+<tr>
+<td><code>fact-shadows-input</code></td>
+<td>error</td>
+<td>A fact&#39;s path starts with an input&#39;s name.</td>
+<td>Rename the fact.</td>
+</tr>
+<tr>
+<td><code>fact-is-a-group</code></td>
+<td>error</td>
+<td>A path is both a fact and a group of facts.</td>
+<td>Rename one.</td>
+</tr>
+<tr>
+<td><code>per-item-without-list</code></td>
+<td>error</td>
+<td>A fact is on the items of something that isn&#39;t a list fact.</td>
+<td>Declare the list with <code>as</code>, naming its items.</td>
+</tr>
+<tr>
+<td><code>as-name-in-use</code></td>
+<td>error</td>
+<td>A list&#39;s <code>as</code> name is already an input, a fact or another name in scope.</td>
+<td>Choose another name.</td>
+</tr>
+<tr>
+<td><code>item-field-name-in-use</code></td>
+<td>error</td>
+<td>A per-item fact has the name of a field the items already have.</td>
+<td>Rename the fact.</td>
+</tr>
+</tbody></table>
+<h3 id="other-contracts">Other contracts</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it means</th>
+<th>How to fix it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>unknown-field-reference</code></td>
+<td>error</td>
+<td>An SLA type condition, a metric filter, a composition filter or an <code>x-derived</code> expression reads a field the resource doesn&#39;t have.</td>
+<td>Fix the field.</td>
+</tr>
+<tr>
+<td><code>bare-field-reference</code></td>
+<td>error</td>
+<td>An expression reads a field without its record, such as <code>status</code> for <code>object.status</code>.</td>
+<td>Write the record&#39;s name first; use <code>has(object.field)</code> to test for it.</td>
+</tr>
+<tr>
+<td><code>unknown-metric-dimension</code></td>
+<td>error</td>
+<td>A metric&#39;s dimension isn&#39;t a field of the resource it counts.</td>
+<td>Fix the dimension.</td>
+</tr>
+<tr>
+<td><code>not-a-catalog</code></td>
+<td>error</td>
+<td>An entry in a config document isn&#39;t a catalog.</td>
+<td>Write it as <code>{ resource: Name, entries: [...] }</code>.</td>
+</tr>
+<tr>
+<td><code>unknown-config-resource</code></td>
+<td>error</td>
+<td>A catalog seeds a resource no API in its domain serves.</td>
+<td>Fix the resource name.</td>
+</tr>
+<tr>
+<td><code>config-resource-without-source</code></td>
+<td>error</td>
+<td>A resource a catalog seeds has no <code>source</code> field.</td>
+<td>Add <code>source</code>, referring to the framework&#39;s <code>ConfigSource</code>.</td>
+</tr>
+<tr>
+<td><code>unknown-annotation-schema-key</code>, <code>-operations-key</code>, <code>-state-machine-key</code>, <code>-registry-key</code>, <code>-events-key</code>, <code>-facts-key</code></td>
+<td>error</td>
+<td>A key in that section of an annotations document names no field, action, state, registry entry, event or fact.</td>
+<td>Fix the key.</td>
+</tr>
+<tr>
+<td><code>registry-domains</code></td>
+<td>error</td>
+<td><code>registryDomains</code> lists a type under two domains, or under one that has no such registry.</td>
+<td>List it under the one domain that has it.</td>
+</tr>
+<tr>
+<td><code>unknown-registry-citation</code></td>
+<td>error</td>
+<td>An annotation cites a registry its domain doesn&#39;t have, or an entry the registry doesn&#39;t have.</td>
+<td>Fix the id, or cite the right domain&#39;s registry with <code>registryDomains</code>.</td>
+</tr>
+<tr>
+<td><code>arazzo-shape</code></td>
+<td>error</td>
+<td>A scenario is missing something Arazzo needs, such as a step&#39;s <code>stepId</code>, or names a source it doesn&#39;t declare.</td>
+<td>Add or fix what the message names.</td>
+</tr>
+<tr>
+<td><code>unknown-source</code></td>
+<td>error</td>
+<td>A scenario&#39;s source names a file the set doesn&#39;t have.</td>
+<td>Fix the URL.</td>
+</tr>
+<tr>
+<td><code>unknown-workflow</code></td>
+<td>error</td>
+<td>A scenario step or dependency names a workflow that isn&#39;t there.</td>
+<td>Fix the id.</td>
+</tr>
+<tr>
+<td><code>unknown-step</code></td>
+<td>error</td>
+<td>A scenario refers to a step that isn&#39;t an earlier step in its workflow.</td>
+<td>Fix the step id, or reorder the steps.</td>
+</tr>
+<tr>
+<td><code>unknown-actor</code></td>
+<td>error</td>
+<td>A scenario step names an actor <code>info.x-actors</code> doesn&#39;t list.</td>
+<td>Add the actor, or fix the id.</td>
+</tr>
+</tbody></table>
+<h3 id="packages">Packages</h3>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Severity</th>
+<th>What it means</th>
+<th>How to fix it</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>unknown-package-settings</code></td>
+<td>error</td>
+<td><code>packages</code> in the set&#39;s <code>blueprint.yaml</code> has settings for a package the set doesn&#39;t use.</td>
+<td>Install the package, or remove its section.</td>
+</tr>
+<tr>
+<td><code>package-takes-no-settings</code></td>
+<td>error</td>
+<td>Settings are given for a package that takes none.</td>
+<td>Remove its section.</td>
+</tr>
+<tr>
+<td><code>package-settings-invalid</code></td>
+<td>error</td>
+<td>A package&#39;s settings don&#39;t match its <code>settingsSchema</code>.</td>
+<td>Fix the settings.</td>
+</tr>
+<tr>
+<td><code>settings-schema-invalid</code></td>
+<td>error</td>
+<td>A package&#39;s <code>settingsSchema</code> isn&#39;t a usable JSON Schema.</td>
+<td>Fix the schema, in that package.</td>
+</tr>
+<tr>
+<td><code>unpublished-file</code></td>
+<td>error</td>
+<td>A package needs a file that its <code>package.json</code> <code>files</code> leaves out, so it won&#39;t be published.</td>
+<td>Add it to <code>files</code>.</td>
+</tr>
+<tr>
+<td><code>validator-without-package</code></td>
+<td>error</td>
+<td>A <code>blueprint.yaml</code> lists validators, but its folder has no <code>package.json</code> with a name.</td>
+<td>Add a <code>package.json</code>.</td>
+</tr>
+<tr>
+<td><code>validator-package-not-installed</code></td>
+<td>error</td>
+<td>A package lists validators but isn&#39;t installed where validation runs.</td>
+<td>Install it, or validate where it&#39;s installed.</td>
+</tr>
+<tr>
+<td><code>validator-not-run</code>, <code>validator-failed</code>, <code>validator-output-invalid</code></td>
+<td>error</td>
+<td>A package&#39;s validator couldn&#39;t be run, exited with an error, or printed something that isn&#39;t a list of findings.</td>
+<td>Fix the validator, in that package.</td>
+</tr>
+<tr>
+<td><code>validator-unknown-document</code>, <code>validator-out-of-scope</code></td>
+<td>error</td>
+<td>A package&#39;s validator reported on a document that isn&#39;t in the set, or isn&#39;t one of its own package&#39;s types.</td>
+<td>Fix the validator, in that package.</td>
+</tr>
+</tbody></table>
+</div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<!-- the site's environments -->
+<script src="../../../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+<!-- the mock: control panel -->
+<script>
+(() => {
+  let reloaded = false;
+  try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
+  const scope = new URL('../../../mock/', location.href).href;
+  try {
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
+      // A switch, not a reload: the records go on (try-it/records.js reads this).
+      document.documentElement.dataset.environmentSwitched = '';
+      return;
+    }
+  } catch { /* not switching */ }
+  if (!reloaded) return;
+  // Each environment's keys have its name after the scope (scope#name).
+  const ours = (key, kind) => key === `${kind}:${scope}` || key.startsWith(`${kind}:${scope}#`);
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (['blueprint-mock-records', 'blueprint-mock-stubs', 'blueprint-mock-server', 'blueprint-mock-sign-in', 'blueprint-mock-activity'].some((kind) => ours(key, kind))
+        || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
+    }
+  } catch { /* nothing saved */ }
+})();
+</script>
+</body>
+</html>

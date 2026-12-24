@@ -1,0 +1,94 @@
+overlay: 1.0.0
+info:
+  title: TypeScript samples for packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/transcription/transcription-sessions-openapi.yaml
+actions:
+  - target: $.paths['/sessions'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.listSessions({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
+  - target: $.paths['/sessions'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.createSession({
+              body: {{$request.body}},
+            });
+  - target: $.paths['/sessions/{sessionId}'].get
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.getSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+            });
+  - target: $.paths['/sessions/{sessionId}/start'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.startSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+            });
+  - target: $.paths['/sessions/{sessionId}/pause'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.pauseSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/sessions/{sessionId}/resume'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.resumeSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
+  - target: $.paths['/sessions/{sessionId}/stop'].post
+    update:
+      x-codeSamples:
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.stopSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });

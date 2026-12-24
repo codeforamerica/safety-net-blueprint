@@ -17,8 +17,7 @@
  *
  * Usage: blueprint-validate --spec=<dir> [--routing=<file>]
  *
- * --spec is a build or a release. --resolved, its former name, still works,
- * with a warning, and will be removed in a future minor version.
+ * --spec is a build or a release.
  */
 
 import { resolve, dirname } from 'path';
@@ -33,7 +32,7 @@ function parseArgs() {
     routing: { type: 'string' },
     brief: { type: 'boolean', short: 'b', default: false },
     help: { type: 'boolean', short: 'h', default: false },
-  }, { deprecated: { resolved: 'spec' } });
+  });
   return { specDir: flags.spec ?? null, routing: flags.routing ?? null, brief: flags.brief, help: flags.help };
 }
 

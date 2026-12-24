@@ -44,7 +44,7 @@ describe('generate-postman-collection golden', () => {
     outFile = join(outDir, 'postman-collection.json');
     const result = spawnSync(
       process.execPath,
-      [SCRIPT, `--spec=${INPUTS}`, `--out=${outFile}`],
+      [SCRIPT, `--spec=${INPUTS}`, `--out=${outDir}`],
       { cwd: projectRoot, encoding: 'utf8' },
     );
     assert.equal(result.status, 0, `generate-postman-collection failed:\n${result.stderr}`);

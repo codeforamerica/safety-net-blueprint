@@ -19,16 +19,14 @@
  * the last page left (records.js), and leaves what it holds for the next.
  */
 
-import { environments, chosenEnvironment, chooseEnvironment } from './environments.js';
-import { signedIn, signOut, signIn, signInFromHeader, canSignIn } from './sign-in.js';
+import { signIn } from './sign-in.js';
 import { signInPrompt, ADAPTER_STYLE } from './adapter-panel.js';
 import { extract } from '@codeforamerica/blueprint-core/browser';
-import { startMock } from './start-mock.js';
+import { startMock, ORIGIN } from './start-mock.js';
 import { trailFor, eventLines, followedFrom, HAPPENED_STYLE } from './event-trail.js';
 import { activityOf, clearActivity } from './activity.js';
 import { WHAT_RAN_STYLE } from './what-ran.js';
 
-const ORIGIN = 'http://mock.invalid';
 
 const el = (tag, text = '', className = '') => {
   const node = document.createElement(tag);
@@ -39,7 +37,7 @@ const el = (tag, text = '', className = '') => {
 
 const STYLE = `
   #mock-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 1000; width: var(--mock-panel-width, 30rem); max-width: 100vw;
-    background: #fff; border-left: 1px solid #d9d6ee; overflow: auto; font: 14px/1.5 system-ui, sans-serif; color: #1a1a1a; display: none; }
+    background: #fff; border-left: 1px solid #d9d6ee; overflow: auto; font: 14px/1.5 var(--font-sans); color: #1a1a1a; display: none; }
   #mock-panel.open { display: block; }
   /* Narrow, docked along the bottom, the page above it its full width. */
   @media (max-width: 1200px) {
@@ -57,7 +55,7 @@ const STYLE = `
   #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
     border-radius: 2px; background: #b9b3e3; }
   #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
-  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: #2B1A78; }
+  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: var(--color-primary); }
   @media (max-width: 1200px) {
     #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
     #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
@@ -73,23 +71,45 @@ const STYLE = `
   #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
     border-radius: 2px; background: #b9b3e3; }
   #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
-  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: #2B1A78; }
+  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: var(--color-primary); }
   @media (max-width: 1200px) {
     #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
     #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
   }
-  /* The environment picker and sign-in, in the page's header beside the Try it switch. */
-  #try-it-where { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font: 12px system-ui, sans-serif; color: #fff; }
-  #try-it-where + #try-it-switch { margin-left: 8px; }
-  #try-it-where select { font: 600 12px system-ui, sans-serif; color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3);
-    border-radius: 4px; padding: 1px 4px; }
-  #try-it-where select option { color: #1a1a1a; }
-  #try-it-where .who { color: #C2C0E8; }
-  #try-it-where button { font: 600 12px system-ui, sans-serif; color: #fff; background: none; border: 1px solid rgba(255,255,255,.3);
-    border-radius: 4px; padding: 1px 8px; cursor: pointer; }
-  #try-it-where button:disabled { opacity: .5; cursor: default; }
+  #mock-panel .mp-head { position: static; flex: none; }
+    /* Side by side, each scrolling on its own. */
+    #mock-panel .mp-body { flex: 1; min-height: 0; overflow: auto; }
+  }
+  /* Drag handle on the panel's edge, like the sash between VS Code's panes. Fixed, so scrolling the panel doesn't move it. */
+  #mock-panel-resize { position: fixed; top: 0; bottom: 0; right: calc(var(--mock-panel-width, 30rem) - 4px); width: 8px;
+    cursor: col-resize; z-index: 1001; display: none; }
+  #mock-panel-resize.open { display: block; }
+  #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
+    border-radius: 2px; background: #b9b3e3; }
+  #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
+  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: var(--color-primary); }
+  @media (max-width: 1200px) {
+    #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
+    #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
+  }
+  #mock-panel .mp-head { position: static; flex: none; }
+    /* Side by side, each scrolling on its own. */
+    #mock-panel .mp-body { flex: 1; min-height: 0; overflow: auto; }
+  }
+  /* Drag handle on the panel's edge, like the sash between VS Code's panes. Fixed, so scrolling the panel doesn't move it. */
+  #mock-panel-resize { position: fixed; top: 0; bottom: 0; right: calc(var(--mock-panel-width, 30rem) - 4px); width: 8px;
+    cursor: col-resize; z-index: 1001; display: none; }
+  #mock-panel-resize.open { display: block; }
+  #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
+    border-radius: 2px; background: #b9b3e3; }
+  #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
+  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: var(--color-primary); }
+  @media (max-width: 1200px) {
+    #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
+    #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
+  }
   #mock-panel .mp-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px; background: #2B1A78; color: #fff; font-weight: 700; }
+    padding: 12px 16px; background: var(--color-primary); color: #fff; font-weight: 700; }
   #mock-panel .mp-close { background: none; border: 0; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
   #mock-panel .mp-body { padding: 16px; }
   #mock-panel .mp-about { margin: 0 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid #e2e2e2; }
@@ -99,7 +119,7 @@ const STYLE = `
   #mock-panel .mp-stats { border: 1px solid #e2e2e2; border-radius: 6px; padding: .7rem .9rem; margin: 0 0 1rem; }
   #mock-panel .mp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .1rem 1.2rem; }
   #mock-panel .mp-stat { display: flex; gap: .45rem; font-size: .82rem; color: #555; }
-  #mock-panel .mp-stat .n { font-family: ui-monospace, Menlo, monospace; min-width: 1.6rem; text-align: right; color: #1a1a1a; }
+  #mock-panel .mp-stat .n { font-family:var(--font-mono); min-width: 1.6rem; text-align: right; color: #1a1a1a; }
   #mock-panel .mp-lead { font-size: .95rem; font-weight: 600; color: #1a1a1a; }
   #mock-panel .mp-lead .n { color: #2b6cb0; min-width: 2.2rem; }
   #mock-panel .mp-headline { padding-bottom: .5rem; margin-bottom: .5rem; border-bottom: 1px solid #e2e2e2; }
@@ -111,10 +131,10 @@ const STYLE = `
   /* The send a reference page's "see in Activity" link opened. */
   #mock-panel details.happened-event.mp-picked > summary { background: #eeeaf8; border-radius: 3px; }
   #mock-panel .mp-filters { display: flex; gap: 4px; align-items: center; margin-bottom: .5rem; }
-  #mock-panel .mp-filter { font: 600 11px system-ui, sans-serif; padding: 1px 10px; border-radius: 3px; border: 1px solid #c7c4ea; background: #fff; color: #2B1A78; cursor: pointer; }
-  #mock-panel .mp-filter[aria-pressed="true"] { background: #2B1A78; color: #fff; border-color: #2B1A78; }
-  #mock-panel .mp-clear { margin-left: auto; font: 600 11px system-ui, sans-serif; padding: 1px 10px; border-radius: 3px;
-    border: 1px solid #2B1A78; background: #fff; color: #2B1A78; cursor: pointer; }
+  #mock-panel .mp-filter { font: 600 11px var(--font-sans); padding: 1px 10px; border-radius: 3px; border: 1px solid #c7c4ea; background: #fff; color: var(--color-primary); cursor: pointer; }
+  #mock-panel .mp-filter[aria-pressed="true"] { background: var(--color-primary); color: #fff; border-color: var(--color-primary); }
+  #mock-panel .mp-clear { margin-left: auto; font: 600 11px var(--font-sans); padding: 1px 10px; border-radius: 3px;
+    border: 1px solid var(--color-primary); background: #fff; color: var(--color-primary); cursor: pointer; }
 `;
 
 // How many events the log shows: the mock's list hands back at most this many at once.
@@ -139,9 +159,6 @@ const CONTRACTS = [
  *   reroute: () => Promise<void>, seeded: boolean, ms: number, keep: () => Promise<void>,
  *   changed?: () => Promise<unknown> } | null}
  */
-/** The environment picker and sign-in, in the page's header beside the Try it or Activity switch. */
-const WHERE_STYLE = `
-`;
 
 let host = null;
 let own = null;
@@ -390,96 +407,26 @@ function resizeHandle() {
 }
 
 /**
- * Where calls go and who makes them, in the page's header beside the Try it
- * switch: the environment, when the site has more than one to switch between,
- * and who's signed in, with Sign in where its contracts say how
- * (environments.js, sign-in.js). Shown while Try it is on.
- */
-function drawWhere() {
-  // A page with no Try it switch, the playground, draws its own (whereHeader).
-  const toggle = document.getElementById('try-it-switch');
-  if (!toggle) return;
-  document.getElementById('try-it-where')?.remove();
-  if (!panel?.classList.contains('open')) return;
-  const where = whereControls(options, drawWhere);
-  if (where) toggle.before(where);
-}
-
-/**
- * The environment picker and who's signed in, with Sign in or Sign out, for
- * a site as inEnvironment gave it. Null for a site with one environment and
- * no way to sign in.
- *
- * @param {{ contracts: object, scope: string }} site
- * @param {() => void} redraw - Draws them again, once someone signs in or out
- */
-function whereControls(site, redraw) {
-  const listed = environments();
-  const scheme = canSignIn(site);
-  if (listed.length < 2 && !scheme) return null;
-  const where = el('span');
-  where.id = 'try-it-where';
-  if (listed.length > 1) {
-    const base = site.scope.split('#')[0];
-    const picker = el('select');
-    for (const { name } of listed) picker.append(Object.assign(el('option', name), { value: name }));
-    picker.value = chosenEnvironment(base)?.name ?? listed[0].name;
-    picker.setAttribute('aria-label', 'Environment');
-    picker.title = 'Where calls go. Switching reloads the page in the one you pick; each keeps its own records.';
-    // The page reloads in the one picked, with its own records, as a portal's switch does.
-    picker.onchange = () => {
-      chooseEnvironment(base, picker.value);
-      try { sessionStorage.setItem(`blueprint-mock-switching:${base}`, '1'); } catch { /* this page only */ }
-      location.reload();
-    };
-    where.append(picker);
-  }
-  if (scheme) {
-    const who = signedIn(site);
-    const said = el('span', who ? `Signed in as ${who.name}` : 'Not signed in', 'who');
-    const button = Object.assign(el('button', who ? 'Sign out' : 'Sign in'), { type: 'button' });
-    button.onclick = async () => {
-      if (who) { signOut(site); redraw(); return; }
-      button.disabled = true;
-      try { await signInFromHeader(site); } catch (error) { said.textContent = `Not signed in: ${error.message}.`; }
-      redraw();
-    };
-    where.append(said, button);
-  }
-  return where;
-}
-
-/**
- * The header of a page that runs a mock of its own and sends to it itself,
- * the playground: the environment picker and sign-in beside its Activity
- * switch, as an API reference page has them beside Try it, shown all the
- * time. Returns how a call that needs the visitor signed in asks them first,
- * in `askIn`, as an operation's Try it panel does: for startMock's `ask`.
+ * How a call that needs the visitor signed in asks them first, in `askIn`,
+ * as an operation's Try it panel does: for startMock's `ask`, on a page that
+ * runs a mock of its own, the playground. Who's signed in shows in the top
+ * bar (top-bar.js), which hears them sign in.
  *
  * @param {{ contracts: object, scope: string }} site - As inEnvironment gave it
  * @param {HTMLElement} askIn - Where the request to sign in is shown
  * @returns {(call: { operationId: string, scheme: object }) => Promise<object|null>}
  */
-export function whereHeader(site, askIn) {
-  document.head.append(Object.assign(el('style'), { textContent: WHERE_STYLE + ADAPTER_STYLE }));
-  const draw = () => {
-    document.getElementById('try-it-where')?.remove();
-    const where = whereControls(site, draw);
-    if (!where) return;
-    const toggle = document.getElementById('activity-switch');
-    if (toggle) toggle.before(where);
-    else document.querySelector('.page-crumbs')?.append(where);
-  };
-  draw();
+export function askToSignIn(site, askIn) {
+  document.head.append(Object.assign(el('style'), { textContent: ADAPTER_STYLE }));
   return (call) => new Promise((done) => askIn.replaceChildren(signInPrompt({
     call,
     signIn: () => signIn(call.scheme, site),
-    done: (token) => { draw(); done(token); },
+    done,
   })));
 }
 
 const SWITCH_STYLE = `
-  #activity-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif; color: #fff;
+  #activity-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-sans); color: #fff;
     background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
   #activity-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; }
   #activity-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
@@ -508,7 +455,7 @@ export function activitySwitch(given) {
   const show = (on) => { document.documentElement.dataset.tryIt = on ? 'on' : 'off'; toggle.setAttribute('aria-checked', String(on)); };
   toggle.onclick = () => { const on = toggle.getAttribute('aria-checked') !== 'true'; show(on); setTryIt(on, given); };
   addEventListener('try-it', (event) => show(event.detail.on));
-  document.querySelector('.page-crumbs')?.append(toggle);
+  document.querySelector('.page-controls')?.append(toggle);
   show(false);
 }
 
@@ -523,7 +470,7 @@ export function activitySwitch(given) {
 export async function setTryIt(on, given) {
   options ??= given;
   if (!panel) {
-    document.head.append(Object.assign(el('style'), { textContent: STYLE + WHERE_STYLE + HAPPENED_STYLE + WHAT_RAN_STYLE }));
+    document.head.append(Object.assign(el('style'), { textContent: STYLE + HAPPENED_STYLE + WHAT_RAN_STYLE }));
     panel = el('aside');
     panel.id = 'mock-panel';
     panel.setAttribute('aria-label', 'Mock server');
@@ -542,7 +489,6 @@ export async function setTryIt(on, given) {
   }
   panel.classList.toggle('open', on);
   document.getElementById('mock-panel-resize')?.classList.toggle('open', on);
-  drawWhere();
   if (!on) return;
   render();
   if (!host && !own) {

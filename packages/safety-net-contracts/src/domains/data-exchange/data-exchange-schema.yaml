@@ -8,6 +8,7 @@ description: >
 
 $defs:
   ServiceType:
+    title: ServiceType
     type: string
     description: >
       The specific federal service interface being called. Each type has a
@@ -31,6 +32,7 @@ $defs:
       - incarceration_check
 
   ServiceCallResult:
+    title: ServiceCallResult
     type: object
     description: >
       The outcome of a single data exchange service call. Shared between the

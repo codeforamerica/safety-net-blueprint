@@ -11,7 +11,7 @@ import { parseArgs } from 'node:util';
 import { buildPortal } from '../src/portal.js';
 
 const USAGE = `
-Put a portal together: the explorer's site from a build, with environments a
+Put a portal together: the Explorer's site from a build, with environments a
 reader switches between, each from its release.
 
 Usage:
@@ -26,7 +26,8 @@ Options:
 
 Each release brings its contracts, its routing (config/routing.yaml) with the
 adapters it names, and its portal settings (config/portal.yaml): whether the
-page runs the mock, and the OAuth client it signs in as.
+page runs the mock, the OAuth client it signs in as, and a notice shown across
+the top of the page while that environment is picked.
 `.trim();
 
 let flags;

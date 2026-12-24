@@ -15,13 +15,14 @@ properties:
     description: Must reference the rules contract schema URI.
   domain:
     type: string
-    description: Domain namespace (e.g., intake, eligibility).
+    description: Domain namespace (e.g., tickets, orders).
   rulesets:
     type: object
     description: |
       Named ruleset declarations. Each key is the ruleset name (camelCase); the value declares the inputs, outputs, and facts for that ruleset.
     minProperties: 1
     additionalProperties:
+      title: Ruleset
       type: object
       description: |
         A named ruleset. Declares its inputs, outputs, and the facts that compute outputs from inputs via CEL expressions.
@@ -35,6 +36,7 @@ properties:
         endpoint:
           description: |
             Where the ruleset is evaluated. Every ruleset in the blueprint is reachable through its API, at the path it declares — there is no default, and no way to have none.
+          title: Endpoint
           type: object
           required:
             - path
@@ -43,32 +45,35 @@ properties:
             path:
               type: string
               description: |
-                The path within the domain. The full endpoint path is /{domain} followed by this, e.g. /intake for the intake domain.
+                The path within the domain. The full endpoint path is /{domain} followed by this, e.g. /tickets for the tickets domain.
                 Path parameters are not permitted. A ruleset is evaluated against the inputs in the request body and nothing binds a path segment to them, so a parameter in the path would be accepted and silently ignored — the path would promise resource hydration the endpoint does not perform. Pass the identifier as an input instead.
               format: uri-template
               pattern: ^(/[^/{}]+)+$
         inputs:
+          title: SchemaMap
           type: object
           description: |
             A map of named input declarations. Each key is the input name as it appears in fact expressions; the value is a JSON Schema definition or $ref.
             Two things about declared types affect the answers a ruleset gives, and neither is obvious from the type name alone.
-            `integer` means integer arithmetic. Division truncates, so an income of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a benefit calculation it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
-            Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a determination rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
-            Either format reaches an expression as a timestamp, so a fact reads it directly — `m.dateOfBirth.getFullYear()` — without converting first. A bare date is read at UTC midnight.
+            `integer` means integer arithmetic. Division truncates, so a quantity of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a price or a payment it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
+            Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a decision rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
+            Either format reaches an expression as a timestamp, so a fact reads it directly — `order.placedOn.getFullYear()` — without converting first. A bare date is read at UTC midnight.
           minProperties: 1
           additionalProperties:
+            title: SchemaOrRef
             description: |
               A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
               A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.
             type: object
         constants:
           description: |
-            Named values the ruleset's facts read as `constants.<name>` — a conversion factor, a threshold, a choice a state makes. They are not data: a caller doesn't send them, and a result resting on one is complete, not a placeholder. Fixed in the contract; a state changes one with an overlay. Each is an object so that where a value comes from can be declared later without changing its shape — evaluators read the value from the compiled graph, never from here.
+            Named values the ruleset's facts read as `constants.<name>` — a conversion factor, a threshold, a choice the deployment makes. They are not data: a caller doesn't send them, and a result resting on one is complete, not a placeholder. Fixed in the contract; a set changes one with an overlay. Each is an object so that where a value comes from can be declared later without changing its shape — evaluators read the value from the compiled graph, never from here.
           type: object
           minProperties: 1
           propertyNames:
             pattern: ^[a-zA-Z][a-zA-Z0-9]*$
           additionalProperties:
+            title: Constant
             type: object
             description: One named value a ruleset's facts read.
             required:
@@ -87,19 +92,21 @@ properties:
                   - array
                   - object
                 description: |
-                  What CEL sees the value as. `integer` is a whole number in integer arithmetic — compare it with another integer, such as an age; a number without a type is a double.
+                  What CEL sees the value as. `integer` is a whole number in integer arithmetic — compare it with another integer, such as a quantity; a number without a type is a double.
               description:
                 type: string
         outputs:
+          title: SchemaMap
           type: object
           description: |
             A map of named input declarations. Each key is the input name as it appears in fact expressions; the value is a JSON Schema definition or $ref.
             Two things about declared types affect the answers a ruleset gives, and neither is obvious from the type name alone.
-            `integer` means integer arithmetic. Division truncates, so an income of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a benefit calculation it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
-            Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a determination rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
-            Either format reaches an expression as a timestamp, so a fact reads it directly — `m.dateOfBirth.getFullYear()` — without converting first. A bare date is read at UTC midnight.
+            `integer` means integer arithmetic. Division truncates, so a quantity of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a price or a payment it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
+            Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a decision rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
+            Either format reaches an expression as a timestamp, so a fact reads it directly — `order.placedOn.getFullYear()` — without converting first. A bare date is read at UTC midnight.
           minProperties: 1
           additionalProperties:
+            title: SchemaOrRef
             description: |
               A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
               A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.
@@ -110,6 +117,7 @@ properties:
             Ordered list of fact declarations. Each fact is either an input alias or a derived fact with a CEL expression. The evaluator resolves facts in topological order — declaration order does not need to match dependency order.
           minItems: 1
           items:
+            title: Fact
             type: object
             description: |
               A single fact in the dependency graph. Derived facts declare a CEL expression that computes the fact's value from other facts or inputs.
@@ -151,12 +159,14 @@ properties:
                       - boolean
                       - object
                       - array
-                  - description: |
+                  - title: SchemaOrRef
+                    description: |
                       A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
                       A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.
                     type: object
 $defs:
   Ruleset:
+    title: Ruleset
     type: object
     description: |
       A named ruleset. Declares its inputs, outputs, and the facts that compute outputs from inputs via CEL expressions.
@@ -170,6 +180,7 @@ $defs:
       endpoint:
         description: |
           Where the ruleset is evaluated. Every ruleset in the blueprint is reachable through its API, at the path it declares — there is no default, and no way to have none.
+        title: Endpoint
         type: object
         required:
           - path
@@ -178,32 +189,35 @@ $defs:
           path:
             type: string
             description: |
-              The path within the domain. The full endpoint path is /{domain} followed by this, e.g. /intake for the intake domain.
+              The path within the domain. The full endpoint path is /{domain} followed by this, e.g. /tickets for the tickets domain.
               Path parameters are not permitted. A ruleset is evaluated against the inputs in the request body and nothing binds a path segment to them, so a parameter in the path would be accepted and silently ignored — the path would promise resource hydration the endpoint does not perform. Pass the identifier as an input instead.
             format: uri-template
             pattern: ^(/[^/{}]+)+$
       inputs:
+        title: SchemaMap
         type: object
         description: |
           A map of named input declarations. Each key is the input name as it appears in fact expressions; the value is a JSON Schema definition or $ref.
           Two things about declared types affect the answers a ruleset gives, and neither is obvious from the type name alone.
-          `integer` means integer arithmetic. Division truncates, so an income of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a benefit calculation it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
-          Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a determination rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
-          Either format reaches an expression as a timestamp, so a fact reads it directly — `m.dateOfBirth.getFullYear()` — without converting first. A bare date is read at UTC midnight.
+          `integer` means integer arithmetic. Division truncates, so a quantity of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a price or a payment it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
+          Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a decision rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
+          Either format reaches an expression as a timestamp, so a fact reads it directly — `order.placedOn.getFullYear()` — without converting first. A bare date is read at UTC midnight.
         minProperties: 1
         additionalProperties:
+          title: SchemaOrRef
           description: |
             A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
             A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.
           type: object
       constants:
         description: |
-          Named values the ruleset's facts read as `constants.<name>` — a conversion factor, a threshold, a choice a state makes. They are not data: a caller doesn't send them, and a result resting on one is complete, not a placeholder. Fixed in the contract; a state changes one with an overlay. Each is an object so that where a value comes from can be declared later without changing its shape — evaluators read the value from the compiled graph, never from here.
+          Named values the ruleset's facts read as `constants.<name>` — a conversion factor, a threshold, a choice the deployment makes. They are not data: a caller doesn't send them, and a result resting on one is complete, not a placeholder. Fixed in the contract; a set changes one with an overlay. Each is an object so that where a value comes from can be declared later without changing its shape — evaluators read the value from the compiled graph, never from here.
         type: object
         minProperties: 1
         propertyNames:
           pattern: ^[a-zA-Z][a-zA-Z0-9]*$
         additionalProperties:
+          title: Constant
           type: object
           description: One named value a ruleset's facts read.
           required:
@@ -222,19 +236,21 @@ $defs:
                 - array
                 - object
               description: |
-                What CEL sees the value as. `integer` is a whole number in integer arithmetic — compare it with another integer, such as an age; a number without a type is a double.
+                What CEL sees the value as. `integer` is a whole number in integer arithmetic — compare it with another integer, such as a quantity; a number without a type is a double.
             description:
               type: string
       outputs:
+        title: SchemaMap
         type: object
         description: |
           A map of named input declarations. Each key is the input name as it appears in fact expressions; the value is a JSON Schema definition or $ref.
           Two things about declared types affect the answers a ruleset gives, and neither is obvious from the type name alone.
-          `integer` means integer arithmetic. Division truncates, so an income of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a benefit calculation it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
-          Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a determination rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
-          Either format reaches an expression as a timestamp, so a fact reads it directly — `m.dateOfBirth.getFullYear()` — without converting first. A bare date is read at UTC midnight.
+          `integer` means integer arithmetic. Division truncates, so a quantity of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a price or a payment it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
+          Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a decision rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
+          Either format reaches an expression as a timestamp, so a fact reads it directly — `order.placedOn.getFullYear()` — without converting first. A bare date is read at UTC midnight.
         minProperties: 1
         additionalProperties:
+          title: SchemaOrRef
           description: |
             A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
             A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.
@@ -245,6 +261,7 @@ $defs:
           Ordered list of fact declarations. Each fact is either an input alias or a derived fact with a CEL expression. The evaluator resolves facts in topological order — declaration order does not need to match dependency order.
         minItems: 1
         items:
+          title: Fact
           type: object
           description: |
             A single fact in the dependency graph. Derived facts declare a CEL expression that computes the fact's value from other facts or inputs.
@@ -286,11 +303,13 @@ $defs:
                     - boolean
                     - object
                     - array
-                - description: |
+                - title: SchemaOrRef
+                  description: |
                     A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
                     A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.
                   type: object
   Constant:
+    title: Constant
     type: object
     description: One named value a ruleset's facts read.
     required:
@@ -309,10 +328,11 @@ $defs:
           - array
           - object
         description: |
-          What CEL sees the value as. `integer` is a whole number in integer arithmetic — compare it with another integer, such as an age; a number without a type is a double.
+          What CEL sees the value as. `integer` is a whole number in integer arithmetic — compare it with another integer, such as a quantity; a number without a type is a double.
       description:
         type: string
   Fact:
+    title: Fact
     type: object
     description: |
       A single fact in the dependency graph. Derived facts declare a CEL expression that computes the fact's value from other facts or inputs.
@@ -354,14 +374,16 @@ $defs:
               - boolean
               - object
               - array
-          - description: |
+          - title: SchemaOrRef
+            description: |
               A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
               A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.
             type: object
   Endpoint:
+    title: Endpoint
     type: object
     description: |
-      Places the ruleset's POST endpoint. The full path is the file-level domain followed by `path` — /intake/applications/evaluate-interview-flags. The request and response schemas are derived from the ruleset's inputs and outputs, and the endpoints are documented in an OpenAPI document the build generates beside the rules file.
+      Places the ruleset's POST endpoint. The full path is the file-level domain followed by `path` — /tickets/assess-priority. The request and response schemas are derived from the ruleset's inputs and outputs, and the endpoints are documented in an OpenAPI document the build generates beside the rules file.
     required:
       - path
     additionalProperties: false
@@ -369,25 +391,28 @@ $defs:
       path:
         type: string
         description: |
-          The path within the domain. The full endpoint path is /{domain} followed by this, e.g. /intake for the intake domain.
+          The path within the domain. The full endpoint path is /{domain} followed by this, e.g. /tickets for the tickets domain.
           Path parameters are not permitted. A ruleset is evaluated against the inputs in the request body and nothing binds a path segment to them, so a parameter in the path would be accepted and silently ignored — the path would promise resource hydration the endpoint does not perform. Pass the identifier as an input instead.
         format: uri-template
         pattern: ^(/[^/{}]+)+$
   SchemaMap:
+    title: SchemaMap
     type: object
     description: |
       A map of named input declarations. Each key is the input name as it appears in fact expressions; the value is a JSON Schema definition or $ref.
       Two things about declared types affect the answers a ruleset gives, and neither is obvious from the type name alone.
-      `integer` means integer arithmetic. Division truncates, so an income of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a benefit calculation it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
-      Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a determination rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
-      Either format reaches an expression as a timestamp, so a fact reads it directly — `m.dateOfBirth.getFullYear()` — without converting first. A bare date is read at UTC midnight.
+      `integer` means integer arithmetic. Division truncates, so a quantity of 7 divided by 4 is 1, not 1.75. That is CEL's behavior for two integers and it is what the declaration asks for — in a price or a payment it is a policy choice, not a rounding detail. A fact that wants real division converts explicitly: `double(x) / 4.0`.
+      Prefer `format: date` over `date-time` for temporal inputs unless a rule genuinely depends on the time of day. Dates compare and subtract cleanly; instants carry timezone semantics a decision rarely wants, and the blueprint already puts time-of-day concerns in SLA definitions and state machine transitions rather than in rules.
+      Either format reaches an expression as a timestamp, so a fact reads it directly — `order.placedOn.getFullYear()` — without converting first. A bare date is read at UTC midnight.
     minProperties: 1
     additionalProperties:
+      title: SchemaOrRef
       description: |
         A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
         A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.
       type: object
   SchemaOrRef:
+    title: SchemaOrRef
     description: |
       A JSON Schema definition (inline) or a $ref to a shared schema. Cross-package references use canonical URIs (https://contracts.codeforamerica.org/core/schemas/...). Any object is structurally valid here — $ref resolution and schema correctness are checked by the validate pipeline.
       A $ref is followed when the graph is compiled, down to the individual field paths a fact can depend on, including through array items. A ref that cannot be resolved leaves the input as an opaque object, and a schema that refers to itself stops at the point of recursion.

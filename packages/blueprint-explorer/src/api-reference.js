@@ -15,20 +15,17 @@
  */
 
 import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync } from 'fs';
-import { resolve, dirname, relative, join } from 'path';
+import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { COLORS, FONT } from './lib/theme.js';
-import { esc, titleCase, breadcrumb, statusBadge, methodBadge, typeBadge, expandChip, headerMetaSubtitle, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref } from './lib/html.js';
+import { COLORS } from './lib/theme.js';
+import { esc, titleCase, groupedMenu, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref, titleBand, firstSentence } from './lib/html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
-import { twoColumnPage } from './lib/layout.js';
-import { specSourcePairs } from './lib/paths.js';
+import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
 import { dereferenceDoc } from './lib/dereference.js';
-import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
-import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
-import { toursIn } from './try-it/build.js';
-import { conversationDomain as domainOfConversation } from './playground/build.js';
-import { POINTER } from './lib/hidden-sections.js';
+import { OPERATION_STYLE, OPERATION_SCRIPT, renderCodeSamples } from './lib/operation-page.js';
+import { searchExample } from './lib/typescript.js';
+import { domainsFromContracts } from './context-map/resolve-config.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
 
@@ -65,29 +62,10 @@ function resolveDefRef(ref, fileMap) {
  */
 export async function build({ contentDir, docs, config }) {
 
-// The scenarios that show how each API works, by its file name, for its page
-// to link to: each API a scenario lists in sourceDescriptions, except one it
-// marks x-internal, which it only uses along the way.
-const fileOf = (path) => String(path ?? '').split(/[?#]/)[0].split('/').pop();
-const scenariosByFile = new Map();
-for (const tour of toursIn(docs)) {
-  const arazzo = docs.find((d) => d.relativePath === tour.path);
-  for (const source of arazzo?.content?.sourceDescriptions ?? []) {
-    if (source.type !== 'openapi' || source['x-internal'] === true) continue;
-    const listed = scenariosByFile.get(fileOf(source.url)) ?? [];
-    scenariosByFile.set(fileOf(source.url), [...listed, tour]);
-  }
-}
 const outDir = resolve(contentDir, 'api-reference');
-const hubHref = relative(outDir, join(contentDir, 'index.html'));
-const { name: projectName, repo, organization, playground } = config;
-// The context the playground's conversation is part of, when the site has one.
-const conversationDomain = playground?.moments?.conversation ? domainOfConversation(docs) : null;
+const { name: projectName } = config;
 mkdirSync(outDir, { recursive: true });
 readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
-
-// Resolved source files this tool reads — shown in each page's header metadata.
-const SOURCE_SUFFIXES = ['openapi', 'state-machine'];
 
 // Every component library merged, then partitioned by what OpenAPI says each
 // object is. Matching on shape rather than on a filename or a per-file type
@@ -312,13 +290,13 @@ function renderOneOfBlock(variants, discriminatorProp, depth, rawSchemas, fileMa
     </details>`;
   }).join('');
   const typeChip = typeName
-    ? `<span style="font-family:monospace;font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeName)}</span>`
+    ? `<span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeName)}</span>`
     : '';
   return `<div style="padding:7px 0;">
     <details>
       <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
         <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">(one of)</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:#aaa;">(one of)</span>
         ${typeChip}
       </summary>
       <div class="nested">${variantsHtml}</div>
@@ -360,12 +338,12 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     const itemRefName = rawItemRef ? (namedPropRef({ '$ref': rawItemRef })?.name ?? null) : null;
     const itemTypeLabel = itemRefName ?? typeStr(items);
     const innerHtml = renderProps(items, depth + 1, rawSchemas, itemRefName ? (rawSchemas?.[itemRefName] ?? null) : rawItems, fileMap, fieldPath, dataDictHref, validPaths);
-    const typeChip = `<span style="font-family:monospace;font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(itemTypeLabel)}</span>`;
+    const typeChip = `<span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(itemTypeLabel)}</span>`;
     return `<div style="padding:7px 0;">
       <details>
         <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
           <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-          <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">[] items</span>
+          <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:#aaa;">[] items</span>
           ${typeChip}
         </summary>
         ${innerHtml
@@ -409,17 +387,17 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     // Simple scalar map — no meaningful inner content, show as flat note
     if (!innerHtml) {
       return `<div style="padding:7px 0;display:flex;align-items:baseline;gap:6px;">
-        <span style="font-family:monospace;font-size:11px;color:#aaa;">{ [key: string]:</span>
-        <span style="font-family:monospace;font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
-        <span style="font-family:monospace;font-size:11px;color:#aaa;">}</span>
+        <span style="font-family:var(--font-mono);font-size:11px;color:#aaa;">{ [key: string]:</span>
+        <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
+        <span style="font-family:var(--font-mono);font-size:11px;color:#aaa;">}</span>
       </div>`;
     }
     return `<div style="padding:7px 0;">
       <details>
         <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
           <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-          <span style="font-family:monospace;font-size:12px;font-weight:600;color:#aaa;">* (any key)</span>
-          <span style="font-family:monospace;font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
+          <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:#aaa;">* (any key)</span>
+          <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
         </summary>
         <div class="nested">${innerHtml}</div>
       </details>
@@ -454,7 +432,7 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
       const dataDictPath = (validPaths && !validPaths.has(innerPath)) ? null : innerPath;
       const nameHtml = (dataDictHref && dataDictPath)
         ? fieldNameLink(name, `${dataDictHref}#field-${encodeURIComponent(dataDictPath)}`)
-        : `<span style="font-family:monospace;font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
+        : `<span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
       return `<div style="padding:7px 0;">
         <details>
           <summary class="field-summary">
@@ -505,7 +483,7 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     const dataDictPath = (validPaths && !validPaths.has(innerPath)) ? null : innerPath;
     const nameHtml = (dataDictHref && dataDictPath)
       ? fieldNameLink(name, `${dataDictHref}#field-${encodeURIComponent(dataDictPath)}`)
-      : `<span style="font-family:monospace;font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
+      : `<span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
 
     // An object's own fields start folded away, its names previewed.
     if (hasCh) {
@@ -596,7 +574,7 @@ function localResponseRef(rawResponse) {
   return null;
 }
 
-const CHIP_STYLE = `display:inline-flex;align-items:center;gap:4px;font-family:monospace;font-size:12px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:2px 8px;text-decoration:none;cursor:pointer;`;
+const CHIP_STYLE = `display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:2px 8px;text-decoration:none;cursor:pointer;`;
 
 function responseLink(name, eid = '') {
   return eid
@@ -613,9 +591,24 @@ const PARAM_GROUPS = [['path', 'Path parameters'], ['query', 'Query parameters']
  * Parameters as a list, grouped by where each goes, as most API docs show
  * them: name, type and whether it's required on one line, the description
  * beneath. A long description shows its first paragraph, with the rest a
- * click away.
+ * click away. A note for a parameter, by its name, follows its description.
  */
-function renderParams(params, paramNameByKey = new Map(), rawParams = []) {
+/**
+ * A description's first paragraph, and the rest behind More, so a long one
+ * doesn't push what follows out of sight: `{ first, more }`, each HTML, either
+ * empty.
+ *
+ * @param {string|undefined} description - Markdown
+ */
+function firstThenMore(description) {
+  const [first, ...rest] = (description ?? '').trim().split(/\n\s*\n/);
+  return {
+    first: first ? renderMarkdown(first) : '',
+    more: rest.length ? `<details class="more"><summary>More</summary>${renderMarkdown(rest.join('\n\n'))}</details>` : '',
+  };
+}
+
+function renderParams(params, paramNameByKey = new Map(), rawParams = [], notes = {}) {
   if (!params?.length) return '';
 
   const item = (p, i) => {
@@ -625,15 +618,15 @@ function renderParams(params, paramNameByKey = new Map(), rawParams = []) {
     const schema  = p.schema ?? {};
     // A named schema by its name; the page has no section to link it to.
     const type    = refName ? `<span class="schema-name">${esc(refName)}</span>` : fieldType(typeStr(schema), schema.format);
-    const [first, ...rest] = (p.description ?? '').trim().split(/\n\s*\n/);
-    const more    = rest.length ? `<details class="more"><summary>More</summary>${renderMarkdown(rest.join('\n\n'))}</details>` : '';
+    const { first, more } = firstThenMore(p.description);
     return `<div class="param" data-param="${esc(p.name ?? '')}" data-in="${esc(p.in ?? '')}"${p.required ? ' data-required' : ''}>
       <div class="field-head">
         <code class="fname">${esc(p.name ?? '')}</code>
         ${type}
         ${p.required ? REQUIRED : ''}
       </div>
-      ${first ? `<div class="fdesc">${renderMarkdown(first)}</div>` : ''}
+      ${first ? `<div class="fdesc">${first}</div>` : ''}
+      ${notes[p.name] ?? ''}
       ${more}
       ${renderEnumValues(schema.enum)}
     </div>`;
@@ -773,8 +766,10 @@ function endpointId(method, path) {
 function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map(), rawSchemas = null, fileMap = null, dataDictHref = null, validPaths = null, domainSlug = '', prefixOf = () => null, tryFile = null) {
   const id       = endpointId(method, path);
   const params   = op.parameters ?? [];
+  // Its first paragraph, the rest behind More, as a parameter's is.
+  const desc     = firstThenMore(op.description);
   const descHtml = op.description
-    ? `<div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;">${renderMarkdown(op.description)}</div>`
+    ? `<div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;">${desc.first}${desc.more}</div>`
     : '';
 
   // What a success answers with: beside the body's name when there's a
@@ -816,9 +811,13 @@ function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map()
         ${relBadge}`,
     docsHtml: `${descHtml}
         ${returnsLine}
-        ${renderParams(params, paramNameByKey, rawOp?.parameters ?? [])}
+        ${renderParams(params, paramNameByKey, rawOp?.parameters ?? [], {
+    // A search is easier built with the client's helpers than written by hand.
+    q: `<div class="fdesc">With the TypeScript client, build it with its helpers, from <code>'./generated'</code>: <code>${esc(searchExample(op.responses?.['200']?.content?.['application/json']?.schema))}</code></div>`,
+  })}
         ${renderRequestBody(op.requestBody, rawOp?.requestBody, rawSchemas, fileMap, dataDictHref, validPaths, domainSlug, prefixOf, returns)}`,
-    sideHtml: renderResponses(op.responses, rawOp?.responses ?? {}, rawSchemas, fileMap, dataDictHref, validPaths, domainSlug, prefixOf),
+    sideHtml: `${renderCodeSamples(op['x-codeSamples'])}
+        ${renderResponses(op.responses, rawOp?.responses ?? {}, rawSchemas, fileMap, dataDictHref, validPaths, domainSlug, prefixOf)}`,
   });
 }
 
@@ -891,7 +890,6 @@ function buildDomainPage(domain, entries) {
   const dataDictFile = resolve(contentDir, 'data-dictionaries', `${dictSlug}.html`);
   const dataDictHref = existsSync(dataDictFile) ? `../data-dictionaries/${dictSlug}.html` : null;
   const dictionary = readDictionary(resolve(contentDir, 'data-dictionaries', `${dictSlug}-field-inventory.yaml`));
-  const metaSubtitle = headerMetaSubtitle(domain, entries.flatMap((e) => specSourcePairs(e.slug, docs, { include: SOURCE_SUFFIXES }, repo)));
 
   // One document's title and description; the page's own when it has one document.
   const info       = entries.length === 1 ? (primary.spec.info ?? {}) : { ...(primary.spec.info ?? {}), title: titleCase(domain), description: null };
@@ -1029,55 +1027,24 @@ function buildDomainPage(domain, entries) {
   // Operations are sent from the documents they're in, where the page has them.
   const tryFile = entries.some((e) => e.doc) ? true : null;
 
-  const headerHtml = `<div style="background:${COLORS.darkBlue};color:${COLORS.white};">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">${esc(info.title ?? slug)}</span>
-      <span style="font-size:11px;font-family:monospace;color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:3px;">v${esc(info.version ?? '')}</span>
-      ${statusBadge(info['x-status'])}
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">${total} endpoint${total !== 1 ? 's' : ''}</span>
-    </div>
-    ${metaSubtitle}
-  </div>`;
+  // A context's page: its tabs say where it is, and end with its count.
+  const contextEnd = `${total} endpoint${total !== 1 ? 's' : ''}`;
 
   // Where operations have code, each shows the server it calls, so the page
   // doesn't repeat it above them.
   const baseUrl = serverUrl && !tryFile
     ? `<div style="margin-top:10px;font-size:11px;color:#888;">Base URL: <code style="font-size:11px;color:#555;background:#f0f0f0;padding:1px 5px;border-radius:3px;">${esc(serverUrl)}</code></div>`
     : '';
-  // Links to the scenarios that call this API, to see it work.
-  const scenarios = [...new Map(entries.filter((e) => e.doc)
-    .flatMap((e) => scenariosByFile.get(fileOf(e.doc.relativePath)) ?? [])
-    .map((tour) => [tour.path, tour])).values()];
-  // And to the playground's conversation, for the APIs of the context it's
-  // part of (playground/build.js), to try it live.
-  const tryLive = conversationDomain && entries.some((e) => e.doc?.domain === conversationDomain && !e.doc.adapter)
-    ? ` <a ${POINTER} ${NEEDS_ENVIRONMENTS} href="../playground/conversation.html">Try it live in the playground</a>`
-    : '';
-  const scenarioLinks = scenarios.length || tryLive
-    ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER} ${NEEDS_ENVIRONMENTS}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
-    : '';
-  // Each document's description, under its title when the page has several.
-  const described = entries.filter((e) => e.spec.info?.description);
-  const descriptions = described.map((e) => (entries.length === 1
-    ? `<div style="max-width:720px;">${renderMarkdown(e.spec.info.description)}</div>`
-    : `<div style="max-width:720px;margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.25rem;">${esc(e.spec.info.title ?? e.slug)}</h3>${renderMarkdown(e.spec.info.description)}</div>`)).join('');
-  const intro = descriptions || baseUrl || scenarioLinks
-    ? `<div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid ${COLORS.sandDark};">
-      ${descriptions}
-      ${scenarioLinks}
-      ${baseUrl}
-    </div>`
-    : '';
-  const mainHtml = `${intro}${sections}`;
+  // The endpoints come first: what the context is, its APIs' descriptions
+  // and the scenarios that show them working, is on its Overview
+  // (context-map/context-about.js).
+  const mainHtml = `${baseUrl ? `<div style="margin-bottom:1.5rem;">${baseUrl}</div>` : ''}${sections}`;
 
   const page = twoColumnPage({
     title: `${projectName} \u2014 ${esc(info.title ?? slug)}`,
-    breadcrumbs: [
-      { label: 'Explorer',      href: hubHref },
-      { label: 'API Reference', href: 'index.html'       },
-      { label: info.title ?? slug },
-    ],
-    headerHtml,
+    breadcrumbs: [],
+    headerHtml: '',
+    contextEnd,
     navHtml,
     mainHtml,
     navWidth: 260,
@@ -1100,12 +1067,6 @@ const markedAdapter = (page, doc) => (doc?.adapter
 
 // ── Index (landing) page ──────────────────────────────────────────────────
 
-/** A description's first sentence: its first paragraph up to the first full stop. */
-function firstSentence(description) {
-  const paragraph = String(description ?? '').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ');
-  return paragraph.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? paragraph;
-}
-
 function countEndpoints(spec) {
   return Object.values(spec.paths ?? {}).reduce((n, pathItem) => {
     if (!pathItem || typeof pathItem !== 'object') return n;
@@ -1113,88 +1074,52 @@ function countEndpoints(spec) {
   }, 0);
 }
 
+/**
+ * The APIs page: every context's APIs, one row each, opening the context's
+ * reference, with a menu of the contexts and their APIs on the left.
+ */
 function buildIndexPage(entries) {
-  // Group by x-domain; preserve insertion order (specs are already sorted).
-  // Adapters aren't public APIs: an adapter's page is built, for whoever implements it, and linked from its callers.
+  // By x-domain, in the order they come. Adapters aren't public APIs: an
+  // adapter is reached through the API it serves.
   const byDomain = new Map();
   for (const entry of entries.filter((e) => !e.doc?.adapter)) {
     const domain = entry.spec.info?.['x-domain'] ?? entry.slug;
     if (!byDomain.has(domain)) byDomain.set(domain, []);
     byDomain.get(domain).push(entry);
   }
+  // In the contexts' order, as every other menu has them.
+  const ordered = new Map([...byDomain].sort(([a], [b]) => a.localeCompare(b)));
 
-  const cardStyle = `display:block;background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;padding:1.25rem 1.25rem 1rem;text-decoration:none;`;
-  const hoverOn  = `this.style.borderColor='${COLORS.midBlue}';this.style.boxShadow='0 2px 8px rgba(86,80,190,0.1)'`;
-  const hoverOff = `this.style.borderColor='${COLORS.sandDark}';this.style.boxShadow=''`;
+  const navHtml = groupedMenu([...ordered].map(([domain, list]) => ({
+    label: titleCase(domain), href: `${domain}.html`, items: list.map(({ slug, spec }) => ({ label: spec.info?.title ?? slug, href: `${domain}.html` })),
+  })));
 
-  const cards = [...byDomain.entries()].map(([domain, domainEntries]) => {
-    // Use the "primary" spec (non-adapter, or first) for title/description/status
-    const primary = domainEntries.find(e => !e.doc?.adapter) ?? domainEntries[0];
-    const info    = primary.spec.info ?? {};
-    const totalEndpoints = domainEntries.reduce((n, e) => n + countEndpoints(e.spec), 0);
-    // The description's first sentence, however its lines wrap.
-    const desc    = firstSentence(info.description);
+  const rows = [...ordered].flatMap(([domain, list]) => list.map(({ slug, spec }) => `<tr class="content-item">
+      <td><a href="${esc(domain)}.html">${esc(titleCase(domain))}</a></td>
+      <td><a href="${esc(domain)}.html"><strong>${esc(spec.info?.title ?? slug)}</strong></a></td>
+      <td>${esc(firstSentence(spec.info?.description) ?? '')}</td>
+      <td style="white-space:nowrap;">${countEndpoints(spec)}</td>
+      <td style="white-space:nowrap;"><code>v${esc(spec.info?.version ?? '')}</code> ${statusBadge(spec.info?.['x-status'])}</td>
+    </tr>`)).join('');
 
-    const domainLabel = titleCase(domain);
+  const contexts = byDomain.size;
+  const headerHtml = titleBand({
+    title: 'APIs',
+    about: `Every API, by domain, for ${contexts} domain${contexts !== 1 ? 's' : ''}. Each opens its domain's reference.`,
+  });
 
-    const apiLinks = domainEntries.map(({ slug, spec }) => {
-      const apiTitle = spec.info?.title ?? slug;
-      const version  = spec.info?.version ?? '';
-      const badge    = statusBadge(spec.info?.['x-status']);
-      return `<a href="${esc(domain)}.html" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:${COLORS.text};" onmouseover="this.style.background='${COLORS.paleBlue}'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:${COLORS.midBlue};flex:1;">${esc(apiTitle)}</span>
-        <span style="font-size:10px;font-family:monospace;color:#aaa;flex-shrink:0;">v${esc(version)}</span>
-        ${badge}
-      </a>`;
-    }).join('');
-
-    return `<div style="${cardStyle}">
-      <div style="margin-bottom:0.25rem;">
-        <span style="font-size:1rem;font-weight:800;color:${COLORS.darkBlue};">${esc(domainLabel)}</span>
-      </div>
-      ${desc ? `<p style="font-size:12px;color:#666;line-height:1.5;margin-bottom:0.75rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${esc(desc)}</p>` : ''}
-      <div style="border:1px solid ${COLORS.sandDark};border-radius:4px;overflow:hidden;margin-top:0.5rem;">${apiLinks}</div>
-    </div>`;
-  }).join('');
-
-  const domainCount = byDomain.size;
-
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>${projectName} \u2014 API Reference</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: ${FONT}; background: ${COLORS.bg}; color: ${COLORS.text}; min-height: 100vh; }
-  </style>
-</head>
-<body>
-
-  ${breadcrumb([
-    { label: 'Explorer',      href: hubHref },
-    { label: 'API Reference' },
-  ])}
-
-  <div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:1.25rem 1.5rem 1.125rem;">
-    <h2 style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.2rem;">API Reference</h2>
-    <p style="font-size:0.8125rem;color:rgba(255,255,255,0.55);">Static reference for ${domainCount} contract domains. No running server required.</p>
-  </div>
-
-  <div style="max-width:1100px;margin:2rem auto;padding:0 1.5rem 4rem;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
-      ${cards}
-    </div>
-  </div>
-
-  <footer style="border-top:1px solid ${COLORS.sandDark};background:${COLORS.white};padding:1.5rem 2rem;text-align:center;font-size:12px;color:${COLORS.textLight};">
-    <a href="${repo?.url ?? '#'}" style="color:${COLORS.midBlue};text-decoration:none;">${projectName}</a>
-    &nbsp;·&nbsp; ${esc(organization?.name ?? 'Code for America')}
-  </footer>
-
-</body>
-</html>`;
+  return twoColumnPage({
+    title: `${projectName} \u2014 APIs`,
+    breadcrumbs: [],
+    headerHtml,
+    navHtml,
+    mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
+      <thead><tr><th>Domain</th><th>API</th><th>What it does</th><th>Endpoints</th><th>Version</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`,
+    navWidth: 240,
+    navSearch: true,
+    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
+  });
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────
@@ -1211,7 +1136,9 @@ for (const [domain, entries] of byDomainPage) {
   console.error(`  Written: ${domain}.html`);
 }
 
-const indexHtml = buildIndexPage(specs);
-writeFileSync(resolve(outDir, 'index.html'), indexHtml, 'utf8');
-console.error(`  Written: index.html`);
+// A site with one context has no index across contexts: its Reference tab is the list.
+if (domainsFromContracts(docs).length > 1) {
+  writeFileSync(resolve(outDir, 'index.html'), buildIndexPage(specs), 'utf8');
+  console.error(`  Written: index.html`);
+}
 } // end build()

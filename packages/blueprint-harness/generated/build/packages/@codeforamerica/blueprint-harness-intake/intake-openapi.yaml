@@ -49,6 +49,30 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/BadRequest
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${INTAKE_URL}/applications' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}' \
+              --data-urlencode 'status={{$request.query.status}}' \
+              --data-urlencode 'channel={{$request.query.channel}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listApplications({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+                status: '{{$request.query.status}}',
+                channel: '{{$request.query.channel}}',
+              },
+            });
     post:
       summary: Create an application
       operationId: createApplication
@@ -81,6 +105,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${INTAKE_URL}/applications' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createApplication({
+              body: {{$request.body}},
+            });
   /applications/{applicationId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -100,6 +137,18 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
     patch:
       summary: Update an application
       operationId: updateApplication
@@ -126,6 +175,22 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${INTAKE_URL}/applications/{{$request.path.applicationId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
     delete:
       summary: Delete a draft application
       operationId: deleteApplication
@@ -140,6 +205,18 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/Conflict
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl -X DELETE '${INTAKE_URL}/applications/{{$request.path.applicationId}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.deleteApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
   /applications/{applicationId}/income-verifications:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -163,6 +240,27 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${INTAKE_URL}/applications/{{$request.path.applicationId}}/income-verifications' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listIncomeVerifications({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
     post:
       summary: Record an income verification
       operationId: createIncomeVerification
@@ -191,6 +289,22 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/income-verifications' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createIncomeVerification({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
   /applications/{applicationId}/income-verifications/{incomeVerificationId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -216,6 +330,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/income-verifications/{{$request.path.incomeVerificationId}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getIncomeVerification({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                incomeVerificationId: '{{$request.path.incomeVerificationId}}',
+              },
+            });
   /applications/{applicationId}/incomes:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -239,6 +366,27 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${INTAKE_URL}/applications/{{$request.path.applicationId}}/incomes' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listApplicationIncomes({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
     post:
       summary: Report an income
       operationId: createApplicationIncome
@@ -267,6 +415,22 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/incomes' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createApplicationIncome({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
   /applications/{applicationId}/incomes/{incomeId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -292,6 +456,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/incomes/{{$request.path.incomeId}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationIncome({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                incomeId: '{{$request.path.incomeId}}',
+              },
+            });
     patch:
       summary: Update an income
       operationId: updateApplicationIncome
@@ -318,6 +495,23 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${INTAKE_URL}/applications/{{$request.path.applicationId}}/incomes/{{$request.path.incomeId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateApplicationIncome({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                incomeId: '{{$request.path.incomeId}}',
+              },
+              body: {{$request.body}},
+            });
   /applications/{applicationId}/interviews:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -341,6 +535,27 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listApplicationInterviews({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
     post:
       summary: Schedule an interview
       operationId: createApplicationInterview
@@ -369,6 +584,22 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createApplicationInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
   /applications/{applicationId}/interviews/{interviewId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -394,6 +625,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                interviewId: '{{$request.path.interviewId}}',
+              },
+            });
   /applications/{applicationId}/members:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -425,6 +669,29 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${INTAKE_URL}/applications/{{$request.path.applicationId}}/members' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listApplicationMembers({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Add a household member
       operationId: createApplicationMember
@@ -453,6 +720,22 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/members' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.createApplicationMember({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
   /applications/{applicationId}/members/{memberId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -473,6 +756,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/members/{{$request.path.memberId}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationMember({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                memberId: '{{$request.path.memberId}}',
+              },
+            });
     patch:
       summary: Update a household member
       operationId: updateApplicationMember
@@ -499,6 +795,23 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${INTAKE_URL}/applications/{{$request.path.applicationId}}/members/{{$request.path.memberId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateApplicationMember({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                memberId: '{{$request.path.memberId}}',
+              },
+              body: {{$request.body}},
+            });
     delete:
       summary: Remove a household member
       operationId: deleteApplicationMember
@@ -513,6 +826,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/Conflict
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl -X DELETE '${INTAKE_URL}/applications/{{$request.path.applicationId}}/members/{{$request.path.memberId}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.deleteApplicationMember({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                memberId: '{{$request.path.memberId}}',
+              },
+            });
   /applications/{applicationId}/submit:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -548,6 +874,18 @@ paths:
         domain: intake
         resource: Application
         id: submit
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/submit'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.submitApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
   /applications/{applicationId}/open:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -583,6 +921,18 @@ paths:
         domain: intake
         resource: Application
         id: open
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/open'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.openApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
   /applications/{applicationId}/close:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -626,6 +976,22 @@ paths:
         domain: intake
         resource: Application
         id: close
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/close' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.closeApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              body: {{$request.body}},
+            });
   /applications/{applicationId}/withdraw:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -661,6 +1027,18 @@ paths:
         domain: intake
         resource: Application
         id: withdraw
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/withdraw'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.withdrawApplication({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
   /applications/{applicationId}/interviews/{interviewId}/start:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -701,6 +1079,19 @@ paths:
         domain: intake
         resource: Interview
         id: start
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}/start'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.startInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                interviewId: '{{$request.path.interviewId}}',
+              },
+            });
   /applications/{applicationId}/interviews/{interviewId}/process-suggestions:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -742,6 +1133,19 @@ paths:
         domain: intake
         resource: Interview
         id: process-suggestions
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}/process-suggestions'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.processSuggestionsInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                interviewId: '{{$request.path.interviewId}}',
+              },
+            });
   /applications/{applicationId}/interviews/{interviewId}/complete:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -782,6 +1186,19 @@ paths:
         domain: intake
         resource: Interview
         id: complete
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}/complete'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.completeInterview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                interviewId: '{{$request.path.interviewId}}',
+              },
+            });
   /applications/{applicationId}/summary:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -805,6 +1222,18 @@ paths:
         type: composition
         domain: intake
         id: applicationSummary
+      x-codeSamples:
+        - lang: curl
+          source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/summary'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationSummary({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
   /applications/{applicationId}/interview-flags-inputs:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -828,6 +1257,18 @@ paths:
         type: composition
         domain: intake
         id: interviewFlagsInputs
+      x-codeSamples:
+        - lang: curl
+          source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interview-flags-inputs'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getInterviewFlagsInputs({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
   /applications/{applicationId}/review:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -851,6 +1292,31 @@ paths:
         type: composition
         domain: intake
         id: applicationReview
+      parameters:
+        - $ref: ../blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../blueprint-core/components/parameters.yaml#/OffsetParam
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationReview({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
+            });
   /applications/{applicationId}/review/demographics:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -873,6 +1339,29 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review/demographics' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationReviewDemographicsSection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
   /applications/{applicationId}/review/contact:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -895,6 +1384,29 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review/contact' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationReviewContactSection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
   /applications/{applicationId}/review-progress/{section}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -923,6 +1435,30 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.listReviewProgressBySection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     put:
       summary: Replace ReviewProgress state for a section
       operationId: replaceReviewProgressBySection
@@ -947,6 +1483,23 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PUT '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.replaceReviewProgressBySection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+              },
+              body: {{$request.body}},
+            });
     patch:
       summary: Update ReviewProgress state for a section
       operationId: updateReviewProgressBySection
@@ -971,6 +1524,23 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateReviewProgressBySection({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+              },
+              body: {{$request.body}},
+            });
   /applications/{applicationId}/review-progress/{section}/{itemId}:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -1001,6 +1571,20 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}/{{$request.path.itemId}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getReviewProgressByItem({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+                itemId: '{{$request.path.itemId}}',
+              },
+            });
     put:
       summary: Replace ReviewProgress state for a collection item
       operationId: replaceReviewProgressByItem
@@ -1025,6 +1609,24 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PUT '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}/{{$request.path.itemId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.replaceReviewProgressByItem({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+                itemId: '{{$request.path.itemId}}',
+              },
+              body: {{$request.body}},
+            });
     patch:
       summary: Update ReviewProgress state for a collection item
       operationId: updateReviewProgressByItem
@@ -1049,6 +1651,24 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}/{{$request.path.itemId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateReviewProgressByItem({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+                section: '{{$request.path.section}}', // intake.ApplicationReviewSections: 'demographics' | 'contact'
+                itemId: '{{$request.path.itemId}}',
+              },
+              body: {{$request.body}},
+            });
   /applications/{applicationId}/details:
     parameters:
       - $ref: "#/components/parameters/ApplicationIdParam"
@@ -1072,6 +1692,18 @@ paths:
         type: composition
         domain: intake
         id: applicationDetails
+      x-codeSamples:
+        - lang: curl
+          source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/details'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.getApplicationDetails({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+            });
     patch:
       summary: Change applicationDetails
       operationId: updateApplicationDetails
@@ -1104,12 +1736,12 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "409":
           $ref: ../blueprint-core/components/responses.yaml#/Conflict
-          description: "The data changed since it was read: a test operation failed, a path names a record or field that isn't there, or a record is in a state its change can't start from. Nothing was saved."
+          description: "The data changed since it was read: a test operation failed, or a record is in a state its change can't start from. Nothing was saved."
         "415":
           description: The request body is not application/json-patch+json.
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
-          description: A change is refused because its record's own operation refuses it, such as one to a field marked readOnly, or because it moves a record to another root. Nothing was saved.
+          description: "The patch can't be applied: a path names nothing in the document, a change's own operation refuses it, such as one to a field marked readOnly, or a change moves a record to another root. Nothing was saved."
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
       tags:
@@ -1118,6 +1750,26 @@ paths:
         type: composition
         domain: intake
         id: applicationDetails
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '${INTAKE_URL}/applications/{{$request.path.applicationId}}/details' \
+              -H 'Idempotency-Key: {{$request.header.Idempotency-Key}}' \
+              -H 'Content-Type: application/json-patch+json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { intake } from './generated'; // where you generated the client
+
+            const response = await intake.updateApplicationDetails({
+              path: {
+                applicationId: '{{$request.path.applicationId}}',
+              },
+              headers: {
+                'Idempotency-Key': '{{$request.header.Idempotency-Key}}',
+              },
+              body: {{$request.body}},
+            });
 components:
   parameters:
     ApplicationIdParam:
@@ -1192,6 +1844,7 @@ components:
           description: |
             Arbitrary key-value labels for state-specific tagging, routing, and reporting. States may use these to attach jurisdiction-specific metadata without modifying the core schema.
         applicationDocumentsReceived:
+          title: Received
           type: array
           uniqueItems: true
           items:
@@ -1993,6 +2646,7 @@ components:
           pattern: ^\+[1-9][0-9]{1,14}$
           example: "+15551234567"
     CloseRequest:
+      title: CloseRequest
       type: object
       required:
         - outcome

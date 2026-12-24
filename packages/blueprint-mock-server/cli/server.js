@@ -44,20 +44,20 @@ function showHelp() {
   console.log(`
 Mock API Server
 
-Dynamic Express server that discovers and serves OpenAPI specifications.
+Serves a release of the contracts: their APIs, actions and events.
 
 Usage:
   blueprint-mock --spec=<path> [options]
 
 Options:
-  --spec=<path>     A release (blueprint-release), a single spec file, or a
-                    contracts.json artifact from blueprint-bundle-contracts
+  --spec=<path>     A release (blueprint-release) or a contracts.json
+                    artifact from blueprint-bundle-contracts
                     (required; repeatable)
-  --seed=<dir>      Directory containing seed data files (default: same as --spec)
-                    Override with MOCK_UPLOADS_DIR env var
+  --seed=<dir>      Also load the *-mock-data.yaml files under this directory
+                    (a release's own are always loaded)
   --store=<kind>    Where resources are held: sqlite (default) or memory
-                    sqlite keeps one .db file per collection, so data survives a
-                    restart and can be inspected with the sqlite3 CLI. memory
+                    sqlite keeps one .db file per collection, which can be
+                    inspected with the sqlite3 CLI. memory
                     holds nothing after the process exits — faster, and the same
                     store the browser build uses. Note that --detach --store=memory
                     gives a background server whose data disappears with it.
@@ -69,8 +69,9 @@ Options:
                     a release's own routing, which blueprint-release puts in
                     its config/routing.yaml, when it has one
   --detach          Start server in the background (logs to mock-server.log)
-  --log=<path>      Log file or directory for --detach output (default: spec dir)
-  --stop            Stop the running mock server
+  --log=<path>      Log file or directory for --detach output (default:
+                    mock-server.log beside --spec)
+  --stop            Stop whatever is listening on the mock's port
   -h, --help        Show this help message
 
 Environment:
@@ -79,8 +80,8 @@ Environment:
   MOCK_STORE          sqlite | memory (takes precedence over --store)
 
 Examples:
-  blueprint-mock --spec=./released/dev-localhost
-  blueprint-mock --spec=./released/dev-localhost --store=memory --detach
+  blueprint-mock --spec=./release/local
+  blueprint-mock --spec=./release/local --store=memory --detach
   blueprint-mock --spec=contracts.json
 `);
 }
@@ -227,12 +228,8 @@ async function withModules(routing) {
 }
 
 async function startMockServer(specDirs = null, seedDir = null, storeKind = null, routing = null) {
-  console.log('='.repeat(70));
-  console.log('🚀 Starting Mock API Server');
-  console.log('='.repeat(70));
-
   try {
-    // Perform setup (load specs and seed databases) for each spec directory
+    // Arguments first, so --help and a bad argument print without the banner.
     if (specDirs === null) {
       const parsed = parseSpecDirs();
       specDirs = parsed.specDirs;
@@ -241,6 +238,10 @@ async function startMockServer(specDirs = null, seedDir = null, storeKind = null
       routing = routing ?? parsed.routing;
       routing = await withModules(routing);
     }
+
+    console.log('='.repeat(70));
+    console.log('🚀 Starting Mock API Server');
+    console.log('='.repeat(70));
 
     // Resolved here as well as in parseSpecDirs, because a caller that passes
     // specDirs explicitly — the test runner does — skips that branch entirely,
@@ -265,7 +266,7 @@ async function startMockServer(specDirs = null, seedDir = null, storeKind = null
     // was started from.
     const readDocs = () => specDirs.flatMap((dir) => (
       isArtifactPath(dir)
-        ? contractsFromArtifactFile(dir).docs
+        ? [...contractsFromArtifactFile(dir).docs, ...(seedDir ? discover(seedDir).map(load) : [])]
         : [...new Set([dir, seedDir].filter(Boolean))].flatMap((d) => discover(d)).map(load)
     ));
     let apiSpecs = [];
@@ -308,7 +309,10 @@ async function startMockServer(specDirs = null, seedDir = null, storeKind = null
           configs: allConfigs, compositions: allCompositions, rulesFiles: allRulesFiles,
           graphs: allGraphs, registries: allRegistries,
         },
-        { store, instance, readDocs, seeded: Boolean(seedDir), baseUrl, routing: routing ?? [] },
+        // Startup always loads mock data: the release's own, and --seed's as
+        // well when given. So /mock/reseed reloads it too. Keyed off --seed, a
+        // server started without it emptied every collection on reseed.
+        { store, instance, readDocs, seeded: true, baseUrl, routing: routing ?? [] },
       );
     } catch (err) {
       console.error(`Error: ${err.message}`);
@@ -478,8 +482,30 @@ async function isServerRunning(host = HOST, port = PORT) {
   });
 }
 
+/**
+ * Where --detach writes the server's output: --log's file, or mock-server.log
+ * inside --log's directory; without --log, mock-server.log beside the first
+ * --spec. A --spec that names a file (contracts.json) puts the log in that
+ * file's directory, not inside the file's name, which fails with ENOTDIR.
+ *
+ * @param {string[]} args - The command's arguments
+ * @returns {string}
+ */
+function detachLogFile(args) {
+  const isDirectory = (path) => {
+    try { return statSync(path).isDirectory(); } catch { return false; }
+  };
+  const logArg = args.find(a => a.startsWith('--log='))?.split('=')[1];
+  if (logArg) {
+    const logResolved = resolve(logArg);
+    return isDirectory(logResolved) ? resolve(logResolved, 'mock-server.log') : logResolved;
+  }
+  const spec = resolve(args.find(a => a.startsWith('--spec='))?.split('=')[1] || process.cwd());
+  return resolve(isDirectory(spec) ? spec : dirname(spec), 'mock-server.log');
+}
+
 // Export for programmatic use
-export { startMockServer, stopServer, isServerRunning, releaseRouting };
+export { startMockServer, stopServer, isServerRunning, releaseRouting, detachLogFile };
 
 // Only auto-start if run directly (not imported)
 const entryUrl = process.argv[1] ? String(new URL(`file://${realpathSync(process.argv[1])}`)) : '';
@@ -495,17 +521,8 @@ if (import.meta.url === entryUrl) {
     }
   } else if (args.includes('--detach')) {
     // Re-spawn this script without --detach, fully detached
-    const logArg = args.find(a => a.startsWith('--log='))?.split('=')[1];
     const forwardArgs = args.filter(a => a !== '--detach' && !a.startsWith('--log='));
-    let logFile;
-    if (logArg) {
-      const logResolved = resolve(logArg);
-      try { logFile = statSync(logResolved).isDirectory() ? resolve(logResolved, 'mock-server.log') : logResolved; }
-      catch { logFile = logResolved; }
-    } else {
-      const specDir = args.find(a => a.startsWith('--spec='))?.split('=')[1] || process.cwd();
-      logFile = resolve(specDir, 'mock-server.log');
-    }
+    const logFile = detachLogFile(args);
     const out = openSync(logFile, 'w');
     const child = spawn(process.execPath, [fileURLToPath(import.meta.url), ...forwardArgs], {
       detached: true,
@@ -514,7 +531,7 @@ if (import.meta.url === entryUrl) {
     child.unref();
     console.log(`Mock server started in background (pid ${child.pid})`);
     console.log(`Logs: ${logFile}`);
-    console.log(`Stop:  npm run mock:stop`);
+    console.log(`Stop:  npx blueprint-mock --stop`);
   } else {
     // Handle graceful shutdown
     process.on('SIGINT', () => stopServer(true));

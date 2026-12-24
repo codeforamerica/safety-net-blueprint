@@ -6,33 +6,66 @@ description: >
   extension, named for it. Validation checks every x- field a contract has
   against the definition of that name; an x- field with none, a package's
   own, isn't checked. Where each goes in a document, and what it does, is in
-  docs/architecture/x-extensions.md.
+  packages/blueprint-core/docs/conventions/extensions.md.
 
 $defs:
   x-api:
+    title: x-api
     description: An API of its own within the document's domain, in lower case with dashes.
     type: string
     pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
 
+  x-caller:
+    title: x-caller
+    description: >
+      On a security scheme: where each of the caller's fields comes from. For
+      a scheme in a header, the header's value is the caller's id, and each
+      other field names the header it's read from. For a bearer, OAuth 2.0 or
+      OpenID Connect scheme, each field names the token claim it's read from;
+      id and roles default to the claims sub and roles. A field other than id
+      and roles, such as the offices a caller works for, is read the same way
+      and reaches guards as a field of $caller.
+    type: object
+    additionalProperties:
+      type: string
+      minLength: 1
+    properties:
+      id:
+        type: string
+        minLength: 1
+        description: The claim the caller's id is read from. Not read for a scheme in a header, whose value is the id.
+      roles:
+        type: string
+        minLength: 1
+        description: The header or claim the caller's roles are read from, a list or a comma-separated string.
+
   x-data-classification:
-    description: The kinds of regulated data a field holds.
+    title: x-data-classification
+    description: >
+      The kinds of regulated data a field holds. The framework has pii
+      (personally identifiable information) and phi (protected health
+      information); a set adds its own by an overlay that updates
+      $.$defs.x-data-classification.items.enum in this file.
     type: array
     minItems: 1
     uniqueItems: true
     items:
-      enum: [pii, fti, phi]
+      enum: [pii, phi]
 
   x-derived:
+    title: x-derived
     description: A CEL expression, reading the record as object, that gives a read-only field its value.
     type: string
     minLength: 1
 
   x-domain:
+    title: x-domain
     description: The domain an API, an operation, or an overlay belongs to.
     type: string
     minLength: 1
 
   x-enum-source:
+    title: x-enum-source
     description: Where a field's enum values come from.
     oneOf:
       - description: A collection expression, such as states[].id or slaTypes[].id; or domains, the set's domains.
@@ -52,7 +85,16 @@ $defs:
         properties:
           registry: { type: string, minLength: 1 }
 
+  x-pii:
+    title: x-pii
+    description: >
+      Marks a schema property that holds personal information, so validation
+      warns when a list operation lets callers sort by it
+      (sortable-sensitive-field), as sort order can reveal it.
+    type: boolean
+
   x-relationship:
+    title: x-relationship
     description: >
       What a field or an operation is related to: the resource a foreign key
       names (type fk, the default), the contract an operation was generated
@@ -82,6 +124,7 @@ $defs:
             resource: { type: string, minLength: 1 }
 
   x-sortable:
+    title: x-sortable
     description: The fields a list operation's ?sort= may name, its default, and its tie-breaker.
     type: object
     required: [fields]
@@ -103,10 +146,12 @@ $defs:
         minimum: 1
 
   x-status:
+    title: x-status
     description: An API's or operation's implementation status.
     enum: [planned, alpha, beta, stable, deprecated]
 
   x-unique-keys:
+    title: x-unique-keys
     description: >
       The fields that identify a resource's records, as a partial unique index
       does: a record is refused with 409 when its values in a key's fields
@@ -132,6 +177,7 @@ $defs:
           minLength: 1
 
   SortField:
+    title: SortField
     description: >
       A field name, with dots for nested fields. A security boundary as well as
       a shape: adapters write sort fields into SQL identifiers and other

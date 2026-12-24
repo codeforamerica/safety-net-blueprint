@@ -10,8 +10,8 @@
  *
  * A state machine's steps name an event of their own machine by its short name
  * (`emit: paused`), and the full name is worked out here: when a set is
- * resolved, so the built contracts carry it and a state's event-type prefix
- * applies to it, and when a set is read unresolved.
+ * resolved, so the built contracts carry it, and when a set is read
+ * unresolved.
  */
 
 /** `ApplicationMember` → `application_member`. */
@@ -26,7 +26,7 @@ export function snakeCase(name) {
  * @param {string} domain - As declared, e.g. `case-management`
  * @param {string} resource - The resource's schema name, e.g. `ApplicationMember`
  * @param {string} event - e.g. `created`, `paused`
- * @returns {string} e.g. `intake.application_member.created`
+ * @returns {string} e.g. `tickets.ticket_comment.created`
  */
 export function eventType(domain, resource, event) {
   return `${domain}.${snakeCase(resource)}.${event}`;

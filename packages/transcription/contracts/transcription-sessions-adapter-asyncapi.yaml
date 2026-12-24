@@ -5,7 +5,7 @@
 # and generated beside its API; each channel here refers to that one, so
 # nothing is described twice. Written from the adapter's side: what it sends.
 #
-# See docs/architecture/cross-cutting/adapters.md, "A running adapter".
+# See packages/blueprint-core/docs/concepts/adapters.md, "A running adapter".
 asyncapi: 3.0.0
 # Answered outside the contracts: the adapter is a state's or a site's code.
 x-relationship:

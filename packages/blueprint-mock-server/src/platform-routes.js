@@ -160,6 +160,9 @@ function registerOwnRoutes(routes, { store, instance, domains = [], readDocs, co
   // documents instead — the source is injected, the handler is identical.
   addRoute(routes, 'POST', '/mock/reseed', () => {
     seedAllDatabases(readDocs(), store, { seeded });
+    // Seeding clears every collection, config-managed ones too, so their
+    // entries are put back, as at boot and on reset.
+    seedConfigs(configs, instance);
     return new Response(null, { status: 204 });
   });
   console.log('  POST   /mock/reseed - Re-seed all collections from seed files');
@@ -222,7 +225,7 @@ export function contractOverrides({ store, instance, registries = {}, metrics = 
     // CloudEvents 1.0 envelope. Who published it is the caller, as the
     // contracts' scheme identifies them, not what the envelope says: authid
     // and authtype (CloudEvents' authcontext extension) are set from the
-    // caller, and an unidentified one is unauthenticated (security.yaml,
+    // caller, and an unidentified one is unauthenticated (security.md,
     // event_publishing).
     publishEvent: async (request) => {
       const parsed = await readJsonBody(request);

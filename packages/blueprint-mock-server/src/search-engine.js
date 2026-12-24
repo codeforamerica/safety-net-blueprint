@@ -64,6 +64,18 @@ export function buildSearchConditions(queryParams = {}, searchableFields = []) {
     params.push(`%${queryParams.search}%`);
   }
 
+  // start and end bound an event's time, at or after and at or before
+  // (packages/blueprint-core/docs/conventions/events.md): ISO 8601 timestamps
+  // in UTC compare as strings. Applied with or without `q`: they are a window,
+  // not a field filter `q` stands in for, so a search narrows the window
+  // rather than replacing it.
+  for (const [key, comparison] of Object.entries(TIME_BOUNDS)) {
+    const value = queryParams[key];
+    if (!searchableFields.includes(key) || value === undefined || value === null || value === '') continue;
+    whereClauses.push(`json_extract(data, '$.time') ${comparison} ?`);
+    params.push(String(value));
+  }
+
   // Handle specific field filters (exact match) - legacy support
   // Skip if using `q` parameter to avoid double-filtering
   if (!queryParams.q) {
@@ -92,16 +104,8 @@ export function buildSearchConditions(queryParams = {}, searchableFields = []) {
         continue;
       }
 
-      // start and end bound an event's time, at or after and at or before
-      // (docs/conventions/events.yaml): ISO 8601 timestamps in UTC compare
-      // as strings.
-      if (TIME_BOUNDS[key] && searchableFields.includes(key)) {
-        if (value !== undefined && value !== null && value !== '') {
-          whereClauses.push(`json_extract(data, '$.time') ${TIME_BOUNDS[key]} ?`);
-          params.push(String(value));
-        }
-        continue;
-      }
+      // Applied above, with or without `q`.
+      if (TIME_BOUNDS[key] && searchableFields.includes(key)) continue;
 
       // Handle array parameters (e.g., programs[])
       if (Array.isArray(value)) {
@@ -246,6 +250,18 @@ export function filterItems(items, queryParams = {}, searchableFields = []) {
     );
   }
 
+  // start and end bound an event's time, with or without q=, as
+  // buildSearchConditions does.
+  for (const [key, comparison] of Object.entries(TIME_BOUNDS)) {
+    const value = queryParams[key];
+    if (!searchableFields.includes(key) || value === undefined || value === null || value === '') continue;
+    result = result.filter(item => {
+      const time = getNestedValue(item, 'time');
+      if (time === undefined) return false;
+      return comparison === '>=' ? String(time) >= String(value) : String(time) <= String(value);
+    });
+  }
+
   // Simple field=value params — exact match, only when q= is absent.
   // Mirrors buildSearchConditions semantics exactly:
   //   - traceid maps to traceparent LIKE %-{value}-%
@@ -276,15 +292,8 @@ export function filterItems(items, queryParams = {}, searchableFields = []) {
         continue;
       }
 
-      // start and end bound an event's time, as buildSearchConditions does.
-      if (TIME_BOUNDS[key] && searchableFields.includes(key)) {
-        result = result.filter(item => {
-          const time = getNestedValue(item, 'time');
-          if (time === undefined) return false;
-          return TIME_BOUNDS[key] === '>=' ? String(time) >= String(value) : String(time) <= String(value);
-        });
-        continue;
-      }
+      // Applied above, with or without q=.
+      if (TIME_BOUNDS[key] && searchableFields.includes(key)) continue;
 
       result = result.filter(item => {
         const fieldValue = getNestedValue(item, key);

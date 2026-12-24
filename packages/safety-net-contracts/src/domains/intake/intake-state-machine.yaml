@@ -3,12 +3,12 @@ domain: intake
 machines:
   - object: Application
     states:
-      - {id: draft, slaClock: stopped, description: "Created but not yet filed; regulatory clock has not started"}
-      - {id: submitted, slaClock: running, description: "Formally filed; regulatory clock starts; caseworker task and automated screening initiated"}
-      - {id: under_review, slaClock: running, description: "Caseworker is actively reviewing; clock is running toward the 30/45-day deadline"}
-      - {id: pending_approval, slaClock: stopped, description: "Determination awaiting supervisor approval; clock paused per agency policy"}
-      - {id: withdrawn, slaClock: stopped, description: "Household withdrew; open tasks cancelled and household notified. Terminal."}
-      - {id: closed, slaClock: stopped, description: "Intake complete; case management creates a benefit case if approved. Terminal."}
+      - {id: draft, description: "Created but not yet filed; regulatory clock has not started"}
+      - {id: submitted, description: "Formally filed; regulatory clock starts; caseworker task and automated screening initiated"}
+      - {id: under_review, description: "Caseworker is actively reviewing; clock is running toward the 30/45-day deadline"}
+      - {id: pending_approval, description: "Determination awaiting supervisor approval; clock paused per agency policy"}
+      - {id: withdrawn, description: "Household withdrew; open tasks cancelled and household notified. Terminal."}
+      - {id: closed, description: "Intake complete. Terminal. Planned: case management creates a benefit case if approved."}
     initialState: draft
     emits:
       - id: submitted
@@ -281,7 +281,7 @@ machines:
         description: >
           Create electronic Verifications per member (identity, citizenship, immigration) and per income source (income),
           and document Verifications at the household level for the given program.
-          Residency is a SNAP-required household-level obligation (7 CFR § 273.2(f)(1)(iii)) — no electronic check exists, so it is created as document-type.
+          Residency is a SNAP-required household-level obligation (7 CFR § 273.2(f)(1)(vi)) — no electronic check exists, so it is created as document-type.
         parameters: [program, memberCategories, householdCategories, incomeCategories]
         if: application != null && has(application.programsAppliedFor) && params.program in application.programsAppliedFor
         then:
@@ -357,7 +357,7 @@ machines:
                       payload:
                         evidence:
                           $push: {type: electronic, source: $this.data.serviceType, result: $this.data.result, serviceCallId: $this.subject, receivedAt: $now}
-                    description: Record the error as evidence; no retry mechanism in base contracts — treated as inconclusive pending #407
+                    description: Record the error as evidence; no retry mechanism in base contracts, so an error is treated as inconclusive
                 - call: {POST: intake/applications/$verification.applicationId/verifications/$verification.id/mark-inconclusive}
                 - call: {POST: intake/applications/verifications, requestBody: {payload: {applicationId: $verification.applicationId, sourceId: $verification.sourceId, sourceType: $verification.sourceType, category: $verification.category, verificationType: document}}}
       - id: linkAppointment
@@ -418,11 +418,11 @@ machines:
                         personMatch: {matchStatus: no_match, candidates: []}
   - object: Verification
     states:
-      - {id: pending, slaClock: stopped, description: "Verification item created; electronic check or document request not yet complete"}
-      - {id: inconclusive, slaClock: stopped, description: "Electronic check returned insufficient data; document fallback triggered (42 CFR § 435.940)"}
-      - {id: satisfied, slaClock: stopped, description: "Verified — via electronic check, document review, or interview. Terminal."}
-      - {id: waived, slaClock: stopped, description: "Verification requirement waived by state policy. Terminal."}
-      - {id: cannot_verify, slaClock: stopped, description: "Verification could not be completed after all attempts; caseworker decides next step. Terminal."}
+      - {id: pending, description: "Verification item created; electronic check or document request not yet complete"}
+      - {id: inconclusive, description: "Electronic check returned insufficient data; document fallback triggered (42 CFR § 435.940)"}
+      - {id: satisfied, description: "Verified — via electronic check, document review, or interview. Terminal."}
+      - {id: waived, description: "Verification requirement waived by state policy. Terminal."}
+      - {id: cannot_verify, description: "Verification could not be completed after all attempts; caseworker decides next step. Terminal."}
     initialState: pending
     context:
       - fdshSsaService:
@@ -543,9 +543,9 @@ machines:
             - {call: initiateServiceCall, with: {serviceId: $swicaService.id}}
             - {call: initiateServiceCall, with: {serviceId: $uibService.id}, description: "SSA IEVS, IRS IEVS, SWICA, and UIB income checks (7 CFR § 272.8)"}
           citizenship:
-            - {call: initiateServiceCall, with: {serviceId: $fdshSsaService.id}, description: "FDSH SSA citizenship check for Medicaid; electronic check required before paper documents (42 CFR § 435.956(b))"}
+            - {call: initiateServiceCall, with: {serviceId: $fdshSsaService.id}, description: "FDSH SSA citizenship check for Medicaid; electronic check required before paper documents (42 CFR § 435.956(a)(1))"}
           immigration:
-            - {call: initiateServiceCall, with: {serviceId: $fdshVlpService.id}, description: "FDSH VLP immigration status check for Medicaid; electronic check required before paper documents (42 CFR § 435.956(c))"}
+            - {call: initiateServiceCall, with: {serviceId: $fdshVlpService.id}, description: "FDSH VLP immigration status check for Medicaid; electronic check required before paper documents (42 CFR § 435.956(a)(2))"}
       - id: initiateServiceCall
         description: Post a single service call for this Verification; no-ops for document-type Verifications
         parameters: [serviceId]
@@ -555,6 +555,7 @@ machines:
 
 $defs:
   MarkAcceptVerificationRequest:
+    title: MarkAcceptVerificationRequest
     type: object
     required:
       - reason
@@ -564,6 +565,7 @@ $defs:
         description: Why the caseworker is accepting the electronic result as sufficient to satisfy the obligation
 
   MarkCannotVerifyRequest:
+    title: MarkCannotVerifyRequest
     type: object
     required:
       - reason
@@ -573,6 +575,7 @@ $defs:
         description: Why the obligation cannot be satisfied after exhausting available options
 
   WaiveVerificationRequest:
+    title: WaiveVerificationRequest
     type: object
     required:
       - reason
@@ -582,6 +585,7 @@ $defs:
         description: Why the verification requirement is being waived
 
   WithdrawApplicationRequest:
+    title: WithdrawApplicationRequest
     type: object
     required:
       - reason

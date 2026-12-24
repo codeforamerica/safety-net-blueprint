@@ -18,7 +18,7 @@ paths:
       summary: List suggestions
       description: |
         Retrieve a paginated list of suggestions. Search on `metadata` for the
-        ones proposed during something — `q=metadata.intake.interviewId:…` —
+        ones proposed during something — `q=metadata.support.conversationId:…` —
         and on `status` for the ones still open.
       operationId: listSuggestions
       tags:
@@ -44,6 +44,26 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/BadRequest
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${DECISION_SUPPORT_URL}/suggestions' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.listSuggestions({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Propose a suggestion
       description: |
@@ -79,7 +99,7 @@ paths:
         category nor a message, or when its `path` isn't a JSON Pointer.
 
         One with a subject and a category whose `subjectType` isn't its
-        category's, such as a `name-mismatch` about an income, is refused with
+        category's, such as a `name-mismatch` about a ticket, is refused with
         `409`, as is one with an `evidence` entry whose `path` is no change's
         path in its patch.
 
@@ -119,6 +139,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${DECISION_SUPPORT_URL}/suggestions' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.createSuggestion({
+              body: {{$request.body}},
+            });
   /suggestions/{suggestionId}:
     parameters:
       - $ref: "#/components/parameters/SuggestionIdParam"
@@ -142,6 +175,18 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.getSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+            });
   /suggestions/{suggestionId}/accept:
     parameters:
       - $ref: "#/components/parameters/SuggestionIdParam"
@@ -187,6 +232,22 @@ paths:
         domain: decision-support
         resource: Suggestion
         id: accept
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/accept' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.acceptSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+              body: {{$request.body}},
+            });
   /suggestions/{suggestionId}/dismiss:
     parameters:
       - $ref: "#/components/parameters/SuggestionIdParam"
@@ -230,6 +291,22 @@ paths:
         domain: decision-support
         resource: Suggestion
         id: dismiss
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/dismiss' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.dismissSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+              body: {{$request.body}},
+            });
   /suggestions/{suggestionId}/expire:
     parameters:
       - $ref: "#/components/parameters/SuggestionIdParam"
@@ -265,6 +342,18 @@ paths:
         domain: decision-support
         resource: Suggestion
         id: expire
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/expire'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.expireSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+            });
 components:
   parameters:
     SuggestionIdParam:
@@ -327,7 +416,7 @@ components:
           type: object
           description: |
             Context from other domains, by the cross-domain pass-through
-            convention — `intake.interviewId`, say — so everything proposed
+            convention — `support.conversationId`, say — so everything proposed
             during something can be listed together.
         expiresAt:
           type: string
@@ -373,8 +462,8 @@ components:
         subjectType:
           type: string
           description: |
-            What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-          example: application_member
+            What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+          example: ticket
           enum:
             - application_income
             - application_member
@@ -399,8 +488,8 @@ components:
         path:
           type: string
           format: json-pointer
-          description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-          example: /income
+          description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+          example: /priority
         category:
           type: string
           description: |
@@ -485,7 +574,9 @@ components:
           format: uuid
           description: |
             The record it cites. `sourceType` says what kind, and
-            `links.source` is where to read it.
+            `links.source` is where to read it. It's kept at least as long as
+            the suggestion: deleting it is refused with `409` while this
+            suggestion cites it.
           x-relationship:
             resource: Polymorphic
             discriminator:
@@ -494,7 +585,6 @@ components:
                 transcript_entry:
                   resource: TranscriptEntry
                   domain: transcription
-            onDelete: cascade
             style: links-only
         path:
           type: string
@@ -502,9 +592,9 @@ components:
           description: |
             For a suggestion whose call carries a JSON Patch, the change this
             backs up: the `path` of one of the patch's changes, such as
-            `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+            `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
             A path no change in the patch has is refused with `409`.
-          example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+          example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
         links:
           type: object
           readOnly: true
@@ -612,6 +702,7 @@ components:
           type: boolean
           description: Whether more suggestions are available beyond this page.
     AcceptRequest:
+      title: AcceptRequest
       type: object
       additionalProperties: false
       properties:
@@ -619,6 +710,7 @@ components:
           $ref: ../blueprint-core/defs/operations.yaml#/$defs/OperationCall
           description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
     DismissRequest:
+      title: DismissRequest
       type: object
       additionalProperties: false
       required:
@@ -635,21 +727,18 @@ components:
         id: 3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69
         kind: operation
         call:
-          operationId: updateApplicationMember
+          operationId: updateTicket
           parameters:
-            - name: applicationId
+            - name: ticketId
               in: path
               value: 6a0c3e2b-1f4d-4b8a-9c7e-5d2f1a0b3c84
-            - name: memberId
-              in: path
-              value: 1b7d9e3f-2a4c-4e6b-8d0f-3c5e7a9b1d26
           requestBody:
             payload:
-              firstName: Rosa
+              priority: high
         confidence: 0.82
         metadata:
-          intake:
-            interviewId: 5c1f8a2e-0d3b-4e6f-9a7c-2b4d6e8f0a1c
+          support:
+            conversationId: 5c1f8a2e-0d3b-4e6f-9a7c-2b4d6e8f0a1c
         expiresAt: "2026-10-12T14:05:00Z"
         status: proposed
         createdAt: "2026-10-11T14:05:00Z"

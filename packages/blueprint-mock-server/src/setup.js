@@ -51,6 +51,7 @@ export async function performSetup({ specsDir, seedDir, docs: providedDocs = nul
   if (verbose && providedDocs) {
     console.log(`\nReading ${providedDocs.length} document(s) from the contracts artifact...`);
     console.log('  Validated when the artifact was built; not re-checked here.');
+    if (seedDir) console.log(`  Seed:  ${seedDir}`);
   } else if (verbose) {
     console.log('\nDiscovering OpenAPI specifications...');
     console.log(`  Specs: ${specsDir}`);
@@ -65,10 +66,9 @@ export async function performSetup({ specsDir, seedDir, docs: providedDocs = nul
   // The seed directory's documents belong in the same set: seeding reads
   // mock-data documents through `extract(docs, 'examples')`, so they have to
   // be here rather than discovered separately inside the seeder.
-  const docs = providedDocs ?? [
-    ...discover(specsDir),
-    ...(seedDir && seedDir !== specsDir ? discover(seedDir) : []),
-  ].map(load);
+  // A seed directory's documents join an artifact's as they join a folder's.
+  const seedDocs = seedDir && seedDir !== specsDir ? discover(seedDir).map(load) : [];
+  const docs = providedDocs ? [...providedDocs, ...seedDocs] : [...discover(specsDir).map(load), ...seedDocs];
 
   // From the documents already loaded, not a second walk of the same tree.
   const apiSpecs = apiSpecsFromDocs(docs);

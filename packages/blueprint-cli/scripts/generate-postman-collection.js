@@ -4,17 +4,16 @@
  * Generates a Postman collection from built OpenAPI specifications and examples.
  *
  * Usage:
- *   node scripts/generate-postman.js [--spec=<dir>] [--out=<file>]
- *   npm run postman
+ *   blueprint-generate-postman-collection --spec=<dir> --out=<dir>
  *
  * Flags:
- *   --spec=<dir>   Directory containing built OpenAPI specs (default: resolved/)
- *   --out=<path>   Output file or directory (default: generated/postman-collection.json)
+ *   --spec=<dir>   A release or build folder
+ *   --out=<dir>    The folder to write postman-collection.json in, created when missing
  *   -h, --help     Show this help message
  */
 
 import { discover, load } from '@codeforamerica/blueprint-core';
-import { writeFileSync, existsSync, mkdirSync, realpathSync, statSync } from 'fs';
+import { writeFileSync, mkdirSync, realpathSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve, basename } from 'path';
 import yaml from 'js-yaml';
@@ -66,15 +65,19 @@ async function generatePostmanCollection() {
     console.log(`
 Postman Collection Generator
 
-Generates a Postman collection from built OpenAPI specifications.
+Generates a Postman collection from a build or release.
 
 Usage:
-  node scripts/generate-postman.js [--spec=<dir>] [--out=<file>]
+  blueprint-generate-postman-collection --spec=<dir> --out=<dir>
 
 Flags:
-  --spec=<dir>   Directory containing built OpenAPI specs (default: resolved/)
-  --out=<path>   Output file or directory (default: generated/postman-collection.json)
+  --spec=<dir>   A release or build folder (required)
+  --out=<dir>    The folder to write postman-collection.json in, created when
+                 it doesn't exist (required)
   -h, --help     Show this help message
+
+The collection's baseUrl variable is http://localhost:1080, or POSTMAN_BASE_URL
+when it's set.
 `);
     process.exit(0);
   }
@@ -83,11 +86,8 @@ Flags:
   if (!options.out) { console.error('Error: --out is required'); process.exit(1); }
 
   const specsDir = resolve(options.spec);
-  const outResolved = resolve(options.out);
-  const outputPath = (existsSync(outResolved) && statSync(outResolved).isDirectory())
-    ? join(outResolved, 'postman-collection.json')
-    : outResolved;
-  const outputDir = dirname(outputPath);
+  const outputDir = resolve(options.out);
+  const outputPath = join(outputDir, 'postman-collection.json');
 
   console.log('='.repeat(70));
   console.log('Postman Collection Generator');
@@ -114,9 +114,7 @@ Flags:
   const collection = postmanCollection(docs, { baseUrl: BASE_URL });
 
   // Write output
-  if (!existsSync(outputDir)) {
-    mkdirSync(outputDir, { recursive: true });
-  }
+  mkdirSync(outputDir, { recursive: true });
 
   writeFileSync(outputPath, JSON.stringify(collection, null, 2));
 

@@ -6,3 +6,34 @@ $schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 # known by this URL prefix plus their path under contracts/.
 sources: [contracts]
 url: https://contracts.codeforamerica.org/transcription/
+# What a set that uses transcription can choose for it, under packages in its
+# own blueprint.yaml, which validation checks against this and its demos are
+# given.
+settingsSchema:
+  type: object
+  additionalProperties: false
+  properties:
+    playground:
+      type: object
+      additionalProperties: false
+      description: >
+        The conversation demo (demos/conversation.js), where two people talk or
+        type and the conversation is kept as a transcript.
+      properties:
+        spoken:
+          type: string
+          description: >
+            The id of the profile a spoken conversation runs under. Defaults to
+            the first profile with a transcription service.
+        typed:
+          type: string
+          description: >
+            The id of the profile a typed conversation runs under. Defaults to
+            the first profile with no service.
+        sample:
+          type: string
+          format: uri-reference
+          description: >
+            An audio file of a conversation, offered beside the microphone for a
+            spoken conversation and picked to start with. Relative to the set's
+            blueprint.yaml; a host gives it to the demo as a data: URL.

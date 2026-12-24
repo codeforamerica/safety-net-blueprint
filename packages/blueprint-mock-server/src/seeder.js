@@ -69,6 +69,13 @@ function collectionSchemas(docs) {
 }
 
 /**
+ * The fields the seeder sets on every record, whatever the record says. They
+ * are server-managed, so a mock-data record need not carry them, and the
+ * validator does not require them.
+ */
+export const SEEDED_FIELDS = ['createdAt', 'updatedAt'];
+
+/**
  * Seed all databases for all discovered APIs.
  *
  * Records are grouped by collection through core's `extract(docs,
@@ -136,11 +143,10 @@ export function seedAllDatabases(docs, store, { seeded = true } = {}) {
       let seededCount = 0;
       for (let i = 0; i < resources.length; i++) {
         try {
-          const resource = resolveTimeTokens({ ...resources[i].data }, now);
           const minutesOffset = (resources.length - 1 - i) * 60000;
           const timestamp = new Date(baseTimestamp + minutesOffset).toISOString();
-          resource.createdAt = timestamp;
-          resource.updatedAt = timestamp;
+          const resource = resolveTimeTokens({ ...resources[i].data }, now);
+          for (const field of SEEDED_FIELDS) resource[field] = timestamp;
           store.insertResource(collectionName, resource);
           seededCount++;
         } catch (error) {

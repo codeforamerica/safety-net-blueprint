@@ -1,24 +1,20 @@
 # Safety Net Blueprint
 
-A systems integration blueprint for safety net benefits programs, built on a reusable contract-driven development framework. Contract artifacts — OpenAPI specs, state machines, decision rules, metrics, and field metadata — define the full API surface for backend development. States adopt the blueprint, customize it with overlays, and build adapters to their vendor systems. Frontends develop against a mock server without waiting for a production backend.
-
-> **Frontend harness packages** (form engine, safety harness, harness designer) live in a separate repository: [codeforamerica/safety-net-harness](https://github.com/codeforamerica/safety-net-harness).
+The blueprint is a framework for describing what a software system does, in files called [contracts](packages/blueprint-core/docs/concepts/contracts.md). Its tools check the contracts, make a website for exploring them, and provide a mock server, so you can try them out and build against them before the real system exists. See [What is the blueprint?](packages/blueprint-core/docs/getting-started/what-is-the-blueprint.md)
 
 > **Stability:** All packages are at `0.x` — minor versions may include breaking changes until `1.0.0` is declared. Pin your versions if stability matters.
 
-**New here?** Browse all diagrams and reference tools in the [Explorer hub](https://codeforamerica.github.io/safety-net-blueprint/packages/safety-net-explorer/).
-
 ## About This Repository
 
-The blueprint is a framework for describing a system as contracts, and tools to build and release those contracts for each place the system runs.
+The framework does two things: it describes a system in contracts, and it builds and releases those contracts for each place the system runs. The contracts that describe one system are a *contract set*.
 
-**Describing a system.** Contract types say what a system does, beyond what each API accepts and returns: state machines, rules, compositions, events, registries and metrics. They're built on OpenAPI, AsyncAPI, JSON Schema and Arazzo. Conventions say how to write contracts that fit together, and domain-driven design's methods say how to find the system's parts. The framework's own domains, such as the platform and transcripts, are contracts every set can use.
+**Describing a system.** Contract types say what a system does, beyond what each API accepts and returns: state machines, rules, compositions, events, registries (named lists of entries that other contracts cite) and metrics (measures worked out from a domain's data). They're built on OpenAPI, AsyncAPI, JSON Schema and [Arazzo](https://spec.openapis.org/arazzo/latest.html), a format for sequences of API calls, which the blueprint uses for [scenarios](packages/blueprint-core/docs/concepts/scenarios.md). Conventions say how to write contracts that fit together, and the methods of domain-driven design, an approach that divides a system into [domains](packages/blueprint-core/docs/concepts/domains.md) that each own their own words and data, say how to find the system's parts. The framework's own domain, the [platform](packages/blueprint-core/docs/concepts/platform.md) (events, timers, registries and metrics), is contracts every contract set can use, and domain packages, npm packages of one domain's contracts such as transcription and decision support, can be added to any contract set.
 
-**Building and releasing.** Contracts come in packages, installed with npm. A contract set is built once: its packages' contracts and its own put together, its overlays applied, and checked. Validators and generators, commands in any language, check it and add to it. Then it's released for each environment, with that environment's addresses, sign-in and routing filled in. Documentation, clients and schemas come from the build or a release. See [Build and release](docs/architecture/build-and-release.md).
+**Building and releasing.** Contracts come in packages, installed with npm. A contract set is built once: its packages' contracts and its own put together, its overlays applied, and checked. Validators and generators, commands in any language, check it and add to it. Then it's released for each environment, with that environment's addresses, sign-in and routing filled in. Documentation, clients and schemas come from the build or a release. See [Build and release](packages/blueprint-core/docs/concepts/build-and-release.md).
 
-**Reference implementations.** The mock server, the rules engine and the explorer's portal run a release, so you can try and test the contracts before a real system exists. They're one way to do it, not a production system. Anything that does what the contracts say can replace them.
+**Reference implementations.** The mock server, the rules engine and the Explorer's [portal](packages/blueprint-explorer/docs/concepts/explorer.md#running-the-contracts-in-the-page) (its documentation site with the contracts running in the page) run a release, so you can try and test the contracts before a real system exists. They're one way to do it, not a production system. Anything that does what the contracts say can replace them.
 
-**Reference contracts.** The Safety Net Contracts are an example set for safety net benefits programs, which a state adapts with overlays.
+**The included example.** The Safety Net Contracts are an example contract set for safety net benefits programs, which an adopting state government adapts with overlays. Browse their diagrams and reference tools in their [Explorer](https://codeforamerica.github.io/safety-net-blueprint/packages/safety-net-explorer/).
 
 ## Repository Structure
 
@@ -29,112 +25,109 @@ The monorepo separates domain-agnostic framework tooling from safety-net-specifi
 | `packages/blueprint-core` | `@codeforamerica/blueprint-core` | Tooling | Framework library: overlay resolution, validation, state machines, annotations |
 | `packages/blueprint-cli` | `@codeforamerica/blueprint-cli` | Tooling | CLI scripts: `blueprint-build`, `blueprint-validate`, `blueprint-generate-ts-clients`, etc. |
 | `packages/blueprint-explorer` | `@codeforamerica/blueprint-explorer` | Tooling | Documentation of a contract set, and a portal to try it (`blueprint-portal`) |
-| `packages/safety-net-contracts` | `@codeforamerica/blueprint-safety-net-contracts` | Reference contracts | Safety-net domain contracts: OpenAPI specs, state machines, overlays |
+| `packages/transcription` | `@codeforamerica/contracts-transcription` | Domain package | Transcripts of conversations, and the sessions that transcribe them as they happen |
+| `packages/decision-support` | `@codeforamerica/contracts-decision-support` | Domain package | Suggestions put in front of a person acting on a record, and their decision on each |
+| `packages/safety-net-contracts` | `@codeforamerica/blueprint-safety-net-contracts` | Included example | Safety-net domain contracts: OpenAPI specs, state machines, overlays |
 | `packages/blueprint-mock-server` | `@codeforamerica/blueprint-mock-server` | Reference implementation | Mock API server: `blueprint-mock`. For development and demos, not production |
 | `packages/blueprint-rules-engine` | `@codeforamerica/blueprint-rules-engine` | Reference implementation | Evaluates rulesets, in Node or the browser |
-| `packages/generated` | — | — | Generated artifacts: built specs, TypeScript clients, Postman collection (gitignored) |
+| `packages/safety-net-explorer` | `@codeforamerica/blueprint-safety-net-explorer` (private) | Reference site | The Safety Net Contracts' Explorer, committed and published with GitHub Pages |
+| `packages/blueprint-harness` | `@codeforamerica/blueprint-harness` (private) | Tests | A sample contract set the tooling's tests use |
+| `packages/generated` | — | — | Generated artifacts: the build and release, TypeScript clients, Postman collection (gitignored) |
 
-`blueprint-core` and `blueprint-cli` are domain-agnostic — they can be used for any contract-driven project. `safety-net-contracts` depends on `blueprint-cli` and uses `blueprint-core` as its framework.
-
-At the core of the blueprint is a domain-agnostic framework (`blueprint-core`) that implements the architectural patterns — contract-first API design, overlay-based customization, state machine-driven behavior, event-driven integration — as reusable tooling. The safety net contracts package applies these patterns to the safety net benefits domain. Other domains could use the same framework to build their own contract-driven systems.
-
-## Adopting the Blueprint
-
-To adopt the blueprint, create a repository, install the base packages, apply overlays to customize the contracts for your context, and point the CLIs at the build. See the [Setup Guide](./docs/guides/setup-guide.md) for the full walkthrough, the [Overlay Guide](./docs/guides/overlay-guide.md) for overlay authoring, and the [Rules Guide](./docs/guides/rules-guide.md) for writing rulesets.
+The framework packages (`blueprint-core`, `blueprint-cli`, `blueprint-mock-server`, `blueprint-rules-engine` and `blueprint-explorer`) are domain-agnostic: they can be used for any contract-driven project. `safety-net-contracts` uses `blueprint-cli` to build and validate its contracts, and `blueprint-core` as its framework.
 
 ## Getting Started
 
-### Adopting the Safety Net Blueprint
+| You want to... | Start here |
+|----------------|------------|
+| Describe a system of your own, starting with one domain | [Building a New Domain](packages/blueprint-core/docs/getting-started/new-domain-builders.md) |
+| Adopt the Safety Net Contracts and change them with overlays | [Safety Net Contracts](packages/safety-net-contracts/README.md), then [Adopting the Safety Net Contracts](packages/safety-net-contracts/docs/guides/adopting.md) |
+| Explore the safety net data model and design | The [Safety Net Explorer](https://codeforamerica.github.io/safety-net-blueprint/packages/safety-net-explorer/)'s data dictionaries |
+| Work in this repository: run and write tests | The [Tests](docs/commands.md#tests) section of the repository's commands |
 
-| Role | You want to... | Start here |
-|------|----------------|------------|
-| **UX Designer** | Explore the data model and design reference | [UX Designer Guide](./docs/getting-started/ux-designers.md) |
-| **Backend Developer** | Author contracts, validate specs, build production adapters | [Backend Developer Guide](./docs/getting-started/backend-developers.md) |
-| **Frontend Developer** | Build UIs against REST and RPC APIs, use generated clients | [Frontend Developer Guide](./docs/getting-started/frontend-developers.md) |
-| **Tester** | Run tests, write integration tests, test against the mock | [Tester Guide](./docs/getting-started/testers.md) |
+See the [Overlay Guide](packages/blueprint-core/docs/guides/overlay-guide.md) for overlay authoring, and the [Rules Guide](packages/blueprint-core/docs/guides/rules-guide.md) for writing rulesets.
 
-### Building a new domain
-
-Using the framework to define a new contract-driven API domain — whether extending safety net or building something in the same space? Start here: [Building a New Domain](./docs/getting-started/new-domain-builders.md)
-
-**Not a JavaScript developer?** You don't need to be. Node runs the tools, but contracts are YAML and your own checks can be in any language, such as Python or Ruby. See [If you don't work in JavaScript](./docs/getting-started/new-domain-builders.md#if-you-dont-work-in-javascript).
+**Not a JavaScript developer?** You don't need to be. Node runs the tools, but contracts are YAML and your own checks can be in any language, such as Python or Ruby. See [Before you start](packages/blueprint-core/docs/getting-started/new-domain-builders.md#before-you-start).
 
 ## Quick Start
 
+Try the included example:
+
 ```bash
 npm install
-
-# Start the mock server
+npm run build
+npm run release:local
 npm start
 ```
 
-The mock server runs at `http://localhost:1080`. To browse the APIs and try them, open the explorer's API reference: `packages/safety-net-explorer/index.html`, or the [Explorer hub](https://codeforamerica.github.io/safety-net-blueprint/packages/safety-net-explorer/) online.
+`npm run build` builds the safety-net contracts, `npm run release:local` makes a release of them for this machine, and `npm start` starts the mock server on it.
+
+The mock server runs at `http://localhost:1080`. To browse the APIs and try them, open the Safety Net Explorer, `packages/safety-net-explorer/index.html`, or [the same site online](https://codeforamerica.github.io/safety-net-blueprint/packages/safety-net-explorer/).
 
 ## Contributing
 
-After cloning, run the one-time setup to install the pre-push git hook:
-
-```bash
-npm run setup:hooks
-```
-
-This installs a hook that runs before every push. The hook checks that the committed explorer outputs and other generated files are up to date, and stops the push if they aren't. It doesn't run tests: run `npm run preflight` yourself before opening a PR. Use `git push --no-verify` to skip the hook for work-in-progress pushes.
-
-If your change affects a published package, include a changeset before opening a PR. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidance on writing changeset descriptions and how the release process works.
+See [CONTRIBUTING.md](CONTRIBUTING.md): setting up the repository, the git hook and preflight, running the tests, and writing a changeset.
 
 ## Commands
 
 | Command | Description |
 |---------|-------------|
 | `npm start` | Start mock server |
-| `npm run validate` | Validate OpenAPI specs |
-| `npm run build -- --spec=<spec-dir> --overlay=<overlay-dir> --out=<out-dir>` | Build: apply overlays to base specs |
+| `npm run build` | Build the safety-net contracts, with their overlays |
 | `npm run release:local` | Release the build for dev-localhost, the mock server on this machine |
-| `npm run explorer:build` | Build the Safety Net explorer: its documentation and its portal |
-| `npx blueprint-portal --build=<build> --release=<release> --out=<dir>` | Put a portal together from a build and its releases |
-| `npm run api:new` | Scaffold a new API spec |
-| `npm run mock:reset` | Reset database to example data |
-| `npm test` | Run unit tests |
-| `npm run test:integration` | Run integration tests (includes Postman/newman) |
+| `npm run validate` | Validate the local release |
+| `npm run explorer:build` | Build the Safety Net Explorer: its documentation and its portal |
+| `npx blueprint-portal --build=BUILD --release=RELEASE --out=DIR` | Put a portal together from a build and its releases; see [Explorer Portal](packages/blueprint-explorer/docs/guides/explorer-portal.md) |
+| `npm run mock:reset` | Reset the mock's data to the seed data |
+| `npm test` | Run unit, workspace and integration tests |
+| `npm run test:integration` | Run the integration tests, including Postman collections with Newman |
 
-[Full command reference →](./docs/reference/commands.md)
+[All repository commands →](docs/commands.md) · [CLI commands →](packages/blueprint-cli/docs/commands.md)
 
 ## Documentation
 
 ### Architecture
-- [Contract-Driven Architecture](./docs/architecture/contract-driven-architecture.md) — Contract artifacts, portability, adapter pattern
-- [Domain Design](./docs/architecture/domains/domain-design.md) — Domain organization, entities, data flow
-- [API Architecture](./docs/architecture/api-architecture.md) — API organization, operational concerns
+- [Contract-Driven Architecture](packages/blueprint-core/docs/concepts/contract-driven-architecture.md) — Which contracts a domain needs, and how they let each part of a system be built, tested and replaced on its own
+- [API Architecture](packages/blueprint-core/docs/concepts/api-architecture.md) — API organization, operational concerns
 
 ### Guides
-- [Setup Guide](./docs/guides/setup-guide.md) — Set up a repository with overlays and CI
-- [Overlay Guide](./docs/guides/overlay-guide.md) — Customize contracts with overlays
-- [Contract Packages](./docs/guides/contract-packages.md) — Use other teams' contracts, and publish your own
-- [Contract Types](./docs/guides/contract-types.md) — Declare a kind of contract of your own, or shape a registry or config
-- [Contract Sets](./docs/guides/contract-sets.md) — A set's blueprint.yaml settings
-- [Creating APIs](./docs/guides/creating-apis.md) — Design new API specifications
-- [Validation](./docs/guides/validation.md) — Validate specs and fix errors
-- [Mock Server](./docs/guides/mock-server.md) — Run and query the mock server
-- [Search Patterns](./docs/guides/search-patterns.md) — Search and filter syntax
+- [Overlay Guide](packages/blueprint-core/docs/guides/overlay-guide.md) — Customize contracts with overlays
+- [Contract Packages](packages/blueprint-core/docs/guides/contract-packages.md) — Use other teams' contracts, and publish your own
+- [Contract Types](packages/blueprint-core/docs/guides/contract-types.md) — Declare a kind of contract of your own, or shape a registry or config
+- [Contract Sets](packages/blueprint-core/docs/guides/contract-sets.md) — A set's blueprint.yaml settings
+- [Creating APIs](packages/blueprint-core/docs/guides/creating-apis.md) — Design new API specifications
+- [Validation](packages/blueprint-cli/docs/validation.md) — Validate specs and fix errors
+- [Mock Server](packages/blueprint-mock-server/docs/mock-server.md) — Run and query the mock server
+- [Testing Your Contracts](packages/blueprint-core/docs/guides/testing-contracts.md) — Run scenarios, try requests on the mock server, and test an API with Newman
+- [Search syntax](packages/blueprint-core/docs/conventions/resources.md#search-syntax) — Search and filter syntax
+
+### Safety Net Contracts
+- [Domain Design](packages/safety-net-contracts/docs/concepts/domain-design.md) — Domain organization, entities, data flow
+- [Adopting the Safety Net Contracts](packages/safety-net-contracts/docs/guides/adopting.md) — Set up a repository with the safety net contracts, overlays and CI
 
 ### Integration
-- [API Clients](./docs/guides/api-clients.md) — Generated TypeScript clients
-- [CI/CD for Backend](./docs/guides/ci-cd-backend.md) — Contract test your API implementation
-- [CI/CD for Frontend](https://github.com/codeforamerica/safety-net-harness/blob/main/docs/integration/ci-cd-frontend.md) — Build and test frontend apps (in harness repo)
+- [API Clients](packages/blueprint-cli/docs/api-clients.md) — Generated TypeScript clients
+- [CI/CD for Backend](packages/blueprint-cli/docs/ci-cd-backend.md) — Contract test your API implementation
 
 ### Reference
-- [Commands](./docs/reference/commands.md) — All available npm scripts
-- [Project Structure](./docs/reference/project-structure.md) — File layout and conventions
-- [Troubleshooting](./docs/reference/troubleshooting.md) — Common issues and solutions
+- [Commands](docs/commands.md) — All available npm scripts, and this repository's test suites
+- [Project Structure](docs/project-structure.md) — File layout and conventions
+- [Troubleshooting](packages/blueprint-cli/docs/troubleshooting.md) — Common issues and solutions
 
 ## Changelogs
 
-- [Safety Net Contracts](./packages/safety-net-contracts/CHANGELOG.md)
-- [Mock Server](./packages/blueprint-mock-server/CHANGELOG.md)
+- [Core](packages/blueprint-core/CHANGELOG.md)
+- [CLI](packages/blueprint-cli/CHANGELOG.md)
+- [Mock Server](packages/blueprint-mock-server/CHANGELOG.md)
+- [Rules Engine](packages/blueprint-rules-engine/CHANGELOG.md)
+- [Explorer](packages/blueprint-explorer/CHANGELOG.md)
+- [Transcription](packages/transcription/CHANGELOG.md)
+- [Decision Support](packages/decision-support/CHANGELOG.md)
+- [Safety Net Contracts](packages/safety-net-contracts/CHANGELOG.md)
 
 ## Requirements
 
-Node.js >= 22.11.0, to run the tools. You don't need to write JavaScript; see [If you don't work in JavaScript](./docs/getting-started/new-domain-builders.md#if-you-dont-work-in-javascript).
+Node.js >= 22.11.0, to run the tools. You don't need to write JavaScript; see [Before you start](packages/blueprint-core/docs/getting-started/new-domain-builders.md#before-you-start).
 
 ## License
 

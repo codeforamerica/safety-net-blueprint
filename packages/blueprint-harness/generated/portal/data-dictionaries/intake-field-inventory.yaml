@@ -7,12 +7,12 @@ application.proofOfIncomeDocumentId: { type: uuid, relationship: Document }
 application.id: { type: uuid }
 application.programsAppliedFor[]: { type: enum, values: [snap, medicaid, chip, tanf] }
 application.channel: { type: enum, values: [online, phone, in_person, mail] }
-application.address: { type: object }
+application.address: { type: Address }
 application.address.street: { type: string }
 application.address.city: { type: string }
 application.address.state: { type: string }
 application.address.zip: { type: string }
-application.contactInfo: { type: object }
+application.contactInfo: { type: ContactInfo }
 application.contactInfo.phone: { type: string }
 application.contactInfo.email: { type: email }
 application.contactInfo.preferredContact: { type: enum, values: [phone, email, mail] }
@@ -23,20 +23,20 @@ application.applicationDocumentsReceived[]: { type: enum, values: [identity, inc
 application.countyCode: { type: string }
 application.links: { type: object }
 application.links.proofOfIncomeDocument: { type: string }
-application.previousHousehold: { type: object }
+application.previousHousehold: { type: Household }
 application.previousHousehold.size: { type: integer }
 application.previousHousehold.utilitiesIncludedInRent: { type: boolean }
 application.previousHousehold.monthlyIncome: { type: number }
 application.previousHousehold.monthlyExpenses: { type: number }
-application.previousHousehold.members[]: { type: list }
+application.previousHousehold.members[]: { type: list(HouseholdMember) }
 application.previousHousehold.members[].id: { type: string }
 application.previousHousehold.members[].dateOfBirth: { type: date }
 application.previousHousehold.members[].isDisabled: { type: boolean }
-application.previousHousehold.jobs[]: { type: list }
+application.previousHousehold.jobs[]: { type: list(HouseholdJob) }
 application.previousHousehold.jobs[].id: { type: string }
 application.previousHousehold.jobs[].memberId: { type: string }
 application.previousHousehold.jobs[].employer: { type: string }
-application.previousHousehold.incomes[]: { type: list }
+application.previousHousehold.incomes[]: { type: list(HouseholdIncome) }
 application.previousHousehold.incomes[].id: { type: string }
 application.previousHousehold.incomes[].memberId: { type: string }
 application.previousHousehold.incomes[].jobId: { type: string }
@@ -45,7 +45,7 @@ application.previousHousehold.incomes[].amount: { type: number }
 application.previousHousehold.incomes[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly, irregular] }
 application.previousHousehold.incomes[].paidInCash: { type: boolean }
 application.previousHousehold.incomes[].amountVaries: { type: boolean }
-application.previousHousehold.expenses[]: { type: list }
+application.previousHousehold.expenses[]: { type: list(HouseholdExpense) }
 application.previousHousehold.expenses[].type: { type: enum, values: [rent, mortgage, utilities, dependent_care, medical, child_support] }
 application.previousHousehold.expenses[].amount: { type: number }
 application.previousHousehold.expenses[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly] }
@@ -111,6 +111,16 @@ application.members[].firstName: { type: string }
 application.members[].lastName: { type: string }
 application.members[].dateOfBirth: { type: date }
 application.members[].relationship: { type: enum, values: [self, spouse, child, parent, sibling, other] }
+application.members[].incomeSource.type: { type: enum, values: [employment, self_employment, benefit] }
+application.members[].incomeSource.employer: { type: string, appliesWhen: 'type = employment' }
+application.members[].incomeSource.monthlyGrossIncome: { type: number, appliesWhen: 'type = employment' }
+application.members[].incomeSource.businessType: { type: string, appliesWhen: 'type = self_employment' }
+application.members[].incomeSource.monthlyNetIncome: { type: number, appliesWhen: 'type = self_employment' }
+application.members[].incomeSource.benefitType: { type: enum, values: [ssi, ssdi, unemployment, veterans, other], appliesWhen: 'type = benefit' }
+application.members[].incomeSource.monthlyAmount: { type: number, appliesWhen: 'type = benefit' }
+application.members[].notificationPreference.channel: { type: enum, values: [email, sms, mail] }
+application.members[].notificationPreference.address: { type: email, appliesWhen: 'channel in [email, mail]' }
+application.members[].notificationPreference.phone: { type: string, appliesWhen: 'channel = sms' }
 application.members[].verificationEvidence: { type: string }
 application.members[].application: { type: object, relationship: Application }
 
@@ -134,12 +144,12 @@ application.details.application.proofOfIncomeDocumentId: { type: uuid, relations
 application.details.application.id: { type: uuid }
 application.details.application.programsAppliedFor[]: { type: enum, values: [snap, medicaid, chip, tanf] }
 application.details.application.channel: { type: enum, values: [online, phone, in_person, mail] }
-application.details.application.address: { type: object }
+application.details.application.address: { type: Address }
 application.details.application.address.street: { type: string }
 application.details.application.address.city: { type: string }
 application.details.application.address.state: { type: string }
 application.details.application.address.zip: { type: string }
-application.details.application.contactInfo: { type: object }
+application.details.application.contactInfo: { type: ContactInfo }
 application.details.application.contactInfo.phone: { type: string }
 application.details.application.contactInfo.email: { type: email }
 application.details.application.contactInfo.preferredContact: { type: enum, values: [phone, email, mail] }
@@ -150,20 +160,20 @@ application.details.application.applicationDocumentsReceived[]: { type: enum, va
 application.details.application.countyCode: { type: string }
 application.details.application.links: { type: object }
 application.details.application.links.proofOfIncomeDocument: { type: string }
-application.details.application.previousHousehold: { type: object }
+application.details.application.previousHousehold: { type: Household }
 application.details.application.previousHousehold.size: { type: integer }
 application.details.application.previousHousehold.utilitiesIncludedInRent: { type: boolean }
 application.details.application.previousHousehold.monthlyIncome: { type: number }
 application.details.application.previousHousehold.monthlyExpenses: { type: number }
-application.details.application.previousHousehold.members[]: { type: list }
+application.details.application.previousHousehold.members[]: { type: list(HouseholdMember) }
 application.details.application.previousHousehold.members[].id: { type: string }
 application.details.application.previousHousehold.members[].dateOfBirth: { type: date }
 application.details.application.previousHousehold.members[].isDisabled: { type: boolean }
-application.details.application.previousHousehold.jobs[]: { type: list }
+application.details.application.previousHousehold.jobs[]: { type: list(HouseholdJob) }
 application.details.application.previousHousehold.jobs[].id: { type: string }
 application.details.application.previousHousehold.jobs[].memberId: { type: string }
 application.details.application.previousHousehold.jobs[].employer: { type: string }
-application.details.application.previousHousehold.incomes[]: { type: list }
+application.details.application.previousHousehold.incomes[]: { type: list(HouseholdIncome) }
 application.details.application.previousHousehold.incomes[].id: { type: string }
 application.details.application.previousHousehold.incomes[].memberId: { type: string }
 application.details.application.previousHousehold.incomes[].jobId: { type: string }
@@ -172,7 +182,7 @@ application.details.application.previousHousehold.incomes[].amount: { type: numb
 application.details.application.previousHousehold.incomes[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly, irregular] }
 application.details.application.previousHousehold.incomes[].paidInCash: { type: boolean }
 application.details.application.previousHousehold.incomes[].amountVaries: { type: boolean }
-application.details.application.previousHousehold.expenses[]: { type: list }
+application.details.application.previousHousehold.expenses[]: { type: list(HouseholdExpense) }
 application.details.application.previousHousehold.expenses[].type: { type: enum, values: [rent, mortgage, utilities, dependent_care, medical, child_support] }
 application.details.application.previousHousehold.expenses[].amount: { type: number }
 application.details.application.previousHousehold.expenses[].frequency: { type: enum, values: [weekly, biweekly, semimonthly, monthly] }
@@ -197,5 +207,15 @@ application.details.application.members[].relationship: { type: enum, values: [s
 application.details.application.members[].verificationEvidence: { type: string }
 application.details.application.members[].application: { type: object, relationship: Application }
 application.details.application.proofOfIncomeDocument: { type: string, relationship: Document }
+application.details.application.members[].incomeSource.type: { type: enum, values: [employment, self_employment, benefit] }
+application.details.application.members[].incomeSource.employer: { type: string, appliesWhen: 'type = employment' }
+application.details.application.members[].incomeSource.monthlyGrossIncome: { type: number, appliesWhen: 'type = employment' }
+application.details.application.members[].incomeSource.businessType: { type: string, appliesWhen: 'type = self_employment' }
+application.details.application.members[].incomeSource.monthlyNetIncome: { type: number, appliesWhen: 'type = self_employment' }
+application.details.application.members[].incomeSource.benefitType: { type: enum, values: [ssi, ssdi, unemployment, veterans, other], appliesWhen: 'type = benefit' }
+application.details.application.members[].incomeSource.monthlyAmount: { type: number, appliesWhen: 'type = benefit' }
+application.details.application.members[].notificationPreference.channel: { type: enum, values: [email, sms, mail] }
+application.details.application.members[].notificationPreference.address: { type: email, appliesWhen: 'channel in [email, mail]' }
+application.details.application.members[].notificationPreference.phone: { type: string, appliesWhen: 'channel = sms' }
 application.details.members: { type: object }
 application.details.incomes: { type: object }

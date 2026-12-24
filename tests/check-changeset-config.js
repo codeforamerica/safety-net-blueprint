@@ -12,11 +12,19 @@ import { pathToFileURL } from 'url';
 
 const config = JSON.parse(readFileSync('.changeset/config.json', 'utf8'));
 
+/** The folders the root package.json's workspaces name: each `folder/*`'s folders, and each folder named outright. */
+function workspaceDirs() {
+  const { workspaces = [] } = JSON.parse(readFileSync('package.json', 'utf8'));
+  return workspaces.filter((entry) => !entry.startsWith('!')).flatMap((entry) => (entry.endsWith('/*')
+    ? readdirSync(entry.slice(0, -2)).map((dir) => join(entry.slice(0, -2), dir))
+    : [entry]));
+}
+
 function getWorkspacePackages() {
   const packages = [];
-  for (const dir of readdirSync('packages')) {
+  for (const dir of workspaceDirs()) {
     try {
-      const pkg = JSON.parse(readFileSync(join('packages', dir, 'package.json'), 'utf8'));
+      const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
       if (pkg.name) packages.push({ name: pkg.name, private: pkg.private ?? false });
     } catch {
       // not a package directory

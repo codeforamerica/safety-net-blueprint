@@ -34,6 +34,19 @@ paths:
         type: ruleset
         domain: eligibility
         id: expeditedSnap
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${ELIGIBILITY_URL}/determinations/evaluate-expedited-snap' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { eligibility } from './generated'; // where you generated the client
+
+            const response = await eligibility.evaluateExpeditedSnap({
+              body: {{$request.body}},
+            });
 components:
   schemas:
     ExpeditedSnapRequest:

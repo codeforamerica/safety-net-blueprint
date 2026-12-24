@@ -60,7 +60,7 @@ test('state-machine-schema structural requirements', async (t) => {
     machines: [
       {
         object: 'Widget',
-        states: [{ id: 'active', slaClock: 'running' }],
+        states: [{ id: 'active' }],
         initialState: 'active',
       },
     ],
@@ -117,13 +117,10 @@ test('state-machine-schema structural requirements', async (t) => {
     assert.equal(valid, false);
   });
 
-  await t.test('state slaClock must be running | stopped | paused', () => {
-    const doc = {
-      ...base,
-      machines: [{ ...base.machines[0], states: [{ id: 'active', slaClock: 'unknown' }] }],
-    };
-    const { valid } = validate(doc);
-    assert.equal(valid, false);
+  await t.test('a state needs only its id', () => {
+    const doc = { ...base, machines: [{ ...base.machines[0], states: [{ id: 'active' }] }] };
+    const { valid, errors } = validate(doc);
+    assert.ok(valid, errorPaths(errors).join('\n'));
   });
 
   await t.test('machine with no events or actions is valid', () => {
@@ -144,7 +141,7 @@ test('state-machine-schema trigger types', async (t) => {
       version: '1.0', domain: 'test', apiSpec: 'test-openapi.yaml',
       machines: [{
         object: 'Widget',
-        states: [{ id: 'draft', slaClock: 'stopped' }, { id: 'active', slaClock: 'running' }],
+        states: [{ id: 'draft' }, { id: 'active' }],
         initialState: 'draft',
         triggers,
       }],
@@ -156,7 +153,7 @@ test('state-machine-schema trigger types', async (t) => {
       version: '1.0', domain: 'test', apiSpec: 'test-openapi.yaml',
       machines: [{
         object: 'Widget',
-        states: [{ id: 'draft', slaClock: 'stopped' }, { id: 'active', slaClock: 'running' }],
+        states: [{ id: 'draft' }, { id: 'active' }],
         initialState: 'draft',
         on: events,
       }],
@@ -204,7 +201,7 @@ test('state-machine-schema action types', async (t) => {
       version: '1.0', domain: 'test', apiSpec: 'test-openapi.yaml',
       machines: [{
         object: 'Widget',
-        states: [{ id: 'draft', slaClock: 'stopped' }, { id: 'active', slaClock: 'running' }],
+        states: [{ id: 'draft' }, { id: 'active' }],
         initialState: 'draft',
         actions,
       }],
@@ -232,6 +229,17 @@ test('state-machine-schema action types', async (t) => {
     }]);
     const { valid, errors } = validate(doc);
     assert.ok(valid, errorPaths(errors).join('\n'));
+  });
+
+  await t.test('action with a transition and no steps', () => {
+    const doc = withActions([{ id: 'activate', transition: { from: 'draft', to: 'active' } }]);
+    const { valid, errors } = validate(doc);
+    assert.ok(valid, errorPaths(errors).join('\n'));
+  });
+
+  await t.test('action with neither a transition nor steps is rejected', () => {
+    const doc = withActions([{ id: 'activate', description: 'Does nothing' }]);
+    assert.equal(validate(doc).valid, false);
   });
 
   await t.test('action with multi-state from', () => {
@@ -480,7 +488,7 @@ test('state-machine-schema guards composition', async (t) => {
       version: '1.0', domain: 'test', apiSpec: 'test-openapi.yaml',
       machines: [{
         object: 'Widget',
-        states: [{ id: 'draft', slaClock: 'stopped' }],
+        states: [{ id: 'draft' }],
         initialState: 'draft',
         actions: [{
           id: 'do-thing',
@@ -523,7 +531,7 @@ test('state-machine-schema domain-level guards and rules', async (t) => {
     version: '1.0', domain: 'test', apiSpec: 'test-openapi.yaml',
     machines: [{
       object: 'Widget',
-      states: [{ id: 'active', slaClock: 'running' }],
+      states: [{ id: 'active' }],
       initialState: 'active',
     }],
   };
@@ -664,7 +672,7 @@ test('state-machine-schema domain-level guards and rules', async (t) => {
         ...base.machines,
         {
           object: 'WidgetDocument',
-          states: [{ id: 'requested', slaClock: 'stopped' }, { id: 'verified', slaClock: 'stopped' }],
+          states: [{ id: 'requested' }, { id: 'verified' }],
           initialState: 'requested',
           actions: [{
             id: 'verify',
@@ -684,7 +692,7 @@ test('state-machine-schema domain-level guards and rules', async (t) => {
       ...base,
       machines: [{
         object: 'Widget',
-        states: [{ id: 'draft', slaClock: 'stopped' }, { id: 'active', slaClock: 'running' }],
+        states: [{ id: 'draft' }, { id: 'active' }],
         initialState: 'draft',
         on: [{
           type: 'domain.widget.created',

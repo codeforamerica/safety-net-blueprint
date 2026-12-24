@@ -44,6 +44,26 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/BadRequest
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${TRANSCRIPTION_URL}/sessions' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.listSessions({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Start a transcription session
       description: |
@@ -92,6 +112,19 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/sessions' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.createSession({
+              body: {{$request.body}},
+            });
   /sessions/{sessionId}:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
@@ -112,6 +145,18 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.getSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+            });
   /sessions/{sessionId}/start:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
@@ -152,6 +197,18 @@ paths:
         domain: transcription
         resource: Session
         id: start
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}/start'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.startSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+            });
   /sessions/{sessionId}/pause:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
@@ -198,6 +255,22 @@ paths:
         domain: transcription
         resource: Session
         id: pause
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.pauseSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /sessions/{sessionId}/resume:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
@@ -244,6 +317,22 @@ paths:
         domain: transcription
         resource: Session
         id: resume
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}/resume' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.resumeSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /sessions/{sessionId}/stop:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
@@ -290,6 +379,22 @@ paths:
         domain: transcription
         resource: Session
         id: stop
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}/stop' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from './generated'; // where you generated the client
+
+            const response = await transcription.stopSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
 components:
   parameters:
     SessionIdParam:
@@ -457,6 +562,7 @@ components:
             `client`, `startedAt` and `consentGiven` for a new transcript. id, status,
             createdAt and updatedAt are set by the server.
     AtRequest:
+      title: AtRequest
       type: object
       additionalProperties: false
       required:
@@ -469,6 +575,7 @@ components:
           format: date-time
           description: When it happened, by the client's clock.
     ResumeRequest:
+      title: ResumeRequest
       type: object
       additionalProperties: false
       required:

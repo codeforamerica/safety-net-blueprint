@@ -4,7 +4,7 @@
 
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { extractPathParams, buildParameterIndex, inferTagFromPath, buildPathEntry, extractIndividualResources } from '../../src/openapi/utils.js';
+import { extractPathParams, buildParameterIndex, inferTagFromPath, buildPathEntry, extractIndividualResources, toPascalCase } from '../../src/openapi/utils.js';
 
 // ---------------------------------------------------------------------------
 // extractPathParams
@@ -183,4 +183,10 @@ describe('extractIndividualResources', () => {
     assert.ok(warnings[0].includes('BasketCreateExample'));
     assert.ok(warnings[0].includes('no id'));
   });
+});
+
+test('toPascalCase capitalizes each word, so a dashed name makes a camelCase operationId', () => {
+  assert.equal(toPascalCase('health-coverage'), 'HealthCoverage');
+  assert.equal(toPascalCase('health_coverage'), 'HealthCoverage');
+  assert.equal(toPascalCase('applicationReview'), 'ApplicationReview');
 });

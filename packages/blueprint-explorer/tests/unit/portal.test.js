@@ -27,7 +27,11 @@ test("the build's site, with each release's environment, in the order given, the
   const page = { Response: class {} };
   page.globalThis = page;
   vm.runInNewContext(readFileSync(join(out, 'environments.js'), 'utf8'), page);
-  assert.deepEqual(JSON.parse(JSON.stringify(page.BlueprintExplorer.environments)), [{ name: 'dev-localhost' }, { name: 'dev-browser' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(page.BlueprintExplorer.environments)), [
+    // Each one's portal settings give it a notice.
+    { name: 'dev-localhost', notice: { type: 'info', label: 'This machine', html: 'Calls go to a server on this machine at localhost:1080, such as the mock server (npm run mock:start).' } },
+    { name: 'dev-browser', notice: { type: 'warning', label: 'Sandbox', html: 'Fictional data only. Calls go to a mock in your browser, not a real server.' } },
+  ]);
   vm.runInNewContext(readFileSync(join(out, 'environments/dev-localhost.js'), 'utf8'), page);
   assert.equal(page.BlueprintExplorer.loaded['dev-localhost'].routing.type, 'env', 'mock: false, from its portal settings');
   assert.equal(existsSync(join(out, 'sign-in-return.html')), false, 'no environment signs in');
@@ -55,5 +59,15 @@ test("portal settings that don't match portal-settings.yaml are refused, naming 
 });
 
 test('a build without the explorer has no site to put together', async () => {
-  await assert.rejects(buildPortal({ build: release('dev-localhost'), releases: [release('dev-localhost')], out: join(tmpdir(), 'never') }), /has no explorer site/);
+  await assert.rejects(buildPortal({ build: release('dev-localhost'), releases: [release('dev-localhost')], out: join(tmpdir(), 'never') }), /has no Explorer site/);
+});
+
+test('--help names every portal setting, the notice too', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const bin = fileURLToPath(new URL('../../bin/portal.js', import.meta.url));
+  const { status, stdout } = spawnSync(process.execPath, [bin, '--help'], { encoding: 'utf8' });
+  assert.equal(status, 0);
+  assert.match(stdout, /OAuth client/);
+  assert.match(stdout, /notice/);
 });

@@ -11,22 +11,33 @@
  * most specific folder holding it, followed by its path within that folder.
  * It gives them back the package they came from, by its npm name, which a
  * build's folder has no package.json to say, so release can run a package's
- * generators. And it says where the system's events are from, so the events the mock
+ * generators. It gives them back where they are in their package's repository,
+ * which the build's folder doesn't say either. And it says where the system's events are from, so the events the mock
  * sends, a record's created, updated and deleted among them, carry the set's
  * CloudEvents `source`.
  *
  *   events:
- *     source: https://dss.ca.gov/   # the set's events.source, when set
+ *     source: https://example.com/   # the set's events.source, when set
  *   packages:
  *     - name: "@x/set"
  *       folder: .
  *     - name: "@x/documents"
  *       url: https://example.org/documents/
  *       folder: packages/@x/documents
+ *       repository:
+ *         url: https://github.com/x/documents
+ *         directory: ''
+ *       sources: [contracts]
+ *       generated: [documents-events-asyncapi.yaml]
  *
  * The set's own files are under folder `.`. An entry has a `url` when the
  * package gives its files one, and a `name` when it has one: a set whose
- * folder has no package.json has none.
+ * folder has no package.json has none. It has a `repository`, its
+ * package.json's (read-package.js, repositoryIn), and its `sources`, from its
+ * `blueprint.yaml`, when its package.json names one, and `generated`, the
+ * files in its folder that the build made, such as a ruleset's graph, which
+ * are in no repository. The contracts generators added have none of the
+ * three, since they're in no repository either.
  *
  * Nothing here touches the disk, so a page can use it too.
  */
@@ -40,6 +51,9 @@ import { settingsOf } from './build/setting-names.js';
  * `blueprint.yaml`'s to give.
  */
 export const FRAMEWORK = '@codeforamerica/blueprint-core';
+
+/** The file that makes a folder a contract package and describes it (read-package.js). */
+export const PACKAGE_FILE = 'blueprint.yaml';
 
 /** Where a build keeps its manifest, from the build's root. */
 export const MANIFEST_PATH = '.blueprint/manifest.yaml';
@@ -95,7 +109,7 @@ export const generatedFolder = (outputs, name) => `${generatorsFolder(outputs)}/
  * @param {{ relativePath: string|null, type: string, content: * }[]} docs
  * @param {{ generators?: string }} [outputs] - The set's `outputs` setting,
  *   which says where generators' contracts are
- * @returns {{ packages: { name?: string, url?: string, folder: string }[] }}
+ * @returns {{ packages: { name?: string, url?: string, folder: string, repository?: { url: string, directory: string }, sources?: string[], generated?: string[] }[] }}
  */
 export function manifestOf(docs, outputs) {
   const own = docs
@@ -104,25 +118,47 @@ export function manifestOf(docs, outputs) {
       const folder = folderIn(doc.relativePath);
       const name = doc.package ?? (folder === '.' ? null : folder.slice(PACKAGES_FOLDER.length + 1));
       const url = typeof doc.content?.url === 'string' ? doc.content.url : null;
-      return { ...(name ? { name } : {}), ...(url ? { url } : {}), folder };
+      // The package's blueprint.yaml is at its folder in the repository.
+      const repository = doc.repository
+        ? { repository: { url: doc.repository.url, directory: inRepository(doc.repository.path, '..') }, sources: doc.content?.sources ?? ['.'] }
+        : {};
+      return { ...(name ? { name } : {}), ...(url ? { url } : {}), folder, ...repository };
     })
     .filter((entry) => entry.name || entry.url);
-  const generated = own
+  const generators = own
     .filter(({ name }) => name && docs.some((doc) => doc.relativePath?.startsWith(`${generatedFolder(outputs, name)}/`)))
     .map(({ name, url }) => ({ name, ...(url ? { url } : {}), folder: generatedFolder(outputs, name) }));
-  const packages = [...own, ...generated].sort((a, b) => a.folder.localeCompare(b.folder));
-  return { packages };
+  const manifest = { packages: [...own, ...generators].sort((a, b) => a.folder.localeCompare(b.folder)) };
+  // The files in a package's folder that aren't in its repository: what the
+  // build made there, such as a ruleset's graph, which has no repository.
+  for (const doc of docs) {
+    if (doc.repository || doc.type === 'package' || !doc.relativePath) continue;
+    const entry = entryFor(manifest, doc.relativePath);
+    if (entry?.repository) (entry.generated ??= []).push(within(entry, doc.relativePath));
+  }
+  for (const entry of manifest.packages) entry.generated?.sort();
+  return manifest;
 }
 
 /**
- * The set's settings, from its own blueprint.yaml among the documents: the
- * one in the set's folder, not a package's.
+ * The set's own blueprint.yaml among the documents: the one in the set's
+ * folder, not a package's.
+ *
+ * @param {{ relativePath: string|null, type: string, content: * }[]} docs
+ * @returns {object|undefined} undefined when the set has none
+ */
+export function setPackage(docs) {
+  return docs.find((doc) => doc.type === 'package' && doc.relativePath && folderIn(doc.relativePath) === '.');
+}
+
+/**
+ * The set's settings, from its own blueprint.yaml (setPackage).
  *
  * @param {{ relativePath: string|null, type: string, content: * }[]} docs
  * @returns {object} `{}` when the set has no blueprint.yaml
  */
 export function setSettings(docs) {
-  return settingsOf(docs.find((doc) => doc.type === 'package' && doc.relativePath && folderIn(doc.relativePath) === '.')?.content);
+  return settingsOf(setPackage(docs)?.content);
 }
 
 /**
@@ -155,7 +191,7 @@ export function urlFrom(manifest, { relativePath, type, content }) {
   if (type === 'package') return null;
   const entry = entryFor(manifest, relativePath);
   if (!entry?.url) return null;
-  return addressOf(entry.url + (entry.folder === '.' ? relativePath : relativePath.slice(entry.folder.length + 1)), content);
+  return addressOf(entry.url + within(entry, relativePath), content);
 }
 
 /**
@@ -167,6 +203,48 @@ export function urlFrom(manifest, { relativePath, type, content }) {
  */
 export function packageFrom(manifest, { relativePath }) {
   return entryFor(manifest, relativePath)?.name ?? null;
+}
+
+/**
+ * Where a built document is in its package's repository, from the manifest:
+ * the package's folder there, its source folder, and the document's path
+ * within that. A package with several source folders doesn't say which one
+ * holds a file, so its files get the package's folder.
+ *
+ * @param {{ packages?: { folder: string, repository?: { url: string, directory: string }, sources?: string[] }[] }|null|undefined} manifest
+ * @param {{ relativePath: string|null, type?: string }} doc
+ * @returns {{ url: string, path: string }|null} Null when its entry names no
+ *   repository, as for what generators added, or lists it as `generated`,
+ *   made by the build
+ */
+export function repositoryFrom(manifest, { relativePath, type }) {
+  const entry = entryFor(manifest, relativePath);
+  if (!entry?.repository) return null;
+  const { url, directory } = entry.repository;
+  if (type === 'package') return { url, path: inRepository(directory, PACKAGE_FILE) };
+  const path = within(entry, relativePath);
+  if (entry.generated?.includes(path)) return null;
+  const sources = entry.sources ?? ['.'];
+  return { url, path: sources.length === 1 ? inRepository(directory, sources[0], path) : directory };
+}
+
+/** A file's path within the manifest entry's folder holding it. */
+const within = (entry, relativePath) => (entry.folder === '.' ? relativePath : relativePath.slice(entry.folder.length + 1));
+
+/**
+ * A path in a repository, from its parts, as `/` joins them, without `.`, and
+ * with `..` stepping out of the folder before it: ('a/b', '..') gives 'a'.
+ *
+ * @param {...string} parts
+ * @returns {string} '' for the repository's root
+ */
+export function inRepository(...parts) {
+  const path = [];
+  for (const part of parts.flatMap((p) => p.split('/'))) {
+    if (part === '..') path.pop();
+    else if (part && part !== '.') path.push(part);
+  }
+  return path.join('/');
 }
 
 /** The manifest's entry for the most specific folder holding a path. */

@@ -4,11 +4,11 @@ title: Rule Graph
 description: |
   Universal intermediate representation of a compiled rule graph. Produced by the build pipeline from *-rules.yaml source files. Consumed by the evaluator, mock server, explorer, and downstream translators.
   Two maps of nodes: - inputs: Input nodes keyed by '$.' followed by a single camelCase
-    identifier (e.g. '$.person', '$.household'). Each key is the CEL
+    identifier (e.g. '$.order', '$.customer'). Each key is the CEL
     binding name — the variable name CEL sees. Values the caller supplies;
     no expression. Type is the primitive type or 'object' for structured
     inputs.
-  - facts: Derived nodes keyed by camelCase identifier (e.g. 'eligible').
+  - facts: Derived nodes keyed by camelCase identifier (e.g. 'freeShipping').
     Computed from inputs or other facts via a CEL expression.
 
   The 'outputs' list declares which facts are returned to the caller. All other facts are internal to the graph.
@@ -35,7 +35,7 @@ properties:
     pattern: ^[0-9]+\.[0-9]+$
   domain:
     type: string
-    description: Domain namespace this graph belongs to (e.g., intake, eligibility).
+    description: Domain namespace this graph belongs to (e.g., tickets, orders).
   ruleset:
     type: string
     description: Name of the ruleset this graph was compiled from.
@@ -50,7 +50,7 @@ properties:
   inputs:
     type: object
     description: |
-      Map of JSONPath-style field paths to input node definitions. Keys are '$.' followed by dot-separated camelCase segments. Array segments are suffixed with '[]' (e.g. '$.household.members[]', '$.household.members[].age'). The compiler expands object-typed inputs from *-rules.yaml into the individual field paths referenced in CEL expressions. The evaluator binds the top-level segment (e.g. 'household') as a whole object in the CEL context; leaf paths exist for type info and missing-input tracking.
+      Map of JSONPath-style field paths to input node definitions. Keys are '$.' followed by dot-separated camelCase segments. Array segments are suffixed with '[]' (e.g. '$.order.items[]', '$.order.items[].quantity'). The compiler expands object-typed inputs from *-rules.yaml into the individual field paths referenced in CEL expressions. The evaluator binds the top-level segment (e.g. 'order') as a whole object in the CEL context; leaf paths exist for type info and missing-input tracking.
     minProperties: 1
     additionalProperties:
       $ref: "#/$defs/Node"
@@ -85,7 +85,7 @@ properties:
   facts:
     type: object
     description: |
-      Map of fact paths to derived node definitions. Facts are computed from inputs or other facts via CEL expressions. Keys are the paths the rules contract declares: camelCase identifiers (e.g. 'eligible'), which a dot may group (e.g. 'risks.earnedIncomeVaries'). A key with `[].` is a fact on each item of a list fact (e.g. 'reviewMonths[].qualifies').
+      Map of fact paths to derived node definitions. Facts are computed from inputs or other facts via CEL expressions. Keys are the paths the rules contract declares: camelCase identifiers (e.g. 'freeShipping'), which a dot may group (e.g. 'quote.shipping'). A key with `[].` is a fact on each item of a list fact (e.g. 'parcels[].overweight').
     minProperties: 1
     additionalProperties:
       $ref: "#/$defs/Node"
@@ -94,7 +94,7 @@ properties:
   dependencies:
     type: object
     description: |
-      Dependency map for derived facts. Each key is a fact name (the 'to' side); the list items are what it depends on (the 'from' side). Items may reference an input binding (e.g. '$.household'), a specific field within an input (e.g. '$.household.monthlyIncome') for fine-grained missing-input tracking, or another fact (plain camelCase name). Input bindings never appear as keys.
+      Dependency map for derived facts. Each key is a fact name (the 'to' side); the list items are what it depends on (the 'from' side). Items may reference an input binding (e.g. '$.order'), a specific field within an input (e.g. '$.order.subtotal') for fine-grained missing-input tracking, or another fact (plain camelCase name). Input bindings never appear as keys.
     additionalProperties:
       type: array
       items:
@@ -103,6 +103,7 @@ properties:
       minItems: 1
 $defs:
   Node:
+    title: Node
     type: object
     description: |
       A single node in the dependency graph. Input nodes ($.prefix) have no expression. Derived nodes have an expression and appear as keys in the dependencies map.

@@ -1,33 +1,35 @@
+---
+description: "A written record of a conversation, made live while it happens, and the profiles that say how to transcribe each kind."
+---
+
 # Transcription
 
-> **Status:** Built.
-
-Transcription is a context of its own, in the package
-`@codeforamerica/contracts-transcription`, which a contract set includes by
-depending on it. See [AI Services](../../../docs/architecture/cross-cutting/ai-services.md)
-for how transcripts fit with suggestions and fact extraction, and
-[Contract-Driven Architecture](../../../docs/architecture/contract-driven-architecture.md) for the
-contract approach.
+Transcription is a [domain](../../blueprint-core/docs/concepts/domains.md)
+of its own, in the package `@codeforamerica/contracts-transcription`. See
+[Contract-Driven Architecture](../../blueprint-core/docs/concepts/contract-driven-architecture.md)
+for what a domain's contracts are.
 
 ## Overview
 
 A transcript is the written record of one conversation: who said what, and
 when, including the stretches that were off the record and the stretches that
 were lost. It is not tied to audio — a chat or a text-message exchange produces
-one too — and everything that comes after it, from fact extraction to the lines
-a suggestion cites as evidence, needs only the record, not how it was
-captured. The blueprint holds the record and the rules for keeping it; turning
+one too — and everything that comes after it needs only the record, not how
+it was captured: fact extraction, which pulls facts such as names and dates
+out of the conversation, and the lines a
+[suggestion](../../decision-support/docs/decision-support.md) cites as
+evidence. The blueprint holds the record and the rules for keeping it; turning
 speech into text is done by a transcription service the staff member's
-software talks to directly. Transcription is a package of its own, which a
-contract set includes by depending on it
-([Decision 1](#decision-1-a-context-of-its-own)).
+software talks to directly. A contract set includes transcription by
+depending on its package
+([Decision 1](decisions/transcription-0001-a-context-of-its-own.md)).
 
 ## What happens during a transcribed conversation
 
-1. Once everyone the state requires has consented to recording, a staff member
-   starts a transcript for the conversation — an interview, say — under a
-   profile: the transcription service and languages the state chose for that
-   kind of conversation. The software begins sending the audio to that service.
+1. Once everyone whose consent is required has consented to recording, a staff
+   member starts a transcript for the conversation — an interview, say — under
+   a profile: the transcription service and languages the organization chose
+   for that kind of conversation. The software begins sending the audio to that service.
 2. As each sentence is finished, the software reports it, with when it was
    said and who said it, and the transcript keeps it.
 3. If the other person asks to go off the record, or withdraws consent, the
@@ -76,19 +78,19 @@ implementation for one transcription service: the session tells it to start,
 pause and stop, and it reports what happens by publishing the session's own
 events, which the session, the app and the transcript follow — the app
 hears the same events whoever publishes them. That's a
-[running adapter](../../../docs/architecture/cross-cutting/adapters.md#a-running-adapter). Whether the
-adapter streams to a vendor directly, to a server the state runs in front of
+[running adapter](../../blueprint-core/docs/concepts/adapters.md#a-running-adapter). Whether the
+adapter streams to a vendor directly, to a server the organization runs in front of
 one, or to a model in the page is its own business; the session and the app
 can't tell.
 
 | Part | API | Defined in | What it does |
 |---|---|---|---|
-| App | — | — | The software in the browser: the staff member's screen. It calls the session's actions — start, pause, resume, stop — through the SDK generated from the contracts, and follows the session's events ([Decision 16](#decision-16-the-apps-actions-go-in-and-the-adapter-reports-by-publishing-the-sessions-events)). |
+| App | — | — | The software in the browser: the staff member's screen. It calls the session's actions — start, pause, resume, stop — through the [client generated from the contracts](../../blueprint-cli/docs/api-clients.md), and follows the session's events ([Decision 16](decisions/transcription-0016-the-apps-actions-go-in-and-the-adapter.md)). |
 | Session | sessions API | `transcription-sessions-openapi.yaml`; its actions, events and reactions in `transcription-sessions-state-machine.yaml` | Keeps track of the connection. Its actions start the transcript, call the transcripts API to pause and resume, and start, pause and stop its adapter; it follows what the adapter publishes, and closes the transcript when the adapter has ended. Usually kept in the page by routing. |
-| Session adapter | adapter API: `startStream`, `pauseStream`, `stopStream` | `transcription-sessions-adapter-openapi.yaml` | Code for one transcription service, running in the page: it gets a credential when its service takes one, captures and streams the audio, turns the service's results into lines, reconnects after a drop, renews its credential, and publishes the session's events — `connected`, `line_updated`, `line_finished`, `disconnected`, `failed`, `ended` — with `publishEvent`. One per service: Amazon Transcribe, Deepgram, Google behind a server the state runs, a model in the page. |
-| Credential service | adapter API: `requestCredentials` | `transcription-sessions-adapter-openapi.yaml` | Holds the service's secret, so it runs on a server: it answers the adapter's `requestCredentials` with where to connect and a credential that lasts minutes, after checking the staff member is signed in ([Decision 11](#decision-11-the-adapter-asks-the-credential-service-how-to-stream-in-one-shape-for-every-service)). Once the adapter connects, it's out of the picture until a renewal or a reconnect. |
-| Transcript | transcripts API | `transcription-transcripts-openapi.yaml`; its actions, events and reactions in `transcription-transcripts-state-machine.yaml` | Keeps the transcript and its rules. It follows the session's `line_finished` and the gap on `connected`, and keeps each line once ([Decision 17](#decision-17-a-line-in-progress-is-tied-to-its-finished-line-by-the-adapters-key)). Sends every change as an event. |
-| Service | service's API | The vendor's documentation, such as [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html) | Turns speech into text: Amazon Transcribe, Deepgram, Whisper, a model the state runs. |
+| Session adapter | adapter API: `startStream`, `pauseStream`, `stopStream` | `transcription-sessions-adapter-openapi.yaml` | Code for one transcription service, running in the page: it gets a credential when its service takes one, captures and streams the audio, turns the service's results into lines, reconnects after a drop, renews its credential, and publishes the session's events — `connected`, `line_updated`, `line_finished`, `disconnected`, `failed`, `ended` — with `publishEvent`. One per service: Amazon Transcribe, Deepgram, Google behind a server the organization runs, a model in the page. |
+| Credential service | adapter API: `requestCredentials` | `transcription-sessions-adapter-openapi.yaml` | Holds the service's secret, so it runs on a server: it answers the adapter's `requestCredentials` with where to connect and a credential that lasts minutes, after checking the staff member is signed in ([Decision 11](decisions/transcription-0011-the-adapter-asks-the-credential-service-how-to.md)). Once the adapter connects, it's out of the picture until a renewal or a reconnect. |
+| Transcript | transcripts API | `transcription-transcripts-openapi.yaml`; its actions, events and reactions in `transcription-transcripts-state-machine.yaml` | Keeps the transcript and its rules. It follows the session's `line_finished` and the gap on `connected`, and keeps each line once ([Decision 17](decisions/transcription-0017-a-line-in-progress-is-tied-to-its.md)). Sends every change as an event. |
+| Service | service's API | The vendor's documentation, such as [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html) | Turns speech into text: Amazon Transcribe, Deepgram, Whisper, a model the organization runs. |
 
 All the blueprint's files are in this package's `contracts/`.
 
@@ -96,13 +98,15 @@ Audio goes from the page to the service, or the server the adapter streams to,
 and never through the blueprint. Lines in progress are events nothing keeps;
 only finished lines are kept. The secret never reaches the page. Every diagram
 below starts with the staff member signed in; how they sign in is part of the
-security model in [Identity & Access](../../../docs/architecture/cross-cutting/identity-access.md), and
+security model in [Identity & Access](../../blueprint-core/docs/concepts/identity-access.md), and
 the credential service checks it before it issues a credential.
 
 The contracts define every part but the adapter's own code: the transcript,
 the session, the interfaces of the session adapter and the credential service, and routing,
 which decides where each part runs. The mock runs the session and the
-transcript, and stands in for the adapter with stubs. The harness's two
+transcript, and stands in for the adapter with
+[stubs](../../blueprint-mock-server/docs/mock-server.md#http-stubs): canned
+responses registered for a test. The harness's two
 transcription scenarios, in
 `blueprint-harness/contracts/scenarios/`, play the app's and the adapter's
 parts through every step, each checked against the contracts: a spoken
@@ -110,19 +114,19 @@ conversation (`transcription.arazzo.yaml`) and a chat
 (`transcription-chat.arazzo.yaml`). Each has a main path and its other
 situations: pausing, a dropped connection, what's rejected and the rest. The
 shape is a general one, for any live stream from the browser to a vendor:
-[Browser-to-Vendor Stream](../../../docs/architecture/cross-cutting/browser-vendor-stream.md) says when
+[Browser-to-Vendor Stream](../../blueprint-core/docs/concepts/browser-vendor-stream.md) says when
 it fits and why each part is there.
 
 ### Where each part runs: routing
 
-The blueprint runs in two places at once, and routing is what makes that
-possible. Its contracts are the same everywhere; routing is per-environment
+The transcription domain's parts run in two places: the page and the server.
+Routing is what makes that possible. The contracts are the same everywhere; routing is per-environment
 configuration that says which domain, API or operation is answered where, so
 no contract has to say where it runs.
 
 - **The session runs in the page.** It's designed to: it keeps track of one
   browser tab's connection and doesn't outlive the tab
-  ([Decision 3](#decision-3-audio-never-passes-through-the-blueprint)).
+  ([Decision 14](decisions/transcription-0014-the-sessions-states-follow-webrtcs-named-to-match.md)).
 - **So does the adapter:** `startStream`, `pauseStream` and
   `stopStream` are answered in the page, by the adapter for the session's
   service.
@@ -130,10 +134,10 @@ no contract has to say where it runs.
   events, and the credential service, which holds the secret.
 - **The adapter's events go where the transcript is.** The adapter publishes
   with the platform's `publishEvent`, an operation routed like any other: to
-  the state's event log when the transcript is on the server, where the
+  the deployment's event log when the transcript is on the server, where the
   transcript follows them. Publishing from a browser brings checks of its own,
-  in [events from outside the server](../../../docs/architecture/inter-domain-communication.md#events-from-outside-the-server),
-  and [where the event bus runs](../../../docs/architecture/inter-domain-communication.md#where-the-event-bus-runs)
+  in [events from outside the server](../../blueprint-core/docs/concepts/inter-domain-communication.md#events-from-outside-the-server),
+  and [where the event bus runs](../../blueprint-core/docs/concepts/inter-domain-communication.md#where-the-event-bus-runs)
   says why the contract doesn't fix it.
 - **One routing entry does most of it:** route the transcription domain to the
   server, except the session's API and the adapter's streaming operations,
@@ -144,9 +148,31 @@ no contract has to say where it runs.
   answered by a routing `handler` in the page or by HTTP stubs, and the events
   never leave the browser.
 
-The [mock guide's routing section](../../../docs/guides/mock-server.md#routing-to-a-real-service)
-has the configuration. The diagrams below show the end state, with the
-blueprint in both places.
+The [mock guide's routing section](../../blueprint-mock-server/docs/mock-server.md#routing-to-a-real-service)
+has the configuration.
+
+**An adapter to start from.** The blueprint's test contract set has one,
+[`packages/blueprint-harness/adapters/whisper.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/adapters/whisper.js),
+which transcribes in the page with Whisper, with no service or account. With
+[`whisper-model.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/adapters/whisper-model.js)
+beside it, it's a whole adapter, to copy into a site or to start from when
+writing one for another service. This package's `whisper` profile, in
+`transcription-transcripts-config.yaml`, names Whisper as its service, and an
+environment's routing sends a session under it to the adapter:
+
+```yaml
+# environments/dev-browser/routing.yaml
+routing:
+  - operation: [startStream, pauseStream, stopStream, requestCredentials]
+    match: { provider: whisper }
+    handler: ../../adapters/whisper.js
+```
+
+The adapter loads the Whisper library from jsDelivr and its model from Hugging
+Face. The [Explorer](../../blueprint-explorer/docs/guides/explorer-portal.md#routing) bundles
+an environment's adapters into its portal.
+
+The diagrams below show the parts in both places.
 
 In the diagrams, a solid arrow is a request and a dotted one its answer. A
 dotted, open-headed arrow is an event, sent to whoever follows along; a solid,
@@ -175,7 +201,7 @@ sequenceDiagram
     participant Issuer as Credential service
     participant Service
 
-    Note over App: Everyone the state requires has consented
+    Note over App: Everyone whose consent is required has consented
     App->>Session: create, with consentGiven
     Session-->>App: The session
     Note over App: Follows the session's events from here
@@ -221,7 +247,7 @@ sequenceDiagram
 ```
 
 `line_finished` says the adapter finished the line; the entry's `created` event
-says the transcript kept it ([who publishes an event](../../../docs/architecture/inter-domain-communication.md#who-publishes-an-event)).
+says the transcript kept it ([who publishes an event](../../blueprint-core/docs/concepts/inter-domain-communication.md#who-publishes-an-event)).
 The entry's event names the `line_finished` it came from as its cause, in
 `causationid`, the CloudEvents correlation extension the blueprint's events
 carry, so a consumer that saw the line can find the entry it became.
@@ -259,7 +285,7 @@ sequenceDiagram
     Adapter--)Session: connected
 ```
 
-No audio leaves the page while the transcript is paused ([Decision 15](#decision-15-going-off-the-record-stops-the-audio)).
+No audio leaves the page while the transcript is paused ([Decision 15](decisions/transcription-0015-going-off-the-record-stops-the-audio.md)).
 
 ### When someone else pauses or closes the transcript
 
@@ -369,10 +395,9 @@ key, so the transcript has the last line before `ended` closes it.
 The record of one conversation.
 
 - **What it records** — the conversation it belongs to, such as an interview,
-  and what kind of thing that is. A transcript is reused across conversation
-  types — in a benefits program, interviews, calls on an existing case, fair
-  hearings — so it names its
-  subject rather than belonging to one.
+  and what kind of thing that is. A transcript is reused across kinds of
+  conversation — in a support center, first calls, follow-ups and escalations
+  — so it names its subject rather than belonging to one.
 - **What produced it** — the profile it was started under, which names the
   transcription service; the software that wrote it; and the service's model.
   Two transcripts made a month apart by the same service can differ because
@@ -389,20 +414,21 @@ The record of one conversation.
 A transcript is refused when its profile does not exist, or when the profile
 names a service and the transcript does not say which model.
 
-**Consent.** Starting a transcript, and resuming one, states that everyone the
-state requires has consented to recording: `consentGiven: true`, refused with
-`422` without it. The client applies its state's policy, one-party or
-all-party; the API can't check consent, only take the client's word, so it
-takes it explicitly every time, and no integration can skip it by accident.
+**Consent.** Starting a transcript, and resuming one, states that everyone
+whose consent is required has consented to recording: `consentGiven: true`,
+refused with `422` without it. The software applies the policy that governs
+it, one-party or all-party consent; the API can't check consent, only take the
+software's word, so it takes it explicitly every time, and no integration can
+skip it by accident.
 The statement isn't kept on the transcript (`writeOnly`): the transcript's
 created event and each resumed event are the record that it was stated, by
-whom and when. Someone who withdraws consent is paused for, whatever the
-reason for the pause, since every resume states consent again. A transcription
+whom and when. When someone withdraws consent, the staff member pauses; every
+resume states consent again. A transcription
 session passes it on when it starts a new transcript and when it resumes.
 
 ### Profile
 
-A state's choice of how to transcribe a kind of conversation.
+The organization's choice of how to transcribe a kind of conversation.
 
 - **The transcription service**, or none, for a chat or typed notes.
 - **The languages** the conversation may be in. One fixes the language; several
@@ -429,8 +455,9 @@ has a start and an end, so one ordering and one set of rules cover every kind.
 - **Started and ended** — when the period began and ended. A pause still going
   on has no end yet.
 - **Text** (lines) — what was said or typed.
-- **Speaker** (lines) — who said it, as a role. The contract set names its roles,
-  so a benefits program can say worker and applicant.
+- **Speaker** (lines) — who said it, as a role: `staff`, `client` or
+  `unknown` unless the contract set replaces the list, so a support center can
+  say agent and customer.
 - **The service's speaker label** (lines) — with one microphone in a room, a
   transcription service labels speakers "speaker 0" and "speaker 1", and
   something has to map those to people. Keeping the service's own label lets a
@@ -447,11 +474,11 @@ has a start and an end, so one ordering and one set of rules cover every kind.
 
 ## Transcript lifecycle
 
-| State | Description | SLA clock |
-|---|---|---|
-| Recording | The conversation is on the record; lines are accepted. | none |
-| Paused | The conversation is off the record, usually because the other person asked. Nothing said now is kept. | none |
-| Closed | The conversation has ended. Terminal. | none |
+| State | Description |
+|---|---|
+| Recording | The conversation is on the record; lines are accepted. |
+| Paused | The conversation is off the record, usually because the other person asked. Nothing said now is kept. |
+| Closed | The conversation has ended. Terminal. |
 
 A transcript starts recording. Pausing moves it to paused and begins a pause in
 its timeline; resuming returns it to recording and ends that pause. Closing, from
@@ -468,7 +495,7 @@ What a transcript accepts follows from the lifecycle:
 | Sends the same line again on a retry | Keeps one |
 | Sends lines out of order | Lists them in the order they were said |
 | Changes an entry once written | Refuses it. Only the lifecycle ends a pause |
-| Never closes — the browser closed, the machine crashed | Closes it, when its profile sets an idle timeout, between one and two of those after the software was last heard from — at the time it was last heard from |
+| Never closes — the browser closed, the machine crashed | Closes it, when its profile sets an idle timeout: within one to two idle timeouts after the last line or gap, dated to that last activity |
 
 A refusal names the rule that did not hold.
 
@@ -488,7 +515,7 @@ A refusal names the rule that did not hold.
 
 The session's events are `transcription.session.<event>`. The
 session publishes some itself; its adapter publishes the rest
-([Decision 16](#decision-16-the-apps-actions-go-in-and-the-adapter-reports-by-publishing-the-sessions-events)),
+([Decision 16](decisions/transcription-0016-the-apps-actions-go-in-and-the-adapter.md)),
 and the session follows those.
 
 | Event | Published by | What it says | Followed by |
@@ -520,716 +547,42 @@ All in this package's `contracts/`.
 | What the session adapter sends: the session's events, each a reference to its generated channel | `transcription-sessions-adapter-asyncapi.yaml` |
 | Profiles a deployment starts with | `transcription-transcripts-config.yaml`, validated by `transcription-transcripts-config-schema.yaml` |
 | What a transcript can record, filled by whoever uses it | `transcription-registry-transcript-subjects.yaml`, empty |
+| What people call actions, fields, values, states and services, for an app to show | `transcription-annotations.yaml` |
 
 ## Key design decisions
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [A context of its own](#decision-1-a-context-of-its-own) | Transcription is a package of its own, which a contract set depends on |
-| 2 | [Live transcription is not a data exchange call](#decision-2-live-transcription-is-not-a-data-exchange-call) | Its own resource; recordings transcribed after the fact can still use data exchange |
-| 3 | [Audio never passes through the blueprint](#decision-3-audio-never-passes-through-the-blueprint) | The software streams audio to the service; the blueprint receives finished lines |
-| 4 | [One timeline of entries](#decision-4-one-timeline-of-entries) | Lines, lost stretches and pauses in one ordered list |
-| 5 | [An entry is judged by when it started](#decision-5-an-entry-is-judged-by-when-it-started) | Not by when it arrives |
-| 6 | [One clock: the software's](#decision-6-one-clock-the-softwares) | Every time on a transcript comes from the software |
-| 7 | [Entries do not change](#decision-7-entries-do-not-change) | Only the lifecycle ends a pause |
-| 8 | [A retry is recognized by a key](#decision-8-a-retry-is-recognized-by-a-key) | The software sends the same key when it retries |
-| 9 | [A dropped connection is a gap, not an event](#decision-9-a-dropped-connection-is-a-gap-not-an-event) | The record shows what was lost, whatever caused it |
-| 10 | [A transcript names its profile; the profile's history is the record](#decision-10-a-transcript-names-its-profile-the-profiles-history-is-the-record) | Profiles change through the API, and their change events say what each said when |
-| 11 | [The adapter asks the credential service how to stream, in one shape for every service](#decision-11-the-adapter-asks-the-credential-service-how-to-stream-in-one-shape-for-every-service) | Where to connect, a short-lived credential and the settings to send, named as OAuth names a token response |
-| 12 | [A service a browser can't reach gets an adapter of its own](#decision-12-a-service-a-browser-cant-reach-gets-an-adapter-of-its-own) | Google, a self-hosted model, or any service a state fronts itself; how the adapter reaches it is the adapter's business |
-| 13 | [Superseded: the relay contract's messages](#decision-13-superseded-the-relay-contracts-messages) | There's no relay contract; see Decision 12 |
-| 14 | [The session's states follow WebRTC's, named to match its actions](#decision-14-the-sessions-states-follow-webrtcs-named-to-match-its-actions) | `created`, `connecting`, `connected`, `disconnected`, `paused`, `stopping`, `closed` and `failed`; a state shares its word with the action or event that leads to it |
-| 15 | [Going off the record stops the audio](#decision-15-going-off-the-record-stops-the-audio) | Pausing stops the adapter first, and resuming starts it again |
-| 16 | [The app's actions go in, and the adapter reports by publishing the session's events](#decision-16-the-apps-actions-go-in-and-the-adapter-reports-by-publishing-the-sessions-events) | The session's API is start, pause, resume and stop; the session and the transcript follow what the adapter publishes |
-| 17 | [A line in progress is tied to its finished line by the adapter's key](#decision-17-a-line-in-progress-is-tied-to-its-finished-line-by-the-adapters-key) | The transcript keeps a finished line once, by the session and the key, with an id from the server |
-
-### Decision 1: A context of its own
-
-**Status:** Decided: D
-
-**What's being decided:** A transcript has nothing specific to one program or
-one kind of conversation in it, so where it is defined decides who can use it.
-
-**Considerations:**
-- In a benefits program, interviews, calls on an existing case and fair
-  hearings all produce conversations worth a record, across domains and across
-  contract sets.
-- Platform holds infrastructure every domain plugs into — the event log,
-  registries. A transcript is something some domains use, with its own
-  records, lifecycle and rules, the way scheduling and document management are.
-- A contract set that never transcribes anything should carry none of it.
-- The framework holds only the contracts for its own features, such as events,
-  timers and registries ([Target architecture](../../../docs/architecture/target-architecture.md),
-  principle 5).
-- A transcript is the record of a conversation, and so are notices and
-  messages in a sense, but each is a different model with words of its own:
-  recordings, lines and sessions here. One context name for both would give one
-  word two meanings.
-
-**Options:**
-- **(A)** In the domain of its first use — intake, in the safety net contracts. Another domain could not use it, and
-  since intake belongs to one contract set, neither could another set.
-- **(B)** In the framework's platform domain. Every contract set would get it,
-  needed or not.
-- **(C)** In the framework, in a `communication` domain a set opts into. The
-  framework would then hold a domain's model, under a name other contract sets
-  use for something else, such as notices.
-- **(D) ✓** A package of its own, the `transcription` context, which a set
-  includes by depending on it, as it does any other context. What a transcript
-  records is a registry the package leaves empty, which whoever uses it fills.
-
-### Decision 2: Live transcription is not a data exchange call
-
-**Status:** Decided: B
-
-**What's being decided:** Data exchange already models calls to outside
-services, so whether a live transcript is one of those calls decides whether it
-gets a resource and lifecycle of its own.
-
-**Considerations:**
-- A data exchange call is a request and one answer: the blueprint submits it,
-  an adapter performs it, one result comes back.
-- A live transcript is started by a staff member, written by their transcription software,
-  and grows line by line for an hour, with pauses and lost stretches the call
-  lifecycle has no place for.
-- Transcribing a recording after the fact — an uploaded call or hearing — is a
-  request and one answer.
-
-**Options:**
-- **(A)** A data exchange call left open for the whole conversation, with a
-  lifecycle unlike any other service type's.
-- **(B) ✓** A resource of its own. A recording transcribed after the fact can
-  still be a data exchange call whose result fills a transcript, so live and
-  after-the-fact transcription end in the same record by two routes.
-
-### Decision 3: Audio never passes through the blueprint
-
-**Status:** Decided: B
-
-**What's being decided:** Turning speech into text happens at a transcription
-service, so whether the audio travels through the blueprint on its way there
-decides what the blueprint has to understand.
-
-**Considerations:**
-- Services design for the browser connecting directly: Amazon Transcribe
-  documents streaming from a browser with temporary credentials, and ElevenLabs
-  issues single-use tokens so a browser can connect to its service.
-- Relaying audio adds delay and cost, and would put each service's protocol
-  inside a vendor-neutral system.
-- What the people relying on the record need is the record, not the audio.
-
-**Options:**
-- **(A)** The software sends audio to the blueprint, which relays it to the
-  service and writes the lines itself.
-- **(B) ✓** The software streams audio straight to the service and adds each
-  finished line to the transcript. A state that wants audio kept off staff
-  machines runs a service that implements the transcript contract and
-  transcribes on its side.
-
-**Decision:** Only finished lines reach the blueprint's server. Lines still
-being revised are events nothing keeps: the staff member's screen follows them
-as the adapter publishes them
-([Decision 16](#decision-16-the-apps-actions-go-in-and-the-adapter-reports-by-publishing-the-sessions-events)).
-Only finished lines, because:
-
-- A line in progress is revised, often several times a second, and its text is
-  the least reliable there is. Keeping it would fill the record with words the
-  service later corrected.
-- Some lines never finish: the connection drops, the service drops a fragment,
-  the conversation goes off the record mid-sentence. Kept, they'd be text
-  nobody confirmed, left for something to clean up.
-- Whatever reads the transcript, such as analysis and the suggestions that cite
-  lines, should see only what was finally heard, without waiting for or
-  filtering out drafts.
-- Entries don't change ([Decision 7](#decision-7-entries-do-not-change)), and a
-  stored, checked write for every revision would cost far more than one per
-  sentence.
-
-How a line in progress is tied to the finished line it becomes is
-[Decision 17](#decision-17-a-line-in-progress-is-tied-to-its-finished-line-by-the-adapters-key).
-
-### Decision 4: One timeline of entries
-
-**Status:** Decided: B
-
-**What's being decided:** A transcript holds lines, stretches that were lost and
-stretches that were off the record, so how they are stored decides how anyone
-reads the whole conversation.
-
-**Considerations:**
-- A reader — a staff member, a reviewer, fact extraction — needs the conversation in
-  order, including where it was off the record or lost.
-- Caption formats and contact-center transcripts carry non-speech segments,
-  such as silence, inline with the speech.
-- Which stretches were off the record has to be checked when a line arrives.
-
-**Options:**
-- **(A)** Separate lists of lines, lost stretches and pauses, which every reader
-  merges by time.
-- **(B) ✓** One timeline, each entry a period with its kind. A pause is written
-  when the transcript pauses and given its end when it resumes, so the timeline
-  shows it while it is happening and is the one record of past pauses.
-
-### Decision 5: An entry is judged by when it started
-
-**Status:** Decided: B
-
-**What's being decided:** A service finishes a line a second or two after it is
-said, so a line said just before a pause can arrive just after it, and what the
-rule judges decides whether that line is kept.
-
-**Considerations:**
-- The software is already trusted for when every line was said.
-- A line can begin on the record and run past the moment the staff member paused.
-- The point of pausing is that nothing said off the record is kept, even by
-  faulty software.
-
-**Options:**
-- **(A)** By when it arrives. Simpler, but drops real speech from any
-  software that does not send its pending lines before pausing.
-- **(B) ✓** By when it started: kept if it started while recording. A few words
-  said just after the pause may be kept with the sentence they finish.
-- **(C)** By its whole period: refused if any part overlaps a pause. Nothing said
-  after the pause is kept, but neither is the sentence it ended.
-
-### Decision 6: One clock: the software's
-
-**Status:** Decided: B
-
-**What's being decided:** Lines carry the software's times while the server
-has a clock of its own, so which clock marks the start, pauses and close decides
-whether a rule ever compares two clocks.
-
-**Considerations:**
-- Two computers' clocks differ by seconds. A rule comparing a line's time with a
-  pause the server timed would keep or drop lines by that difference.
-- Software that misreports when it paused could equally misreport when a
-  line was said, so trusting it for both adds no new trust.
-
-**Options:**
-- **(A)** The server times the start, pauses and close; the software times
-  lines. Two clocks, compared.
-- **(B) ✓** The software times everything. The server keeps its own record of
-  when it received things, for auditing.
-- **(C)** Judge by when things arrive, with a few seconds' grace after a pause.
-  One clock, but faulty software gets a few seconds of off-the-record
-  speech kept.
-
-### Decision 7: Entries do not change
-
-**Status:** Decided: B
-
-**What's being decided:** Whether an entry is accepted depends on the pauses
-already in the timeline, so whether entries can be edited decides whether the
-record can be rewritten after the fact.
-
-**Considerations:**
-- Editing a past pause would change which lines should have been kept.
-- A pause has to be given its end when the transcript resumes.
-
-**Options:**
-- **(A)** Entries editable by whoever can add them.
-- **(B) ✓** Nothing about an entry changes but a pause's end, written only by
-  resuming or closing. The rule allowing it names the system as the only actor.
-- **(C)** A pause written once, complete, on resume. No edits at all, but the
-  timeline would not show a pause while it is happening.
-
-**Known gap:** a contract set that renames its roles must keep one for the
-system, or validation refuses the transcript's lifecycle.
-
-### Decision 8: A retry is recognized by a key
-
-**Status:** Decided: B
-
-**What's being decided:** Software whose connection drops before it hears
-back sends a line again, so how a repeat is recognized decides whether the
-transcript gets the line twice.
-
-**Considerations:**
-- Payment and cloud APIs recognize retries by a key the client sends with each
-  request, the same on every retry; an internet standard for it is in draft.
-- Every other record in the blueprint gets its identifier from the server.
-- Two people can start speaking at the same instant, so a line's start time
-  does not identify it.
-
-**Options:**
-- **(A)** The software chooses each entry's identifier.
-- **(B) ✓** The software gives each line a key, and the same key when it
-  sends the line again; the transcript keeps the line once for the session
-  and that key.
-- **(C)** A line's start time and speaker together.
-
-### Decision 9: A dropped connection is a gap, not an event
-
-**Status:** Decided: B
-
-**What's being decided:** Whether a dropped connection loses anything depends on
-the software — one that buffers audio and sends the backlog loses nothing —
-so what the record notes decides what a reader can rely on.
-
-**Considerations:**
-- What matters to anyone relying on the transcript is whether it is complete.
-- The software learns where a lost stretch ends only once transcription works
-  again.
-
-**Options:**
-- **(A)** Record each connection change.
-- **(B) ✓** Record the outcome: a lost stretch, with both times, once
-  transcription comes back or the transcript closes, whatever caused it. A
-  "reconnecting" notice on the staff member's screen comes from the software.
-
-### Decision 10: A transcript names its profile; the profile's history is the record
-
-**Status:** Decided: D
-
-**What's being decided:** A transcript has to say what produced it for as long
-as it is kept, while the profiles it is started under change — a state moves a
-profile to another service, or adds a language.
-
-**Considerations:**
-- An old transcript pointing at a profile that has since changed must not appear
-  to have been produced by the profile's current service.
-- A configuration file changes by deploy, which records nothing a transcript
-  can be tied to; a change made through the API is recorded, with what it
-  changed from.
-- Software should not have to send what the server already knows.
-
-**Options:**
-- **(A)** The software sends the service on every transcript, and profiles only
-  guide it. Duplicated, and nothing records which profile a transcript ran under.
-- **(B)** The server copies the profile's service onto each transcript. Survives
-  any later change, but records one setting rather than the profile.
-- **(C)** Versioned profiles, each version never changed. A complete record, but
-  only while nobody edits a published version — which nothing could prevent —
-  and every old version is kept forever.
-- **(D) ✓** Profiles are managed through the API and never deleted. A
-  transcript names only its profile; the profile's change events say what it
-  said at any moment. Finding what a past transcript ran under is a lookup in
-  those events — cheap for one transcript, though not a filter across many. If
-  reporting by service is needed, the service can be copied onto transcripts
-  then (B), without breaking anything.
-
-### Decision 11: The adapter asks the credential service how to stream, in one shape for every service
-
-**Status:** Decided: C
-
-**What's being decided:** The session adapter streams audio from the page
-straight to the transcription service
-([Decision 3](#decision-3-audio-never-passes-through-the-blueprint)), which
-takes a credential the page must not hold for long; so what the server hands
-the adapter decides which services a deployment can use without changing the
-contracts.
-
-**Background:** How each service lets a browser stream to it, from its own
-documentation, November 2026:
-
-| Service | What the server gets | How the browser presents it | How long it lasts |
-|---|---|---|---|
-| [Amazon Transcribe](https://docs.aws.amazon.com/transcribe/latest/dg/streaming-setting-up.html) | A presigned WebSocket URL, with the language and audio format signed into it | The URL is the credential | At most 5 minutes to connect |
-| [Google Cloud Speech-to-Text](https://docs.cloud.google.com/speech-to-text/docs/streaming-recognize) | Nothing: streaming is gRPC only, which a browser cannot open | Through a server the state runs ([Decision 12](#decision-12-a-service-a-browser-cant-reach-gets-an-adapter-of-its-own)) | — |
-| [Google Gemini Live](https://aistudio.google.com/docs/live-api/ephemeral-tokens) | An ephemeral token | `access_token` query parameter | 1 minute to connect, 30 to use |
-| [Azure AI Speech](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/rest-speech-to-text-short#authentication) | A token, and the region it works in | An argument to Azure's SDK, the only browser client | 10 minutes, renewed during a session |
-| [OpenAI Realtime](https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create) | A client secret | A bearer header (WebRTC) or a WebSocket subprotocol | Up to 2 hours, reusable |
-| [ElevenLabs Scribe](https://elevenlabs.io/docs/api-reference/tokens/create) | A single-use token | `token` query parameter | 15 minutes, consumed on use |
-| [Deepgram](https://developers.deepgram.com/reference/auth/tokens/grant) | `access_token` and `expires_in` | A WebSocket subprotocol | 30 seconds to an hour |
-| [AssemblyAI](https://www.assemblyai.com/docs/streaming/api-spec/generate-streaming-token.md) | A token | `token` query parameter | At most 10 minutes to connect |
-| [Speechmatics](https://docs.speechmatics.com/get-started/authentication) | A temporary key | `jwt` query parameter | 1 minute to a day |
-| [Gladia](https://docs.gladia.io/chapters/live-stt/getting-started) | A session URL with its token | The URL is the credential | Resumable at the same URL |
-
-**Considerations:**
-- Every service fits four things: where to connect, a credential unless the
-  URL carries one, how long it lasts, and settings the adapter sends when it
-  connects. Which settings are fixed when the credential is issued and which
-  are sent on connecting varies by service, so the settings the server chose
-  travel with the answer.
-- Each service frames audio and results its own way, so the page needs an
-  adapter per service whatever the server answers. The adapter knows where its
-  service wants the credential; the answer doesn't need to say.
-- OAuth 2.0's token response ([RFC 6749 §5.1](https://www.rfc-editor.org/rfc/rfc6749#section-5.1))
-  names a credential and its lifetime, and Deepgram returns exactly those
-  names. Nothing standard names where to connect or the settings to send.
-- A credential lifetime relative to now (`expires_in`) doesn't depend on the
-  page's clock agreeing with the server's.
-- Issuing a credential is about reaching one service, which is the adapter's
-  business. Neither the session nor the transcript needs to know a credential
-  exists.
-
-**Options:**
-- **(A)** The page holds the service's key. Anyone with the page has it.
-- **(B)** An operation per service, answering in that service's own shape. A
-  new service is a contract change.
-- **(C) ✓** One operation on the credential service, answering in
-  one shape for every service: the service, the protocol (`websocket` or
-  `webrtc`), the URL, the credential as `accessToken` and `tokenType` with
-  `expiresIn`, and `connectionParameters`. The request says the audio format the adapter will send, which a service may
-  sign into the credential.
-
-**Decision:** OAuth's names, with its meaning and in the blueprint's camelCase.
-The operation is `requestCredentials`, `POST /credentials`, in
-`transcription-sessions-adapter-openapi.yaml`. The adapter
-calls it, routed to the server, when it starts, again to renew a
-credential, and again to reconnect. It answers `200`: nothing is stored, and
-each call issues a fresh credential. It requires the caller's sign-in, since a
-credential spends the state's account with the service.
-
-The request takes what any service needs to issue a credential:
-
-- the service, its model and the languages, which the session reads from the
-  transcript and its profile and passes to `startStream`. The adapter maps the
-  languages to what its service takes — one, a list, or none to detect — and
-  answers `422` naming the problem when it can't, rather than start a
-  transcript in the wrong language;
-- the audio the adapter will send: its encoding, named as Google Cloud
-  Speech-to-Text names them, which fix the bit depth; its sample rate; and how
-  many channels it has. More than one channel means the service tells speakers
-  apart by channel, one that it does by voice — a line must name its speaker,
-  and Amazon Transcribe signs which into its URL. The adapter, which is
-  specific to its service, captures audio in a format that service accepts,
-  and the request reports it;
-- the protocols the adapter speaks, of which the credential service picks one, so an
-  adapter is never handed a protocol it doesn't know;
-- `metadata`, echoed back, as every adapter does.
-
-Settings that don't change from one call to the next — a region, a custom
-vocabulary, redaction — are the credential service's own configuration. Each of these
-grows without breaking: a new service is a registry entry and an adapter, a
-new setting an optional field. A credential that isn't a token — Amazon's
-temporary keys for its SDK, through a Cognito identity pool — can be added the
-way protocols are, offered only to an adapter that says it handles one; a
-presigned URL covers Amazon Transcribe without it, giving the adapter one
-stream rather than keys. The contract is versioned as every API is
-(`docs/conventions/http.yaml`), not in its messages.
-
-Calling again is how the adapter renews a credential, whenever a service
-needs one: Azure's lasts ten minutes and is replaced during a session, so its
-adapter asks again before `expiresIn` runs out. Where the settings go is the
-adapter's to know, as where the credential goes is: most services take
-`connectionParameters` on connecting, and Speechmatics in its first message.
-
-Why the adapter asks, not the session: the session has nothing to do with a
-credential except pass it along, and a renewal or a reconnect would then be a
-round trip through the session for something only the adapter uses. The
-adapter and its credential service are for one service, and the call between
-them stays between them.
-
-### Decision 12: A service a browser can't reach gets an adapter of its own
-
-**Status:** Decided: C
-
-**What's being decided:** Some services can't be reached from a browser at
-all — Google Cloud Speech-to-Text accepts only gRPC, and a model a state runs
-itself has no browser credentials — so how a deployment uses one decides
-whether it can.
-
-**Considerations:**
-- Something outside the browser has to receive the audio and pass it on: a
-  server the state runs in front of the service. The mock running in a page
-  can't, since it's code in the same browser.
-- The adapter streams to that server as it would to any service, so audio
-  still never passes through the blueprint
-  ([Decision 3](#decision-3-audio-never-passes-through-the-blueprint)).
-- A model a state runs on its own servers, such as Whisper or NVIDIA Riva, is
-  a real option for a state that doesn't want interview audio sent to a
-  vendor, and has no browser path of its own.
-- The session and the transcript see the same calls and events whatever the
-  adapter streams to. How the adapter talks to the server in front of a
-  service is inside the adapter's black box, as how it talks to Amazon is.
-
-**Options:**
-- **(A)** Support only services a browser can reach. Google Cloud and
-  self-hosted models are out.
-- **(B)** A relay contract the blueprint defines, in AsyncAPI, which every
-  such server implements, so one adapter works with any of them. The
-  blueprint then defines what's inside an adapter's black box, with its own
-  messages, subprotocol and signed tokens, none of which the session or the
-  transcript ever sees.
-- **(C) ✓** An adapter for that service, like any other, registered for its
-  entry in the transcription-services registry. The state runs a server in
-  front of the service, and the adapter streams to it.
-
-**Decision:** The session adapter is the one contract behind the session. A
-service a browser can't reach is one more adapter: its credential service
-answers `requestCredentials` with where the state's server is and a credential
-that server accepts, and the adapter speaks whatever that server
-speaks. The blueprint defines no contract for that connection. A state that
-fronts several services with one server can reuse one adapter's code for all
-of them, registered once for each.
-
-### Decision 13: Superseded: the relay contract's messages
-
-**Status:** Superseded by [Decision 12](#decision-12-a-service-a-browser-cant-reach-gets-an-adapter-of-its-own)
-
-This decided the messages of a relay contract the blueprint defined, for a
-server in front of a service a browser can't reach. Decision 12 now leaves
-that connection to the service's adapter, so there's no relay contract and
-nothing here to decide. The number stays so the decisions after it keep
-theirs.
-
-### Decision 14: The session's states follow WebRTC's, named to match its actions
-
-**Status:** Decided: E
-
-**What's being decided:** The session keeps track of the adapter's connection
-to its transcription service, in the page, so its states are what a page
-shows the staff member and what decides which of its actions can happen
-when. They need names a developer already knows, a state for every situation
-the page has to show differently, and names that agree with the session's
-actions and events
-([Decision 16](#decision-16-the-apps-actions-go-in-and-the-adapter-reports-by-publishing-the-sessions-events)).
-
-**Considerations:**
-- A browser already names the states of a live media connection: W3C WebRTC's
-  `RTCPeerConnection.connectionState` is `new`, `connecting`, `connected`,
-  `disconnected`, `failed` and `closed`, and its `connectionstatechange` event
-  reports the state entered. WebSocket's `readyState` adds `CLOSING`, between
-  asking to close and being closed.
-- Stopping isn't immediate. The adapter sends the end of the audio, and the
-  service sends its last lines before it closes the connection, so there is a
-  stretch where lines still arrive after the staff member pressed Stop.
-- A connection that can't be restored has to look different from one that
-  ended normally. The transcript is still open, and the staff member can
-  start a new session and carry on.
-- A state should share its word with what leads to it, so a developer who
-  knows one knows the other: the app's `pause` → `paused`, the adapter's
-  `connected` → `connected`. Every resource in the blueprint already gets a
-  `created` event when it's made, generated by the build.
-- The contracts have to stay vendor-neutral, so an app works the same
-  whichever service a state chose. Each vendor's SDK names its own events
-  (Azure's `sessionStarted` and `canceled`, the Web Speech API's `start` and
-  `end`); a browser standard belongs to none of them.
-- The repo's standards say to use XState's and SCXML's terms for state machine
-  concepts, such as a final state. They don't name a connection's states.
-
-**Options:**
-- **(A)** Names of our own: idle, connecting, live, interrupted, stopping,
-  ended.
-- **(B)** WebSocket's four states: `CONNECTING`, `OPEN`, `CLOSING`, `CLOSED`.
-  They describe one socket, which can't recover once closed, while a session
-  spans a connection per reconnect and resume; and they have nothing for not
-  started yet, or for giving up. Not every service is reached over a
-  WebSocket either.
-- **(C)** WebRTC's six states as they are, with no state for stopping: the
-  session stays `connected` until the last lines are in, and the page can't
-  show that it's finishing.
-- **(D)** WebRTC's six states, and `closing` from WebSocket for the stretch
-  after Stop. Two names then disagree with what goes with them: `new` with the
-  generated `created` event, and `closing` with the `stop` action.
-- **(E) ✓** WebRTC's names where they agree with what leads to them —
-  `connecting`, `connected`, `disconnected`, `closed`, `failed` — and
-  `created` and `stopping` where they don't.
-
-**Decision:** The app's `start` moves the session from `created` to
-`connecting`. The adapter's events move it from there: `connected` when the
-connection opens; `disconnected` when it drops, and `connected` again when the
-adapter gets it back; `failed` when the adapter gives up. The app's `pause`
-moves it to `paused` while off the record
-([Decision 15](#decision-15-going-off-the-record-stops-the-audio)), and
-`resume` to `connecting` again. The app's `stop` moves it to `stopping`, and
-the adapter's `ended` to `closed`. `closed` and `failed` are final states: a
-staff member who wants to carry on starts a new session under the same
-transcript. When to give up reconnecting is the adapter's to decide, not the
-contract's: how many tries and how long depend on the service and the
-network, and the contract only needs `failed` for when it does.
-
-### Decision 15: Going off the record stops the audio
-
-**Status:** Decided: B
-
-**What's being decided:** A paused transcript refuses any line that starts
-while paused ([Decision 5](#decision-5-an-entry-is-judged-by-when-it-started)),
-so nothing said off the record is kept. But the adapter could still be sending
-the audio to the transcription service. Whether "off the record" also means the
-service doesn't hear it decides what pausing has to do to the connection.
-
-**Considerations:**
-- Someone who asks to go off the record expects not to be heard, not only not
-  to be written down. A vendor that receives the audio may keep or log it,
-  whatever the blueprint does with the text.
-- Services close a connection that goes quiet: Amazon Transcribe after 15
-  seconds without audio, Deepgram after 10 unless sent a keepalive. A pause
-  can last much longer.
-- The contracts have to work the same with every service, so an app doesn't
-  depend on which vendor a state chose. Keeping a quiet connection open is
-  done differently by each vendor; disconnecting and connecting again is the
-  same for all of them.
-- The adapter already knows how to start: it gets a credential and connects
-  ([Decision 11](#decision-11-the-adapter-asks-the-credential-service-how-to-stream-in-one-shape-for-every-service)).
-
-**Options:**
-- **(A)** Stay connected and stop sending audio. No new state, but every
-  service needs keeping alive in its own way, and nothing in the record shows
-  the audio stopped.
-- **(B) ✓** Disconnect when the transcript is paused, and connect again when it
-  resumes. The session gets a `paused` state, distinct from `disconnected`
-  because nothing tries to reconnect.
-
-**Decision:** No audio leaves the page while the transcript is paused, with any
-service. The session's `pause` calls the adapter's `pauseStream` before it
-pauses the transcript, so the audio stops before the record says it did; the
-adapter closes the connection, and may still publish a line it already
-finished, which the transcript keeps if it started before the pause. `resume`
-resumes the transcript and calls `startStream` again: the adapter starts as it
-did the first time, with a new credential. Resuming takes as long as
-connecting, about a second.
-
-**Scope:** This decides pausing for transcription, where a new connection
-loses nothing. A vendor that holds the conversation itself, such as a voice
-agent that remembers the call, would lose it by reconnecting. The
-browser-to-vendor stream pattern lets that case stay connected while paused,
-sending no audio and keeping the session paused, so nothing is heard and the
-record still shows the pause. Transcription never takes that exception.
-
-### Decision 16: The app's actions go in, and the adapter reports by publishing the session's events
-
-**Status:** Decided: C
-
-**What's being decided:** Two kinds of thing reach the session. The app says
-what the staff member wants: start, pause, resume, stop. The adapter says
-what happened: the connection opened or dropped, a line in progress, a
-finished line, it gave up, it's done. How each reaches the session decides
-what the session's API is and who can tell what happened.
-
-**Considerations:**
-- An API is for its consumers. The app decides when to start, pause, resume
-  and stop. Nobody decides that a connection opens or a line is heard; it
-  happens, and something reports it.
-- The adapter isn't an outside client of the session. It's how the session
-  does its work for one service, its implementation
-  ([a running adapter](../../../docs/architecture/cross-cutting/adapters.md#a-running-adapter)).
-- Whoever follows along — the page, another tab, the transcript — needs every
-  report as an event either way.
-- Only the owner of a record can say what happened to it. "The adapter
-  finished a line" is the adapter's fact; "the transcript kept it" is the
-  transcript's ([who publishes an event](../../../docs/architecture/inter-domain-communication.md#who-publishes-an-event)).
-- Checks still apply to events. A state machine follows an event under `on:`
-  only from the states its transition names, so a `connected` after the
-  session closed changes nothing; the transcript judges each line by its own
-  rules.
-- One interface for every adapter, whatever its service, keeps the contracts
-  vendor-neutral.
-
-**Options:**
-- **(A)** What changes the session's state goes in as an action; the rest,
-  such as a line in progress, are events the adapter publishes. Two ways in
-  for reports, decided by what each does to the session rather than by who
-  says it.
-- **(B)** Everything the adapter reports goes in as an action on the session
-  — `connect`, `disconnect`, `update-line`, `add-line`, `fail`, `close` —
-  each sending an event, and the session writes each finished line to the
-  transcript. The session's API then lists operations no app should call, the
-  adapter looks like an outside client of the thing it implements, and the
-  session's `line_added` claims an outcome that's the transcript's to say.
-- **(C) ✓** The app calls the session's actions; the session calls its
-  adapter's operations; the adapter reports only by publishing the session's
-  events, which the session follows; the transcript follows the finished
-  lines and gaps and keeps them.
-
-**Decision:** The session's API is `start`, `pause`, `resume` and `stop`. The
-session calls its adapter's `startStream`, `pauseStream` and `stopStream`,
-which answer at once (`202`) and work on after. The adapter publishes the
-session's events with `publishEvent`, each with the session's id as its
-subject and partition key, so one session's events stay in order. The
-adapter runs in the browser of the caller who started or resumed the session,
-so it publishes as them. `start` and `resume` record that caller as
-`startedById`, and the session and the transcript ignore an adapter event
-whose `authid` is anyone else's.
-
-| What happens | Who | How | State | What else follows |
-|---|---|---|---|---|
-| Start | The app | `start` | `created` → `connecting` | The session starts the transcript unless it names one to carry on, reads its profile, then calls `startStream` |
-| The connection is open | The adapter | `connected` | `connecting` or `disconnected` → `connected` | With a `gap`, the transcript keeps the stretch that was lost ([Decision 9](#decision-9-a-dropped-connection-is-a-gap-not-an-event)) |
-| The connection dropped | The adapter | `disconnected` | `connected` → `disconnected` | The adapter reconnects on its own |
-| Gave up | The adapter | `failed` | `connecting` or `disconnected` → `failed` | The transcript stays open |
-| A line in progress | The adapter | `line_updated` | No change | Nothing is kept; the page shows it |
-| A finished line | The adapter | `line_finished` | No change | The transcript keeps it once ([Decision 17](#decision-17-a-line-in-progress-is-tied-to-its-finished-line-by-the-adapters-key)) |
-| Pause | The app | `pause` | `connected` → `paused` | The session calls `pauseStream`, then `pauseTranscript` |
-| Resume | The app | `resume` | `created` or `paused` → `connecting` | The session calls `resumeTranscript`, then `startStream` |
-| Stop | The app | `stop` | `connecting`, `connected`, `paused` or `disconnected` → `stopping` | The session calls `stopStream` |
-| Done | The adapter | `ended` | `stopping` → `closed` | The session calls `closeTranscript`, at the time `ended` gives |
-
-The session also follows its transcript: when someone else pauses or closes
-it, or it closes when idle, the session goes to `paused` or `closed` and calls
-`pauseStream` or `stopStream`. It follows even when the adapter can't be
-reached, since the transcript has already changed.
-
-Why the transcript starts with `start`, not when the session is created: a
-machine can guard its own create but not run steps in it, and a reaction to
-the session's `created` event would answer before the transcript existed. An
-action's steps run in order, so the transcript exists before the adapter
-starts. A session can also name an existing transcript when it's created, to
-carry on after one failed; `start` then skips starting one, and passes the
-transcript's `lastActivityAt`, so the adapter reports the stretch since then
-as a gap on its first `connected`. If the engine later lets a create run
-steps, the transcript can start with the session, and nothing an app sends or
-gets changes.
-
-Why there's no `close` action: only the adapter knows when the last text is
-in, so its `ended` closes the transcript. Why `stop` always leads to
-`stopping`: one action for the app, whatever the connection is doing. With no
-connection open, while paused or disconnected, the adapter publishes `ended`
-at once.
-
-When the transcript is on a server and the session in the page, the
-adapter's events reach it through the platform's `publishEvent`, routed to the
-state's event log. Publishing from a browser needs the checks in
-[events from outside the server](../../../docs/architecture/inter-domain-communication.md#events-from-outside-the-server):
-who may publish each event type, and for which session.
-
-### Decision 17: A line in progress is tied to its finished line by the adapter's key
-
-**Status:** Decided: C
-
-**What's being decided:** The page shows a line as it's spoken, then replaces
-it with the finished line. Each update to a line in progress has to say which
-line it is, before the line is stored. Some services number their results;
-ElevenLabs' lines in progress carry no id at all.
-
-**Considerations:**
-- Every record in the blueprint gets its id from the server, and a retry is
-  already recognized by a key the client sends
-  ([Decision 8](#decision-8-a-retry-is-recognized-by-a-key)).
-- Only finished lines are kept, for the reasons in
-  [Decision 3](#decision-3-audio-never-passes-through-the-blueprint). A line
-  in progress is an event nothing keeps.
-- An event may be published again after a network error, so whatever keeps a
-  line has to recognize it the second time.
-- Most services give each result an id; Google's has none.
-
-**Options:**
-- **(A)** The adapter chooses the entry's id. The one record whose id
-  wouldn't come from the server; Decision 8 rejected it.
-- **(B)** The transcript creates the entry at the first word, and the adapter
-  updates it until the line is finished. One id throughout, and a line in
-  progress would survive the page crashing. But the record fills with
-  revisions the service later corrected; a line that never finishes leaves an
-  entry for something to clean up; everything that listens sees unfinished
-  lines; and every revision is a stored, checked write.
-- **(C) ✓** The adapter gives each line a key. Every `line_updated` carries
-  it, and so does the `line_finished`, so the page swaps one for the other.
-  The transcript keeps the finished line with an Idempotency-Key made of the
-  session's id and the key, so a line published twice is kept once.
-
-**Decision:** The adapter uses the service's own result id as the key where
-there is one, and makes one where there isn't. A
-service's result id is unique only within one connection, so the adapter
-makes it unique across reconnects and resumes, for example by putting the
-connection's number in front. A line in progress is only an event; the entry
-is created once, when the transcript keeps the finished line, with an id from
-the server.
+| 1 | [A context of its own](decisions/transcription-0001-a-context-of-its-own.md) | Transcription is a package of its own, which a contract set depends on |
+| 2 | [Live transcription is not a request-and-answer adapter call](decisions/transcription-0002-live-transcription-is-not-a-data-exchange-call.md) | Its own resource; recordings transcribed after the fact can still use an adapter call |
+| 3 | [Audio never passes through the blueprint](decisions/transcription-0003-audio-never-passes-through-the-blueprint.md) | The software streams audio to the service; the blueprint receives finished lines |
+| 4 | [One timeline of entries](decisions/transcription-0004-one-timeline-of-entries.md) | Lines, lost stretches and pauses in one ordered list |
+| 5 | [An entry is judged by when it started](decisions/transcription-0005-an-entry-is-judged-by-when-it-started.md) | Not by when it arrives |
+| 6 | [One clock: the software's](decisions/transcription-0006-one-clock-the-softwares.md) | Every time on a transcript comes from the software |
+| 7 | [Entries do not change](decisions/transcription-0007-entries-do-not-change.md) | Only the lifecycle ends a pause |
+| 8 | [A retry is recognized by a key](decisions/transcription-0008-a-retry-is-recognized-by-a-key.md) | The software sends the same key when it retries |
+| 9 | [A dropped connection is a gap, not an event](decisions/transcription-0009-a-dropped-connection-is-a-gap-not-an.md) | The record shows what was lost, whatever caused it |
+| 10 | [A transcript names its profile; the profile's history is the record](decisions/transcription-0010-a-transcript-names-its-profile-the-profiles-history.md) | Profiles change through the API, and their change events say what each said when |
+| 11 | [The adapter asks the credential service how to stream, in one shape for every service](decisions/transcription-0011-the-adapter-asks-the-credential-service-how-to.md) | Where to connect, a short-lived credential and the settings to send, named as OAuth names a token response |
+| 12 | [A service a browser can't reach gets an adapter of its own](decisions/transcription-0012-a-service-a-browser-cant-reach-gets-an.md) | Google, a self-hosted model, or any service the organization fronts itself; how the adapter reaches it is the adapter's business |
+| 13 | [Superseded: the relay contract's messages](decisions/transcription-0013-superseded-the-relay-contracts-messages.md) | Replaced by Decision 12 |
+| 14 | [The session's states follow WebRTC's, named to match its actions](decisions/transcription-0014-the-sessions-states-follow-webrtcs-named-to-match.md) | `created`, `connecting`, `connected`, `disconnected`, `paused`, `stopping`, `closed` and `failed`; a state shares its word with the action or event that leads to it |
+| 15 | [Going off the record stops the audio](decisions/transcription-0015-going-off-the-record-stops-the-audio.md) | Pausing stops the adapter first, and resuming starts it again |
+| 16 | [The app's actions go in, and the adapter reports by publishing the session's events](decisions/transcription-0016-the-apps-actions-go-in-and-the-adapter.md) | The session's API is start, pause, resume and stop; the session and the transcript follow what the adapter publishes |
+| 17 | [A line in progress is tied to its finished line by the adapter's key](decisions/transcription-0017-a-line-in-progress-is-tied-to-its.md) | The transcript keeps a finished line once, by the session and the key, with an id from the server |
 
 ## Customization
 
+### Baseline constraints
+
+What an overlay must not change, and why:
+
 | Element | Reason | Decision |
 |---|---|---|
-| Entries judged by when they started | Without it, speech said off the record can be kept, or speech said on it dropped | [Decision 5](#decision-5-an-entry-is-judged-by-when-it-started) |
-| One clock for every time | Comparing two clocks keeps or drops lines by the difference between them | [Decision 6](#decision-6-one-clock-the-softwares) |
-| Entries do not change | The record could otherwise be rewritten after the fact | [Decision 7](#decision-7-entries-do-not-change) |
+| Entries judged by when they started | Without it, speech said off the record can be kept, or speech said on it dropped | [Decision 5](decisions/transcription-0005-an-entry-is-judged-by-when-it-started.md) |
+| One clock for every time | Comparing two clocks keeps or drops lines by the difference between them | [Decision 6](decisions/transcription-0006-one-clock-the-softwares.md) |
+| Entries do not change | The record could otherwise be rewritten after the fact | [Decision 7](decisions/transcription-0007-entries-do-not-change.md) |
 | What produced a transcript is recorded | The only way to judge a transcript's accuracy later | [Entity model](#transcript) |
-
-### Including transcripts
-
-A contract set includes transcripts by depending on this package. A set that
-does not has none of it.
 
 ### What a transcript records
 
@@ -1240,8 +593,9 @@ contracts. The package's README shows how.
 
 ### Speaker roles
 
-The roles a line can name are a list the contract set replaces, so a benefits
-program can say worker and applicant, and a hearing office hearing officer.
+The roles a line can name are a list the contract set replaces, so a support
+center can say agent and customer, and a hiring team interviewer and
+candidate.
 
 ### Transcription services
 
@@ -1250,13 +604,39 @@ its own entries.
 
 ### Profiles
 
-A state chooses its profiles by overlaying the configuration this package
+A contract set chooses its profiles by overlaying the configuration this package
 provides, and adds or changes them through the API. A deploy adds only the
 profiles not already there, so a change made through the API is kept.
 
 A profile also sets how long a recording transcript may go without activity
 before it closes itself. A profile that sets none leaves its transcripts open
 until they are closed; the profiles this package provides set 30 minutes.
+
+### Playground settings
+
+The package's conversation demo, which the Explorer's
+[playground](../../blueprint-explorer/docs/guides/explorer-portal.md#playground)
+runs, takes optional settings, under `packages` in the set's `blueprint.yaml`.
+Validation checks them against the `settingsSchema` in the package's
+[`blueprint.yaml`](../blueprint.yaml):
+
+```yaml
+packages:
+  '@codeforamerica/contracts-transcription':
+    playground:
+      spoken: 7a1e0c2d-0000-4000-8000-0000000000b1   # the profile a spoken conversation runs under; the first with a service by default
+      typed: 7a1e0c2d-0000-4000-8000-0000000000b3    # the profile a typed one runs under; the first with none by default
+      sample: samples/conversation.m4a               # optional audio, relative to blueprint.yaml
+```
+
+- **`playground.spoken`** is the id of the profile a spoken conversation runs
+  under. Without it, it's the first profile with a transcription service.
+- **`playground.typed`** is the id of the profile a typed conversation runs
+  under. Without it, it's the first profile with no service.
+- **`playground.sample`** is an audio file of a conversation, relative to the
+  set's `blueprint.yaml`, offered beside the microphone for a spoken
+  conversation and picked to start with. The playground gives it to the demo
+  as a `data:` URL.
 
 ## Out of scope
 
@@ -1269,15 +649,15 @@ until they are closed; the profiles this package provides set 30 minutes.
 - **Storing audio** — the blueprint keeps the record, not the recording.
 - **Lines still being revised** — published by the adapter for the staff
   member's screen, never stored.
-- **Transcribing a recording after the fact** — a data exchange call (Decision 2).
+- **Transcribing a recording after the fact** — a request-and-answer [adapter](../../blueprint-core/docs/concepts/adapters.md) call (Decision 2).
 
 ## Capability coverage
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Live transcription of a conversation | Contact-center and meeting platforms transcribe calls as they happen | built — the record and its rules, the session, and the adapter that connects it to a service |
-| Short-lived credentials for streaming | Services issue temporary tokens or signed URLs so a browser never holds the key | built — the credential service issues one, in one shape for every service |
-| A service a browser can't reach | Speech services that take only gRPC, or a model run in-house | built — an adapter for the service, streaming to a server the state runs in front of it |
+| Live transcription of a conversation | Contact-center and meeting platforms transcribe calls as they happen | contract defined — the record and its rules, the session, and the adapter's interface; an example adapter, for Whisper in the page, in this repository's test set |
+| Short-lived credentials for streaming | Services issue temporary tokens or signed URLs so a browser never holds the key | contract defined — the credential service's interface, in one shape for every service; this repository's test set has only a stand-in behind sign-in |
+| A service a browser can't reach | Speech services that take only gRPC, or a model run in-house | contract defined — an adapter for the service, streaming to a server the organization runs in front of it; no such adapter in this repository |
 | Telling speakers apart | Transcription services label speakers or channels | partial — each line keeps the service's label and a role mapped from it |
 | Going off the record | Recording controls pause and resume | partial — pauses are kept in the timeline and enforced |
 | Removing sensitive details from the text | Many services can redact personal information | gap |
@@ -1285,11 +665,10 @@ until they are closed; the profiles this package provides set 30 minutes.
 
 ## References
 
-- [Browser-to-Vendor Stream](../../../docs/architecture/cross-cutting/browser-vendor-stream.md) — the general shape the session and its adapter follow
-- [Adapter Pattern](../../../docs/architecture/cross-cutting/adapters.md#a-running-adapter) — the running adapter the session adapter is
-- [Inter-Domain Communication](../../../docs/architecture/inter-domain-communication.md#who-publishes-an-event) — who publishes an event, events from outside the server, and where the event bus runs
-- [Contract-Driven Architecture](../../../docs/architecture/contract-driven-architecture.md) — contract artifacts and the adapter pattern
-- [AI Services](../../../docs/architecture/cross-cutting/ai-services.md) — how transcripts feed fact extraction and suggestions
-- [Timers](../../../docs/architecture/cross-cutting/timers.md) — the timers closing an abandoned transcript uses
+- [Browser-to-Vendor Stream](../../blueprint-core/docs/concepts/browser-vendor-stream.md) — the general shape the session and its adapter follow
+- [Adapter Pattern](../../blueprint-core/docs/concepts/adapters.md#a-running-adapter) — the running adapter the session adapter is
+- [Inter-Domain Communication](../../blueprint-core/docs/concepts/inter-domain-communication.md#who-publishes-an-event) — who publishes an event, events from outside the server, and where the event bus runs
+- [Contract-Driven Architecture](../../blueprint-core/docs/concepts/contract-driven-architecture.md) — contract artifacts and the adapter pattern
+- [Timers](../../blueprint-core/docs/concepts/timers.md) — the timers closing an abandoned transcript uses
 - [IETF Idempotency-Key HTTP header draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)
 - [Amazon Transcribe streaming](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html)

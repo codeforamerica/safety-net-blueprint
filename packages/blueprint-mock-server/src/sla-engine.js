@@ -132,15 +132,13 @@ export function initializeSlaInfo(resource, slaTypes, now, resolvedEntities = {}
  * @param {Object} resource - The resource after transition (mutated)
  * @param {Array} slaTypes - SLA type definitions from *-sla-types.yaml
  * @param {string} now - Current datetime (ISO 8601)
- * @param {Object} states - State definitions from the state machine (keyed by state name)
+ * @param {Object} [resolvedEntities] - Other records the conditions read, by name
  */
-export function updateSlaInfo(resource, slaTypes, now, states = {}, resolvedEntities = {}) {
+export function updateSlaInfo(resource, slaTypes, now, resolvedEntities = {}) {
   if (!resource.slaInfo || resource.slaInfo.length === 0) return;
 
   const conditionData = { object: resource, ...resolvedEntities };
   const nowMs = new Date(now).getTime();
-  const currentStateConfig = states[resource.status] ?? {};
-  const clockIsStopped = currentStateConfig.slaClock === 'stopped';
 
   for (const entry of resource.slaInfo) {
     // Skip terminal states
@@ -149,17 +147,9 @@ export function updateSlaInfo(resource, slaTypes, now, states = {}, resolvedEnti
     const slaType = slaTypes.find(t => t.id === entry.slaTypeCode);
     if (!slaType) continue;
 
-    // Evaluate completedWhen (highest priority — explicit SLA type override)
-    const completedWhen = slaType.completedWhen ?? null;
-    if (completedWhen !== null && evaluateCondition(completedWhen, conditionData)) {
-      entry.status = 'completed';
-      entry._pausedSince = null;
-      continue;
-    }
-
-    // If no custom completedWhen, defer to the state machine: any state with
-    // slaClock: stopped (e.g. completed, cancelled) terminates SLA tracking.
-    if (!completedWhen && clockIsStopped) {
+    // The SLA type says when it's done: completedWhen, first, since a
+    // deadline that's met is neither paused nor breached.
+    if (slaType.completedWhen && evaluateCondition(slaType.completedWhen, conditionData)) {
       entry.status = 'completed';
       entry._pausedSince = null;
       continue;

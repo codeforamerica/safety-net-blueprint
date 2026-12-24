@@ -1,0 +1,292 @@
+overlay: 1.0.0
+info:
+  title: curl samples for packages/@codeforamerica/blueprint-harness-intake/intake-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/harness/intake/intake-openapi.yaml
+actions:
+  - target: $.paths['/applications'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/intake/applications' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}' \
+              --data-urlencode 'status={{$request.query.status}}' \
+              --data-urlencode 'channel={{$request.query.channel}}'
+  - target: $.paths['/applications'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/intake/applications' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '/intake/applications/{{$request.path.applicationId}}'
+  - target: $.paths['/applications/{applicationId}'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '/intake/applications/{{$request.path.applicationId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}'].delete
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X DELETE '/intake/applications/{{$request.path.applicationId}}'
+  - target: $.paths['/applications/{applicationId}/income-verifications'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/intake/applications/{{$request.path.applicationId}}/income-verifications' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+  - target: $.paths['/applications/{applicationId}/income-verifications'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/intake/applications/{{$request.path.applicationId}}/income-verifications' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/income-verifications/{incomeVerificationId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '/intake/applications/{{$request.path.applicationId}}/income-verifications/{{$request.path.incomeVerificationId}}'
+  - target: $.paths['/applications/{applicationId}/incomes'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/intake/applications/{{$request.path.applicationId}}/incomes' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+  - target: $.paths['/applications/{applicationId}/incomes'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/intake/applications/{{$request.path.applicationId}}/incomes' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/incomes/{incomeId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '/intake/applications/{{$request.path.applicationId}}/incomes/{{$request.path.incomeId}}'
+  - target: $.paths['/applications/{applicationId}/incomes/{incomeId}'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '/intake/applications/{{$request.path.applicationId}}/incomes/{{$request.path.incomeId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/interviews'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/intake/applications/{{$request.path.applicationId}}/interviews' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+  - target: $.paths['/applications/{applicationId}/interviews'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/intake/applications/{{$request.path.applicationId}}/interviews' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/interviews/{interviewId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '/intake/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}'
+  - target: $.paths['/applications/{applicationId}/members'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/intake/applications/{{$request.path.applicationId}}/members' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+  - target: $.paths['/applications/{applicationId}/members'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/intake/applications/{{$request.path.applicationId}}/members' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/members/{memberId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '/intake/applications/{{$request.path.applicationId}}/members/{{$request.path.memberId}}'
+  - target: $.paths['/applications/{applicationId}/members/{memberId}'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '/intake/applications/{{$request.path.applicationId}}/members/{{$request.path.memberId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/members/{memberId}'].delete
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X DELETE '/intake/applications/{{$request.path.applicationId}}/members/{{$request.path.memberId}}'
+  - target: $.paths['/applications/{applicationId}/submit'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '/intake/applications/{{$request.path.applicationId}}/submit'
+  - target: $.paths['/applications/{applicationId}/open'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '/intake/applications/{{$request.path.applicationId}}/open'
+  - target: $.paths['/applications/{applicationId}/close'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/intake/applications/{{$request.path.applicationId}}/close' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/withdraw'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '/intake/applications/{{$request.path.applicationId}}/withdraw'
+  - target: $.paths['/applications/{applicationId}/interviews/{interviewId}/start'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '/intake/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}/start'
+  - target: $.paths['/applications/{applicationId}/interviews/{interviewId}/process-suggestions'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '/intake/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}/process-suggestions'
+  - target: $.paths['/applications/{applicationId}/interviews/{interviewId}/complete'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '/intake/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}/complete'
+  - target: $.paths['/applications/{applicationId}/summary'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '/intake/applications/{{$request.path.applicationId}}/summary'
+  - target: $.paths['/applications/{applicationId}/interview-flags-inputs'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '/intake/applications/{{$request.path.applicationId}}/interview-flags-inputs'
+  - target: $.paths['/applications/{applicationId}/review'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/intake/applications/{{$request.path.applicationId}}/review' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+  - target: $.paths['/applications/{applicationId}/review/demographics'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/intake/applications/{{$request.path.applicationId}}/review/demographics' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+  - target: $.paths['/applications/{applicationId}/review/contact'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/intake/applications/{{$request.path.applicationId}}/review/contact' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/intake/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}'].put
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PUT '/intake/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '/intake/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}/{itemId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '/intake/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}/{{$request.path.itemId}}'
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}/{itemId}'].put
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PUT '/intake/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}/{{$request.path.itemId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/review-progress/{section}/{itemId}'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '/intake/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}/{{$request.path.itemId}}' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/applications/{applicationId}/details'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '/intake/applications/{{$request.path.applicationId}}/details'
+  - target: $.paths['/applications/{applicationId}/details'].patch
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X PATCH '/intake/applications/{{$request.path.applicationId}}/details' \
+              -H 'Idempotency-Key: {{$request.header.Idempotency-Key}}' \
+              -H 'Content-Type: application/json-patch+json' \
+              -d '{{$request.body}}'

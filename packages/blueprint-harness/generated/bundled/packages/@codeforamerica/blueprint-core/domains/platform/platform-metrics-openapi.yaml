@@ -54,9 +54,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -74,10 +74,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -86,19 +86,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -115,8 +115,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -138,8 +138,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -154,7 +154,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: from
           in: query
           required: false
@@ -222,8 +222,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -430,6 +430,30 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${PLATFORM_URL}/metrics' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'from={{$request.query.from}}' \
+              --data-urlencode 'to={{$request.query.to}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.listMetrics({
+              query: {
+                q: '{{$request.query.q}}',
+                from: '{{$request.query.from}}',
+                to: '{{$request.query.to}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
   /metrics/{domain}/{metricId}:
     parameters:
       - name: domain
@@ -463,11 +487,11 @@ paths:
           description: |
             Which records the metric counts, in the `q` search syntax, on the
             metric's dimensions only. For example,
-            `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab programType:snap,tanf`
-            counts the records in that queue for SNAP or TANF.
+            `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
+            counts the records in that queue with high or urgent priority.
           schema:
             type: string
-          example: programType:snap
+          example: priority:high
         - name: groupBy
           in: query
           required: false
@@ -690,6 +714,30 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${PLATFORM_URL}/metrics/{{$request.path.domain}}/{{$request.path.metricId}}' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'groupBy={{$request.query.groupBy}}' \
+              --data-urlencode 'from={{$request.query.from}}' \
+              --data-urlencode 'to={{$request.query.to}}'
+        - lang: TypeScript
+          source: |-
+            import { platform } from './generated'; // where you generated the client
+
+            const response = await platform.getMetric({
+              path: {
+                domain: '{{$request.path.domain}}',
+                metricId: '{{$request.path.metricId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                groupBy: '{{$request.query.groupBy}}',
+                from: '{{$request.query.from}}',
+                to: '{{$request.query.to}}',
+              },
+            });
 components:
   parameters:
     MetricDomainParam:
@@ -713,11 +761,11 @@ components:
       description: |
         Which records the metric counts, in the `q` search syntax, on the
         metric's dimensions only. For example,
-        `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab programType:snap,tanf`
-        counts the records in that queue for SNAP or TANF.
+        `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
+        counts the records in that queue with high or urgent priority.
       schema:
         type: string
-      example: programType:snap
+      example: priority:high
     MetricGroupByParam:
       name: groupBy
       in: query

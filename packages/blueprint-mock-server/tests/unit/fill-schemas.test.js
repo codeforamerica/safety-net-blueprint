@@ -2,7 +2,7 @@
  * The schemas a machine's steps fill values into, found from the harness's
  * contracts (step-calls.js, schemasFor), and the engine's steps using them: a
  * null the schema a value goes into doesn't accept is left out
- * (docs/conventions/resources.yaml, null_and_absent).
+ * (packages/blueprint-core/docs/conventions/resources.md, null_and_absent).
  */
 
 import { test, describe, before } from 'node:test';

@@ -2,24 +2,28 @@
  * generate-html.js
  *
  * HTML output for rules-docs pages.
- * Generates index.html and per-ruleset pages into the output directory.
+ * Generates each ruleset's page into the output directory; its context's
+ * tabs (lib/context-tabs.js) lead to it.
  *
  * The graph visualisation reuses buildCandidateSubgraphSvg from the spike's
  * visualize-graph-html.js, with a thin adapter that converts the *-graph.yaml
  * structure into the data format those functions expect.
  *
- * Each ruleset page has a browse/experiment panel below the graph. Browse mode
- * shows example inputs (read-only, navigable); "Try it" unlocks the textarea for
- * live experimentation. Browser-side evaluation uses window.RulesEngine.evaluate
- * exposed by the rules-engine.js IIFE — no mock server required.
+ * Each ruleset page has a panel below the graph: the call that evaluates the
+ * ruleset with the generated TypeScript client, its inputs an example's, and
+ * the outputs they give. With the site's Try it on, the inputs are edited in
+ * the call. Browser-side evaluation uses window.RulesEngine.evaluate exposed
+ * by the rules-engine.js IIFE — no mock server required.
  */
 
 import { writeFileSync } from 'fs';
 import { join, relative } from 'path';
 import { COLORS } from '../lib/theme.js';
-import { esc, apiReferenceLink, apiReferenceHref } from '../lib/html.js';
-import { singleColumnPage } from '../lib/layout.js';
-import { PALETTE, MONOSPACE, box, rawSvgElement } from '../lib/diagram.js';
+import { esc, apiReferenceHref, rulesetLabel, navGroups } from '../lib/html.js';
+import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
+import { PALETTE, box, rawSvgElement } from '../lib/diagram.js';
+import { renderCodeSamples, CODE_STYLE, CODE_SAMPLES_SCRIPT } from '../lib/operation-page.js';
+import { namespaceOf, clientImport } from '../lib/typescript.js';
 
 const ZOOM_BUTTON = 'font:inherit;font-size:12px;min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;';
 
@@ -214,10 +218,18 @@ function renderDetailStrip() {
 }
 
 // ── Two-column panel: Inputs (left) + Outputs (right) ─────────────────────────
-// Browse mode (default): textarea is read-only, example nav is visible.
-// Experiment mode: "Try it" unlocks textarea (pre-seeded with current example),
-//   hides nav, and changes the button to "Reset".
-// "Reset" restores the current example, re-locks the textarea, and re-enables nav.
+// The inputs are in the call that evaluates them with the generated
+// TypeScript client. With the site's Try it off (control-panel.js), the
+// reference: the call reads as code, and the example nav picks its inputs.
+// With it on, the inputs are edited in the call, starting from the example
+// shown, and the outputs follow as they change; turning it off puts the
+// example back.
+
+/** The call that evaluates a ruleset with the generated client, split where its inputs go. */
+const clientEvaluate = (graph) => {
+  const namespace = namespaceOf(graph.domain);
+  return [`${clientImport(namespace)}\n\nconst result = ${namespace}.Rules.${graph.ruleset}.evaluate(`, ');'];
+};
 
 function renderBottomPanel(graph, examples) {
   const template = buildInputTemplate(graph.inputs);
@@ -225,7 +237,7 @@ function renderBottomPanel(graph, examples) {
   const initialJson = hasExamples
     ? JSON.stringify(examples[0].inputs, null, 2)
     : JSON.stringify(template, null, 2);
-  const textareaRows = Math.min(Math.max(initialJson.split('\n').length + 1, 6), 20);
+  const [before, after] = clientEvaluate(graph);
   const examplesNav = hasExamples ? `
   <div id="example-nav" style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;">
     <button onclick="loadExample(-1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">‹</button>
@@ -233,34 +245,21 @@ function renderBottomPanel(graph, examples) {
     <button onclick="loadExample(1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">›</button>
   </div>` : '';
 
-  const tryItBtn = hasExamples
-    ? `<button id="experiment-btn" onclick="toggleExperimentMode()" style="padding:3px 10px;background:none;color:#2B1A78;border:1px solid #2B1A78;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Try it</button>`
-    : '';
-
-  const textareaStyle = `width:100%;font-family:${MONOSPACE};font-size:11px;padding:6px 8px;border:1px solid #d1d5db;border-radius:4px;resize:vertical;box-sizing:border-box;`;
-  const lockedStyle  = `${textareaStyle}background:#f9fafb;color:#374151;`;
-  const initialStyle = hasExamples ? lockedStyle : `${textareaStyle}background:#fff;`;
-
+  // The inputs are edited in the code, between its parentheses; this holds their text.
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #e5e7eb;border-radius:6px;margin-top:8px;background:#fafafa;">
 
   <div style="padding:16px;border-right:1px solid #e5e7eb;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-      <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;">Inputs</div>
-      <div style="display:flex;gap:6px;align-items:center;">
-        <button id="evaluate-btn" onclick="runEval()" style="display:none;padding:3px 10px;background:#2B1A78;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:600;cursor:pointer;">Evaluate</button>
-        ${tryItBtn}
-      </div>
-    </div>
+    <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Inputs</div>
     ${examplesNav}
-    <textarea id="eval-inputs" rows="${textareaRows}"
-      style="${initialStyle}"
-      ${hasExamples ? 'readonly' : ''}>${esc(initialJson)}</textarea>
+    <p style="font-size:12px;color:#555;margin:0 0 6px;">The generated client can evaluate this ruleset itself, with no request to the service:</p>
+    ${renderCodeSamples([{ lang: 'TypeScript', source: before + initialJson + after }])}
+    <textarea id="eval-inputs" hidden>${esc(initialJson)}</textarea>
   </div>
 
   <div style="padding:16px;">
     <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px;">Outputs</div>
-    <div id="eval-errors" style="margin-bottom:6px;font-size:10px;color:#991b1b;font-family:${MONOSPACE};display:none;white-space:pre-wrap;"></div>
-    <div id="eval-results-body" style="font-family:${MONOSPACE};font-size:10.5px;color:#9ca3af;">Evaluating…</div>
+    <div id="eval-errors" style="margin-bottom:6px;font-size:10px;color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
+    <div id="eval-results-body" style="font-family:var(--font-mono);font-size:10.5px;color:#9ca3af;">Evaluating…</div>
   </div>
 
 </div>`;
@@ -268,16 +267,30 @@ function renderBottomPanel(graph, examples) {
 
 // ── Page shell ────────────────────────────────────────────────────────────────
 
-function shell(title, body, hubHref) {
-  return singleColumnPage({
+/**
+ * A ruleset's page: its graph, and a menu that shows every fact or one
+ * output and what it depends on.
+ */
+function shell(title, body, contextEnd, outputs) {
+  // Outputs grouped by the object they're in, such as flagged and risks.
+  const link = (output, shown) => `<a class="nav-link rules-view" href="#output-${encodeURIComponent(output)}" title="${esc(output)}">${esc(shown)}</a>`;
+  const navHtml = `<div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">${esc(title)}</div>
+      <a class="nav-link rules-view" href="#all-facts">Every fact</a></div>
+    ${navGroups(outputs, link, 'Outputs')}`;
+  return twoColumnPage({
     title: `${title} — Rules Docs`,
-    breadcrumbs: [
-      { label: 'Explorer',   href: hubHref },
-      { label: 'Rules Docs', href: 'index.html' },
-      { label: title },
-    ],
-    bodyHtml: `<script src="rules-engine.js"></script>\n<div style="max-width:1100px;margin:0 auto;padding:2.5rem 1.5rem 4rem;">${body}</div>`,
-    extraStyle: `.ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:#E6EBF9; color:#2B1A78; border:1px solid #C2C0E8; margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }`,
+    breadcrumbs: [],
+    headerHtml: '',
+    contextEnd,
+    navHtml,
+    mainHtml: `<script src="rules-engine.js"></script>\n<div style="max-width:1100px;">${body}</div>`,
+    navSearch: true,
+    navWidth: 260,
+    extraStyle: `${CONTENT_STYLE}
+    ${CODE_STYLE}
+    #content { font-size: 14px; line-height: 1.6; }
+    #sidebar a.rules-view { word-break: break-word; }
+    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }`,
   });
 }
 
@@ -302,14 +315,13 @@ function legendHtml() {
 // ── Per-ruleset page ──────────────────────────────────────────────────────────
 
 export function generateRulesetHtml(graph, annotations, registries, examples, rulesetInputs, opts) {
-  const { hubHref, endpointInfo, registryDomains = new Map() } = opts;
+  const { endpointInfo, registryDomains = new Map() } = opts;
   const rulesetName = graph.ruleset;
-  const domainBadge = `<span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:100px;background:#E6EBF9;color:#2B1A78;border:1px solid #C2C0E8;margin-left:8px;">${esc(graph.domain)}</span>`;
 
   let apiLinkHtml = '';
   if (endpointInfo) {
     const { path, method, page = graph.domain } = endpointInfo;
-    apiLinkHtml = apiReferenceLink(apiReferenceHref(page, method, path), 'API endpoint →', 'font-size:11px;border-radius:4px;padding:2px 8px;margin-left:10px;');
+    apiLinkHtml = `<a href="${apiReferenceHref(page, method, path)}" style="color:${COLORS.midBlue};text-decoration:none;">API endpoint →</a>`;
   }
 
   const svgHtml = buildGraphSvg(graph, `arrow-${rulesetName}`);
@@ -320,8 +332,6 @@ export function generateRulesetHtml(graph, annotations, registries, examples, ru
     inputs: graphData.inputNodes,
     widths: nodeWidths(graphData.nodes).widths,
   });
-  const outputOptions = [...(graph.outputs ?? [])].sort()
-    .map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
   const detailStripHtml = renderDetailStrip();
   const bottomHtml = renderBottomPanel(graph, examples);
 
@@ -334,21 +344,8 @@ export function generateRulesetHtml(graph, annotations, registries, examples, ru
   const registryFieldsJson = JSON.stringify(Object.fromEntries(registryDomains));
 
   const body = `
-<div style="margin-bottom:1.5rem">
-  <div style="display:flex;align-items:baseline;gap:0;flex-wrap:wrap;">
-    <h1 style="font-size:1.25rem;font-weight:800;color:#111827;display:inline;margin:0;">${esc(rulesetName)}</h1>${domainBadge}${apiLinkHtml}
-  </div>
-  <div style="font-size:12px;color:#6b7280;margin-top:4px;">${esc(graph.facts ? Object.keys(graph.facts).length : 0)} facts &middot; ${esc(graph.outputs?.length ?? 0)} outputs &middot; ${esc(Object.keys(graph.inputs ?? {}).length)} inputs</div>
-</div>
 
 ${legendHtml()}
-<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;color:#374151;">
-  <label for="graph-output">Show</label>
-  <select id="graph-output" style="font:12px ui-monospace,monospace;padding:3px 6px;border:1px solid #d1d5db;border-radius:4px;background:#fff;max-width:100%;">
-    <option value="">every fact</option>${outputOptions}
-  </select>
-  <span style="color:#9ca3af;">or one output and what it depends on</span>
-</div>
 <div class="graph-viewport" style="position:relative;height:440px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;overflow:hidden;cursor:grab;touch-action:none;">
   ${svgHtml}
   <div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;">
@@ -372,8 +369,29 @@ const EXAMPLES = ${examplesJson};
 const RULESET_INPUTS = ${rulesetInputsJson};
 // Each annotation field backed by a registry, with the domain whose registry it is.
 const REGISTRY_FIELDS = new Map(Object.entries(${registryFieldsJson}));
+const CLIENT_CALL = ${JSON.stringify(clientEvaluate(graph))};
+const STARTING_INPUTS = document.getElementById('eval-inputs').value;
 let exampleIndex = 0;
-let isExperimentMode = !EXAMPLES.length; // start unlocked when no examples
+let isExperimentMode = false;
+
+// The client's call, with the inputs as they are now between its
+// parentheses, where they're edited; redrawn unless they're what was just typed.
+const inputsEdit = Object.assign(document.createElement('span'), { className: 'body-edit', spellcheck: false });
+inputsEdit.contentEditable = 'false';
+function showCode({ typed = false } = {}) {
+  const pre = document.querySelector('.code-samples pre');
+  const inputs = document.getElementById('eval-inputs').value.trim();
+  pre.dataset.copy = CLIENT_CALL[0] + inputs + CLIENT_CALL[1];
+  if (!typed) inputsEdit.textContent = inputs;
+  if (inputsEdit.parentNode !== pre) pre.replaceChildren(document.createTextNode(CLIENT_CALL[0]), inputsEdit, document.createTextNode(CLIENT_CALL[1]));
+}
+inputsEdit.addEventListener('input', () => {
+  if (!isExperimentMode) return;
+  document.getElementById('eval-inputs').value = inputsEdit.textContent;
+  try { JSON.parse(inputsEdit.textContent); inputsEdit.classList.remove('invalid'); } catch { inputsEdit.classList.add('invalid'); }
+  showCode({ typed: true });
+  runEval();
+});
 
 function loadExample(delta) {
   if (!EXAMPLES.length || isExperimentMode) return;
@@ -382,50 +400,48 @@ function loadExample(delta) {
   document.getElementById('eval-inputs').value = JSON.stringify(ex.inputs, null, 2);
   const label = document.getElementById('example-label');
   if (label) { label.textContent = ex.description; label.title = ex.description; }
+  showCode();
+  // The examples can start alike, so the code shows it changed.
+  flashHighlight(document.querySelector('.code-samples pre'), '#4b4390');
   runEval();
-}
-
-function toggleExperimentMode() {
-  if (isExperimentMode) { resetToExample(); } else { enterExperimentMode(); }
-}
-
-function experimentEls() {
-  return {
-    textarea:    document.getElementById('eval-inputs'),
-    nav:         document.getElementById('example-nav'),
-    btn:         document.getElementById('experiment-btn'),
-    evaluateBtn: document.getElementById('evaluate-btn'),
-  };
 }
 
 function enterExperimentMode() {
   isExperimentMode = true;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
-  textarea.removeAttribute('readonly');
-  textarea.style.background    = '#fff';
-  textarea.style.borderColor   = '#2B1A78';
-  if (nav)         nav.style.display         = 'none';
-  if (btn)         btn.textContent            = 'Reset';
-  if (evaluateBtn) evaluateBtn.style.display  = '';
+  inputsEdit.contentEditable = 'plaintext-only';
+  const nav = document.getElementById('example-nav');
+  if (nav) nav.style.display = 'none';
 }
 
 function resetToExample() {
   isExperimentMode = false;
-  const { textarea, nav, btn, evaluateBtn } = experimentEls();
+  const textarea = document.getElementById('eval-inputs');
+  const nav = document.getElementById('example-nav');
+  inputsEdit.contentEditable = 'false';
+  inputsEdit.classList.remove('invalid');
   if (EXAMPLES.length) {
     const ex = EXAMPLES[exampleIndex];
     textarea.value = JSON.stringify(ex.inputs, null, 2);
     const label = document.getElementById('example-label');
     if (label) { label.textContent = ex.description; label.title = ex.description; }
+  } else {
+    textarea.value = STARTING_INPUTS;
   }
-  textarea.setAttribute('readonly', '');
-  textarea.style.background  = '#f9fafb';
-  textarea.style.borderColor = '#d1d5db';
-  if (nav)         nav.style.display        = '';
-  if (btn)         btn.textContent          = 'Try it';
-  if (evaluateBtn) evaluateBtn.style.display = 'none';
+  if (nav) nav.style.display = '';
+  showCode();
   runEval();
 }
+
+// The site's Try it switch (control-panel.js): on, the inputs are editable,
+// and the outputs and the code follow them as they change.
+const followTryIt = () => {
+  const on = document.documentElement.dataset.tryIt === 'on';
+  if (on && !isExperimentMode) enterExperimentMode();
+  if (!on && isExperimentMode) resetToExample();
+};
+new MutationObserver(followTryIt).observe(document.documentElement, { attributes: true, attributeFilter: ['data-try-it'] });
+showCode();
+${CODE_SAMPLES_SCRIPT}
 
 // ── Click-to-highlight (ported from spike's visualize-graph-html.js) ──────────
 // Clicking a node dims unconnected nodes/edges, highlights connected ones,
@@ -490,7 +506,7 @@ document.addEventListener('click', function (e) {
         ring.setAttribute('height', parseFloat(rect.getAttribute('height')) + 6);
         ring.setAttribute('rx', parseFloat(rect.getAttribute('rx') || 0) + 2);
         ring.setAttribute('fill', 'none');
-        ring.setAttribute('stroke', '#2B1A78');
+        ring.setAttribute('stroke', 'var(--color-primary)');
         ring.setAttribute('stroke-width', '2.5');
         ring.setAttribute('stroke-dasharray', '4 2');
         ring.classList.add('sg-selected-ring');
@@ -501,7 +517,7 @@ document.addEventListener('click', function (e) {
   allEdges.forEach(l => {
     const hit = connected.has(l.dataset.from) && connected.has(l.dataset.to);
     l.style.opacity = hit ? '1' : '0.1';
-    l.setAttribute('stroke', hit ? '#2B1A78' : '#6b7280');
+    l.setAttribute('stroke', hit ? 'var(--color-primary)' : '#6b7280');
     l.setAttribute('stroke-width', hit ? '2.5' : '1.5');
   });
   showDetail(node);
@@ -575,9 +591,9 @@ function showDetail(nodeName) {
   const isOutput = outputSet.has(nodeName);
   const isIntermediate = !isInput && !isOutput;
   const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate fact';
-  const roleColor = isInput ? '#00AD93' : isOutput ? '#2B1A78' : '#E65100';
+  const roleColor = isInput ? 'var(--color-accent-cool)' : isOutput ? 'var(--color-primary)' : '#E65100';
 
-  let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:ui-monospace,monospace">' + escHtml(nodeName) + '</div>';
+  let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:var(--font-mono)">' + escHtml(nodeName) + '</div>';
   html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';
 
   // Current value — only for intermediate facts (outputs shown in panel, inputs have no computed value)
@@ -586,7 +602,7 @@ function showDetail(nodeName) {
     if (node && (node.state === 'complete' || node.state === 'placeholder')) {
       const stateLabel = node.state === 'placeholder' ? ' <span style="font-size:9px;font-weight:600;color:#92400e;background:#fef3c7;padding:1px 4px;border-radius:2px;margin-left:4px;">placeholder</span>' : '';
       html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Current value' + stateLabel + '</div>';
-      html += '<code style="display:block;font-size:11px;padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:ui-monospace,monospace;color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
+      html += '<code style="display:block;font-size:11px;padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
     } else if (node?.state === 'error') {
       html += '<div style="font-size:10px;color:#991b1b;margin-bottom:10px;font-style:italic;">Error: ' + escHtml(node.message) + '</div>';
     } else if (node?.state === 'missing') {
@@ -598,7 +614,7 @@ function showDetail(nodeName) {
     const paths = Object.entries(GRAPH.inputs).filter(([p]) => p.slice(2).split('.')[0] === nodeName);
     html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Paths</div>';
     html += '<ul style="margin:0 0 10px;padding-left:14px;">' + paths.map(([p, def]) =>
-      '<li style="font-size:10.5px;font-family:ui-monospace,monospace;color:#374151;margin-bottom:3px;">' + escHtml(p) +
+      '<li style="font-size:10.5px;font-family:var(--font-mono);color:#374151;margin-bottom:3px;">' + escHtml(p) +
       (def?.type ? ' <span style="color:#9ca3af;">(' + escHtml(def.type) + ')</span>' : '') +
       (def?.description ? '<br><span style="font-size:10px;color:#9ca3af;">' + escHtml(def.description) + '</span>' : '') +
       '</li>'
@@ -611,7 +627,7 @@ function showDetail(nodeName) {
 
   if (fact?.expression) {
     html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Expression</div>';
-    html += '<code style="display:block;font-size:10.5px;padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:ui-monospace,monospace;">' + escHtml(fact.expression) + '</code>';
+    html += '<code style="display:block;font-size:10.5px;padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);">' + escHtml(fact.expression) + '</code>';
   }
 
   if (annot) {
@@ -701,9 +717,9 @@ function renderOutputs(nodes, prevNodes) {
   }
 }
 
-function flashHighlight(el) {
+function flashHighlight(el, color = '#fef9c3') {
   el.style.transition = 'none';
-  el.style.background = '#fef9c3';
+  el.style.background = color;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     el.style.transition = 'background 1.5s ease-out';
     el.style.background = '';
@@ -862,11 +878,12 @@ runEval();
 // own graph — the output and everything it transitively reads — stays small. The
 // picker lays that subset out with the same function the build used, moves the
 // nodes there and hides the rest, so clicking, highlighting and the detail panel
-// work as they do on the whole graph.
+// work as they do on the whole graph. The menu's links pick it: #all-facts, or
+// #output-{name}.
 (function () {
-  const select = document.getElementById('graph-output');
   const svg = document.querySelector('.graph-viewport svg');
-  if (!select || !svg || !window.graphViewport) return;
+  if (!svg || !window.graphViewport) return;
+  const views = Array.from(document.querySelectorAll('#sidebar a.rules-view'));
   const nodes = Array.from(svg.querySelectorAll('.sg-node'));
   const edges = Array.from(svg.querySelectorAll('.sg-edge'));
   const whole = { width: Number(svg.dataset.graphWidth), height: Number(svg.dataset.graphHeight) };
@@ -905,16 +922,12 @@ runEval();
   // A link can open one output's view: #output-risks.cashIncome.
   function fromHash() {
     const hash = window.location.hash;
-    if (!hash.startsWith('#output-')) return;
-    const output = decodeURIComponent(hash.slice('#output-'.length));
-    if (!GRAPH.outputs.includes(output)) return;
-    select.value = output;
-    show(output);
+    const output = hash.startsWith('#output-') ? decodeURIComponent(hash.slice('#output-'.length)) : '';
+    if (output && !GRAPH.outputs.includes(output)) return;
+    if (output || hash === '#all-facts') show(output);
+    const current = output ? '#output-' + encodeURIComponent(output) : '#all-facts';
+    views.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === current));
   }
-  select.addEventListener('change', () => {
-    show(select.value);
-    history.replaceState(null, '', select.value ? '#output-' + encodeURIComponent(select.value) : location.pathname + location.search);
-  });
   window.addEventListener('hashchange', fromHash);
   fromHash();
 })();
@@ -943,62 +956,10 @@ document.addEventListener('DOMContentLoaded', activateFactFromHash);
 window.addEventListener('hashchange', activateFactFromHash);
 </script>`;
 
-  return shell(rulesetName, body, hubHref);
+  // A context's page: its tabs say where it is, and end with its counts and endpoint.
+  const contextEnd = `${graph.facts ? Object.keys(graph.facts).length : 0} facts · ${graph.outputs?.length ?? 0} outputs · ${Object.keys(graph.inputs ?? {}).length} inputs ${apiLinkHtml}`;
+  return shell(rulesetLabel(rulesetName), body, contextEnd, [...(graph.outputs ?? [])].sort());
 }
 
 // ── Index page ────────────────────────────────────────────────────────────────
 
-export function generateIndexHtml(rulesets, outputDir, hubHref) {
-  // Group rulesets by domain
-  const byDomain = {};
-  for (const r of rulesets) {
-    if (!byDomain[r.domain]) byDomain[r.domain] = [];
-    byDomain[r.domain].push(r);
-  }
-
-  const cards = Object.entries(byDomain).map(([domain, items]) => {
-    const domainTitle = domain.replace(/\b\w/g, c => c.toUpperCase());
-    const rows = items.map(({ rulesetName, slug }) => {
-      const label = rulesetName.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
-      return `<a href="${esc(slug)}.html" class="ruleset-row" onmouseover="this.style.background='#E6EBF9'" onmouseout="this.style.background=''">
-        <span class="ruleset-row-label">${esc(label)}</span>
-      </a>`;
-    }).join('');
-    return `<div class="domain-card">
-      <div class="domain-card-title">${esc(domainTitle)}</div>
-      <div class="ruleset-list">${rows}</div>
-    </div>`;
-  }).join('');
-
-  const bodyHtml = `
-<div class="index-layout">
-  <div class="index-header">
-    <h1>Rules Docs</h1>
-    <p class="index-sub">Dependency graph visualizer for blueprint rulesets — inputs, intermediate facts, outputs, and policy citations.</p>
-  </div>
-  <div class="domain-grid">${cards}</div>
-</div>`;
-
-  const extraStyle = `
-.index-layout { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
-.index-header { margin-bottom: 2.5rem; }
-.index-header h1 { font-size: 2rem; font-weight: 700; color: ${COLORS.darkBlue}; margin-bottom: 0.5rem; }
-.index-sub { color: #555; font-size: 0.9rem; max-width: 560px; line-height: 1.5; }
-.domain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
-.domain-card { background: #fff; border: 1px solid ${COLORS.sandDark}; border-radius: 8px; padding: 1.25rem 1.25rem 1rem; }
-.domain-card-title { font-size: 1rem; font-weight: 800; color: ${COLORS.darkBlue}; margin-bottom: 0.5rem; }
-.ruleset-list { border: 1px solid ${COLORS.sandDark}; border-radius: 4px; overflow: hidden; }
-.ruleset-row { display: flex; align-items: center; padding: 6px 8px; text-decoration: none; color: ${COLORS.text}; }
-.ruleset-row-label { font-size: 12px; font-weight: 600; color: ${COLORS.midBlue}; }`;
-
-  const html = singleColumnPage({
-    title: 'Rules Docs',
-    breadcrumbs: [
-      { label: 'Explorer',   href: hubHref },
-      { label: 'Rules Docs', href: '#' },
-    ],
-    bodyHtml,
-    extraStyle,
-  });
-  writeFileSync(join(outputDir, 'index.html'), html);
-}

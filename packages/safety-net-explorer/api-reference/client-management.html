@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Safety Net Blueprint — Person API</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +17,7 @@
     #sidebar {
       width: 260px;
       min-width: 260px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -29,7 +30,7 @@
     #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
 
     /* Nav links */
-    a.nav-link {
+    a.nav-link, span.nav-link {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
       padding: 4px 0.75rem; font-size: 11px;
       color: rgba(255,255,255,0.65); text-decoration: none;
@@ -45,6 +46,18 @@
       font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
       color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
     }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
     .nav-count {
       font-size: 0.65rem; font-weight: 400;
       background: rgba(255,255,255,0.15); border-radius: 8px;
@@ -53,10 +66,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -81,14 +94,14 @@
   .op-line { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 10px; }
   .op-meta { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 20px; }
   /* The path keeps its room and breaks only after a slash; the operationId shrinks first. */
-  .op-path { font: 600 13px monospace; color: #1a1a1a; min-width: 0; overflow-wrap: anywhere; }
+  .op-path { font: 600 13px var(--font-mono); color: var(--color-base); min-width: 0; overflow-wrap: anywhere; }
   .op-path > span { white-space: nowrap; }
   .op-name { font-size: 13px; color: #555; }
   .op-id { font-size: 11px; color: #999; flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .content-item.op-get    { border-color: #00AD93 !important; }    .op-get > details > summary    { background: #E2F9F666; }
-  .content-item.op-post   { border-color: #5650BE !important; }   .op-post > details > summary   { background: #E6EBF988; }
-  .content-item.op-patch, .content-item.op-put { border-color: #FFB446 !important; } .op-patch > details > summary, .op-put > details > summary { background: #FFF3E088; }
-  .content-item.op-delete { border-color: #AF121D !important; } .op-delete > details > summary { background: #F9C8CB88; }
+  .content-item.op-get    { border-color: var(--color-accent-cool) !important; }    .op-get > details > summary    { background: var(--color-success-lighter)66; }
+  .content-item.op-post   { border-color: var(--color-secondary) !important; }   .op-post > details > summary   { background: var(--color-secondary-lighter)88; }
+  .content-item.op-patch, .content-item.op-put { border-color: var(--color-warning) !important; } .op-patch > details > summary, .op-put > details > summary { background: var(--color-warning-lighter)88; }
+  .content-item.op-delete { border-color: var(--color-error) !important; } .op-delete > details > summary { background: var(--color-error-lighter)88; }
   .content-item > details[open] > summary { border-bottom: 1px solid rgba(0,0,0,0.06); }
   .op-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; padding: 2px 18px 16px; font-size: 12.5px; line-height: 1.45; }
   /* The request and the responses beside the docs, where there's room. */
@@ -101,39 +114,54 @@
   .op-side { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
   .op-side > * { margin-top: 0 !important; flex-shrink: 0; }
   .op-section { margin-top: 12px; }
-  .op-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: #1a1a1a; padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px solid #ececec; }
+  .op-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; font-weight: 700; color: var(--color-base); padding-bottom: 4px; margin-bottom: 2px; border-bottom: 1px solid #ececec; }
   .param, .field { padding: 5px 0; }
   .field-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-  .fname { font: 600 12.5px monospace; color: #1a1a1a; }
-  .ftype { font: 11.5px monospace; color: #777; }
-  .fpreview { font: 11.5px monospace; color: #999; }
-  .freq { font-size: 11.5px; color: #AF121D; }
+  .fname { font: 600 12.5px var(--font-mono); color: var(--color-base); }
+  .ftype { font: 11.5px var(--font-mono); color: #777; }
+  .fpreview { font: 11.5px var(--font-mono); color: #999; }
+  .freq { font-size: 11.5px; color: var(--color-error); }
   .fdesc { display: block; color: #555; margin-top: 1px; }
   .fdesc p { margin: 0; }
   .values { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
   .values-label { font-size: 11px; color: #888; margin-right: 4px; }
-  .value-chip { font: 11.5px monospace; border: 1px solid #ddd; border-radius: 4px; padding: 0 6px; background: #fff; }
+  .value-chip { font: 11.5px var(--font-mono); border: 1px solid #ddd; border-radius: 4px; padding: 0 6px; background: #fff; }
   .nested { margin: 0 0 2px 5px; padding-left: 12px; border-left: 2px solid #eeeaf8; }
   .field-summary { list-style: none; cursor: pointer; display: block; padding: 0; background: none !important; }
   .field-summary .chevron { font-size: 9px; color: #aaa; }
-  details.more > summary { list-style: none; cursor: pointer; font-size: 12px; color: #5650BE; background: none !important; }
+  details.more > summary { list-style: none; cursor: pointer; font-size: 12px; color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
-  .schema-name { font: 600 12px monospace; color: #5650BE; }
+  .schema-name { font: 600 12px var(--font-mono); color: var(--color-secondary); }
   .returns { color: #888; font-weight: 400; }
   .op-returns { font-size: 13px; color: #555; margin: 0 0 12px; }
-  .pill { font: 400 11px sans-serif; color: #666; border: 1px solid #ddd; border-radius: 10px; padding: 0 8px; }
-  .pill-req { color: #AF121D; border-color: #f3c2c2; }
+  .pill { font: 400 11px var(--font-sans); color: #666; border: 1px solid #ddd; border-radius: 10px; padding: 0 8px; }
+  .pill-req { color: var(--color-error); border-color: #f3c2c2; }
   .resp-tabs { display: flex; gap: 2px; margin: 0 0 4px; border-bottom: 1px solid #ececec; }
-  .resp-tab { font: 600 12px monospace; padding: 3px 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: #888; cursor: pointer; margin-bottom: -1px; }
-  .resp-tab.on { color: #1a1a1a; border-bottom-color: #5650BE; }
-  .resp-tab.resp-ok.on { border-bottom-color: #006152; }
-  .resp-tab.resp-bad.on { border-bottom-color: #AF121D; }
+  .resp-tab { font: 600 12px var(--font-mono); padding: 3px 10px; border: 0; border-bottom: 2px solid transparent; background: none; color: #888; cursor: pointer; margin-bottom: -1px; }
+  .resp-tab.on { color: var(--color-base); border-bottom-color: var(--color-secondary); }
+  .resp-tab.resp-ok.on { border-bottom-color: var(--color-success); }
+  .resp-tab.resp-bad.on { border-bottom-color: var(--color-error); }
 
-  .nav-section-label.nav-resource { font: 600 11px monospace; letter-spacing: 0; text-transform: none; color: rgba(255,255,255,0.6); }
+  
+  .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
+  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
+  .try-code .tabs button { font: 600 11px var(--font-sans); padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
+  .try-code .tabs button.on { background: var(--color-primary); color: #fff; }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px var(--font-mono); }
+  .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
+  .try-code .tabs.variants { background: #fff; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: var(--color-primary); }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 var(--font-mono); overflow: auto; max-height: 24rem; white-space: pre; }
+  /* What Try it lets you edit in the code, and when it isn't JSON. */
+  .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
+  .try-code .body-edit.invalid { text-decoration: wavy underline #f87171; }
+
+
+  .nav-section-label.nav-resource { font: 600 11px var(--font-mono); letter-spacing: 0; text-transform: none; color: rgba(255,255,255,0.6); }
   #sidebar a.nav-op { flex-wrap: nowrap; align-items: flex-start; gap: 6px; padding: 4px 0.75rem 4px 1.1rem; line-height: 1.35; }
-  .nav-op-path { flex: 1; min-width: 0; font: 11px monospace; }
+  .nav-op-path { flex: 1; min-width: 0; font: 11px var(--font-mono); }
   .nav-op-path > span, .nav-resource > span { white-space: nowrap; }
-  .nav-method { flex-shrink: 0; width: 3.2em; font: 700 9px monospace; letter-spacing: 0.04em; margin-top: 2px; }
+  .nav-method { flex-shrink: 0; width: 3.2em; font: 700 9px var(--font-mono); letter-spacing: 0.04em; margin-top: 2px; }
   .nav-method-get { color: #86efac; } .nav-method-post { color: #a5b4fc; }
   .nav-method-put, .nav-method-patch { color: #fcd34d; } .nav-method-delete { color: #fca5a5; }
 
@@ -141,16 +169,8 @@
 </head>
 <body>
   <div id="page-header">
-    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">API Reference</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Person API</a></div>
-    <div style="background:#2B1A78;color:#FFFFFF;">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">Person API</span>
-      <span style="font-size:11px;font-family:monospace;color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.1);padding:1px 6px;border-radius:3px;">v0.1.0</span>
-      <span style="font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:1px 6px;border-radius:100px;flex-shrink:0;background:rgba(194,192,232,0.12);color:#b0a8d8;border:1px solid rgba(194,192,232,0.2);">Alpha</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">5 endpoints</span>
-    </div>
-    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">client-management</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">client-management-openapi.yaml</code></a></div>
-  </div>
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../api-reference/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../docs/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);"><a href="../index.html" style="color:inherit;text-decoration:none;">Domain</a></span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Client Management</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"><!-- end -->5 endpoints<!-- /end --></span></div><nav class="context-tabs" aria-label="Client Management" style="display:flex;gap:1.25rem;overflow-x:auto;font-size:13px;margin-top:0.25rem;"><a href="../context-map/domain_client_management.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/client-management.html" aria-current="page" style="color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:700;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/client-management.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/client-management.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../docs/blueprint-safety-net-contracts/client-management-architecture.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Docs</a></nav></header><!-- /context tabs -->
+    
   </div>
   <div class="page-layout">
     <nav id="sidebar">
@@ -183,21 +203,18 @@
       </div>
     </nav>
     <main id="content">
-      <div style="margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid #E9CCBE;">
-      <div style="max-width:720px;"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">REST API for managing persons. The specification defines CRUD operations for creating, reading, updating, and deleting persons.</p></div></div>
-      
-      
-    </div><section id="section-persons" style="margin-bottom:2.5rem;">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <section id="section-persons" style="margin-bottom:2.5rem;">
       <div style="margin-bottom:1rem;">
-        <h2 style="font-size:1rem;font-weight:800;color:#2B1A78;margin-bottom:0.25rem;">Persons</h2>
+        <h2 style="font-size:1rem;font-weight:800;color:var(--color-primary);margin-bottom:0.25rem;">Persons</h2>
         <p style="font-size:12px;color:#666;">Manage persons.</p>
       </div>
-      <div id="op-get-persons" class="content-item op-get" data-try-op="listPersons" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+      <div id="op-get-persons" class="content-item op-get" data-try-op="listPersons" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E2F9F6;color:#006152;border:1px solid #00AD93;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-success-lighter);color:var(--color-success);border:1px solid var(--color-accent-cool);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span></code>
       </span>
       <span class="op-meta">
@@ -223,7 +240,8 @@
         
       </div>
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Search query using field:value syntax. Multiple conditions separated by spaces are ANDed together.</p></div></div>
-      <details class="more"><summary>More</summary><div style="font-size:13px;color:#444;line-height:1.65;"><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">john</code> — exact match for "john" in searchable fields</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*john*</code> — contains "john" in searchable fields</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:*smith*</code> — name contains "smith" (case-insensitive)</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">email:*@example.com</code> — email ends with "@example.com"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved</code> — exact match on status field</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved,pending</code> — status is "approved" OR "pending"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&gt;=1000</code> — income greater than or equal to 1000</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">created:&gt;2024-01-01</code> — created after January 1, 2024</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved income:&gt;=1000</code> — approved AND income &gt;= 1000 (multiple conditions)</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-status:denied</code> — exclude records with status "denied"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-deletedAt:*</code> — only records where deletedAt does not exist</li></ul><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">term</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text exact match</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">john</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*term*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text contains</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">term*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text starts with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*term</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text ends with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">*smith</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Exact match on field</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:*value*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Contains (case-insensitive)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:value*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Starts with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:*value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Ends with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">email:*@example.com</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:"value"</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Quoted value (for spaces)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">name:"john doe"</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field.nested:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Nested field (dot notation)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">address.state:CA</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&gt;value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Greater than</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&gt;1000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&gt;=value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Greater than or equal</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&gt;=1000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&lt;value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Less than</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&lt;5000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:&lt;=value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Less than or equal</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">income:&lt;=5000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:val1,val2</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Match any value (OR)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">status:approved,pending</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-field:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Exclude / negate</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-status:denied</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field:*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Field exists (not null)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">email:*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-field:*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Field does not exist</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-deletedAt:*</code></td></tr></tbody></table></div><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Lists</h3><p style="margin:0 0 6px;">A condition on a list matches when any item matches. That holds for a list of values (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">programs:snap</code>) and for a list of objects anywhere along a dotted path (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">members.firstName:Jo</code>, any member named Jo).</p><p style="margin:0 0 6px;">Each condition is checked on its own. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">members.firstName:Jo members.age:&gt;60</code> matches when some member is named Jo and some member, not necessarily the same one, is over 60. There is no way to require the same item.</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples in this documentation show human-readable syntax for clarity. - <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">applicant.state:CA</code> — nested field filter</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL Encoding Reference</h3><p style="margin:0 0 6px;">When manually constructing URLs, encode these characters:</p><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Character</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Encoded</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">(space)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%20</code> or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">+</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">"</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%22</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">:</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%3A</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">&gt;</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%3E</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">&lt;</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%3C</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">,</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">%2C</code></td></tr></tbody></table></div><p style="margin:0 0 6px;"><strong>Example:</strong> ``<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;"> Human-readable: q=status:approved income:&gt;=1000 URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000 </code>``</p></div></details>
+      <div class="fdesc">With the TypeScript client, build it with its helpers, from <code>'./generated'</code>: <code>q(search.gte('createdAt', '2024-01-01'))</code></div>
+      <details class="more"><summary>More</summary><div style="font-size:13px;color:#444;line-height:1.65;"><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">john</code> — exact match for "john" in searchable fields</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*john*</code> — contains "john" in searchable fields</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name:*smith*</code> — name contains "smith" (case-insensitive)</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">email:*@example.com</code> — email ends with "@example.com"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved</code> — exact match on status field</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved,pending</code> — status is "approved" OR "pending"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&gt;=1000</code> — total greater than or equal to 1000</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">created:&gt;2024-01-01</code> — created after January 1, 2024</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved total:&gt;=1000</code> — approved AND total &gt;= 1000 (multiple conditions)</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-status:denied</code> — exclude records with status "denied"</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-deletedAt:*</code> — only records where deletedAt does not exist</li></ul><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">term</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text exact match</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">john</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*term*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text contains</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">term*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text starts with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*term</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Full-text ends with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*smith</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Exact match on field</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:*value*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Contains (case-insensitive)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name:*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:value*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Starts with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name:john*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:*value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Ends with</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">email:*@example.com</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:"value"</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Quoted value (for spaces)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name:"john doe"</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field.nested:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Nested field (dot notation)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">address.state:CA</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:&gt;value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Greater than</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&gt;1000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:&gt;=value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Greater than or equal</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&gt;=1000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:&lt;value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Less than</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&lt;5000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:&lt;=value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Less than or equal</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&lt;=5000</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:val1,val2</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Match any value (OR)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved,pending</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-field:value</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Exclude / negate</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-status:denied</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Field exists (not null)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">email:*</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-field:*</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Field does not exist</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-deletedAt:*</code></td></tr></tbody></table></div><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Lists</h3><p style="margin:0 0 6px;">A condition on a list matches when any item matches. That holds for a list of values (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">tags:billing</code>) and for a list of objects anywhere along a dotted path (<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">items.name:Lamp</code>, any item named Lamp).</p><p style="margin:0 0 6px;">Each condition is checked on its own. <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">items.name:Lamp items.quantity:&gt;5</code> matches when some item is named Lamp and some item, not necessarily the same one, has a quantity over 5. There is no way to require the same item.</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples in this documentation show human-readable syntax for clarity. - <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">shippingAddress.state:CA</code> — nested field filter</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL Encoding Reference</h3><p style="margin:0 0 6px;">When manually constructing URLs, encode these characters:</p><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Character</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Encoded</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">(space)</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%20</code> or <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">+</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">"</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%22</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">:</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%3A</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">&gt;</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%3E</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">&lt;</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%3C</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">,</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%2C</code></td></tr></tbody></table></div><p style="margin:0 0 6px;"><strong>Example:</strong> ``<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);"> Human-readable: q=status:approved total:&gt;=1000 URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000 </code>``</p></div></details>
       
     </div><div class="param" data-param="limit" data-in="query">
       <div class="field-head">
@@ -232,6 +250,7 @@
         
       </div>
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Maximum number of items to return (1-100).</p></div></div>
+      
       
       
     </div><div class="param" data-param="offset" data-in="query">
@@ -243,27 +262,46 @@
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Number of items to skip before collecting results.</p></div></div>
       
       
+      
     </div><div class="param" data-param="sort" data-in="query">
       <div class="field-head">
         <code class="fname">sort</code>
         <span class="ftype">string</span>
         
       </div>
-      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Comma-separated list of fields to sort the response by. Prefix a field with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-</code> for descending order. The first field is the primary sort; subsequent fields are tie-breakers in declaration order.</p></div></div>
-      <details class="more"><summary>More</summary><div style="font-size:13px;color:#444;line-height:1.65;"><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=createdAt</code> — oldest first</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=-createdAt</code> — newest first</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=-priority,dueDate</code> — highest priority first, then oldest due date</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=name.lastName,name.firstName</code> — alphabetical by surname, then given name</li></ul><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">fieldName</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Ascending</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">-fieldName</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Descending</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=-createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">field1,field2</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Multi-field</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=status,-priority</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">nested.field</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Nested field via dot notation</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">sort=name.lastName</code></td></tr></tbody></table></div><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Allowed fields</h3><p style="margin:0 0 6px;">Which fields a given list endpoint allows is declared in the operation's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">x-sortable.fields</code> extension. Sending a field name not present in that list returns <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">400 FIELD_NOT_SORTABLE</code>. Sending a field name that doesn't exist on the resource schema returns <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">400 INVALID_SORT_FIELD</code>. When this parameter is omitted, the operation's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">x-sortable.default</code> (if declared) is applied; otherwise no client-driven sort is applied. A configured tie-breaker (default <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">id</code>) is always appended for stable pagination.</p><p style="margin:0 0 6px;">See <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">api-patterns.yaml#sorting</code> for the full convention and <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:monospace;">docs/architecture/x-extensions.md</code> for the extension shape.</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples above show human-readable syntax for clarity.</p></div></details>
+      <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Comma-separated list of fields to sort the response by. Prefix a field with <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-</code> for descending order. The first field is the primary sort; subsequent fields are tie-breakers in declaration order.</p></div></div>
+      
+      <details class="more"><summary>More</summary><div style="font-size:13px;color:#444;line-height:1.65;"><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=createdAt</code> — oldest first</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=-createdAt</code> — newest first</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=-priority,dueDate</code> — highest priority first, then oldest due date</li><li><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=name.lastName,name.firstName</code> — alphabetical by surname, then given name</li></ul><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">fieldName</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Ascending</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-fieldName</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Descending</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=-createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field1,field2</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Multi-field</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=status,-priority</code></td></tr><tr><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">nested.field</code></td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;">Nested field via dot notation</td><td style="padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;"><code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=name.lastName</code></td></tr></tbody></table></div><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">Allowed fields</h3><p style="margin:0 0 6px;">Which fields a given list endpoint allows is declared in the operation's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">x-sortable.fields</code> extension. Sending a field name not present in that list returns <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">400 FIELD_NOT_SORTABLE</code>. Sending a field name that doesn't exist on the resource schema returns <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">400 INVALID_SORT_FIELD</code>. When this parameter is omitted, the operation's <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">x-sortable.default</code> (if declared) is applied; otherwise no client-driven sort is applied. A configured tie-breaker (default <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">id</code>) is always appended for stable pagination.</p><p style="margin:0 0 6px;">See <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">packages/blueprint-core/docs/conventions/http.md</code> (sorting) for the full convention and <code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">packages/blueprint-core/docs/conventions/extensions.md</code> (x-sortable) for the extension shape.</p><h3 style="font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples above show human-readable syntax for clarity.</p></div></details>
       
     </div>
     </div>
         
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -G '${CLIENT_MANAGEMENT_URL}/persons' \
+  --data-urlencode 'q={{$request.query.q}}' \
+  --data-urlencode 'limit={{$request.query.limit}}' \
+  --data-urlencode 'offset={{$request.query.offset}}' \
+  --data-urlencode 'sort={{$request.query.sort}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { clientManagement } from './generated'; // where you generated the client
+
+const response = await clientManagement.listPersons({
+  query: {
+    q: '{{$request.query.q}}',
+    limit: {{$request.query.limit}},
+    offset: {{$request.query.offset}},
+    sort: '{{$request.query.sort}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">500</button></div>
     <div class="resp-panel" data-resp="0">
       <div class="fdesc">A paginated collection of persons. <span class="schema-name">PersonList</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">total</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">total</span>
         <span class="ftype">integer</span>
         <span class="freq">required</span>
         
@@ -272,7 +310,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">limit</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">limit</span>
         <span class="ftype">integer</span>
         <span class="freq">required</span>
         
@@ -281,7 +319,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">offset</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">offset</span>
         <span class="ftype">integer</span>
         <span class="freq">required</span>
         
@@ -290,7 +328,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">hasNext</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">hasNext</span>
         <span class="ftype">boolean</span>
         
         
@@ -302,7 +340,7 @@
           <summary class="field-summary">
             <span class="field-head">
               <span class="chevron">&#x25B6;</span>
-              <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">items</span>
+              <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">items</span>
               <span class="ftype">array[Person]</span>
               <span class="fpreview">{ createdAt, id, updatedAt }</span>
               <span class="freq">required</span>
@@ -312,7 +350,7 @@
           </summary>
           <div class="nested"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -321,7 +359,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">createdAt</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">createdAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -330,7 +368,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">updatedAt</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">updatedAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -344,7 +382,7 @@
       <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -353,7 +391,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -362,7 +400,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -374,7 +412,7 @@
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -383,7 +421,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -392,7 +430,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -404,12 +442,12 @@
   </div></aside>
     </div>
   </details>
-</div><div id="op-post-persons" class="content-item op-post" data-try-op="createPerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-post-persons" class="content-item op-post" data-try-op="createPerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E6EBF9;color:#2B1A78;border:1px solid #5650BE;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-secondary-lighter);color:var(--color-primary);border:1px solid var(--color-secondary);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span></code>
       </span>
       <span class="op-meta">
@@ -436,7 +474,7 @@
     </h4>
     <div class="body-fields"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         
         
@@ -446,14 +484,24 @@
     </div></div>
   </div>
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X POST '${CLIENT_MANAGEMENT_URL}/persons' \
+  -H 'Content-Type: application/json' \
+  -d '{{$request.body}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { clientManagement } from './generated'; // where you generated the client
+
+const response = await clientManagement.createPerson({
+  body: {{$request.body}},
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">201</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">409</button><button type="button" class="resp-tab resp-bad" data-resp="3">422</button><button type="button" class="resp-tab resp-bad" data-resp="4">500</button></div>
     <div class="resp-panel" data-resp="0">
       <div class="fdesc">Person created successfully. <span class="schema-name">Person</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -462,7 +510,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">createdAt</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">createdAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -471,7 +519,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">updatedAt</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">updatedAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -483,7 +531,7 @@
       <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -492,7 +540,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -501,7 +549,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -513,7 +561,7 @@
       <div class="fdesc">A conflict occurred with the current state of the resource. <span class="schema-name">Conflict</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -522,7 +570,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -531,7 +579,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -543,7 +591,7 @@
       <div class="fdesc">The request was well-formed but contained semantic errors. <span class="schema-name">UnprocessableEntity</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -552,7 +600,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -561,7 +609,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -573,7 +621,7 @@
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -582,7 +630,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -591,7 +639,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -603,12 +651,12 @@
   </div></aside>
     </div>
   </details>
-</div><div id="op-get-persons-personId" class="content-item op-get" data-try-op="getPerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-get-persons-personId" class="content-item op-get" data-try-op="getPerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#E2F9F6;color:#006152;border:1px solid #00AD93;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-success-lighter);color:var(--color-success);border:1px solid var(--color-accent-cool);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span>/<wbr><span>{personId}</span></code>
       </span>
       <span class="op-meta">
@@ -636,18 +684,29 @@
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Unique identifier of the person.</p></div></div>
       
       
+      
     </div>
     </div>
         
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl '${CLIENT_MANAGEMENT_URL}/persons/{{$request.path.personId}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { clientManagement } from './generated'; // where you generated the client
+
+const response = await clientManagement.getPerson({
+  path: {
+    personId: '{{$request.path.personId}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">404</button><button type="button" class="resp-tab resp-bad" data-resp="2">500</button></div>
     <div class="resp-panel" data-resp="0">
       <div class="fdesc">Person retrieved successfully. <span class="schema-name">Person</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -656,7 +715,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">createdAt</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">createdAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -665,7 +724,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">updatedAt</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">updatedAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -677,7 +736,7 @@
       <div class="fdesc">The requested resource was not found. <span class="schema-name">NotFound</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -686,7 +745,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -695,7 +754,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -707,7 +766,7 @@
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -716,7 +775,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -725,7 +784,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -737,12 +796,12 @@
   </div></aside>
     </div>
   </details>
-</div><div id="op-patch-persons-personId" class="content-item op-patch" data-try-op="updatePerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-patch-persons-personId" class="content-item op-patch" data-try-op="updatePerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#FFF3E0;color:#7A4800;border:1px solid #FFB446;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">PATCH</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-warning-lighter);color:#7A4800;border:1px solid var(--color-warning);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">PATCH</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span>/<wbr><span>{personId}</span></code>
       </span>
       <span class="op-meta">
@@ -770,6 +829,7 @@
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Unique identifier of the person.</p></div></div>
       
       
+      
     </div>
     </div>
         <div class="op-section request-body-section">
@@ -779,17 +839,30 @@
       <span class="pill">application/json</span>
       <span class="pill pill-req">required</span>
     </h4>
-    <div class="body-fields"><div style="padding:8px 12px;"><span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;background:#F7EDE8;color:#6B3A2A;font-family:monospace;">object</span></div></div>
+    <div class="body-fields"><div style="padding:8px 12px;"><span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;background:var(--color-accent-warm-lighter);color:#6B3A2A;font-family:var(--font-mono);">object</span></div></div>
   </div>
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X PATCH '${CLIENT_MANAGEMENT_URL}/persons/{{$request.path.personId}}' \
+  -H 'Content-Type: application/json' \
+  -d '{{$request.body}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { clientManagement } from './generated'; // where you generated the client
+
+const response = await clientManagement.updatePerson({
+  path: {
+    personId: '{{$request.path.personId}}',
+  },
+  body: {{$request.body}},
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">200</button><button type="button" class="resp-tab resp-bad" data-resp="1">400</button><button type="button" class="resp-tab resp-bad" data-resp="2">404</button><button type="button" class="resp-tab resp-bad" data-resp="3">422</button><button type="button" class="resp-tab resp-bad" data-resp="4">500</button></div>
     <div class="resp-panel" data-resp="0">
       <div class="fdesc">Person updated successfully. <span class="schema-name">Person</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
+        <a href="../data-dictionaries/client-management.html#field-person.id" style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a>
         <span class="ftype">string · uuid</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -798,7 +871,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">createdAt</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">createdAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -807,7 +880,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">updatedAt</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">updatedAt</span>
         <span class="ftype">string · date-time</span>
         <span class="freq">required</span>
         <span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>
@@ -819,7 +892,7 @@
       <div class="fdesc">The request is malformed or contains invalid parameters. <span class="schema-name">BadRequest</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -828,7 +901,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -837,7 +910,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -849,7 +922,7 @@
       <div class="fdesc">The requested resource was not found. <span class="schema-name">NotFound</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -858,7 +931,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -867,7 +940,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -879,7 +952,7 @@
       <div class="fdesc">The request was well-formed but contained semantic errors. <span class="schema-name">UnprocessableEntity</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -888,7 +961,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -897,7 +970,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -909,7 +982,7 @@
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -918,7 +991,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -927,7 +1000,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -939,12 +1012,12 @@
   </div></aside>
     </div>
   </details>
-</div><div id="op-delete-persons-personId" class="content-item op-delete" data-try-op="deletePerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid #E9CCBE;border-radius:6px;margin-bottom:6px;overflow:hidden;">
+</div><div id="op-delete-persons-personId" class="content-item op-delete" data-try-op="deletePerson" data-try-file="packages/@codeforamerica/blueprint-safety-net-contracts/domains/client-management/client-management-openapi.yaml" style="border:1px solid var(--color-accent-warm);border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
       <span class="op-line">
         <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:#F9C8CB;color:#7B0A11;border:1px solid #AF121D;flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">DELETE</span>
+        <span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-error-lighter);color:#7B0A11;border:1px solid var(--color-error);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">DELETE</span>
         <code class="op-path"><span></span>/<wbr><span>persons</span>/<wbr><span>{personId}</span></code>
       </span>
       <span class="op-meta">
@@ -972,11 +1045,22 @@
       <div class="fdesc"><div style="font-size:13px;color:#444;line-height:1.65;"><p style="margin:0 0 6px;">Unique identifier of the person.</p></div></div>
       
       
+      
     </div>
     </div>
         
       </div>
-      <aside class="op-side"><div class="op-section responses-section">
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X DELETE '${CLIENT_MANAGEMENT_URL}/persons/{{$request.path.personId}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { clientManagement } from './generated'; // where you generated the client
+
+const response = await clientManagement.deletePerson({
+  path: {
+    personId: '{{$request.path.personId}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
     <div class="resp-tabs" role="tablist"><button type="button" class="resp-tab resp-ok on" data-resp="0">204</button><button type="button" class="resp-tab resp-bad" data-resp="1">404</button><button type="button" class="resp-tab resp-bad" data-resp="2">409</button><button type="button" class="resp-tab resp-bad" data-resp="3">500</button></div>
     <div class="resp-panel" data-resp="0">
@@ -986,7 +1070,7 @@
       <div class="fdesc">The requested resource was not found. <span class="schema-name">NotFound</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -995,7 +1079,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1004,7 +1088,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -1016,7 +1100,7 @@
       <div class="fdesc">A conflict occurred with the current state of the resource. <span class="schema-name">Conflict</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1025,7 +1109,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1034,7 +1118,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -1046,7 +1130,7 @@
       <div class="fdesc">An unexpected error occurred on the server. <span class="schema-name">InternalError</span> <span class="pill">application/json</span></div>
       <div class="body-fields"><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">code</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">code</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1055,7 +1139,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">message</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">message</span>
         <span class="ftype">string</span>
         <span class="freq">required</span>
         
@@ -1064,7 +1148,7 @@
       
     </div><div class="field">
       <div class="field-head">
-        <span style="font-family:monospace;font-size:12px;font-weight:600;color:#1a1a1a;">details</span>
+        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--color-base);">details</span>
         <span class="ftype">array[object]</span>
         
         
@@ -1162,9 +1246,14 @@
           parent?.normalize();
         });
       }
-      // Only highlight text in visible nodes (skip closed <details> bodies)
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
       function highlightInElement(root, q) {
         function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
           if (node.tagName === 'DETAILS' && !node.open) {
             // Only walk the summary
             const summary = node.querySelector('summary');
@@ -1197,6 +1286,7 @@
       document.getElementById('nav-search')?.addEventListener('input', function () {
         const q = this.value.trim().toLowerCase();
         clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
         document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
           const id = a.getAttribute('href').slice(1);
           const el = document.getElementById(id);
@@ -1217,23 +1307,67 @@
             }
           }
         });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
         document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
           const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
           sec.style.display = any ? '' : 'none';
         });
-        if (q) {
-          // Highlight within visible content items; fall back to top-level id'd sections without content items
-          document.querySelectorAll('#content .content-item:not([style*="display: none"])').forEach(el => highlightInElement(el, q));
-          document.querySelectorAll('#content > *[id]:not([style*="display: none"])').forEach(el => {
-            if (!el.querySelector('.content-item')) highlightInElement(el, q);
-          });
-        }
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
       });
     })();
     // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
     // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
     (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
       function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
         const hash = window.location.hash;
         if (!hash) return;
         const el = document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -1254,6 +1388,34 @@
     
   </script>
 <script>
+
+  const showSample = (block, lang, sample) => {
+    const variants = block.querySelector('.variants[data-lang="' + CSS.escape(lang) + '"]');
+    sample ??= variants?.querySelector('button.on')?.dataset.sample ?? '0';
+    for (const tab of block.querySelectorAll(':scope > .tabs:not(.variants) button[data-lang]')) tab.classList.toggle('on', tab.dataset.lang === lang);
+    for (const row of block.querySelectorAll('.variants')) row.hidden = row !== variants;
+    for (const tab of variants?.querySelectorAll('button') ?? []) tab.classList.toggle('on', tab.dataset.sample === sample);
+    for (const pre of block.querySelectorAll('pre')) pre.hidden = !(pre.dataset.lang === lang && pre.dataset.sample === sample);
+  };
+  document.addEventListener('click', async (event) => {
+    const block = event.target.closest('.code-samples');
+    if (!block) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.classList.contains('copy')) {
+      // As filled in by Try it, where it has (try-it/send-panel.js), else as shown.
+      const shown = block.querySelector('pre:not([hidden])');
+      try { await navigator.clipboard.writeText(shown.dataset.copy ?? shown.textContent); button.textContent = 'Copied'; } catch { button.textContent = 'Select and copy'; }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    } else if (button.closest('.variants')) {
+      showSample(block, button.closest('.variants').dataset.lang, button.dataset.sample);
+    } else if (button.dataset.lang) {
+      for (const other of document.querySelectorAll('.code-samples')) {
+        if (other.querySelector('pre[data-lang="' + CSS.escape(button.dataset.lang) + '"]')) showSample(other, button.dataset.lang);
+      }
+    }
+  });
+
   document.addEventListener('click', (event) => {
     const tab = event.target.closest('.resp-tab');
     if (!tab) return;
@@ -1300,8 +1462,8 @@ if (globalThis.BlueprintMock && globalThis.BlueprintExplorer?.environments?.leng
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;
@@ -1319,13 +1481,16 @@ if (globalThis.BlueprintMock && globalThis.BlueprintExplorer?.environments?.leng
 })();
 </script>
 <style>
-  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px system-ui, sans-serif;
+  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-sans);
     color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
   #try-it-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; transition: background .15s; }
   #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
   #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
   #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
-  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: #2B1A78; }
+  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: var(--color-primary); }
+  .op-try { display: block; margin: 0 0 .6rem auto; font: 600 12px var(--font-sans); color: #fff; background: var(--color-secondary);
+    border: 0; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  html[data-try-it="on"] .op-try { display: none; }
   html[data-try-it="on"] body { padding-right: var(--mock-panel-width, 30rem); }
   /* Narrow, the panel docks along the bottom instead, as developer tools do. */
   @media (max-width: 1200px) { html[data-try-it="on"] body { padding-right: 0; padding-bottom: var(--mock-panel-height, 40vh); } }
@@ -1348,19 +1513,34 @@ if (globalThis.BlueprintMock && globalThis.BlueprintExplorer?.environments?.leng
     return load(new URL('mock/mock.js', root).href);
   };
 
-  const toggle = document.createElement('button');
-  toggle.id = 'try-it-switch';
-  toggle.type = 'button';
-  toggle.setAttribute('role', 'switch');
-  toggle.setAttribute('aria-controls', 'mock-panel');
-  toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
-  const crumbs = document.querySelector('.page-crumbs');
-  if (crumbs) crumbs.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  // A page that sends to the mock has Try it on each operation, as Swagger UI
+  // and Redocly do, where its form is; any other, one switch in the top bar.
+  let toggle = null;
+  const tryButtons = [];
+  if (true) {
+    for (const side of document.querySelectorAll('[data-try-op] .op-side')) {
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'op-try', textContent: 'Try it' });
+      button.title = 'Send this request to the mock running in this page';
+      button.setAttribute('aria-controls', 'mock-panel');
+      button.onclick = () => turn(true);
+      side.prepend(button);
+      tryButtons.push(button);
+    }
+  } else {
+    toggle = document.createElement('button');
+    toggle.id = 'try-it-switch';
+    toggle.type = 'button';
+    toggle.setAttribute('role', 'switch');
+    toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
+    const controls = document.querySelector('.page-controls');
+    if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
+  }
 
   const show = (on) => {
     document.documentElement.dataset.tryIt = on ? 'on' : 'off';
+    if (!toggle) return;
     toggle.setAttribute('aria-checked', String(on));
-    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to send requests to the mock running in this page';
+    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to edit the inputs';
   };
   const turn = (on) => {
     remember(on);
@@ -1368,15 +1548,15 @@ if (globalThis.BlueprintMock && globalThis.BlueprintExplorer?.environments?.leng
     // In the environment the reader picked, as released (try-it/environments.js).
     return ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(on, site));
   };
-  toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
-  // The panel's own Close turns it off too.
+  if (toggle) toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
+  // The panel's own Close turns it off.
   addEventListener('try-it', (event) => { remember(event.detail.on); show(event.detail.on); });
   show(stored());
   // Wait until every script on the page has run: environments.js, which lists
   // the environments, comes after this one. A site with none, the
-  // documentation alone, has nothing to try, so the switch goes.
+  // documentation alone, has nothing to try, so Try it goes.
   const settle = () => {
-    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle.remove(); return; }
+    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle?.remove(); for (const button of tryButtons) button.remove(); return; }
     if (stored()) turn(true);
   };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });

@@ -29,7 +29,7 @@ import { readPackage, readPackageJson } from './read-package.js';
 
 // A set's devDependencies are installed where it's built, so they count. A
 // package's aren't: npm never installs a dependency's devDependencies, so
-// counting them would find them in a workspace and not in a state's project.
+// counting them would find them in a workspace and not in the project that builds the set.
 const PACKAGE_FIELDS = ['dependencies', 'optionalDependencies', 'peerDependencies'];
 const SET_FIELDS = [...PACKAGE_FIELDS, 'devDependencies'];
 

@@ -100,7 +100,8 @@ step "Running all tests"
 if npm test --workspace=packages/blueprint-core \
             --workspace=packages/blueprint-cli \
             --workspace=packages/blueprint-rules-engine \
-            --workspace=packages/blueprint-explorer 2>&1; then
+            --workspace=packages/blueprint-explorer \
+            --workspace=packages/transcription 2>&1; then
   pass "All tests passed"
 else
   fail "Tests failed"

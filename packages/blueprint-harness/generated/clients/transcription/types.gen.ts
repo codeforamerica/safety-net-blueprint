@@ -597,6 +597,9 @@ export type SessionCreate = {
     id?: string;
 };
 
+/**
+ * AtRequest
+ */
 export type AtRequest = {
     /**
      * When it happened, by the client's clock.
@@ -604,6 +607,9 @@ export type AtRequest = {
     at: string;
 };
 
+/**
+ * ResumeRequest
+ */
 export type ResumeRequest = {
     /**
      * When it happened, by the client's clock.
@@ -750,6 +756,8 @@ export type Transcript = {
          */
         readonly id: string;
         /**
+         * ConfigSource
+         *
          * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
          *
          */
@@ -940,6 +948,8 @@ export type TranscriptList = {
              */
             readonly id: string;
             /**
+             * ConfigSource
+             *
              * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
              *
              */
@@ -1071,6 +1081,8 @@ export type TranscriptEntry = {
      */
     confidence?: number;
     /**
+     * Language
+     *
      * Preferred language (BCP 47 language tag).
      */
     language?: string;
@@ -1122,6 +1134,8 @@ export type TranscriptEntryCreate = ({
     speakerLabel?: string;
     confidence?: number;
     /**
+     * Language
+     *
      * Preferred language (BCP 47 language tag).
      */
     language?: string;
@@ -1168,6 +1182,8 @@ export type TranscriptLineCreate = {
     speakerLabel?: string;
     confidence?: number;
     /**
+     * Language
+     *
      * Preferred language (BCP 47 language tag).
      */
     language?: string;
@@ -1242,6 +1258,8 @@ export type TranscriptEntryList = {
          */
         confidence?: number;
         /**
+         * Language
+         *
          * Preferred language (BCP 47 language tag).
          */
         language?: string;
@@ -1367,6 +1385,8 @@ export type TranscriptionProfile = {
      */
     readonly id: string;
     /**
+     * ConfigSource
+     *
      * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
      *
      */
@@ -1506,6 +1526,8 @@ export type TranscriptionProfileList = {
          */
         readonly id: string;
         /**
+         * ConfigSource
+         *
          * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
          *
          */
@@ -1899,7 +1921,7 @@ export type TranscriptCreateWritable = {
     id?: string;
 } & {
     /**
-     * Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+     * Everyone whose consent is required has consented to recording, one-party or all-party, as the software applies the policy that governs it. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
      *
      */
     consentGiven: true;
@@ -2042,6 +2064,8 @@ export type TranscriptEntryWritable = {
      */
     confidence?: number;
     /**
+     * Language
+     *
      * Preferred language (BCP 47 language tag).
      */
     language?: string;
@@ -2087,6 +2111,8 @@ export type TranscriptEntryListWritable = {
          */
         confidence?: number;
         /**
+         * Language
+         *
          * Preferred language (BCP 47 language tag).
          */
         language?: string;
@@ -2746,9 +2772,9 @@ export type ListSessionsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -2766,10 +2792,10 @@ export type ListSessionsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -2778,19 +2804,19 @@ export type ListSessionsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -2807,8 +2833,8 @@ export type ListSessionsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -2852,8 +2878,8 @@ export type ListSessionsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -3635,6 +3661,9 @@ export type StartSessionResponses = {
 export type StartSessionResponse = StartSessionResponses[keyof StartSessionResponses];
 
 export type PauseSessionData = {
+    /**
+     * AtRequest
+     */
     body: {
         /**
          * When it happened, by the client's clock.
@@ -3862,6 +3891,9 @@ export type PauseSessionResponses = {
 export type PauseSessionResponse = PauseSessionResponses[keyof PauseSessionResponses];
 
 export type ResumeSessionData = {
+    /**
+     * ResumeRequest
+     */
     body: {
         /**
          * When it happened, by the client's clock.
@@ -4093,6 +4125,9 @@ export type ResumeSessionResponses = {
 export type ResumeSessionResponse = ResumeSessionResponses[keyof ResumeSessionResponses];
 
 export type StopSessionData = {
+    /**
+     * AtRequest
+     */
     body: {
         /**
          * When it happened, by the client's clock.
@@ -4335,9 +4370,9 @@ export type ListTranscriptsData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -4355,10 +4390,10 @@ export type ListTranscriptsData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -4367,19 +4402,19 @@ export type ListTranscriptsData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -4396,8 +4431,8 @@ export type ListTranscriptsData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -4441,8 +4476,8 @@ export type ListTranscriptsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -4610,6 +4645,8 @@ export type ListTranscriptsResponses = {
                  */
                 readonly id: string;
                 /**
+                 * ConfigSource
+                 *
                  * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
                  *
                  */
@@ -4677,7 +4714,7 @@ export type CreateTranscriptData = {
         id?: string;
     } & {
         /**
-         * Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+         * Everyone whose consent is required has consented to recording, one-party or all-party, as the software applies the policy that governs it. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
          *
          */
         consentGiven: true;
@@ -4886,6 +4923,8 @@ export type CreateTranscriptResponses = {
              */
             readonly id: string;
             /**
+             * ConfigSource
+             *
              * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
              *
              */
@@ -5149,6 +5188,8 @@ export type GetTranscriptResponses = {
              */
             readonly id: string;
             /**
+             * ConfigSource
+             *
              * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
              *
              */
@@ -5393,6 +5434,8 @@ export type UpdateTranscriptResponses = {
              */
             readonly id: string;
             /**
+             * ConfigSource
+             *
              * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
              *
              */
@@ -5432,9 +5475,9 @@ export type ListTranscriptEntriesData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -5452,10 +5495,10 @@ export type ListTranscriptEntriesData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -5464,19 +5507,19 @@ export type ListTranscriptEntriesData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -5493,8 +5536,8 @@ export type ListTranscriptEntriesData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -5538,8 +5581,8 @@ export type ListTranscriptEntriesData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -5670,6 +5713,8 @@ export type ListTranscriptEntriesResponses = {
              */
             confidence?: number;
             /**
+             * Language
+             *
              * Preferred language (BCP 47 language tag).
              */
             language?: string;
@@ -5742,6 +5787,8 @@ export type AddTranscriptEntryData = {
         speakerLabel?: string;
         confidence?: number;
         /**
+         * Language
+         *
          * Preferred language (BCP 47 language tag).
          */
         language?: string;
@@ -5953,6 +6000,8 @@ export type AddTranscriptEntryResponses = {
          */
         confidence?: number;
         /**
+         * Language
+         *
          * Preferred language (BCP 47 language tag).
          */
         language?: string;
@@ -6088,6 +6137,8 @@ export type GetTranscriptEntryResponses = {
          */
         confidence?: number;
         /**
+         * Language
+         *
          * Preferred language (BCP 47 language tag).
          */
         language?: string;
@@ -6266,6 +6317,8 @@ export type UpdateTranscriptEntryResponses = {
          */
         confidence?: number;
         /**
+         * Language
+         *
          * Preferred language (BCP 47 language tag).
          */
         language?: string;
@@ -6311,9 +6364,9 @@ export type ListTranscriptionProfilesData = {
          * - `email:*@example.com` — email ends with "@example.com"
          * - `status:approved` — exact match on status field
          * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
+         * - `total:>=1000` — total greater than or equal to 1000
          * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
          * - `-status:denied` — exclude records with status "denied"
          * - `-deletedAt:*` — only records where deletedAt does not exist
          *
@@ -6331,10 +6384,10 @@ export type ListTranscriptionProfilesData = {
          * | `field:*value` | Ends with | `email:*@example.com` |
          * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
          * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
+         * | `field:>value` | Greater than | `total:>1000` |
+         * | `field:>=value` | Greater than or equal | `total:>=1000` |
+         * | `field:<value` | Less than | `total:<5000` |
+         * | `field:<=value` | Less than or equal | `total:<=5000` |
          * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
          * | `-field:value` | Exclude / negate | `-status:denied` |
          * | `field:*` | Field exists (not null) | `email:*` |
@@ -6343,19 +6396,19 @@ export type ListTranscriptionProfilesData = {
          * ## Lists
          *
          * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
+         * of values (`tags:billing`) and for a list of objects anywhere along a
+         * dotted path (`items.name:Lamp`, any item named Lamp).
          *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
+         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+         * matches when some item is named Lamp and some item, not necessarily the
+         * same one, has a quantity over 5. There is no way to require the same item.
          *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
          * handle this automatically. Examples in this documentation show
          * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
+         * - `shippingAddress.state:CA` — nested field filter
          *
          * ## URL Encoding Reference
          *
@@ -6372,8 +6425,8 @@ export type ListTranscriptionProfilesData = {
          *
          * **Example:**
          * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+         * Human-readable: q=status:approved total:>=1000
+         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
          * ```
          *
          */
@@ -6417,8 +6470,8 @@ export type ListTranscriptionProfilesData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
+         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -6523,6 +6576,8 @@ export type ListTranscriptionProfilesResponses = {
              */
             readonly id: string;
             /**
+             * ConfigSource
+             *
              * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
              *
              */
@@ -6730,6 +6785,8 @@ export type CreateTranscriptionProfileResponses = {
          */
         readonly id: string;
         /**
+         * ConfigSource
+         *
          * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
          *
          */
@@ -6846,6 +6903,8 @@ export type GetTranscriptionProfileResponses = {
          */
         readonly id: string;
         /**
+         * ConfigSource
+         *
          * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
          *
          */
@@ -7036,6 +7095,8 @@ export type UpdateTranscriptionProfileResponses = {
          */
         readonly id: string;
         /**
+         * ConfigSource
+         *
          * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
          *
          */
@@ -7054,6 +7115,9 @@ export type UpdateTranscriptionProfileResponses = {
 export type UpdateTranscriptionProfileResponse = UpdateTranscriptionProfileResponses[keyof UpdateTranscriptionProfileResponses];
 
 export type PauseTranscriptData = {
+    /**
+     * AtRequest
+     */
     body: {
         /**
          * When it happened, by the client's clock.
@@ -7296,6 +7360,8 @@ export type PauseTranscriptResponses = {
              */
             readonly id: string;
             /**
+             * ConfigSource
+             *
              * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
              *
              */
@@ -7315,6 +7381,9 @@ export type PauseTranscriptResponses = {
 export type PauseTranscriptResponse = PauseTranscriptResponses[keyof PauseTranscriptResponses];
 
 export type ResumeTranscriptData = {
+    /**
+     * ResumeRequest
+     */
     body: {
         /**
          * When it happened, by the client's clock.
@@ -7561,6 +7630,8 @@ export type ResumeTranscriptResponses = {
              */
             readonly id: string;
             /**
+             * ConfigSource
+             *
              * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
              *
              */
@@ -7580,6 +7651,9 @@ export type ResumeTranscriptResponses = {
 export type ResumeTranscriptResponse = ResumeTranscriptResponses[keyof ResumeTranscriptResponses];
 
 export type CloseTranscriptData = {
+    /**
+     * AtRequest
+     */
     body: {
         /**
          * When it happened, by the client's clock.
@@ -7822,6 +7896,8 @@ export type CloseTranscriptResponses = {
              */
             readonly id: string;
             /**
+             * ConfigSource
+             *
              * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
              *
              */

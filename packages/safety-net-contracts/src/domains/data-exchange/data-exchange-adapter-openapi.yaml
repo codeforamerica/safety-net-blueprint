@@ -68,8 +68,8 @@ components:
       type: object
       additionalProperties: true
       description: |
-        Veteran status and coverage result via FDSH VCI. Used for third-party
-        coverage discovery. See CMS FDSH VCI spec.
+        Verify Current Income result via FDSH: current employer-reported wages
+        and employment status from a commercial income source. See CMS FDSH VCI spec.
 
     # -------------------------------------------------------------------------
     # IEVS sources

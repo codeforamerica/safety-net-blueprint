@@ -78,5 +78,16 @@ test('routing the release refuses fails the portal, naming each problem', async 
 });
 
 test('the list every page loads names the environments, the first the default', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(run(environmentsList(['dev-browser', 'dev-localhost'])).environments)), [{ name: 'dev-browser' }, { name: 'dev-localhost' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(run(environmentsList([{ name: 'dev-browser' }, { name: 'dev-localhost', settings: {} }])).environments)), [{ name: 'dev-browser' }, { name: 'dev-localhost' }]);
+});
+
+test('an environment\'s notice is in the list, its text as HTML, an info by default', () => {
+  const listed = run(environmentsList([
+    { name: 'dev-browser', settings: { notice: { type: 'warning', label: 'Sandbox', text: 'Fictional *data* only.' } } },
+    { name: 'staging', settings: { notice: { text: 'Shared with testers.' } } },
+  ])).environments;
+  assert.deepEqual(JSON.parse(JSON.stringify(listed)), [
+    { name: 'dev-browser', notice: { type: 'warning', label: 'Sandbox', html: 'Fictional <em>data</em> only.' } },
+    { name: 'staging', notice: { type: 'info', label: null, html: 'Shared with testers.' } },
+  ]);
 });

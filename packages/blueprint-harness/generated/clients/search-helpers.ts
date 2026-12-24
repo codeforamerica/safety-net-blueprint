@@ -1,5 +1,5 @@
 /**
- * Search Query Helpers for Safety Net API Clients
+ * Search Query Helpers for Blueprint API Clients
  *
  * This module provides utilities for building search queries using the
  * field:value syntax supported by all list endpoints.
@@ -7,18 +7,16 @@
  * @module search-helpers
  *
  * @example
- * import { q, search } from '@codeforamerica/safety-net-colorado';
+ * import { q, search } from './api';
  *
  * const query = q(
- *   search.eq("status", "approved"),
- *   search.gte("income", 1000),
- *   search.in("programs", ["snap", "cash_programs"])
+ *   search.eq("status", "open"),
+ *   search.gte("priority", 2),
+ *   search.in("tags", ["billing", "refunds"])
  * );
- * // => "status:approved income:>=1000 programs:snap,cash_programs"
+ * // => "status:open priority:>=2 tags:billing,refunds"
  *
- * const results = await personsClient.listPersons({
- *   queries: { q: query, limit: 25 }
- * });
+ * const response = await listTickets({ client, query: { q: query, limit: 25 } });
  */
 
 /**
@@ -41,10 +39,10 @@
  * | `field:*value` | Ends with | `email:*@example.com` |
  * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
  * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
- * | `field:>value` | Greater than | `income:>1000` |
- * | `field:>=value` | Greater than or equal | `income:>=1000` |
- * | `field:<value` | Less than | `income:<5000` |
- * | `field:<=value` | Less than or equal | `income:<=5000` |
+ * | `field:>value` | Greater than | `total:>1000` |
+ * | `field:>=value` | Greater than or equal | `total:>=1000` |
+ * | `field:<value` | Less than | `total:<5000` |
+ * | `field:<=value` | Less than or equal | `total:<=5000` |
  * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
  * | `-field:value` | Exclude / negate | `-status:denied` |
  * | `field:*` | Field exists (not null) | `email:*` |
@@ -62,13 +60,13 @@
  *
  * @example
  * // Multiple conditions (AND)
- * q("status:approved", "income:>=1000")
- * // => "status:approved income:>=1000"
+ * q("status:approved", "total:>=1000")
+ * // => "status:approved total:>=1000"
  *
  * @example
  * // Using the search builder
- * q(search.eq("status", "approved"), search.gte("income", 1000))
- * // => "status:approved income:>=1000"
+ * q(search.eq("status", "approved"), search.gte("total", 1000))
+ * // => "status:approved total:>=1000"
  *
  * @param conditions - One or more search conditions to combine
  * @returns A search query string to pass to the `q` parameter
@@ -84,20 +82,18 @@ export function q(...conditions: string[]): string {
  * the query syntax. All methods return strings that can be passed to `q()`.
  *
  * @example
- * import { q, search } from '@codeforamerica/safety-net-colorado';
+ * import { q, search } from './api';
  *
  * // Build a complex query
  * const query = q(
- *   search.eq("status", "approved"),
- *   search.gte("income", 1000),
- *   search.in("programs", ["snap", "medical_assistance"]),
- *   search.not("state", "TX")
+ *   search.eq("status", "open"),
+ *   search.gte("priority", 2),
+ *   search.in("tags", ["billing", "refunds"]),
+ *   search.not("category", "spam")
  * );
  *
- * // Use with Zodios client
- * const results = await personsClient.listPersons({
- *   queries: { q: query, limit: 25 }
- * });
+ * // Use with the generated SDK
+ * const response = await listTickets({ client, query: { q: query, limit: 25 } });
  */
 export const search = {
   /**
@@ -119,8 +115,8 @@ export const search = {
    * Greater than: `field:>value`
    *
    * @example
-   * search.gt("income", 1000)
-   * // => "income:>1000"
+   * search.gt("total", 1000)
+   * // => "total:>1000"
    */
   gt: (field: string, value: string | number): string => `${field}:>${value}`,
 
@@ -128,8 +124,8 @@ export const search = {
    * Greater than or equal: `field:>=value`
    *
    * @example
-   * search.gte("income", 1000)
-   * // => "income:>=1000"
+   * search.gte("total", 1000)
+   * // => "total:>=1000"
    */
   gte: (field: string, value: string | number): string => `${field}:>=${value}`,
 
@@ -146,8 +142,8 @@ export const search = {
    * Less than or equal: `field:<=value`
    *
    * @example
-   * search.lte("income", 5000)
-   * // => "income:<=5000"
+   * search.lte("total", 5000)
+   * // => "total:<=5000"
    */
   lte: (field: string, value: string | number): string => `${field}:<=${value}`,
 

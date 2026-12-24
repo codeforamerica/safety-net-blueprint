@@ -20,13 +20,10 @@ machines:
   - object: Transcript
     states:
       - id: recording
-        slaClock: stopped
         description: The conversation is on the record; lines are accepted.
       - id: paused
-        slaClock: stopped
         description: The conversation is off the record. Nothing said now is kept.
       - id: closed
-        slaClock: stopped
         description: The transcript has ended, and can't be reopened.
     initialState: recording
     context:
@@ -294,6 +291,7 @@ machines:
 
 $defs:
   AtRequest:
+    title: AtRequest
     type: object
     additionalProperties: false
     required: [at]
@@ -306,6 +304,7 @@ $defs:
   # someone who withdrew consent is paused for, and recording goes on only
   # once they, and everyone else the state requires, have consented.
   ResumeRequest:
+    title: ResumeRequest
     type: object
     additionalProperties: false
     required: [at, consentGiven]

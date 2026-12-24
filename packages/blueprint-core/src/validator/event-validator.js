@@ -68,9 +68,9 @@ const SNAKE = /^[a-z][a-z0-9]*(_[a-z0-9]+)*$/;
  * Whether an event type is named `{domain}.{resource}.{event}`
  * (event-names.js): a domain the set defines, then the resource and the event,
  * each in snake_case. A namespace ahead of the domain
- * (`org.example.intake.application.submitted`) is allowed, so the
+ * (`org.example.tickets.ticket.opened`) is allowed, so the
  * domain is found among the set's domains rather than taken as the first part,
- * and a version after the event (`.v2`) is allowed (docs/conventions/events.yaml).
+ * and a version after the event (`.v2`) is allowed (packages/blueprint-core/docs/conventions/events.md).
  * With no domains to go by, the last three parts are checked.
  *
  * @param {string} type
@@ -81,14 +81,15 @@ export function eventNameError(type, domains) {
   const parts = String(type).split('.');
   const at = domains.size ? parts.findIndex((part) => domains.has(part)) : parts.length - 3;
   const [resource, event, ...extra] = at >= 0 ? parts.slice(at + 1) : [];
-  // A breaking change to a payload is published as a new version: .v2.
+  // A hand-written event type may carry a version after the event (.v2); an
+  // event a state machine emits is versioned with a new emits id (resolved_v2).
   const versioned = extra.length === 0 || (extra.length === 1 && /^v\d+$/.test(extra[0]));
   if (at >= 0 && SNAKE.test(resource ?? '') && SNAKE.test(event ?? '') && versioned) return null;
   return {
     rule: 'event-name-shape',
     message: `Event "${type}" isn't named {domain}.{resource}.{event}: the domain, the resource that sends it, ` +
-      'and what happened, the last two in snake_case (intake.application.submitted). A timer\'s callback is ' +
-      'named the same way, for the resource whose machine declares the timer (intake.application.review_reminder).',
+      'and what happened, the last two in snake_case (tickets.ticket.opened). A timer\'s callback is ' +
+      'named the same way, for the resource whose machine declares the timer (tickets.ticket.response_reminder).',
   };
 }
 
@@ -179,7 +180,7 @@ function* subscribedTypes(machines) {
  * A callback type is the machine's event named for the timer,
  * `{domain}.{resource}.{timerId}`, written with a namespace ahead of it or
  * without. Anchored on the separator, so a namespace is accepted but
- * `xintake.application.review_reminder` is not.
+ * `xtickets.ticket.response_reminder` is not.
  *
  * @param {string} type - Subscription type from the resolved document
  * @param {Set<string>} callbacks - Callback names, `{domain}.{resource}.{timerId}`

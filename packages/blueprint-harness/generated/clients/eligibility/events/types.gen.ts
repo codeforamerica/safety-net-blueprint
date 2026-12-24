@@ -6,7 +6,7 @@ export type ClientOptions = {
 
 export type EligibilityDeterminationCreatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -41,7 +41,7 @@ export type EligibilityDeterminationCreatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -67,17 +67,17 @@ export type EligibilityDeterminationCreatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -126,7 +126,7 @@ export type EligibilityDeterminationCreatedEvent = {
 
 export type EligibilityDeterminationUpdatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -161,7 +161,7 @@ export type EligibilityDeterminationUpdatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -187,17 +187,17 @@ export type EligibilityDeterminationUpdatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -210,6 +210,8 @@ export type EligibilityDeterminationUpdatedEvent = {
 } & {
     type: 'eligibility.determination.updated';
     /**
+     * ResourceUpdatedEvent
+     *
      * Payload for a CRUD-emitted updated event. Contains a field-level diff
      * recording which fields changed and their before/after values.
      *
@@ -242,7 +244,7 @@ export type EligibilityDeterminationUpdatedEvent = {
 
 export type EligibilityDeterminationCompleteEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -277,7 +279,7 @@ export type EligibilityDeterminationCompleteEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -303,17 +305,17 @@ export type EligibilityDeterminationCompleteEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -329,7 +331,7 @@ export type EligibilityDeterminationCompleteEvent = {
 
 export type EligibilityDeterminationCreatedEventWritable = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -364,7 +366,7 @@ export type EligibilityDeterminationCreatedEventWritable = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -390,17 +392,17 @@ export type EligibilityDeterminationCreatedEventWritable = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;

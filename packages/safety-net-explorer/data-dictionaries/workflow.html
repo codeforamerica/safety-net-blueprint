@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Safety Net Blueprint — Data Dictionary — Workflow</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
@@ -16,7 +17,7 @@
     #sidebar {
       width: 240px;
       min-width: 240px;
-      background: #2B1A78;
+      background: var(--color-primary);
       color: white;
       flex-shrink: 0;
       display: flex;
@@ -29,7 +30,7 @@
     #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
 
     /* Nav links */
-    a.nav-link {
+    a.nav-link, span.nav-link {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
       padding: 4px 0.75rem; font-size: 11px;
       color: rgba(255,255,255,0.65); text-decoration: none;
@@ -45,6 +46,18 @@
       font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
       color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
     }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
     .nav-count {
       font-size: 0.65rem; font-weight: 400;
       background: rgba(255,255,255,0.15); border-radius: 8px;
@@ -53,10 +66,10 @@
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -74,24 +87,24 @@
     summary:hover .permalink { opacity: 0.4; }
     
 :root {
-  --blue-dark:   #2B1A78;
-  --blue-mid:    #5650BE;
-  --blue-light:  #C2C0E8;
-  --sand:        #E9CCBE;
+  --blue-dark:   var(--color-primary);
+  --blue-mid:    var(--color-secondary);
+  --blue-light:  var(--color-secondary-light);
+  --sand:        var(--color-accent-warm);
   --sand-light:  #F5F0ED;
-  --lb-light:    #E6EBF9;
-  --green-dark:  #006152;
-  --green-light: #E2F9F6;
-  --yellow-light:#FFF3E0;
-  --red-dark:    #AF121D;
-  --red-light:   #F9C8CB;
+  --lb-light:    var(--color-secondary-lighter);
+  --green-dark:  var(--color-success);
+  --green-light: var(--color-success-lighter);
+  --yellow-light:var(--color-warning-lighter);
+  --red-dark:    var(--color-error);
+  --red-light:   var(--color-error-lighter);
 }
 .csv-btn {
   font-size: 0.78rem; padding: 0.25rem 0.65rem;
-  border: 1px solid rgba(255,255,255,0.3); border-radius: 4px;
-  background: rgba(255,255,255,0.1); color: white; cursor: pointer; white-space: nowrap;
+  border: 1px solid var(--color-secondary); border-radius: 4px;
+  background: #FFFFFF; color: var(--color-primary); cursor: pointer; white-space: nowrap;
 }
-.csv-btn:hover { background: rgba(255,255,255,0.2); }
+.csv-btn:hover { background: var(--color-base-lightest); }
 .no-results { padding: 2rem; text-align: center; color: #888; font-style: italic; }
 .hidden { display: none !important; }
 .dict-section { margin-bottom: 2.5rem; scroll-margin-top: 1rem; }
@@ -120,23 +133,27 @@
 }
 .applies-expr { font-size: 0.72rem; background: var(--yellow-light); border-radius: 3px; padding: 0.05rem 0.4rem; color: #5a4000; }
 .card-body { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
-.ann-reason { font-size: 0.78rem; color: #333; line-height: 1.5; margin: 0; }
 .ann-modeling { font-size: 0.75rem; color: #555; line-height: 1.5; margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
 .ann-modeling .ann-label { flex-shrink: 0; }
+.badge { font-size: 0.65rem; font-weight: 600; border-radius: 3px; padding: 0.1rem 0.35rem; letter-spacing: 0.03em; background: #e8e8e8; color: #444; }
+
 .card-ann { display: flex; flex-direction: column; gap: 0.3rem; }
+.ann-reason { font-size: 0.78rem; color: #333; line-height: 1.5; margin: 0; }
 .ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; }
 .ann-row--col { align-items: flex-start; }
+.ann-list { margin: 0; padding-left: 1.2rem; }
 .ann-label {
   display: inline-block; font-size: 0.6rem; font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.05em;
   border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
   vertical-align: middle; white-space: nowrap; flex-shrink: 0;
-  background: var(--sand-light); color: #6b4c3b; border: 1px solid var(--sand);
+  background: #F5F0ED; color: #6b4c3b; border: 1px solid var(--color-accent-warm);
 }
-.badge { font-size: 0.65rem; font-weight: 600; border-radius: 3px; padding: 0.1rem 0.35rem; letter-spacing: 0.03em; background: #e8e8e8; color: #444; }
-.ann-chip { text-decoration: none; background: var(--lb-light); color: var(--blue-mid); border: 1px solid var(--blue-light); }
-.ann-chip:hover { background: var(--blue-light); }
+.ann-from { font-size: 0.65rem; color: #666; }
+.ann-chip { text-decoration: none; background: var(--color-secondary-lighter); color: var(--color-secondary); border: 1px solid var(--color-secondary-light); }
+.ann-chip:hover { background: var(--color-secondary-light); }
 .val-list code { font-size: 0.72rem; background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+
 @keyframes field-highlight {
   0%   { background: #fef9c3; border-left-color: #ca8a04; }
   100% { background: #fff;    border-left-color: var(--blue-mid); }
@@ -147,15 +164,8 @@
 </head>
 <body>
   <div id="page-header">
-    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">Data Dictionary</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Workflow</a></div>
-    <div style="background:#2B1A78;color:white;">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">Workflow</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.45);font-family:monospace;">29 fields</span>
-      <button class="csv-btn" onclick="exportCsv()" style="margin-left:auto;">Export CSV</button>
-    </div>
-    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">workflow</code> · API spec: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/refactor/blueprint-core-package/packages/safety-net-contracts/src/packages/@codeforamerica/blueprint-safety-net-contracts/domains/workflow/workflow-openapi.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">workflow-openapi.yaml</code></a></div>
-  </div>
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../docs/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);"><a href="../index.html" style="color:inherit;text-decoration:none;">Domain</a></span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Workflow</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"><!-- end -->29 fields <button class="csv-btn" onclick="exportCsv()">Export CSV</button><!-- /end --></span></div><nav class="context-tabs" aria-label="Workflow" style="display:flex;gap:1.25rem;overflow-x:auto;font-size:13px;margin-top:0.25rem;"><a href="../context-map/domain_workflow.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/workflow.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/workflow.html" aria-current="page" style="color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:700;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/workflow.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../state-machine-docs/workflow.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../docs/blueprint-safety-net-contracts/workflow-architecture.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Docs</a></nav></header><!-- /context tabs -->
+    
   </div>
   <div class="page-layout">
     <nav id="sidebar">
@@ -170,12 +180,13 @@
       </div>
     </nav>
     <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
       <section class="dict-section" id="sec-Queue">
       <h2 class="section-title">Queue</h2>
-      <div class="cards-grid"><div class="card content-item" id="field-queue.id" data-path="queue.id"><div class="card-header"><code class="field-path">queue.id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-queue.name" data-path="queue.name"><div class="card-header"><code class="field-path">queue.name</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-queue.description" data-path="queue.description"><div class="card-header"><code class="field-path">queue.description</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-queue.source" data-path="queue.source"><div class="card-header"><code class="field-path">queue.source</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>system</code> <code>user</code></span></div></div></div></div>
+      <div class="cards-grid"><div class="card content-item" id="field-queue.id" data-path="queue.id" data-type="uuid" data-policies="" data-classification=""><div class="card-header"><code class="field-path">queue.id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-queue.name" data-path="queue.name" data-type="string" data-policies="" data-classification=""><div class="card-header"><code class="field-path">queue.name</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-queue.description" data-path="queue.description" data-type="string" data-policies="" data-classification=""><div class="card-header"><code class="field-path">queue.description</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-queue.source" data-path="queue.source" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">queue.source</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>system</code> <code>user</code></span></div></div></div></div>
     </section><section class="dict-section" id="sec-Task">
       <h2 class="section-title">Task</h2>
-      <div class="cards-grid"><div class="card content-item" id="field-task.subjectId" data-path="task.subjectId"><div class="card-header"><code class="field-path">task.subjectId</code><span class="type-badge">uuid(Polymorphic)</span></div></div><div class="card content-item" id="field-task.queueId" data-path="task.queueId"><div class="card-header"><code class="field-path">task.queueId</code><span class="type-badge">uuid(Queue)</span></div></div><div class="card content-item" id="field-task.assignedToId" data-path="task.assignedToId"><div class="card-header"><code class="field-path">task.assignedToId</code><span class="type-badge">uuid(User)</span></div></div><div class="card content-item" id="field-task.id" data-path="task.id"><div class="card-header"><code class="field-path">task.id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-task.name" data-path="task.name"><div class="card-header"><code class="field-path">task.name</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-task.description" data-path="task.description"><div class="card-header"><code class="field-path">task.description</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-task.status" data-path="task.status"><div class="card-header"><code class="field-path">task.status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>pending</code> <code>in_progress</code> <code>completed</code> <code>escalated</code> <code>cancelled</code> <code>awaiting_client</code> <code>awaiting_verification</code> <code>pending_review</code></span></div></div></div><div class="card content-item" id="field-task.taskType" data-path="task.taskType"><div class="card-header"><code class="field-path">task.taskType</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-task.subjectType" data-path="task.subjectType"><div class="card-header"><code class="field-path">task.subjectType</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>application</code> <code>case</code> <code>document</code> <code>appointment</code></span></div></div></div><div class="card content-item" id="field-task.programType" data-path="task.programType"><div class="card-header"><code class="field-path">task.programType</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>snap</code> <code>medicaid</code> <code>chip</code> <code>tanf</code> <code>aca</code></span></div></div></div><div class="card content-item" id="field-task.isExpedited" data-path="task.isExpedited"><div class="card-header"><code class="field-path">task.isExpedited</code><span class="type-badge">boolean</span></div></div><div class="card content-item" id="field-task.priority" data-path="task.priority"><div class="card-header"><code class="field-path">task.priority</code><span class="type-badge">integer</span></div></div><div class="card content-item" id="field-task.startedAt" data-path="task.startedAt"><div class="card-header"><code class="field-path">task.startedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.completedAt" data-path="task.completedAt"><div class="card-header"><code class="field-path">task.completedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.escalatedAt" data-path="task.escalatedAt"><div class="card-header"><code class="field-path">task.escalatedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.cancelledAt" data-path="task.cancelledAt"><div class="card-header"><code class="field-path">task.cancelledAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.blockedAt" data-path="task.blockedAt"><div class="card-header"><code class="field-path">task.blockedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.outcome" data-path="task.outcome"><div class="card-header"><code class="field-path">task.outcome</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-task.completionNotes" data-path="task.completionNotes"><div class="card-header"><code class="field-path">task.completionNotes</code><span class="type-badge">string | null</span></div></div><div class="card content-item" id="field-task.slaInfo[]" data-path="task.slaInfo[]"><div class="card-header"><code class="field-path">task.slaInfo[]</code><span class="type-badge">list</span></div></div><div class="card content-item" id="field-task.slaInfo[].slaTypeCode" data-path="task.slaInfo[].slaTypeCode"><div class="card-header"><code class="field-path">task.slaInfo[].slaTypeCode</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>snap_expedited</code> <code>snap_standard</code> <code>medicaid_standard</code> <code>medicaid_disability</code></span></div></div></div><div class="card content-item" id="field-task.slaInfo[].status" data-path="task.slaInfo[].status"><div class="card-header"><code class="field-path">task.slaInfo[].status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>active</code> <code>warning</code> <code>paused</code> <code>breached</code> <code>completed</code></span></div></div></div><div class="card content-item" id="field-task.slaInfo[].clockStartedAt" data-path="task.slaInfo[].clockStartedAt"><div class="card-header"><code class="field-path">task.slaInfo[].clockStartedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.slaInfo[].deadline" data-path="task.slaInfo[].deadline"><div class="card-header"><code class="field-path">task.slaInfo[].deadline</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.slaDeadline" data-path="task.slaDeadline"><div class="card-header"><code class="field-path">task.slaDeadline</code><span class="type-badge">datetime</span></div></div></div>
+      <div class="cards-grid"><div class="card content-item" id="field-task.subjectId" data-path="task.subjectId" data-type="uuid(Polymorphic)" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.subjectId</code><span class="type-badge">uuid(Polymorphic)</span></div></div><div class="card content-item" id="field-task.queueId" data-path="task.queueId" data-type="uuid(Queue)" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.queueId</code><span class="type-badge">uuid(Queue)</span></div></div><div class="card content-item" id="field-task.assignedToId" data-path="task.assignedToId" data-type="uuid(User)" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.assignedToId</code><span class="type-badge">uuid(User)</span></div></div><div class="card content-item" id="field-task.id" data-path="task.id" data-type="uuid" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-task.name" data-path="task.name" data-type="string" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.name</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-task.description" data-path="task.description" data-type="string" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.description</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-task.status" data-path="task.status" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>pending</code> <code>in_progress</code> <code>completed</code> <code>escalated</code> <code>cancelled</code> <code>awaiting_client</code> <code>awaiting_verification</code> <code>pending_review</code></span></div></div></div><div class="card content-item" id="field-task.taskType" data-path="task.taskType" data-type="string" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.taskType</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-task.subjectType" data-path="task.subjectType" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.subjectType</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>application</code> <code>case</code> <code>document</code> <code>appointment</code></span></div></div></div><div class="card content-item" id="field-task.programType" data-path="task.programType" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.programType</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>snap</code> <code>medicaid</code> <code>chip</code> <code>tanf</code> <code>aca</code></span></div></div></div><div class="card content-item" id="field-task.isExpedited" data-path="task.isExpedited" data-type="boolean" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.isExpedited</code><span class="type-badge">boolean</span></div></div><div class="card content-item" id="field-task.priority" data-path="task.priority" data-type="integer" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.priority</code><span class="type-badge">integer</span></div></div><div class="card content-item" id="field-task.startedAt" data-path="task.startedAt" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.startedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.completedAt" data-path="task.completedAt" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.completedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.escalatedAt" data-path="task.escalatedAt" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.escalatedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.cancelledAt" data-path="task.cancelledAt" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.cancelledAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.blockedAt" data-path="task.blockedAt" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.blockedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.outcome" data-path="task.outcome" data-type="string" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.outcome</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-task.completionNotes" data-path="task.completionNotes" data-type="string | null" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.completionNotes</code><span class="type-badge">string | null</span></div></div><div class="card content-item" id="field-task.slaInfo[]" data-path="task.slaInfo[]" data-type="list" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.slaInfo[]</code><span class="type-badge">list</span></div></div><div class="card content-item" id="field-task.slaInfo[].slaTypeCode" data-path="task.slaInfo[].slaTypeCode" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.slaInfo[].slaTypeCode</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>snap_expedited</code> <code>snap_standard</code> <code>medicaid_standard</code> <code>medicaid_disability</code></span></div></div></div><div class="card content-item" id="field-task.slaInfo[].status" data-path="task.slaInfo[].status" data-type="enum" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.slaInfo[].status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>active</code> <code>warning</code> <code>paused</code> <code>breached</code> <code>completed</code></span></div></div></div><div class="card content-item" id="field-task.slaInfo[].clockStartedAt" data-path="task.slaInfo[].clockStartedAt" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.slaInfo[].clockStartedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.slaInfo[].deadline" data-path="task.slaInfo[].deadline" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.slaInfo[].deadline</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-task.slaDeadline" data-path="task.slaDeadline" data-type="datetime" data-policies="" data-classification=""><div class="card-header"><code class="field-path">task.slaDeadline</code><span class="type-badge">datetime</span></div></div></div>
     </section>
     </main>
   </div>
@@ -261,9 +272,14 @@
           parent?.normalize();
         });
       }
-      // Only highlight text in visible nodes (skip closed <details> bodies)
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
       function highlightInElement(root, q) {
         function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
           if (node.tagName === 'DETAILS' && !node.open) {
             // Only walk the summary
             const summary = node.querySelector('summary');
@@ -296,6 +312,7 @@
       document.getElementById('nav-search')?.addEventListener('input', function () {
         const q = this.value.trim().toLowerCase();
         clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
         document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
           const id = a.getAttribute('href').slice(1);
           const el = document.getElementById(id);
@@ -316,23 +333,67 @@
             }
           }
         });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
         document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
           const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
           sec.style.display = any ? '' : 'none';
         });
-        if (q) {
-          // Highlight within visible content items; fall back to top-level id'd sections without content items
-          document.querySelectorAll('#content .content-item:not([style*="display: none"])').forEach(el => highlightInElement(el, q));
-          document.querySelectorAll('#content > *[id]:not([style*="display: none"])').forEach(el => {
-            if (!el.querySelector('.content-item')) highlightInElement(el, q);
-          });
-        }
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
       });
     })();
     // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
     // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
     (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
       function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
         const hash = window.location.hash;
         if (!hash) return;
         const el = document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -361,17 +422,15 @@
   setTimeout(function() { el.classList.remove('field-highlight'); }, 2000);
 })();
 
+// The fields shown, the search's matches when there is one (layout.js hides
+// the rest, and sections with none, with style.display), each from the
+// values its card carries (renderFieldCard).
 function exportCsv() {
-  const rows = [['path', 'type', 'programs', 'policies', 'dataClassification']];
-  document.querySelectorAll('.card:not(.hidden)').forEach(card => {
-    const path = card.dataset.path ?? '';
-    const type = card.querySelector('.type-badge')?.textContent ?? '';
-    const getAnnRow = label => [...card.querySelectorAll('.ann-row')]
-      .find(r => r.querySelector('.ann-label')?.textContent.trim().toLowerCase() === label);
-    const programs = [...(getAnnRow('programs')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    const policies = [...(getAnnRow('policies')?.querySelectorAll('code') ?? [])].map(b => b.textContent).join(';');
-    const dc = [...(getAnnRow('classification')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    rows.push([path, type, programs, policies, dc]);
+  const rows = [['path', 'type', 'policies', 'dataClassification']];
+  document.querySelectorAll('.card').forEach(card => {
+    if (card.style.display === 'none' || card.closest('.dict-section')?.style.display === 'none') return;
+    const d = card.dataset;
+    rows.push([d.path ?? '', d.type ?? '', d.policies ?? '', d.classification ?? '']);
   });
   const csv = rows.map(r => r.map(v => JSON.stringify(v)).join(',')).join('\n');
   const a = document.createElement('a');
@@ -392,8 +451,8 @@ function exportCsv() {
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;

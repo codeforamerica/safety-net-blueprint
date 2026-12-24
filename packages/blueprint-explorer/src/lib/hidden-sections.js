@@ -6,7 +6,7 @@
  * "State machine →" or "See it work: …", is removed whole when it links into
  * a hidden section. Used by the build, on every page once every section is
  * written (site.js), and in the page, on what it draws itself
- * (try-it/what-ran.js, playground/conversation.js). Runs in Node and in the
+ * (try-it/what-ran.js, playground/build.js). Runs in Node and in the
  * browser: it uses only URL.
  */
 

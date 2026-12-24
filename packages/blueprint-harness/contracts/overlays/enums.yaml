@@ -14,7 +14,7 @@ actions:
   # events, and intake's package adds applications itself.
   - target: "$.$defs.MetricCollection.enum"
     description: Add determinations to MetricCollection
-    append: [determinations]
+    update: [determinations]
 
   # Replace the generic base roles with the harness's own, as a program would,
   # after intake's package has added the ones its guards name.
@@ -23,6 +23,7 @@ actions:
   - target: "$.$defs.RoleType"
     description: Replace the base roles with the harness's
     replace:
+      title: RoleType
       type: string
       description: >
         Harness authorization roles. Replaces the base RoleType with the roles

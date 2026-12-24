@@ -11,7 +11,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,7 @@ import { buildMock } from '../../src/try-it/build-mock.js';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { buildBrowser } from '../../scripts/build-browser.js';
 import { noticeProblems } from '../../../../scripts/third-party-notices.js';
+import { SITE_TABS } from '../../src/lib/html.js';
 import { buildDir, explorerDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -33,7 +34,6 @@ const built = await (async () => {
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
   const config = {
     first_tour: 'scenarios/framework-features.arazzo.yaml',
-    repo: { url: 'https://github.com/example/contracts', branch: 'main', spec_path: 'contracts' },
   };
   // The mock, which a portal's site has for every page that runs it, then the page.
   buildMock({ contentDir });
@@ -76,12 +76,24 @@ test('mock/mock.js defines the BlueprintMock global', () => {
   assert.match(readFileSync(join(built.mockDir, 'mock.js'), 'utf8'), /^var BlueprintMock=/);
 });
 
-test('the page links contract files from the settings and opens on its first tour', () => {
-  assert.deepEqual(configOf(built.html), {
-    sourceUrl: 'https://github.com/example/contracts/blob/main/contracts',
-    firstTour: 'scenarios/framework-features.arazzo.yaml',
-    apiPages: [],
-  });
+test("the page links each contract file to where it is in its package's repository, and opens on its first tour", () => {
+  const { sourceLinks, ...rest } = configOf(built.html);
+  assert.deepEqual(rest, { firstTour: 'scenarios/framework-features.arazzo.yaml', apiPages: [], only: null });
+  const repository = 'https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD';
+  assert.equal(sourceLinks['packages/@codeforamerica/blueprint-harness-intake/intake-state-machine.yaml'],
+    `${repository}/packages/blueprint-harness/packages/intake/contracts/intake-state-machine.yaml`, "a package's file, in its own folder");
+  assert.equal(sourceLinks['packages/@codeforamerica/blueprint-core/components/pagination.yaml'],
+    `${repository}/packages/blueprint-core/base-contracts/components/pagination.yaml`, "the framework's, in its source folder");
+  assert.ok(!Object.keys(sourceLinks).some((path) => path.startsWith('generated/')), 'and none for files generators added');
+});
+
+test("a context's page offers only the scenarios that call its APIs, opening on the first", () => {
+  const { only, firstTour } = configOf(readFileSync(join(built.dir, 'transcription.html'), 'utf8'));
+  assert.deepEqual(only, ['scenarios/transcription-chat.arazzo.yaml', 'scenarios/transcription.arazzo.yaml']);
+  assert.equal(firstTour, only[0]);
+  // The framework's tour only uses intake's API along the way (x-internal),
+  // so intake has none.
+  assert.ok(!existsSync(join(built.dir, 'intake.html')));
 });
 
 test('the page knows which API reference pages were built, for steps to link to', () => {
@@ -105,6 +117,6 @@ test('the bundle carries the notices of every third-party package inside it', as
   }
 });
 
-test('the page leads back to the explorer, as every other page does', () => {
-  assert.match(built.html, /<body>\n<div[^>]*><a href="\.\.\/index\.html"[^>]*>Explorer<\/a>/);
+test('the page has the bar across the top, as every other page does', () => {
+  assert.ok(built.html.includes(`<body>\n${SITE_TABS}`));
 });

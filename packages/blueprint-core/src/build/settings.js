@@ -3,7 +3,7 @@
  * whole set, the packages it uses included, as Kustomize's
  * `kustomization.yaml` holds `namePrefix` beside the patches it applies.
  *
- *   events: { source: https://dss.ca.gov/ }
+ *   events: { source: https://example.com/ }
  *   relationships: { style: links-only }
  *   casing: camelCase
  *   pagination: { style: offset }
@@ -51,7 +51,7 @@ export function refuseNotYet(settings) {
 const GONE = {
   'x-capabilities': 'a set chooses what it includes by the contract packages it depends on, such as @codeforamerica/contracts-transcription.',
   'x-event-type-prefix': 'event types are no longer prefixed. To say which deployment sent an event, give events.source, ' +
-    'the URL its events are from, such as https://dss.ca.gov/.',
+    'the URL its events are from, such as https://example.com/.',
 };
 
 /** Each `config:` key an overlay used, and where it goes in `blueprint.yaml`. */

@@ -37,6 +37,7 @@ properties:
 
 $defs:
   Metric:
+    title: Metric
     type: object
     description: A single metric definition with source, aggregate, and optional targets.
     required:
@@ -107,6 +108,7 @@ $defs:
     additionalProperties: false
 
   MetricSource:
+    title: MetricSource
     type: object
     description: A filtered collection query.
     required:
@@ -128,6 +130,7 @@ $defs:
     additionalProperties: false
 
   MetricTarget:
+    title: MetricTarget
     type: object
     description: A threshold or goal for the metric.
     required:

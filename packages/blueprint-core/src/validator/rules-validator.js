@@ -152,8 +152,8 @@ export function validateRuleset(domain, rulesetName, ruleset) {
   }
 
   // Every name in an expression's scope means one thing. Inputs and facts share
-  // that scope, and a dot nests in it — `household.income` is a field of the
-  // input `household`, and `risks.cashIncome` a fact in the group `risks` — so
+  // that scope, and a dot nests in it — `order.subtotal` is a field of the
+  // input `order`, and `quote.shipping` a fact in the group `quote` — so
   // a fact can't repeat another, start with an input's name, or be a group too.
   const inputNames = new Set(Object.keys(ruleset.inputs || {}));
   // Constants are in scope as `constants`, so that name is taken too.

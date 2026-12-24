@@ -1,25 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Workflow — State Machine Docs</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; font-size: 14px; line-height: 1.6; }
-    a { color: #5650BE; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    code { font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 12px; background: #F7EDE8; padding: 1px 5px; border-radius: 3px; border: 1px solid #E9CCBE; color: #2a2a2a; }
-    table { border-collapse: collapse; width: 100%; }
-    th { background: #F7EDE8; color: #1a1a1a; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid #E9CCBE; }
-    td { padding: 10px 12px; border-bottom: 1px solid #E9CCBE; vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #F7EDE8; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    #sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: var(--color-primary);
+      color: white;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    /* Nav links */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 4px 0.75rem; font-size: 11px;
+      color: rgba(255,255,255,0.65); text-decoration: none;
+      transition: background 0.1s;
+    }
+    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
+    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
+    /* Make inline code readable on the dark sidebar */
+    #sidebar a.nav-link code {
+      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
+    }
+    .nav-section-label {
+      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    a.nav-link.nav-group { font-weight: 700; color: white; }
+    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
+    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
+    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
+    .nav-count {
+      font-size: 0.65rem; font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
     .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
+    .content-item:hover { border-color: var(--color-secondary); }
+    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
     details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    details summary:hover { background: var(--color-accent-warm-lighter); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -36,161 +86,172 @@
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
+    a { color: var(--color-secondary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: 12px; background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 3px; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--color-accent-warm-lighter); }
+    #content { font-size: 14px; line-height: 1.6; }
   </style>
 </head>
 <body>
-  <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">State Machine Docs</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Workflow</a></div>
-  <div style="background:#2B1A78;padding:0 1.5rem;display:flex;align-items:center;gap:0.25rem;height:40px;border-bottom:3px solid #5650BE;">
-  <nav style="display:flex;align-items:center;gap:0.25rem;"><a href="index.html" style="color:#C2C0E8;font-size:12px;font-weight:400;text-decoration:none;padding:0.25rem 0.625rem;border-radius:4px;background:none;">Overview</a><a href="eligibility.html" style="color:#C2C0E8;font-size:12px;font-weight:400;text-decoration:none;padding:0.25rem 0.625rem;border-radius:4px;background:none;">Eligibility</a><a href="intake.html" style="color:#C2C0E8;font-size:12px;font-weight:400;text-decoration:none;padding:0.25rem 0.625rem;border-radius:4px;background:none;">Intake</a><a href="workflow.html" style="color:#FFFFFF;font-size:12px;font-weight:700;text-decoration:none;padding:0.25rem 0.625rem;border-radius:4px;background:rgba(255,255,255,0.15);">Workflow</a></nav>
-</div><div style="max-width:960px;margin:0 auto;padding:2.5rem 1.5rem 4rem;">
-    <div style="margin-bottom:2rem;">
-      <h1 style="font-size:1.5rem;font-weight:800;color:#2B1A78;margin-bottom:0.375rem;">Workflow State Machine</h1>
-      <p style="font-size:12px;color:#666;">Domain: <code>workflow</code> · API: <code>workflow-openapi.yaml</code></p>
-    </div>
-    <section id="machine-task" style="margin-bottom:2.5rem;">
-      <h2 style="font-size:1.125rem;font-weight:800;color:#2B1A78;padding-bottom:0.5rem;border-bottom:2px solid #E6EBF9;margin-bottom:1rem;">Task</h2>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin-bottom:0.625rem;">States</h4>
-      <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;margin-bottom:0.5rem;">
+  <div id="page-header">
+    <!-- site tabs --><nav class="site-tabs" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../docs/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);"><a href="../index.html" style="color:inherit;text-decoration:none;">Domain</a></span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Workflow</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"><!-- end -->1 state machine<!-- /end --></span></div><nav class="context-tabs" aria-label="Workflow" style="display:flex;gap:1.25rem;overflow-x:auto;font-size:13px;margin-top:0.25rem;"><a href="../context-map/domain_workflow.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/workflow.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/workflow.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/workflow.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../state-machine-docs/workflow.html" aria-current="page" style="color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:700;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../docs/blueprint-safety-net-contracts/workflow-architecture.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Docs</a></nav></header><!-- /context tabs -->
+    
+  </div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <div class="nav-section"><a class="nav-link nav-group" href="#machine-task">Task</a><a class="nav-link nav-group-item" href="#machine-task-states">States</a><a class="nav-link nav-group-item" href="#machine-task-actions">Actions</a><a class="nav-link nav-group-item" href="#machine-task-received">Events received</a><a class="nav-link nav-group-item" href="#machine-task-sent">Events sent</a></div>
+      </div>
+    </nav>
+    <main id="content">
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div style="max-width:960px;"><section id="machine-task" style="margin-bottom:2.5rem;">
+      <h2 style="font-size:1.125rem;font-weight:800;color:var(--color-primary);padding-bottom:0.5rem;border-bottom:2px solid var(--color-secondary-lighter);margin-bottom:1rem;">Task</h2>
+      <h4 id="machine-task-states" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-base-light);margin-bottom:0.625rem;">States</h4>
+      <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:6px;overflow:hidden;margin-bottom:0.5rem;">
         <table>
           <thead><tr>
-            <th>State</th><th>Description</th><th style="text-align:center;">SLA clock</th>
+            <th>State</th><th>Description</th>
           </tr></thead>
           <tbody><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;white-space:nowrap;">pending</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">Unassigned task awaiting a caseworker to claim it</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#006152;">running</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;white-space:nowrap;">pending</span></td>
+        <td style="font-size:12px;color:var(--color-base);">Unassigned task awaiting a caseworker to claim it</td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;white-space:nowrap;">in_progress</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">Task claimed and actively being worked by an assigned caseworker</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#006152;">running</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;white-space:nowrap;">in_progress</span></td>
+        <td style="font-size:12px;color:var(--color-base);">Task claimed and actively being worked by an assigned caseworker</td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #b2e8e2;background:#E2F9F6;color:#006152;white-space:nowrap;">completed</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">Task finished with an outcome recorded</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#666;">stopped</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #b2e8e2;background:var(--color-success-lighter);color:var(--color-success);white-space:nowrap;">completed</span></td>
+        <td style="font-size:12px;color:var(--color-base);">Task finished with an outcome recorded</td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;white-space:nowrap;">escalated</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">Task flagged for supervisor attention due to complexity or urgency</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#006152;">running</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;white-space:nowrap;">escalated</span></td>
+        <td style="font-size:12px;color:var(--color-base);">Task flagged for supervisor attention due to complexity or urgency</td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #E9CCBE;background:#F7EDE8;color:#5a5050;white-space:nowrap;">cancelled</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">Task terminated before completion by a supervisor</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#666;">stopped</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid var(--color-accent-warm);background:var(--color-accent-warm-lighter);color:#5a5050;white-space:nowrap;">cancelled</span></td>
+        <td style="font-size:12px;color:var(--color-base);">Task terminated before completion by a supervisor</td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;white-space:nowrap;">awaiting_client</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">Task paused while waiting for a response from the client</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#666;">paused</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;white-space:nowrap;">awaiting_client</span></td>
+        <td style="font-size:12px;color:var(--color-base);">Task paused while waiting for a response from the client</td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;white-space:nowrap;">awaiting_verification</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">Task paused while waiting for a verification result</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#666;">paused</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;white-space:nowrap;">awaiting_verification</span></td>
+        <td style="font-size:12px;color:var(--color-base);">Task paused while waiting for a verification result</td>
       </tr><tr>
-        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;white-space:nowrap;">pending_review</span></td>
-        <td style="font-size:12px;color:#1a1a1a;">Task submitted for supervisor review before completion</td>
-        <td style="width:1%;white-space:nowrap;text-align:center;"><span style="font-size:11px;color:#006152;">running</span></td>
+        <td style="width:1%;white-space:nowrap;"><span style="font-size:11px;font-weight:700;padding:2px 9px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;white-space:nowrap;">pending_review</span></td>
+        <td style="font-size:12px;color:var(--color-base);">Task submitted for supervisor review before completion</td>
       </tr></tbody>
         </table>
       </div>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Actions</h4>
-        <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
+      <h4 id="machine-task-actions" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-base-light);margin:1.5rem 0 0.625rem;">Actions</h4>
+        <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:6px;overflow:hidden;">
           <table>
             <thead><tr>
               <th>Action</th><th>Actors</th><th>Transition</th><th>Steps</th>
             </tr></thead>
             <tbody><tr id="action-task-claim">
-          <td><strong style="color:#2B1A78;">claim</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-claim" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Caseworker takes ownership of an unassigned pending task</span></td>
+          <td><strong style="color:var(--color-primary);">claim</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-claim" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Caseworker takes ownership of an unassigned pending task</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Case Worker, Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Assign task to the claiming worker <code>sets assignedToId</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.claimed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>claimed</a> — Emit a domain event recording the claim and who claimed the task</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Assign task to the claiming worker <code>sets assignedToId</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.claimed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>claimed</a> — Emit a domain event recording the claim and who claimed the task</li></ul></td>
         </tr><tr id="action-task-complete">
-          <td><strong style="color:#2B1A78;">complete</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-complete" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Marks an in-progress task done with an outcome and optional notes</span></td>
+          <td><strong style="color:var(--color-primary);">complete</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-complete" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Marks an in-progress task done with an outcome and optional notes</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Case Worker, Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #b2e8e2;background:#E2F9F6;color:#006152;">completed</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Record when work finished <code>sets completedAt</code></li><li>Store the completion outcome from the request <code>sets outcome</code></li><li>Store optional completion notes from the request <code>sets completionNotes</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.completed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>completed</a> — Emit a domain event recording the completion and its outcome</li><li>If <code>has(request.createFollowUp) and request.createFollowUp is true</code>:<ul style="margin:2px 0 0 14px;"><li>Create a follow-up task when the caller asks for one: the same work, for the same subject, in the same queue. It carries none of the finished task's id, timestamps, outcome or assignment, so it starts pending and unassigned. <code>POST workflow/tasks</code></li></ul></li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #b2e8e2;background:var(--color-success-lighter);color:var(--color-success);">completed</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Record when work finished <code>sets completedAt</code></li><li>Store the completion outcome from the request <code>sets outcome</code></li><li>Store optional completion notes from the request <code>sets completionNotes</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.completed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>completed</a> — Emit a domain event recording the completion and its outcome</li><li>If <code>has(request.createFollowUp) and request.createFollowUp is true</code>:<ul style="margin:2px 0 0 14px;"><li>Create a follow-up task when the caller asks for one: the same work, for the same subject, in the same queue. It carries none of the finished task's id, timestamps, outcome or assignment, so it starts pending and unassigned. <code>POST workflow/tasks</code></li></ul></li></ul></td>
         </tr><tr id="action-task-release">
-          <td><strong style="color:#2B1A78;">release</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-release" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Returns an in-progress task to the queue, clearing the assignment</span></td>
+          <td><strong style="color:var(--color-primary);">release</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-release" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Returns an in-progress task to the queue, clearing the assignment</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Case Worker, Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Clear assignment so task returns to queue <code>sets assignedToId</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.released" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>released</a> — Emit a domain event recording the release and its reason</li><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Clear assignment so task returns to queue <code>sets assignedToId</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.released" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>released</a> — Emit a domain event recording the release and its reason</li><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li></ul></td>
         </tr><tr id="action-task-escalate">
-          <td><strong style="color:#2B1A78;">escalate</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-escalate" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Escalate a task; assigned workers can escalate in-progress tasks, supervisors can escalate from any state</span></td>
+          <td><strong style="color:var(--color-primary);">escalate</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-escalate" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Escalate a pending or in-progress task; the assigned worker or a supervisor can escalate</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Case Worker, Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">escalated</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Record when the task was escalated <code>sets escalatedAt</code></li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.escalated" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>escalated</a> — Emit a domain event recording the escalation</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">escalated</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Record when the task was escalated <code>sets escalatedAt</code></li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.escalated" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>escalated</a> — Emit a domain event recording the escalation</li></ul></td>
         </tr><tr id="action-task-de-escalate">
-          <td><strong style="color:#2B1A78;">de-escalate</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-de-escalate" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Returns an escalated task to the pending queue</span></td>
+          <td><strong style="color:var(--color-primary);">de-escalate</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-de-escalate" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Returns an escalated task to the pending queue</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">escalated</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.de_escalated" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>de_escalated</a> — Emit a domain event recording the de-escalation</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">escalated</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.de_escalated" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>de_escalated</a> — Emit a domain event recording the de-escalation</li></ul></td>
         </tr><tr id="action-task-cancel">
-          <td><strong style="color:#2B1A78;">cancel</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-cancel" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Supervisor cancels a task from any active state</span></td>
+          <td><strong style="color:var(--color-primary);">cancel</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-cancel" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">A supervisor, or the system, cancels a pending, in-progress or escalated task</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">escalated</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #E9CCBE;background:#F7EDE8;color:#5a5050;">cancelled</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Record when the task was cancelled <code>sets cancelledAt</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.cancelled" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>cancelled</a> — Emit a domain event recording the cancellation</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">escalated</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-accent-warm);background:var(--color-accent-warm-lighter);color:#5a5050;">cancelled</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Record when the task was cancelled <code>sets cancelledAt</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.cancelled" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>cancelled</a> — Emit a domain event recording the cancellation</li></ul></td>
         </tr><tr id="action-task-reopen">
-          <td><strong style="color:#2B1A78;">reopen</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-reopen" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Supervisor returns a cancelled task to the pending queue</span></td>
+          <td><strong style="color:var(--color-primary);">reopen</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-reopen" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Supervisor returns a cancelled task to the pending queue</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #E9CCBE;background:#F7EDE8;color:#5a5050;">cancelled</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Clear the cancellation timestamp on reopen <code>sets cancelledAt</code></li><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.reopened" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>reopened</a> — Emit a domain event recording the reopen</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-accent-warm);background:var(--color-accent-warm-lighter);color:#5a5050;">cancelled</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Clear the cancellation timestamp on reopen <code>sets cancelledAt</code></li><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.reopened" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>reopened</a> — Emit a domain event recording the reopen</li></ul></td>
         </tr><tr id="action-task-await-client">
-          <td><strong style="color:#2B1A78;">await-client</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-await-client" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Pauses an in-progress task while waiting for a client response</span></td>
+          <td><strong style="color:var(--color-primary);">await-client</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-await-client" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Pauses an in-progress task while waiting for a client response</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Case Worker, Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">awaiting_client</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Record when the task entered a waiting state <code>sets blockedAt</code></li><li>Schedule auto-cancellation after 30 calendar days of client unresponsiveness.</li><li>Cancel the SLA warning and breach timers while the SLA clock is paused; they are scheduled again, at the deadline the pause moved, on resume. Idempotent.</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.awaiting_client" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>awaiting_client</a> — Emit a domain event recording the block</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">awaiting_client</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Record when the task entered a waiting state <code>sets blockedAt</code></li><li>Schedule auto-cancellation after 30 calendar days of client unresponsiveness.</li><li>Cancel the SLA warning and breach timers while the SLA clock is paused; they are scheduled again, at the deadline the pause moved, on resume. Idempotent.</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.awaiting_client" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>awaiting_client</a> — Emit a domain event recording the block</li></ul></td>
         </tr><tr id="action-task-await-verification">
-          <td><strong style="color:#2B1A78;">await-verification</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-await-verification" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Pauses an in-progress task while waiting for a verification result</span></td>
+          <td><strong style="color:var(--color-primary);">await-verification</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-await-verification" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Pauses an in-progress task while waiting for a verification result</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Case Worker, Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">awaiting_verification</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Record when the task entered a waiting state <code>sets blockedAt</code></li><li>Schedule auto-resume after 7 calendar days waiting on verification.</li><li>Cancel the SLA warning and breach timers while the SLA clock is paused; they are scheduled again, at the deadline the pause moved, on resume. Idempotent.</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.awaiting_verification" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>awaiting_verification</a> — Emit a domain event recording the block</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">awaiting_verification</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Record when the task entered a waiting state <code>sets blockedAt</code></li><li>Schedule auto-resume after 7 calendar days waiting on verification.</li><li>Cancel the SLA warning and breach timers while the SLA clock is paused; they are scheduled again, at the deadline the pause moved, on resume. Idempotent.</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.awaiting_verification" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>awaiting_verification</a> — Emit a domain event recording the block</li></ul></td>
         </tr><tr id="action-task-resume">
-          <td><strong style="color:#2B1A78;">resume</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-resume" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Resumes a blocked task, cancelling any active wait timers</span></td>
+          <td><strong style="color:var(--color-primary);">resume</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-resume" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Resumes a blocked task, cancelling any active wait timers</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Case Worker, Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">awaiting_client</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">awaiting_verification</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Clear the block timestamp on resume <code>sets blockedAt</code></li><li>Cancel the client unresponsive timer; idempotent.</li><li>Cancel the verification timeout timer; idempotent, safe to call even if already fired.</li><li>Schedule the SLA warning and breach timers when the task's SLA clocks set a deadline: on create, and on resume at the deadline the pause moved. Runs after the action's SLA clocks are updated.</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.resumed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>resumed</a> — Emit a domain event recording the resumption</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">awaiting_client</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">awaiting_verification</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Clear the block timestamp on resume <code>sets blockedAt</code></li><li>Cancel the client unresponsive timer; idempotent.</li><li>Cancel the verification timeout timer; idempotent, safe to call even if already fired.</li><li>Schedule the SLA warning and breach timers when the task's SLA clocks set a deadline: on create, and on resume at the deadline the pause moved. Runs after the action's SLA clocks are updated.</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.resumed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>resumed</a> — Emit a domain event recording the resumption</li></ul></td>
         </tr><tr id="action-task-auto-resume">
-          <td><strong style="color:#2B1A78;">auto-resume</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-auto-resume" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">System resumes a verification-blocked task when the timeout fires or a verification result arrives</span></td>
+          <td><strong style="color:var(--color-primary);">auto-resume</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-auto-resume" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">System resumes a verification-blocked task when the timeout fires or a verification result arrives</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">System</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">awaiting_verification</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Clear the block timestamp on system resume <code>sets blockedAt</code></li><li>Cancel the verification timeout timer; idempotent, safe to call even if already fired.</li><li>Schedule the SLA warning and breach timers when the task's SLA clocks set a deadline: on create, and on resume at the deadline the pause moved. Runs after the action's SLA clocks are updated.</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.resumed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>resumed</a> — Emit a domain event recording the automated resumption; causationid links to the triggering event</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">awaiting_verification</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Clear the block timestamp on system resume <code>sets blockedAt</code></li><li>Cancel the verification timeout timer; idempotent, safe to call even if already fired.</li><li>Schedule the SLA warning and breach timers when the task's SLA clocks set a deadline: on create, and on resume at the deadline the pause moved. Runs after the action's SLA clocks are updated.</li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.resumed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>resumed</a> — Emit a domain event recording the automated resumption; causationid links to the triggering event</li></ul></td>
         </tr><tr id="action-task-sla-escalate">
-          <td><strong style="color:#2B1A78;">sla-escalate</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-sla-escalate" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">System escalates a task when an SLA timer fires (creation deadline, warning, or breach)</span></td>
+          <td><strong style="color:var(--color-primary);">sla-escalate</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-sla-escalate" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">System escalates a task when an SLA timer fires (creation deadline, warning, or breach)</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">System</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">escalated</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">escalated</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>!has(object.escalatedAt) || object.escalatedAt is null</code>:<ul style="margin:2px 0 0 14px;"><li>Record first escalation time; not overwritten on subsequent timer-triggered escalations <code>sets escalatedAt</code></li></ul></li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>If <code>has(request.reason) and request.reason is "sla_deadline_exceeded"</code>:<ul style="margin:2px 0 0 14px;"><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.sla_breached" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>sla_breached</a> — Emit a domain event recording the SLA deadline breach for federal compliance reporting</li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.escalated" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>escalated</a> — Emit a domain event recording the automatic escalation</li></ul></li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">escalated</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">escalated</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>If <code>!has(object.escalatedAt) || object.escalatedAt is null</code>:<ul style="margin:2px 0 0 14px;"><li>Record first escalation time; not overwritten on subsequent timer-triggered escalations <code>sets escalatedAt</code></li></ul></li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>If <code>has(request.reason) and request.reason is "sla_deadline_exceeded"</code>:<ul style="margin:2px 0 0 14px;"><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.sla_breached" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>sla_breached</a> — Emit a domain event recording the SLA deadline breach for federal compliance reporting</li></ul><br>Else:<ul style="margin:2px 0 0 14px;"><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.escalated" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>escalated</a> — Emit a domain event recording the automatic escalation</li></ul></li></ul></td>
         </tr><tr id="action-task-auto-cancel">
-          <td><strong style="color:#2B1A78;">auto-cancel</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-auto-cancel" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">System cancels a client-blocked task after 30 days without a response</span></td>
+          <td><strong style="color:var(--color-primary);">auto-cancel</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-auto-cancel" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">System cancels a client-blocked task after 30 days without a response</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">System</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">awaiting_client</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #E9CCBE;background:#F7EDE8;color:#5a5050;">cancelled</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Record when the task was automatically cancelled <code>sets cancelledAt</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.cancelled" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>cancelled</a> — Emit a domain event recording the automatic cancellation</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">awaiting_client</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-accent-warm);background:var(--color-accent-warm-lighter);color:#5a5050;">cancelled</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Record when the task was automatically cancelled <code>sets cancelledAt</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.cancelled" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>cancelled</a> — Emit a domain event recording the automatic cancellation</li></ul></td>
         </tr><tr id="action-task-submit-for-review">
-          <td><strong style="color:#2B1A78;">submit-for-review</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-submit-for-review" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Worker submits a completed task to a supervisor for review and approval</span></td>
+          <td><strong style="color:var(--color-primary);">submit-for-review</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-submit-for-review" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Worker submits a completed task to a supervisor for review and approval</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Case Worker, Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">escalated</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending_review</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.submitted_for_review" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>submitted_for_review</a> — Emit a domain event recording the submission for review</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span><span style="color:#aaa;font-size:10px;">or</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">escalated</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending_review</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.submitted_for_review" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>submitted_for_review</a> — Emit a domain event recording the submission for review</li></ul></td>
         </tr><tr id="action-task-approve">
-          <td><strong style="color:#2B1A78;">approve</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-approve" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Supervisor approves a submitted task and records the final outcome</span></td>
+          <td><strong style="color:var(--color-primary);">approve</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-approve" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Supervisor approves a submitted task and records the final outcome</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending_review</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #b2e8e2;background:#E2F9F6;color:#006152;">completed</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Record when work was approved and completed <code>sets completedAt</code></li><li>Store the outcome from the supervisor's approval <code>sets outcome</code></li><li>Store optional notes from the supervisor <code>sets completionNotes</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.approved" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>approved</a> — Emit a domain event recording the approval</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending_review</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #b2e8e2;background:var(--color-success-lighter);color:var(--color-success);">completed</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Record when work was approved and completed <code>sets completedAt</code></li><li>Store the outcome from the supervisor's approval <code>sets outcome</code></li><li>Store optional notes from the supervisor <code>sets completionNotes</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.approved" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>approved</a> — Emit a domain event recording the approval</li></ul></td>
         </tr><tr id="action-task-return-to-worker">
-          <td><strong style="color:#2B1A78;">return-to-worker</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-return-to-worker" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Supervisor sends a review-pending task back to the worker with feedback</span></td>
+          <td><strong style="color:var(--color-primary);">return-to-worker</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-return-to-worker" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Supervisor sends a review-pending task back to the worker with feedback</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Supervisor</span></td>
-          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">pending_review</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:#FFF3E0;color:#8a5a00;">in_progress</span></span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.returned_to_worker" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>returned_to_worker</a> — Emit a domain event recording the return for revision</li></ul></td>
+          <td><span style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;"><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">pending_review</span><span style="color:#aaa;padding:0 2px;">→</span><span style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid #ffd280;background:var(--color-warning-lighter);color:#8a5a00;">in_progress</span></span></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.returned_to_worker" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>returned_to_worker</a> — Emit a domain event recording the return for revision</li></ul></td>
         </tr><tr id="action-task-assign">
-          <td><strong style="color:#2B1A78;">assign</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-assign" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Supervisor reassigns a task to a specific caseworker or moves it to a different queue</span></td>
+          <td><strong style="color:var(--color-primary);">assign</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-assign" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Supervisor reassigns a task to a specific caseworker or moves it to a different queue</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Supervisor</span></td>
           <td><span style="color:#999;font-size:11px;">no state change</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Assign the task to the specified caseworker <code>sets assignedToId</code></li><li>Optionally move the task to a different queue <code>sets queueId</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.assigned" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>assigned</a> — Emit a domain event recording the assignment</li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Assign the task to the specified caseworker <code>sets assignedToId</code></li><li>Optionally move the task to a different queue <code>sets queueId</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.assigned" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>assigned</a> — Emit a domain event recording the assignment</li></ul></td>
         </tr><tr id="action-task-set-priority">
-          <td><strong style="color:#2B1A78;">set-priority</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-set-priority" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:#E6EBF9;border-color:#C2C0E8;color:#5650BE;">API →</a><br><span style="font-size:12px;color:#666;">Supervisor manually overrides the task priority</span></td>
+          <td><strong style="color:var(--color-primary);">set-priority</strong> <a data-pointer href="../api-reference/workflow.html#op-post-tasks-taskId-set-priority" title="View API endpoint" style="font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;background:var(--color-secondary-lighter);border-color:var(--color-secondary-light);color:var(--color-secondary);">API →</a><br><span style="font-size:12px;color:var(--color-base-light);">Supervisor manually overrides the task priority</span></td>
           <td style="white-space:nowrap;"><span style="font-size:12px;">Supervisor</span></td>
           <td><span style="color:#999;font-size:11px;">no state change</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Override the task priority <code>sets priority</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.priority_changed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>priority_changed</a> — Emit a domain event recording the priority change</li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Override the task priority <code>sets priority</code></li><li>Emit <a href="../event-catalog/workflow.html#event-workflow.task.priority_changed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>priority_changed</a> — Emit a domain event recording the priority change</li></ul></td>
         </tr></tbody>
           </table>
         </div>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Event Subscriptions</h4>
-        <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
+      <h4 id="machine-task-received" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-base-light);margin:1.5rem 0 0.625rem;">Events received</h4>
+        <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup>
               <col style="width:30%">
@@ -198,117 +259,130 @@
               <col style="width:50%">
             </colgroup>
             <thead><tr>
-              <th>Event</th><th>Published by</th><th>Handler steps</th>
+              <th>Event</th><th>Sent by</th><th>Handler steps</th>
             </tr></thead>
             <tbody><tr id="on-task-workflow.task.created">
-          <td><a href="../event-catalog/workflow.html#event-workflow.task.created" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>created</a></td>
-          <td><span style="font-size:11px;color:#666;">Endpoint:</span><br><a href="../api-reference/workflow.html#op-post-tasks">Workflow › POST /tasks</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>Schedule auto-escalation 72 business hours after task creation.</li><li>Schedule the SLA warning and breach timers when the task's SLA clocks set a deadline: on create, and on resume at the deadline the pause moved. Runs after the action's SLA clocks are updated.</li></ul></td>
+          <td><a href="../event-catalog/workflow.html#event-workflow.task.created" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>created</a></td>
+          <td><span style="font-size:11px;color:var(--color-base-light);">Endpoint:</span><br><a href="../api-reference/workflow.html#op-post-tasks">Workflow › POST /tasks</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li><li>Schedule auto-escalation 72 business hours after task creation.</li><li>Schedule the SLA warning and breach timers when the task's SLA clocks set a deadline: on create, and on resume at the deadline the pause moved. Runs after the action's SLA clocks are updated.</li></ul></td>
         </tr><tr id="on-task-workflow.task.updated">
-          <td><a href="../event-catalog/workflow.html#event-workflow.task.updated" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>updated</a></td>
-          <td><span style="font-size:11px;color:#666;">Endpoint:</span><br><a href="../api-reference/workflow.html#op-patch-tasks-taskId">Workflow › PATCH /tasks/{taskId}</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>this.data.changes.exists(c, c.field is "isExpedited" || c.field is "programType")</code>:<ul style="margin:2px 0 0 14px;"><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li></ul></li><li>If <code>this.data.changes.exists(c, c.field is "programType" || c.field is "queueId")</code>:<ul style="margin:2px 0 0 14px;"><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li></ul></li><li>If <code>this.data.changes.exists(c, c.field is "slaDeadline") and has(object.slaDeadline) and object.slaDeadline is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Schedule SLA warning escalation 48 hours before the task SLA deadline.</li><li>Schedule SLA breach escalation at the task SLA deadline.</li></ul></li></ul></td>
+          <td><a href="../event-catalog/workflow.html#event-workflow.task.updated" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>updated</a></td>
+          <td><span style="font-size:11px;color:var(--color-base-light);">Endpoint:</span><br><a href="../api-reference/workflow.html#op-patch-tasks-taskId">Workflow › PATCH /tasks/{taskId}</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>If <code>this.data.changes.exists(c, c.field is "isExpedited" || c.field is "programType")</code>:<ul style="margin:2px 0 0 14px;"><li>Set expedited priority (1) when the task is flagged as expedited; otherwise set normal priority (3).</li></ul></li><li>If <code>this.data.changes.exists(c, c.field is "programType" || c.field is "queueId")</code>:<ul style="margin:2px 0 0 14px;"><li>Route SNAP-only tasks to the SNAP intake queue; falls through to the general queue for multi-program or non-SNAP tasks. For tasks linked to an application, SNAP is determined by the application's program list; for standalone tasks, it is determined by the task's programType field.</li></ul></li><li>If <code>this.data.changes.exists(c, c.field is "slaDeadline") and has(object.slaDeadline) and object.slaDeadline is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Schedule SLA warning escalation 48 hours before the task SLA deadline.</li><li>Schedule SLA breach escalation at the task SLA deadline.</li></ul></li></ul></td>
         </tr><tr id="on-task-workflow.task.creation_deadline">
-          <td><a href="../event-catalog/workflow.html#event-workflow.task.creation_deadline" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>creation_deadline</a></td>
+          <td><a href="../event-catalog/workflow.html#event-workflow.task.creation_deadline" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>creation_deadline</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Auto-escalate after 72h creation deadline <code>POST workflow/tasks/$this.subject/sla-escalate</code></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Auto-escalate after 72h creation deadline <code>POST workflow/tasks/$this.subject/sla-escalate</code></li></ul></td>
         </tr><tr id="on-task-workflow.task.sla_warning">
-          <td><a href="../event-catalog/workflow.html#event-workflow.task.sla_warning" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>sla_warning</a></td>
+          <td><a href="../event-catalog/workflow.html#event-workflow.task.sla_warning" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>sla_warning</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Auto-escalate 48h before SLA deadline <code>POST workflow/tasks/$this.subject/sla-escalate</code></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Auto-escalate 48h before SLA deadline <code>POST workflow/tasks/$this.subject/sla-escalate</code></li></ul></td>
         </tr><tr id="on-task-workflow.task.sla_breach">
-          <td><a href="../event-catalog/workflow.html#event-workflow.task.sla_breach" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>sla_breach</a></td>
+          <td><a href="../event-catalog/workflow.html#event-workflow.task.sla_breach" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>sla_breach</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Escalate and record SLA breach at deadline <code>POST workflow/tasks/$this.subject/sla-escalate</code></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Escalate and record SLA breach at deadline <code>POST workflow/tasks/$this.subject/sla-escalate</code></li></ul></td>
         </tr><tr id="on-task-workflow.task.client_timeout">
-          <td><a href="../event-catalog/workflow.html#event-workflow.task.client_timeout" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>client_timeout</a></td>
+          <td><a href="../event-catalog/workflow.html#event-workflow.task.client_timeout" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>client_timeout</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Auto-cancel after 30 days client unresponsive <code>POST workflow/tasks/$this.subject/auto-cancel</code></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Auto-cancel after 30 days client unresponsive <code>POST workflow/tasks/$this.subject/auto-cancel</code></li></ul></td>
         </tr><tr id="on-task-workflow.task.verification_timeout">
-          <td><a href="../event-catalog/workflow.html#event-workflow.task.verification_timeout" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>verification_timeout</a></td>
+          <td><a href="../event-catalog/workflow.html#event-workflow.task.verification_timeout" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>verification_timeout</a></td>
           <td><span style="color:#999;font-size:11px;">nothing in these contracts</span></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Auto-resume after 7 days verification timeout; passes timer event ID as causationid <code>POST workflow/tasks/$this.subject/auto-resume</code></li></ul></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Auto-resume after 7 days verification timeout; passes timer event ID as causationid <code>POST workflow/tasks/$this.subject/auto-resume</code></li></ul></td>
         </tr><tr id="on-task-eligibility.determination.expedited">
-          <td><a href="../event-catalog/eligibility.html#event-eligibility.determination.expedited" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">eligibility.<wbr>determination.<wbr>expedited</a></td>
-          <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/eligibility.html#action-determination-flag-expedited">Eligibility › Determination › flag-expedited</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>task is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>PATCH workflow/tasks/$task.id</code> with isExpedited</li></ul></li></ul></td>
+          <td><a href="../event-catalog/eligibility.html#event-eligibility.determination.expedited" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">eligibility.<wbr>determination.<wbr>expedited</a></td>
+          <td><span style="font-size:11px;color:var(--color-base-light);">State machine action:</span><br><a href="../state-machine-docs/eligibility.html#action-determination-flag-expedited">Eligibility › Determination › flag-expedited</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>If <code>task is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Call <code>PATCH workflow/tasks/$task.id</code> with isExpedited</li></ul></li></ul></td>
         </tr><tr id="on-task-intake.application.submitted">
-          <td><a href="../event-catalog/intake.html#event-intake.application.submitted" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>submitted</a></td>
-          <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/intake.html#action-application-submit">Intake › Application › submit</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>Create an intake review task when an application is submitted <code>POST workflow/tasks</code></li></ul></td>
+          <td><a href="../event-catalog/intake.html#event-intake.application.submitted" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">intake.<wbr>application.<wbr>submitted</a></td>
+          <td><span style="font-size:11px;color:var(--color-base-light);">State machine action:</span><br><a href="../state-machine-docs/intake.html#action-application-submit">Intake › Application › submit</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>Create an intake review task when an application is submitted <code>POST workflow/tasks</code></li></ul></td>
         </tr><tr id="on-task-intake.application.closed">
-          <td><a href="../event-catalog/intake.html#event-intake.application.closed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>closed</a></td>
-          <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/intake.html#action-application-approve-determination">Intake › Application › approve-determination</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>reviewTask is not null and reviewTask.status is "pending_review"</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the caseworker task that was awaiting supervisor approval <code>POST workflow/tasks/$reviewTask.id/approve</code></li></ul></li><li>If <code>reviewTask is not null and reviewTask.status is "in_progress"</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the active caseworker task on application close <code>POST workflow/tasks/$reviewTask.id/complete</code></li></ul></li><li>If <code>reviewTask is not null and reviewTask.status is "pending"</code>:<ul style="margin:2px 0 0 14px;"><li>Cancel the unclaimed caseworker task when the application was auto-determined at submission <code>POST workflow/tasks/$reviewTask.id/cancel</code></li></ul></li><li>If <code>approvalTask is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the supervisor approval task <code>POST workflow/tasks/$approvalTask.id/complete</code></li></ul></li></ul></td>
+          <td><a href="../event-catalog/intake.html#event-intake.application.closed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">intake.<wbr>application.<wbr>closed</a></td>
+          <td><span style="font-size:11px;color:var(--color-base-light);">State machine action:</span><br><a href="../state-machine-docs/intake.html#action-application-approve-determination">Intake › Application › approve-determination</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>If <code>reviewTask is not null and reviewTask.status is "pending_review"</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the caseworker task that was awaiting supervisor approval <code>POST workflow/tasks/$reviewTask.id/approve</code></li></ul></li><li>If <code>reviewTask is not null and reviewTask.status is "in_progress"</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the active caseworker task on application close <code>POST workflow/tasks/$reviewTask.id/complete</code></li></ul></li><li>If <code>reviewTask is not null and reviewTask.status is "pending"</code>:<ul style="margin:2px 0 0 14px;"><li>Cancel the unclaimed caseworker task when the application was auto-determined at submission <code>POST workflow/tasks/$reviewTask.id/cancel</code></li></ul></li><li>If <code>approvalTask is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the supervisor approval task <code>POST workflow/tasks/$approvalTask.id/complete</code></li></ul></li></ul></td>
         </tr><tr id="on-task-intake.application.approval_needed">
-          <td><a href="../event-catalog/intake.html#event-intake.application.approval_needed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>approval_needed</a></td>
-          <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/intake.html#action-application-submit-for-approval">Intake › Application › submit-for-approval</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>reviewTask is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Move caseworker task to pending_review while supervisor reviews the determination <code>POST workflow/tasks/$reviewTask.id/submit-for-review</code></li></ul></li><li>Create a supervisor approval task <code>POST workflow/tasks</code></li></ul></td>
+          <td><a href="../event-catalog/intake.html#event-intake.application.approval_needed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">intake.<wbr>application.<wbr>approval_needed</a></td>
+          <td><span style="font-size:11px;color:var(--color-base-light);">State machine action:</span><br><a href="../state-machine-docs/intake.html#action-application-submit-for-approval">Intake › Application › submit-for-approval</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>If <code>reviewTask is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Move caseworker task to pending_review while supervisor reviews the determination <code>POST workflow/tasks/$reviewTask.id/submit-for-review</code></li></ul></li><li>Create a supervisor approval task <code>POST workflow/tasks</code></li></ul></td>
         </tr><tr id="on-task-intake.application.determination_rejected">
-          <td><a href="../event-catalog/intake.html#event-intake.application.determination_rejected" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">intake.<wbr>application.<wbr>determination_rejected</a></td>
-          <td><span style="font-size:11px;color:#666;">State machine action:</span><br><a href="../state-machine-docs/intake.html#action-application-reject-determination">Intake › Application › reject-determination</a></td>
-          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:#666;"><li>If <code>reviewTask is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Return the caseworker task to in_progress for revision <code>POST workflow/tasks/$reviewTask.id/return-to-worker</code></li></ul></li><li>If <code>approvalTask is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the supervisor approval task with a rejected outcome <code>POST workflow/tasks/$approvalTask.id/complete</code></li></ul></li></ul></td>
+          <td><a href="../event-catalog/intake.html#event-intake.application.determination_rejected" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">intake.<wbr>application.<wbr>determination_rejected</a></td>
+          <td><span style="font-size:11px;color:var(--color-base-light);">State machine action:</span><br><a href="../state-machine-docs/intake.html#action-application-reject-determination">Intake › Application › reject-determination</a></td>
+          <td><ul style="margin:4px 0 0 16px;font-size:12px;color:var(--color-base-light);"><li>If <code>reviewTask is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Return the caseworker task to in_progress for revision <code>POST workflow/tasks/$reviewTask.id/return-to-worker</code></li></ul></li><li>If <code>approvalTask is not null</code>:<ul style="margin:2px 0 0 14px;"><li>Complete the supervisor approval task with a rejected outcome <code>POST workflow/tasks/$approvalTask.id/complete</code></li></ul></li></ul></td>
         </tr></tbody>
           </table>
         </div>
-      <h4 style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#666;margin:1.5rem 0 0.625rem;">Publishes</h4>
-        <div style="background:#FFFFFF;border:1px solid #E9CCBE;border-radius:6px;overflow:hidden;">
+      <h4 id="machine-task-sent" style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--color-base-light);margin:1.5rem 0 0.625rem;">Events sent</h4>
+        <div style="background:#FFFFFF;border:1px solid var(--color-accent-warm);border-radius:6px;overflow:hidden;">
           <table style="table-layout:fixed;">
             <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
-            <thead><tr><th>Event</th><th>Published by</th></tr></thead>
+            <thead><tr><th>Event</th><th>Sent by</th></tr></thead>
             <tbody><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.approved" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>approved</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.approved" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>approved</a></td>
               <td style="font-size:12px;"><a href="#action-task-approve">approve</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.assigned" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>assigned</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.assigned" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>assigned</a></td>
               <td style="font-size:12px;"><a href="#action-task-assign">assign</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.awaiting_client" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>awaiting_client</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.awaiting_client" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>awaiting_client</a></td>
               <td style="font-size:12px;"><a href="#action-task-await-client">await-client</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.awaiting_verification" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>awaiting_verification</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.awaiting_verification" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>awaiting_verification</a></td>
               <td style="font-size:12px;"><a href="#action-task-await-verification">await-verification</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.cancelled" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>cancelled</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.cancelled" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>cancelled</a></td>
               <td style="font-size:12px;"><a href="#action-task-cancel">cancel</a><br><a href="#action-task-auto-cancel">auto-cancel</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.claimed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>claimed</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.claimed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>claimed</a></td>
               <td style="font-size:12px;"><a href="#action-task-claim">claim</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.completed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>completed</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.completed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>completed</a></td>
               <td style="font-size:12px;"><a href="#action-task-complete">complete</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.de_escalated" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>de_escalated</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.de_escalated" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>de_escalated</a></td>
               <td style="font-size:12px;"><a href="#action-task-de-escalate">de-escalate</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.escalated" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>escalated</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.escalated" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>escalated</a></td>
               <td style="font-size:12px;"><a href="#action-task-escalate">escalate</a><br><a href="#action-task-sla-escalate">sla-escalate</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.priority_changed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>priority_changed</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.priority_changed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>priority_changed</a></td>
               <td style="font-size:12px;"><a href="#action-task-set-priority">set-priority</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.released" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>released</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.released" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>released</a></td>
               <td style="font-size:12px;"><a href="#action-task-release">release</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.reopened" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>reopened</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.reopened" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>reopened</a></td>
               <td style="font-size:12px;"><a href="#action-task-reopen">reopen</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.resumed" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>resumed</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.resumed" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>resumed</a></td>
               <td style="font-size:12px;"><a href="#action-task-resume">resume</a><br><a href="#action-task-auto-resume">auto-resume</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.returned_to_worker" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>returned_to_worker</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.returned_to_worker" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>returned_to_worker</a></td>
               <td style="font-size:12px;"><a href="#action-task-return-to-worker">return-to-worker</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.sla_breached" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>sla_breached</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.sla_breached" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>sla_breached</a></td>
               <td style="font-size:12px;"><a href="#action-task-sla-escalate">sla-escalate</a></td>
             </tr><tr>
-              <td><a href="../event-catalog/workflow.html#event-workflow.task.submitted_for_review" style="font-family:monospace;font-size:12px;background:#F7EDE8;padding:1px 5px;border-radius:3px;border:1px solid #E9CCBE;color:#5650BE;text-decoration:none;">workflow.<wbr>task.<wbr>submitted_for_review</a></td>
+              <td><a href="../event-catalog/workflow.html#event-workflow.task.submitted_for_review" style="font-family:var(--font-mono);font-size:12px;background:var(--color-accent-warm-lighter);padding:1px 5px;border-radius:3px;border:1px solid var(--color-accent-warm);color:var(--color-secondary);text-decoration:none;">workflow.<wbr>task.<wbr>submitted_for_review</a></td>
               <td style="font-size:12px;"><a href="#action-task-submit-for-review">submit-for-review</a></td>
             </tr></tbody>
           </table>
         </div>
     </section></div>
+    </main>
+  </div>
   <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
     document.querySelectorAll('[data-expand-id]').forEach(btn => {
       const target = document.getElementById(btn.getAttribute('data-expand-id'));
       if (!target) return;
@@ -319,6 +393,205 @@
         if (ch) ch.textContent = visible ? '▶' : '▼';
       });
     });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        if (content && event.target.closest?.('a[href^="#"]')) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
     
   </script>
 <!-- the site's environments -->
@@ -332,8 +605,8 @@
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;

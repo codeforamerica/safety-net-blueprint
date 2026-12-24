@@ -6,7 +6,7 @@ export type ClientOptions = {
 
 export type DecisionSupportSuggestionCreatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -41,7 +41,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -67,17 +67,17 @@ export type DecisionSupportSuggestionCreatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -95,14 +95,16 @@ export type DecisionSupportSuggestionCreatedEvent = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -138,6 +140,8 @@ export type DecisionSupportSuggestionCreatedEvent = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -164,6 +168,8 @@ export type DecisionSupportSuggestionCreatedEvent = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -212,6 +218,8 @@ export type DecisionSupportSuggestionCreatedEvent = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -238,6 +246,8 @@ export type DecisionSupportSuggestionCreatedEvent = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -264,14 +274,16 @@ export type DecisionSupportSuggestionCreatedEvent = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -307,7 +319,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -316,7 +328,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -362,7 +374,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
 
 export type DecisionSupportSuggestionAcceptedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -397,7 +409,7 @@ export type DecisionSupportSuggestionAcceptedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -423,17 +435,17 @@ export type DecisionSupportSuggestionAcceptedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -449,7 +461,7 @@ export type DecisionSupportSuggestionAcceptedEvent = {
 
 export type DecisionSupportSuggestionRefusedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -484,7 +496,7 @@ export type DecisionSupportSuggestionRefusedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -510,17 +522,17 @@ export type DecisionSupportSuggestionRefusedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -534,6 +546,8 @@ export type DecisionSupportSuggestionRefusedEvent = {
     type: 'decision-support.suggestion.refused';
     data: {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -560,6 +574,8 @@ export type DecisionSupportSuggestionRefusedEvent = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -575,6 +591,8 @@ export type DecisionSupportSuggestionRefusedEvent = {
             };
         };
         /**
+         * CallError
+         *
          * Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
          *
          */
@@ -603,7 +621,7 @@ export type DecisionSupportSuggestionRefusedEvent = {
 
 export type DecisionSupportSuggestionDismissedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -638,7 +656,7 @@ export type DecisionSupportSuggestionDismissedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -664,17 +682,17 @@ export type DecisionSupportSuggestionDismissedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -690,7 +708,7 @@ export type DecisionSupportSuggestionDismissedEvent = {
 
 export type DecisionSupportSuggestionExpiredEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -725,7 +743,7 @@ export type DecisionSupportSuggestionExpiredEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -751,17 +769,17 @@ export type DecisionSupportSuggestionExpiredEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -777,7 +795,7 @@ export type DecisionSupportSuggestionExpiredEvent = {
 
 export type DecisionSupportSuggestionSuggestionExpiryEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -812,7 +830,7 @@ export type DecisionSupportSuggestionSuggestionExpiryEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -838,17 +856,17 @@ export type DecisionSupportSuggestionSuggestionExpiryEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -861,13 +879,15 @@ export type DecisionSupportSuggestionSuggestionExpiryEvent = {
 } & {
     type: 'decision-support.suggestion.suggestion_expiry';
     /**
+     * TimerCallbackEvent
+     *
      * Payload delivered by the timer service when a timer expires. Contains
      * callback.data from the original platform.timer.requested event, passed
      * through unchanged, with timerId added by the timer service.
      *
      * The timer service adds nothing to the payload but timerId. The event name
      * is the domain-specific name from callback.event in the original request
-     * (e.g., workflow.task.creation_deadline), not a generic scheduler.timer.fired
+     * (e.g., tickets.ticket.response_deadline), not a generic scheduler.timer.fired
      * event.
      *
      * The callback's envelope carries the timer request's subject, the record the
@@ -885,7 +905,7 @@ export type DecisionSupportSuggestionSuggestionExpiryEvent = {
 
 export type DecisionSupportSuggestionCreatedEventWritable = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
@@ -920,7 +940,7 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -946,17 +966,17 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
@@ -974,14 +994,16 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -1008,6 +1030,8 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -1034,6 +1058,8 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -1067,14 +1093,16 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -1101,7 +1129,7 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -1110,7 +1138,7 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**

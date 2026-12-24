@@ -8,19 +8,18 @@
  *
  * Beside each operation's docs, a column holds the request, ready to send
  * once the operation is open: a box for each parameter, path ids filled from
- * the records the mock holds, an Example list, and the request as curl or as
- * a call through the generated TypeScript client, whose body is edited in
- * place. Send sits in that code, and what comes back is the first of the
- * response tabs, beside the documented ones. A rules endpoint has a third
- * tab, the client's local evaluation, which Run evaluates in the page. Who is calling is one setting
- * for the page, shown and changed in any operation. The control panel
- * (control-panel.js) shows the page's mock and starts it over.
+ * the records the mock holds, an Example list, and the operation's code
+ * samples, which the docs show, filled in with the request
+ * (lib/fill-sample.js), whose body is edited in place. Send sits under them,
+ * and what comes back is the first of the response tabs, beside the
+ * documented ones. Who is calling is one setting for the page, shown and
+ * changed in any operation. The control panel (control-panel.js) shows the
+ * page's mock and starts it over.
  */
 
 import { extract } from '@codeforamerica/blueprint-core/browser';
-import { evaluate } from '@codeforamerica/blueprint-rules-engine';
 import { loadResults, saveResults } from './records.js';
-import { startMock } from './start-mock.js';
+import { startMock, ORIGIN } from './start-mock.js';
 import { loggedFetch } from './activity.js';
 import { tryView } from './try-view.js';
 import { hostMock, mockChanged, showInActivity } from './control-panel.js';
@@ -28,10 +27,11 @@ import { combobox, COMBO_STYLE } from './combobox.js';
 import { routingInUse, entryFor, destinationOf } from './routing.js';
 import { inSandbox } from './environments.js';
 import { signInPrompt, ADAPTER_STYLE } from './adapter-panel.js';
-import { signIn } from './sign-in.js';
+import { signIn, schemeFor } from './sign-in.js';
 import { followedInto } from './references.js';
+import { shellQuote } from '../lib/curl.js';
+import { fillSample } from '../lib/fill-sample.js';
 
-const ORIGIN = 'http://mock.invalid';
 const MANAGED = new Set(['id', 'createdAt', 'updatedAt', 'status', '_links']);
 
 const el = (tag, text = '', className = '') => {
@@ -44,91 +44,10 @@ const el = (tag, text = '', className = '') => {
 /** The server prefix an OpenAPI document's paths hang off, as the mock serves them. */
 const basePathOf = (doc) => doc.model.servers[0]?.base ?? '';
 
-/** The server a snippet calls: the API's address in this environment. */
-const serverOf = (doc) => (doc.model.servers[0]?.url ?? '').replace(/\/$/, '');
-
-/** The namespace the generated client exports a document's operations under: its domain's, camelCased, since a domain has one client with all of its APIs. */
-const namespaceOf = (doc) => (doc.domain ?? '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-
-/** TypeScript to write as it is, not as a value: a variable's name. */
-class Code { constructor(code) { this.code = code; } }
-
-/** A value as TypeScript source: names unquoted where they can be, strings in single quotes. */
-const tsValue = (value, indent = '') => {
-  const inner = `${indent}  `;
-  if (value instanceof Code) return value.code;
-  if (Array.isArray(value)) {
-    return value.length ? `[\n${value.map((v) => inner + tsValue(v, inner)).join(',\n')},\n${indent}]` : '[]';
-  }
-  if (value && typeof value === 'object') {
-    const entries = Object.entries(value);
-    if (!entries.length) return '{}';
-    const key = (k) => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : `'${k.replace(/'/g, "\\'")}'`);
-    return `{\n${entries.map(([k, v]) => (v instanceof Code && v.code === k ? `${inner}${k}` : `${inner}${key(k)}: ${tsValue(v, inner)}`)).join(',\n')},\n${indent}}`;
-  }
-  return typeof value === 'string' ? `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'` : JSON.stringify(value);
-};
-
-/** A word for a shell, in single quotes. */
-const shellQuote = (text) => `'${String(text).replace(/'/g, `'\\''`)}'`;
-
 /**
- * The same request written two ways, for running it somewhere other than
- * this page: curl, and a call through the generated TypeScript client.
- * With `bodyMark`, the body is left as that mark, for the page to put an
- * editable body in its place.
- */
-const snippets = ({ doc, method, operationId, request, bodyMark, local, constants = new Map(), exampleQuery = null }) => {
-  const { path, query, headers, body, type } = request;
-  const parsed = (() => { try { return body === undefined ? undefined : JSON.parse(body); } catch { return undefined; } })();
-  const namespace = namespaceOf(doc);
-  // A parameter whose values the client exports as a constant is set from
-  // it, in a variable of its own, with the choices beside it.
-  const lead = [];
-  const fromConstants = (where, values) => Object.fromEntries(Object.entries(values).map(([name, value]) => {
-    const constant = constants.get(`${where}:${name}`);
-    const placeholder = /^<.*>$/.test(value);
-    if (!constant || (!placeholder && !constant.values.includes(value))) return [name, value];
-    const at = `${namespace}.${constant.name}`;
-    lead.push(`// ${name} is one of ${at}: ${constant.values.map(constKey).join(', ')}`,
-      `const ${name} = ${at}.${constKey(placeholder ? constant.values[0] : value)};`);
-    return [name, new Code(name)];
-  }));
-  // A search is easier built with the client's helpers than written by hand.
-  if (exampleQuery) lead.push(`// To search, build q with the client's helpers, like:`, `// import { q, search } from './generated';`, `// q(${exampleQuery})`, '');
-  const pathArgs = fromConstants('path', path);
-  const queryArgs = fromConstants('query', query);
-  const args = [];
-  if (Object.keys(path).length) args.push(`path: ${tsValue(pathArgs, '  ')}`);
-  if (Object.keys(query).length) args.push(`query: ${tsValue(queryArgs, '  ')}`);
-  if (Object.keys(headers).length) args.push(`headers: ${tsValue(headers, '  ')}`);
-  if (body !== undefined) args.push(`body: ${bodyMark ?? (parsed === undefined ? body.trim() : tsValue(parsed, '  '))}`);
-  const typescript = `import { ${namespace} } from './generated'; // where you generated the client
-
-${lead.length ? `${lead.join('\n').replace(/\n+$/, '')}\n\n` : ''}const response = await ${namespace}.${operationId}(${args.length ? `{\n${args.map((a) => `  ${a},`).join('\n')}\n}` : ''});`;
-
-  const filled = Object.entries(path).reduce((at, [name, value]) => at.replace(`{${name}}`, /^<.*>$/.test(value) ? value : encodeURIComponent(value)), request.template);
-  const search = new URLSearchParams(query).toString();
-  const lines = [`curl${method === 'GET' ? '' : ` -X ${method}`} ${shellQuote(serverOf(doc) + filled + (search ? `?${search}` : ''))}`];
-  for (const [name, value] of Object.entries(headers)) lines.push(`  -H ${shellQuote(`${name}: ${value}`)}`);
-  if (body !== undefined) {
-    lines.push(`  -H ${shellQuote(`Content-Type: ${type}`)}`);
-    lines.push(`  -d ${bodyMark ? `'${bodyMark}'` : shellQuote(parsed === undefined ? body : JSON.stringify(parsed, null, 2))}`);
-  }
-  const written = { typescript, curl: lines.join(' \\\n') };
-  // A ruleset's evaluation, run in the caller's own code by the client.
-  if (local) {
-    written.local = `import { ${local.namespace} } from './generated'; // where you generated the client
-
-const result = ${local.namespace}.Rules.${local.ruleset}.evaluate(${bodyMark ?? (parsed === undefined ? (body ?? '{}').trim() : tsValue(parsed))});`;
-  }
-  return written;
-};
-
-/**
- * The ruleset an operation evaluates, when it is a rules endpoint: the
- * domain's rules document names the path, and the compiled graph is what the
- * client's `Rules.<ruleset>.evaluate` runs. Null for any other operation.
+ * The name of the ruleset an operation evaluates, when it is a rules
+ * endpoint: the domain's rules document names the path. Null for any other
+ * operation.
  */
 const rulesetOf = (docs, op) => {
   const domain = op.doc.content?.info?.['x-domain'];
@@ -136,9 +55,7 @@ const rulesetOf = (docs, op) => {
   for (const doc of docs) {
     if (doc.content?.domain !== domain || !doc.content?.rulesets) continue;
     for (const [name, ruleset] of Object.entries(doc.content.rulesets)) {
-      if (ruleset?.endpoint?.path !== template) continue;
-      const graph = docs.find((d) => d.type === 'graph' && d.content?.domain === domain && d.content?.ruleset === name)?.content;
-      if (graph) return { name, graph, namespace: domain.replace(/-([a-z])/g, (_, c) => c.toUpperCase()) };
+      if (ruleset?.endpoint?.path === template) return name;
     }
   }
   return null;
@@ -163,9 +80,6 @@ const firstOf = async (response, ms) => {
   return text;
 };
 
-/** A value's key in the client's constant for its enum: in_person → IN_PERSON. */
-const constKey = (value) => String(value).toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
-
 /**
  * The constant the generated client exports for a parameter's values: a
  * string enum its schema references by name, such as
@@ -179,34 +93,6 @@ const enumConstantOf = (doc, param) => {
   return schema?.type === 'string' && Array.isArray(schema.enum) && schema.enum.length
     ? { name: ref.split('/').pop(), values: schema.enum.map(String) }
     : null;
-};
-
-/**
- * An example search for an operation that takes `q`, written with the
- * client's helpers: a field of the listed resource with fixed values, and a
- * date-time one, so it shows two helpers combined. Placeholders when the
- * resource has neither. Null when the operation takes no `q`.
- */
-const exampleSearch = (doc, op, takesQ) => {
-  if (!takesQ) return null;
-  const listed = local(doc, op.operation.responses?.['200']?.content?.['application/json']?.schema);
-  const item = local(doc, propertiesOf(doc, listed).items?.items);
-  const fields = Object.entries(propertiesOf(doc, item)).map(([name, schema]) => [name, local(doc, schema) ?? {}]);
-  const fixed = fields.find(([, schema]) => schema.type === 'string' && Array.isArray(schema.enum) && schema.enum.length);
-  const dated = fields.find(([, schema]) => schema.type === 'string' && schema.format === 'date-time');
-  const parts = [
-    ...(fixed ? [`search.eq('${fixed[0]}', '${fixed[1].enum[0]}')`] : []),
-    ...(dated ? [`search.gte('${dated[0]}', '2024-01-01')`] : []),
-  ];
-  return parts.length ? parts.join(', ') : `search.eq('<field>', '<value>')`;
-};
-
-/** A schema's properties, through `allOf` and same-document `$ref`s. */
-const propertiesOf = (doc, schema, seen = new Set()) => {
-  const node = local(doc, schema);
-  if (!node || typeof node !== 'object' || seen.has(node)) return {};
-  seen.add(node);
-  return Object.assign({}, ...(node.allOf ?? []).map((part) => propertiesOf(doc, part, seen)), node.properties ?? {});
 };
 
 /** A `$ref`, followed into another document of the set when it points there. */
@@ -293,7 +179,7 @@ const startingBodies = (docs, examples, op) => {
   const ruleset = rulesetOf(docs, op);
   if (ruleset) {
     const domain = op.doc.content?.info?.['x-domain'];
-    const declared = docs.flatMap((doc) => (doc.content?.domain === domain ? doc.content?.rulesets?.[ruleset.name]?.examples ?? [] : []));
+    const declared = docs.flatMap((doc) => (doc.content?.domain === domain ? doc.content?.rulesets?.[ruleset]?.examples ?? [] : []));
     const listed = declared.filter((example) => example?.inputs).map((example, i) => ({ name: example.description ?? `Example ${i + 1}`, value: example.inputs }));
     if (listed.length) return [...listed, { name: 'Empty', value: {} }];
   }
@@ -328,34 +214,27 @@ const STYLE = `
   html[data-try-it="on"] .trying .op-body { grid-template-columns: minmax(0, 1fr) !important; }
   html[data-try-it="on"] .trying:not(.docs-open) .op-docs > :not(.op-desc):not(.try-docs) { display: none; }
   html[data-try-it="on"] .trying:not(.docs-open) .resp-tab:not(.sent),
-  html[data-try-it="on"] .trying:not(.docs-open) .resp-panel:not([data-resp="sent"]):not([data-resp="local"]),
+  html[data-try-it="on"] .trying:not(.docs-open) .resp-panel:not([data-resp="sent"]),
   html[data-try-it="on"] .trying:not(.docs-open) .responses-section:not(:has(.resp-tab.sent)) { display: none; }
-  .try-docs { font: 600 12px system-ui, sans-serif; color: #2B1A78; background: none; border: 0; padding: 4px 0; cursor: pointer; }
+  .try-docs { font: 600 12px var(--font-sans); color: var(--color-primary); background: none; border: 0; padding: 4px 0; cursor: pointer; }
   .try-params .row { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: 8px; align-items: center; padding: 3px 0; }
-  .try-params label { font: 600 12px monospace; color: #333; }
-  .try-params label span { font: 400 11px sans-serif; color: #888; margin-left: 4px; }
-  .try-params input, .try-body textarea, .try-body select { font: 12px monospace; padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
+  .try-params label { font: 600 12px var(--font-mono); color: #333; }
+  .try-params label span { font: 400 11px var(--font-sans); color: #888; margin-left: 4px; }
+  .try-params input, .try-body textarea, .try-body select { font: 12px var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
   .try-body textarea { min-height: 9rem; resize: vertical; }
   .try-body .pick { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 11px; color: #555; }
   .try-body .pick select { width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; }
   .try-code .foot { display: flex; justify-content: flex-end; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
-  .try-code .send { font: 600 12px sans-serif; padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: #2B1A78; cursor: pointer; }
+  .try-code .send { font: 600 12px var(--font-sans); padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
   .try-code .send:disabled { opacity: .5; cursor: default; }
   .try-code .foot { gap: 8px; align-items: center; }
-  .try-code .real { font: 600 11px system-ui, sans-serif; color: #fff; background: #b45309; padding: 2px 8px; border-radius: 3px; }
-  .resp-tab.sent { font-family: sans-serif; }
-  .resp-panel .sent-activity { margin: 2px 0 6px; font-size: 12px; color: #555; } .resp-panel .sent-activity a { color: #5650BE; }
+  .try-code .real { font: 600 11px var(--font-sans); color: #fff; background: #b45309; padding: 2px 8px; border-radius: 3px; }
+  .resp-tab.sent { font-family:var(--font-sans); }
+  .resp-panel .sent-activity { margin: 2px 0 6px; font-size: 12px; color: #555; } .resp-panel .sent-activity a { color: var(--color-secondary); }
   .resp-panel .sent-status { font-weight: 700; } .resp-panel .sent-status.ok { color: #15803d; } .resp-panel .sent-status.bad { color: #b42318; }
-  .resp-panel .sent-headers { margin: 4px 0 0; font: 11px monospace; color: #555; }
+  .resp-panel .sent-headers { margin: 4px 0 0; font: 11px var(--font-mono); color: #555; }
   .resp-panel .sent-headers div { white-space: pre-wrap; word-break: break-all; }
   .resp-panel pre.sent-body { margin: 6px 0 0; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 22rem; overflow: auto; white-space: pre-wrap; font-size: 11px; }
-  .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
-  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
-  .try-code .tabs button { font: 600 11px sans-serif; padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
-  .try-code .tabs button.on { background: #2B1A78; color: #fff; }
-  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px monospace; }
-  .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
-  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 monospace; overflow: auto; max-height: 24rem; white-space: pre; }
   .try-params .caller-boxes { display: flex; gap: 6px; }
   .try-params .caller-boxes select { width: auto; }
 `;
@@ -433,8 +312,6 @@ export async function mountSendPanels({ contracts, version, scope }) {
     row.append(el('label', 'Calling as'), both);
     return row;
   };
-  // curl to start, on every page; a choice holds for the page's operations.
-  let snippetTab = 'curl';
 
   // ── The mock ─────────────────────────────────────────────────────────────
   let mock;
@@ -539,6 +416,11 @@ export async function mountSendPanels({ contracts, version, scope }) {
       const responses = side.querySelector(':scope > .responses-section');
       if (responses) responses.before(node); else side.append(node);
     };
+    // The request's form, ahead of the code samples it fills in, as the docs place them.
+    const placeForm = (node) => {
+      const samples = side.querySelector(':scope > .code-samples');
+      if (samples) samples.before(node); else place(node);
+    };
     if (!op || !body) continue;
     // With Try it on, the Try it view, its docs folded under the description.
     tryView(holder);
@@ -585,8 +467,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
       values.set(`${param.dataset.in}:${param.dataset.param}`, box);
     }
     form.prepend(el('h4', values.size ? 'Parameters' : 'Request', 'op-h'), callerRow());
-    place(form);
-    const searchExample = exampleSearch(op.doc, op, values.has('query:q'));
+    placeForm(form);
     const pathNames = [...op.path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
     const pathBox = (name) => values.get(`path:${name}`);
     /** The path before a parameter, with the ids in it filled in, and the first of them with no value. */
@@ -643,7 +524,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
       }
       if (row.childElementCount) editor.append(row);
       editor.append(bodyBox);
-      if (editor.childElementCount) place(editor);
+      if (editor.childElementCount) placeForm(editor);
     }
 
     // The request the form describes, read the same way for Send and the snippets.
@@ -665,85 +546,86 @@ export async function mountSendPanels({ contracts, version, scope }) {
       return { template: op.path.slice(basePathOf(op.doc).length), path, query, headers, body: bodyBox ? bodyBox.value : undefined, type: mediaTypeOf(op) };
     };
 
-    // The same request as code, before the responses: what Send would do,
-    // written to run against the contract's server.
-    const code = el('div', '', 'try-code');
-    const tabs = el('div', '', 'tabs');
-    const ruleset = rulesetOf(docs, op);
-    const localCall = ruleset ? { namespace: ruleset.namespace, ruleset: ruleset.name } : undefined;
-    // No generated client calls a document outside the contracts: curl only.
-    const tabButtons = { curl: el('button', 'curl'), typescript: el('button', 'TypeScript') };
-    if (localCall) tabButtons.local = el('button', 'TypeScript (local)');
-    // The tab chosen on another operation, unless this one doesn't have it.
-    const tabOf = () => (tabButtons[snippetTab] ? snippetTab : (tabButtons.typescript ? 'typescript' : 'curl'));
-    const copy = el('button', 'Copy', 'copy');
-    const pre = el('pre');
-    const target = el('span', '', 'target');
+    // The operation's code samples, as the docs show them, filled in with
+    // the request the form describes (fill-sample.js), from this
+    // environment's contracts, whose addresses its release filled in. With
+    // none, a block for Send alone.
+    const samples = op.operation['x-codeSamples'] ?? [];
+    let code = side.querySelector(':scope > .code-samples');
+    if (!code) {
+      code = el('div', '', 'try-code');
+      place(code);
+    }
+    const sampleOf = (pre) => samples.filter((sample) => sample.lang === pre.dataset.lang)[Number(pre.dataset.sample)];
+    const pres = [...code.querySelectorAll('pre')].filter(sampleOf);
     const button = el('button', 'Send', 'send');
-    tabs.append(...Object.values(tabButtons), target, copy);
-    code.append(tabs, pre);
-    let written = {};
-    // Tried, the body in the code is where it's edited: the text around it
+    const required = new Set([...(op.item?.parameters ?? []), ...(op.operation.parameters ?? [])]
+      .map((declared) => local(op.doc, declared)).filter((param) => param?.required).map((param) => `${param.in}:${param.name}`));
+    const valuesNow = () => Object.fromEntries([...values].map(([key, box]) => [key, box.value.trim()]));
+    // curl sends who's calling, as Send does, and a token where the call
+    // leaves the page for a service that needs one: the reader's own, from
+    // their shell, never the one this tab holds.
+    const credentialLines = (sample) => {
+      if (sample.lang !== 'curl') return [];
+      const routed = entryFor(routingInUse(docs), { operationId: op.operation.operationId, api: op.doc.api, domain: op.doc.domain });
+      return [
+        ...Object.entries(callerHeaders()).map(([name, value]) => `  -H ${shellQuote(`${name}: ${value}`)}`),
+        ...(routed && schemeFor(op.doc, op.operation, docs) ? ['  -H "Authorization: Bearer $ACCESS_TOKEN"'] : []),
+      ];
+    };
+    const filledFor = (sample, body) => fillSample(sample, { values: valuesNow(), required, headerLines: credentialLines(sample), ...body });
+    // Tried, the body in a sample is where it's edited: the text around it
     // follows the form, and the body itself is redrawn only when it isn't
     // being typed in.
     const MARK = '\u0000body\u0000';
-    const bodyEdit = el('span', '', 'body-edit');
-    bodyEdit.contentEditable = trying() ? 'plaintext-only' : 'false';
-    bodyEdit.spellcheck = false;
-    const indentOf = () => (tabOf() === 'typescript' ? '  ' : '');
-    bodyEdit.addEventListener('input', (event) => {
-      event.stopPropagation();
-      const pad = indentOf();
-      bodyBox.value = bodyEdit.textContent.split('\n').map((line, i) => (i && line.startsWith(pad) ? line.slice(pad.length) : line)).join('\n');
-      try { JSON.parse(bodyBox.value); bodyEdit.classList.remove('invalid'); } catch { bodyEdit.classList.add('invalid'); }
-      written = snippets({ doc: op.doc, method: op.method, operationId: op.operation.operationId, request: requestFor({ placeholders: true }), local: localCall, constants, exampleQuery: searchExample });
-    });
+    const editors = new Map(); // pre → the body's place in it
+    const indentIn = (text) => text.split('\n').find((line) => line.includes(MARK))?.match(/^\s*/)[0] ?? '';
     const refresh = () => {
-      const request = requestFor({ placeholders: true });
-      written = snippets({ doc: op.doc, method: op.method, operationId: op.operation.operationId, request, local: localCall, constants, exampleQuery: searchExample });
-      const tab = tabOf();
-      // The local call runs in the caller's code, not against a server.
-      target.textContent = tab === 'local' ? 'runs in your code' : serverOf(op.doc);
-      button.textContent = tab === 'local' ? 'Run' : 'Send';
-      if (bodyBox) {
-        const [before, after] = snippets({ doc: op.doc, method: op.method, operationId: op.operation.operationId, request, bodyMark: MARK, local: localCall, constants, exampleQuery: searchExample })[tab].split(MARK);
-        if (document.activeElement !== bodyEdit) {
-          bodyEdit.textContent = bodyBox.value.split('\n').map((line, i) => (i ? indentOf() + line : line)).join('\n');
+      for (const pre of pres) {
+        const sample = sampleOf(pre);
+        // What Copy copies: the body written in, escaped for the language.
+        pre.dataset.copy = filledFor(sample, bodyBox ? { body: bodyBox.value } : {});
+        const marked = bodyBox ? filledFor(sample, { bodyMark: MARK }) : null;
+        if (!marked?.includes(MARK)) {
+          pre.textContent = pre.dataset.copy;
+          continue;
         }
-        if (bodyEdit.parentNode !== pre) pre.replaceChildren(document.createTextNode(before), bodyEdit, document.createTextNode(after));
+        const [before, after] = marked.split(MARK);
+        const indent = indentIn(marked);
+        let edit = editors.get(pre);
+        if (!edit) {
+          edit = el('span', '', 'body-edit');
+          edit.contentEditable = trying() ? 'plaintext-only' : 'false';
+          edit.spellcheck = false;
+          edit.addEventListener('input', (event) => {
+            event.stopPropagation();
+            bodyBox.value = edit.textContent.split('\n').map((line, i) => (i && line.startsWith(indent) ? line.slice(indent.length) : line)).join('\n');
+            try { JSON.parse(bodyBox.value); edit.classList.remove('invalid'); } catch { edit.classList.add('invalid'); }
+            refresh();
+          });
+          editors.set(pre, edit);
+        }
+        if (document.activeElement !== edit) edit.textContent = bodyBox.value.split('\n').join(`\n${indent}`);
+        if (edit.parentNode !== pre) pre.replaceChildren(document.createTextNode(before), edit, document.createTextNode(after));
         else { pre.firstChild.textContent = before; pre.lastChild.textContent = after; }
-      } else {
-        pre.textContent = written[tab];
       }
-      for (const [name, tabButton] of Object.entries(tabButtons)) tabButton.classList.toggle('on', name === tab);
-    };
-    for (const [name, button] of Object.entries(tabButtons)) {
-      button.onclick = () => {
-        snippetTab = name;
-        refreshAll();
-      };
-    }
-    copy.onclick = async () => {
-      try { await navigator.clipboard.writeText(written[tabOf()]); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select and copy'; }
-      setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
     };
     holder.addEventListener('input', refresh);
     holder.addEventListener('change', refresh);
     refreshers.push(refresh);
-    place(code);
     // Where a call that needs the visitor signed in asks them to.
     const askBox = el('div');
     place(askBox);
 
     // Send, inside the code block, and what came back as the first of the
-    // response tabs, beside the documented ones: one tab for what was sent,
-    // and one for what a local run returned.
+    // response tabs, beside the documented ones.
     const foot = el('div', '', 'foot');
     const real = Object.assign(el('span', 'Real service', 'real'), { hidden: true });
     realTags.push({ tag: real, op });
     foot.append(real, button);
     code.append(foot);
-    const showSent = (tabText, ok, content, key = 'sent') => {
+    const showSent = (tabText, ok, content) => {
+      const key = 'sent';
       let section = holder.querySelector('.op-side > .responses-section');
       if (!section) {
         section = el('div', '', 'op-section responses-section');
@@ -786,22 +668,6 @@ export async function mountSendPanels({ contracts, version, scope }) {
       ]);
     };
     button.onclick = async () => {
-      if (tabOf() === 'local') {
-        // What the client's Rules.<ruleset>.evaluate returns: each output,
-        // and every node it worked out on the way.
-        try {
-          const nodes = evaluate(ruleset.graph, JSON.parse(bodyBox?.value ?? '{}'));
-          const result = Object.fromEntries((ruleset.graph.outputs ?? []).map((name) => [name, nodes[name]]));
-          result.nodes = nodes;
-          showSent('local', true, [
-            el('div', 'Run in the page by the rules engine. Nothing was sent to the server.', 'sent-status ok'),
-            el('pre', JSON.stringify(result, null, 2), 'sent-body'),
-          ], 'local');
-        } catch (error) {
-          showSent('local · failed', false, [el('div', `Not run: ${error.message}`, 'sent-status bad')], 'local');
-        }
-        return;
-      }
       if (!mock) return;
       button.disabled = true;
       askBox.replaceChildren();

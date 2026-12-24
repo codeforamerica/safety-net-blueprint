@@ -18,7 +18,7 @@ paths:
       summary: List suggestions
       description: |
         Retrieve a paginated list of suggestions. Search on `metadata` for the
-        ones proposed during something — `q=metadata.intake.interviewId:…` —
+        ones proposed during something — `q=metadata.support.conversationId:…` —
         and on `status` for the ones still open.
       operationId: listSuggestions
       tags:
@@ -46,9 +46,9 @@ paths:
             - `email:*@example.com` — email ends with "@example.com"
             - `status:approved` — exact match on status field
             - `status:approved,pending` — status is "approved" OR "pending"
-            - `income:>=1000` — income greater than or equal to 1000
+            - `total:>=1000` — total greater than or equal to 1000
             - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
+            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
             - `-status:denied` — exclude records with status "denied"
             - `-deletedAt:*` — only records where deletedAt does not exist
 
@@ -66,10 +66,10 @@ paths:
             | `field:*value` | Ends with | `email:*@example.com` |
             | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
             | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `income:>1000` |
-            | `field:>=value` | Greater than or equal | `income:>=1000` |
-            | `field:<value` | Less than | `income:<5000` |
-            | `field:<=value` | Less than or equal | `income:<=5000` |
+            | `field:>value` | Greater than | `total:>1000` |
+            | `field:>=value` | Greater than or equal | `total:>=1000` |
+            | `field:<value` | Less than | `total:<5000` |
+            | `field:<=value` | Less than or equal | `total:<=5000` |
             | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
             | `-field:value` | Exclude / negate | `-status:denied` |
             | `field:*` | Field exists (not null) | `email:*` |
@@ -78,19 +78,19 @@ paths:
             ## Lists
 
             A condition on a list matches when any item matches. That holds for a list
-            of values (`programs:snap`) and for a list of objects anywhere along a
-            dotted path (`members.firstName:Jo`, any member named Jo).
+            of values (`tags:billing`) and for a list of objects anywhere along a
+            dotted path (`items.name:Lamp`, any item named Lamp).
 
-            Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-            matches when some member is named Jo and some member, not necessarily the
-            same one, is over 60. There is no way to require the same item.
+            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
+            matches when some item is named Lamp and some item, not necessarily the
+            same one, has a quantity over 5. There is no way to require the same item.
 
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
             handle this automatically. Examples in this documentation show
             human-readable syntax for clarity.
-            - `applicant.state:CA` — nested field filter
+            - `shippingAddress.state:CA` — nested field filter
 
             ## URL Encoding Reference
 
@@ -107,8 +107,8 @@ paths:
 
             **Example:**
             ```
-            Human-readable: q=status:approved income:>=1000
-            URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
+            Human-readable: q=status:approved total:>=1000
+            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
             ```
           examples:
             simpleSearch:
@@ -130,8 +130,8 @@ paths:
               summary: Email ends with domain
               value: email:*@example.com
             multipleFilters:
-              summary: Status and income filter
-              value: status:approved income:>=1000
+              summary: Status and total filter
+              value: status:approved total:>=1000
             dateRange:
               summary: Created after date
               value: created:>2024-01-01
@@ -146,7 +146,7 @@ paths:
               value: "-deletedAt:*"
             nestedField:
               summary: Filter by nested field
-              value: applicant.state:CA
+              value: shippingAddress.state:CA
         - name: limit
           in: query
           description: Maximum number of items to return (1-100).
@@ -198,8 +198,8 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `api-patterns.yaml#sorting` for the full convention and
-            `docs/architecture/x-extensions.md` for the extension shape.
+            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
+            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -282,7 +282,9 @@ paths:
                                         format: uuid
                                         description: |
                                           The record it cites. `sourceType` says what kind, and
-                                          `links.source` is where to read it.
+                                          `links.source` is where to read it. It's kept at least as long as
+                                          the suggestion: deleting it is refused with `409` while this
+                                          suggestion cites it.
                                         x-relationship:
                                           resource: Polymorphic
                                           discriminator:
@@ -291,7 +293,6 @@ paths:
                                               transcript_entry:
                                                 resource: TranscriptEntry
                                                 domain: transcription
-                                          onDelete: cascade
                                           style: links-only
                                       path:
                                         type: string
@@ -299,9 +300,9 @@ paths:
                                         description: |
                                           For a suggestion whose call carries a JSON Patch, the change this
                                           backs up: the `path` of one of the patch's changes, such as
-                                          `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                          `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                           A path no change in the patch has is refused with `409`.
-                                        example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                        example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                       links:
                                         type: object
                                         readOnly: true
@@ -344,7 +345,7 @@ paths:
                                   type: object
                                   description: |
                                     Context from other domains, by the cross-domain pass-through
-                                    convention — `intake.interviewId`, say — so everything proposed
+                                    convention — `support.conversationId`, say — so everything proposed
                                     during something can be listed together.
                                 expiresAt:
                                   type: string
@@ -358,6 +359,7 @@ paths:
                                 kind:
                                   const: operation
                                 call:
+                                  title: OperationCall
                                   type: object
                                   description: |
                                     An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -396,6 +398,7 @@ paths:
                                           value:
                                             description: The parameter's value.
                                     requestBody:
+                                      title: RequestBody
                                       type: object
                                       description: |
                                         The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -466,6 +469,7 @@ paths:
                             - type: object
                               properties:
                                 performed:
+                                  title: OperationCall
                                   type: object
                                   description: |
                                     An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -504,6 +508,7 @@ paths:
                                           value:
                                             description: The parameter's value.
                                     requestBody:
+                                      title: RequestBody
                                       type: object
                                       description: |
                                         The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -545,7 +550,9 @@ paths:
                                         format: uuid
                                         description: |
                                           The record it cites. `sourceType` says what kind, and
-                                          `links.source` is where to read it.
+                                          `links.source` is where to read it. It's kept at least as long as
+                                          the suggestion: deleting it is refused with `409` while this
+                                          suggestion cites it.
                                         x-relationship:
                                           resource: Polymorphic
                                           discriminator:
@@ -554,7 +561,6 @@ paths:
                                               transcript_entry:
                                                 resource: TranscriptEntry
                                                 domain: transcription
-                                          onDelete: cascade
                                           style: links-only
                                       path:
                                         type: string
@@ -562,9 +568,9 @@ paths:
                                         description: |
                                           For a suggestion whose call carries a JSON Patch, the change this
                                           backs up: the `path` of one of the patch's changes, such as
-                                          `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                          `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                           A path no change in the patch has is refused with `409`.
-                                        example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                        example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                       links:
                                         type: object
                                         readOnly: true
@@ -607,7 +613,7 @@ paths:
                                   type: object
                                   description: |
                                     Context from other domains, by the cross-domain pass-through
-                                    convention — `intake.interviewId`, say — so everything proposed
+                                    convention — `support.conversationId`, say — so everything proposed
                                     during something can be listed together.
                                 expiresAt:
                                   type: string
@@ -629,8 +635,8 @@ paths:
                                 subjectType:
                                   type: string
                                   description: |
-                                    What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                                  example: application_member
+                                    What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                                  example: ticket
                                   enum:
                                     - application_income
                                     - application_member
@@ -655,8 +661,8 @@ paths:
                                 path:
                                   type: string
                                   format: json-pointer
-                                  description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                                  example: /income
+                                  description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                                  example: /priority
                                 category:
                                   type: string
                                   description: |
@@ -786,6 +792,26 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${DECISION_SUPPORT_URL}/suggestions' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.listSuggestions({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
       summary: Propose a suggestion
       description: |
@@ -821,7 +847,7 @@ paths:
         category nor a message, or when its `path` isn't a JSON Pointer.
 
         One with a subject and a category whose `subjectType` isn't its
-        category's, such as a `name-mismatch` about an income, is refused with
+        category's, such as a `name-mismatch` about a ticket, is refused with
         `409`, as is one with an `evidence` entry whose `path` is no change's
         path in its patch.
 
@@ -869,7 +895,9 @@ paths:
                                 format: uuid
                                 description: |
                                   The record it cites. `sourceType` says what kind, and
-                                  `links.source` is where to read it.
+                                  `links.source` is where to read it. It's kept at least as long as
+                                  the suggestion: deleting it is refused with `409` while this
+                                  suggestion cites it.
                                 x-relationship:
                                   resource: Polymorphic
                                   discriminator:
@@ -878,7 +906,6 @@ paths:
                                       transcript_entry:
                                         resource: TranscriptEntry
                                         domain: transcription
-                                  onDelete: cascade
                                   style: links-only
                               path:
                                 type: string
@@ -886,9 +913,9 @@ paths:
                                 description: |
                                   For a suggestion whose call carries a JSON Patch, the change this
                                   backs up: the `path` of one of the patch's changes, such as
-                                  `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                  `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                   A path no change in the patch has is refused with `409`.
-                                example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                               links:
                                 type: object
                                 readOnly: true
@@ -931,13 +958,14 @@ paths:
                           type: object
                           description: |
                             Context from other domains, by the cross-domain pass-through
-                            convention — `intake.interviewId`, say — so everything proposed
+                            convention — `support.conversationId`, say — so everything proposed
                             during something can be listed together.
                         expiresAt:
                           type: string
                           format: date-time
                           description: When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
-                    - type: object
+                    - title: NewId
+                      type: object
                       description: |
                         The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                       properties:
@@ -953,6 +981,7 @@ paths:
                         kind:
                           const: operation
                         call:
+                          title: OperationCall
                           type: object
                           description: |
                             An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -991,6 +1020,7 @@ paths:
                                   value:
                                     description: The parameter's value.
                             requestBody:
+                              title: RequestBody
                               type: object
                               description: |
                                 The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -1044,7 +1074,9 @@ paths:
                                 format: uuid
                                 description: |
                                   The record it cites. `sourceType` says what kind, and
-                                  `links.source` is where to read it.
+                                  `links.source` is where to read it. It's kept at least as long as
+                                  the suggestion: deleting it is refused with `409` while this
+                                  suggestion cites it.
                                 x-relationship:
                                   resource: Polymorphic
                                   discriminator:
@@ -1053,7 +1085,6 @@ paths:
                                       transcript_entry:
                                         resource: TranscriptEntry
                                         domain: transcription
-                                  onDelete: cascade
                                   style: links-only
                               path:
                                 type: string
@@ -1061,9 +1092,9 @@ paths:
                                 description: |
                                   For a suggestion whose call carries a JSON Patch, the change this
                                   backs up: the `path` of one of the patch's changes, such as
-                                  `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                  `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                   A path no change in the patch has is refused with `409`.
-                                example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                               links:
                                 type: object
                                 readOnly: true
@@ -1106,13 +1137,14 @@ paths:
                           type: object
                           description: |
                             Context from other domains, by the cross-domain pass-through
-                            convention — `intake.interviewId`, say — so everything proposed
+                            convention — `support.conversationId`, say — so everything proposed
                             during something can be listed together.
                         expiresAt:
                           type: string
                           format: date-time
                           description: When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
-                    - type: object
+                    - title: NewId
+                      type: object
                       description: |
                         The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
                       properties:
@@ -1136,8 +1168,8 @@ paths:
                         subjectType:
                           type: string
                           description: |
-                            What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                          example: application_member
+                            What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                          example: ticket
                           enum:
                             - application_income
                             - application_member
@@ -1162,8 +1194,8 @@ paths:
                         path:
                           type: string
                           format: json-pointer
-                          description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                          example: /income
+                          description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                          example: /priority
                         category:
                           type: string
                           description: |
@@ -1246,7 +1278,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -1255,7 +1289,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -1263,9 +1296,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -1308,7 +1341,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -1322,6 +1355,7 @@ paths:
                           kind:
                             const: operation
                           call:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -1360,6 +1394,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -1430,6 +1465,7 @@ paths:
                       - type: object
                         properties:
                           performed:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -1468,6 +1504,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -1509,7 +1546,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -1518,7 +1557,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -1526,9 +1564,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -1571,7 +1609,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -1593,8 +1631,8 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: application_member
+                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                            example: ticket
                             enum:
                               - application_income
                               - application_member
@@ -1619,8 +1657,8 @@ paths:
                           path:
                             type: string
                             format: json-pointer
-                            description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                            example: /income
+                            description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                            example: /priority
                           category:
                             type: string
                             description: |
@@ -1780,6 +1818,19 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${DECISION_SUPPORT_URL}/suggestions' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.createSuggestion({
+              body: {{$request.body}},
+            });
   /suggestions/{suggestionId}:
     parameters:
       - name: suggestionId
@@ -1848,7 +1899,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -1857,7 +1910,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -1865,9 +1917,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -1910,7 +1962,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -1924,6 +1976,7 @@ paths:
                           kind:
                             const: operation
                           call:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -1962,6 +2015,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -2032,6 +2086,7 @@ paths:
                       - type: object
                         properties:
                           performed:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -2070,6 +2125,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -2111,7 +2167,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -2120,7 +2178,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -2128,9 +2185,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -2173,7 +2230,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -2195,8 +2252,8 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: application_member
+                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                            example: ticket
                             enum:
                               - application_income
                               - application_member
@@ -2221,8 +2278,8 @@ paths:
                           path:
                             type: string
                             format: json-pointer
-                            description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                            example: /income
+                            description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                            example: /priority
                           category:
                             type: string
                             description: |
@@ -2297,21 +2354,18 @@ paths:
                     id: 3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69
                     kind: operation
                     call:
-                      operationId: updateApplicationMember
+                      operationId: updateTicket
                       parameters:
-                        - name: applicationId
+                        - name: ticketId
                           in: path
                           value: 6a0c3e2b-1f4d-4b8a-9c7e-5d2f1a0b3c84
-                        - name: memberId
-                          in: path
-                          value: 1b7d9e3f-2a4c-4e6b-8d0f-3c5e7a9b1d26
                       requestBody:
                         payload:
-                          firstName: Rosa
+                          priority: high
                     confidence: 0.82
                     metadata:
-                      intake:
-                        interviewId: 5c1f8a2e-0d3b-4e6f-9a7c-2b4d6e8f0a1c
+                      support:
+                        conversationId: 5c1f8a2e-0d3b-4e6f-9a7c-2b4d6e8f0a1c
                     expiresAt: "2026-10-12T14:05:00Z"
                     status: proposed
                     createdAt: "2026-10-11T14:05:00Z"
@@ -2362,6 +2416,18 @@ paths:
                     items:
                       type: object
                       additionalProperties: true
+      x-codeSamples:
+        - lang: curl
+          source: curl '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.getSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+            });
   /suggestions/{suggestionId}/accept:
     parameters:
       - name: suggestionId
@@ -2385,10 +2451,12 @@ paths:
         content:
           application/json:
             schema:
+              title: AcceptRequest
               type: object
               additionalProperties: false
               properties:
                 call:
+                  title: OperationCall
                   type: object
                   description: |
                     An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -2427,6 +2495,7 @@ paths:
                           value:
                             description: The parameter's value.
                     requestBody:
+                      title: RequestBody
                       type: object
                       description: |
                         The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -2490,7 +2559,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -2499,7 +2570,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -2507,9 +2577,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -2552,7 +2622,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -2566,6 +2636,7 @@ paths:
                           kind:
                             const: operation
                           call:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -2604,6 +2675,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -2674,6 +2746,7 @@ paths:
                       - type: object
                         properties:
                           performed:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -2712,6 +2785,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -2753,7 +2827,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -2762,7 +2838,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -2770,9 +2845,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -2815,7 +2890,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -2837,8 +2912,8 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: application_member
+                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                            example: ticket
                             enum:
                               - application_income
                               - application_member
@@ -2863,8 +2938,8 @@ paths:
                           path:
                             type: string
                             format: json-pointer
-                            description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                            example: /income
+                            description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                            example: /priority
                           category:
                             type: string
                             description: |
@@ -3075,6 +3150,22 @@ paths:
         domain: decision-support
         resource: Suggestion
         id: accept
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/accept' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.acceptSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+              body: {{$request.body}},
+            });
   /suggestions/{suggestionId}/dismiss:
     parameters:
       - name: suggestionId
@@ -3096,6 +3187,7 @@ paths:
         content:
           application/json:
             schema:
+              title: DismissRequest
               type: object
               additionalProperties: false
               required:
@@ -3157,7 +3249,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -3166,7 +3260,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -3174,9 +3267,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -3219,7 +3312,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -3233,6 +3326,7 @@ paths:
                           kind:
                             const: operation
                           call:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -3271,6 +3365,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -3341,6 +3436,7 @@ paths:
                       - type: object
                         properties:
                           performed:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -3379,6 +3475,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -3420,7 +3517,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -3429,7 +3528,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -3437,9 +3535,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -3482,7 +3580,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -3504,8 +3602,8 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: application_member
+                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                            example: ticket
                             enum:
                               - application_income
                               - application_member
@@ -3530,8 +3628,8 @@ paths:
                           path:
                             type: string
                             format: json-pointer
-                            description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                            example: /income
+                            description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                            example: /priority
                           category:
                             type: string
                             description: |
@@ -3742,6 +3840,22 @@ paths:
         domain: decision-support
         resource: Suggestion
         id: dismiss
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/dismiss' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.dismissSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+              body: {{$request.body}},
+            });
   /suggestions/{suggestionId}/expire:
     parameters:
       - name: suggestionId
@@ -3810,7 +3924,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -3819,7 +3935,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -3827,9 +3942,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -3872,7 +3987,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -3886,6 +4001,7 @@ paths:
                           kind:
                             const: operation
                           call:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -3924,6 +4040,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -3994,6 +4111,7 @@ paths:
                       - type: object
                         properties:
                           performed:
+                            title: OperationCall
                             type: object
                             description: |
                               An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -4032,6 +4150,7 @@ paths:
                                     value:
                                       description: The parameter's value.
                               requestBody:
+                                title: RequestBody
                                 type: object
                                 description: |
                                   The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -4073,7 +4192,9 @@ paths:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -4082,7 +4203,6 @@ paths:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -4090,9 +4210,9 @@ paths:
                                   description: |
                                     For a suggestion whose call carries a JSON Patch, the change this
                                     backs up: the `path` of one of the patch's changes, such as
-                                    `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                    `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                     A path no change in the patch has is refused with `409`.
-                                  example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                                  example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                                 links:
                                   type: object
                                   readOnly: true
@@ -4135,7 +4255,7 @@ paths:
                             type: object
                             description: |
                               Context from other domains, by the cross-domain pass-through
-                              convention — `intake.interviewId`, say — so everything proposed
+                              convention — `support.conversationId`, say — so everything proposed
                               during something can be listed together.
                           expiresAt:
                             type: string
@@ -4157,8 +4277,8 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: application_member
+                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                            example: ticket
                             enum:
                               - application_income
                               - application_member
@@ -4183,8 +4303,8 @@ paths:
                           path:
                             type: string
                             format: json-pointer
-                            description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                            example: /income
+                            description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                            example: /priority
                           category:
                             type: string
                             description: |
@@ -4372,6 +4492,18 @@ paths:
         domain: decision-support
         resource: Suggestion
         id: expire
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/expire'
+        - lang: TypeScript
+          source: |-
+            import { decisionSupport } from './generated'; // where you generated the client
+
+            const response = await decisionSupport.expireSuggestion({
+              path: {
+                suggestionId: '{{$request.path.suggestionId}}',
+              },
+            });
 components:
   parameters:
     SuggestionIdParam:
@@ -4420,7 +4552,9 @@ components:
                 format: uuid
                 description: |
                   The record it cites. `sourceType` says what kind, and
-                  `links.source` is where to read it.
+                  `links.source` is where to read it. It's kept at least as long as
+                  the suggestion: deleting it is refused with `409` while this
+                  suggestion cites it.
                 x-relationship:
                   resource: Polymorphic
                   discriminator:
@@ -4429,7 +4563,6 @@ components:
                       transcript_entry:
                         resource: TranscriptEntry
                         domain: transcription
-                  onDelete: cascade
                   style: links-only
               path:
                 type: string
@@ -4437,9 +4570,9 @@ components:
                 description: |
                   For a suggestion whose call carries a JSON Patch, the change this
                   backs up: the `path` of one of the patch's changes, such as
-                  `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                  `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                   A path no change in the patch has is refused with `409`.
-                example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
               links:
                 type: object
                 readOnly: true
@@ -4482,7 +4615,7 @@ components:
           type: object
           description: |
             Context from other domains, by the cross-domain pass-through
-            convention — `intake.interviewId`, say — so everything proposed
+            convention — `support.conversationId`, say — so everything proposed
             during something can be listed together.
         expiresAt:
           type: string
@@ -4497,6 +4630,7 @@ components:
         kind:
           const: operation
         call:
+          title: OperationCall
           type: object
           description: |
             An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -4535,6 +4669,7 @@ components:
                   value:
                     description: The parameter's value.
             requestBody:
+              title: RequestBody
               type: object
               description: |
                 The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -4576,8 +4711,8 @@ components:
         subjectType:
           type: string
           description: |
-            What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-          example: application_member
+            What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+          example: ticket
           enum:
             - application_income
             - application_member
@@ -4602,8 +4737,8 @@ components:
         path:
           type: string
           format: json-pointer
-          description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-          example: /income
+          description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+          example: /priority
         category:
           type: string
           description: |
@@ -4688,7 +4823,9 @@ components:
           format: uuid
           description: |
             The record it cites. `sourceType` says what kind, and
-            `links.source` is where to read it.
+            `links.source` is where to read it. It's kept at least as long as
+            the suggestion: deleting it is refused with `409` while this
+            suggestion cites it.
           x-relationship:
             resource: Polymorphic
             discriminator:
@@ -4697,7 +4834,6 @@ components:
                 transcript_entry:
                   resource: TranscriptEntry
                   domain: transcription
-            onDelete: cascade
             style: links-only
         path:
           type: string
@@ -4705,9 +4841,9 @@ components:
           description: |
             For a suggestion whose call carries a JSON Patch, the change this
             backs up: the `path` of one of the patch's changes, such as
-            `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+            `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
             A path no change in the patch has is refused with `409`.
-          example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+          example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
         links:
           type: object
           readOnly: true
@@ -4748,7 +4884,9 @@ components:
                         format: uuid
                         description: |
                           The record it cites. `sourceType` says what kind, and
-                          `links.source` is where to read it.
+                          `links.source` is where to read it. It's kept at least as long as
+                          the suggestion: deleting it is refused with `409` while this
+                          suggestion cites it.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -4757,7 +4895,6 @@ components:
                               transcript_entry:
                                 resource: TranscriptEntry
                                 domain: transcription
-                          onDelete: cascade
                           style: links-only
                       path:
                         type: string
@@ -4765,9 +4902,9 @@ components:
                         description: |
                           For a suggestion whose call carries a JSON Patch, the change this
                           backs up: the `path` of one of the patch's changes, such as
-                          `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                          `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                           A path no change in the patch has is refused with `409`.
-                        example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                        example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                       links:
                         type: object
                         readOnly: true
@@ -4810,13 +4947,14 @@ components:
                   type: object
                   description: |
                     Context from other domains, by the cross-domain pass-through
-                    convention — `intake.interviewId`, say — so everything proposed
+                    convention — `support.conversationId`, say — so everything proposed
                     during something can be listed together.
                 expiresAt:
                   type: string
                   format: date-time
                   description: When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
-            - type: object
+            - title: NewId
+              type: object
               description: |
                 The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
               properties:
@@ -4832,6 +4970,7 @@ components:
                 kind:
                   const: operation
                 call:
+                  title: OperationCall
                   type: object
                   description: |
                     An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -4870,6 +5009,7 @@ components:
                           value:
                             description: The parameter's value.
                     requestBody:
+                      title: RequestBody
                       type: object
                       description: |
                         The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -4923,7 +5063,9 @@ components:
                         format: uuid
                         description: |
                           The record it cites. `sourceType` says what kind, and
-                          `links.source` is where to read it.
+                          `links.source` is where to read it. It's kept at least as long as
+                          the suggestion: deleting it is refused with `409` while this
+                          suggestion cites it.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -4932,7 +5074,6 @@ components:
                               transcript_entry:
                                 resource: TranscriptEntry
                                 domain: transcription
-                          onDelete: cascade
                           style: links-only
                       path:
                         type: string
@@ -4940,9 +5081,9 @@ components:
                         description: |
                           For a suggestion whose call carries a JSON Patch, the change this
                           backs up: the `path` of one of the patch's changes, such as
-                          `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                          `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                           A path no change in the patch has is refused with `409`.
-                        example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                        example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                       links:
                         type: object
                         readOnly: true
@@ -4985,13 +5126,14 @@ components:
                   type: object
                   description: |
                     Context from other domains, by the cross-domain pass-through
-                    convention — `intake.interviewId`, say — so everything proposed
+                    convention — `support.conversationId`, say — so everything proposed
                     during something can be listed together.
                 expiresAt:
                   type: string
                   format: date-time
                   description: When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
-            - type: object
+            - title: NewId
+              type: object
               description: |
                 The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
               properties:
@@ -5015,8 +5157,8 @@ components:
                 subjectType:
                   type: string
                   description: |
-                    What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                  example: application_member
+                    What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                  example: ticket
                   enum:
                     - application_income
                     - application_member
@@ -5041,8 +5183,8 @@ components:
                 path:
                   type: string
                   format: json-pointer
-                  description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                  example: /income
+                  description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                  example: /priority
                 category:
                   type: string
                   description: |
@@ -5097,7 +5239,9 @@ components:
                     format: uuid
                     description: |
                       The record it cites. `sourceType` says what kind, and
-                      `links.source` is where to read it.
+                      `links.source` is where to read it. It's kept at least as long as
+                      the suggestion: deleting it is refused with `409` while this
+                      suggestion cites it.
                     x-relationship:
                       resource: Polymorphic
                       discriminator:
@@ -5106,7 +5250,6 @@ components:
                           transcript_entry:
                             resource: TranscriptEntry
                             domain: transcription
-                      onDelete: cascade
                       style: links-only
                   path:
                     type: string
@@ -5114,9 +5257,9 @@ components:
                     description: |
                       For a suggestion whose call carries a JSON Patch, the change this
                       backs up: the `path` of one of the patch's changes, such as
-                      `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                      `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                       A path no change in the patch has is refused with `409`.
-                    example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                    example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                   links:
                     type: object
                     readOnly: true
@@ -5159,13 +5302,14 @@ components:
               type: object
               description: |
                 Context from other domains, by the cross-domain pass-through
-                convention — `intake.interviewId`, say — so everything proposed
+                convention — `support.conversationId`, say — so everything proposed
                 during something can be listed together.
             expiresAt:
               type: string
               format: date-time
               description: When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -5181,6 +5325,7 @@ components:
             kind:
               const: operation
             call:
+              title: OperationCall
               type: object
               description: |
                 An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -5219,6 +5364,7 @@ components:
                       value:
                         description: The parameter's value.
                 requestBody:
+                  title: RequestBody
                   type: object
                   description: |
                     The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -5273,7 +5419,9 @@ components:
                     format: uuid
                     description: |
                       The record it cites. `sourceType` says what kind, and
-                      `links.source` is where to read it.
+                      `links.source` is where to read it. It's kept at least as long as
+                      the suggestion: deleting it is refused with `409` while this
+                      suggestion cites it.
                     x-relationship:
                       resource: Polymorphic
                       discriminator:
@@ -5282,7 +5430,6 @@ components:
                           transcript_entry:
                             resource: TranscriptEntry
                             domain: transcription
-                      onDelete: cascade
                       style: links-only
                   path:
                     type: string
@@ -5290,9 +5437,9 @@ components:
                     description: |
                       For a suggestion whose call carries a JSON Patch, the change this
                       backs up: the `path` of one of the patch's changes, such as
-                      `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                      `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                       A path no change in the patch has is refused with `409`.
-                    example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                    example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                   links:
                     type: object
                     readOnly: true
@@ -5335,13 +5482,14 @@ components:
               type: object
               description: |
                 Context from other domains, by the cross-domain pass-through
-                convention — `intake.interviewId`, say — so everything proposed
+                convention — `support.conversationId`, say — so everything proposed
                 during something can be listed together.
             expiresAt:
               type: string
               format: date-time
               description: When it stops applying, if nothing decides it first. One day after it was proposed, when not given.
-        - type: object
+        - title: NewId
+          type: object
           description: |
             The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.
           properties:
@@ -5365,8 +5513,8 @@ components:
             subjectType:
               type: string
               description: |
-                What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-              example: application_member
+                What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+              example: ticket
               enum:
                 - application_income
                 - application_member
@@ -5391,8 +5539,8 @@ components:
             path:
               type: string
               format: json-pointer
-              description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-              example: /income
+              description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+              example: /priority
             category:
               type: string
               description: |
@@ -5459,7 +5607,9 @@ components:
                         format: uuid
                         description: |
                           The record it cites. `sourceType` says what kind, and
-                          `links.source` is where to read it.
+                          `links.source` is where to read it. It's kept at least as long as
+                          the suggestion: deleting it is refused with `409` while this
+                          suggestion cites it.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -5468,7 +5618,6 @@ components:
                               transcript_entry:
                                 resource: TranscriptEntry
                                 domain: transcription
-                          onDelete: cascade
                           style: links-only
                       path:
                         type: string
@@ -5476,9 +5625,9 @@ components:
                         description: |
                           For a suggestion whose call carries a JSON Patch, the change this
                           backs up: the `path` of one of the patch's changes, such as
-                          `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                          `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                           A path no change in the patch has is refused with `409`.
-                        example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                        example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                       links:
                         type: object
                         readOnly: true
@@ -5521,7 +5670,7 @@ components:
                   type: object
                   description: |
                     Context from other domains, by the cross-domain pass-through
-                    convention — `intake.interviewId`, say — so everything proposed
+                    convention — `support.conversationId`, say — so everything proposed
                     during something can be listed together.
                 expiresAt:
                   type: string
@@ -5535,6 +5684,7 @@ components:
                 kind:
                   const: operation
                 call:
+                  title: OperationCall
                   type: object
                   description: |
                     An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -5573,6 +5723,7 @@ components:
                           value:
                             description: The parameter's value.
                     requestBody:
+                      title: RequestBody
                       type: object
                       description: |
                         The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -5643,6 +5794,7 @@ components:
             - type: object
               properties:
                 performed:
+                  title: OperationCall
                   type: object
                   description: |
                     An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -5681,6 +5833,7 @@ components:
                           value:
                             description: The parameter's value.
                     requestBody:
+                      title: RequestBody
                       type: object
                       description: |
                         The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -5722,7 +5875,9 @@ components:
                         format: uuid
                         description: |
                           The record it cites. `sourceType` says what kind, and
-                          `links.source` is where to read it.
+                          `links.source` is where to read it. It's kept at least as long as
+                          the suggestion: deleting it is refused with `409` while this
+                          suggestion cites it.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -5731,7 +5886,6 @@ components:
                               transcript_entry:
                                 resource: TranscriptEntry
                                 domain: transcription
-                          onDelete: cascade
                           style: links-only
                       path:
                         type: string
@@ -5739,9 +5893,9 @@ components:
                         description: |
                           For a suggestion whose call carries a JSON Patch, the change this
                           backs up: the `path` of one of the patch's changes, such as
-                          `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                          `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                           A path no change in the patch has is refused with `409`.
-                        example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                        example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                       links:
                         type: object
                         readOnly: true
@@ -5784,7 +5938,7 @@ components:
                   type: object
                   description: |
                     Context from other domains, by the cross-domain pass-through
-                    convention — `intake.interviewId`, say — so everything proposed
+                    convention — `support.conversationId`, say — so everything proposed
                     during something can be listed together.
                 expiresAt:
                   type: string
@@ -5806,8 +5960,8 @@ components:
                 subjectType:
                   type: string
                   description: |
-                    What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                  example: application_member
+                    What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                  example: ticket
                   enum:
                     - application_income
                     - application_member
@@ -5832,8 +5986,8 @@ components:
                 path:
                   type: string
                   format: json-pointer
-                  description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                  example: /income
+                  description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                  example: /priority
                 category:
                   type: string
                   description: |
@@ -5931,7 +6085,9 @@ components:
                     format: uuid
                     description: |
                       The record it cites. `sourceType` says what kind, and
-                      `links.source` is where to read it.
+                      `links.source` is where to read it. It's kept at least as long as
+                      the suggestion: deleting it is refused with `409` while this
+                      suggestion cites it.
                     x-relationship:
                       resource: Polymorphic
                       discriminator:
@@ -5940,7 +6096,6 @@ components:
                           transcript_entry:
                             resource: TranscriptEntry
                             domain: transcription
-                      onDelete: cascade
                       style: links-only
                   path:
                     type: string
@@ -5948,9 +6103,9 @@ components:
                     description: |
                       For a suggestion whose call carries a JSON Patch, the change this
                       backs up: the `path` of one of the patch's changes, such as
-                      `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                      `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                       A path no change in the patch has is refused with `409`.
-                    example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                    example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                   links:
                     type: object
                     readOnly: true
@@ -5993,7 +6148,7 @@ components:
               type: object
               description: |
                 Context from other domains, by the cross-domain pass-through
-                convention — `intake.interviewId`, say — so everything proposed
+                convention — `support.conversationId`, say — so everything proposed
                 during something can be listed together.
             expiresAt:
               type: string
@@ -6007,6 +6162,7 @@ components:
             kind:
               const: operation
             call:
+              title: OperationCall
               type: object
               description: |
                 An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -6045,6 +6201,7 @@ components:
                       value:
                         description: The parameter's value.
                 requestBody:
+                  title: RequestBody
                   type: object
                   description: |
                     The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -6115,6 +6272,7 @@ components:
         - type: object
           properties:
             performed:
+              title: OperationCall
               type: object
               description: |
                 An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -6153,6 +6311,7 @@ components:
                       value:
                         description: The parameter's value.
                 requestBody:
+                  title: RequestBody
                   type: object
                   description: |
                     The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -6195,7 +6354,9 @@ components:
                     format: uuid
                     description: |
                       The record it cites. `sourceType` says what kind, and
-                      `links.source` is where to read it.
+                      `links.source` is where to read it. It's kept at least as long as
+                      the suggestion: deleting it is refused with `409` while this
+                      suggestion cites it.
                     x-relationship:
                       resource: Polymorphic
                       discriminator:
@@ -6204,7 +6365,6 @@ components:
                           transcript_entry:
                             resource: TranscriptEntry
                             domain: transcription
-                      onDelete: cascade
                       style: links-only
                   path:
                     type: string
@@ -6212,9 +6372,9 @@ components:
                     description: |
                       For a suggestion whose call carries a JSON Patch, the change this
                       backs up: the `path` of one of the patch's changes, such as
-                      `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                      `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                       A path no change in the patch has is refused with `409`.
-                    example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                    example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                   links:
                     type: object
                     readOnly: true
@@ -6257,7 +6417,7 @@ components:
               type: object
               description: |
                 Context from other domains, by the cross-domain pass-through
-                convention — `intake.interviewId`, say — so everything proposed
+                convention — `support.conversationId`, say — so everything proposed
                 during something can be listed together.
             expiresAt:
               type: string
@@ -6279,8 +6439,8 @@ components:
             subjectType:
               type: string
               description: |
-                What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-              example: application_member
+                What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+              example: ticket
               enum:
                 - application_income
                 - application_member
@@ -6305,8 +6465,8 @@ components:
             path:
               type: string
               format: json-pointer
-              description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-              example: /income
+              description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+              example: /priority
             category:
               type: string
               description: |
@@ -6427,7 +6587,9 @@ components:
                               format: uuid
                               description: |
                                 The record it cites. `sourceType` says what kind, and
-                                `links.source` is where to read it.
+                                `links.source` is where to read it. It's kept at least as long as
+                                the suggestion: deleting it is refused with `409` while this
+                                suggestion cites it.
                               x-relationship:
                                 resource: Polymorphic
                                 discriminator:
@@ -6436,7 +6598,6 @@ components:
                                     transcript_entry:
                                       resource: TranscriptEntry
                                       domain: transcription
-                                onDelete: cascade
                                 style: links-only
                             path:
                               type: string
@@ -6444,9 +6605,9 @@ components:
                               description: |
                                 For a suggestion whose call carries a JSON Patch, the change this
                                 backs up: the `path` of one of the patch's changes, such as
-                                `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                 A path no change in the patch has is refused with `409`.
-                              example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                              example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                             links:
                               type: object
                               readOnly: true
@@ -6489,7 +6650,7 @@ components:
                         type: object
                         description: |
                           Context from other domains, by the cross-domain pass-through
-                          convention — `intake.interviewId`, say — so everything proposed
+                          convention — `support.conversationId`, say — so everything proposed
                           during something can be listed together.
                       expiresAt:
                         type: string
@@ -6503,6 +6664,7 @@ components:
                       kind:
                         const: operation
                       call:
+                        title: OperationCall
                         type: object
                         description: |
                           An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -6541,6 +6703,7 @@ components:
                                 value:
                                   description: The parameter's value.
                           requestBody:
+                            title: RequestBody
                             type: object
                             description: |
                               The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -6611,6 +6774,7 @@ components:
                   - type: object
                     properties:
                       performed:
+                        title: OperationCall
                         type: object
                         description: |
                           An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -6649,6 +6813,7 @@ components:
                                 value:
                                   description: The parameter's value.
                           requestBody:
+                            title: RequestBody
                             type: object
                             description: |
                               The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -6690,7 +6855,9 @@ components:
                               format: uuid
                               description: |
                                 The record it cites. `sourceType` says what kind, and
-                                `links.source` is where to read it.
+                                `links.source` is where to read it. It's kept at least as long as
+                                the suggestion: deleting it is refused with `409` while this
+                                suggestion cites it.
                               x-relationship:
                                 resource: Polymorphic
                                 discriminator:
@@ -6699,7 +6866,6 @@ components:
                                     transcript_entry:
                                       resource: TranscriptEntry
                                       domain: transcription
-                                onDelete: cascade
                                 style: links-only
                             path:
                               type: string
@@ -6707,9 +6873,9 @@ components:
                               description: |
                                 For a suggestion whose call carries a JSON Patch, the change this
                                 backs up: the `path` of one of the patch's changes, such as
-                                `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                                `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                                 A path no change in the patch has is refused with `409`.
-                              example: /members/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71
+                              example: /items/40bd2c1e-5a3f-4b7d-9e1c-6f8a0b2d4c71/quantity
                             links:
                               type: object
                               readOnly: true
@@ -6752,7 +6918,7 @@ components:
                         type: object
                         description: |
                           Context from other domains, by the cross-domain pass-through
-                          convention — `intake.interviewId`, say — so everything proposed
+                          convention — `support.conversationId`, say — so everything proposed
                           during something can be listed together.
                       expiresAt:
                         type: string
@@ -6774,8 +6940,8 @@ components:
                       subjectType:
                         type: string
                         description: |
-                          What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                        example: application_member
+                          What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+                        example: ticket
                         enum:
                           - application_income
                           - application_member
@@ -6800,8 +6966,8 @@ components:
                       path:
                         type: string
                         format: json-pointer
-                        description: The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
-                        example: /income
+                        description: The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
+                        example: /priority
                       category:
                         type: string
                         description: |
@@ -6886,10 +7052,12 @@ components:
           type: boolean
           description: Whether more suggestions are available beyond this page.
     AcceptRequest:
+      title: AcceptRequest
       type: object
       additionalProperties: false
       properties:
         call:
+          title: OperationCall
           type: object
           description: |
             An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
@@ -6928,6 +7096,7 @@ components:
                   value:
                     description: The parameter's value.
             requestBody:
+              title: RequestBody
               type: object
               description: |
                 The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -6940,6 +7109,7 @@ components:
                 payload:
                   description: The request body, in the operation's request schema.
     DismissRequest:
+      title: DismissRequest
       type: object
       additionalProperties: false
       required:
@@ -6956,21 +7126,18 @@ components:
         id: 3f6b2a1c-8d4e-4f7a-9b0c-1e2d3c4b5a69
         kind: operation
         call:
-          operationId: updateApplicationMember
+          operationId: updateTicket
           parameters:
-            - name: applicationId
+            - name: ticketId
               in: path
               value: 6a0c3e2b-1f4d-4b8a-9c7e-5d2f1a0b3c84
-            - name: memberId
-              in: path
-              value: 1b7d9e3f-2a4c-4e6b-8d0f-3c5e7a9b1d26
           requestBody:
             payload:
-              firstName: Rosa
+              priority: high
         confidence: 0.82
         metadata:
-          intake:
-            interviewId: 5c1f8a2e-0d3b-4e6f-9a7c-2b4d6e8f0a1c
+          support:
+            conversationId: 5c1f8a2e-0d3b-4e6f-9a7c-2b4d6e8f0a1c
         expiresAt: "2026-10-12T14:05:00Z"
         status: proposed
         createdAt: "2026-10-11T14:05:00Z"

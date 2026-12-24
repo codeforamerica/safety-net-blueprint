@@ -345,9 +345,8 @@ paths:
     get:
       summary: Get file content
       description: |
-        Retrieve the file bytes for a document version. Emits a
-        `document_version.accessed` audit event on every call (required by
-        HIPAA 45 CFR § 164.312).
+        Retrieve the file bytes for a document version. Not built yet: a
+        `document_version.accessed` audit event on every call.
 
         The baseline response is `200` with the file streamed as
         `application/octet-stream` (proxy delivery). States that prefer
@@ -790,7 +789,7 @@ components:
           description: SHA-256 hash of the file bytes. Stored for duplicate detection; baseline enforces nothing.
         uploadedById:
           type: string
-          description: Identity of the uploader. Required for HIPAA chain-of-custody (45 CFR § 164.312).
+          description: Identity of the uploader, a fact about the document. Helps chain of custody under HIPAA audit controls (45 CFR § 164.312).
           x-data-classification: [pii]
         createdAt:
           type: string
@@ -921,7 +920,7 @@ components:
                 case: { resource: Case, domain: case-management }
         linkedBy:
           type: string
-          description: Identity of who created the link. Required for HIPAA chain-of-custody (45 CFR § 164.312).
+          description: Identity of who created the link, part of the document's evidence record. Helps chain of custody under HIPAA audit controls (45 CFR § 164.312).
           x-data-classification: [pii]
         closedAt:
           type: [string, "null"]

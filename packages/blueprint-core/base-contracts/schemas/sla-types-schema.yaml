@@ -36,6 +36,7 @@ properties:
 
 $defs:
   Duration:
+    title: Duration
     type: object
     description: A quantity with a time unit.
     required:
@@ -51,10 +52,11 @@ $defs:
           - minutes
           - hours
           - days
-        description: Federal regulatory deadlines use days; operational SLAs may use hours or minutes.
+        description: Deadlines set by regulation or agreement usually use days; operational SLAs may use hours or minutes.
     additionalProperties: false
 
   SlaType:
+    title: SlaType
     type: object
     description: A single SLA type with duration and optional clock conditions.
     required:
@@ -64,7 +66,7 @@ $defs:
     properties:
       id:
         type: string
-        description: Unique identifier for overlay targeting (e.g., snap_expedited).
+        description: Unique identifier for overlay targeting (e.g., first_response).
       name:
         type: string
         description: Human-readable label.
@@ -80,7 +82,7 @@ $defs:
         minimum: 1
         maximum: 99
       # Conditions are CEL that read the resource as `object`:
-      #   pauseWhen: object.status in ["awaiting_client", "awaiting_verification"]
+      #   pauseWhen: object.status in ["awaiting_customer", "on_hold"]
       # Reading a field the resource doesn't have is an error, and the
       # condition does not match; test for one with has(object.field).
       autoAssignWhen:
@@ -112,7 +114,7 @@ $defs:
         minLength: 1
         description: >
           Optional CEL condition. When true, the SLA is marked completed.
-          Defaults to resource status = completed.
+          Without it, the SLA never completes.
       resetWhen:
         type: string
         minLength: 1

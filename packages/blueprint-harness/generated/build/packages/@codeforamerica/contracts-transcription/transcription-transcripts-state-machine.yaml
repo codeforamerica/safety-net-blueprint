@@ -4,13 +4,10 @@ machines:
   - object: Transcript
     states:
       - id: recording
-        slaClock: stopped
         description: The conversation is on the record; lines are accepted.
       - id: paused
-        slaClock: stopped
         description: The conversation is off the record. Nothing said now is kept.
       - id: closed
-        slaClock: stopped
         description: The transcript has ended, and can't be reopened.
     initialState: recording
     context:
@@ -298,6 +295,7 @@ machines:
                 - system
 $defs:
   AtRequest:
+    title: AtRequest
     type: object
     additionalProperties: false
     required:
@@ -308,6 +306,7 @@ $defs:
         format: date-time
         description: When it happened, by the client's clock.
   ResumeRequest:
+    title: ResumeRequest
     type: object
     additionalProperties: false
     required:

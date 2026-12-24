@@ -10,11 +10,11 @@
  * ---------------------------------
  * Schemas like annotations-schema.yaml reference RoleType and Domain from
  * blueprint-core/base-contracts/defs/enums.yaml. Those enums are intentionally
- * minimal in the base package — states extend them via overlay (e.g. adding
- * case_worker, applicant to RoleType; adding intake, eligibility to Domain).
+ * minimal in the base package — packages and sets extend them via overlay (e.g.
+ * adding agent to RoleType; adding tickets, orders to Domain).
  *
  * If validation ran against source files on disk, AJV would see only the base
- * enum values and reject every safety-net file that uses an extended value.
+ * enum values and reject every file that uses an extended value.
  *
  * By running after overlays are applied (but before canonical URI rewriting),
  * the in-memory specs already contain the overlay-extended enums, so AJV sees
@@ -148,8 +148,8 @@ function validateSchemas(specs, { schemas = [] } = {}) {
   // rewrites canonical blueprint URLs to real paths so file-following tools
   // can read the output. A validator does not follow paths — it resolves a
   // relative ref against the document's `$id` or URL, so `../../base/schemas/
-  // auth.yaml` from `.../safety-net/domains/data-exchange/x-schema.yaml`
-  // becomes `.../safety-net/base/schemas/auth.yaml`, a URI nothing registered.
+  // auth.yaml` from `.../my-set/domains/orders/orders-schema.yaml`
+  // becomes `.../my-set/base/schemas/auth.yaml`, a URI nothing registered.
   //
   // The schema then fails to compile and the document is reported unchecked
   // rather than wrong — conformance silently not run. Registering each

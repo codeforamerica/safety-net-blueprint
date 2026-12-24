@@ -23,9 +23,12 @@ import { discover, load } from '@codeforamerica/blueprint-core';
 const here = dirname(fileURLToPath(import.meta.url));
 const generator = resolve(here, '../../generators/site.js');
 
-/** A contract set with two domains, no rule graphs and no state machines. */
-function writeContracts(dir) {
-  for (const [domain, paths] of [['intake', { '/applications': { get: { responses: {} } } }], ['platform', {}]]) {
+/** Two domains, as writeContracts takes them. */
+const TWO_DOMAINS = [['intake', { '/applications': { get: { responses: {} } } }], ['platform', {}]];
+
+/** A contract set with these domains, no rule graphs and no state machines. */
+function writeContracts(dir, domains) {
+  for (const [domain, paths] of domains) {
     const domainDir = join(dir, 'domains', domain);
     mkdirSync(domainDir, { recursive: true });
     writeFileSync(join(domainDir, `${domain}-openapi.yaml`), [
@@ -47,7 +50,6 @@ function writeContracts(dir) {
 /** The set's settings for the explorer. */
 const SETTINGS = {
   name: 'Fixture',
-  repo: { url: 'https://example.test/fixture' },
   domains: [],
 };
 
@@ -60,35 +62,61 @@ function filesUnder(dir, base = dir) {
   });
 }
 
+/**
+ * Build a site from a contract set with these domains, the way a build does.
+ *
+ * @param {Array<[string, object]>} domains - As writeContracts takes them
+ * @param {Record<string, string>} [files] - More files of the set, by path
+ * @returns {{ contentDir: string, output: string }} Where it wrote the site, and what it said
+ */
+function buildSite(domains, files = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'explorer-build-'));
+  const contractsDir = join(root, 'contracts');
+  const contentDir = join(root, 'content');
+  mkdirSync(contractsDir, { recursive: true });
+  writeContracts(contractsDir, domains);
+  for (const [path, content] of Object.entries(files)) writeFileSync(join(contractsDir, path), content);
+  // It stands in for a build, which the explorer is given, so it has a
+  // build's manifest, naming the set's repository as its package.json would,
+  // and the set's blueprint.yaml, which the files its settings name are
+  // relative to.
+  mkdirSync(join(contractsDir, '.blueprint'));
+  writeFileSync(join(contractsDir, '.blueprint/manifest.yaml'), 'packages:\n  - folder: .\n    repository: { url: "https://example.test/fixture", directory: "" }\n    sources: [domains]\n');
+  writeFileSync(join(contractsDir, 'blueprint.yaml'), 'sources: [domains]\n');
+  const docs = discover(contractsDir).map(load);
+
+  // What it says it did goes to stderr, as progress does; stdout is the files.
+  const run = spawnSync(process.execPath, [generator], {
+    cwd: resolve(here, '../..'), encoding: 'utf8', input: JSON.stringify({ docs, extracts: {}, settings: SETTINGS }), maxBuffer: 1024 ** 3,
+  });
+  if (run.status !== 0) throw new Error(run.stderr);
+  for (const { path, content, encoding } of JSON.parse(run.stdout)) {
+    mkdirSync(dirname(join(contentDir, path)), { recursive: true });
+    writeFileSync(join(contentDir, path), encoding === 'base64' ? Buffer.from(content, 'base64') : content);
+  }
+  return { contentDir, output: run.stderr };
+}
+
+/** Links in the site's pages to pages it doesn't have. */
+function danglingLinks(contentDir) {
+  const dangling = [];
+  for (const page of filesUnder(contentDir).filter(f => f.endsWith('.html'))) {
+    const html = readFileSync(join(contentDir, page), 'utf8');
+    for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
+      if (/^(https?:|mailto:|#|data:)/.test(href)) continue;
+      const target = resolve(dirname(join(contentDir, page)), href.split('#')[0]);
+      if (!existsSync(target)) dangling.push(`${page} → ${href}`);
+    }
+  }
+  return dangling;
+}
+
 describe('the explorer build', () => {
-  let contractsDir;
   let contentDir;
   let output;
 
   before(() => {
-    const root = mkdtempSync(join(tmpdir(), 'explorer-build-'));
-    contractsDir = join(root, 'contracts');
-    contentDir = join(root, 'content');
-    mkdirSync(contractsDir, { recursive: true });
-    writeContracts(contractsDir);
-    // It stands in for a build, which the explorer is given, so it has a
-    // build's manifest, and the set's blueprint.yaml, which the files its
-    // settings name are relative to.
-    mkdirSync(join(contractsDir, '.blueprint'));
-    writeFileSync(join(contractsDir, '.blueprint/manifest.yaml'), 'packages: []\n');
-    writeFileSync(join(contractsDir, 'blueprint.yaml'), 'sources: [domains]\n');
-    const docs = discover(contractsDir).map(load);
-
-    // What it says it did goes to stderr, as progress does; stdout is the files.
-    const run = spawnSync(process.execPath, [generator], {
-      cwd: resolve(here, '../..'), encoding: 'utf8', input: JSON.stringify({ docs, extracts: {}, settings: SETTINGS }), maxBuffer: 1024 ** 3,
-    });
-    if (run.status !== 0) throw new Error(run.stderr);
-    output = run.stderr;
-    for (const { path, content, encoding } of JSON.parse(run.stdout)) {
-      mkdirSync(dirname(join(contentDir, path)), { recursive: true });
-      writeFileSync(join(contentDir, path), encoding === 'base64' ? Buffer.from(content, 'base64') : content);
-    }
+    ({ contentDir, output } = buildSite(TWO_DOMAINS));
   });
 
   after(() => {
@@ -108,28 +136,78 @@ describe('the explorer build', () => {
   it('writes an API reference describing the domains it was given', () => {
     const html = readFileSync(join(contentDir, 'api-reference', 'index.html'), 'utf8');
 
-    assert.match(html, /for 2 contract domains/);
+    assert.match(html, /for 2 domains/);
   });
 
   it('leaves no link pointing at a page that was not written', () => {
-    const dangling = [];
-    for (const page of filesUnder(contentDir).filter(f => f.endsWith('.html'))) {
-      const html = readFileSync(join(contentDir, page), 'utf8');
-      for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
-        if (/^(https?:|mailto:|#|data:)/.test(href)) continue;
-        const target = resolve(dirname(join(contentDir, page)), href.split('#')[0]);
-        if (!existsSync(target)) dangling.push(`${page} → ${href}`);
-      }
-    }
-
-    assert.deepEqual(dangling, []);
+    assert.deepEqual(danglingLinks(contentDir), []);
   });
 
   it('draws every domain the contracts declare, and only those', () => {
-    const overview = readFileSync(join(contentDir, 'context-map', 'domains.html'), 'utf8');
+    // The home page maps the contexts.
+    const overview = readFileSync(join(contentDir, 'index.html'), 'utf8');
 
     assert.match(overview, /Intake/);
     assert.match(overview, /Platform/);
     assert.doesNotMatch(overview, /Appeals|Benefits/);
+  });
+});
+
+describe('the explorer build of a set with one context', () => {
+  let contentDir;
+
+  before(() => {
+    // A registry no annotation cites, as a list other contracts use is.
+    ({ contentDir } = buildSite(TWO_DOMAINS.slice(0, 1), {
+      'domains/intake/intake-registry-offices.yaml': '$schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml\ndomain: intake\ntype: offices\nentries:\n  north: { description: The north office. }\n',
+    }));
+  });
+
+  after(() => {
+    if (contentDir) rmSync(resolve(contentDir, '..'), { recursive: true, force: true });
+  });
+
+  it('opens on the context, with no map to choose it from', () => {
+    assert.match(readFileSync(join(contentDir, 'index.html'), 'utf8'), /url=context-map\/domain_intake\.html/);
+  });
+
+  it("brands the context's overview as the home page, with the site's header and footer", () => {
+    const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
+
+    assert.match(overview, />Fixture Explorer</);
+    assert.match(overview, /href="https:\/\/example\.test\/fixture"[^>]*>Fixture</);
+  });
+
+  it('has no lists across contexts, which its own tabs cover', () => {
+    const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
+
+    assert.ok(!existsSync(join(contentDir, 'api-reference/index.html')));
+    assert.ok(!existsSync(join(contentDir, 'event-catalog/index.html')));
+    const siteBar = overview.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0];
+    assert.doesNotMatch(siteBar, />(Domains|APIs|Events)<\/a>/);
+    assert.doesNotMatch(overview, /Context map|Other domains/);
+  });
+
+  it("lists the context's registries, though no annotation cites them", () => {
+    const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
+    const registry = readFileSync(join(contentDir, 'annotations-explorer/intake-offices.html'), 'utf8');
+
+    assert.match(overview.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0], />Registries<\/a>/);
+    assert.match(registry, /The north office\./);
+    assert.doesNotMatch(registry, /unused|No usages found/);
+  });
+
+  it("keeps the context's tabs on the site's own pages, with none current", () => {
+    const registries = readFileSync(join(contentDir, 'annotations-explorer/index.html'), 'utf8');
+    const contextRow = registries.match(/<nav class="context-tabs"[\s\S]*?<\/nav>/)?.[0];
+
+    assert.ok(contextRow, 'the Registries page has no row of the context\'s tabs');
+    assert.match(contextRow, /href="\.\.\/api-reference\/intake\.html"[^>]*>APIs</);
+    assert.doesNotMatch(contextRow, /aria-current/);
+    assert.match(registries.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0], /aria-current="page"[^>]*>Registries</);
+  });
+
+  it('leaves no link pointing at a page that was not written', () => {
+    assert.deepEqual(danglingLinks(contentDir), []);
   });
 });

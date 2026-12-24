@@ -271,8 +271,8 @@ export const listTranscripts = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Start a transcript
  *
- * Start recording a conversation, under a profile, once everyone the
- * state requires has consented: `consentGiven: true`, or it is refused
+ * Start recording a conversation, under a profile, once everyone whose
+ * consent is required has consented: `consentGiven: true`, or it is refused
  * with `422`. The transcript begins in `recording`. It is refused when
  * the profile does not exist, or when the profile names a transcription
  * service and no `model` is given.

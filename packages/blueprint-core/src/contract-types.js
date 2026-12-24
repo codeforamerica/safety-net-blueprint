@@ -7,11 +7,13 @@
  * spec had to be named, and a hand-maintained set of authored types — which
  * drift independently and fail quietly when they do.
  *
- * Fields, all optional:
+ * Fields, all optional but description:
+ *   description  what a document of this type is, in a sentence, for people
+ *             reading about contracts (typeDescription)
  *   schema    basename of the blueprint schema a document of this type declares
  *   suffix    filename suffix identifying the type when content does not
  *   aliases   additional suffixes mapping to the same type
- *   authored  true when states author this by hand, so it is extended by
+ *   authored  true when people write this by hand, so it is extended by
  *             overlay rather than replaced wholesale
  *   domain    whether a document of this type declares a domain:
  *             'required' — it always belongs to one, and validation refuses
@@ -27,43 +29,55 @@
  */
 
 export const CONTRACT_TYPES = {
-  openapi:          { suffix: '-openapi.yaml', domain: 'required', definesDomain: true },
-  asyncapi:         { suffix: '-asyncapi.yaml', domain: 'required', definesDomain: true },
+  openapi:          { description: 'An API: its endpoints, and the resources they read and change, in OpenAPI.', suffix: '-openapi.yaml', domain: 'required', definesDomain: true },
+  asyncapi:         { description: 'The events a domain sends and receives, in AsyncAPI.', suffix: '-asyncapi.yaml', domain: 'required', definesDomain: true },
   // An Arazzo scenario: a sequence of calls toward a goal, which runs as a test
   // and draws a sequence diagram. It declares its domain in info.x-domain, as
   // OpenAPI does — a flow across domains declares the one that owns it.
-  arazzo:           { suffix: '.arazzo.yaml', domain: 'required' },
+  arazzo:           { description: 'A scenario: API calls in order toward a goal, in Arazzo, which runs as a test.', suffix: '.arazzo.yaml', domain: 'required' },
   // A document with no machines is a library — guards and procedures any
   // domain inherits through `extends` — and is shared; see requiresDomain.
-  'state-machine':  { schema: 'state-machine-schema.yaml', suffix: '-state-machine.yaml', authored: true, domain: 'required' },
-  rules:            { schema: 'rules-schema.yaml', suffix: '-rules.yaml', authored: true, domain: 'required', definesDomain: true },
-  'rules-examples': { schema: 'rules-examples-schema.yaml', suffix: '-rules-examples.yaml', domain: 'required' },
-  graph:            { schema: 'graph-schema.yaml', suffix: '-graph.yaml', domain: 'required' },
-  compositions:     { schema: 'compositions-schema.yaml', suffix: '-compositions.yaml', authored: true, domain: 'required' },
-  annotations:      { schema: 'annotations-schema.yaml', suffix: '-annotations.yaml', aliases: ['-annotations-docs.yaml'], authored: true, domain: 'required' },
+  'state-machine':  { description: 'A resource\'s states, and what it does when acted on or when an event arrives.', schema: 'state-machine-schema.yaml', suffix: '-state-machine.yaml', authored: true, domain: 'required' },
+  rules:            { description: 'Decisions a domain makes, such as whether something qualifies, worked out from what it\'s given.', schema: 'rules-schema.yaml', suffix: '-rules.yaml', authored: true, domain: 'required', definesDomain: true },
+  'rules-examples': { description: 'Example inputs for a domain\'s rules, to try them on and see what they decide.', schema: 'rules-examples-schema.yaml', suffix: '-rules-examples.yaml', domain: 'required' },
+  graph:            { description: 'A domain\'s rules compiled for tools to run, worked out from its rules.', schema: 'graph-schema.yaml', suffix: '-graph.yaml', domain: 'required' },
+  compositions:     { description: 'Views that bring several resources together, read and changed as one.', schema: 'compositions-schema.yaml', suffix: '-compositions.yaml', authored: true, domain: 'required' },
+  annotations:      { description: 'Notes on a domain\'s fields, operations and states, such as the policies behind them.', schema: 'annotations-schema.yaml', suffix: '-annotations.yaml', aliases: ['-annotations-docs.yaml'], authored: true, domain: 'required' },
   // Registries are generic: core knows the format, not which types exist. A
   // type like 'policies' is declared by the contracts that need it.
-  registry:         { schema: 'registry-schema.yaml', domain: 'required' },
-  'sla-types':      { schema: 'sla-types-schema.yaml', suffix: '-sla-types.yaml', authored: true, domain: 'required' },
-  metrics:          { schema: 'metrics-schema.yaml', suffix: '-metrics.yaml', authored: true, domain: 'required' },
+  registry:         { description: 'A named list of entries that other contracts cite, such as policies.', schema: 'registry-schema.yaml', domain: 'required' },
+  'sla-types':      { description: 'Deadlines a domain\'s work must meet, such as how many days a record may stay in a state.', schema: 'sla-types-schema.yaml', suffix: '-sla-types.yaml', authored: true, domain: 'required' },
+  metrics:          { description: 'Measures worked out from a domain\'s resources, such as how many records are in each state.', schema: 'metrics-schema.yaml', suffix: '-metrics.yaml', authored: true, domain: 'required' },
   // A domain's own resource schemas, or a building block several share.
-  schema:           { suffix: '-schema.yaml', domain: 'optional' },
-  'mock-data':      { suffix: '-mock-data.yaml', domain: 'required' },
-  config:           { schema: 'config-schema.yaml', suffix: '-config.yaml', domain: 'required' },
+  schema:           { description: 'Definitions of resources, or parts several domains share, in JSON Schema.', suffix: '-schema.yaml', domain: 'optional' },
+  'mock-data':      { description: 'Sample resources the mock server starts with.', suffix: '-mock-data.yaml', domain: 'required' },
+  config:           { description: 'Entries a domain\'s API serves that a deploy adds, such as a list of queues.', schema: 'config-schema.yaml', suffix: '-config.yaml', domain: 'required' },
   // Carries `actions:` to apply. One that still carries a `config:` block of
   // settings is an overlay too, so the build can say those settings now go
   // in the set's blueprint.yaml (build/settings.js).
-  overlay:          { suffix: '-overlay.yaml', domain: 'none' },
-  components:       { domain: 'none' },
+  overlay:          { description: 'Changes applied to other contracts as they\'re built.', suffix: '-overlay.yaml', domain: 'none' },
+  components:       { description: 'Parts of an API, such as resource schemas and parameters, kept in a file of their own.', domain: 'none' },
   // A package's blueprint.yaml: its sources and the URL prefix its files are
   // known by. It describes the package, and is no contract of it.
-  package:          { schema: 'blueprint-schema.yaml', domain: 'none' },
+  package:          { description: 'Describes a package: where its contracts are, the settings a project can give it, and what it adds to the build.', schema: 'blueprint-schema.yaml', domain: 'none' },
   // A contract following a schema a package declares, not one of the
   // framework's: the assistant's profile, say. Its $schema names that schema
   // by URL, which says what kind of contract it is. It belongs to a domain an
   // OpenAPI or rules document defines, as a state machine does.
-  custom:           { domain: 'required' },
+  custom:           { description: 'A contract following a schema a package defines, which its own schema describes.', domain: 'required' },
 };
+
+/**
+ * What a document of a contract type is, in a sentence: for a Doc's `type`.
+ * A `custom` contract's own schema says what it is, in its title and
+ * description.
+ *
+ * @param {string} type - A Doc's type
+ * @returns {string|undefined}
+ */
+export function typeDescription(type) {
+  return Object.hasOwn(CONTRACT_TYPES, type) ? CONTRACT_TYPES[type].description : undefined;
+}
 
 /**
  * Whether a document has been retired.
@@ -164,8 +178,8 @@ export function isReservedResource(resource) {
 /**
  * The domain whose registry an annotations document cites by a type: the one
  * its `registryDomains` lists the type under, or else the document's own.
- * A registry is a domain's list, so `policies` in intake's annotations is
- * intake's unless they say it's platform's.
+ * A registry is a domain's list, so `policies` in the tickets domain's annotations is
+ * that domain's unless they say it's platform's.
  *
  * @param {object} content - The annotations document's content
  * @param {string} type - A registry type it cites
@@ -361,10 +375,10 @@ function isComponentLibrary(doc) {
 }
 
 /**
- * Whether states author documents of this type by hand.
+ * Whether a set's authors write documents of this type by hand.
  *
  * Authored content is extended by overlay; replacing it wholesale discards a
- * baseline the state did not write.
+ * baseline the set's authors did not write.
  *
  * @param {string} type
  * @returns {boolean}
@@ -376,7 +390,7 @@ export function isAuthored(type) {
 /**
  * Strip a type's suffix from a path, leaving the stem shared by its siblings.
  *
- * `domains/intake/intake-compositions.yaml` → `domains/intake/intake`
+ * `domains/tickets/tickets-compositions.yaml` → `domains/tickets/tickets`
  *
  * @param {string} path - Relative path within the contract set
  * @param {string} type
@@ -391,7 +405,7 @@ export function stemOf(path, type) {
 /**
  * The path of a sibling document of another type, sharing a stem.
  *
- * `domains/intake/intake` + `openapi` → `domains/intake/intake-openapi.yaml`
+ * `domains/tickets/tickets` + `openapi` → `domains/tickets/tickets-openapi.yaml`
  *
  * @param {string} stem
  * @param {string} type
@@ -428,7 +442,7 @@ export function siblingPath(stem, type) {
 export function fileNameOf(path, suffix) {
   if (typeof path !== 'string') return '';
   // A trailing separator names the directory, so drop it before taking the
-  // last segment — `basename('domains/intake/')` is `intake`.
+  // last segment — `basename('domains/tickets/')` is `tickets`.
   const segments = path.replace(/[/\\]+$/, '').split(/[/\\]/);
   const name = segments[segments.length - 1];
   if (suffix && name.endsWith(suffix)) return name.slice(0, -suffix.length);
@@ -437,7 +451,7 @@ export function fileNameOf(path, suffix) {
 
 /**
  * Whether a document is an adapter: an API answered outside the contracts,
- * such as a state's. Its root says x-relationship type external, so every
+ * such as the deployment's own service. Its root says x-relationship type external, so every
  * operation is.
  *
  * @param {string} type - The document's contract type

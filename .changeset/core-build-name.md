@@ -1,5 +1,5 @@
 ---
-"@codeforamerica/blueprint-core": patch
+"@codeforamerica/blueprint-core": minor
 ---
 
-**Deprecated:** `resolve(docs, options)` is now `build(docs, options)`, and its types `BuildOptions` and `BuildResult`. `resolve`, `ResolveOptions` and `ResolveResult` still work and will be removed in a future minor version. (#473)
+**Breaking:** Where you called `resolve(docs, options)`, call `build(docs, options)`, and where you used its types `ResolveOptions` and `ResolveResult`, use `BuildOptions` and `BuildResult`. (#473)

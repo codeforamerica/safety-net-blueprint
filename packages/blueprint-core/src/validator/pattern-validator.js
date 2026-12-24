@@ -201,8 +201,8 @@ export function validateForeignKeys(spec, errors, sameDomainSchemas = new Set())
         errors.push({
           path: pointer('components', 'schemas', schemaName, ...keys),
           rule: 'fk-x-relationship-missing-domain',
-          message: `Schema "${schemaName}": "${propName}" references resource "${rel.resource}" which is not defined in this spec. If this is a cross-domain reference, add domain: <domain> to the x-relationship annotation (e.g., domain: intake).`,
-          severity: 'warn'
+          message: `Schema "${schemaName}": "${propName}" references resource "${rel.resource}" which is not defined in this spec. If this is a cross-domain reference, add domain: <domain> to the x-relationship annotation (e.g., domain: orders).`,
+          severity: 'warning'
         });
       }
     }
@@ -223,20 +223,20 @@ export function validateForeignKeys(spec, errors, sameDomainSchemas = new Set())
  * Matches: ASCII identifier segments joined by single dots, e.g.
  *   createdAt
  *   name.lastName
- *   citizenshipInfo.status
+ *   assignee.status
  */
 export const SORTABLE_FIELD_REGEX = /^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/;
 
 /**
  * Field-name patterns whose ordering can leak information about records
  * (sort-as-oracle). When any of these appear in `x-sortable.fields` the
- * validator emits a warning. State authors can intentionally suppress by
- * not flagging the field; the warning is advisory, not blocking.
+ * validator emits a warning. The warning is advisory, not blocking: an author
+ * who means a field to be sortable can leave it.
  *
- * This list is non-exhaustive — it catches the most common cases. For full
- * coverage of state-specific or domain-specific sensitive fields, mark the
- * schema property with `x-pii: true`; the validator honors that annotation
- * via findPropertyByPath regardless of name.
+ * This list is non-exhaustive — it catches the most common cases. For a
+ * sensitive field with any other name, mark the schema property with
+ * `x-pii: true` or give it an `x-data-classification`; the validator honors
+ * either via findPropertyByPath regardless of name.
  */
 const SENSITIVE_FIELD_NAMES = /^(ssn|socialSecurityNumber|dateOfBirth|dob|birthDate|taxpayerId|taxpayerNumber|ein|riskScore|fraudScore|isFlagged|email|emailAddress|phoneNumber|phone|address|addressLine1|addressLine2|streetAddress|bankAccount|accountNumber|routingNumber|amount|incomeAmount|annualIncome|wageAmount|idpSubject)$/i;
 
@@ -283,8 +283,8 @@ function resolveListItemSchema(spec, operation) {
 /**
  * Test whether a dot-path resolves to a property on the given schema.
  * Follows local $ref, allOf branches, and nested object/array shapes.
- * The `pii` out-parameter is set to true if any traversed segment carries
- * `x-pii: true`. Returns { found: boolean, pii: boolean }.
+ * `pii` is true if any traversed segment carries `x-pii: true` or an
+ * `x-data-classification`. Returns { found: boolean, pii: boolean }.
  */
 function findPropertyByPath(spec, schema, dotPath, visited = new Set()) {
   if (!schema || typeof schema !== 'object') return { found: false, pii: false };
@@ -323,7 +323,7 @@ function findPropertyByPath(spec, schema, dotPath, visited = new Set()) {
     }
     const prop = container?.properties?.[head];
     if (!prop) continue;
-    const pii = prop['x-pii'] === true;
+    const pii = prop['x-pii'] === true || prop['x-data-classification'] !== undefined;
     if (rest.length === 0) return { found: true, pii };
     // Recurse into nested object
     const deeper = findPropertyByPath(spec, prop, rest.join('.'), visited);
@@ -407,7 +407,7 @@ export function validateSortableExtension(spec, path, operation, errors) {
           path,
           rule: 'sortable-sensitive-field',
           message: `GET ${path} x-sortable.fields entry "${fieldName}" appears to be sensitive — sort order is an information-disclosure oracle even when the field is not projected`,
-          severity: 'warn'
+          severity: 'warning'
         });
       }
     }
@@ -438,7 +438,7 @@ export function validateSortableExtension(spec, path, operation, errors) {
       if (!found) {
         errors.push({
           path,
-          rule: 'sortable-tieBreaker-unknown',
+          rule: 'sortable-tie-breaker-unknown',
           message: `GET ${path} x-sortable.tieBreaker "${ext.tieBreaker}" does not resolve to a property on the response item schema`,
           severity: 'error'
         });
@@ -504,12 +504,40 @@ export function validateListEndpointParameters(path, operation, errors) {
 }
 
 /**
+ * The properties a list response's schema gives, through `allOf` and refs
+ * into this document. A ref to the shared pagination component, in another
+ * document, gives the pagination properties. Any other ref out of the
+ * document isn't followed, so what it gives is unknown: `complete` is false.
+ */
+function listResponseProperties(spec, schema, seen = new Set()) {
+  const found = { properties: {}, complete: true };
+  if (!schema || typeof schema !== 'object' || seen.has(schema)) return found;
+  seen.add(schema);
+  if (typeof schema.$ref === 'string') {
+    if (schema.$ref.includes('pagination.yaml')) {
+      found.properties = { total: { type: 'integer' }, limit: { type: 'integer' }, offset: { type: 'integer' }, hasNext: { type: 'boolean' } };
+      return found;
+    }
+    const resolved = resolveLocalRef(spec, schema.$ref);
+    return resolved ? listResponseProperties(spec, resolved, seen) : { properties: {}, complete: false };
+  }
+  for (const branch of schema.allOf ?? []) {
+    const part = listResponseProperties(spec, branch, seen);
+    Object.assign(found.properties, part.properties);
+    found.complete &&= part.complete;
+  }
+  Object.assign(found.properties, schema.properties ?? {});
+  return found;
+}
+
+/**
  * Validates that list endpoint responses have required properties
+ * @param {Object} spec - The OpenAPI spec object, for following $refs
  * @param {string} path - The endpoint path
  * @param {Object} operation - The OpenAPI operation object
  * @param {Array} errors - Array to push errors to
  */
-export function validateListResponseSchema(path, operation, errors) {
+export function validateListResponseSchema(spec, path, operation, errors) {
   const response200 = operation.responses?.['200'];
   if (!response200) {
     errors.push({
@@ -532,52 +560,31 @@ export function validateListResponseSchema(path, operation, errors) {
     return;
   }
 
-  // If schema is a $ref, we can't validate properties here (would need dereferencing)
-  // Skip property validation for referenced schemas
-  if (schema.$ref) {
-    return;
-  }
+  // Refs into this document are followed. A property reached only through a
+  // ref to another document can't be seen here, so a missing one is reported
+  // only when the whole shape is known.
+  const { properties, complete } = listResponseProperties(spec, schema);
 
-  // Collect properties from allOf branches (supports shared Pagination component)
-  let properties = schema.properties || {};
-  if (schema.allOf) {
-    properties = {};
-    for (const branch of schema.allOf) {
-      if (branch.properties) {
-        Object.assign(properties, branch.properties);
-      }
-      // Recognize $ref to pagination.yaml as providing pagination properties
-      if (branch.$ref && branch.$ref.includes('pagination.yaml')) {
-        Object.assign(properties, {
-          total: { type: 'integer' },
-          limit: { type: 'integer' },
-          offset: { type: 'integer' },
-          hasNext: { type: 'boolean' }
+  if (complete) {
+    for (const prop of ['items', 'total', 'limit', 'offset']) {
+      if (!properties[prop]) {
+        errors.push({
+          path,
+          rule: `list-endpoint-response-${prop}`,
+          message: `GET ${path} 200 response schema must have '${prop}' property`,
+          severity: 'error'
         });
       }
     }
   }
 
-  const requiredProps = ['items', 'total', 'limit', 'offset'];
-
-  for (const prop of requiredProps) {
-    if (!properties[prop]) {
-      errors.push({
-        path,
-        rule: `list-endpoint-response-${prop}`,
-        message: `GET ${path} 200 response schema must have '${prop}' property`,
-        severity: 'error'
-      });
-    }
-  }
-
   // hasNext is recommended but not required
-  if (!properties.hasNext) {
+  if (complete && !properties.hasNext) {
     errors.push({
       path,
-      rule: 'list-endpoint-response-hasNext',
+      rule: 'list-endpoint-response-has-next',
       message: `GET ${path} 200 response schema should have 'hasNext' property`,
-      severity: 'warn'
+      severity: 'warning'
     });
   }
 
@@ -606,7 +613,7 @@ export function validatePostEndpoint(path, operation, errors) {
       path,
       rule: 'post-location-header',
       message: `POST ${path} 201 response should have Location header`,
-      severity: 'warn'
+      severity: 'warning'
     });
   }
 
@@ -616,6 +623,63 @@ export function validatePostEndpoint(path, operation, errors) {
       path,
       rule: 'post-request-body',
       message: `POST ${path} must have a request body`,
+      severity: 'error'
+    });
+  }
+}
+
+/**
+ * A POST that creates a record answers 201 Created. Not checked on an action
+ * path, an operation the build generated, or one answered outside the
+ * contracts, such as an adapter's, which does work rather than create a record
+ * and answers 200 or 202.
+ * @param {string} path - The endpoint path
+ * @param {Object} operation - The OpenAPI operation object
+ * @param {Array} errors - Array to push errors to
+ */
+export function validatePostCreated(path, operation, errors) {
+  if (operation.responses && !operation.responses['201']) {
+    errors.push({
+      path,
+      rule: 'post-201-response',
+      message: `POST ${path} creates a record, so it answers 201 Created. Add a 201 response, or mark an operation answered outside the contracts with x-relationship: { type: external }.`,
+      severity: 'error'
+    });
+  }
+}
+
+/**
+ * A DELETE answers 204 No Content.
+ * @param {string} path - The endpoint path
+ * @param {Object} operation - The OpenAPI operation object
+ * @param {Array} errors - Array to push errors to
+ */
+export function validateDeleteEndpoint(path, operation, errors) {
+  if (operation.responses && !operation.responses['204']) {
+    errors.push({
+      path,
+      rule: 'delete-204-response',
+      message: `DELETE ${path} answers 204 No Content. Add a 204 response.`,
+      severity: 'error'
+    });
+  }
+}
+
+/**
+ * An operationId is camelCase, as the generated clients name their functions
+ * by it.
+ * @param {string} method - The HTTP method
+ * @param {string} path - The endpoint path
+ * @param {Object} operation - The OpenAPI operation object
+ * @param {Array} errors - Array to push errors to
+ */
+export function validateOperationIdCase(method, path, operation, errors) {
+  const id = operation.operationId;
+  if (typeof id === 'string' && !/^[a-z][a-zA-Z0-9]*$/.test(id)) {
+    errors.push({
+      path,
+      rule: 'operation-id-camel-case',
+      message: `${method.toUpperCase()} ${path} has operationId "${id}", which isn't camelCase. Write it as a letter, then letters and digits, the first lower case, such as listTasks.`,
       severity: 'error'
     });
   }
@@ -724,7 +788,7 @@ export function validateSingleResourceGet(path, operation, errors) {
  * `data:` of each event — not the stream as a whole: OpenAPI 3.1 tools read
  * its `schema` that way, and generated clients check each event against it
  * (3.2 names it `itemSchema`). A bare `type: string` tells a reader nothing,
- * and a generated client refuses every event. docs/conventions/http.yaml,
+ * and a generated client refuses every event. packages/blueprint-core/docs/conventions/http.md,
  * streaming_responses.
  *
  * @param {string} path
@@ -764,7 +828,7 @@ export function validateSharedErrorResponses(path, method, operation, errors) {
       path,
       rule: 'shared-400-response',
       message: `${method.toUpperCase()} ${path} 400 response should use shared $ref`,
-      severity: 'warn'
+      severity: 'warning'
     });
   }
 
@@ -774,7 +838,7 @@ export function validateSharedErrorResponses(path, method, operation, errors) {
       path,
       rule: 'shared-404-response',
       message: `${method.toUpperCase()} ${path} 404 response should use shared $ref`,
-      severity: 'warn'
+      severity: 'warning'
     });
   }
 
@@ -784,7 +848,7 @@ export function validateSharedErrorResponses(path, method, operation, errors) {
       path,
       rule: 'shared-500-response',
       message: `${method.toUpperCase()} ${path} 500 response should use shared $ref`,
-      severity: 'warn'
+      severity: 'warning'
     });
   }
 }
@@ -878,7 +942,7 @@ export function validateRootRelationship(spec, errors) {
 /**
  * A domain API's top-level `security` is release's to write: every scheme it
  * names is one of the shared ones (the framework's components/security-schemes.yaml),
- * which each state and environment chooses. A requirement written by hand
+ * which each deployment and environment chooses. A requirement written by hand
  * would be replaced, or would name a scheme of the API's own that no
  * environment can change, so it's an error. An operation can still set its
  * own; an adapter's API, answered outside the contracts, is left alone.
@@ -896,7 +960,7 @@ export function validateTopLevelSecurity(spec, errors) {
   errors.push({
     path: pointer('security'),
     rule: 'top-level-security',
-    message: `The API's top-level security names ${own.join(', ')}, which isn't one of the shared schemes in the framework's components/security-schemes.yaml. Release sets every domain API's security from those, as each state and environment chooses; remove it, change the shared schemes with an overlay, or set security on the operations that differ.`,
+    message: `The API's top-level security names ${own.join(', ')}, which isn't one of the shared schemes in the framework's components/security-schemes.yaml. Release sets every domain API's security from those, as each deployment and environment chooses; remove it, change the shared schemes with an overlay, or set security on the operations that differ.`,
     severity: 'error',
   });
 }
@@ -955,7 +1019,7 @@ export function validateSpec(spec, specName, sameDomainSchemas = new Set()) {
         // List endpoint validations
         operation('get',
           (found) => validateListEndpointParameters(path, methods.get, found),
-          (found) => validateListResponseSchema(path, methods.get, found),
+          (found) => validateListResponseSchema(spec, path, methods.get, found),
           (found) => validateSortableExtension(spec, path, methods.get, found));
       } else if (isSingleResourcePath(path)) {
         // Single resource GET validations
@@ -967,6 +1031,9 @@ export function validateSpec(spec, specName, sameDomainSchemas = new Set()) {
     if (methods.post) {
       if (!isActionPath(path)) {
         operation('post', (found) => validatePostEndpoint(path, methods.post, found));
+        if (!marked && !methods.post['x-relationship']?.type) {
+          operation('post', (found) => validatePostCreated(path, methods.post, found));
+        }
       }
       operation('post', (found) => validateSharedErrorResponses(path, 'post', methods.post, found));
     }
@@ -981,7 +1048,13 @@ export function validateSpec(spec, specName, sameDomainSchemas = new Set()) {
 
     // Validate DELETE endpoints
     if (methods.delete) {
-      operation('delete', (found) => validateSharedErrorResponses(path, 'delete', methods.delete, found));
+      operation('delete',
+        (found) => validateDeleteEndpoint(path, methods.delete, found),
+        (found) => validateSharedErrorResponses(path, 'delete', methods.delete, found));
+    }
+
+    for (const method of HTTP_METHODS) {
+      if (methods[method]) operation(method, (found) => validateOperationIdCase(method, path, methods[method], found));
     }
 
     // Validate GET endpoints for shared error responses

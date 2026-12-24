@@ -16,8 +16,8 @@
  * Output structure:
  *   {out}/
  *     {domain}/
- *       Application.json
- *       HouseholdMember.json
+ *       Ticket.json
+ *       TicketComment.json
  *       ...
  *
  * The output directory name is the document's info.x-domain; a document
@@ -25,7 +25,7 @@
  */
 
 import { writeFileSync, mkdirSync, realpathSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { parseFlags } from './lib/flags.js';
 import { convertToJsonSchema, jsonSchemaFiles } from './lib/schemas.js';
@@ -75,7 +75,10 @@ async function main() {
 
   let files;
   try {
-    files = await jsonSchemaFiles(discover(args.spec).map(load));
+    // A full path, as the other commands take it: a $ref is followed from
+    // its document's own path, which a relative one leaves to the folder
+    // this runs in.
+    files = await jsonSchemaFiles(discover(resolve(args.spec)).map(load));
   } catch (err) {
     console.error(`Error: ${err.message}`);
     process.exit(1);

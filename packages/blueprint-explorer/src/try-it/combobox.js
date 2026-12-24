@@ -8,11 +8,11 @@
 export const COMBO_STYLE = `
   .combo { position: relative; display: block; }
   .combo-list { position: absolute; z-index: 20; right: 0; min-width: 100%; width: max-content; max-width: 90vw; top: 100%; margin: 2px 0 0; padding: 2px 0; list-style: none; background: #fff; border: 1px solid #c7c4ea; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.12); max-height: 14rem; overflow: auto; }
-  .combo-list li { display: flex; gap: 12px; padding: 4px 8px; font: 12px monospace; cursor: pointer; white-space: nowrap; }
+  .combo-list li { display: flex; gap: 12px; padding: 4px 8px; font: 12px var(--font-mono); cursor: pointer; white-space: nowrap; }
   .combo-list li.active, .combo-list li:hover { background: #eeedfb; }
   .combo-list li[aria-selected="true"] .combo-value { font-weight: 700; }
-  .combo-detail { color: #777; font-family: system-ui, sans-serif; overflow: hidden; text-overflow: ellipsis; }
-  .combo-list li.combo-none { color: #888; cursor: default; font-family: system-ui, sans-serif; }
+  .combo-detail { color: #777; font-family:var(--font-sans); overflow: hidden; text-overflow: ellipsis; }
+  .combo-list li.combo-none { color: #888; cursor: default; font-family:var(--font-sans); }
 `;
 
 const el = (tag, text = '', className = '') => {

@@ -1393,6 +1393,9 @@ export const zSmsNotification = z.object({
     phone: z.string().regex(/^\+[1-9][0-9]{1,14}$/)
 });
 
+/**
+ * CloseRequest
+ */
 export const zCloseRequest = z.object({
     outcome: z.enum(['approved', 'denied']),
     notes: z.optional(z.string())
@@ -7000,7 +7003,11 @@ export const zGetApplicationReviewData = z.object({
     path: z.object({
         applicationId: z.uuid()
     }),
-    query: z.optional(z.never())
+    query: z.optional(z.object({
+        q: z.optional(z.string()),
+        limit: z.optional(z.int().gte(1).lte(100)).default(25),
+        offset: z.optional(z.int().gte(0)).default(0)
+    }))
 });
 
 /**

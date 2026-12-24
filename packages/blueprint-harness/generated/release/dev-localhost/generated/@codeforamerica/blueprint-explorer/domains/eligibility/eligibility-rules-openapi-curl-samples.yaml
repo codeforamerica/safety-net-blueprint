@@ -1,0 +1,14 @@
+overlay: 1.0.0
+info:
+  title: curl samples for domains/eligibility/eligibility-rules-openapi.yaml
+  version: 1.0.0
+extends: domains/eligibility/eligibility-rules-openapi.yaml
+actions:
+  - target: $.paths['/determinations/evaluate-expedited-snap'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST 'http://localhost:1080/eligibility/determinations/evaluate-expedited-snap' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'

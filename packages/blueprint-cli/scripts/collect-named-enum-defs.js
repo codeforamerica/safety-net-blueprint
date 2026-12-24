@@ -2,7 +2,7 @@
  * Collect named string enum $defs from external schema files referenced by an OpenAPI spec.
  *
  * hey-api inlines external $refs when generating clients, so enum types defined in shared
- * schema files (e.g. common/schemas/income.yaml) are never seen as named schemas — they get
+ * schema files (e.g. common/schemas/enums.yaml) are never seen as named schemas — they get
  * inlined as anonymous union types. This module collects those enums so the client generator
  * can append explicit const exports, making them iterable at runtime.
  *

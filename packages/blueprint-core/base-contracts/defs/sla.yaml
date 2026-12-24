@@ -8,6 +8,7 @@ description: >
   engine running the domain's SLA types manages every field but slaTypeCode.
 $defs:
   SlaInfo:
+    title: SlaInfo
     type: object
     description: >
       Engine-managed SLA tracking entry. Returned in resource responses.
@@ -55,6 +56,7 @@ $defs:
         readOnly: true
 
   SlaInfoCreate:
+    title: SlaInfoCreate
     type: object
     description: Client input for SLA tracking at resource creation.
     additionalProperties: false
@@ -69,6 +71,7 @@ $defs:
           types where it does, with x-enum-source: slaTypes[].id.
 
   SlaDeadline:
+    title: SlaDeadline
     type:
       - string
       - "null"

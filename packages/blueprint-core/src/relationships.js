@@ -1,7 +1,7 @@
 /**
  * Relationship resolver for x-relationship extensions.
  *
- * States opt in by adding `x-relationship` to FK fields via overlays.
+ * A set opts in by adding `x-relationship` to FK fields via overlays.
  * This module discovers those annotations and transforms the spec based
  * on the chosen relationship style.
  *
@@ -46,7 +46,7 @@ const contextOf = (spec) => spec?.info?.['x-domain'] ?? null;
 // =============================================================================
 
 /**
- * Resolve an external $ref (e.g. './schemas/domain/intake.yaml#/$defs/Foo')
+ * Resolve an external $ref (e.g. './schemas/domain/tickets.yaml#/$defs/Foo')
  * to the $defs entry object it points at, using currentResults as the file map.
  *
  * Returns { properties, sourceFile, defName, sourceSchema } on success,
@@ -66,8 +66,8 @@ function resolveExternalDefRef(ref, currentResults) {
   // Direct lookup first. If not found and the ref has leading ../ segments (i.e. the
   // spec lives in a subdirectory but currentResults keys are root-relative), strip the
   // leading ../ segments and retry. This handles nested directory structures where
-  // intake/intake-openapi.yaml refs ../schemas/domain/intake.yaml but the map key is
-  // schemas/domain/intake.yaml.
+  // tickets/tickets-openapi.yaml refs ../schemas/domain/tickets.yaml but the map key is
+  // schemas/domain/tickets.yaml.
   let spec = currentResults.get(filePart);
   if (!spec && filePart.startsWith('../')) {
     const normalized = filePart.replace(/^(\.\.\/)+/, '');
@@ -205,7 +205,7 @@ function deriveLinkName(fkFieldName) {
 
 /**
  * Derive the API base path for a resource name.
- * Converts PascalCase to kebab-case plural: User → /users, CaseWorker → /case-workers.
+ * Converts PascalCase to kebab-case plural: User → /users, SupportAgent → /support-agents.
  *
  * @param {string} resource - Schema name (PascalCase)
  * @returns {string} Base path (e.g., '/users')
@@ -445,7 +445,7 @@ function applyLinksOnly(schema, fields) {
  *   another document is relative to
  */
 function applyExpand(schemaName, schema, fields, schemaIndex, warnings, spec, specPath) {
-  for (const { propertyName, relationship, sourceSchema } of fields) {
+  for (const { propertyName, relationship, sourceSchema, inheritedFrom } of fields) {
     // The resource is in this document's context, or the one its domain names.
     const context = relationship.domain ?? contextOf(spec);
     // Build the expanded schema
@@ -495,7 +495,18 @@ function applyExpand(schemaName, schema, fields, schemaIndex, warnings, spec, sp
       }
     };
 
-    if (sourceSchema) {
+    if (inheritedFrom) {
+      // FK lives in a schema a request body reaches, which keeps it plain.
+      // The expanded field goes in this read schema's own part, required
+      // here when the FK is required there.
+      ownProperties(schema)[expandedFieldName] = expandedSchema;
+      const requiredThere = (inheritedFrom.required ?? []).includes(propertyName)
+        || (inheritedFrom.allOf ?? []).some((part) => (part?.required ?? []).includes(propertyName));
+      if (requiredThere) {
+        schema.required = schema.required ?? [];
+        if (!schema.required.includes(expandedFieldName)) schema.required.push(expandedFieldName);
+      }
+    } else if (sourceSchema) {
       // FK lives in a domain schema $defs entry, and stays there. The expanded
       // field goes in the OpenAPI spec's inline allOf properties block so the
       // $ref target resolves in the correct namespace.
@@ -669,19 +680,109 @@ function findProperty(schema, propertyName) {
 // =============================================================================
 
 /**
- * Collect schema names referenced from requestBody in any path operation.
- * Expand is a response-only transform — request schemas always use flat FKs.
+ * The relationships a read schema takes from the schemas it composes that a
+ * request body reaches: for Ticket, `allOf: [TicketWritable, …]`, the fields
+ * TicketWritable declares, as Ticket's own. Followed through `allOf` as long
+ * as the composed schema is one a request body reaches. A field the read
+ * schema declares itself is its own, and not inherited.
+ *
+ * @param {object} spec
+ * @param {Array<object>} relationships - From discoverRelationships
+ * @param {Set<string>} requestSchemaNames
+ * @returns {Array<object>} Relationships on the read schemas, each with the
+ *   schema it was declared in as `inheritedFrom`
+ */
+function inheritedRelationships(spec, relationships, requestSchemaNames) {
+  const schemas = spec.components?.schemas ?? {};
+  const declaredIn = new Map();
+  for (const rel of relationships) {
+    if (!declaredIn.has(rel.schemaName)) declaredIn.set(rel.schemaName, []);
+    declaredIn.get(rel.schemaName).push(rel);
+  }
+  const localRef = (entry) => (typeof entry?.$ref === 'string' ? entry.$ref.match(/^#\/components\/schemas\/(.+)$/)?.[1] : null);
+  const result = [];
+  for (const [readName, readSchema] of Object.entries(schemas)) {
+    if (requestSchemaNames.has(readName) || !Array.isArray(readSchema?.allOf)) continue;
+    const own = new Set(Object.keys(gatherOwnProperties(readSchema)));
+    const seen = new Set();
+    const walk = (name) => {
+      if (seen.has(name) || !requestSchemaNames.has(name)) return;
+      seen.add(name);
+      for (const rel of declaredIn.get(name) ?? []) {
+        if (own.has(rel.propertyName) || result.some((r) => r.schemaName === readName && r.propertyName === rel.propertyName)) continue;
+        result.push({ ...rel, schemaName: readName, sourceFile: null, defName: null, sourceSchema: null, inheritedFrom: schemas[name] });
+      }
+      for (const entry of schemas[name]?.allOf ?? []) {
+        const next = localRef(entry);
+        if (next) walk(next);
+      }
+    };
+    for (const entry of readSchema.allOf) {
+      const name = localRef(entry);
+      if (name) walk(name);
+    }
+  }
+  return result;
+}
+
+/** The properties a schema declares itself: its own, and its inline `allOf` parts'. */
+function gatherOwnProperties(schema) {
+  const props = { ...(schema.properties ?? {}) };
+  for (const entry of schema.allOf ?? []) {
+    if (entry && !entry.$ref && entry.properties) Object.assign(props, entry.properties);
+  }
+  return props;
+}
+
+/**
+ * The properties of a schema's own part, made when it has none: its
+ * `properties`, or those of its first inline `allOf` part.
+ */
+function ownProperties(schema) {
+  const found = findPropertiesObject(schema);
+  if (found) return found;
+  if (!Array.isArray(schema.allOf)) {
+    schema.properties = {};
+    return schema.properties;
+  }
+  const part = { type: 'object', properties: {} };
+  schema.allOf.push(part);
+  return part.properties;
+}
+
+/**
+ * The schemas a request body reaches: the one an operation names as its body,
+ * and every schema of the document that one refers to, through `allOf`,
+ * properties, items and the rest. A set-wide style is response-only, so a
+ * create or update body that composes a `{Resource}Writable` base keeps the
+ * plain ids that base declares.
  *
  * @param {object} spec - Parsed OpenAPI spec
  * @returns {Set<string>}
  */
 function collectRequestSchemaNames(spec) {
+  const schemas = spec.components?.schemas ?? {};
   const names = new Set();
+  const visit = (node) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (const item of node) visit(item);
+      return;
+    }
+    const local = typeof node.$ref === 'string' ? node.$ref.match(/^#\/components\/schemas\/(.+)$/) : null;
+    if (local) {
+      if (names.has(local[1])) return;
+      names.add(local[1]);
+      visit(schemas[local[1]]);
+    }
+    for (const [key, value] of Object.entries(node)) {
+      if (key !== '$ref' && key !== 'x-relationship' && typeof value === 'object') visit(value);
+    }
+  };
   for (const pathItem of Object.values(spec.paths || {})) {
-    for (const operation of Object.values(pathItem)) {
+    for (const operation of Object.values(pathItem ?? {})) {
       if (!operation || typeof operation !== 'object') continue;
-      const ref = operation.requestBody?.content?.['application/json']?.schema?.$ref;
-      if (ref) names.add(ref.split('/').pop());
+      for (const media of Object.values(operation.requestBody?.content ?? {})) visit(media?.schema);
     }
   }
   return names;
@@ -727,9 +828,10 @@ function resolveRelationships(spec, globalStyle = 'links-only', schemaIndex = sc
     return { result: spec, warnings, expandRenames, linksData, decisions };
   }
 
-  // Collect schema names used as request bodies. Expand is a response-only
+  // Collect the schemas a request body reaches. Expand is a response-only
   // transform — POST/PUT/PATCH bodies send flat FKs (memberId: uuid), not
-  // expanded objects. Applying expand to request schemas breaks writes.
+  // expanded objects. Applying expand to request schemas breaks writes, and
+  // that includes a base the bodies compose, such as TicketWritable.
   const requestSchemaNames = collectRequestSchemaNames(spec);
 
   // Warn about unknown resource references. Reserved values name no schema by
@@ -746,9 +848,15 @@ function resolveRelationships(spec, globalStyle = 'links-only', schemaIndex = sc
     }
   }
 
+  // A read schema that composes one a request body reaches, as Ticket
+  // composes TicketWritable, takes the set's style for that schema's fields
+  // in its own part, so a read adds the related record while the request
+  // bodies keep plain ids. A field's own style stays where it's declared.
+  const inherited = inheritedRelationships(spec, relationships, requestSchemaNames);
+
   // Group by schema for batch processing
   const bySchema = new Map();
-  for (const rel of relationships) {
+  for (const rel of [...relationships, ...inherited]) {
     if (!bySchema.has(rel.schemaName)) {
       bySchema.set(rel.schemaName, []);
     }
@@ -763,7 +871,9 @@ function resolveRelationships(spec, globalStyle = 'links-only', schemaIndex = sc
     const linksOnlyFields = [];
     const expandFields = [];
 
-    // Request body schemas never get expand — they send flat FKs to the server.
+    // Schemas a request body reaches never get the set's style — they send
+    // flat FKs to the server. Their fields get it on the read schemas that
+    // compose them instead (inheritedRelationships).
     const isRequestSchema = requestSchemaNames.has(schemaName);
 
     if (!decisions[schemaName]) {
@@ -798,6 +908,8 @@ function resolveRelationships(spec, globalStyle = 'links-only', schemaIndex = sc
       // explicit per-field annotation, treat the x-relationship as metadata
       // only and leave the FK field as a plain scalar.
       if (isRequestSchema && !isExplicitStyle) continue;
+      // Inherited only for the set's style; with none, there is nothing to write.
+      if (field.inheritedFrom && isExplicitStyle) continue;
 
       if (PLANNED_STYLES.includes(effectiveStyle)) {
         throw new Error(
@@ -865,6 +977,7 @@ function resolveRelationships(spec, globalStyle = 'links-only', schemaIndex = sc
     }
 
     if (linksOnlyFields.length > 0) {
+      if (linksOnlyFields.some((field) => field.inheritedFrom)) ownProperties(schema);
       applyLinksOnly(schema, linksOnlyFields);
 
       for (const field of linksOnlyFields) {

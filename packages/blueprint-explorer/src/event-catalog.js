@@ -19,15 +19,17 @@
  */
 
 import { readdirSync, writeFileSync, mkdirSync, rmSync } from 'fs';
-import { join, relative } from 'path';
+import { join } from 'path';
 import { buildEventIndex } from './contract-nav.js';
 import { eventsOf, stateMachinesOf } from './lib/events.js';
 import { COLORS } from './lib/theme.js';
-import { esc as h, titleCase, subscriptionAnchor } from './lib/html.js';
+import { esc as h, titleCase, groupedMenu, subscriptionAnchor, titleBand } from './lib/html.js';
 import { eventSenders, pathLabel } from './lib/event-senders.js';
-import { singleColumnPage, twoColumnPage } from './lib/layout.js';
+import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
 import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
+import { fileNameOf, sourceLink } from './lib/paths.js';
+import { domainsFromContracts } from './context-map/resolve-config.js';
 
 const SM_DOCS = '../state-machine-docs';
 
@@ -44,7 +46,6 @@ const none = '<span style="color:#999;font-size:11px;">none</span>';
  */
 export function build({ contentDir, docs, config }) {
 const outputDir = join(contentDir, 'event-catalog');
-const hubHref = relative(outputDir, join(contentDir, 'index.html'));
 const { name: projectName } = config;
 mkdirSync(outputDir, { recursive: true });
 readdirSync(outputDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(join(outputDir, f)));
@@ -76,13 +77,20 @@ for (const doc of asyncapis) {
 const senderOf = eventSenders(eventIndex, docs.filter((doc) => doc.type === 'openapi'));
 
 // Only where calls can be sent: removed without environments (lib/environment-script.js).
-const tryThere = `<p class="how" ${NEEDS_ENVIRONMENTS}>To see it published, try that call: what happened lists this event.</p>`;
+const tryThere = `<p class="how" ${NEEDS_ENVIRONMENTS}>To see it sent, try that call: what happened lists this event.</p>`;
+
+/** A file, by its path in the set, as a link to where it is in its package's repository, or its name alone when it has none. */
+const fileLink = (path, shown = fileNameOf(path)) => {
+  const doc = docs.find((each) => each.relativePath === path);
+  const href = doc && sourceLink(doc);
+  return href ? `<a href="${h(href)}">${h(shown)}</a>` : h(shown);
+};
 
 /** Who publishes an event, linked to the action or endpoint that publishes it, and how to cause it. */
 const publishedBy = (type) => {
   const external = externalSenders.get(type);
   if (external) {
-    return `${h(external.title)}, which sends it to report what it did (<code>${h(external.file.split('/').pop())}</code>).`;
+    return `${h(external.title)}, which sends it to report what it did (${fileLink(external.file)}).`;
   }
   const sender = senderOf(type);
   if (sender?.kind === 'timer') return sender.label;
@@ -94,56 +102,53 @@ const publishedBy = (type) => {
 const subscribersOf = (type) => (eventIndex.subscribers[type] ?? []).map(subscriberLink(type)).join('<br>')
   || (/^platform\.timer\.(requested|cancelled)$/.test(type) ? 'The timer service' : none);
 
-// ── Index page: a card per domain, listing what publishes its events ───────────
+// ── Index page: every event, one row each, with a menu of the contexts ──────
 
-const allTypes = [...new Set([...events.keys(), ...Object.keys(eventIndex.emitters), ...Object.keys(eventIndex.subscribers)])].sort();
 const domains = [...new Set([...events.values()].map((event) => event.domain))].sort();
 // Grouped by what the event is about: intake.application.created → application.
 const groupOf = (type) => type.split('.').length > 2 ? type.split('.')[1] : 'other';
 const groupLabel = (group) => group.replace(/[_-]/g, ' ');
+const sentBy = (domain) => [...events.values()].filter((event) => event.domain === domain).sort((a, b) => a.type.localeCompare(b.type));
 
-const cardStyle = `background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;padding:1.25rem 1.25rem 1rem;`;
-const cards = domains.map((domain) => {
-  const domainEvents = [...events.values()].filter((event) => event.domain === domain).sort((a, b) => a.type.localeCompare(b.type));
+const indexNav = groupedMenu(domains.map((domain) => {
+  const domainEvents = sentBy(domain);
   const groups = [...new Set(domainEvents.map((event) => groupOf(event.type)))].sort((a, b) => groupLabel(a).localeCompare(groupLabel(b)));
-  const links = groups.map((group) => {
-    const inGroup = domainEvents.filter((event) => groupOf(event.type) === group);
-    return `<a href="${h(domain)}.html#event-${h(inGroup[0].type)}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;text-decoration:none;color:${COLORS.text};" onmouseover="this.style.background='${COLORS.paleBlue}'" onmouseout="this.style.background=''">
-        <span style="font-size:12px;font-weight:600;color:${COLORS.midBlue};flex:1;">${h(groupLabel(group))}</span>
-        <span style="font-size:10px;color:#aaa;flex-shrink:0;">${inGroup.length} event${inGroup.length !== 1 ? 's' : ''}</span>
-      </a>`;
-  }).join('');
-  return `<div style="${cardStyle}">
-      <div style="margin-bottom:0.25rem;"><a href="${h(domain)}.html" style="font-size:1rem;font-weight:800;color:${COLORS.darkBlue};text-decoration:none;">${h(titleCase(domain))}</a></div>
-      <p style="font-size:12px;color:#666;margin-bottom:0.5rem;">${domainEvents.length} event${domainEvents.length !== 1 ? 's' : ''}</p>
-      <div style="border:1px solid ${COLORS.sandDark};border-radius:4px;overflow:hidden;">${links}</div>
-    </div>`;
-}).join('');
+  return {
+    label: titleCase(domain),
+    href: `${domain}.html`,
+    items: groups.map((group) => ({ label: groupLabel(group), href: `${domain}.html#event-${domainEvents.find((event) => groupOf(event.type) === group).type}` })),
+  };
+}));
 
-const undefinedEvents = allTypes.filter((type) => !events.has(type) && !eventIndex.emitters[type]);
-const orphanSection = undefinedEvents.length ? `
-  <h2 style="font-size:1rem;font-weight:700;color:${COLORS.darkBlue};margin:2.5rem 0 0.5rem;">Subscribed to but never published</h2>
-  <p style="font-size:13px;color:#666;margin-bottom:0.75rem;">A state machine subscribes to these, but no document or state machine publishes them.</p>
-  <ul style="font-size:13px;color:#666;padding-left:1.25rem;">
-    ${undefinedEvents.map((type) => `<li><code>${h(type)}</code></li>`).join('')}
-  </ul>` : '';
+// For each context that sends them, a heading row, then its events, which
+// the search filters, the heading going with the last of them.
+const indexRows = domains.map((domain) => `<tbody>${[
+  `<tr><th colspan="2" style="background:${COLORS.paleBlue};"><a href="${h(domain)}.html">${h(titleCase(domain))}</a></th></tr>`,
+  ...sentBy(domain).map((event) => `<tr class="content-item">
+      <td style="white-space:nowrap;"><a href="${h(domain)}.html#event-${h(event.type)}"><code>${h(event.type)}</code></a></td>
+      <td>${h(event.summary)}</td>
+    </tr>`),
+].join('')}</tbody>`).join('');
 
-writeFileSync(join(outputDir, 'index.html'), singleColumnPage({
-  title: `${projectName} — Event Catalog`,
-  breadcrumbs: [{ label: 'Explorer', href: hubHref }, { label: 'Event Catalog' }],
-  bodyHtml: `
-  <div style="background:${COLORS.darkBlue};color:${COLORS.white};padding:1.25rem 1.5rem 1.125rem;">
-    <h2 style="font-size:1.25rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:0.2rem;">Event Catalog</h2>
-    <p style="font-size:0.8125rem;color:rgba(255,255,255,0.55);">The events each domain publishes, read from the AsyncAPI documents and the state machines. Open a domain to see what each event carries, who publishes it and who subscribes to it.</p>
-  </div>
-  <div style="max-width:1100px;margin:2rem auto;padding:0 1.5rem 4rem;">
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem;">
-      ${cards}
-    </div>
-    ${orphanSection}
-  </div>`,
+// A site with one context has no index across contexts: its Events tab is the list.
+if (domainsFromContracts(docs).length > 1) {
+writeFileSync(join(outputDir, 'index.html'), twoColumnPage({
+  title: `${projectName} — Events`,
+  breadcrumbs: [],
+  headerHtml: titleBand({
+    title: 'Events',
+    about: 'Every event, by the domain that sends it. Each opens what it carries, who sends it and who receives it.',
+  }),
+  navHtml: indexNav,
+  mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
+      <thead><tr><th>Event</th><th>What it says</th></tr></thead>
+      ${indexRows}</table></div>`,
+  navWidth: 240,
+  navSearch: true,
+  extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
 }), 'utf8');
 console.error('  wrote event-catalog/index.html');
+}
 
 // ── A page per domain: each event, and Try it ─────────────────────────────────
 
@@ -172,9 +177,9 @@ for (const domain of domains) {
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Published by</h4><div>${sender ?? none}</div></div>
-        <div class="op-section"><h4 class="op-h">Subscribers</h4><div>${subscribersOf(event.type)}</div></div>
-        <div class="op-section"><h4 class="op-h">Defined in</h4><code style="font-size:11.5px;">${h(event.file ?? '')}</code></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>${sender ?? none}</div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div>${subscribersOf(event.type)}</div></div>
+        <div class="op-section"><h4 class="op-h">Defined in</h4>${event.file ? fileLink(event.file, event.file) : ''}</div>
       </div>
       <aside class="op-side">${event.example ? `<h4 class="op-h">Example</h4><pre class="event-example">${h(JSON.stringify(event.example, null, 2))}</pre>` : ''}</aside>
     </div>
@@ -182,22 +187,14 @@ for (const domain of domains) {
 </div>`;
   }).join('');
 
-  const headerHtml = `<div style="background:${COLORS.darkBlue};color:${COLORS.white};">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">${h(titleCase(domain))} events</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.35);margin-left:auto;">${domainEvents.length} event${domainEvents.length !== 1 ? 's' : ''}</span>
-    </div>
-    <div style="padding:0 1.25rem 0.6rem;font-size:11px;color:rgba(255,255,255,0.55);">What each event carries, who publishes it and who subscribes to it</div>
-  </div>`;
+  // A context's page: its tabs say where it is, and end with its count.
+  const contextEnd = `${domainEvents.length} event${domainEvents.length !== 1 ? 's' : ''}`;
 
   const page = twoColumnPage({
     title: `${projectName} — ${titleCase(domain)} events`,
-    breadcrumbs: [
-      { label: 'Explorer', href: hubHref },
-      { label: 'Event Catalog', href: 'index.html' },
-      { label: `${titleCase(domain)} events` },
-    ],
-    headerHtml,
+    breadcrumbs: [],
+    headerHtml: '',
+    contextEnd,
     navHtml,
     mainHtml: rowsHtml,
     navWidth: 260,

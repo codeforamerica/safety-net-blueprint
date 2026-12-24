@@ -24,7 +24,8 @@ import { extract } from '@codeforamerica/blueprint-core/browser';
 import { logRequest } from './activity.js';
 import { mockChanged } from './control-panel.js';
 
-const ORIGIN = 'http://mock.invalid';
+/** Where a page's mock is reached: a request to this origin goes to the mock in the page, not the network. */
+export const ORIGIN = 'http://mock.invalid';
 
 const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
 

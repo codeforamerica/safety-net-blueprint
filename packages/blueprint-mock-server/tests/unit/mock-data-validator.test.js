@@ -91,6 +91,23 @@ test('Mock Data Validator Tests', async (t) => {
     assert.deepStrictEqual(validateMockData(docs, apiSpecs), []);
   });
 
+  await t.test('validateMockData - reports a key that two mock-data files of one domain both use', async () => {
+    // The domain's files are pooled by key, so one record silently replaced
+    // the other.
+    const { writeFileSync } = require('fs');
+    const yaml = (await import('js-yaml')).default;
+    const { apiSpecsFromDocs } = await import('../../src/spec-loader.js');
+    const { discover, load } = await import('@codeforamerica/blueprint-core');
+    const { dir } = await contractSet({ EventExample1: { id: 'e1' } });
+    writeFileSync(join(dir, 'more-events-mock-data.yaml'), yaml.dump({ domain: 'platform', EventExample1: { id: 'e2' } }));
+    const docs = discover(dir).map(load);
+    const errors = validateMockData(docs, apiSpecsFromDocs(docs));
+
+    assert.strictEqual(errors.length, 1);
+    assert.strictEqual(errors[0].key, 'EventExample1');
+    assert.match(errors[0].message, /also a key in .*-mock-data\.yaml/);
+  });
+
   // A read schema requiring a field that is computed at read time. The seed is
   // input and stores no such field, so requiring it of the seed failed every
   // record in the set — which is how the Node server stopped booting on the
@@ -155,6 +172,40 @@ test('Mock Data Validator Tests', async (t) => {
     assert.ok(errors.some((e) => /\/userId: points at no seeded User \(nobody\)/.test(e.message)), JSON.stringify(errors));
     assert.ok(!errors.some((e) => /unevaluated properties: userId/.test(e.message)),
       'the dangling key must not also be reported as an unknown property');
+  });
+
+  await t.test('validateMockData - resolves time tokens and does not require the timestamps the seeder sets', async () => {
+    // A $now token in a date-time field failed the format, and a record
+    // without createdAt/updatedAt failed `required`, so the mock refused to
+    // start on data the seeder stores without trouble.
+    const timestamped = {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        dueAt: { type: 'string', format: 'date-time' },
+        createdAt: { type: 'string', format: 'date-time' },
+        updatedAt: { type: 'string', format: 'date-time' },
+      },
+      required: ['id', 'dueAt', 'createdAt', 'updatedAt'],
+      additionalProperties: false,
+    };
+    const { docs, apiSpecs } = await contractSet({
+      EventExample1: { id: 'e1', dueAt: '$now+P2D' },
+      EventExample2: { id: 'e2', dueAt: '$now-PT8H@09:30' },
+    }, timestamped);
+    assert.deepStrictEqual(validateMockData(docs, apiSpecs), []);
+  });
+
+  await t.test('validateMockData - reports a malformed time token', async () => {
+    const withDate = {
+      type: 'object',
+      properties: { id: { type: 'string' }, dueAt: { type: 'string', format: 'date-time' } },
+      required: ['id'],
+    };
+    const { docs, apiSpecs } = await contractSet({ EventExample1: { id: 'e1', dueAt: '$now+7dasys' } }, withDate);
+    const errors = validateMockData(docs, apiSpecs);
+    assert.strictEqual(errors.length, 1);
+    assert.match(errors[0].message, /Invalid time token/);
   });
 
   await t.test('validateMockData - returns no errors when no mock data files exist', () => {

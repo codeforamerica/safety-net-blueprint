@@ -1,4 +1,5 @@
 {
+  "title": "CloseRequest",
   "type": "object",
   "required": [
     "outcome"

@@ -1,11 +1,13 @@
 /**
  * resolve-config.js
  *
- * The context map's domains, events and calls between domains, from the contracts.
+ * The context map's domains, the events, calls and references between them,
+ * and the kernels they share, from the contracts.
  */
 
 import { eventFlows } from '../lib/events.js';
 import { callFlows } from '../lib/calls.js';
+import { sharedKernels, referenceFlows } from './relationships.js';
 
 /**
  * The site's settings, with the domains and the events the contracts define,
@@ -13,7 +15,7 @@ import { callFlows } from '../lib/calls.js';
  *
  * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
  * @param {object} config - The site's settings
- * @returns {Object} The settings, with `domains`, `events` and `apis` from the contracts
+ * @returns {Object} The settings, with `domains`, `events`, `apis`, `references` and `kernels` from the contracts
  */
 export function resolveConfig(docs, config) {
   const snake = (domain) => String(domain).replace(/-/g, '_');
@@ -22,6 +24,8 @@ export function resolveConfig(docs, config) {
     domains: domainsFromContracts(docs),
     events: eventFlows(docs).map((event) => ({ ...event, publisher: snake(event.publisher), subscribers: event.subscribers.map(snake) })),
     apis: callFlows(docs).map((call) => ({ ...call, domain: snake(call.domain), callers: call.callers.map(snake) })),
+    references: referenceFlows(docs),
+    kernels: sharedKernels(docs),
   };
 }
 
@@ -36,9 +40,7 @@ export function resolveConfig(docs, config) {
  *
  * Each domain's description is its API's `info.summary`, OpenAPI's short
  * description, or else the first sentence of its `info.description`; and its
- * entities the first of the resources its APIs define. A domain declaring
- * no operations has nothing designed yet, which is what `not-started` means
- * here; one with operations is `partial`.
+ * entities the first of the resources its APIs define.
  *
  * @param {Array} docs loaded contract documents
  */
@@ -51,8 +53,7 @@ export function domainsFromContracts(docs) {
     if (!name) continue;
 
     const id = String(name).replace(/-/g, '_');
-    const entry = found.get(id) ?? { id, label: titleCase(id), description: null, entities: new Set(), operations: 0 };
-    entry.operations += Object.keys(doc.content?.paths ?? {}).length;
+    const entry = found.get(id) ?? { id, label: titleCase(id), description: null, entities: new Set() };
     entry.description ??= shortDescription(doc.content?.info);
     for (const resource of doc.model?.resources ?? []) {
       if (resource.name) entry.entities.add(resource.name);
@@ -62,11 +63,10 @@ export function domainsFromContracts(docs) {
 
   return [...found.values()]
     .sort((a, b) => a.id.localeCompare(b.id))
-    .map(({ id, label, description, entities, operations }) => ({
+    .map(({ id, label, description, entities }) => ({
       id,
       label,
       ...(description ? { description } : {}),
-      status: operations > 0 ? 'partial' : 'not-started',
       // The first few, in the order the APIs define them, as a box has room for.
       entities: [...entities].slice(0, MAX_ENTITIES),
     }));

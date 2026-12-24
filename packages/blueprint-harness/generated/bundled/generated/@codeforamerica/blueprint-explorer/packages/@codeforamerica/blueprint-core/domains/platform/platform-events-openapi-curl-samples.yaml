@@ -1,0 +1,46 @@
+overlay: 1.0.0
+info:
+  title: curl samples for packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/core/domains/platform/platform-events-openapi.yaml
+actions:
+  - target: $.paths['/events'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${PLATFORM_URL}/events' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'sort={{$request.query.sort}}' \
+              --data-urlencode 'type={{$request.query.type}}' \
+              --data-urlencode 'source={{$request.query.source}}' \
+              --data-urlencode 'subject={{$request.query.subject}}' \
+              --data-urlencode 'traceid={{$request.query.traceid}}' \
+              --data-urlencode 'causationid={{$request.query.causationid}}' \
+              --data-urlencode 'start={{$request.query.start}}' \
+              --data-urlencode 'end={{$request.query.end}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
+  - target: $.paths['/events'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${PLATFORM_URL}/events' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/events/stream'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${PLATFORM_URL}/events/stream' \
+              --data-urlencode 'type={{$request.query.type}}' \
+              --data-urlencode 'source={{$request.query.source}}' \
+              --data-urlencode 'subject={{$request.query.subject}}' \
+              -H 'Last-Event-ID: {{$request.header.Last-Event-ID}}'
+  - target: $.paths['/events/{eventId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '${PLATFORM_URL}/events/{{$request.path.eventId}}'

@@ -10,7 +10,6 @@
 import { applyOverlay } from '../overlay/overlay-resolver.js';
 import { resolveActionTargets, overlayTargetErrors, changesPackage } from './targets.js';
 
-import { isAuthored } from '../contract-types.js';
 import { exampleErrorsIn } from '../validator/example-validator.js';
 import { load } from '../load.browser.js';
 
@@ -107,11 +106,11 @@ function applyOne(docs, overlay, packages) {
     current = current.map((doc) => {
       if (!targets.includes(doc)) return doc;
 
-      if (Array.isArray(action.update) && isAuthored(doc.type)) {
+      // append: came before update: added to an array, as the Overlay Specification has it do.
+      if (action.append !== undefined) {
         warnings.push(
-          `"update:" on "${action.target}" in ${doc.relativePath ?? doc.path} replaces all ` +
-          `baseline entries. Use "append:" to add items without removing baseline content. ` +
-          `(action: "${describe(action)}")`
+          `"append:" on "${action.target}" in ${doc.relativePath ?? doc.path} is deprecated: ` +
+          `"update:" adds to an array, as the Overlay Specification has it. (action: "${describe(action)}")`
         );
       }
 
