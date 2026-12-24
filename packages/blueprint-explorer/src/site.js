@@ -56,12 +56,11 @@ export function unlinkHiddenSections(outDir, hidden) {
  * @param {object} options.config - The site's settings (settingsSchema in the explorer's blueprint.yaml)
  * @param {string} options.configDir - The folder of the set's blueprint.yaml, which the files they name are relative to
  * @param {string} options.outDir - Where the site goes
- * @param {string} [options.authoredDir] - The authored pages; defaults to the package's own
  * @param {string|null} [options.only] - Build this section only, then the hub
  * @returns {Promise<void>}
  * @throws {Error} When `only` names no section or a hidden one, or a file the settings name is missing
  */
-export async function siteFrom({ docs, config: settings, configDir, outDir, authoredDir, only = null }) {
+export async function siteFrom({ docs, config: settings, configDir, outDir, only = null }) {
   // With the set's repository, from its package.json, which the site links to.
   const config = { name: 'Blueprint', ...settings, repository: setRepository(docs) };
   if (only && !SECTIONS.includes(only)) throw new Error(`No section named ${only}. The sections: ${SECTIONS.join(', ')}.`);
@@ -84,7 +83,7 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, auth
   if (wanted('api-reference')) await buildApiReference({ contentDir, docs, config });
   if (wanted('docs')) buildPackageDocs({ contentDir, docs, config });
   // The hub is built last, so it can scan every page's output.
-  buildHub({ contentDir, authoredDir, docs, config });
+  buildHub({ contentDir, docs, config });
   addContextTabs(outDir, domainsFromContracts(docs));
   addSiteTabs(outDir, config);
   unlinkHiddenSections(outDir, hide);

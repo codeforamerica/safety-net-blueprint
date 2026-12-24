@@ -4,7 +4,6 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { buildSitePages } from '../../../src/lib/site-pages.js';
-import { build as buildAuthored } from '../../../src/authored.js';
 import { SITE_TABS } from '../../../src/lib/html.js';
 import yaml from 'js-yaml';
 
@@ -39,6 +38,19 @@ describe('buildSitePages', () => {
     }
   });
 
+  it('leaves an HTML page as it is, beside the Markdown ones', () => {
+    const dir = site('name: Safety Net Blueprint\npages: authored\n');
+    try {
+      mkdirSync(join(dir, 'authored'), { recursive: true });
+      const page = '<!DOCTYPE html><html><head><title>Executive Summary</title></head><body><a href="adoption-model.html">Adoption Model</a></body></html>';
+      writeFileSync(join(dir, 'authored', 'executive-summary.html'), page);
+      buildSitePages(dir, settings.get(dir));
+      assert.equal(readFileSync(join(dir, 'authored', 'executive-summary.html'), 'utf8'), page);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('does nothing when the settings name no pages', () => {
     const dir = site('name: AI Services\n');
     try {
@@ -55,22 +67,6 @@ describe('buildSitePages', () => {
       assert.throws(() => buildSitePages(dir, settings.get(dir)), /name pages: pages, but .*pages doesn't exist/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
-    }
-  });
-});
-
-describe('the Blueprint\'s own pages', () => {
-  it('come along only when the settings ask for them', () => {
-    const without = site('name: AI Services\n');
-    const asked = site('name: Safety Net Blueprint\nblueprint_pages: true\n');
-    try {
-      const log = console.error; console.error = () => {};
-      try { buildAuthored({ contentDir: without, config: settings.get(without) }); buildAuthored({ contentDir: asked, config: settings.get(asked) }); } finally { console.error = log; }
-      assert.ok(!existsSync(join(without, 'authored')));
-      assert.match(readFileSync(join(asked, 'authored', 'executive-summary.html'), 'utf8'), /Safety Net Blueprint/);
-    } finally {
-      rmSync(without, { recursive: true, force: true });
-      rmSync(asked, { recursive: true, force: true });
     }
   });
 });

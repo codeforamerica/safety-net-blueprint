@@ -109,7 +109,6 @@ annotations: [reason, policy]     # the annotation fields to show; all when omit
 - **`pages`** is a folder. Each Markdown page in it becomes an HTML page of the same name in the Explorer's layout, titled by its first heading: links, code blocks and tables included. Anything else, an HTML page or an image, is used as it is. Link a page from `featured_links`.
 - **`featured_heading`** puts a label before the featured links. There's none by default.
 - **`annotations`** lists the annotation fields the site shows, in the data dictionary and on the Annotations and Registries pages. Without it, every field is shown. Use it to leave out internal fields your readers don't need.
-- **`blueprint_pages: true`** adds three pages written for government benefits programs, the Safety Net Blueprint's executive summary, adoption model and architecture principles, under `authored/`. A site gets none of them otherwise.
 - **`hide`** lists sections the site leaves out, by their names in the [sections table](#what-it-does), such as `hide: [context-map]` for a developer portal. A hidden section isn't built, the home page has no card for it, and a link to it from another section shows as plain text, or is left out when it only points there, such as a "State machine →" badge. A name that isn't a section fails validation. In a portal, hiding `scenarios` keeps the mock that Try it and the playground run on.
 
 ### Environments

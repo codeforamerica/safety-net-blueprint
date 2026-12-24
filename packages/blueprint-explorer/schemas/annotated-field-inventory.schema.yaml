@@ -111,11 +111,12 @@ $defs:
       dataClassification:
         type: array
         description: >
-          Data sensitivity classifications. Blueprint vocabulary: pii, fti, phi,
-          phi-behavioral, cjis. States may add values via overlay.
+          Data sensitivity classifications, from the field's x-data-classification.
+          The values are the set's: the framework has pii and phi, and a set adds
+          its own by overlay (x-data-classification in core's defs/extensions.yaml),
+          so they aren't listed here.
         items:
           type: string
-          enum: [pii, fti, phi, phi-behavioral, cjis]
         minItems: 1
 
       # Prose annotations (from *-annotations-docs.yaml)

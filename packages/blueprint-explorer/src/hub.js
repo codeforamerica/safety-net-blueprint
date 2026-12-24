@@ -4,8 +4,8 @@
  * the site's title and tagline. A site with one context opens on that
  * context's overview instead.
  *
- * Built last, after every section, it also builds the authored pages and the
- * site's own, and puts the control panel, the site's script and what removes
+ * Built last, after every section, it also builds the site's own pages, and
+ * puts the control panel, the site's script and what removes
  * the portal's links without environments on every page.
  */
 
@@ -15,7 +15,6 @@ import { esc } from './lib/html.js';
 import { COLORS } from './lib/theme.js';
 import { addColors } from './lib/site-colors.js';
 import { twoColumnPage } from './lib/layout.js';
-import { build as buildAuthored } from './authored.js';
 import { addControlPanel } from './lib/control-panel.js';
 import { addSiteScript } from './lib/site-script.js';
 import { addEnvironmentsHook } from './lib/environment-script.js';
@@ -25,11 +24,10 @@ import { resolveConfig } from './context-map/resolve-config.js';
 import { overviewSvg } from './context-map/render.js';
 
 /**
- * @param {{ contentDir: string, authoredDir?: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
  *   docs: the build; config: the site's settings
  */
-export function build({ contentDir, authoredDir, docs, config }) {
-  buildAuthored({ contentDir, authoredDir, config });
+export function build({ contentDir, docs, config }) {
   // The site's own pages, before the control panel and its script go on every page.
   buildSitePages(contentDir, config);
 

@@ -125,11 +125,6 @@ settingsSchema:
         pages/getting-started.html).
       type: string
       pattern: ^(?!/)(?!.*\.\.)[^/]+(/[^/]+)*/?$
-    blueprint_pages:
-      description: >-
-        Whether the site includes three pages written for government benefits programs (executive summary,
-        adoption model, architecture principles), under authored/. Defaults to false.
-      type: boolean
     hide:
       description: >-
         Sections the site leaves out: they aren't built, and the home page has no card for them.

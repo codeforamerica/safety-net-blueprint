@@ -19,7 +19,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/codeforamerica/safety-net-blueprint.git",
-    "directory": "packages/safety-net-explorer"
+    "directory": "packages/safety-net-explorer/source"
   },
   "private": true,
   "devDependencies": {

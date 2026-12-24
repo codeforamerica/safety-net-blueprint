@@ -5,7 +5,9 @@ $schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 # explorer, both devDependencies, so they're its own and not something its
 # contracts bring to anyone else. Its build makes the site; it's released for
 # each environment of safety-net-contracts; and blueprint-portal puts the site
-# and the releases together here (scripts/build-safety-net-explorer.js).
+# and the releases together in the folder above this one
+# (scripts/build-safety-net-explorer.js). This folder is the set's source,
+# kept apart from the site so a build never writes over it.
 sources: []
 
 packages:
@@ -13,8 +15,8 @@ packages:
     name: "Safety Net Blueprint"
     tagline: "Diagrams, tools, and reference outputs for the Safety Net Blueprint — a shared contract layer for state benefits programs."
 
-    # The Blueprint's own pages for state leadership, under authored/, linked below.
-    blueprint_pages: true
+    # The Blueprint's own pages for state leadership, linked below.
+    pages: authored
     featured_heading: "For state leadership"
     featured_links:
       - label: "Executive Summary"

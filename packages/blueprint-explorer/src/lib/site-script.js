@@ -4,7 +4,7 @@
  * The explorer's pages are generated, so a site can't edit them, and
  * The Explorer's settings are data, so they can't hold a function. `script` in them
  * names a JavaScript file, relative to the set's blueprint.yaml, that every page loads,
- * the authored ones too: where a developer portal puts what only code can do,
+ * the site's own pages too: where a developer portal puts what only code can do,
  * such as a routing handler that adds the visitor's sign-in token
  * (BlueprintExplorer.routing, read by try-it/start-mock.js).
  *

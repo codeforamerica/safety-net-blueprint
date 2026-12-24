@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /**
  * Build the Safety Net Blueprint's explorer, which GitHub Pages serves from
- * packages/safety-net-explorer/: the set there, which uses safety-net-contracts
- * and the explorer, built; released for each environment of
- * safety-net-contracts, with the portal settings it keeps for one in its
+ * packages/safety-net-explorer/: the set in its source/ folder, which uses
+ * safety-net-contracts and the explorer, built; released for each environment
+ * of safety-net-contracts, with the portal settings it keeps for one in its
  * environments/; and the site and the releases put together with
- * blueprint-portal, in the folder, in place of the last one. The set's own
- * files stay.
+ * blueprint-portal, in the folder, in place of the last one. The set's source
+ * stays, apart from the site, so the site's pages never write over their
+ * source.
  *
  * Usage:
  *   node scripts/build-safety-net-explorer.js
@@ -20,11 +21,12 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CLI = join(root, 'packages/blueprint-cli/scripts');
 const site = join(root, 'packages/safety-net-explorer');
+const set = join(site, 'source');
 const work = join(root, 'packages/generated/safety-net-explorer');
 const environments = join(root, 'packages/safety-net-contracts/environments');
 
-/** The set's own files, which aren't the site. */
-const OWN = new Set(['blueprint.yaml', 'package.json', 'environments', 'LICENSE', 'CHANGELOG.md', 'README.md', 'node_modules']);
+/** What in the folder isn't the site: the set's source, and its install. */
+const OWN = new Set(['source', 'node_modules']);
 
 function run(script, args) {
   const result = spawnSync(process.execPath, [script, ...args], { stdio: 'inherit' });
@@ -32,11 +34,11 @@ function run(script, args) {
 }
 
 const ENVIRONMENTS = ['dev-browser', 'dev-localhost'];
-run(join(CLI, 'build.js'), [`--spec=${join(site, 'blueprint.yaml')}`, `--out=${join(work, 'build')}`]);
+run(join(CLI, 'build.js'), [`--spec=${join(set, 'blueprint.yaml')}`, `--out=${join(work, 'build')}`]);
 // Each environment from its files: safety-net-contracts' values, and the
 // portal settings this set keeps for it, where it has any.
 for (const name of ENVIRONMENTS) {
-  const portal = join(site, 'environments', name, 'portal.yaml');
+  const portal = join(set, 'environments', name, 'portal.yaml');
   run(join(CLI, 'release.js'), [`--spec=${join(work, 'build')}`, `--out=${join(work, 'release')}`,
     `--env-variables=${join(environments, `${name}.env`)}`, ...(existsSync(portal) ? [`--config=${portal}`] : [])]);
 }

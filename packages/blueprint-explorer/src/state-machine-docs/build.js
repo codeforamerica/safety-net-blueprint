@@ -1,7 +1,6 @@
 import { readdirSync, rmSync, mkdirSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { generate } from './generate.js';
 import { buildEventIndex } from '../contract-nav.js';
 import { eventSenders, callTargets } from '../lib/event-senders.js';
 import { extract } from '@codeforamerica/blueprint-core';
@@ -106,7 +105,6 @@ const stepEmits = (steps, domain, object) => [
 console.error(`Generating state machine docs for ${domains.length} domain(s)...`);
 
 for (const sm of domains) {
-  generate(sm, outputDir, eventIndex, domains);
   generateHtml(sm, outputDir, eventIndex, domains, endpointIndex, senderOf, stepEmits, targetOf);
 }
 
