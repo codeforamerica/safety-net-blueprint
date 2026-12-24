@@ -229,7 +229,9 @@ read, not what can be written.</p>
 a ticket&#39;s <code>publicComments</code> and <code>internalNotes</code>, both from <code>Comment</code>.</p>
 <p>On a sectionView&#39;s panel endpoints and its state lists, a caller narrows
 what&#39;s returned with the same search, pagination and sort parameters as any
-list endpoint; other composition endpoints don&#39;t take them. See
+list endpoint, and on its index with the same search and pagination
+parameters. A composition over one record has no list to narrow, so its
+endpoint doesn&#39;t take them. See
 <a href="../decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.html">runtime filtering via standard search params</a>.
 Which elements matter for a given use, as recorded in
 <a href="contract-metadata.html">annotations</a>, is for the client to filter.</p>
@@ -291,7 +293,10 @@ review screen:</p>
 <p><strong>Index</strong> (<code>GET /tickets/{ticketId}/review</code>). The index is for moving
 between sections, so each section is a link to its panel (<code>{ name, href }</code>)
 by default. <code>index:</code> on a section adds its data: <code>index: { fields: [...] }</code>
-those fields, <code>[&#39;*&#39;]</code> all of them, with an optional <code>filter</code>.</p>
+those fields, <code>[&#39;*&#39;]</code> all of them, with an optional <code>filter</code>. The sections are
+a list: <code>q</code> narrows them, such as to those whose state isn&#39;t complete, and
+<code>limit</code> and <code>offset</code> page them, with <code>total</code>, <code>limit</code>, <code>offset</code> and <code>hasNext</code>
+beside <code>sections</code>. The index doesn&#39;t take <code>sort</code>.</p>
 <p><strong>Panel</strong> (<code>GET /tickets/{ticketId}/review/{sectionName}</code>). Each section&#39;s
 panel path is the endpoint&#39;s path followed by the section&#39;s key; it isn&#39;t
 declared. A panel returns the section&#39;s records, with all fields unless the
@@ -502,7 +507,7 @@ example, and <a href="../guides/overlay-guide.html#add-a-new-key">Add a New Key<
 <tr>
 <td>7</td>
 <td><a href="../decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.html">Runtime filtering via standard search params</a></td>
-<td>A sectionView&#39;s panel endpoints and state lists take the same search, pagination and sort parameters as other list endpoints</td>
+<td>A sectionView&#39;s panel endpoints and state lists take the same search, pagination and sort parameters as other list endpoints, and its index the same search and pagination parameters</td>
 </tr>
 <tr>
 <td>8</td>

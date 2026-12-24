@@ -405,6 +405,11 @@ actions:
               path: {
                 applicationId: '{{$request.path.applicationId}}',
               },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+              },
             });
   - target: $.paths['/applications/{applicationId}/review/demographics'].get
     update:

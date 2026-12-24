@@ -28,7 +28,7 @@
                   "sourceId": {
                     "type": "string",
                     "format": "uuid",
-                    "description": "The record it cites. `sourceType` says what kind, and\n`links.source` is where to read it.\n"
+                    "description": "The record it cites. `sourceType` says what kind, and\n`links.source` is where to read it. It's kept at least as long as\nthe suggestion: deleting it is refused with `409` while this\nsuggestion cites it.\n"
                   },
                   "path": {
                     "type": "string",
@@ -205,7 +205,7 @@
                   "sourceId": {
                     "type": "string",
                     "format": "uuid",
-                    "description": "The record it cites. `sourceType` says what kind, and\n`links.source` is where to read it.\n"
+                    "description": "The record it cites. `sourceType` says what kind, and\n`links.source` is where to read it. It's kept at least as long as\nthe suggestion: deleting it is refused with `409` while this\nsuggestion cites it.\n"
                   },
                   "path": {
                     "type": "string",

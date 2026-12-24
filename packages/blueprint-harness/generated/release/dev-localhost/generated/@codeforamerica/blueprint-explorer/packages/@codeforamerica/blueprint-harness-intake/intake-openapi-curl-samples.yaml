@@ -204,7 +204,11 @@ actions:
     update:
       x-codeSamples:
         - lang: curl
-          source: curl 'http://localhost:1080/intake/applications/{{$request.path.applicationId}}/review'
+          source: |-
+            curl -G 'http://localhost:1080/intake/applications/{{$request.path.applicationId}}/review' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
   - target: $.paths['/applications/{applicationId}/review/demographics'].get
     update:
       x-codeSamples:

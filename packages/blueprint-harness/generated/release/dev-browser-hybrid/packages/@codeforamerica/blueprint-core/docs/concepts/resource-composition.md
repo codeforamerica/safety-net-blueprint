@@ -121,7 +121,9 @@ a ticket's `publicComments` and `internalNotes`, both from `Comment`.
 
 On a sectionView's panel endpoints and its state lists, a caller narrows
 what's returned with the same search, pagination and sort parameters as any
-list endpoint; other composition endpoints don't take them. See
+list endpoint, and on its index with the same search and pagination
+parameters. A composition over one record has no list to narrow, so its
+endpoint doesn't take them. See
 [runtime filtering via standard search params](../decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.md).
 Which elements matter for a given use, as recorded in
 [annotations](contract-metadata.md), is for the client to filter.
@@ -195,7 +197,10 @@ compositions:
 **Index** (`GET /tickets/{ticketId}/review`). The index is for moving
 between sections, so each section is a link to its panel (`{ name, href }`)
 by default. `index:` on a section adds its data: `index: { fields: [...] }`
-those fields, `['*']` all of them, with an optional `filter`.
+those fields, `['*']` all of them, with an optional `filter`. The sections are
+a list: `q` narrows them, such as to those whose state isn't complete, and
+`limit` and `offset` page them, with `total`, `limit`, `offset` and `hasNext`
+beside `sections`. The index doesn't take `sort`.
 
 **Panel** (`GET /tickets/{ticketId}/review/{sectionName}`). Each section's
 panel path is the endpoint's path followed by the section's key; it isn't
@@ -371,7 +376,7 @@ example, and [Add a New Key](../guides/overlay-guide.md#add-a-new-key) for
 | 4 | [sectionView: navigation index with derived panels](../decisions/resource-composition-0004-sectionview-as-a-first-class-composite-type.md) | The index is links by default, with panel paths from section keys |
 | 5 | [Composition-owned state](../decisions/resource-composition-0005-composition-owned-state.md) | Progress through a composition is declared in it, and its endpoints generated with the composition's |
 | 6 | [Section keys as URL path segments](../decisions/resource-composition-0006-section-keys-as-url-path-segments.md) | Panel paths come from section keys; none declared per section |
-| 7 | [Runtime filtering via standard search params](../decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.md) | A sectionView's panel endpoints and state lists take the same search, pagination and sort parameters as other list endpoints |
+| 7 | [Runtime filtering via standard search params](../decisions/resource-composition-0007-runtime-filtering-via-standard-search-params.md) | A sectionView's panel endpoints and state lists take the same search, pagination and sort parameters as other list endpoints, and its index the same search and pagination parameters |
 | 8 | [parentLink for composition discovery](../decisions/resource-composition-0008-parentlink-for-composition-discovery.md) | A link on the root record, so clients follow links rather than building paths |
 | 9 | [Static per-section panel paths](../decisions/resource-composition-0009-static-per-section-panel-paths.md) | Each section gets its own path, so each can have its own sort settings |
 | 10 | [Compositions for other domains](../decisions/resource-composition-0010-compositions-for-other-domains.md) | The owning domain serves a composition another domain needs, named for what it holds; the reader maps it into its own model if its terms differ |

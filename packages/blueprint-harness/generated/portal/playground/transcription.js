@@ -1525,6 +1525,7 @@ var BlueprintDemo = (() => {
       if (composition.compositeType === "sectionView") {
         const sections = composition.sections || {};
         const panel = generateSectionViewPanelEndpoints(compositionName, endpointPath, sections, paramIndex);
+        pathsUpdate[endpointPath].get.parameters = LIST_QUERY_PARAMS.filter((p) => !p.$ref.endsWith("/SortParam"));
         const viewNames = Object.keys(composition.views || {});
         if (viewNames.length > 0) {
           const viewParam = {

@@ -178,7 +178,9 @@ channels:
                                         format: uuid
                                         description: |
                                           The record it cites. `sourceType` says what kind, and
-                                          `links.source` is where to read it.
+                                          `links.source` is where to read it. It's kept at least as long as
+                                          the suggestion: deleting it is refused with `409` while this
+                                          suggestion cites it.
                                         x-relationship:
                                           resource: Polymorphic
                                           discriminator:
@@ -187,7 +189,6 @@ channels:
                                               transcript_entry:
                                                 resource: TranscriptEntry
                                                 domain: transcription
-                                          onDelete: cascade
                                           style: links-only
                                       path:
                                         type: string
@@ -445,7 +446,9 @@ channels:
                                         format: uuid
                                         description: |
                                           The record it cites. `sourceType` says what kind, and
-                                          `links.source` is where to read it.
+                                          `links.source` is where to read it. It's kept at least as long as
+                                          the suggestion: deleting it is refused with `409` while this
+                                          suggestion cites it.
                                         x-relationship:
                                           resource: Polymorphic
                                           discriminator:
@@ -454,7 +457,6 @@ channels:
                                               transcript_entry:
                                                 resource: TranscriptEntry
                                                 domain: transcription
-                                          onDelete: cascade
                                           style: links-only
                                       path:
                                         type: string
@@ -1631,7 +1633,9 @@ operations:
                                           format: uuid
                                           description: |
                                             The record it cites. `sourceType` says what kind, and
-                                            `links.source` is where to read it.
+                                            `links.source` is where to read it. It's kept at least as long as
+                                            the suggestion: deleting it is refused with `409` while this
+                                            suggestion cites it.
                                           x-relationship:
                                             resource: Polymorphic
                                             discriminator:
@@ -1640,7 +1644,6 @@ operations:
                                                 transcript_entry:
                                                   resource: TranscriptEntry
                                                   domain: transcription
-                                            onDelete: cascade
                                             style: links-only
                                         path:
                                           type: string
@@ -1898,7 +1901,9 @@ operations:
                                           format: uuid
                                           description: |
                                             The record it cites. `sourceType` says what kind, and
-                                            `links.source` is where to read it.
+                                            `links.source` is where to read it. It's kept at least as long as
+                                            the suggestion: deleting it is refused with `409` while this
+                                            suggestion cites it.
                                           x-relationship:
                                             resource: Polymorphic
                                             discriminator:
@@ -1907,7 +1912,6 @@ operations:
                                                 transcript_entry:
                                                   resource: TranscriptEntry
                                                   domain: transcription
-                                            onDelete: cascade
                                             style: links-only
                                         path:
                                           type: string
@@ -2278,7 +2282,9 @@ operations:
                                         format: uuid
                                         description: |
                                           The record it cites. `sourceType` says what kind, and
-                                          `links.source` is where to read it.
+                                          `links.source` is where to read it. It's kept at least as long as
+                                          the suggestion: deleting it is refused with `409` while this
+                                          suggestion cites it.
                                         x-relationship:
                                           resource: Polymorphic
                                           discriminator:
@@ -2287,7 +2293,6 @@ operations:
                                               transcript_entry:
                                                 resource: TranscriptEntry
                                                 domain: transcription
-                                          onDelete: cascade
                                           style: links-only
                                       path:
                                         type: string
@@ -2545,7 +2550,9 @@ operations:
                                         format: uuid
                                         description: |
                                           The record it cites. `sourceType` says what kind, and
-                                          `links.source` is where to read it.
+                                          `links.source` is where to read it. It's kept at least as long as
+                                          the suggestion: deleting it is refused with `409` while this
+                                          suggestion cites it.
                                         x-relationship:
                                           resource: Polymorphic
                                           discriminator:
@@ -2554,7 +2561,6 @@ operations:
                                               transcript_entry:
                                                 resource: TranscriptEntry
                                                 domain: transcription
-                                          onDelete: cascade
                                           style: links-only
                                       path:
                                         type: string
@@ -4204,7 +4210,9 @@ operations:
                                           format: uuid
                                           description: |
                                             The record it cites. `sourceType` says what kind, and
-                                            `links.source` is where to read it.
+                                            `links.source` is where to read it. It's kept at least as long as
+                                            the suggestion: deleting it is refused with `409` while this
+                                            suggestion cites it.
                                           x-relationship:
                                             resource: Polymorphic
                                             discriminator:
@@ -4213,7 +4221,6 @@ operations:
                                                 transcript_entry:
                                                   resource: TranscriptEntry
                                                   domain: transcription
-                                            onDelete: cascade
                                             style: links-only
                                         path:
                                           type: string
@@ -4471,7 +4478,9 @@ operations:
                                           format: uuid
                                           description: |
                                             The record it cites. `sourceType` says what kind, and
-                                            `links.source` is where to read it.
+                                            `links.source` is where to read it. It's kept at least as long as
+                                            the suggestion: deleting it is refused with `409` while this
+                                            suggestion cites it.
                                           x-relationship:
                                             resource: Polymorphic
                                             discriminator:
@@ -4480,7 +4489,6 @@ operations:
                                                 transcript_entry:
                                                   resource: TranscriptEntry
                                                   domain: transcription
-                                            onDelete: cascade
                                             style: links-only
                                         path:
                                           type: string
@@ -4851,7 +4859,9 @@ operations:
                                         format: uuid
                                         description: |
                                           The record it cites. `sourceType` says what kind, and
-                                          `links.source` is where to read it.
+                                          `links.source` is where to read it. It's kept at least as long as
+                                          the suggestion: deleting it is refused with `409` while this
+                                          suggestion cites it.
                                         x-relationship:
                                           resource: Polymorphic
                                           discriminator:
@@ -4860,7 +4870,6 @@ operations:
                                               transcript_entry:
                                                 resource: TranscriptEntry
                                                 domain: transcription
-                                          onDelete: cascade
                                           style: links-only
                                       path:
                                         type: string
@@ -5118,7 +5127,9 @@ operations:
                                         format: uuid
                                         description: |
                                           The record it cites. `sourceType` says what kind, and
-                                          `links.source` is where to read it.
+                                          `links.source` is where to read it. It's kept at least as long as
+                                          the suggestion: deleting it is refused with `409` while this
+                                          suggestion cites it.
                                         x-relationship:
                                           resource: Polymorphic
                                           discriminator:
@@ -5127,7 +5138,6 @@ operations:
                                               transcript_entry:
                                                 resource: TranscriptEntry
                                                 domain: transcription
-                                          onDelete: cascade
                                           style: links-only
                                       path:
                                         type: string
@@ -5821,7 +5831,9 @@ components:
                                       format: uuid
                                       description: |
                                         The record it cites. `sourceType` says what kind, and
-                                        `links.source` is where to read it.
+                                        `links.source` is where to read it. It's kept at least as long as
+                                        the suggestion: deleting it is refused with `409` while this
+                                        suggestion cites it.
                                       x-relationship:
                                         resource: Polymorphic
                                         discriminator:
@@ -5830,7 +5842,6 @@ components:
                                             transcript_entry:
                                               resource: TranscriptEntry
                                               domain: transcription
-                                        onDelete: cascade
                                         style: links-only
                                     path:
                                       type: string
@@ -6088,7 +6099,9 @@ components:
                                       format: uuid
                                       description: |
                                         The record it cites. `sourceType` says what kind, and
-                                        `links.source` is where to read it.
+                                        `links.source` is where to read it. It's kept at least as long as
+                                        the suggestion: deleting it is refused with `409` while this
+                                        suggestion cites it.
                                       x-relationship:
                                         resource: Polymorphic
                                         discriminator:
@@ -6097,7 +6110,6 @@ components:
                                             transcript_entry:
                                               resource: TranscriptEntry
                                               domain: transcription
-                                        onDelete: cascade
                                         style: links-only
                                     path:
                                       type: string
@@ -7249,7 +7261,9 @@ components:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -7258,7 +7272,6 @@ components:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string
@@ -7516,7 +7529,9 @@ components:
                                   format: uuid
                                   description: |
                                     The record it cites. `sourceType` says what kind, and
-                                    `links.source` is where to read it.
+                                    `links.source` is where to read it. It's kept at least as long as
+                                    the suggestion: deleting it is refused with `409` while this
+                                    suggestion cites it.
                                   x-relationship:
                                     resource: Polymorphic
                                     discriminator:
@@ -7525,7 +7540,6 @@ components:
                                         transcript_entry:
                                           resource: TranscriptEntry
                                           domain: transcription
-                                    onDelete: cascade
                                     style: links-only
                                 path:
                                   type: string

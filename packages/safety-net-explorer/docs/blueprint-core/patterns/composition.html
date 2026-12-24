@@ -172,6 +172,8 @@
 <h4 id="rules-1">Rules</h4>
 <ul>
 <li><p>List the sections under <code>sections:</code>, each keyed by its name, with the <code>resource</code> that backs it and the <code>bind:</code> that joins it to the root. The build serves an index of the sections at the composition&#39;s <code>endpoint</code>, each section&#39;s entry with the fields its <code>index:</code> names and a link, and each section at a path of its own, the endpoint&#39;s path followed by the section&#39;s name: <code>/tickets/{ticketId}/review/comments</code>. Leave out <code>index:</code> for a section the index only links to. Add nodes every section&#39;s response carries, such as notes kept per section, under <code>panel.include</code>.</p>
+</li>
+<li><p>Expect each panel to take the standard search, pagination and sort parameters (<code>q</code>, <code>limit</code>, <code>offset</code>, <code>sort</code>) over its records, as any list endpoint does, and the index <code>q</code>, <code>limit</code> and <code>offset</code> over its sections. Declare <code>sortable</code> on a section, as <code>x-sortable</code> on a list endpoint, for the fields its panel can be sorted by; the index takes no <code>sort</code>.</p>
 <pre><code class="language-yaml">ticketReview:
   compositeType: sectionView
   resource: Ticket

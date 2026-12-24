@@ -32,7 +32,9 @@ export type SuggestionCommon = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -195,7 +197,9 @@ export type SuggestionEvidence = {
     sourceType: 'transcript_entry';
     /**
      * The record it cites. `sourceType` says what kind, and
-     * `links.source` is where to read it.
+     * `links.source` is where to read it. It's kept at least as long as
+     * the suggestion: deleting it is refused with `409` while this
+     * suggestion cites it.
      *
      */
     sourceId: string;
@@ -230,7 +234,9 @@ export type SuggestionCreate = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -341,7 +347,9 @@ export type SuggestionCreate = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -431,7 +439,9 @@ export type OperationSuggestionCreate = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -547,7 +557,9 @@ export type InformingSuggestionCreate = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -634,7 +646,9 @@ export type Suggestion = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -811,7 +825,9 @@ export type Suggestion = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -921,7 +937,9 @@ export type OperationSuggestion = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -1103,7 +1121,9 @@ export type InformingSuggestion = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -1211,7 +1231,9 @@ export type SuggestionList = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -1388,7 +1410,9 @@ export type SuggestionList = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -1573,7 +1597,9 @@ export type SuggestionCommonWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -1614,7 +1640,9 @@ export type SuggestionEvidenceWritable = {
     sourceType: 'transcript_entry';
     /**
      * The record it cites. `sourceType` says what kind, and
-     * `links.source` is where to read it.
+     * `links.source` is where to read it. It's kept at least as long as
+     * the suggestion: deleting it is refused with `409` while this
+     * suggestion cites it.
      *
      */
     sourceId: string;
@@ -1640,7 +1668,9 @@ export type SuggestionCreateWritable = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -1742,7 +1772,9 @@ export type SuggestionCreateWritable = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -1823,7 +1855,9 @@ export type OperationSuggestionCreateWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -1930,7 +1964,9 @@ export type InformingSuggestionCreateWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -2008,7 +2044,9 @@ export type SuggestionWritable = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -2105,7 +2143,9 @@ export type SuggestionWritable = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -2181,7 +2221,9 @@ export type OperationSuggestionWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -2283,7 +2325,9 @@ export type InformingSuggestionWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
@@ -2357,7 +2401,9 @@ export type SuggestionListWritable = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -2454,7 +2500,9 @@ export type SuggestionListWritable = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -2734,7 +2782,9 @@ export type ListSuggestionsResponses = {
                 sourceType: 'transcript_entry';
                 /**
                  * The record it cites. `sourceType` says what kind, and
-                 * `links.source` is where to read it.
+                 * `links.source` is where to read it. It's kept at least as long as
+                 * the suggestion: deleting it is refused with `409` while this
+                 * suggestion cites it.
                  *
                  */
                 sourceId: string;
@@ -2920,7 +2970,9 @@ export type ListSuggestionsResponses = {
                 sourceType: 'transcript_entry';
                 /**
                  * The record it cites. `sourceType` says what kind, and
-                 * `links.source` is where to read it.
+                 * `links.source` is where to read it. It's kept at least as long as
+                 * the suggestion: deleting it is refused with `409` while this
+                 * suggestion cites it.
                  *
                  */
                 sourceId: string;
@@ -3057,7 +3109,9 @@ export type CreateSuggestionData = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -3177,7 +3231,9 @@ export type CreateSuggestionData = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -3362,7 +3418,9 @@ export type CreateSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -3548,7 +3606,9 @@ export type CreateSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -3726,7 +3786,9 @@ export type GetSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -3912,7 +3974,9 @@ export type GetSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -4215,7 +4279,9 @@ export type AcceptSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -4401,7 +4467,9 @@ export type AcceptSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -4663,7 +4731,9 @@ export type DismissSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -4849,7 +4919,9 @@ export type DismissSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -5084,7 +5156,9 @@ export type ExpireSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -5270,7 +5344,9 @@ export type ExpireSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;

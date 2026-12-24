@@ -95,7 +95,9 @@ export type DecisionSupportSuggestionCreatedEvent = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -272,7 +274,9 @@ export type DecisionSupportSuggestionCreatedEvent = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -990,7 +994,9 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
@@ -1087,7 +1093,9 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;

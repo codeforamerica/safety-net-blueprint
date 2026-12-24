@@ -1292,9 +1292,17 @@ paths:
         type: composition
         domain: intake
         id: applicationReview
+      parameters:
+        - $ref: ../blueprint-core/components/parameters.yaml#/SearchQueryParam
+        - $ref: ../blueprint-core/components/parameters.yaml#/LimitParam
+        - $ref: ../blueprint-core/components/parameters.yaml#/OffsetParam
       x-codeSamples:
         - lang: curl
-          source: curl 'http://localhost:1080/intake/applications/{{$request.path.applicationId}}/review'
+          source: |-
+            curl -G 'http://localhost:1080/intake/applications/{{$request.path.applicationId}}/review' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}'
         - lang: TypeScript
           source: |-
             import { intake } from './generated'; // where you generated the client
@@ -1302,6 +1310,11 @@ paths:
             const response = await intake.getApplicationReview({
               path: {
                 applicationId: '{{$request.path.applicationId}}',
+              },
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
               },
             });
   /applications/{applicationId}/review/demographics:

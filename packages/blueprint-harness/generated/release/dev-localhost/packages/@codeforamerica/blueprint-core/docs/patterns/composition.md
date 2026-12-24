@@ -58,6 +58,7 @@ Named sections, each at its own endpoint, with an index that links to them.
 #### Rules
 
 - List the sections under `sections:`, each keyed by its name, with the `resource` that backs it and the `bind:` that joins it to the root. The build serves an index of the sections at the composition's `endpoint`, each section's entry with the fields its `index:` names and a link, and each section at a path of its own, the endpoint's path followed by the section's name: `/tickets/{ticketId}/review/comments`. Leave out `index:` for a section the index only links to. Add nodes every section's response carries, such as notes kept per section, under `panel.include`.
+- Expect each panel to take the standard search, pagination and sort parameters (`q`, `limit`, `offset`, `sort`) over its records, as any list endpoint does, and the index `q`, `limit` and `offset` over its sections. Declare `sortable` on a section, as `x-sortable` on a list endpoint, for the fields its panel can be sorted by; the index takes no `sort`.
 
   ```yaml
   ticketReview:
