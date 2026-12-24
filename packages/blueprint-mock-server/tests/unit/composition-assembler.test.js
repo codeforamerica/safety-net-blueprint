@@ -185,6 +185,45 @@ describe('assembleSectionIndex', () => {
       assert.ok(section.href.endsWith(`/${section.name}`), `href should end with section name: ${section.href}`);
     }
   });
+
+  test('pages the sections with limit and offset, as any list', () => {
+    const result = assembleSectionIndex(
+      SIMPLE_COMPOSITION,
+      { applicationId: APP_ID },
+      '/applications/:applicationId/review',
+      {},
+      { queryParams: { limit: '2', offset: '1' } }
+    );
+    assert.deepStrictEqual(result.sections.map(s => s.name), ['identity', 'contact']);
+    assert.strictEqual(result.total, 4);
+    assert.strictEqual(result.limit, 2);
+    assert.strictEqual(result.offset, 1);
+    assert.strictEqual(result.hasNext, true);
+  });
+
+  test('narrows the sections with q', () => {
+    const result = assembleSectionIndex(
+      SIMPLE_COMPOSITION,
+      { applicationId: APP_ID },
+      '/applications/:applicationId/review',
+      {},
+      { queryParams: { q: 'name:contact' } }
+    );
+    assert.deepStrictEqual(result.sections.map(s => s.name), ['contact']);
+    assert.strictEqual(result.total, 1);
+    assert.strictEqual(result.hasNext, false);
+  });
+
+  test('refuses a sort, as an endpoint with no x-sortable does', () => {
+    const result = assembleSectionIndex(
+      SIMPLE_COMPOSITION,
+      { applicationId: APP_ID },
+      '/applications/:applicationId/review',
+      {},
+      { queryParams: { sort: 'name' } }
+    );
+    assert.strictEqual(result.error.code, 'INVALID_SORT_FIELD');
+  });
 });
 
 // ---------------------------------------------------------------------------

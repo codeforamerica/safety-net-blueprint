@@ -1079,6 +1079,33 @@ describe('generateCompositionOverlay — sectionView panel', () => {
     assert.ok(!Object.keys(pathsAction.update).some(p => p.includes('{section}')), 'no {section} param in any path');
   });
 
+  test('the index of sections takes the search and pagination parameters; a composition over one record does not', () => {
+    const compositionFile = {
+      domain: 'intake',
+      doc: {
+        compositions: {
+          reviewContext: {
+            compositeType: 'sectionView',
+            resource: 'Application',
+            endpoint: { path: '/applications/{applicationId}/review' },
+            sections: { income: { resource: 'MemberIncome', bind: 'applicationId' } },
+          },
+          memberSummary: {
+            resource: 'Application',
+            endpoint: { path: '/applications/{applicationId}/member-summary' },
+          },
+        },
+      },
+    };
+    const { update } = generateCompositionOverlay(compositionFile, makeParamIndex()).actions.find(a => a.target === '$.paths');
+    assert.deepEqual(update['/applications/{applicationId}/review'].get.parameters.map(p => p.$ref), [
+      './components/parameters.yaml#/SearchQueryParam',
+      './components/parameters.yaml#/LimitParam',
+      './components/parameters.yaml#/OffsetParam',
+    ]);
+    assert.equal(update['/applications/{applicationId}/member-summary'].get.parameters, undefined);
+  });
+
   test('non-sectionView composition does not emit panel paths', () => {
     const compositionFile = {
       domain: 'test',

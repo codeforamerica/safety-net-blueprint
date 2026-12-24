@@ -1038,6 +1038,11 @@ export function generateCompositionOverlay(compositionFile, paramIndex, parentSc
       const sections = composition.sections || {};
       const panel = generateSectionViewPanelEndpoints(compositionName, endpointPath, sections, paramIndex);
 
+      // The index is a list of sections, so it takes the same search and
+      // pagination parameters as any list endpoint. Not sort: nothing
+      // declares which of a section's fields it can be sorted by.
+      pathsUpdate[endpointPath].get.parameters = LIST_QUERY_PARAMS.filter((p) => !p.$ref.endsWith('/SortParam'));
+
       // Collect named views from the composition-level views map
       const viewNames = Object.keys(composition.views || {});
       if (viewNames.length > 0) {

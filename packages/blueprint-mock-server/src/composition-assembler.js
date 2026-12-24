@@ -312,16 +312,20 @@ function embedState(target, stateConfig, stateInfo, fields, stateDefaults) {
  * declares an index: config, also fetches summary data using that config's filter
  * and field projection, and evaluates derive: expressions against it.
  *
- * When viewName is given, the named view's filter is composed (AND) with the
- * section's index.filter. Sections with zero surviving items are excluded.
+ * The sections are a list like any other: q= filters them and limit/offset
+ * page them, and the response carries total, limit, offset and hasNext
+ * beside them. It declares no sortable fields, so sort= is refused.
  *
- * @param {Object} composition - Composition definition from YAML (with doc.views merged in)
+ * @param {Object} composition - Composition definition from YAML
  * @param {Object} params - Express req.params (path params)
  * @param {string} basePath - Base URL path for this composition endpoint
  * @param {Object} stateDefaults - Default field values for the state resource
- * @returns {Object}
+ * @param {Object} opts
+ * @param {Object} [opts.queryParams={}] - Request query parameters (q, limit, offset, sort)
+ * @param {Object} [opts.paginationDefaults={}] - Domain pagination defaults
+ * @returns {Object} The index, or { error } for a sort it can't apply
  */
-export function assembleSectionIndex(composition, params, basePath, stateDefaults = {}, { resourceItemPathMap = null, resourceCollectionNameMap = null, singletonResources = new Set(), serverBasePath = '', domain = null, store } = {}) {
+export function assembleSectionIndex(composition, params, basePath, stateDefaults = {}, { resourceItemPathMap = null, resourceCollectionNameMap = null, singletonResources = new Set(), serverBasePath = '', domain = null, queryParams = {}, paginationDefaults = {}, store } = {}) {
   const sectionDefs = composition.sections || {};
 
   // Build the concrete base path by substituting path params
@@ -432,9 +436,21 @@ export function assembleSectionIndex(composition, params, basePath, stateDefault
     addIncludes(rootInclude, composition.include, null, params, {}, { resourceItemPathMap, resourceCollectionNameMap, singletonResources, serverBasePath, store });
   }
 
+  // The sections are the index's list: filter, sort and page them as a
+  // panel does its items, on the assembled entries, so a caller can filter
+  // on embedded state such as reviewProgress.status.
+  const filtered = filterItems(sections, queryParams);
+  const sortResult = sortItems(filtered, queryParams, undefined);
+  if (sortResult.error) return { error: sortResult.error };
+  const paginated = paginateItems(sortResult.items, queryParams, paginationDefaults);
+
   return {
     ...rootFields,
-    sections,
+    sections: paginated.items,
+    total: paginated.total,
+    limit: paginated.limit,
+    offset: paginated.offset,
+    hasNext: paginated.hasNext,
     ...(Object.keys(rootInclude).length > 0 ? { include: rootInclude } : {}),
   };
 }

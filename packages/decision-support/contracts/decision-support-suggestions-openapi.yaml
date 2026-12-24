@@ -342,12 +342,13 @@ components:
           format: uuid
           description: |
             The record it cites. `sourceType` says what kind, and
-            `links.source` is where to read it.
+            `links.source` is where to read it. It's kept at least as long as
+            the suggestion: deleting it is refused with `409` while this
+            suggestion cites it.
           x-relationship:
             resource: Polymorphic
             discriminator:
               propertyName: sourceType
-            onDelete: cascade
             style: links-only
         path:
           type: string

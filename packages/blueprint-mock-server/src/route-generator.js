@@ -45,6 +45,12 @@ import { PAGINATION_DEFAULTS, STATE_RECORDS_LIMIT_MAX, sortItems, filterItems } 
 import { extractCallerRoles, callerHeader, traceparentOf, callerOf } from './auth-context.js';
 import { slaTypesOfDomain } from './sla-engine.js';
 
+/** A 400 for a sort= that can't be applied, as every list endpoint returns it. */
+function sortErrorResponse(error) {
+  const details = error.field !== undefined ? [{ field: error.field, message: error.message }] : [];
+  return Response.json({ code: error.code, message: error.message, details }, { status: 400 });
+}
+
 function internalError(res, error) {
   res.status(500).json({ code: 'INTERNAL_ERROR', message: 'An unexpected error occurred', details: [{ message: error.message }] });
 }
@@ -423,10 +429,7 @@ export function registerRoutes(routes, apiMetadata, baseUrl, stateMachines, slaT
             if (query.q) all = filterItems(all, { q: query.q });
             if (endpoint.sortable || query.sort) {
               const sorted = sortItems(all, query, endpoint.sortable);
-              if (sorted.error) {
-                const details = sorted.error.field !== undefined ? [{ field: sorted.error.field, message: sorted.error.message }] : [];
-                return Response.json({ code: sorted.error.code, message: sorted.error.message, details }, { status: 400 });
-              }
+              if (sorted.error) return sortErrorResponse(sorted.error);
               all = sorted.items;
             }
             total = all.length;
@@ -788,7 +791,10 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
           if (parentId && !store.findById(rootCollectionName, parentId)) {
             return Response.json({ code: 'NOT_FOUND', message: `${composition.resource} "${parentId}" not found` }, { status: 404 });
           }
-          return Response.json(assembleSectionIndex(compositionWithDoc, params, indexExpressPath, stateDefaults, assemblerOpts));
+          const indexOpts = { ...assemblerOpts, queryParams: queryOf(request), paginationDefaults };
+          const index = assembleSectionIndex(compositionWithDoc, params, indexExpressPath, stateDefaults, indexOpts);
+          if (index.error) return sortErrorResponse(index.error);
+          return Response.json(index);
         });
 
         // Section panel — passes query params through so assembleSectionPanel can
@@ -803,10 +809,7 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
           if (!panel) {
             return Response.json({ code: 'NOT_FOUND', message: `Section "${params.section}" not found` }, { status: 404 });
           }
-          if (panel.error) {
-            const details = panel.error.field !== undefined ? [{ field: panel.error.field, message: panel.error.message }] : [];
-            return Response.json({ code: panel.error.code, message: panel.error.message, details }, { status: 400 });
-          }
+          if (panel.error) return sortErrorResponse(panel.error);
           return Response.json(panel);
         });
 
@@ -1099,17 +1102,28 @@ export function registerStateMachineRoutes(routes, stateMachines, apiSpecs, slaT
 }
 
 /**
- * Register rules evaluation routes from discovered *-rules.yaml files.
+ * Where the mock serves a ruleset's endpoint: the path of the operation the
+ * build generated for it (x-relationship type `ruleset`), after the server
+ * base the mock serves that API at, as every other operation of the API is.
+ * Null when no loaded API documents the ruleset.
  *
- * Only rulesets that declare an `endpoint:` block get an HTTP route. The full
- * path is constructed the same way as composition routes: serverBasePath from
- * the domain's API spec is prepended to endpoint.path.
- *
- * @param {Map<string, object>} routes - Route table to populate
- * @param {Array<{ domain: string, filePath: string, rulesets: { name: string, path: string }[] }>} rulesFiles - From `extract(docs, 'rules')`
- * @param {Array<Object>} apiSpecs
- * @returns {Array<{ method: string, path: string, description: string }>}
+ * @param {object[]} apiSpecs - Loaded APIs, each with `serverBasePath` and `doc`
+ * @param {string} domain
+ * @param {string} ruleset
+ * @returns {string|null}
  */
+function rulesetRoute(apiSpecs, domain, ruleset) {
+  for (const api of apiSpecs) {
+    for (const [path, item] of Object.entries(api.doc?.content?.paths ?? {})) {
+      const marker = item?.post?.['x-relationship'];
+      if (marker?.type === 'ruleset' && marker.domain === domain && marker.id === ruleset) {
+        return `${api.serverBasePath ?? ''}${path}`;
+      }
+    }
+  }
+  return null;
+}
+
 /**
  * Index compiled decision graphs by the domain and ruleset each came from
  * (`intake/interviewFlags`): a ruleset's name is a name in its domain.
@@ -1125,16 +1139,30 @@ export function buildRulesIndex(graphs = []) {
   return Object.fromEntries(graphs.map((graph) => [`${graph.domain}/${graph.ruleset}`, graph]));
 }
 
+/**
+ * Register rules evaluation routes from discovered *-rules.yaml files.
+ *
+ * Only rulesets that declare an `endpoint:` block get an HTTP route. It's
+ * served where the API the build generated for it is served
+ * (`rulesetRoute`), so it sits under the domain's address whatever that is;
+ * with no such API loaded, at `/{domain}` and the path the ruleset declares.
+ *
+ * @param {Map<string, object>} routes - Route table to populate
+ * @param {Array<{ domain: string, filePath: string, rulesets: { name: string, path: string }[] }>} rulesFiles - From `extract(docs, 'rules')`
+ * @param {Array<Object>} apiSpecs - Loaded APIs, among them the rules APIs the build generated
+ * @param {Array<Object>} graphs - Compiled graphs
+ * @returns {Array<{ method: string, path: string, description: string }>}
+ */
 export function registerRulesRoutes(routes, rulesFiles = [], apiSpecs = [], graphs = []) {
   const byRuleset = buildRulesIndex(graphs);
   const registeredEndpoints = [];
 
   for (const { domain, rulesets = [], relativePath, filePath } of rulesFiles) {
     const table = routesFrom(routes, relativePath ?? filePath ?? `${domain} rules`);
-    // Each ruleset is evaluated at /{domain} and the endpoint path it declares.
-    for (const { name: rulesetName, path: fullPath } of rulesets) {
+    for (const { name: rulesetName, path: declaredPath } of rulesets) {
       const graph = byRuleset[`${domain}/${rulesetName}`];
       if (!graph) continue;
+      const fullPath = rulesetRoute(apiSpecs, domain, rulesetName) ?? declaredPath;
 
       addRoute(table, 'POST', fullPath, async (request) => {
         const nodes = evaluate(graph, await jsonBody(request));
