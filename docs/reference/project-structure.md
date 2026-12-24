@@ -275,7 +275,7 @@ The root `package.json` names these folders once, in its `config`, and its scrip
 
 ## Adding New Resources
 
-Scaffold a domain or a resource with [`blueprint-scaffold`](../../packages/blueprint-cli/README.md#blueprint-scaffold). It writes into the contracts folder a project's `blueprint.yaml` names; safety-net-contracts keeps each domain in a folder of its own under `src/domains/`, so move the files there.
+Scaffold a domain or a resource with [`blueprint-scaffold`](../../packages/blueprint-cli/docs/commands.md#blueprint-scaffold). It writes into the contracts folder a project's `blueprint.yaml` names; safety-net-contracts keeps each domain in a folder of its own under `src/domains/`, so move the files there.
 
 ## Adopting the Safety Net Contracts
 

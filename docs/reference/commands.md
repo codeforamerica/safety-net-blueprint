@@ -1,6 +1,6 @@
-# Command Reference
+# Repository Commands
 
-The npm scripts and commands for working in this repository. Most scripts are in the root `package.json`, and run a command from `blueprint-cli` or `blueprint-mock-server` on the safety-net contracts, with the folders the root `package.json` names in its `config`.
+The npm scripts for working in this repository. For the `npx blueprint-*` commands the CLI installs, see the CLI's [Commands](../../packages/blueprint-cli/docs/commands.md). Most scripts are in the root `package.json`, and run a command from `blueprint-cli` or `blueprint-mock-server` on the safety-net contracts, with the folders the root `package.json` names in its `config`.
 
 ## Quick Reference
 
@@ -72,7 +72,7 @@ npm run validate:mock-data
 
 ### `npx blueprint-scaffold`
 
-Starts a project, a domain, a resource or a state machine. See [`blueprint-scaffold`](../../packages/blueprint-cli/README.md#blueprint-scaffold). It writes into a project, the folder with the project's `blueprint.yaml`. This repository's root has none, so run it in your own project, or start one and name it with `--out`:
+[`blueprint-scaffold`](../../packages/blueprint-cli/docs/commands.md#blueprint-scaffold) writes into a project, the folder with a `blueprint.yaml`. This repository's root has none, so run it in your own project, or start one and name it with `--out`:
 
 ```bash
 npx blueprint-scaffold project --name my-tickets --out ../my-tickets
@@ -230,21 +230,12 @@ npm run preflight
 
 ### `npx blueprint-evaluate`
 
-Evaluates a rules graph, a ruleset compiled by the build (`*-graph.yaml`), against inputs, with no mock server. Give the inputs as JSON with `--input`, or evaluate each example a rules examples file declares for the graph's ruleset with `--examples`.
+Evaluates one of the harness's compiled rulesets against its examples. See [`blueprint-evaluate`](../../packages/blueprint-cli/docs/commands.md#blueprint-evaluate) for its options and output.
 
 ```bash
 npx blueprint-evaluate \
   --spec=packages/blueprint-harness/generated/build/domains/eligibility/eligibility-expeditedSnap-graph.yaml \
   --examples=packages/blueprint-harness/contracts/domains/eligibility/eligibility-rules-examples.yaml
-```
-
-It prints each fact's type, state and value, and exits 1 when any fact is in the `error` state:
-
-```json
-{
-  "isLowIncome": { "type": "intermediate", "state": "complete", "value": true },
-  "isExpeditedEligible": { "type": "output", "state": "complete", "value": true }
-}
 ```
 
 See [Rules Contracts](../../packages/blueprint-core/docs/concepts/rules-contracts.md) for the evaluation model and contract format.

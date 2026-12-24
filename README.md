@@ -86,7 +86,7 @@ If your change affects a published package, include a changeset before opening a
 | `npm test` | Run unit, workspace and integration tests |
 | `npm run test:integration` | Run the integration tests, including Postman collections with Newman |
 
-[Full command reference →](./docs/reference/commands.md)
+[All repository commands →](./docs/reference/commands.md) · [CLI commands →](./packages/blueprint-cli/docs/commands.md)
 
 ## Documentation
 
