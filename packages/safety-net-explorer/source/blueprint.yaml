@@ -15,7 +15,8 @@ packages:
     name: "Safety Net Blueprint"
     tagline: "Diagrams, tools, and reference outputs for the Safety Net Blueprint — a shared contract layer for state benefits programs."
 
-    # The Blueprint's own pages for state leadership, linked below.
+    # The Blueprint's own pages for state leadership, linked below. The third,
+    # the Adoption Model, is reached from the Executive Summary.
     pages: authored
     featured_heading: "For state leadership"
     featured_links:

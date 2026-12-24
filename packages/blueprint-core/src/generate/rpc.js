@@ -22,8 +22,8 @@ import { detectComponentPrefix, rewriteComponentRefs } from './refs.js';
 
 /**
  * The operationId of a transition endpoint: `claim` on Task is `claimTask`,
- * and an action id of several words is camelCased — `process-suggestions` on
- * Interview is `processSuggestionsInterview`.
+ * and an action id of several words is camelCased — `request-review` on
+ * Order is `requestReviewOrder`.
  * @param {string} trigger - The action id, in kebab-case
  * @param {string} objectName - The machine's object
  * @returns {string}
@@ -281,8 +281,8 @@ export function generateOverlay(stateMachine, endpointInfo) {
  * Each machine governs the resource in its domain named for its object, and
  * its actions become endpoints on that resource's item path, in the document
  * that declares it. One overlay per machine: the machines of one document can
- * govern different resources — intake's Verification sits under its
- * application, not on the application's own path.
+ * govern different resources — a ticket's Comment sits under its
+ * ticket, not on the ticket's own path.
  *
  * @param {import('../../types.js').Doc[]} docs
  * @returns {{ domain: string, overlay: object, actionCount: number }[]}

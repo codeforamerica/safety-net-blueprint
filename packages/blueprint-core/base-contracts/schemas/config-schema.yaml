@@ -35,6 +35,7 @@ additionalProperties:
 
 $defs:
   Catalog:
+    title: Catalog
     type: object
     description: >
       Entries of one resource, seeded as records its API serves. The resource's

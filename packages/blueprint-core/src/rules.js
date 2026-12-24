@@ -484,8 +484,8 @@ export function generateRulesResults(rulesFiles, resolve = () => null) {
       graphs.set(at, graph);
     }
 
-    // Beside the rules document, named for it: intake-rules.yaml documents
-    // its endpoints in intake-rules-openapi.yaml.
+    // Beside the rules document, named for it: tickets-rules.yaml documents
+    // its endpoints in tickets-rules-openapi.yaml.
     const api = generateRulesApi(domain, doc);
     if (api) apis.set(relativePath.replace(/\.yaml$/, '-openapi.yaml'), api);
   }

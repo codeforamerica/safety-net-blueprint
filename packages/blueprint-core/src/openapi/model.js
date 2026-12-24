@@ -187,11 +187,11 @@ const unbrace = (segment) => segment.slice(1, -1);
 
 /**
  * Every server the document lists, each with the path it puts the API under:
- * `/intake` for `https://api.example.com/intake`. The build gives every API
+ * `/tickets` for `https://api.example.com/tickets`. The build gives every API
  * one, its environment's address (build/servers.js), so a release has one
  * and the first is the API's.
  *
- * In the build the address is still a placeholder, `${INTAKE_URL}`, which
+ * In the build the address is still a placeholder, `${TICKETS_URL}`, which
  * release fills in, so its path isn't known yet: none, as for an address with
  * no path. Code that needs to tell the two apart checks whether the url is
  * still a placeholder.

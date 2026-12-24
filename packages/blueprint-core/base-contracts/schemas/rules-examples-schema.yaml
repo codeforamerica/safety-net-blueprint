@@ -68,6 +68,7 @@ properties:
 
 $defs:
   RulesetExamples:
+    title: RulesetExamples
     type: object
     description: The set of worked examples for one ruleset.
     required:
@@ -83,6 +84,7 @@ $defs:
           $ref: "#/$defs/Example"
 
   Example:
+    title: Example
     type: object
     description: One worked input set.
     required:

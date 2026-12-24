@@ -797,16 +797,16 @@ export function toFactGraph(graph, untranslated = new Map()) {
     if (!expr) continue;
 
     // FactGraph has these as collection facts (`/h_months/*/qualifies`), but
-    // they aren't translated yet, and neither is a fact reading one.
+    // the bridge doesn't translate them, or a fact reading one.
     if (factDecl.as || factName.includes('[].')) {
       untranslated.set(factName, factDecl.as
-        ? 'a list fact with per-item facts is not translated to FactGraph yet'
-        : 'a per-item fact is not translated to FactGraph yet');
+        ? 'the bridge does not translate a list fact with per-item facts to FactGraph'
+        : 'the bridge does not translate a per-item fact to FactGraph');
       continue;
     }
     const list = (graph.dependencies?.[factName] ?? []).find((d) => graph.facts[d]?.as);
     if (list) {
-      untranslated.set(factName, `reads '${list}', a list fact with per-item facts, which is not translated to FactGraph yet`);
+      untranslated.set(factName, `reads '${list}', a list fact with per-item facts, which the bridge does not translate to FactGraph`);
       continue;
     }
 

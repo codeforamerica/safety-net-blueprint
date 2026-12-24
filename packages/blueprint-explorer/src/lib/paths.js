@@ -5,22 +5,8 @@
 import { readdirSync } from 'fs';
 import { dirname, basename, join } from 'path';
 import { fileURLToPath } from 'url';
-import { warnDeprecated } from './flags.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-
-/**
- * The contracts directory a builder was given. `resolvedDir` is `specDir`'s
- * former name, kept for one release.
- * @param {string} specDir
- * @param {string} [resolvedDir] - deprecated
- * @returns {string}
- */
-export function specDirOption(specDir, resolvedDir) {
-  if (resolvedDir === undefined) return specDir;
-  warnDeprecated('resolvedDir', 'specDir');
-  return specDir ?? resolvedDir;
-}
 
 /**
  * Where each kind of repository host shows a file, after the repository's

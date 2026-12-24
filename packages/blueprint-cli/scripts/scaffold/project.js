@@ -5,9 +5,9 @@
  * and a package others use; a package also gives its files a URL.
  *
  * Writes, in --out (the current folder by default):
- *   blueprint.yaml  sources: [contracts], the URL prefix its files are known
- *                   by when --url is given, and the outputs.generators setting,
- *                   commented out, with its default
+ *   blueprint.yaml  sources: [contracts]; with --url, the URL prefix its files
+ *                   are known by; without, the outputs setting, commented out,
+ *                   with its defaults
  *   package.json    its name, files that publish blueprint.yaml, contracts/
  *                   and docs/, and a peer dependency on blueprint-core
  *   contracts/      where its contracts go
@@ -37,10 +37,10 @@ function coreRange() {
  */
 export function scaffoldProject({ name, url, out }) {
   if (!/^(@[a-z0-9][\w.-]*\/)?[a-z0-9][\w.-]*$/.test(name ?? '')) {
-    throw new Error(`--name must be an npm package name, such as @your-org/permits; got ${name ?? 'nothing'}.`);
+    throw new Error(`--name must be an npm package name, such as @your-org/tickets; got ${name ?? 'nothing'}.`);
   }
   if (url !== undefined && !/^https?:\/\/[^/]+\/(.*\/)?$/.test(url)) {
-    throw new Error(`--url must be a URL prefix ending in "/", such as https://your-org.example/permits/; got ${url}.`);
+    throw new Error(`--url must be a URL prefix ending in "/", such as https://your-org.example/tickets/; got ${url}.`);
   }
   const files = { blueprint: join(out, 'blueprint.yaml'), pkg: join(out, 'package.json') };
   for (const path of Object.values(files)) {
@@ -56,13 +56,19 @@ export function scaffoldProject({ name, url, out }) {
     'sources: [contracts]',
     ...(url
       ? ['', '# The URL prefix its files are known by: another project\'s $ref names one', '# by this prefix plus its path under contracts/.', `url: ${url}`]
-      : ['', '# For a package other projects use, add the URL prefix its files are known', '# by, such as url: https://your-org.example/permits/']),
-    '',
-    '# Where packages\' generators put their files in the build, each package\'s',
-    '# under its own folder: generated/ unless you choose another. A setting,',
-    '# so only for a contract set, not a package other projects use.',
-    '# outputs:',
-    '#   generators: generated',
+      : ['', '# For a package other projects use, add the URL prefix its files are known', '# by, such as url: https://your-org.example/tickets/']),
+    // A setting, so only for a contract set: a package other projects use,
+    // given a URL, makes none.
+    ...(url ? [] : [
+      '',
+      '# Where packages\' generators put their files, each package\'s under its own',
+      '# folder: generators, the contracts they add to the build, in generated/;',
+      '# dist, what they make for people and tools, such as a site or clients,',
+      '# in dist/. Uncomment to choose other folders.',
+      '# outputs:',
+      '#   generators: generated',
+      '#   dist: dist',
+    ]),
     '',
   ].join('\n'));
   writeFileSync(files.pkg, `${JSON.stringify({

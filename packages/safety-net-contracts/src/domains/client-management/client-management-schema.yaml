@@ -8,6 +8,7 @@ description: >
 
 $defs:
   Person:
+    title: Person
     type: object
     description: >
       A unique, de-duplicated individual record. Multiple applications may

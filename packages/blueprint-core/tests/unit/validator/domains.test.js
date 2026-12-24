@@ -59,6 +59,22 @@ describe('missing-domain', () => {
     });
   });
 
+  test('an Arazzo scenario is told to add info.x-domain', () => {
+    withSet({
+      'domains/intake/intake-openapi.yaml': openapi({ 'x-domain': 'intake' }),
+      'domains/intake/apply.arazzo.yaml': {
+        arazzo: '1.0.1',
+        info: { title: 'Apply', version: '1.0.0' },
+        sourceDescriptions: [{ name: 'intake', url: './intake-openapi.yaml', type: 'openapi' }],
+        workflows: [],
+      },
+    }, (docs) => {
+      const errors = missing(docs).filter((e) => e.type === 'arazzo');
+      assert.equal(errors.length, 1);
+      assert.match(errors[0].message, /info\.x-domain/);
+    });
+  });
+
   test('a document that declares its domain passes', () => {
     withSet({
       'domains/intake/intake-openapi.yaml': openapi({ 'x-domain': 'intake' }),

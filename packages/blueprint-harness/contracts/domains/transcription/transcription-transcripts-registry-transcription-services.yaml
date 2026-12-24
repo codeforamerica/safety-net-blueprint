@@ -7,6 +7,6 @@ type: transcription-services
 entries:
   fake-secured:
     description: >
-      A fake service behind sign-in, standing in for one a state hosts: its
-      credentials go only to a signed-in caller. Its adapter in the harness
-      site (explorer/adapters/fake-secured.js) sends a few set lines.
+      A fake service behind sign-in, standing in for one an organization
+      hosts: its credentials go only to a signed-in caller. Its adapter
+      (adapters/fake-secured.js) sends a few set lines.

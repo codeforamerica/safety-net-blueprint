@@ -71,3 +71,18 @@ describe('types.d.ts and the runtime surface', () => {
     assert.match(source(), /RulesEngine/);
   });
 });
+
+describe('Graph in types.d.ts and what evaluate reads', () => {
+  test('declares the optional fields evaluate reads: formatVersion and constants', () => {
+    const body = source().match(/export interface Graph \{([\s\S]*?)\n\}/)?.[1] ?? '';
+    assert.match(body, /^\s*formatVersion\?: string;/m);
+    assert.match(body, /^\s*constants\?: Record<string, ConstantNode>;/m);
+  });
+
+  test('defines placeholder as core does: a default, a null list read as empty, or a placeholder fact', () => {
+    const comment = source().match(/\* +placeholder —([\s\S]*?)\* +missing/)?.[1] ?? '';
+    assert.match(comment, /declared default/);
+    assert.match(comment, /null` list read as empty/);
+    assert.match(comment, /itself a placeholder/);
+  });
+});

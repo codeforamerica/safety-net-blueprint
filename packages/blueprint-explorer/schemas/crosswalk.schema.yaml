@@ -34,6 +34,7 @@ $defs:
   # or an external system field identifier (e.g. CBMS_APPL_CHNL_CD).
   # Arrays are used for many-to-one or one-to-many mappings.
   FieldPath:
+    title: FieldPath
     oneOf:
       - type: string
         minLength: 1
@@ -45,6 +46,7 @@ $defs:
 
   # ── Mapping entry ────────────────────────────────────────────────────────────
   Mapping:
+    title: Mapping
     type: object
     required: [blueprint]
     additionalProperties: false
@@ -99,6 +101,7 @@ $defs:
   # Mirrors the field annotation schema so the rendering library handles
   # both field-level and mapping-level annotations consistently.
   Annotations:
+    title: Annotations
     type: object
     additionalProperties: false
     properties:

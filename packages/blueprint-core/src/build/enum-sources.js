@@ -12,7 +12,7 @@
  * Three annotation forms, and one named source:
  *
  *     x-enum-source: "slaTypes[].id"
- *     x-enum-source: { source: "states[].id", machine: "Application" }
+ *     x-enum-source: { source: "states[].id", machine: "Ticket" }
  *     x-enum-source: { registry: "transcription-services" }
  *     x-enum-source: domains
  *

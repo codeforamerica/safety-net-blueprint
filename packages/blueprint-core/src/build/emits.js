@@ -3,7 +3,7 @@
  *
  * A state machine may name what it emits by event alone (`submitted`); the
  * built contracts carry every event's full type
- * (`intake.application.submitted`), as subscribers, the events log and the
+ * (`tickets.ticket.opened`), as subscribers, the events log and the
  * documents generated from the machine name it. Event types are never
  * prefixed: which deployment sent an event is its CloudEvents `source`, from
  * the set's `events.source` (build/settings.js).

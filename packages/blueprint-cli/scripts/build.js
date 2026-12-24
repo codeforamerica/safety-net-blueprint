@@ -15,13 +15,13 @@
  *
  * Usage:
  *   blueprint-build --spec=./openapi --out=./build
- *   blueprint-build --spec=./openapi --overlay=./overlays/california --out=./build
+ *   blueprint-build --spec=./openapi --overlay=./overlays --out=./build
  *   blueprint-build --spec=./my-spec.yaml --overlay=./my-overlay.yaml --out=./build
  *
  * Flags:
  *   --spec       A spec file, a contract set's directory, or the blueprint.yaml of
  *                a set that uses contract packages (required)
- *   --overlay    Path to overlay file or directory (optional; omit to copy base specs unchanged)
+ *   --overlay    Path to overlay file or directory (optional; repeatable)
  *   --out        Output directory for built specs (required)
  */
 
@@ -53,17 +53,11 @@ const FLAGS = {
   api: { type: 'string', multiple: true, default: [] },
   domain: { type: 'string', multiple: true, default: [] },
   verbose: { type: 'boolean', default: false },
-  // Before, a set with no overlays and nothing to generate was copied
-  // unchanged unless --resolve was given. Now it's always built.
-  resolve: { type: 'boolean' },
   help: { type: 'boolean', short: 'h' },
 };
 
 function parseOptions() {
   const flags = parseFlags(FLAGS);
-  if (flags.resolve) {
-    console.warn('--resolve is no longer needed, and is ignored: blueprint-build always builds. It will be removed in a future minor version.');
-  }
   if (flags.api.length > 0) {
     console.error('Error: --api is no longer taken. Choose with --domain.');
     process.exit(1);
@@ -105,7 +99,7 @@ Flags:
   --domain=<name>    Keep only this domain, with what it needs to stand on its
                      own: its own API and any it declares within it.
                      Repeatable.
-  --verbose          Print a per-schema relationship-resolution summary
+  --verbose          Print each step of the build as it runs
   -h, --help         Show this help message
 
 Overlays apply in the order given. The overlays of the contract packages the
@@ -120,7 +114,7 @@ again: it applies the environment's overlay and fills in the \${VAR}s.
 With --domain, only what's chosen is written: the documents
 declaring it, everything they $ref or extend, the parts of platform they use
 (events, timers, registries), and the scenarios whose every document is kept.
-A type whose resource is left out, such as a transcript's interview, is mapped
+A type whose resource is left out, such as an order's customer, is mapped
 to External, so the folder validates on its own and everything built from it
 covers only what was chosen.
 

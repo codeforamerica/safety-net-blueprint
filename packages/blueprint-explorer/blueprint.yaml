@@ -169,6 +169,7 @@ settingsSchema:
       minLength: 1
   $defs:
     color:
+      title: color
       description: A CSS hex color, such as "#1d4f91".
       type: string
       pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$

@@ -36,6 +36,7 @@ properties:
 
 $defs:
   Duration:
+    title: Duration
     type: object
     description: A quantity with a time unit.
     required:
@@ -55,6 +56,7 @@ $defs:
     additionalProperties: false
 
   SlaType:
+    title: SlaType
     type: object
     description: A single SLA type with duration and optional clock conditions.
     required:
@@ -80,7 +82,7 @@ $defs:
         minimum: 1
         maximum: 99
       # Conditions are CEL that read the resource as `object`:
-      #   pauseWhen: object.status in ["awaiting_client", "awaiting_verification"]
+      #   pauseWhen: object.status in ["awaiting_customer", "on_hold"]
       # Reading a field the resource doesn't have is an error, and the
       # condition does not match; test for one with has(object.field).
       autoAssignWhen:

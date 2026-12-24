@@ -50,8 +50,8 @@ Usage:
   blueprint-mock --spec=<path> [options]
 
 Options:
-  --spec=<path>     A release (blueprint-release), a single spec file, or a
-                    contracts.json artifact from blueprint-bundle-contracts
+  --spec=<path>     A release (blueprint-release) or a contracts.json
+                    artifact from blueprint-bundle-contracts
                     (required; repeatable)
   --seed=<dir>      Also load the *-mock-data.yaml files under this directory
                     (a release's own are always loaded)
@@ -80,8 +80,8 @@ Environment:
   MOCK_STORE          sqlite | memory (takes precedence over --store)
 
 Examples:
-  blueprint-mock --spec=./released/dev-localhost
-  blueprint-mock --spec=./released/dev-localhost --store=memory --detach
+  blueprint-mock --spec=./release/local
+  blueprint-mock --spec=./release/local --store=memory --detach
   blueprint-mock --spec=contracts.json
 `);
 }
@@ -228,12 +228,8 @@ async function withModules(routing) {
 }
 
 async function startMockServer(specDirs = null, seedDir = null, storeKind = null, routing = null) {
-  console.log('='.repeat(70));
-  console.log('🚀 Starting Mock API Server');
-  console.log('='.repeat(70));
-
   try {
-    // Perform setup (load specs and seed databases) for each spec directory
+    // Arguments first, so --help and a bad argument print without the banner.
     if (specDirs === null) {
       const parsed = parseSpecDirs();
       specDirs = parsed.specDirs;
@@ -242,6 +238,10 @@ async function startMockServer(specDirs = null, seedDir = null, storeKind = null
       routing = routing ?? parsed.routing;
       routing = await withModules(routing);
     }
+
+    console.log('='.repeat(70));
+    console.log('🚀 Starting Mock API Server');
+    console.log('='.repeat(70));
 
     // Resolved here as well as in parseSpecDirs, because a caller that passes
     // specDirs explicitly — the test runner does — skips that branch entirely,
@@ -266,7 +266,7 @@ async function startMockServer(specDirs = null, seedDir = null, storeKind = null
     // was started from.
     const readDocs = () => specDirs.flatMap((dir) => (
       isArtifactPath(dir)
-        ? contractsFromArtifactFile(dir).docs
+        ? [...contractsFromArtifactFile(dir).docs, ...(seedDir ? discover(seedDir).map(load) : [])]
         : [...new Set([dir, seedDir].filter(Boolean))].flatMap((d) => discover(d)).map(load)
     ));
     let apiSpecs = [];

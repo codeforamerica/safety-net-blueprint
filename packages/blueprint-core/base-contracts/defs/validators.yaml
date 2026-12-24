@@ -104,7 +104,7 @@ $defs:
         description: The ref, as written.
       pointer:
         type: string
-        description: Its fragment, such as `/components/schemas/Application`.
+        description: Its fragment, such as `/components/schemas/Ticket`.
       external:
         type: boolean
         description: Whether it names another file.

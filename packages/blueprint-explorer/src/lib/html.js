@@ -319,7 +319,7 @@ export function usageChip(section, key, href) {
  * Render an array of annotation entry IDs as linked chips pointing to the annotations explorer.
  * Consuming pages must define CSS for the 'ann-chip' class.
  *
- * @param {string} field - annotation field name (e.g. 'programs', 'policies')
+ * @param {string} field - annotation field name (e.g. 'policies')
  * @param {string[]} values - array of entry IDs
  * @param {string} explorerBase - relative URL to the annotations-explorer directory
  * @param {function} [labelFn] - optional label transform, defaults to identity

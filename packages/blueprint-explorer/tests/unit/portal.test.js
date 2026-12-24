@@ -61,3 +61,13 @@ test("portal settings that don't match portal-settings.yaml are refused, naming 
 test('a build without the explorer has no site to put together', async () => {
   await assert.rejects(buildPortal({ build: release('dev-localhost'), releases: [release('dev-localhost')], out: join(tmpdir(), 'never') }), /has no Explorer site/);
 });
+
+test('--help names every portal setting, the notice too', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const bin = fileURLToPath(new URL('../../bin/portal.js', import.meta.url));
+  const { status, stdout } = spawnSync(process.execPath, [bin, '--help'], { encoding: 'utf8' });
+  assert.equal(status, 0);
+  assert.match(stdout, /OAuth client/);
+  assert.match(stdout, /notice/);
+});

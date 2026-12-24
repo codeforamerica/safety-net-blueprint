@@ -21,6 +21,8 @@ import {
   validateResourceNames,
   validateEditableKeys,
   validateSortableConfig,
+  validateFlattenAndLinks,
+  buildItemGetIndex,
 } from './compositions.js';
 import { validateEvents, channelNameErrors } from './validator/event-validator.js';
 import { validateSlaTypeFields, validateMetricFields, validateCompositionFilters, validateDerivedFields } from './validator/field-reference-validator.js';
@@ -136,6 +138,7 @@ export function validate(docs) {
     collectionProperties: buildCollectionPropertyIndex(collectionIndex, schemaIndex),
     domainSchemas: buildDomainSchemaIndex(docs),
     resourceSchemaIndex: buildResourceSchemaIndex(yamlFiles),
+    itemGetIndex: buildItemGetIndex(yamlFiles),
     validRoles: findRoleTypeEnum(docs),
     // Schema conformance is checked for the whole set at once, because AJV
     // needs every document registered before any can be validated against a
@@ -528,8 +531,8 @@ function unresolvedRelationshipResources(doc, schemaIndex) {
  * which is what the transcript analysis experiment did (#481).
  *
  * A uuid is the test because every declared relationship in the blueprint is
- * one, while the ids that point outside it — a Medicare number, a CMS plan
- * code, a timer key — are plain strings. Fields nobody writes are skipped:
+ * one, while the ids that point outside it — a shipping carrier's tracking
+ * number, a timer key — are plain strings. Fields nobody writes are skipped:
  * `readOnly` and `x-derived` ones are set by the server, such as `userId` on
  * the users API, an alias for the record's own id. Overlays are skipped too;
  * what they add is checked once resolved, where the whole field is visible.
@@ -722,6 +725,9 @@ function unreadableModel(doc) {
   }];
 }
 
+/** The types that declare their domain in `info.x-domain`; the rest, a top-level `domain`. */
+const INFO_DOMAIN = new Set(['openapi', 'asyncapi', 'arazzo']);
+
 /**
  * A document of a type that always belongs to a domain, declaring none.
  *
@@ -735,7 +741,7 @@ function unreadableModel(doc) {
  */
 function missingDomain(doc) {
   if (!requiresDomain(doc) || doc.domain || isDeprecated(doc.content)) return [];
-  const where = doc.type === 'openapi' || doc.type === 'asyncapi' ? '`info.x-domain`' : 'a top-level `domain`';
+  const where = INFO_DOMAIN.has(doc.type) ? '`info.x-domain`' : 'a top-level `domain`';
   return [{
     rule: 'missing-domain',
     message: `A ${doc.type} document belongs to a domain, and this one declares none. Add ${where}.`,
@@ -1143,6 +1149,28 @@ function pathCallsAcrossDomains(doc) {
   return warnings;
 }
 
+/**
+ * A named schema in a document's `$defs` with no `title`. Code generators,
+ * diagrams and documentation name a type by its title, and show one without
+ * as `{ type: object }`. An entry that is only a `$ref` is named by the
+ * schema it refers to, so it needs none.
+ *
+ * @param {import('../types.js').Doc} doc
+ * @returns {{ rule: string, message: string, path: string }[]}
+ */
+function untitledDefs(doc) {
+  const defs = doc.type === 'overlay' ? null : doc.content?.$defs;
+  if (!defs || typeof defs !== 'object' || Array.isArray(defs)) return [];
+  return Object.entries(defs)
+    .filter(([, schema]) => schema && typeof schema === 'object' && !Array.isArray(schema) && schema.title === undefined)
+    .filter(([, schema]) => !(typeof schema.$ref === 'string' && Object.keys(schema).length === 1))
+    .map(([name]) => ({
+      rule: 'schema-title-missing',
+      message: `$defs ${name} has no title, so code generators and documentation can't name its type. Add title: ${name}.`,
+      path: `${doc.path}#${pointer('$defs', name)}`,
+    }));
+}
+
 function validateDoc(doc, context) {
   const errors = [];
   const warnings = [];
@@ -1157,6 +1185,7 @@ function validateDoc(doc, context) {
   errors.push(...undeclaredRelationships(doc));
   errors.push(...removedNullable(doc));
   warnings.push(...removedEnvironmentMarkers(doc));
+  warnings.push(...untitledDefs(doc));
   errors.push(...jsonLogicExpressions(doc));
   const conformance = context.schemaConformance.get(doc.relativePath ?? doc.path);
   if (conformance) {
@@ -1240,7 +1269,7 @@ function validateDoc(doc, context) {
         warnings.push({
           rule: 'deprecated-events-spec',
           message: '`eventsSpec` is ignored: the events a machine sends are declared under its `emits:`, and ' +
-            'resolve documents them in the AsyncAPI document it generates beside the API. Remove it.',
+            'the build documents them in the AsyncAPI document it generates beside the API. Remove it.',
           path: doc.path,
         });
       }
@@ -1262,7 +1291,7 @@ function validateDoc(doc, context) {
           rule: 'missing-role-vocabulary',
           message:
             'No $defs.RoleType.enum found in the document set, so actor roles cannot be ' +
-            'checked. Resolve the contracts before validating state machines.',
+            'checked. Build the contracts before validating state machines.',
           path: doc.path,
         });
         break;
@@ -1312,6 +1341,7 @@ function validateDoc(doc, context) {
         ...validateBindFields(compositionDoc, context.resourceSchemaIndex).map(inDoc(doc)),
         ...validateFieldsArrays(compositionDoc, context.resourceSchemaIndex).map(inDoc(doc)),
         ...validateSortableConfig(compositionDoc).map(inDoc(doc)),
+        ...validateFlattenAndLinks(compositionDoc, context.resourceSchemaIndex, context.itemGetIndex).map(inDoc(doc)),
         ...validateCompositionFilters(doc)
       );
       break;

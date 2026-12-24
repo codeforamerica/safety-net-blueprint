@@ -43,6 +43,7 @@ unevaluatedProperties: false
 
 $defs:
   ExternalServiceConfig:
+    title: ExternalServiceConfig
     type: object
     description: An external service catalog entry.
     required:

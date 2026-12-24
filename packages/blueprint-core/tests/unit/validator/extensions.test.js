@@ -76,6 +76,21 @@ describe('the other extensions', () => {
     assert.match(messages(list)[0], /^x-sortable at \/paths\/~1tasks\/get\/x-sortable: fields\.1 must match pattern/);
   });
 
+  test('x-pii is a boolean', () => {
+    const person = (value) => api({ components: { schemas: { Person: { properties: { note: { type: 'string', 'x-pii': value } } } } } });
+    assert.deepEqual(messages(person(true)), []);
+    assert.deepEqual(messages(person('yes')), [
+      'x-pii at /components/schemas/Person/properties/note/x-pii: must be boolean (against extensions.yaml#/$defs/x-pii)',
+    ]);
+  });
+
+  test("x-caller on a security scheme names where each of the caller's fields comes from", () => {
+    const scheme = (caller) => api({ components: { securitySchemes: { signIn: { type: 'http', scheme: 'bearer', 'x-caller': caller } } } });
+    assert.deepEqual(messages(scheme({ id: 'userId', roles: 'roles', offices: 'offices' })), []);
+    assert.equal(messages(scheme({ roles: ['roles'] })).length, 1);
+    assert.match(messages(scheme({ roles: ['roles'] }))[0], /^x-caller at \/components\/securitySchemes\/signIn\/x-caller: /);
+  });
+
   test("an x- field the framework doesn't define, a package's own, isn't checked", () => {
     assert.deepEqual(messages(api({ info: { title: 'Intake', version: '1.0.0', 'x-domain': 'intake', 'x-team': 42 } })), []);
   });

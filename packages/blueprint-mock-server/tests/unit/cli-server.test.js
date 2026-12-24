@@ -84,3 +84,35 @@ test('--detach logs beside a --spec file, not inside its name', async () => {
   assert.equal(detachLogFile([`--spec=${dirname(contracts)}`]), join(dirname(contracts), 'mock-server.log'));
   assert.equal(detachLogFile([`--spec=${contracts}`, '--log=/tmp/x.log']), '/tmp/x.log');
 });
+
+test('--help and a bad argument print without the startup banner', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const cli = fileURLToPath(new URL('../../cli/server.js', import.meta.url));
+  const help = spawnSync(process.execPath, [cli, '--help'], { encoding: 'utf8' });
+  assert.equal(help.status, 0);
+  assert.doesNotMatch(help.stdout, /Starting Mock API Server/);
+  assert.doesNotMatch(help.stdout, /single spec file/);
+  const bad = spawnSync(process.execPath, [cli, '--nope'], { encoding: 'utf8' });
+  assert.equal(bad.status, 1);
+  assert.doesNotMatch(bad.stdout, /Starting Mock API Server/);
+});
+
+test('/test-utils exports the documented helpers and no EVENT_PREFIX', async () => {
+  const utils = await import('../../src/test-utils.js');
+  for (const name of ['setupServer', 'teardownServer', 'resetServer', 'createTestRunner', 'loadAllSpecs']) {
+    assert.equal(typeof utils[name], 'function', name);
+  }
+  assert.equal('EVENT_PREFIX' in utils, false);
+});
+
+test('reseed puts config-managed entries back', async () => {
+  const profile = '7a1e0c2d-0000-4000-8000-0000000000b1';
+  const read = () => fetch(`${base}/transcription/profiles/${profile}`, {
+    headers: { 'x-caller-id': 'worker-1', 'x-caller-roles': 'case_worker' },
+  });
+  assert.equal((await read()).status, 200, 'seeded from the config at startup');
+  assert.equal((await fetch(`${base}/mock/reseed`, { method: 'POST' })).status, 204);
+  const response = await read();
+  assert.equal(response.status, 200, await response.text());
+});

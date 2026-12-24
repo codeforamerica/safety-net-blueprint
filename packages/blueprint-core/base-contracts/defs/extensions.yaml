@@ -15,6 +15,30 @@ $defs:
     type: string
     pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
 
+  x-caller:
+    title: x-caller
+    description: >
+      On a security scheme: where each of the caller's fields comes from. For
+      a scheme in a header, the header's value is the caller's id, and each
+      other field names the header it's read from. For a bearer, OAuth 2.0 or
+      OpenID Connect scheme, each field names the token claim it's read from;
+      id and roles default to the claims sub and roles. A field other than id
+      and roles, such as the offices a caller works for, is read the same way
+      and reaches guards as a field of $caller.
+    type: object
+    additionalProperties:
+      type: string
+      minLength: 1
+    properties:
+      id:
+        type: string
+        minLength: 1
+        description: The claim the caller's id is read from. Not read for a scheme in a header, whose value is the id.
+      roles:
+        type: string
+        minLength: 1
+        description: The header or claim the caller's roles are read from, a list or a comma-separated string.
+
   x-data-classification:
     title: x-data-classification
     description: >
@@ -60,6 +84,14 @@ $defs:
         additionalProperties: false
         properties:
           registry: { type: string, minLength: 1 }
+
+  x-pii:
+    title: x-pii
+    description: >
+      Marks a schema property that holds personal information, so validation
+      warns when a list operation lets callers sort by it
+      (sortable-sensitive-field), as sort order can reveal it.
+    type: boolean
 
   x-relationship:
     title: x-relationship

@@ -218,7 +218,7 @@ function walkPath(spec, relativePath, byRelativePath, schema, fieldPath) {
 /**
  * Sub-resource schemas by the camelCase name an annotation would use.
  *
- * A nested endpoint such as `/applications/{id}/tax-filers/{taxFilerId}`
+ * A nested endpoint such as `/tickets/{id}/comments/{commentId}`
  * registers under both `taxFilers` and `taxFiler`; the item schema wins over
  * a collection's list schema.
  *

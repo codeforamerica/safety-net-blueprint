@@ -22,7 +22,7 @@
 /**
  * Split a `$ref` into the file it names and the pointer within that file.
  *
- * @param {string} ref - e.g. `../schemas/intake.yaml#/$defs/Member`
+ * @param {string} ref - e.g. `../schemas/tickets.yaml#/$defs/Comment`
  * @returns {{ file: string, pointer: string }} `file` is '' for a same-document
  *   ref; `pointer` is '' for a whole-document ref
  */
@@ -37,8 +37,8 @@ export function splitRef(ref) {
  * A ref's file part as a path within the set, resolved against the directory
  * of the document holding it.
  *
- * `./shared.yaml` from `domains/intake/intake-openapi.yaml` is
- * `domains/intake/shared.yaml`, and `../../common/responses.yaml`
+ * `./shared.yaml` from `domains/tickets/tickets-openapi.yaml` is
+ * `domains/tickets/shared.yaml`, and `../../common/responses.yaml`
  * from the same file is `common/responses.yaml`.
  *
  * @param {string} file - The ref's file part
@@ -163,7 +163,7 @@ export function followRef(ref, byRelativePath, fromPath = null) {
  * Lived in `load.js` as a wrapper over the two functions above, which left
  * `generate` importing the filesystem to reach five lines that never touch it.
  *
- * @param {string} ref - An external $ref, e.g. `../schemas/intake.yaml#/$defs/Member`
+ * @param {string} ref - An external $ref, e.g. `../schemas/tickets.yaml#/$defs/Comment`
  * @param {import('../types.js').Doc[]} docs
  * @param {string} [fromPath] - relativePath of the document holding the ref,
  *   so a relative ref resolves against its own directory

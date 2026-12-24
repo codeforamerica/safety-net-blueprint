@@ -70,7 +70,7 @@ $defs:
       - admin: Administrative access including configuration
       - system: Automated service account for background and inter-service operations
 
-      Domain packages extend this enum via overlay to add program-specific roles.
+      A package or set adds its own roles to this enum with an overlay.
     enum:
       - readonly
       - readwrite

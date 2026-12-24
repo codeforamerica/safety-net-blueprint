@@ -29,6 +29,7 @@ properties:
       $ref: '#/$defs/Route'
 $defs:
   Route:
+    title: Route
     description: 'A domain, an API declared within one, or operations, and who answers them: exactly
       one of domain and operation, with api beside domain for an API declared within it; and exactly one
       of to and handler. A domain''s documents are its API, so a part of it with no API of its own, such
@@ -60,8 +61,8 @@ $defs:
         type: string
         pattern: ^([a-z0-9-]+|\*)$
         examples:
-        - intake
-        - document-management
+        - tickets
+        - orders
         - '*'
       api:
         description: 'An API declared within the domain beside it, by the name its documents give it in
@@ -74,7 +75,7 @@ $defs:
       operation:
         description: 'An operation, or several, by id, which is unique in the contract set: an OpenAPI
           operationId, or an AsyncAPI receive operation''s, which the build names for its domain and event
-          (workflowReceivesIntakeApplicationSubmitted). Overrides a domain or API entry for those operations.'
+          (ordersReceivesTicketsTicketOpened). Overrides a domain or API entry for those operations.'
         oneOf:
         - type: string
           minLength: 1

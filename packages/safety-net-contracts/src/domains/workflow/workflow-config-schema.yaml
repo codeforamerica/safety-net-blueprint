@@ -41,6 +41,7 @@ unevaluatedProperties: false
 
 $defs:
   QueueConfig:
+    title: QueueConfig
     type: object
     description: A routing queue definition.
     required:

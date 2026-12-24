@@ -301,6 +301,7 @@ machines:
 
 $defs:
   CloseRequest:
+    title: CloseRequest
     type: object
     required: [outcome]
     properties:

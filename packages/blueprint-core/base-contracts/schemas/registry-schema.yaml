@@ -40,7 +40,7 @@ properties:
   domain:
     type: string
     description: >
-      The domain that defines and owns this registry (e.g., platform, intake).
+      The domain that defines and owns this registry (e.g., platform, tickets).
       Used by tooling to show the defining domain in the annotations explorer index.
 
 
@@ -77,6 +77,7 @@ properties:
 
 $defs:
   Entry:
+    title: Entry
     type: object
     required:
       - description
@@ -84,7 +85,7 @@ $defs:
     description: >
       A named, citable item in the registry. The description field is required and
       serves as the primary human-readable display text. Additional type-specific
-      fields (e.g., citation, citationUrl, programs for policies) are allowed.
+      fields (e.g., citation and citationUrl for policies) are allowed.
     properties:
       description:
         type: string

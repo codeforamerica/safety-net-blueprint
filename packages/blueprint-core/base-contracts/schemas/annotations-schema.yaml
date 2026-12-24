@@ -56,7 +56,7 @@ properties:
     description: >
       The registry types this document cites from other domains, by domain:
       a registry is a domain's list, and one not listed here is this
-      document's own domain's (e.g., platform: [policies, patterns]).
+      document's own domain's (e.g., orders: [policies]).
     propertyNames:
       $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Domain"
     additionalProperties:
@@ -114,6 +114,7 @@ properties:
 
 $defs:
   SchemaAnnotationMap:
+    title: SchemaAnnotationMap
     type: object
     description: >
       Map of JSON path keys to annotation objects.
@@ -128,6 +129,7 @@ $defs:
       $ref: "#/$defs/Annotation"
 
   StateMachineAnnotationMap:
+    title: StateMachineAnnotationMap
     type: object
     description: >
       Map of state keys to annotation objects: {objectName}.{stateId}
@@ -139,6 +141,7 @@ $defs:
       $ref: "#/$defs/Annotation"
 
   RegistryAnnotationMap:
+    title: RegistryAnnotationMap
     type: object
     description: >
       Map of registry entry keys to annotation objects: {registryType}.{entryId}
@@ -150,6 +153,7 @@ $defs:
       $ref: "#/$defs/Annotation"
 
   OperationsAnnotationMap:
+    title: OperationsAnnotationMap
     type: object
     description: >
       Map of qualified action IDs to annotation objects.
@@ -162,6 +166,7 @@ $defs:
       $ref: "#/$defs/Annotation"
 
   EventsAnnotationMap:
+    title: EventsAnnotationMap
     type: object
     description: >
       Map of AsyncAPI channel addresses to annotation objects.
@@ -174,6 +179,7 @@ $defs:
       $ref: "#/$defs/Annotation"
 
   FactsAnnotationMap:
+    title: FactsAnnotationMap
     type: object
     description: >
       Map of ruleset fact keys to annotation objects.
@@ -190,6 +196,7 @@ $defs:
       $ref: "#/$defs/Annotation"
 
   Annotation:
+    title: Annotation
     type: object
     description: >
       Metadata for a specific contract element. The baseline defines policies
@@ -201,7 +208,7 @@ $defs:
         type: array
         description: >
           Policy IDs from the registry that apply to this element.
-          Referenced policies must exist in a platform-registry-policies*.yaml file.
+          Each must be an entry of a policies registry: the document's own domain's, or one registryDomains names.
         items:
           type: string
         minItems: 1

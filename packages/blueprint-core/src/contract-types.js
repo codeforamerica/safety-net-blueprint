@@ -13,7 +13,7 @@
  *   schema    basename of the blueprint schema a document of this type declares
  *   suffix    filename suffix identifying the type when content does not
  *   aliases   additional suffixes mapping to the same type
- *   authored  true when states author this by hand, so it is extended by
+ *   authored  true when people write this by hand, so it is extended by
  *             overlay rather than replaced wholesale
  *   domain    whether a document of this type declares a domain:
  *             'required' — it always belongs to one, and validation refuses
@@ -178,8 +178,8 @@ export function isReservedResource(resource) {
 /**
  * The domain whose registry an annotations document cites by a type: the one
  * its `registryDomains` lists the type under, or else the document's own.
- * A registry is a domain's list, so `policies` in intake's annotations is
- * intake's unless they say it's platform's.
+ * A registry is a domain's list, so `policies` in the tickets domain's annotations is
+ * that domain's unless they say it's platform's.
  *
  * @param {object} content - The annotations document's content
  * @param {string} type - A registry type it cites
@@ -390,7 +390,7 @@ export function isAuthored(type) {
 /**
  * Strip a type's suffix from a path, leaving the stem shared by its siblings.
  *
- * `domains/intake/intake-compositions.yaml` → `domains/intake/intake`
+ * `domains/tickets/tickets-compositions.yaml` → `domains/tickets/tickets`
  *
  * @param {string} path - Relative path within the contract set
  * @param {string} type
@@ -405,7 +405,7 @@ export function stemOf(path, type) {
 /**
  * The path of a sibling document of another type, sharing a stem.
  *
- * `domains/intake/intake` + `openapi` → `domains/intake/intake-openapi.yaml`
+ * `domains/tickets/tickets` + `openapi` → `domains/tickets/tickets-openapi.yaml`
  *
  * @param {string} stem
  * @param {string} type
@@ -442,7 +442,7 @@ export function siblingPath(stem, type) {
 export function fileNameOf(path, suffix) {
   if (typeof path !== 'string') return '';
   // A trailing separator names the directory, so drop it before taking the
-  // last segment — `basename('domains/intake/')` is `intake`.
+  // last segment — `basename('domains/tickets/')` is `tickets`.
   const segments = path.replace(/[/\\]+$/, '').split(/[/\\]/);
   const name = segments[segments.length - 1];
   if (suffix && name.endsWith(suffix)) return name.slice(0, -suffix.length);

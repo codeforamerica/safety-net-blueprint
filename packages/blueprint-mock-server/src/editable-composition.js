@@ -156,6 +156,30 @@ function mentions(value, id) {
 }
 
 /**
+ * Why a patch didn't apply to the document, as an error response's status,
+ * code, message and details, or null when every operation applied. A `test`
+ * whose value differs means the data changed since it was read (409); any
+ * other failure, a test included, is a path that names nothing in the
+ * document, which makes the patch invalid (422), as RFC 5789 sets out.
+ *
+ * @param {object[]} patch - The operations
+ * @param {object} after - The document the patch was applied to
+ * @param {Array<Error|null>} results - What applyPatch returned, one per operation
+ * @returns {{ status: number, code: string, message: string, details: object[] } | null}
+ */
+function patchFailure(patch, after, results) {
+  const i = results.findIndex(Boolean);
+  if (i < 0) return null;
+  const error = results[i];
+  const details = [{ index: i, field: patch[i].path, message: error.message }];
+  const tested = patch[i].path.split('/').slice(1).map((part) => part.replace(/~1/g, '/').replace(/~0/g, '~'))
+    .reduce((node, key) => (node && typeof node === 'object' ? node[key] : undefined), after);
+  return error.name === 'TestError' && tested !== undefined
+    ? { status: 409, code: 'CONFLICT', message: `A test failed: the data changed since it was read. ${error.message}`, details }
+    : { status: 422, code: 'VALIDATION_ERROR', message: `The patch names something the composition doesn't have: ${error.message}`, details };
+}
+
+/**
  * The calls a patch amounts to, in the order to make them: creates first, a
  * record after any new one it names; then updates; then deletes. Returns a
  * refusal instead when a change can't be made through any operation.
@@ -266,8 +290,7 @@ export function registerEditableOperation(operationId, composition, options) {
 /**
  * What a patch would do to an editable composition as it is now, saving
  * nothing: the document before and after, and the calls the patch becomes.
- * Refused as the composition's PATCH refuses it, except that a failed `test`
- * is told apart (409) from a path that names nothing (422).
+ * Refused as the composition's PATCH refuses it.
  *
  * @param {object} instance - The mock serving it (instance.js)
  * @param {string} operationId - The composition's update
@@ -286,18 +309,8 @@ export async function previewPatch(instance, operationId, params, patch) {
   if (!before) return no(422, 'VALIDATION_ERROR', `No ${composition.resource} has the id "${params[options.primaryParam]}".`);
 
   const after = structuredClone(before);
-  const results = applyPatch(after, patch);
-  const i = results.findIndex(Boolean);
-  if (i >= 0) {
-    const error = results[i];
-    // A test of a path that isn't there names nothing; one of a value that
-    // changed is a conflict.
-    const tested = patch[i].path.split('/').slice(1).map((part) => part.replace(/~1/g, '/').replace(/~0/g, '~'))
-      .reduce((node, key) => (node && typeof node === 'object' ? node[key] : undefined), after);
-    return error.name === 'TestError' && tested !== undefined
-      ? no(409, 'CONFLICT', `A test failed: the data changed since it was read. ${error.message}`, [{ index: i, field: patch[i].path, message: error.message }])
-      : no(422, 'VALIDATION_ERROR', `The patch names something the composition doesn't have: ${error.message}`, [{ index: i, field: patch[i].path, message: error.message }]);
-  }
+  const failure = patchFailure(patch, after, applyPatch(after, patch));
+  if (failure) return no(failure.status, failure.code, failure.message, failure.details);
 
   const planned = plan(composition, before, after, { ...options, params });
   if (planned.refused) return { refused: { status: planned.refused.status, body: await planned.refused.json() } };
@@ -356,11 +369,8 @@ export function createEditablePatchHandler(composition, { resources, store, inst
     if (!before) return refusal(404, 'NOT_FOUND', `${composition.resource} not found.`);
 
     const after = structuredClone(before);
-    const failed = applyPatch(after, patch).map((error, i) => ({ error, i })).find(({ error }) => error);
-    if (failed) {
-      return refusal(409, 'CONFLICT', `The patch doesn't apply to the document as it is now: ${failed.error.message}`,
-        [{ field: patch[failed.i].path, message: failed.error.message }]);
-    }
+    const failure = patchFailure(patch, after, applyPatch(after, patch));
+    if (failure) return refusal(failure.status, failure.code, failure.message, failure.details);
 
     const planned = plan(composition, before, after, { resources, params, primaryParam });
     if (planned.refused) return planned.refused;

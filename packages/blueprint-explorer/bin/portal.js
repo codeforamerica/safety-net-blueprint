@@ -26,7 +26,8 @@ Options:
 
 Each release brings its contracts, its routing (config/routing.yaml) with the
 adapters it names, and its portal settings (config/portal.yaml): whether the
-page runs the mock, and the OAuth client it signs in as.
+page runs the mock, the OAuth client it signs in as, and a notice shown across
+the top of the page while that environment is picked.
 `.trim();
 
 let flags;

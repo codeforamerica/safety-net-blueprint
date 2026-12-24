@@ -106,6 +106,9 @@ paths:
                 "$ref": "#/components/schemas/${resource}"
         '400':
           "$ref": "${componentsPrefix}/responses.yaml#/BadRequest"
+        '409':
+          "$ref": "${componentsPrefix}/responses.yaml#/Conflict"
+          description: Another ${resource.toLowerCase()} already has the id the request chose.
         '422':
           "$ref": "${componentsPrefix}/responses.yaml#/UnprocessableEntity"
         '500':
@@ -187,8 +190,9 @@ components:
   schemas:
     # Writable base: client-writable fields only. ${resource}, ${resource}Create, and
     # ${resource}Update all extend it via allOf so write payloads never inherit
-    # server-managed fields or build-time transformations (e.g. x-relationship expand)
-    # declared on the full read schema.
+    # server-managed fields declared on the full read schema. The build leaves an id
+    # declared here plain, and writes the set's relationship style (the related
+    # record, or a link to it) into ${resource} instead, so only reads carry it.
     ${resource}Writable:
       type: object
       description: Client-writable fields of a ${resourceLower}.
@@ -293,7 +297,7 @@ components:
 
 /**
  * The domain's own doc, its sections as the doc convention lists them
- * (docs/conventions/architecture-docs.md), each with a note on what goes in
+ * (blueprint-core's docs/conventions/docs.md), each with a note on what goes in
  * it. The notes are HTML comments, so they show only to whoever edits it.
  */
 export function domainDoc(domain, resource) {

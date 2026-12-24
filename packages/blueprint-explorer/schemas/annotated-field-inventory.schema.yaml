@@ -41,6 +41,7 @@ properties:
 $defs:
   # ── Field entry ─────────────────────────────────────────────────────────────
   AnnotatedField:
+    title: AnnotatedField
     type: object
     additionalProperties: false
     properties:
@@ -80,6 +81,7 @@ $defs:
   # Open to additional properties so states can extend without schema changes
   # (e.g. CO adds `design`; other states add their own keys).
   Annotation:
+    title: Annotation
     type: object
     additionalProperties: true
     properties:

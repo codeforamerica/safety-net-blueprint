@@ -146,7 +146,7 @@ function buildOverlays(positioned) {
 
 /**
  * The API document each rules file's endpoints are documented in, as Docs
- * positioned beside it — `intake-rules-openapi.yaml` beside `intake-rules.yaml`.
+ * positioned beside it — `tickets-rules-openapi.yaml` beside `tickets-rules.yaml`.
  * `resolve` adds them to the set, so they are validated, written and served
  * like any other OpenAPI document.
  *
@@ -223,7 +223,7 @@ function refuseHandWritten(overlays, docs) {
   }
 }
 
-/** "the intake state machine's submit action", from a generated operation's marker. */
+/** "the tickets state machine's resolve action", from a generated operation's marker. */
 function describeSource({ type, domain, id }) {
   if (type === 'state-machine-action') return `the ${domain} state machine's "${id}" action`;
   if (type === 'composition') return `the ${domain} composition "${id}"`;

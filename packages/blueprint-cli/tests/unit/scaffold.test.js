@@ -36,13 +36,15 @@ describe('project', () => {
     assert.deepEqual(pkg.files, ['blueprint.yaml', 'contracts/', 'docs/']);
     assert.match(pkg.peerDependencies['@codeforamerica/blueprint-core'], /^>=\d+\.\d+\.\d+$/);
     assert.ok(existsSync(join(out, 'contracts')) && existsSync(join(out, 'docs')));
+    // Settings are a contract set's, so a package gets none, not even commented.
+    assert.doesNotMatch(read('blueprint.yaml'), /outputs/);
   });
 
   test('without --url, writes a set of its own, with no URL and a comment saying when to add one', () => {
     scaffoldProject({ name: '@x/tickets', out });
     assert.equal(load('blueprint.yaml').url, undefined);
     assert.match(read('blueprint.yaml'), /For a package other projects use, add the URL prefix/);
-    assert.match(read('blueprint.yaml'), /^# outputs:\n#   generators: generated$/m);
+    assert.match(read('blueprint.yaml'), /^# outputs:\n#   generators: generated\n#   dist: dist$/m);
   });
 
   test("refuses to overwrite a package.json that's there, a name that isn't an npm name, and a URL without a trailing slash", () => {
@@ -62,6 +64,8 @@ describe('domain', () => {
     const api = load('contracts/tickets-openapi.yaml');
     assert.equal(api.info['x-domain'], 'tickets');
     assert.ok(api.paths['/tickets'].post && api.paths['/tickets/{ticketId}'].delete);
+    // A client may choose the id, so a create can find it taken.
+    assert.match(api.paths['/tickets'].post.responses['409'].$ref, /responses\.yaml#\/Conflict$/);
     assert.match(read('docs/tickets-architecture.md'), /^---\ndescription: [\s\S]*^## Overview$/m);
     const scenario = load('contracts/scenarios/tickets.arazzo.yaml');
     assert.equal(scenario.sourceDescriptions[0].url, '../tickets-openapi.yaml');

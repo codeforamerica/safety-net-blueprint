@@ -160,6 +160,9 @@ function registerOwnRoutes(routes, { store, instance, domains = [], readDocs, co
   // documents instead — the source is injected, the handler is identical.
   addRoute(routes, 'POST', '/mock/reseed', () => {
     seedAllDatabases(readDocs(), store, { seeded });
+    // Seeding clears every collection, config-managed ones too, so their
+    // entries are put back, as at boot and on reset.
+    seedConfigs(configs, instance);
     return new Response(null, { status: 204 });
   });
   console.log('  POST   /mock/reseed - Re-seed all collections from seed files');

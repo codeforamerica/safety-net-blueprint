@@ -30,7 +30,7 @@ let stateMachines = [];
 
 /**
  * Path parameter variables: whether a request's URL leaves it in, and a seeded
- * record's value for it, if one filled it anywhere: `intake.applicationId` →
+ * record's value for it, if one filled it anywhere: `tickets.ticketId` →
  * `a1`. Each one a URL leaves in is declared, so a request never names a
  * variable the collection lacks.
  *
@@ -243,10 +243,10 @@ function apiMetadataOf(doc, docs) {
  * resource, plus the variables.
  *
  * A context's APIs share its resource folders, since a context's routes are
- * one namespace: the intake API's applications and the intake rules API's
- * evaluate endpoint under `/applications` are one folder. Two contexts' are
+ * one namespace: the tickets API's tickets and the tickets rules API's
+ * evaluate endpoint under `/tickets` are one folder. Two contexts' are
  * two, as are their variables, which are named with the context:
- * `{{intake.applicationId}}`.
+ * `{{tickets.ticketId}}`.
  *
  * @param {{ name: string, title: string, context: string }[]} apiSpecs
  * @param {{ name: string, baseUrl: string, collectionId: string|null }} options
@@ -341,8 +341,8 @@ function uuid() {
 
 /**
  * The state machine a context declares for an object, normalized, or null.
- * A context can declare one machine per object — an application and its
- * verifications — so the object picks which.
+ * A context can declare one machine per object — a ticket and its
+ * comments — so the object picks which.
  * Returns a flat object with domain, object, initialState, actions, guards.
  *
  * @param {string} context
@@ -578,8 +578,8 @@ function createRequest(method, url, body = null, description = '') {
 
 /**
  * An endpoint's URL, its path parameters as the context's variables:
- * `/applications/{applicationId}` in intake is
- * `{{baseUrl}}/applications/{{intake.applicationId}}`.
+ * `/tickets/{ticketId}` in tickets is
+ * `{{baseUrl}}/tickets/{{tickets.ticketId}}`.
  *
  * `variables` lists the path parameters' own names, in order.
  *

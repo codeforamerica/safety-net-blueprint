@@ -196,7 +196,7 @@ test('x-sortable — schema cross-reference', async (t) => {
       xSortable: { fields: ['createdAt'], tieBreaker: 'nonexistent' },
     });
     const errors = validateSpec(spec, 'test-spec.yaml');
-    const hits = findErrors(errors, 'sortable-tieBreaker-unknown');
+    const hits = findErrors(errors, 'sortable-tie-breaker-unknown');
     assert.strictEqual(hits.length, 1, JSON.stringify(errors));
     console.log('  ✓ tieBreaker not on schema rejected');
   });
@@ -470,7 +470,7 @@ test('x-sortable — sensitive-field warning (A01:2025)', async (t) => {
     const errors = validateSpec(spec, 'test-spec.yaml');
     const hits = findErrors(errors, 'sortable-sensitive-field');
     assert.strictEqual(hits.length, 1, JSON.stringify(errors));
-    assert.strictEqual(hits[0].severity, 'warn');
+    assert.strictEqual(hits[0].severity, 'warning');
     console.log('  ✓ ssn triggers sensitive-field warning');
   });
 
@@ -489,8 +489,26 @@ test('x-sortable — sensitive-field warning (A01:2025)', async (t) => {
     const errors = validateSpec(spec, 'test-spec.yaml');
     const hits = findErrors(errors, 'sortable-sensitive-field');
     assert.strictEqual(hits.length, 1, JSON.stringify(errors));
-    assert.strictEqual(hits[0].severity, 'warn');
+    assert.strictEqual(hits[0].severity, 'warning');
     console.log('  ✓ x-pii: true triggers sensitive-field warning');
+  });
+
+  await t.test('warns when a field with an x-data-classification is in x-sortable.fields', () => {
+    const spec = buildSpec({
+      xSortable: { fields: ['createdAt', 'diagnosisCode'] },
+      resourceSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          createdAt: { type: 'string' },
+          diagnosisCode: { type: 'string', 'x-data-classification': ['phi'] },
+        },
+      },
+    });
+    const errors = validateSpec(spec, 'test-spec.yaml');
+    const hits = findErrors(errors, 'sortable-sensitive-field');
+    assert.strictEqual(hits.length, 1, JSON.stringify(errors));
+    assert.strictEqual(hits[0].severity, 'warning');
   });
 
   await t.test('non-sensitive fields produce no warning', () => {

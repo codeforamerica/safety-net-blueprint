@@ -103,6 +103,8 @@ export const inWords = (name) => String(name).replace(/([a-z0-9])([A-Z])/g, '$1 
  * @param {string} options.trigger          - Transition trigger (e.g., "open")
  * @param {string} options.callerId         - Caller identity (use "system" for automated transitions)
  * @param {string[]} options.callerRoles    - Caller roles (e.g., ["system"])
+ * @param {Object} [options.caller]         - The caller's other fields, as the scheme's x-caller
+ *   names them (callerOf); guards and steps read them on $caller beside id and roles
  * @param {string} [options.now]            - ISO timestamp; defaults to current time
  * @param {Object} options.stateMachine     - State machine contract
  * @param {Object} options.machine          - Machine entry (from stateMachine.machines[])
@@ -166,6 +168,7 @@ async function transitionRecord({
   trigger,
   callerId,
   callerRoles,
+  caller: callerFields = null,
   now,
   stateMachine,
   machine,
@@ -197,7 +200,7 @@ async function transitionRecord({
   const transitionTo = operation.transition?.to ?? null;
 
   const baseContext = {
-    caller: { id: callerId, roles: callerRoles },
+    caller: { ...(callerFields ?? {}), id: callerId, roles: callerRoles },
     object: { ...resource },
     request: requestBody,
     now: timestamp,
@@ -233,7 +236,7 @@ async function transitionRecord({
   // record's id as the key: accepting a suggestion calls once, and only a call
   // that succeeds is kept under the key.
   const perform = performerFor({
-    callerId, callerRoles, authorization, timestamp, traceparent, causationid: actionEventId, store, instance, stepCalls,
+    callerId, callerRoles, caller: callerFields, authorization, timestamp, traceparent, causationid: actionEventId, store, instance, stepCalls,
     idempotencyKey: resource?.id ?? null,
   });
 
@@ -454,6 +457,7 @@ function refusedBy(outcome) {
  * @param {Object} options
  * @param {string|null} options.callerId
  * @param {string[]} options.callerRoles
+ * @param {Object|null} [options.caller] - The caller's other fields, for an action a call runs
  * @param {string} options.timestamp
  * @param {string|null} options.traceparent
  * @param {string|null} options.causationid - The event the call's own events name as their cause
@@ -475,7 +479,7 @@ export function performerFor(options) {
   return perform;
 }
 
-function performCall(call, step, { callerId, callerRoles, authorization = null, timestamp, traceparent, causationid, store, instance, stepCalls, idempotencyKey = null }) {
+function performCall(call, step, { callerId, callerRoles, caller = null, authorization = null, timestamp, traceparent, causationid, store, instance, stepCalls, idempotencyKey = null }) {
   if (!stepCalls) {
     return Promise.resolve({ ok: false, status: 500, body: { code: 'INTERNAL_ERROR', message: 'This mock cannot make calls to operations.' } });
   }
@@ -493,6 +497,7 @@ function performCall(call, step, { callerId, callerRoles, authorization = null, 
       trigger: action,
       callerId,
       callerRoles,
+      caller,
       now: timestamp,
       stateMachine: entry.stateMachine,
       machine: entry.machine,

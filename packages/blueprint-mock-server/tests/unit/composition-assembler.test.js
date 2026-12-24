@@ -1079,6 +1079,39 @@ describe('a plain composition: nested includes, flatten and compound bind', () =
   });
 });
 
+describe('a plain composition: every field, and singleton includes', () => {
+  const PATH = '/apps/{appId}/view';
+  beforeEach(() => {
+    for (const c of ['apps', 'members', 'households']) store.clearAll(c);
+    store.insertResource('apps', { id: 'a1', status: 'open', programId: 'p1' });
+    store.insertResource('members', { id: 'm1', appId: 'a1', name: 'Rosa' });
+  });
+  const assemble = (composition, opts = {}) =>
+    assemblePlainComposition({ resource: 'apps', endpoint: { path: PATH }, ...composition }, { appId: 'a1' }, { store, ...opts });
+
+  test("fields: ['*'] returns every field, on the root and on an include", () => {
+    const result = assemble({ fields: ['*'], include: { members: { resource: 'members', bind: 'appId', fields: ['*'] } } });
+    assert.deepStrictEqual(result, { ...store.findById('apps', 'a1'), members: [store.findById('members', 'm1')] });
+  });
+
+  test("'*' with an alias adds the alias beside every field", () => {
+    const result = assemble({ fields: ['*', 'status as state'] });
+    assert.deepStrictEqual(result, { ...store.findById('apps', 'a1'), state: 'open' });
+  });
+
+  test('an include of a singleton resource gives its one record, or null, or {} with missing: empty', () => {
+    const singletonResources = new Set(['households']);
+    const include = { household: { resource: 'households', bind: 'appId', fields: ['size'] } };
+    assert.strictEqual(assemble({ fields: ['id'], include }, { singletonResources }).household, null);
+    assert.deepStrictEqual(
+      assemble({ fields: ['id'], include: { household: { ...include.household, missing: 'empty' } } }, { singletonResources }).household,
+      {},
+    );
+    store.insertResource('households', { id: 'h1', appId: 'a1', size: 3 });
+    assert.deepStrictEqual(assemble({ fields: ['id'], include }, { singletonResources }).household, { size: 3 });
+  });
+});
+
 describe('bindFilter', () => {
   test('each field takes the parent\'s own, then the path parameter, then the parent\'s id', () => {
     const parent = { id: 'm1', appId: 'a1' };

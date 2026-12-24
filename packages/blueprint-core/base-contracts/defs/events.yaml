@@ -28,8 +28,8 @@ $defs:
   # Also the base for EventBase and Event.
   #
   # Example (onEvent subscription):
-  #   - type: intake.application.submitted
-  #     description: Start the regulatory clock when an application is submitted.
+  #   - type: tickets.ticket.opened
+  #     description: Start the response clock when a ticket is opened.
   #     steps: [...]
   EventRef:
     title: EventRef
@@ -41,7 +41,7 @@ $defs:
         type: string
         description: >
           Fully qualified CloudEvents event type, {domain}.{resource}.{event}
-          (e.g., intake.application.submitted): the domain as declared, the
+          (e.g., tickets.ticket.opened): the domain as declared, the
           resource's schema name in snake_case.
       description:
         type: string
@@ -54,10 +54,10 @@ $defs:
   #
   # Example (emit step):
   #   - emit:
-  #       type: intake.application.submitted
-  #       subject: $object.applicationId   # optional; overrides default resourceId
+  #       type: tickets.ticket.opened
+  #       subject: $object.ticketId   # optional; overrides default resourceId
   #       data:
-  #         programs: $object.programs
+  #         priority: $object.priority
   EventBase:
     title: EventBase
     allOf:
@@ -83,7 +83,7 @@ $defs:
   # Full CloudEvents 1.0 envelope. Extends EventBase with platform-generated fields.
   # All domain AsyncAPI event schemas extend this via allOf.
   # The `type` field in each concrete event carries a `const` value with
-  # the fully qualified event type (e.g., intake.application.submitted). Which
+  # the fully qualified event type (e.g., tickets.ticket.opened). Which
   # deployment sent an event is its `source`, from the set's events.source.
   Event:
     title: Event
@@ -112,8 +112,8 @@ $defs:
               events with the same `source` and `id` as one (CloudEvents 1.0).
           source:
             type: string
-            description: Domain base path that produced the event (e.g., /intake, /workflow).
-            example: /intake
+            description: Domain base path that produced the event (e.g., /tickets, /orders).
+            example: /tickets
           subject:
             type: string
             format: uuid
@@ -155,7 +155,7 @@ $defs:
               must be handled in order: a subscriber handles events with the same
               partitionkey one at a time, in the order they occurred. The producer
               chooses the key — typically the id of the record that owns the
-              others, so everything about one application stays in order.
+              others, so everything about one order stays in order.
           authid:
             type:
               - string
@@ -267,7 +267,7 @@ $defs:
         type: string
         description: >
           Deterministic timer identifier in the form domain.timerType.objectId
-          (e.g., workflow.creation_deadline.task-123).
+          (e.g., tickets.response_deadline.ticket-123).
           Used as the cancellation key — safe to register idempotently with the same ID.
       fireAfter:
         type: string
@@ -301,7 +301,7 @@ $defs:
             type: string
             description: >
               CloudEvents type of the domain-specific event to emit when the timer expires
-              (e.g., workflow.task.creation_deadline). The timer service passes this through
+              (e.g., tickets.ticket.response_deadline). The timer service passes this through
               unchanged — it does not derive or modify the event name.
           data:
             type: object
@@ -318,7 +318,7 @@ $defs:
 
       The timer service adds nothing to the payload but timerId. The event name
       is the domain-specific name from callback.event in the original request
-      (e.g., workflow.task.creation_deadline), not a generic scheduler.timer.fired
+      (e.g., tickets.ticket.response_deadline), not a generic scheduler.timer.fired
       event.
 
       The callback's envelope carries the timer request's subject, the record the

@@ -168,17 +168,19 @@ function fetchNodeItems(node, params, context, resourceCollectionNameMap, store)
  * record, and then its `fields`. A flattened include gives `target` the
  * fields of the first record it finds, or of the singleton object; `target`'s
  * own fields win where the names are the same, so a flattened record's `id`
- * doesn't replace its parent's. One that finds nothing adds nothing.
+ * doesn't replace its parent's. One that finds nothing adds nothing. An
+ * include of a singleton resource (`singletonResources`, by schema name)
+ * gives its one record, or null, or `{}` with `missing: empty`.
  *
  * @param {Object} target - The response object the includes go on
  * @param {Object} includeMap - The node's `include:`
  * @param {Object|null} parent - The whole record `target` was made from, if any
  * @param {Object} params - The endpoint's path parameters
  * @param {Object} context - Evaluation context ({ sectionName })
- * @param {Object} opts - { resourceItemPathMap, resourceCollectionNameMap, serverBasePath, store, skip }
+ * @param {Object} opts - { resourceItemPathMap, resourceCollectionNameMap, singletonResources, serverBasePath, store, skip }
  */
 function addIncludes(target, includeMap, parent, params, context, opts) {
-  const { resourceItemPathMap = null, resourceCollectionNameMap = null, serverBasePath = '', store, skip = new Set() } = opts;
+  const { resourceItemPathMap = null, resourceCollectionNameMap = null, singletonResources = new Set(), serverBasePath = '', store, skip = new Set() } = opts;
   for (const [key, node] of Object.entries(includeMap ?? {})) {
     if (skip.has(key)) continue;
     const records = fetchNodeRecords(node, parent, params, context, resourceCollectionNameMap, store);
@@ -195,7 +197,12 @@ function addIncludes(target, includeMap, parent, params, context, opts) {
       if (itemPath) out._links = { self: buildSelfLink(itemPath, serverBasePath, linkParams, record.id) };
       return out;
     });
-    const value = shaped.length === 0 && node.missing === 'empty' ? {} : shaped;
+    // A singleton resource, one per parent, gives its one record, or null
+    // when there isn't one; a collection gives a list.
+    const empty = node.missing === 'empty' ? {} : null;
+    const value = singletonResources.has(node.resource)
+      ? shaped[0] ?? empty
+      : shaped.length === 0 && empty ? empty : shaped;
 
     if (node.flatten) {
       const first = Array.isArray(value) ? value[0] : value;
@@ -221,6 +228,11 @@ function projectFields(record, fields) {
     // `source as alias` projects the source field under another name, so a
     // composition can translate the data model into what a consumer reads.
     const [field, alias] = String(entry).split(/\s+as\s+/);
+    // `*` selects every field of the record.
+    if (field === '*' && !alias) {
+      Object.assign(out, record);
+      continue;
+    }
     if (alias) {
       const value = field.includes('.') ? resolveDotPath(record, field) : record[field];
       if (value !== undefined && value !== null) out[alias] = value;
@@ -309,7 +321,7 @@ function embedState(target, stateConfig, stateInfo, fields, stateDefaults) {
  * @param {Object} stateDefaults - Default field values for the state resource
  * @returns {Object}
  */
-export function assembleSectionIndex(composition, params, basePath, stateDefaults = {}, { resourceItemPathMap = null, resourceCollectionNameMap = null, serverBasePath = '', domain = null, store } = {}) {
+export function assembleSectionIndex(composition, params, basePath, stateDefaults = {}, { resourceItemPathMap = null, resourceCollectionNameMap = null, singletonResources = new Set(), serverBasePath = '', domain = null, store } = {}) {
   const sectionDefs = composition.sections || {};
 
   // Build the concrete base path by substituting path params
@@ -417,7 +429,7 @@ export function assembleSectionIndex(composition, params, basePath, stateDefault
   // Process root-level include nodes (e.g. members on a sectionView index).
   const rootInclude = {};
   if (composition.include) {
-    addIncludes(rootInclude, composition.include, null, params, {}, { resourceItemPathMap, resourceCollectionNameMap, serverBasePath, store });
+    addIncludes(rootInclude, composition.include, null, params, {}, { resourceItemPathMap, resourceCollectionNameMap, singletonResources, serverBasePath, store });
   }
 
   return {
@@ -442,7 +454,7 @@ export function assembleSectionIndex(composition, params, basePath, stateDefault
  * @param {Object} opts
  * @returns {Object|null} Assembled record, or null if root resource not found
  */
-export function assemblePlainComposition(composition, params, { resourceItemPathMap = null, resourceCollectionNameMap = null, serverBasePath = '', store } = {}) {
+export function assemblePlainComposition(composition, params, { resourceItemPathMap = null, resourceCollectionNameMap = null, singletonResources = new Set(), serverBasePath = '', store } = {}) {
   const primaryParam = extractPrimaryParam(composition.endpoint?.path ?? '');
   const rootId = primaryParam ? params[primaryParam] : null;
   const rootCollectionName = resourceCollectionNameMap?.get(composition.resource) ?? composition.resource;
@@ -452,7 +464,7 @@ export function assemblePlainComposition(composition, params, { resourceItemPath
   const record = composition.fields ? projectFields(rootRecord, composition.fields) : { ...rootRecord };
 
   if (composition.include) {
-    addIncludes(record, composition.include, rootRecord, params, { sectionName: null }, { resourceItemPathMap, resourceCollectionNameMap, serverBasePath, store });
+    addIncludes(record, composition.include, rootRecord, params, { sectionName: null }, { resourceItemPathMap, resourceCollectionNameMap, singletonResources, serverBasePath, store });
   }
 
   if (composition.links && resourceItemPathMap) {
@@ -488,7 +500,7 @@ export function assemblePlainComposition(composition, params, { resourceItemPath
  * @param {Object} [opts.paginationDefaults={}] - Domain pagination defaults
  * @returns {Object|null} Panel response, or null if section not found
  */
-export function assembleSectionPanel(composition, sectionName, params, stateDefaults = {}, { resourceItemPathMap = null, resourceCollectionNameMap = null, serverBasePath = '', domain = null, queryParams = {}, paginationDefaults = {}, store } = {}) {
+export function assembleSectionPanel(composition, sectionName, params, stateDefaults = {}, { resourceItemPathMap = null, resourceCollectionNameMap = null, singletonResources = new Set(), serverBasePath = '', domain = null, queryParams = {}, paginationDefaults = {}, store } = {}) {
   const sections = composition.sections || {};
   const sectionDef = sections[sectionName];
   if (!sectionDef) return null;
@@ -502,7 +514,7 @@ export function assembleSectionPanel(composition, sectionName, params, stateDefa
   // sections. A panel include may share a key with a section include — the
   // section's wins.
   const include = {};
-  const includeOpts = { resourceItemPathMap, resourceCollectionNameMap, serverBasePath, store };
+  const includeOpts = { resourceItemPathMap, resourceCollectionNameMap, singletonResources, serverBasePath, store };
   addIncludes(include, sectionDef.include, null, params, context, includeOpts);
   addIncludes(include, composition.panel?.include, null, params, context, { ...includeOpts, skip: new Set(Object.keys(sectionDef.include ?? {})) });
 

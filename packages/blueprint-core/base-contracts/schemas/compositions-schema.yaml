@@ -71,6 +71,7 @@ properties:
 $defs:
 
   Composition:
+    title: Composition
     # Three types, chosen by compositeType; each lists exactly what it allows.
     description: >
       A named composition declaration. compositeType chooses its schema:
@@ -90,6 +91,7 @@ $defs:
         $ref: "#/$defs/CompositionView"
 
   CompositionBase:
+    title: CompositionBase
     type: object
     description: What every type of composition has.
     required:
@@ -123,6 +125,7 @@ $defs:
         $ref: "#/$defs/Endpoint"
 
   CompositionViewBase:
+    title: CompositionViewBase
     description: >
       What every view shares, a view and a sectionView alike: records put
       together to read. Its endpoint answers get; change the records at their
@@ -135,6 +138,7 @@ $defs:
         $ref: "#/$defs/IncludeMap"
 
   CompositionView:
+    title: CompositionView
     # Example:
     #   comments:
     #     resource: Comment
@@ -154,6 +158,7 @@ $defs:
     unevaluatedProperties: false
 
   CompositionSectionView:
+    title: CompositionSectionView
     # Example:
     #   reviewContext:
     #     compositeType: sectionView
@@ -193,6 +198,7 @@ $defs:
     unevaluatedProperties: false
 
   CompositionEditable:
+    title: CompositionEditable
     # Example:
     #   ticketDetails:
     #     compositeType: editable
@@ -215,14 +221,14 @@ $defs:
       permissions, guards and events, and if any change is refused, nothing is
       saved and no events are sent. A change may add a record under an id the
       caller chooses, and another change in the same patch may name it.
-      A change that record's own operation would refuse, such as one to a
-      field marked readOnly, or to the field binding a record to the root, is
-      refused with 422. The update operation requires an Idempotency-Key, and
-      answers
-      200 with the document after the patch, 400 for a body that isn't a JSON
-      Patch, 409 when the data changed since it was read (a test fails, a path
-      names nothing, or a record's state refuses its change), and 415 for
-      another media type, as RFC 5789 sets out.
+      The update operation requires an Idempotency-Key, and answers, as
+      RFC 5789 sets out: 200 with the document after the patch; 400 for a
+      body that isn't a JSON Patch; 409 when the data changed since it was
+      read (a test operation fails, or a record's state refuses its change);
+      415 for another media type; and 422 for a patch that can't be applied:
+      a path that names nothing in the document, or a change that record's
+      own operation would refuse, such as one to a field marked readOnly, or
+      to the field binding a record to the root.
     allOf:
       - $ref: "#/$defs/CompositionBase"
     required: [compositeType]
@@ -234,6 +240,7 @@ $defs:
     unevaluatedProperties: false
 
   ResponseShaping:
+    title: ResponseShaping
     description: >
       How a view or sectionView, or one of its includes, shapes its response:
       which records it returns, which of their fields, and where they sit. An
@@ -252,6 +259,7 @@ $defs:
         default: false
 
   ResourceName:
+    title: ResourceName
     type: string
     pattern: '^[A-Z][A-Za-z0-9]*$'
     description: >
@@ -260,6 +268,7 @@ $defs:
       comments.
 
   Filter:
+    title: Filter
     type: string
     description: >
       CEL expression evaluated per record at read time, reading the record as
@@ -270,6 +279,7 @@ $defs:
       limit what can be written.
 
   IncludeMap:
+    title: IncludeMap
     type: object
     description: >
       Map of named includes in a view or sectionView. Each key is the include
@@ -278,12 +288,14 @@ $defs:
       $ref: "#/$defs/Include"
 
   IncludeMapEditable:
+    title: IncludeMapEditable
     type: object
     description: Map of named includes in an editable composition.
     additionalProperties:
       $ref: "#/$defs/IncludeEditable"
 
   IncludeBase:
+    title: IncludeBase
     type: object
     description: >
       A related resource pulled into a composition, found by its binding
@@ -310,6 +322,7 @@ $defs:
           'empty' returns {} instead.
 
   Include:
+    title: Include
     # Example — with bind and field selection:
     #   attachments:
     #     resource: Attachment
@@ -325,6 +338,7 @@ $defs:
     unevaluatedProperties: false
 
   IncludeEditable:
+    title: IncludeEditable
     description: >
       An include in an editable composition: every record, whole, so a patch
       can name any of them. Includes don't nest: every one sits directly under
@@ -335,6 +349,7 @@ $defs:
     unevaluatedProperties: false
 
   Section:
+    title: Section
     # Example — section with index config:
     #   attachments:
     #     resource: Attachment
@@ -419,6 +434,7 @@ $defs:
         $ref: "#/$defs/StateResource"
 
   Endpoint:
+    title: Endpoint
     # Example:
     #   endpoint:
     #     path: /tickets/{ticketId}/review
@@ -456,6 +472,7 @@ $defs:
         default: false
 
   StateResource:
+    title: StateResource
     # Example:
     #   state:
     #     schema:
@@ -517,6 +534,7 @@ $defs:
         default: false
 
   Bind:
+    title: Bind
     # Example — single field:  bind: ticketId
     # Example — compound:      bind: [orderId, productId]
     description: >
@@ -534,6 +552,7 @@ $defs:
         description: Compound bind — list of field names for multi-key joins.
 
   Fields:
+    title: Fields
     # Example — subset:  fields: [id, body]
     # Example — alias:   fields: [ticketId as caseId]
     # Example — all:     fields: [*]

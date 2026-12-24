@@ -706,6 +706,7 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
     // The resources its compositions can name: its own domain's.
     const resourceCollectionNameMap = collectionsByDomain.get(domain) ?? new Map();
     const editables = editablesByDomain.get(domain) ?? new Map();
+    const singletonResources = new Set([...editables].filter(([, resource]) => resource.singleton).map(([name]) => name));
 
     // Every route this file adds belongs to its domain. Tagged once, after
     // the loop, rather than at each of the many `addRoute` calls in it — the
@@ -745,7 +746,7 @@ export function registerCompositionRoutes(routes, compositionFiles = [], apiSpec
       const stateDefaults = loadStateDefaults(composition.state, apiSpec);
 
       const paginationDefaults = apiSpec?.pagination || {};
-      const assemblerOpts = { resourceItemPathMap, resourceCollectionNameMap, serverBasePath: basePath, domain: storageDomain, store };
+      const assemblerOpts = { resourceItemPathMap, resourceCollectionNameMap, singletonResources, serverBasePath: basePath, domain: storageDomain, store };
 
       const rootCollectionName = resourceCollectionNameMap.get(composition.resource) ?? composition.resource;
 
@@ -1130,8 +1131,7 @@ export function registerRulesRoutes(routes, rulesFiles = [], apiSpecs = [], grap
 
   for (const { domain, rulesets = [], relativePath, filePath } of rulesFiles) {
     const table = routesFrom(routes, relativePath ?? filePath ?? `${domain} rules`);
-    // Where core says each ruleset is evaluated: /{domain} and its endpoint
-    // path, or /{domain}/rules/{ruleset-name} when it declares none.
+    // Each ruleset is evaluated at /{domain} and the endpoint path it declares.
     for (const { name: rulesetName, path: fullPath } of rulesets) {
       const graph = byRuleset[`${domain}/${rulesetName}`];
       if (!graph) continue;

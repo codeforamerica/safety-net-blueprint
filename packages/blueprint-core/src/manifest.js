@@ -17,7 +17,7 @@
  * CloudEvents `source`.
  *
  *   events:
- *     source: https://dss.ca.gov/   # the set's events.source, when set
+ *     source: https://example.com/   # the set's events.source, when set
  *   packages:
  *     - name: "@x/set"
  *       folder: .

@@ -25,8 +25,8 @@ const set = join(site, 'source');
 const work = join(root, 'packages/generated/safety-net-explorer');
 const environments = join(root, 'packages/safety-net-contracts/environments');
 
-/** What in the folder isn't the site: the set's source, and its install. */
-const OWN = new Set(['source', 'node_modules']);
+/** What in the folder isn't the site: the set's source, its README, and its install. */
+const OWN = new Set(['source', 'README.md', 'node_modules']);
 
 function run(script, args) {
   const result = spawnSync(process.execPath, [script, ...args], { stdio: 'inherit' });

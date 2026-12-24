@@ -197,6 +197,7 @@ properties:
 $defs:
 
   Node:
+    title: Node
     type: object
     description: >
       A single node in the dependency graph. Input nodes ($.prefix) have

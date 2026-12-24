@@ -23,6 +23,7 @@ actions:
   - target: "$.$defs.RoleType"
     description: Replace the base roles with the harness's
     replace:
+      title: RoleType
       type: string
       description: >
         Harness authorization roles. Replaces the base RoleType with the roles

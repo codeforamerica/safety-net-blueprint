@@ -39,6 +39,7 @@ const files = docs
       description: `Generated from ${doc.relativePath ?? doc.path}, the ${name} checklist.`,
       $defs: {
         Received: {
+          title: 'Received',
           type: 'array',
           uniqueItems: true,
           items: { type: 'string', enum: items.map((item) => item.id) },

@@ -10,6 +10,7 @@ description: >
 
 $defs:
   Queue:
+    title: Queue
     type: object
     description: Client-writable queue fields.
     properties:
@@ -24,6 +25,7 @@ $defs:
         description: Human-readable description of the queue's purpose.
 
   Task:
+    title: Task
     type: object
     description: Client-writable task fields.
     properties:
@@ -80,13 +82,13 @@ $defs:
         description: >
           The benefits program this task is associated with. Program-specific field
           used for routing and SLA assignment on application review tasks. Candidate
-          for removal once context enrichment (#203) provides a generic alternative.
+          for removal once context enrichment provides a generic alternative.
       isExpedited:
         type: boolean
         description: >
           Whether this task requires expedited processing. SNAP-specific concept tied
           to the 7-day regulatory deadline. Candidate for removal once context enrichment
-          (#203) provides a generic alternative.
+          provides a generic alternative.
       queueId:
         type: string
         format: uuid

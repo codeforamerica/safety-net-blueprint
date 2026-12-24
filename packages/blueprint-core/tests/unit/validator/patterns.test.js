@@ -189,32 +189,43 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.strictEqual(errors.length, 0);
     console.log('  ✓ Passes with valid list response schema');
   });
 
-  await t.test('validateListResponseSchema - skips validation for $ref schema', () => {
+  await t.test('validateListResponseSchema - follows a $ref into the document', () => {
+    const operation = {
+      responses: { '200': { content: { 'application/json': { schema: { $ref: '#/components/schemas/PersonList' } } } } }
+    };
+    const paginated = {
+      components: { schemas: { PersonList: {
+        allOf: [
+          { $ref: 'https://contracts.codeforamerica.org/core/components/pagination.yaml#/Pagination' },
+          { type: 'object', properties: { items: { type: 'array', items: { type: 'object' } } } }
+        ]
+      } } }
+    };
+    const errors = [];
+    validateListResponseSchema(paginated, '/persons', operation, errors);
+    assert.deepStrictEqual(errors, []);
+
+    const bare = { components: { schemas: { PersonList: { type: 'object', properties: { items: { type: 'array' } } } } } };
+    const found = [];
+    validateListResponseSchema(bare, '/persons', operation, found);
+    assert.deepStrictEqual(found.map((e) => e.rule).sort(), [
+      'list-endpoint-response-has-next', 'list-endpoint-response-limit', 'list-endpoint-response-offset', 'list-endpoint-response-total'
+    ]);
+  });
+
+  await t.test('validateListResponseSchema - leaves a ref to another document alone', () => {
     const errors = [];
     const operation = {
-      responses: {
-        '200': {
-          content: {
-            'application/json': {
-              schema: {
-                $ref: '#/components/schemas/PersonList'
-              }
-            }
-          }
-        }
-      }
+      responses: { '200': { content: { 'application/json': { schema: { $ref: './people.yaml#/PersonList' } } } } }
     };
-
-    validateListResponseSchema('/persons', operation, errors);
-
+    validateListResponseSchema({}, '/persons', operation, errors);
     assert.strictEqual(errors.length, 0);
-    console.log('  ✓ Skips validation for $ref schemas');
   });
 
   await t.test('validateListResponseSchema - fails missing 200 response', () => {
@@ -225,7 +236,7 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.strictEqual(errors.length, 1);
     assert.strictEqual(errors[0].rule, 'list-endpoint-200-response');
@@ -244,7 +255,7 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.strictEqual(errors.length, 1);
     assert.strictEqual(errors[0].rule, 'list-endpoint-response-schema');
@@ -270,7 +281,7 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     // Should detect missing items, total, limit, offset, hasNext (warning)
     const errorRules = errors.map(e => e.rule);
@@ -304,11 +315,11 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.strictEqual(errors.length, 1);
-    assert.strictEqual(errors[0].rule, 'list-endpoint-response-hasNext');
-    assert.strictEqual(errors[0].severity, 'warn');
+    assert.strictEqual(errors[0].rule, 'list-endpoint-response-has-next');
+    assert.strictEqual(errors[0].severity, 'warning');
     console.log('  ✓ Warns on missing hasNext (not error)');
   });
 
@@ -335,7 +346,7 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.ok(errors.some(e => e.rule === 'list-endpoint-items-array'));
     console.log('  ✓ Detects items not being an array');
@@ -393,7 +404,7 @@ test('Pattern Validator Tests', async (t) => {
     validatePostEndpoint('/persons', operation, errors);
 
     assert.ok(errors.some(e => e.rule === 'post-location-header'));
-    assert.ok(errors.some(e => e.severity === 'warn'));
+    assert.ok(errors.some(e => e.severity === 'warning'));
     console.log('  ✓ Warns on missing Location header');
   });
 
@@ -505,7 +516,7 @@ test('Pattern Validator Tests', async (t) => {
 
     assert.strictEqual(errors.length, 1);
     assert.strictEqual(errors[0].rule, 'shared-400-response');
-    assert.strictEqual(errors[0].severity, 'warn');
+    assert.strictEqual(errors[0].severity, 'warning');
     console.log('  ✓ Warns on inline 400 response');
   });
 

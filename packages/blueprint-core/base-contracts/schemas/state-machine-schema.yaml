@@ -115,6 +115,7 @@ properties:
 $defs:
 
   Machine:
+    title: Machine
     type: object
     description: >
       A state machine for one governed entity type.
@@ -225,6 +226,7 @@ $defs:
           $ref: "#/$defs/Procedure"
 
   State:
+    title: State
     type: object
     description: Configuration for a single state.
     required:
@@ -261,6 +263,7 @@ $defs:
   #         - call: reopen-ticket
   # ---------------------------------------------------------------------------
   OnEvent:
+    title: OnEvent
     description: >
       A reaction to an external domain event arriving on a subscription.
       Typed as EventRef — type identifies which event to subscribe to;
@@ -333,6 +336,7 @@ $defs:
   #             value: $caller.id
   # ---------------------------------------------------------------------------
   Transition:
+    title: Transition
     type: object
     description: >
       An actor- or system-triggered action. Becomes a POST /{resource}/{id}/{actionId} endpoint.
@@ -413,6 +417,7 @@ $defs:
               (packages/blueprint-core/docs/conventions/resources.md, null_and_absent).
 
   GovernedResource:
+    title: GovernedResource
     type: object
     description: What a machine decides about its own object, or one resource nested under it.
     additionalProperties: false
@@ -430,6 +435,7 @@ $defs:
           is the machine's, and is not held to these guards.
 
   GovernedOperation:
+    title: GovernedOperation
     type: object
     description: >
       Guards work as they do on an action: the caller passes if ANY clause is
@@ -444,6 +450,7 @@ $defs:
         $ref: "#/$defs/ContextProperty"
 
   TransitionBlock:
+    title: TransitionBlock
     type: object
     description: >
       Groups state change information for a handler. Presence means an existing instance
@@ -464,6 +471,7 @@ $defs:
         description: Target state. Omit for in-place operations.
 
   Guards:
+    title: Guards
     type: array
     description: >
       Array of guard items. Each item specifies actors and conditions that must pass.
@@ -472,6 +480,7 @@ $defs:
       $ref: "#/$defs/GuardItem"
 
   GuardItem:
+    title: GuardItem
     type: object
     description: A single guard — specifies actor roles and named conditions.
     additionalProperties: false
@@ -720,6 +729,7 @@ $defs:
   #
   # ---------------------------------------------------------------------------
   StepItem:
+    title: StepItem
     description: >
       A single step in a then: list. One of: SetStep, EmitStep, CallStep, FailStep, EvaluateStep, IfStep, MatchStep, ForEachStep.
       All step types accept an optional description:.
@@ -739,6 +749,7 @@ $defs:
   # with it, and a reaction fails with it, logged; either way nothing is
   # saved. Test what's wrong with if: first.
   FailStep:
+    title: FailStep
     type: object
     description: Stop the action or reaction with an error; nothing it did is saved.
     required: [fail]
@@ -755,6 +766,7 @@ $defs:
       description: {type: string}
 
   SetStep:
+    title: SetStep
     type: object
     description: Set a field on the governed object.
     required: [set]
@@ -774,6 +786,7 @@ $defs:
   # A step outside any machine, in a domain-level procedure, has no resource to
   # name an event after, so it names one in full with `type`.
   EmitStep:
+    title: EmitStep
     type: object
     description: Send an event — one its machine declares under emits, by id.
     required: [emit]
@@ -813,6 +826,7 @@ $defs:
                 type: string
 
   EmittedEvent:
+    title: EmittedEvent
     type: object
     description: An event a machine's resource sends.
     required: [id]
@@ -831,6 +845,7 @@ $defs:
         description: JSON Schema for the event's data. Absent when the event carries none.
 
   CallStep:
+    title: CallStep
     type: object
     description: >
       Call a named procedure (string), make an HTTP API call (object with a
@@ -952,6 +967,7 @@ $defs:
       description: {type: string}
 
   EvaluateStep:
+    title: EvaluateStep
     type: object
     description: >
       Evaluate a ruleset (same domain) against mapped inputs; bind the result
@@ -989,6 +1005,7 @@ $defs:
       description: {type: string}
 
   IfStep:
+    title: IfStep
     type: object
     description: "Conditional branch — evaluates a CEL expression; runs then: on true, else: on false."
     required: [if, then]
@@ -1008,6 +1025,7 @@ $defs:
       description: {type: string}
 
   MatchStep:
+    title: MatchStep
     type: object
     description: Dispatch on a single value — evaluates a CEL expression and routes to the matching branch in when:.
     required: [match, when]
@@ -1025,6 +1043,7 @@ $defs:
       description: {type: string}
 
   ForEachStep:
+    title: ForEachStep
     type: object
     description: "Query a collection (from:/where:) or iterate an array (in:); run do: steps once per item."
     required: [forEach, do]
@@ -1062,6 +1081,7 @@ $defs:
       description: {type: string}
 
   Guard:
+    title: Guard
     type: object
     description: A named boolean condition evaluated against the object or caller context.
     required:
@@ -1105,7 +1125,7 @@ $defs:
   #     description: Cancel a workflow timer by type; idempotent.
   #     parameters: [timerType]
   #     call: cancelTimer
-  #     with: {timerId: "\"workflow.\" + $params.timerType + \".\" + $object.id"}
+  #     with: {timerId: "tickets.{$params.timerType}.{$object.id}"}
   #
   # Conditional form (single if: step — can also be written without steps:):
   #   - id: evaluatePriority
@@ -1121,10 +1141,11 @@ $defs:
   #     call: requestTimer
   #     with:
   #       $merge: $params
-  #       timerId: "\"workflow.\" + $params.timerType + \".\" + $object.id"
-  #       callback: {event: '"workflow." + $params.timerType', data: {}}
+  #       timerId: "tickets.{$params.timerType}.{$object.id}"
+  #       callback: {event: "tickets.ticket.{$params.timerType}", data: {}}
   # ---------------------------------------------------------------------------
   Procedure:
+    title: Procedure
     type: object
     description: >
       A named reusable step sequence called with call: procedure-id.
@@ -1169,6 +1190,7 @@ $defs:
           with a step key directly on the procedure object.
 
   TimerDeclaration:
+    title: TimerDeclaration
     type: object
     description: >
       Declares a timer type used by a machine. The full callback event name is
@@ -1215,11 +1237,7 @@ $defs:
   # multiple levels, and rules inherit everything already in scope at the call
   # site without any redeclaration.
   #
-  # Context can be defined at four levels:
-  #
-  #   domain          Stable configuration shared across all machines in the
-  #                   file — e.g. a config record that every machine needs.
-  #                   Resolved once per file load.
+  # Context can be defined at three levels:
   #
   #   machine         Stable configuration shared by all triggers, operations,
   #                   and rules in one machine — e.g. named queues, config
@@ -1245,8 +1263,7 @@ $defs:
   # block, or from any outer scope level (chaining).
   #
   # Best practices:
-  #   - Put config shared across all machines at the domain level. Put
-  #     machine-specific stable config (queues, config records) on the machine.
+  #   - Put stable config (queues, config records) on the machine.
   #     Put event-specific lookups on the trigger/operation. Put rule-specific
   #     additions only where the caller's scope doesn't already provide them.
   #   - Name aliases by purpose, not type. Use "billingQueue" not "queue";
@@ -1256,11 +1273,12 @@ $defs:
   #     (a null dereference will surface the misconfiguration at runtime).
   # ---------------------------------------------------------------------------
   ContextProperty:
+    title: ContextProperty
     type: array
     description: >
       List of ContextBinding objects. Each item is a single-key object where
       the key is the alias name and the value is a lookup (from: + where:).
-      See the comment block above for a concrete example and the four scope levels.
+      See the comment block above for a concrete example and the three scope levels.
       See ContextBinding for where: syntax options.
     items:
       $ref: "#/$defs/ContextBinding"
@@ -1304,6 +1322,7 @@ $defs:
   #   already resolved above it in the same block, or from any outer scope level.
   # ---------------------------------------------------------------------------
   ContextBinding:
+    title: ContextBinding
     type: object
     description: >
       A single data lookup keyed by alias name. The alias becomes $alias in step

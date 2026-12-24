@@ -79,3 +79,11 @@ describe('cli behavior — unknown flags', () => {
     });
   }
 });
+
+describe('cli behavior — removed flags', () => {
+  it('validate.js refuses --resolved, the former name of --spec', () => {
+    const { status, stderr } = run('validate.js', '--resolved=.');
+    assert.equal(status, 1);
+    assert.match(stderr, /Unknown option '--resolved'/);
+  });
+});

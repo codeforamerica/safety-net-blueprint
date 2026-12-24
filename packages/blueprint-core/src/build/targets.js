@@ -193,7 +193,7 @@ function matchOne(target, candidates, domain, description) {
     errors: [
       `Target ${target} exists in ${candidates.length} files (${names}). ` +
         (domain === undefined
-          ? 'Name the context the overlay changes with x-domain, or the one file with extends'
+          ? 'Name the domain the overlay changes with x-domain, or the one file with extends'
           : 'Name the one file the overlay changes with extends, or narrow the path') +
         ` (action: "${description}")`,
     ],

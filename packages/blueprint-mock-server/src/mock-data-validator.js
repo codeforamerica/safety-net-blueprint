@@ -31,6 +31,7 @@ function mockDataDocuments(docs) {
       // is intake's. Taken from relativePath so it is the same answer whether
       // the document came off disk or out of an artifact.
       apiName: (doc.relativePath ?? doc.path).split('/').pop().replace(/-mock-data\.yaml$/, ''),
+      file: doc.relativePath ?? doc.path,
       context: doc.domain,
       // Everything but `domain`, the document's own declaration.
       examples: Object.fromEntries(Object.entries(doc.content ?? {}).filter(([key]) => key !== 'domain')),
@@ -122,9 +123,24 @@ export function validateMockData(docs, apiSpecs, { lookup } = {}) {
   // One instant for the whole check, as seeding uses one for the whole set.
   const now = new Date();
 
-  for (const { apiName, context, examples } of mockDataDocuments(docs)) {
+  // A domain's mock-data files are pooled into one set of records by key, so
+  // a key in two of them keeps only one record, whichever file is read last.
+  const fileOf = new Map();
+
+  for (const { apiName, context, examples, file } of mockDataDocuments(docs)) {
 
     for (const [key, written] of Object.entries(examples)) {
+      const other = fileOf.get(`${context}/${key}`);
+      if (other !== undefined && other !== file) {
+        errors.push({
+          api: apiName,
+          key,
+          message: `is also a key in ${other}, in the same domain (${context}). `
+            + 'The domain\'s mock-data files share one set of keys, so one record would replace the other. Rename one of them.',
+        });
+        continue;
+      }
+      fileOf.set(`${context}/${key}`, file);
       if (!written || typeof written !== 'object' || Array.isArray(written)) continue;
 
       // Checked with its `$now` tokens resolved, as the seeder stores it.

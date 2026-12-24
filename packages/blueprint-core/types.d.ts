@@ -323,7 +323,7 @@ export interface Overlay {
 
 /** A set's settings, as its blueprint.yaml makes them (schemas/blueprint-schema.yaml). */
 export interface BuildSettings {
-  /** The URL the system's events are from, such as `https://dss.ca.gov/`: each event's `source` is it followed by its context's name. */
+  /** The URL the system's events are from, such as `https://example.com/`: each event's `source` is it followed by its context's name. */
   events?: { source?: string };
   /** How every x-relationship without a style of its own is written. `include` and `embed` aren't implemented yet. */
   relationships?: { style?: 'links-only' | 'expand' | 'include' | 'embed' };
@@ -398,7 +398,7 @@ export interface BuildResult {
 export interface BuildManifest {
   /** Where the system's events are from. Absent when the set's blueprint.yaml says nothing about them. */
   events?: {
-    /** The set's `events.source`, such as `https://dss.ca.gov/`. */
+    /** The set's `events.source`, such as `https://example.com/`. */
     source?: string;
   };
   packages: Array<{

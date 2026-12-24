@@ -2,8 +2,8 @@ $schema: https://contracts.codeforamerica.org/core/schemas/state-machine-schema.
 # The framework's procedures, which every state machine in every set has
 # without naming this file, as every Smithy model includes its prelude
 # (https://smithy.io/2.0/spec/model.html). A library, not a machine: it names no
-# domain. A set's own library, named with `extends:`, can declare a procedure of
-# the same id, and a machine's own wins over both.
+# domain. A state machine document's own procedure of the same id wins over
+# this one, and a machine's own wins over both.
 
 procedures:
   - id: requestTimer

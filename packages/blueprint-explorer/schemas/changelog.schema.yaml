@@ -24,6 +24,7 @@ items:
 $defs:
   # ── Version entry ────────────────────────────────────────────────────────────
   Version:
+    title: Version
     type: object
     required: [version, date, changes]
     additionalProperties: false
@@ -56,6 +57,7 @@ $defs:
 
   # ── Change entry ─────────────────────────────────────────────────────────────
   Change:
+    title: Change
     type: object
     required: [type]
     additionalProperties: false

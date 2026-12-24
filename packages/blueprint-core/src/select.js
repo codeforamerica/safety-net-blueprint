@@ -39,8 +39,8 @@
  * - **External for what was left out.** A relationship names its resource
  *   by name. A plain one whose resource was left out becomes `resource:
  *   External`, keeping its `domain`; a polymorphic one names resources by type
- *   (a transcript's `subjectType: interview` maps to `{ resource: Interview,
- *   domain: intake }`), and a
+ *   (a comment's `subjectType: order` maps to `{ resource: Order,
+ *   domain: orders }`), and a
  *   type whose resource was left out is mapped to `External` in its
  *   `discriminator.mapping`. `External` is the reserved resource for a record
  *   outside the contracts (contract-types.js), so the part validates on its

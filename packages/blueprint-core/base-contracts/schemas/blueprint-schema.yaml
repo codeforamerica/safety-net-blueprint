@@ -200,7 +200,7 @@ properties:
           context in which an event happened". It says which deployment sent
           an event on a bus several share; event types aren't changed, since a
           type's name belongs to whoever defines it. End it with "/". Without
-          it, an event's source is its context's name alone (`/intake`).
+          it, an event's source is its context's name alone (`/tickets`).
         examples:
           - "https://example.org/"
 

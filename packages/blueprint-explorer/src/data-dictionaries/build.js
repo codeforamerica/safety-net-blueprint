@@ -2,10 +2,13 @@
 /**
  * Data Dictionary build
  *
- * Generates a static data dictionary from:
- *   - packages/explorer/data-explorer/output/{domain}-field-inventory.yaml  (field paths + types)
- *   - packages/contracts/{domain}-annotations.yaml                      (programs, policies, classification)
- *   - packages/generated/{domain}-openapi.yaml                           (version number)
+ * Generates a static data dictionary, a page for each domain, from the build:
+ *   - each domain's OpenAPI documents: its fields and their types, written
+ *     first to data-dictionaries/{domain}-field-inventory.yaml in the site
+ *     (generate-field-inventory.mjs)
+ *   - each domain's annotations files ({domain}-annotations.yaml): each
+ *     field's annotations, such as policies and dataClassification
+ *     (annotations.js)
  */
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, rmSync, mkdirSync } from 'fs';
@@ -99,11 +102,10 @@ function buildAnnotationResolver(mergedSchema, docs = []) {
 
   return function resolve(fieldPath) {
     const ann            = all[fieldPath] ?? null;
-    const programs       = inheritedValue(fieldPath, 'programs');
     const policies       = inheritedValue(fieldPath, 'policies');
     const dataClassification = inheritedValue(fieldPath, 'dataClassification');
-    const s = (programs || policies || dataClassification)
-      ? { programs, policies, dataClassification }
+    const s = (policies || dataClassification)
+      ? { policies, dataClassification }
       : null;
     if (!s && !ann) return null;
     return { ...s, ...ann };
@@ -153,7 +155,17 @@ function renderFieldCard(path, meta, ann, allowedAnnotations, registries = new M
     ? `<div class="card-body">${appliesHtml}${valHtml}${annHtml}</div>`
     : '';
 
-  return `<div class="card content-item" id="field-${h(path)}" data-path="${h(path)}">` +
+  // What Export CSV writes for the field: its type, and the values of the
+  // annotation fields it exports where the card shows them, separated by
+  // semicolons. A titled link, such as a source, is written as its title.
+  const csvValue = (field) => {
+    const value = show(field) ? ann?.[field] : undefined;
+    const values = Array.isArray(value) ? value : (value == null ? [] : [value]);
+    return values.map((v) => (v && typeof v === 'object' ? String(v.title ?? '') : String(v))).join(';');
+  };
+
+  return `<div class="card content-item" id="field-${h(path)}" data-path="${h(path)}" data-type="${h(type ?? '')}"` +
+    ` data-policies="${h(csvValue('policies'))}" data-classification="${h(csvValue('dataClassification'))}">` +
     `<div class="card-header"><code class="field-path">${h(path)}</code>${typeBadge}${relBadge}</div>` +
     bodyHtml +
     `</div>`;
@@ -250,17 +262,15 @@ const DOMAIN_JS = `
   setTimeout(function() { el.classList.remove('field-highlight'); }, 2000);
 })();
 
+// The fields shown, the search's matches when there is one (layout.js hides
+// the rest, and sections with none, with style.display), each from the
+// values its card carries (renderFieldCard).
 function exportCsv() {
-  const rows = [['path', 'type', 'programs', 'policies', 'dataClassification']];
-  document.querySelectorAll('.card:not(.hidden)').forEach(card => {
-    const path = card.dataset.path ?? '';
-    const type = card.querySelector('.type-badge')?.textContent ?? '';
-    const getAnnRow = label => [...card.querySelectorAll('.ann-row')]
-      .find(r => r.querySelector('.ann-label')?.textContent.trim().toLowerCase() === label);
-    const programs = [...(getAnnRow('programs')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    const policies = [...(getAnnRow('policies')?.querySelectorAll('code') ?? [])].map(b => b.textContent).join(';');
-    const dc = [...(getAnnRow('classification')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    rows.push([path, type, programs, policies, dc]);
+  const rows = [['path', 'type', 'policies', 'dataClassification']];
+  document.querySelectorAll('.card').forEach(card => {
+    if (card.style.display === 'none' || card.closest('.dict-section')?.style.display === 'none') return;
+    const d = card.dataset;
+    rows.push([d.path ?? '', d.type ?? '', d.policies ?? '', d.classification ?? '']);
   });
   const csv = rows.map(r => r.map(v => JSON.stringify(v)).join(',')).join('\\n');
   const a = document.createElement('a');

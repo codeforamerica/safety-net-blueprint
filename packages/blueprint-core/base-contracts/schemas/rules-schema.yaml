@@ -67,6 +67,7 @@ properties:
 $defs:
 
   Ruleset:
+    title: Ruleset
     # Example — minimal ruleset:
     #   freeShipping:
     #     endpoint:
@@ -146,6 +147,7 @@ $defs:
           $ref: "#/$defs/Fact"
 
   Constant:
+    title: Constant
     # Example:
     #   differenceAllowed:
     #     value: 0.1
@@ -168,6 +170,7 @@ $defs:
         type: string
 
   Fact:
+    title: Fact
     # Example — derived fact:
     #   - path: freeShipping
     #     expression: "!isInternational && order.subtotal > constants.freeShippingOver"
@@ -236,13 +239,14 @@ $defs:
           - $ref: "#/$defs/SchemaOrRef"
 
   Endpoint:
+    title: Endpoint
     # Example:
     #   endpoint:
-    #     path: /assess-work-requirements
+    #     path: /assess-priority
     type: object
     description: >
       Places the ruleset's POST endpoint. The full path is the file-level domain
-      followed by `path` — /intake/applications/evaluate-interview-flags. The request and
+      followed by `path` — /tickets/assess-priority. The request and
       response schemas are derived from the ruleset's inputs and outputs, and
       the endpoints are documented in an OpenAPI document the build generates
       beside the rules file.
@@ -254,7 +258,7 @@ $defs:
         type: string
         description: >
           The path within the domain. The full endpoint path is /{domain}
-          followed by this, e.g. /intake for the intake domain.
+          followed by this, e.g. /tickets for the tickets domain.
 
           Path parameters are not permitted. A ruleset is evaluated against the
           inputs in the request body and nothing binds a path segment to them, so
@@ -267,6 +271,7 @@ $defs:
         pattern: "^(/[^/{}]+)+$"
 
   SchemaMap:
+    title: SchemaMap
     type: object
     description: >
       A map of named input declarations. Each key is the input name as it appears
@@ -295,6 +300,7 @@ $defs:
       $ref: "#/$defs/SchemaOrRef"
 
   SchemaOrRef:
+    title: SchemaOrRef
     description: >
       A JSON Schema definition (inline) or a $ref to a shared schema.
       Cross-package references use canonical URIs

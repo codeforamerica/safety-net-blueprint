@@ -21,12 +21,6 @@ import { startMockServer, stopServer, isServerRunning } from '../cli/server.js';
 export { loadAllSpecs } from './spec-discovery.js';
 
 export const BASE_URL = 'http://localhost:1080';
-/**
- * @deprecated Event types are never prefixed: which deployment sent an event
- * is its `source`, from the set's `events.source`. Always empty; will be
- * removed in a future minor version.
- */
-export const EVENT_PREFIX = '';
 
 export function fetch(url, options = {}) {
   return new Promise((resolve, reject) => {
@@ -94,6 +88,13 @@ export async function registerHttpStub(stub) {
   return fetch(`${BASE_URL}/mock/stubs/http`, { method: 'POST', body: stub });
 }
 
+/**
+ * A minimal runner for a script of checks: `test(label, fn)` runs one and
+ * prints ✓ or ✗ without stopping the script, `section(title)` prints a
+ * heading, and `results()` gives `{ passed, failed }`.
+ *
+ * @returns {{ test: (label: string, fn: () => unknown) => Promise<void>, section: (title: string) => void, results: () => { passed: number, failed: number } }}
+ */
 export function createTestRunner() {
   let passed = 0;
   let failed = 0;
@@ -123,10 +124,20 @@ export function createTestRunner() {
   return { test, section, results };
 }
 
+/** Put the running mock back to its seeded state (`POST /mock/reset`). */
 export async function resetServer() {
   await fetch(`${BASE_URL}/mock/reset`, { method: 'POST' });
 }
 
+/**
+ * Use the mock on port 1080, starting one on `contractsDir` (a release or a
+ * contracts.json) when none is running, then reset it.
+ *
+ * @param {string} contractsDir
+ * @param {string} [seedDir] - More mock data to load, as `--seed` does
+ * @returns {Promise<boolean>} Whether this call started the server; pass it
+ *   to `teardownServer`
+ */
 export async function setupServer(contractsDir, seedDir) {
   const isRunning = await isServerRunning().catch(() => false);
   if (!isRunning) {
@@ -141,6 +152,11 @@ export async function setupServer(contractsDir, seedDir) {
   return !isRunning;
 }
 
+/**
+ * Stop the server `setupServer` started; leave one that was already running.
+ *
+ * @param {boolean} serverStartedByTests - What `setupServer` returned
+ */
 export async function teardownServer(serverStartedByTests) {
   if (serverStartedByTests) await stopServer(false);
 }

@@ -125,8 +125,8 @@ export function buildRelationshipIndex(docs) {
  * Keyed `domain/collection` — the non-parameter path segments joined and
  * prefixed by `x-domain` — so a state machine's `call:` target can be checked
  * against a real endpoint. Nested item endpoints also register the shorthand
- * the state machine convention uses: `intake/application-members` for
- * `/applications/{id}/members/{id}`.
+ * the state machine convention uses: `tickets/ticket-comments` for
+ * `/tickets/{id}/comments/{id}`.
  *
  * @param {import('../types.js').Doc[]} docs
  * @returns {Map<string, string|null>} Collection key → response schema name
@@ -272,7 +272,7 @@ function machineKeys(docs, list) {
 
 /**
  * Facts each ruleset declares, by the domain that owns it and its name
- * (`intake/interviewFlags`): a ruleset's name is a name in its domain, so two
+ * (`tickets/priority`): a ruleset's name is a name in its domain, so two
  * domains can each have one of a name.
  *
  * Read from the rules documents, which declare the facts, and from compiled

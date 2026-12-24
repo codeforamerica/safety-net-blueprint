@@ -6,7 +6,7 @@
  * unique only within its document; a contract set makes it unique in the set
  * (duplicate-operation-id), so an id alone names one operation. The ids the
  * build generates are too: a domain's operation receiving an event is named for
- * the domain as well as the event (`workflowReceivesIntakeApplicationSubmitted`).
+ * the domain as well as the event (`ordersReceivesTicketsTicketOpened`).
  *
  * A reference is one of:
  *

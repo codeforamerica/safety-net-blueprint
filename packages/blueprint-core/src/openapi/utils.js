@@ -69,7 +69,7 @@ const ENDPOINT_INDEX_METHODS = ['get', 'post', 'put', 'patch', 'delete'];
  * Uses the first static (non-parameter) path segment, title-cased.
  *
  * "/applications/{applicationId}/summary" → "Applications"
- * "/case-workers/{id}/tasks"              → "Case Workers"
+ * "/support-agents/{id}/tasks"            → "Support Agents"
  *
  * @param {string} path
  * @returns {string}

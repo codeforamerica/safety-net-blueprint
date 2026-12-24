@@ -60,7 +60,7 @@ export function governedResource(docs, domain, object) {
 
 /**
  * The resource a compositions document is about: the top-level resource each
- * of its compositions names in `resource:` — `Application` for intake's. Null
+ * of its compositions names in `resource:` — `Ticket` for tickets'. Null
  * when its domain declares none of them.
  *
  * Compositions name a resource by its schema, as a state machine's object

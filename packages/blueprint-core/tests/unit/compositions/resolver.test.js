@@ -19,6 +19,8 @@ import {
   validateResourceNames,
   validateEditableKeys,
   validateSortableConfig,
+  validateFlattenAndLinks,
+  buildItemGetIndex,
   buildPathToSchemaMap,
   generateCompositionOverlay,
   generateCompositionOverlays,
@@ -1673,5 +1675,99 @@ describe('editable composition generation', () => {
     const errors = validateEditableKeys(doc);
     assert.equal(errors.length, 1);
     assert.ok(errors[0].path.endsWith('/include/application'));
+  });
+});
+
+// ---------------------------------------------------------------------------
+// flatten and links
+// ---------------------------------------------------------------------------
+
+describe('validateFlattenAndLinks', () => {
+  const ok = (name) => ({ '200': { content: { 'application/json': { schema: { $ref: `#/components/schemas/${name}` } } } } });
+  const yamlFiles = [{ relativePath: 'tickets-openapi.yaml', spec: {
+    info: { 'x-domain': 'tickets' },
+    paths: {
+      '/tickets/{ticketId}': { get: { responses: ok('Ticket') } },
+      '/tickets/{ticketId}/comments/{commentId}': { get: { responses: ok('Comment') } },
+      '/tickets/{ticketId}/resolution': { get: { responses: ok('Resolution') } },
+    },
+    components: { schemas: {
+      Ticket: { type: 'object', properties: { id: { type: 'string' } } },
+      Comment: { type: 'object', properties: { id: { type: 'string' }, ticketId: { type: 'string' } } },
+      Resolution: { type: 'object', properties: { ticketId: { type: 'string' } } },
+    } },
+  } }];
+  const resources = buildResourceSchemaIndex(yamlFiles);
+  const itemGets = buildItemGetIndex(yamlFiles);
+  const check = (include) => validateFlattenAndLinks(
+    { domain: 'tickets', doc: { compositions: { summary: { resource: 'Ticket', links: true, include } } } },
+    resources, itemGets);
+
+  test('flatten with a bind or a filter, and links on a resource with an item GET, are fine', () => {
+    assert.deepEqual(check({
+      latest: { resource: 'Comment', bind: 'ticketId', flatten: true },
+      pinned: { resource: 'Comment', filter: "item.pinned == true", flatten: true },
+      comments: { resource: 'Comment', bind: 'ticketId', links: true },
+    }), []);
+  });
+
+  test('flatten with neither bind nor filter is reported', () => {
+    const errors = check({ latest: { resource: 'Comment', flatten: true } });
+    assert.equal(errors.length, 1);
+    assert.match(errors[0].message, /bind or a filter/);
+    assert.ok(errors[0].path.endsWith('/include/latest'));
+  });
+
+  test('flatten and links together are reported', () => {
+    const errors = check({ latest: { resource: 'Comment', bind: 'ticketId', flatten: true, links: true } });
+    assert.equal(errors.length, 1);
+    assert.match(errors[0].message, /can't both be set/);
+  });
+
+  test('links on a resource with no GET by id is reported', () => {
+    const errors = check({ resolution: { resource: 'Resolution', bind: 'ticketId', links: true } });
+    assert.equal(errors.length, 1);
+    assert.match(errors[0].message, /GET for each Resolution/);
+    assert.ok(errors[0].path.endsWith('/include/resolution'));
+  });
+});
+
+describe('validate reports flatten and links findings in a compositions document', async () => {
+  const { toDoc } = await import('../../../src/doc.js');
+  const { validate } = await import('../../../src/validate.js');
+  const ok = (name) => ({ get: { responses: { 200: { description: 'OK', content: { 'application/json': { schema: { $ref: `#/components/schemas/${name}` } } } } } } });
+  const api = toDoc({
+    path: '/set/tickets-openapi.yaml',
+    relativePath: 'tickets-openapi.yaml',
+    type: 'openapi',
+    content: {
+      openapi: '3.1.0',
+      info: { title: 'Tickets', version: '1.0.0', 'x-domain': 'tickets' },
+      paths: { '/tickets/{ticketId}': ok('Ticket'), '/tickets/{ticketId}/comments/{commentId}': ok('Comment') },
+      components: { schemas: {
+        Ticket: { type: 'object', properties: { id: { type: 'string' } } },
+        Comment: { type: 'object', properties: { id: { type: 'string' }, ticketId: { type: 'string' } } },
+      } },
+    },
+  });
+  const compositions = toDoc({
+    path: '/set/tickets-compositions.yaml',
+    relativePath: 'tickets-compositions.yaml',
+    type: 'compositions',
+    content: {
+      domain: 'tickets',
+      compositions: { summary: {
+        resource: 'Ticket',
+        include: { latest: { resource: 'Comment', flatten: true } },
+        endpoint: { path: '/tickets/{ticketId}/summary' },
+      } },
+    },
+  });
+
+  test('a flattened include with neither bind nor filter', () => {
+    const errors = validate([api, compositions]).results.flatMap((r) => r.errors);
+    const found = errors.filter((e) => /bind or a filter/.test(e.message));
+    assert.equal(found.length, 1, JSON.stringify(errors));
+    assert.equal(found[0].path, '/set/tickets-compositions.yaml#/compositions/summary/include/latest');
   });
 });

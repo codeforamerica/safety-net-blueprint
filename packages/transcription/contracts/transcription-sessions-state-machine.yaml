@@ -373,6 +373,7 @@ machines:
 
 $defs:
   AtRequest:
+    title: AtRequest
     type: object
     additionalProperties: false
     required: [at]
@@ -384,6 +385,7 @@ $defs:
         format: date-time
         description: When it happened, by the client's clock.
   ResumeRequest:
+    title: ResumeRequest
     type: object
     additionalProperties: false
     required: [at, consentGiven]
