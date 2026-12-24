@@ -1,6 +1,6 @@
 ---
 description: "Client Credentials grant; service account `userId` in JWT"
-status: accepted
+status: superseded by identity-access-0005
 ---
 
 # Service-to-service authentication

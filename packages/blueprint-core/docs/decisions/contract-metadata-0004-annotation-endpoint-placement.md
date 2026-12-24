@@ -1,6 +1,6 @@
 ---
 description: "Domain-scoped initially; platform-level is a future option"
-status: accepted
+status: superseded by contract-metadata-0011
 ---
 
 # Annotation endpoint placement

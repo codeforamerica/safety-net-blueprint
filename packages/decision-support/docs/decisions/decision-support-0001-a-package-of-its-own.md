@@ -1,5 +1,5 @@
 ---
-description: "Not on platform, not in intake, not in the framework"
+description: "Not on platform, not in any one domain, not in the framework"
 status: accepted
 ---
 

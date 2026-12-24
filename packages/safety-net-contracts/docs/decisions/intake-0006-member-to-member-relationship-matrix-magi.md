@@ -1,6 +1,6 @@
 ---
 description: "Relationship to primary applicant only — sufficient for SNAP and most MAGI cases; full pairwise matrix is a known gap."
-status: accepted
+status: superseded by intake-0020
 ---
 
 # Member-to-member relationship matrix (MAGI)

@@ -93,7 +93,7 @@ the User record has `counties`, and the sign-in overlay reads a `counties` claim
 `$caller.counties`. A state scoped another way (`districts`, `programs`, etc.) adds its own claims
 via overlay — see [Customization](#customization).
 
-See [Decision 1](../../blueprint-core/docs/decisions/identity-access-0001-oauth-scope-granularity.md) for how OAuth scopes relate to this model.
+See [Decision 5](../../blueprint-core/docs/decisions/identity-access-0005-guards-check-the-callers-roles.md) for how the framework checks roles.
 
 ### FrontendAuthContext
 

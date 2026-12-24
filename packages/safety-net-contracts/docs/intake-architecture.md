@@ -155,7 +155,7 @@ Key fields:
 - `personId` — nullable reference to a client management Person, set when identity matching confirms a match; a caseworker can also set it. Null means unmatched or matching is still pending. `personMatch` holds the match status and candidates. Once set, downstream domains (eligibility, case management) can link to prior application history and existing case records for this person. See [Decision 7](decisions/intake-0007-person-identity-matching.md).
 - `programDeterminations` — each eligibility outcome for this member, written back when a Decision is completed.
 
-See [Decision 1](decisions/intake-0001-role-vs-relationship-on-applicationmember.md), [Decision 2](decisions/intake-0002-programs-applied-for-placement.md), [Decision 3](decisions/intake-0003-authorized-representative-modeling.md), [Decision 7](decisions/intake-0007-person-identity-matching.md).
+See [Decision 20](decisions/intake-0020-relationships-between-any-two-people-are-personrelationship-records.md), [Decision 2](decisions/intake-0002-programs-applied-for-placement.md), [Decision 3](decisions/intake-0003-authorized-representative-modeling.md), [Decision 7](decisions/intake-0007-person-identity-matching.md).
 
 ---
 
@@ -309,12 +309,12 @@ Quick reference — each decision is detailed in the section below.
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [Role vs. relationship on ApplicationMember](decisions/intake-0001-role-vs-relationship-on-applicationmember.md) | Role and relationship kept apart — no vendor conflates them. Built as the member's `roles` and separate `PersonRelationship` records. |
+| 1 | [Role vs. relationship on ApplicationMember](decisions/intake-0001-role-vs-relationship-on-applicationmember.md) | Role and relationship kept apart — no vendor conflates them. Superseded by Decision 20. |
 | 2 | [Programs applied for — placement](decisions/intake-0002-programs-applied-for-placement.md) | Both application-level and member-level programs lists. |
 | 3 | [Authorized representative — modeling](decisions/intake-0003-authorized-representative-modeling.md) | `roles` array on ApplicationMember — supports multiple simultaneous roles. |
 | 4 | [Intake phase end — lifecycle state](decisions/intake-0004-intake-phase-end-lifecycle-state.md) | Caseworker-triggered event, no new state — each domain owns its own transitions. |
 | 5 | [submitted → under_review transition trigger](decisions/intake-0005-submitted-underreview-transition-trigger.md) | Intake subscribes to `task.claimed` — one caseworker action triggers both domains. |
-| 6 | [Member-to-member relationship matrix (MAGI)](decisions/intake-0006-member-to-member-relationship-matrix-magi.md) | Relationship to primary applicant only — sufficient for SNAP and most MAGI cases. Built differently: `PersonRelationship` records store a relationship between any two people, in both directions. |
+| 6 | [Member-to-member relationship matrix (MAGI)](decisions/intake-0006-member-to-member-relationship-matrix-magi.md) | Relationship to primary applicant only — sufficient for SNAP and most MAGI cases. Superseded by Decision 20. |
 | 7 | [Person identity matching](decisions/intake-0007-person-identity-matching.md) | Matching triggered at submission; synchronous vs. asynchronous is an implementation choice. |
 | 8 | [Post-submission program routing — task creation and automated eligibility](decisions/intake-0008-post-submission-program-routing-task-creation-and-automated-eligibility.md) | One intake task per application with per-program status — programs under automated processing marked at task creation. Built: one `application_review` task per application. Not built yet: per-program status on the task. |
 | 9 | [Verification checklist generation](decisions/intake-0009-verification-checklist-generation.md) | Rules-driven `Verification` records cover both paper document requirements and electronic check obligations. |
@@ -323,11 +323,13 @@ Quick reference — each decision is detailed in the section below.
 | 12 | [Data exchange orchestration](decisions/intake-0012-data-exchange-orchestration.md) | Intake's state machine creates `data-exchange/service-calls` resources — data exchange stays generic; field mapping lives in rules. |
 | 13 | [Unified Verification entity](decisions/intake-0013-unified-verification-entity.md) | Obligation-centric `Verification` entity — evidence accumulates as sub-items |
 | 14 | [Existing coverage check ownership](decisions/intake-0014-existing-coverage-check-ownership.md) | fdsh_medicare and fdsh_vci are eligibility's calls — not intake Verification obligations. |
-| 15 | [ApplicationMember composes from member.yaml](decisions/intake-0015-applicationmember-composes-from-memberyaml.md) | `allOf` composition — structural alignment with eligibility's MemberContext enforced by the schema hierarchy. Not built yet: there is no `member.yaml` or MemberContext; `ApplicationMember` is defined in `intake-schema.yaml`. |
+| 15 | [ApplicationMember composes from member.yaml](decisions/intake-0015-applicationmember-composes-from-memberyaml.md) | `allOf` composition — structural alignment with eligibility's MemberContext enforced by the schema hierarchy. Superseded by Decision 21. |
 | 16 | [Review surface uses the composite view pattern](decisions/intake-0016-review-surface-uses-the-composite-view-pattern.md) | Server-assembled neutral composite — front end organizes for its workflow; writes still use sub-resource endpoints. |
 | 17 | [Review-progress is a composition state resource](decisions/intake-0017-review-progress-is-a-composition-state-resource.md) | Per-section state generated by the review sectionView composition — navigation state kept separate from application and workflow entities. |
 | 18 | [Notes are a field on section review progress](decisions/intake-0018-notes-are-a-field-on-section-review-progress.md) | `notes` object on ReviewProgress state — text content with format flag, section-scoped by URL, no separate resource. |
 | 19 | [Application submitted event payload — lean vs. enriched](decisions/intake-0019-application-submitted-event-payload-lean-vs-enriched.md) | Keep the submitted event lean; Intake reads member-program data directly from its own records when seeding Eligibility. |
+| 20 | [Relationships between any two people are PersonRelationship records](decisions/intake-0020-relationships-between-any-two-people-are-personrelationship-records.md) | A member's roles are on `ApplicationMember`; how any two people are related is a `PersonRelationship` record, stored in both directions |
+| 21 | [ApplicationMember is defined in intake's schema](decisions/intake-0021-applicationmember-is-defined-in-intakes-schema.md) | Fields written out in `intake-schema.yaml`; intake and the eligibility adapter share the common schemas |
 
 ---
 

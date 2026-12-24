@@ -1,6 +1,6 @@
 ---
 description: "`allOf` composition — structural alignment with eligibility's MemberContext enforced by the schema hierarchy."
-status: accepted
+status: superseded by intake-0021
 ---
 
 # ApplicationMember composes from member.yaml

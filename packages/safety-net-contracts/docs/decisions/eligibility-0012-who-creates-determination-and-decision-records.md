@@ -1,6 +1,6 @@
 ---
 description: "Intake creates both at submission; Eligibility owns and evaluates them"
-status: accepted
+status: superseded by eligibility-0016
 ---
 
 # Who creates Determination and Decision records

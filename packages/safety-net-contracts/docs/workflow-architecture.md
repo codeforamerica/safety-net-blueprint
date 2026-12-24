@@ -118,7 +118,7 @@ Each SLA type says when its deadline pauses and completes: every workflow SLA ty
 - **`await-client`**: `in_progress` → `awaiting_client` — the assigned worker is waiting on the client; pauses the SLA clock and starts the 30-day client timeout
 - **`await-verification`**: `in_progress` → `awaiting_verification` — the assigned worker is waiting on third-party data; pauses the SLA clock and starts the 7-day verification timeout
 - **`resume`**: `awaiting_*` → `in_progress` — the assigned worker or a supervisor resumes after receiving external input; the clock resumes
-- **`auto-resume`**: `awaiting_verification` → `in_progress` — system only, when the verification timeout fires. Not built yet: resuming when a verification result arrives. See [Decision 6](decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.md)
+- **`auto-resume`**: `awaiting_verification` → `in_progress` — system only, when the verification timeout fires. Not built yet: resuming when a verification result arrives. See [Decision 21](decisions/workflow-0021-automated-resume-sends-the-same-resumed-event.md)
 - **`escalate`**: `pending` | `in_progress` → `escalated` — the assigned worker, or any supervisor, escalates with a reason; re-evaluates priority via `setPriority`
 - **`sla-escalate`**: `pending` | `in_progress` | `escalated` → `escalated` — system only, when a deadline timer fires; emits `sla_breached` when the breach timer fires (reason `sla_deadline_exceeded`), otherwise `escalated`
 - **`de-escalate`**: `escalated` → `pending` — supervisor resolves escalation; re-routes and re-prioritizes the task for re-claim
@@ -216,7 +216,7 @@ Intake subscribes only to `claimed`. Not built yet: case management and communic
 | 3 | [`pending_review` as dedicated supervisor sign-off state](decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.md) | QC regulations require structured approval before determination |
 | 4 | [`calendarType` is explicit per timer transition](decisions/workflow-0004-calendartype-is-explicit-per-timer-transition.md) | Regulatory deadlines are calendar days; staffing SLAs are business hours — conflating them produces incorrect enforcement |
 | 5 | [`cancel` is supervisor-only; no `notify` effect](decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.md) | Cancellation has federal reporting implications; notification is a consumer concern. The contracts also let the system cancel. |
-| 6 | [Automated verification uses a dedicated system-triggered transition](decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.md) | Keeps automated callbacks distinguishable from human actions in the audit trail |
+| 6 | [Automated verification uses a dedicated system-triggered transition](decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.md) | Keeps automated callbacks distinguishable from human actions in the audit trail. Superseded by Decision 21. |
 | 7 | [Guards on `taskType` enable multiple lifecycles per state machine](decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.md) | One API surface and shared infrastructure serving multiple task types |
 | 8 | [Routing and priority procedures are independently replaceable](decisions/workflow-0008-routing-and-priority-procedures-are-independently-replaceable.md) | Routing logic varies significantly across states |
 | 9 | [Numeric integer priority](decisions/workflow-0009-numeric-integer-priority.md) | Integer enables correct sort order; matches JSM, ServiceNow, IBM Cúram |
@@ -231,6 +231,7 @@ Intake subscribes only to `claimed`. Not built yet: case management and communic
 | 18 | [Pre-aggregation is an adapter-layer concern](decisions/workflow-0018-pre-aggregation-is-an-adapter-layer-concern.md) | On-demand computation is simpler for the baseline; states add pre-aggregation in adapters |
 | 19 | [Queue definitions in `workflow-config.yaml`](decisions/workflow-0019-queue-definitions-in-workflow-configyaml.md) | Queues are deployment-time configuration, not runtime data |
 | 20 | [Deadlines pause and complete through SLA types](decisions/workflow-0020-deadlines-pause-and-complete-through-sla-types.md) | Each SLA type says when its deadline pauses and completes; states carry no clock setting |
+| 21 | [Automated resume sends the same resumed event](decisions/workflow-0021-automated-resume-sends-the-same-resumed-event.md) | `auto-resume` is the system's own action and sends `workflow.task.resumed`, like `resume`; the event's `authtype` and `causationid` tell them apart |
 
 ---
 

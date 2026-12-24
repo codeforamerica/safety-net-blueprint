@@ -1,6 +1,6 @@
 ---
 description: "Keeps automated callbacks distinguishable from human actions in the audit trail"
-status: accepted
+status: superseded by workflow-0021
 ---
 
 # Automated verification uses a dedicated system-triggered transition

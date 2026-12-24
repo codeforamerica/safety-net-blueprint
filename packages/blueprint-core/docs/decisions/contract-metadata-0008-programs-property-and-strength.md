@@ -1,6 +1,6 @@
 ---
 description: "Renamed from `requiredForPrograms`; map form with per-program strength; shorthand defaults to `required`"
-status: accepted
+status: superseded by contract-metadata-0012
 ---
 
 # programs property and strength

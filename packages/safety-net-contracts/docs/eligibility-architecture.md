@@ -12,7 +12,7 @@ The Eligibility domain determines whether each member of a household qualifies f
 
 The primary object the domain manages is the **Determination** — a per-application record that tracks the outcome of evaluating each eligible household member for each program applied for. A Determination contains one **Decision** per person-program combination; together, the Decisions represent the complete eligibility picture for the household.
 
-Eligibility creates the Determination when an application is submitted (`intake.application.submitted`). Intake then creates the Decisions, one per member per program in the member's `programsAppliedFor`, when it receives `eligibility.determination.created` — Intake holds who applies for what. Eligibility owns both records and evaluates them, in its [state machine](../../blueprint-core/docs/concepts/behavioral-contract-dsl.md). See [Decision 12](decisions/eligibility-0012-who-creates-determination-and-decision-records.md).
+Eligibility creates the Determination when an application is submitted (`intake.application.submitted`). Intake then creates the Decisions, one per member per program in the member's `programsAppliedFor`, when it receives `eligibility.determination.created` — Intake holds who applies for what. Eligibility owns both records and evaluates them, in its [state machine](../../blueprint-core/docs/concepts/behavioral-contract-dsl.md). See [Decision 16](decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.md).
 
 ## What happens during eligibility determination
 
@@ -69,7 +69,7 @@ Key fields:
 
 Not built yet: `householdSnapshot` — point-in-time copy of household-level application data (household composition, shelter costs, utilities, migrant/seasonal worker status, housing type) assembled by Intake when this record is created. Provides the data needed for expedited SNAP screening and household-level program evaluations without a live cross-domain query. See [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
 
-See [Decision 2](decisions/eligibility-0002-determination-entity-model.md), [Decision 12](decisions/eligibility-0012-who-creates-determination-and-decision-records.md), [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
+See [Decision 2](decisions/eligibility-0002-determination-entity-model.md), [Decision 16](decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.md), [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
 
 ### Decision
 
@@ -89,7 +89,7 @@ Not built yet:
 - `memberSnapshot` — point-in-time copy of this member's application data (demographics, income, expenses, assets, employment, health coverage) assembled by Intake when this record is created. Decision links back to its Determination for household-level data when the adapter needs it. See [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
 - `verificationSummary` on the Decision — verification obligation statuses for this member and program; populated by Intake at record creation and refreshed from current Intake data at each evaluate call. The adapter's final determination request has a `verificationSummary`, but nothing fills it. See [Decision 13](decisions/eligibility-0013-application-data-snapshot.md), [Decision 15](decisions/eligibility-0015-evaluation-runs-and-history.md).
 
-See [Decision 2](decisions/eligibility-0002-determination-entity-model.md), [Decision 4](decisions/eligibility-0004-submission-time-electronic-evaluation-scope.md), [Decision 12](decisions/eligibility-0012-who-creates-determination-and-decision-records.md), [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
+See [Decision 2](decisions/eligibility-0002-determination-entity-model.md), [Decision 4](decisions/eligibility-0004-submission-time-electronic-evaluation-scope.md), [Decision 16](decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.md), [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
 
 ## Determination lifecycle
 
@@ -103,7 +103,7 @@ See [Decision 2](decisions/eligibility-0002-determination-entity-model.md), [Dec
 
 ### Key transitions
 
-- **Application submitted → `in_progress`** — Eligibility creates the Determination when it receives `intake.application.submitted`; Intake creates one Decision per member per applied-for program when it receives `eligibility.determination.created`. Expedited SNAP screening begins on each SNAP Decision's creation; Medicaid electronic checks begin on each Medicaid Decision's creation. See [Decision 1](decisions/eligibility-0001-eligibility-trigger-at-submission.md), [Decision 12](decisions/eligibility-0012-who-creates-determination-and-decision-records.md), [Decision 14](decisions/eligibility-0014-evaluation-trigger-alignment.md).
+- **Application submitted → `in_progress`** — Eligibility creates the Determination when it receives `intake.application.submitted`; Intake creates one Decision per member per applied-for program when it receives `eligibility.determination.created`. Expedited SNAP screening begins on each SNAP Decision's creation; Medicaid electronic checks begin on each Medicaid Decision's creation. See [Decision 1](decisions/eligibility-0001-eligibility-trigger-at-submission.md), [Decision 16](decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.md), [Decision 14](decisions/eligibility-0014-evaluation-trigger-alignment.md).
 - **`flag-expedited`** (system only, no state change) — sets `expeditedFlagged` and emits `eligibility.determination.expedited`
 - **Caseworker review completed → final determination** — when Intake signals that review is complete, Eligibility calls the adapter for each Decision still `pending`
 - **`complete`**: `in_progress` → `completed` (system only) — when the last pending Decision reaches a terminal state, the Determination moves to `completed` and `eligibility.determination.completed` is sent. See [Decision 5](decisions/eligibility-0005-all-determined-tracking.md).
@@ -179,10 +179,11 @@ Not built yet: a rules file, `eligibility-rules.yaml`, as a baseline states cust
 | 9 | [Data exchange service call ownership](decisions/eligibility-0009-data-exchange-service-call-ownership.md) | Intake calls verification-oriented services; Eligibility calls determination-oriented services |
 | 10 | [Notice of Action trigger](decisions/eligibility-0010-notice-of-action-trigger.md) | NOA triggered at `intake.application.closed` — fires after all post-determination steps including supervisor approval |
 | 11 | [Eligibility rules engine scope](decisions/eligibility-0011-eligibility-rules-engine-scope.md) | Rules contracts provide a baseline authoring format states customize; adapter-layer evaluation remains available for states with existing rules engines. Not built yet: rules contracts for eligibility. |
-| 12 | [Who creates Determination and Decision records](decisions/eligibility-0012-who-creates-determination-and-decision-records.md) | Intake creates both at submission; Eligibility owns and evaluates them. Built differently: Eligibility creates the Determination, and Intake the Decisions. |
+| 12 | [Who creates Determination and Decision records](decisions/eligibility-0012-who-creates-determination-and-decision-records.md) | Intake creates both at submission; Eligibility owns and evaluates them. Superseded by Decision 16. |
 | 13 | [Application data snapshot](decisions/eligibility-0013-application-data-snapshot.md) | Determination and Decision carry a point-in-time snapshot of application data populated by Intake at creation, refreshed at each evaluate call. Not built yet. |
 | 14 | [Evaluation trigger alignment](decisions/eligibility-0014-evaluation-trigger-alignment.md) | Each submission-time evaluation fires on the event that guarantees its required data exists |
 | 15 | [Evaluation runs and history](decisions/eligibility-0015-evaluation-runs-and-history.md) | Evaluate endpoints support trial and official runs; platform entity lifecycle events provide the audit history. Not built yet: the evaluate endpoints. |
+| 16 | [Eligibility creates the Determination, Intake creates the Decisions](decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.md) | Eligibility creates the Determination on `intake.application.submitted`; Intake creates the Decisions on `eligibility.determination.created` |
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 description: "Separate `role` and `relationship` fields — no vendor conflates them."
-status: accepted
+status: superseded by intake-0020
 ---
 
 # Role vs. relationship on ApplicationMember

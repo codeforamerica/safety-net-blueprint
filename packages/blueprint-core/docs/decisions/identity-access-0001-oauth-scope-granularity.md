@@ -1,6 +1,6 @@
 ---
 description: "Coarse per-domain scopes at IdP; fine-grained enforcement via JWT `permissions` claims"
-status: accepted
+status: superseded by identity-access-0005
 ---
 
 # OAuth scope granularity

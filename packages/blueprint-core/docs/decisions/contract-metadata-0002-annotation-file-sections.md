@@ -1,6 +1,6 @@
 ---
 description: "Three sections map to artifact types: schema, operations, events"
-status: accepted
+status: superseded by contract-metadata-0010
 ---
 
 # Annotation file sections
