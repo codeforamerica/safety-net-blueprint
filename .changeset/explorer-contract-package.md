@@ -2,4 +2,4 @@
 "@codeforamerica/blueprint-explorer": minor
 ---
 
-Before, the explorer built a site from a folder and a `config.yaml`, with `buildSite`, its page exports or `build.js`. Now it's a contract package: a set lists it as a devDependency and gives its settings under `packages:` in `blueprint.yaml`, its generator puts the documentation in the build, and `blueprint-portal --build --release ... --out` adds the mock, Try it, Scenarios, the playground and each release's environment, with each environment's `portal.yaml` (`mock`, `oauth`); `buildSite`, the page exports, `build.js` and `config.yaml` are removed.
+**Breaking:** The Explorer is now a contract package. Where you ran its `build.js` or called its page exports, such as `buildContextMap`, with a `config.yaml`, list it as a dependency of your set and give its settings under `packages:` in `blueprint.yaml`: `blueprint-build` puts the documentation in the build, and `blueprint-portal` adds the mock, Try it, Scenarios, the Playground and each release's environment.

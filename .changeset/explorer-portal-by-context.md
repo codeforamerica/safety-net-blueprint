@@ -2,4 +2,4 @@
 "@codeforamerica/blueprint-explorer": minor
 ---
 
-Before, the explorer's pages were organized by kind of document, each section with its own header and its own list of domains. Now every page about a context has that context's tabs (Overview, Reference, State machines, Events, Rules, Data dictionary), every page has a bar of the site's sections across the top, and a context's Overview has its APIs' descriptions, the scenarios that show it working, the contexts it sends events to or calls, and the files it's made from. (#471)
+Before, the Explorer's pages were organized by kind of document, under a home page of cards. Now the home page is a map of the contexts, and each context has its own tabs, from an Overview of what it holds, needs and depends on to its APIs, events, state machines, rules and docs. (#471)
