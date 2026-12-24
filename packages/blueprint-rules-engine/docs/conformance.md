@@ -42,15 +42,15 @@ The reference implementation in this repository: a CEL evaluator over the compil
 
 | case | graph | outcome | detail |
 |---|---|---|---|
-| every input supplied — complete, and outputs are distinguished from intermediates | eligibility | agrees | — |
-| a declared default is used — placeholder, and it travels to dependents | eligibility | agrees | — |
-| defaults apply per field, not per namespace | eligibility | agrees | — |
-| an unreachable input — missing, naming the path | eligibility | agrees | — |
-| missing accumulates the paths from every unresolved dependency | eligibility | agrees | — |
-| an absent collection is missing, and names itself | eligibility | agrees | — |
-| a null collection is an answer: empty, and placeholder | eligibility | agrees | — |
-| an empty array is a complete answer | eligibility | agrees | — |
-| a wrong-type input errors its dependents and leaves the rest intact | eligibility | agrees | — |
+| every input supplied — complete, and outputs are distinguished from intermediates | shipping | agrees | — |
+| a declared default is used — placeholder, and it travels to dependents | shipping | agrees | — |
+| defaults apply per field, not per namespace | shipping | agrees | — |
+| an unreachable input — missing, naming the path | shipping | agrees | — |
+| missing accumulates the paths from every unresolved dependency | shipping | agrees | — |
+| an absent collection is missing, and names itself | shipping | agrees | — |
+| a null collection is an answer: empty, and placeholder | shipping | agrees | — |
+| an empty array is a complete answer | shipping | agrees | — |
+| a wrong-type input errors its dependents and leaves the rest intact | shipping | agrees | — |
 | an integer input is an integer to the expression | numeric | agrees | — |
 | division between integers truncates | numeric | agrees | — |
 | a number input keeps fractional semantics | numeric | agrees | — |
@@ -108,61 +108,61 @@ The bundle is a Scala.js build artifact rather than an upstream file — Direct 
 ### Notes on this comparison
 
 - **A wrong-type input throws rather than reporting.** The type-error case below reads as *agrees*, but only because the bridge in `tools/fact-graph.js` type-checks inputs before seeding and marks the dependent facts itself. Seeded directly, FactGraph raises `ClassCastException` and the whole evaluation is lost, including the facts that would have resolved. Reporting it as a node instead is a deliberate difference, and the reason the bridge exists.
-- **A list item missing a field is counted as not matching, and the answer marked placeholder.** FactGraph has no node for "any item of a collection", so `exists` is translated as the size of a `Filter`. FactGraph's `Filter` treats an item whose condition is `Incomplete` as `false` — the item is left out — and marks the result a placeholder. So a person with no age is counted as not an adult, provisionally, where the corpus requires `missing`, naming the age to ask for, unless another item already settles the answer. Neither the bridge nor the translation fills the gap: the item is seeded without the field, and the field is declared with no default. This is FactGraph's design, and the corpus differs on purpose: FactGraph's answer can turn out wrong once the field is known.
+- **A list item missing a field is counted as not matching, and the answer marked placeholder.** FactGraph has no node for "any item of a collection", so `exists` is translated as the size of a `Filter`. FactGraph's `Filter` treats an item whose condition is `Incomplete` as `false` — the item is left out — and marks the result a placeholder. So an item with no quantity is counted as not bulk, provisionally, where the corpus requires `missing`, naming the quantity to ask for, unless another item already settles the answer. Neither the bridge nor the translation fills the gap: the item is seeded without the field, and the field is declared with no default. This is FactGraph's design, and the corpus differs on purpose: FactGraph's answer can turn out wrong once the field is known.
 - **Graphs are translated, not authored.** FactGraph reads its own XML dictionary, so each graph is converted by `toFactGraph`. A `cannot express` result means the translation has no equivalent for a construct: FactGraph's node vocabulary has none, as for the `%` operator, or the bridge does not translate it, as for per-item facts, which FactGraph has as collection facts. Either way it is a limit of the comparison, not of the corpus.
 - **This is a development build, not a live instance.** The bundle is Scala.js `fastOptJS` output (7.1 MB), vendored into this repository rather than obtained from a running Direct File deployment. Declared versions upstream are `gov.irs.factgraph:fact-graph:0.1.0-SNAPSHOT` on Scala 3.3.3, exposed to Direct File's client as `@irs/js-factgraph-scala@0.0.1` — neither is a release, and both are constant across the repository's single code commit, so the commit and hash above are the only real identifiers. Running against a real instance would be the stronger comparison.
 
 | case | graph | outcome | detail |
 |---|---|---|---|
-| every input supplied — complete, and outputs are distinguished from intermediates | eligibility | agrees | — |
-| a declared default is used — placeholder, and it travels to dependents | eligibility | agrees | — |
-| defaults apply per field, not per namespace | eligibility | agrees | — |
-| an unreachable input — missing, naming the path | eligibility | agrees | — |
-| missing accumulates the paths from every unresolved dependency | eligibility | differs | `eligible` — required state="missing", value=null, missing=["$.household.income","$.household.members[]"]; produced state="missing", value=null, missing=["$.household.income","$.policy.limit"] |
-| an absent collection is missing, and names itself | eligibility | differs | `hasAdult` — required state="missing", value=null, missing=["$.household.members[]"]; produced state="placeholder", value=false |
-| a null collection is an answer: empty, and placeholder | eligibility | agrees | — |
-| an empty array is a complete answer | eligibility | agrees | — |
-| a wrong-type input errors its dependents and leaves the rest intact | eligibility | agrees | — |
+| every input supplied — complete, and outputs are distinguished from intermediates | shipping | agrees | — |
+| a declared default is used — placeholder, and it travels to dependents | shipping | agrees | — |
+| defaults apply per field, not per namespace | shipping | agrees | — |
+| an unreachable input — missing, naming the path | shipping | agrees | — |
+| missing accumulates the paths from every unresolved dependency | shipping | differs | `bulkDiscount` — required state="missing", value=null, missing=["$.order.subtotal","$.order.items[]"]; produced state="missing", value=null, missing=["$.order.subtotal","$.terms.limit"] |
+| an absent collection is missing, and names itself | shipping | differs | `hasBulkItem` — required state="missing", value=null, missing=["$.order.items[]"]; produced state="placeholder", value=false |
+| a null collection is an answer: empty, and placeholder | shipping | agrees | — |
+| an empty array is a complete answer | shipping | agrees | — |
+| a wrong-type input errors its dependents and leaves the rest intact | shipping | agrees | — |
 | an integer input is an integer to the expression | numeric | agrees | — |
 | division between integers truncates | numeric | differs | `quartered` — required state="complete", value=1; produced state="complete", value=1.75 |
 | a number input keeps fractional semantics | numeric | agrees | — |
 | a wrong-type sub-field errors every fact reading the collection | collection | agrees | — |
 | collection sub-fields read normally when well-typed | collection | agrees | — |
-| an absent collection blocks every fact that reads it | collection | differs | `anyOld` — required state="missing", missing=["$.h.people[]"]; produced state="placeholder", value=false; `anyNamed` — required state="missing", missing=["$.h.people[]"]; produced state="placeholder", value=false |
+| an absent collection blocks every fact that reads it | collection | differs | `anyLarge` — required state="missing", missing=["$.o.items[]"]; produced state="placeholder", value=false; `anyLabeled` — required state="missing", missing=["$.o.items[]"]; produced state="placeholder", value=false |
 | modulo | operators | cannot express | `isOdd`: FactGraph has no modulo operator, so '%' cannot be translated; `remainder`: FactGraph has no modulo operator, so '%' cannot be translated |
 | conditional expression returns either branch | operators | agrees | — |
 | conditional expression takes the false branch | operators | agrees | — |
 | membership against a list literal | operators | agrees | — |
 | membership against a list literal — absent | operators | agrees | — |
-| a timestamp-valued fact is an RFC 3339 string | temporal | cannot express | `submittedAt`: FactGraph has no equivalent for 'timestamp()' on a computed value |
-| a duration-valued fact is decimal seconds | temporal | cannot express | `sinceSubmission`: FactGraph has no equivalent for 'timestamp()' on a computed value |
+| a timestamp-valued fact is an RFC 3339 string | temporal | cannot express | `placedAt`: FactGraph has no equivalent for 'timestamp()' on a computed value |
+| a duration-valued fact is decimal seconds | temporal | cannot express | `sincePlaced`: FactGraph has no equivalent for 'timestamp()' on a computed value |
 | comparing durations yields a plain boolean | temporal | cannot express | `withinWindow`: FactGraph has no equivalent for 'timestamp()' on a computed value |
-| a date input is readable without a conversion | dates | cannot express | `birthYear`: CEL method 'getFullYear' is not translatable to FactGraph |
+| a date input is readable without a conversion | dates | cannot express | `shipYear`: CEL method 'getFullYear' is not translatable to FactGraph |
 | a bare date is read at UTC midnight | dates | agrees | — |
-| a date-time input binds the same way | dates | cannot express | `submittedYear`: CEL method 'getFullYear' is not translatable to FactGraph |
+| a date-time input binds the same way | dates | cannot express | `placedYear`: CEL method 'getFullYear' is not translatable to FactGraph |
 | a boolean default is used — placeholder | booleans | agrees | — |
 | a supplied boolean overrides its default — complete | booleans | agrees | — |
 | and: a known false settles it — complete, whatever the other side | shortCircuit | agrees | — |
-| and: when nothing settles it, every unresolved side is named | shortCircuit | differs | `earningsExempt` — required state="missing", missing=["$.p.hours"]; produced state="missing", value=null, missing=["$.p.hours","$.policy.minHours"] |
+| and: when nothing settles it, every unresolved side is named | shortCircuit | differs | `effortMet` — required state="missing", missing=["$.t.hoursLogged"]; produced state="missing", value=null, missing=["$.t.hoursLogged","$.terms.minHours"] |
 | and: a true side and a defaulted side — placeholder | shortCircuit | agrees | — |
 | or: a known true settles it — complete, whatever the other side | shortCircuit | agrees | — |
 | or: a false and a defaulted false — placeholder | shortCircuit | agrees | — |
-| conditional: an unknown condition is missing | shortCircuit | differs | `band` — required state="missing", missing=["$.p.working"]; produced state="placeholder", value="not working" |
-| and: a defaulted false and an unanswered side — missing | shortCircuit | differs | `defaultSettles` — required state="missing", missing=["$.p.pregnant"]; produced state="missing", value=null, missing=["$.p.student","$.p.pregnant"] |
+| conditional: an unknown condition is missing | shortCircuit | differs | `band` — required state="missing", missing=["$.t.assigned"]; produced state="placeholder", value="unassigned" |
+| and: a defaulted false and an unanswered side — missing | shortCircuit | differs | `defaultSettles` — required state="missing", missing=["$.t.urgent"]; produced state="missing", value=null, missing=["$.t.escalated","$.t.urgent"] |
 | or: a defaulted true settles it even while the other side is unanswered — placeholder | shortCircuit | agrees | — |
-| a field one item does not have is missing, naming that item | itemFields | differs | `anyAdult` — required state="missing", missing=["$.h.people[1].age"]; produced state="placeholder", value=false; `allAdults` — required state="complete", value=false; produced state="placeholder", value=false |
-| another item settles exists, and all | itemFields | differs | `anyAdult` — required state="complete", value=true; produced state="placeholder", value=true; `allAdults` — required state="missing", missing=["$.h.people[1].age"]; produced state="placeholder", value=false |
-| which item comes first does not matter | itemFields | differs | `anyAdult` — required state="complete", value=true; produced state="placeholder", value=true |
+| a field one item does not have is missing, naming that item | itemFields | differs | `anyBulk` — required state="missing", missing=["$.o.items[1].quantity"]; produced state="placeholder", value=false; `allBulk` — required state="complete", value=false; produced state="placeholder", value=false |
+| another item settles exists, and all | itemFields | differs | `anyBulk` — required state="complete", value=true; produced state="placeholder", value=true; `allBulk` — required state="missing", missing=["$.o.items[1].quantity"]; produced state="placeholder", value=false |
+| which item comes first does not matter | itemFields | differs | `anyBulk` — required state="complete", value=true; produced state="placeholder", value=true |
 | an item settled without the field is not missing it | itemFields | agrees | — |
-| an item not settled without the field is missing it | itemFields | differs | `anyAdultOrExempt` — required state="missing", missing=["$.h.people[1].age"]; produced state="placeholder", value=false |
-| a filter over an item it cannot place is missing | itemFields | differs | `adults` — required state="missing", missing=["$.h.people[1].age"]; produced state="placeholder", value=[{"age":30}] |
+| an item not settled without the field is missing it | itemFields | differs | `anyBulkOrExempt` — required state="missing", missing=["$.o.items[1].quantity"]; produced state="placeholder", value=false |
+| a filter over an item it cannot place is missing | itemFields | differs | `bulkItems` — required state="missing", missing=["$.o.items[1].quantity"]; produced state="placeholder", value=[{"quantity":30}] |
 | a per-item fact has one value per item, in the list's order | perItemFacts | cannot express | `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph |
 | per-item facts are computed only for the items the list fact keeps | perItemFacts | cannot express | `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph |
 | an empty list gives per-item facts an empty list, complete | perItemFacts | cannot express | `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph |
 | an item missing an answer leaves only that item unresolved, naming the input | perItemFacts | cannot express | `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph |
 | another item settles a later fact; a fact the unresolved item could change stays missing | perItemFacts | cannot express | `anyMonthQualifies`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph |
 | a default on an item's field fills it, and a result resting on it is a placeholder | perItemFacts | cannot express | `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph |
-| an inner per-item fact nests one list per outer item, and a missing inner answer names the inner input | perItemFacts | cannot express | `reviewMonths[].reviewWeeks[].worked`: the bridge does not translate a per-item fact to FactGraph; `reviewMonths[].everyWeekWorked`: the bridge does not translate a per-item fact to FactGraph |
+| an inner per-item fact nests one list per outer item, and a missing inner answer names the inner input | perItemFacts | cannot express | `reviewMonths[].reviewWeeks[].active`: the bridge does not translate a per-item fact to FactGraph; `reviewMonths[].everyWeekActive`: the bridge does not translate a per-item fact to FactGraph |
 | each unresolved item is named by its own position | perItemFacts | cannot express | `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph |
 | a filtered list names a missing answer at the item's position in the input | perItemFacts | cannot express | `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph |
 | a per-item fact that fails on an item errors only what reads it there | perItemFacts | cannot express | `reviewMonths[].monthsPerYear`: the bridge does not translate a per-item fact to FactGraph; `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph |
@@ -172,12 +172,12 @@ The bundle is a Scala.js build artifact rather than an upstream file — Direct 
 #### missing accumulates the paths from every unresolved dependency
 
 **Outcome:** differs  
-**Detail:** `eligible` — required state="missing", value=null, missing=["$.household.income","$.household.members[]"]; produced state="missing", value=null, missing=["$.household.income","$.policy.limit"]
+**Detail:** `bulkDiscount` — required state="missing", value=null, missing=["$.order.subtotal","$.order.items[]"]; produced state="missing", value=null, missing=["$.order.subtotal","$.terms.limit"]
 
 ```cel
-hasAdult: household.members.exists(m, m.age >= policy.minAge)
-withinLimit: household.income <= policy.limit
-eligible: hasAdult && withinLimit
+hasBulkItem: order.items.exists(i, i.quantity >= terms.minQuantity)
+withinLimit: order.subtotal <= terms.limit
+bulkDiscount: hasBulkItem && withinLimit
 ```
 
 **Why the corpus requires this:** An output blocked on several unresolved inputs must name all of them, so a caller can ask once rather than discovering them one at a time. A path with a declared default is not missing — it resolves to the default — so it must not appear here.
@@ -185,10 +185,10 @@ eligible: hasAdult && withinLimit
 #### an absent collection is missing, and names itself
 
 **Outcome:** differs  
-**Detail:** `hasAdult` — required state="missing", value=null, missing=["$.household.members[]"]; produced state="placeholder", value=false
+**Detail:** `hasBulkItem` — required state="missing", value=null, missing=["$.order.items[]"]; produced state="placeholder", value=false
 
 ```cel
-hasAdult: household.members.exists(m, m.age >= policy.minAge)
+hasBulkItem: order.items.exists(i, i.quantity >= terms.minQuantity)
 ```
 
 **Why the corpus requires this:** Absent means not-yet-asked and must remain a question: a form that asks a step at a time has nothing to ask for if an uncollected list silently reads as empty.
@@ -207,11 +207,11 @@ quartered: m.count / 4
 #### an absent collection blocks every fact that reads it
 
 **Outcome:** differs  
-**Detail:** `anyOld` — required state="missing", missing=["$.h.people[]"]; produced state="placeholder", value=false; `anyNamed` — required state="missing", missing=["$.h.people[]"]; produced state="placeholder", value=false
+**Detail:** `anyLarge` — required state="missing", missing=["$.o.items[]"]; produced state="placeholder", value=false; `anyLabeled` — required state="missing", missing=["$.o.items[]"]; produced state="placeholder", value=false
 
 ```cel
-anyOld: h.people.exists(p, p.age > 60)
-anyNamed: h.people.exists(p, has(p.name))
+anyLarge: o.items.exists(i, i.quantity > 60)
+anyLabeled: o.items.exists(i, has(i.label))
 ```
 
 **Why the corpus requires this:** Same rule as for the first graph: absent is a question, not an empty answer.
@@ -222,8 +222,8 @@ anyNamed: h.people.exists(p, has(p.name))
 **Detail:** `isOdd`: FactGraph has no modulo operator, so '%' cannot be translated; `remainder`: FactGraph has no modulo operator, so '%' cannot be translated
 
 ```cel
-isOdd: h.n % 2 == 1
-remainder: h.n % 4
+isOdd: o.n % 2 == 1
+remainder: o.n % 4
 ```
 
 **Why the corpus requires this:** CEL defines % on integers. A conforming engine must support it.
@@ -231,10 +231,10 @@ remainder: h.n % 4
 #### a timestamp-valued fact is an RFC 3339 string
 
 **Outcome:** cannot express  
-**Detail:** `submittedAt`: FactGraph has no equivalent for 'timestamp()' on a computed value
+**Detail:** `placedAt`: FactGraph has no equivalent for 'timestamp()' on a computed value
 
 ```cel
-submittedAt: timestamp(application.submittedAt)
+placedAt: timestamp(order.placedAt)
 ```
 
 **Why the corpus requires this:** Timestamp and duration are protobuf well-known types, not primitives. Their specified JSON form is part of the output contract: an engine returning its own representation produces results no other engine can read, and values that may not survive serialization at all.
@@ -242,10 +242,10 @@ submittedAt: timestamp(application.submittedAt)
 #### a duration-valued fact is decimal seconds
 
 **Outcome:** cannot express  
-**Detail:** `sinceSubmission`: FactGraph has no equivalent for 'timestamp()' on a computed value
+**Detail:** `sincePlaced`: FactGraph has no equivalent for 'timestamp()' on a computed value
 
 ```cel
-sinceSubmission: timestamp(application.asOf) - timestamp(application.submittedAt)
+sincePlaced: timestamp(order.asOf) - timestamp(order.placedAt)
 ```
 
 **Why the corpus requires this:** Three days between the two timestamps. The `s` suffix and the fractional-digit rules come from the protobuf JSON mapping, so every CEL implementation agrees on them.
@@ -256,7 +256,7 @@ sinceSubmission: timestamp(application.asOf) - timestamp(application.submittedAt
 **Detail:** `withinWindow`: FactGraph has no equivalent for 'timestamp()' on a computed value
 
 ```cel
-withinWindow: timestamp(application.asOf) - timestamp(application.submittedAt) < duration('720h')
+withinWindow: timestamp(order.asOf) - timestamp(order.placedAt) < duration('720h')
 ```
 
 **Why the corpus requires this:** Only a final value needs converting — comparisons and accessors already return primitives.
@@ -264,39 +264,39 @@ withinWindow: timestamp(application.asOf) - timestamp(application.submittedAt) <
 #### a date input is readable without a conversion
 
 **Outcome:** cannot express  
-**Detail:** `birthYear`: CEL method 'getFullYear' is not translatable to FactGraph
+**Detail:** `shipYear`: CEL method 'getFullYear' is not translatable to FactGraph
 
 ```cel
-birthYear: household.applicantDateOfBirth.getFullYear()
+shipYear: parcel.shipDate.getFullYear()
 ```
 
-**Why the corpus requires this:** An input declared `format: date` arrives as `1989-03-13`, which CEL's timestamp() rejects — it is not RFC 3339. A declared temporal input must reach the expression as a timestamp, or a rule cannot compute an age from a birthday written the way the schema recommends writing it.
+**Why the corpus requires this:** An input declared `format: date` arrives as `1989-03-13`, which CEL's timestamp() rejects — it is not RFC 3339. A declared temporal input must reach the expression as a timestamp, or a rule cannot compute a deadline from a ship date written the way the schema recommends writing it.
 
 #### a date-time input binds the same way
 
 **Outcome:** cannot express  
-**Detail:** `submittedYear`: CEL method 'getFullYear' is not translatable to FactGraph
+**Detail:** `placedYear`: CEL method 'getFullYear' is not translatable to FactGraph
 
 ```cel
-submittedYear: application.submittedAt.getFullYear()
+placedYear: order.placedAt.getFullYear()
 ```
 
 #### and: when nothing settles it, every unresolved side is named
 
 **Outcome:** differs  
-**Detail:** `earningsExempt` — required state="missing", missing=["$.p.hours"]; produced state="missing", value=null, missing=["$.p.hours","$.policy.minHours"]
+**Detail:** `effortMet` — required state="missing", missing=["$.t.hoursLogged"]; produced state="missing", value=null, missing=["$.t.hoursLogged","$.terms.minHours"]
 
 ```cel
-earningsExempt: p.working && p.hours >= policy.minHours
+effortMet: t.assigned && t.hoursLogged >= terms.minHours
 ```
 
 #### conditional: an unknown condition is missing
 
 **Outcome:** differs  
-**Detail:** `band` — required state="missing", missing=["$.p.working"]; produced state="placeholder", value="not working"
+**Detail:** `band` — required state="missing", missing=["$.t.assigned"]; produced state="placeholder", value="unassigned"
 
 ```cel
-band: p.working ? 'working' : 'not working'
+band: t.assigned ? 'assigned' : 'unassigned'
 ```
 
 **Why the corpus requires this:** It is not known which branch applies, so there is no answer yet.
@@ -304,34 +304,34 @@ band: p.working ? 'working' : 'not working'
 #### and: a defaulted false and an unanswered side — missing
 
 **Outcome:** differs  
-**Detail:** `defaultSettles` — required state="missing", missing=["$.p.pregnant"]; produced state="missing", value=null, missing=["$.p.student","$.p.pregnant"]
+**Detail:** `defaultSettles` — required state="missing", missing=["$.t.urgent"]; produced state="missing", value=null, missing=["$.t.escalated","$.t.urgent"]
 
 ```cel
-defaultSettles: p.student && p.pregnant
+defaultSettles: t.escalated && t.urgent
 ```
 
-**Why the corpus requires this:** `p.student` defaults to false, which would settle the and; `p.pregnant` is unanswered. The default does not outweigh the unanswered input.
+**Why the corpus requires this:** `t.escalated` defaults to false, which would settle the and; `t.urgent` is unanswered. The default does not outweigh the unanswered input.
 
 #### a field one item does not have is missing, naming that item
 
 **Outcome:** differs  
-**Detail:** `anyAdult` — required state="missing", missing=["$.h.people[1].age"]; produced state="placeholder", value=false; `allAdults` — required state="complete", value=false; produced state="placeholder", value=false
+**Detail:** `anyBulk` — required state="missing", missing=["$.o.items[1].quantity"]; produced state="placeholder", value=false; `allBulk` — required state="complete", value=false; produced state="placeholder", value=false
 
 ```cel
-anyAdult: h.people.exists(p, p.age >= 18)
-allAdults: h.people.all(p, p.age >= 18)
+anyBulk: o.items.exists(i, i.quantity >= 18)
+allBulk: o.items.all(i, i.quantity >= 18)
 ```
 
-**Why the corpus requires this:** Absent is a question, not an error and not a no, inside a list as at the top: a person added before their age is known leaves "is anyone an adult" unanswered when no one else settles it.
+**Why the corpus requires this:** Absent is a question, not an error and not a no, inside a list as at the top: an item added before its quantity is known leaves "is any item bulk" unanswered when no other item settles it.
 
 #### another item settles exists, and all
 
 **Outcome:** differs  
-**Detail:** `anyAdult` — required state="complete", value=true; produced state="placeholder", value=true; `allAdults` — required state="missing", missing=["$.h.people[1].age"]; produced state="placeholder", value=false
+**Detail:** `anyBulk` — required state="complete", value=true; produced state="placeholder", value=true; `allBulk` — required state="missing", missing=["$.o.items[1].quantity"]; produced state="placeholder", value=false
 
 ```cel
-anyAdult: h.people.exists(p, p.age >= 18)
-allAdults: h.people.all(p, p.age >= 18)
+anyBulk: o.items.exists(i, i.quantity >= 18)
+allBulk: o.items.all(i, i.quantity >= 18)
 ```
 
 **Why the corpus requires this:** The unknown item cannot change an answer another item has already decided, so the answer is given.
@@ -339,10 +339,10 @@ allAdults: h.people.all(p, p.age >= 18)
 #### which item comes first does not matter
 
 **Outcome:** differs  
-**Detail:** `anyAdult` — required state="complete", value=true; produced state="placeholder", value=true
+**Detail:** `anyBulk` — required state="complete", value=true; produced state="placeholder", value=true
 
 ```cel
-anyAdult: h.people.exists(p, p.age >= 18)
+anyBulk: o.items.exists(i, i.quantity >= 18)
 ```
 
 **Why the corpus requires this:** The unknown item first and the deciding one second gives the same answer as the other order.
@@ -350,19 +350,19 @@ anyAdult: h.people.exists(p, p.age >= 18)
 #### an item not settled without the field is missing it
 
 **Outcome:** differs  
-**Detail:** `anyAdultOrExempt` — required state="missing", missing=["$.h.people[1].age"]; produced state="placeholder", value=false
+**Detail:** `anyBulkOrExempt` — required state="missing", missing=["$.o.items[1].quantity"]; produced state="placeholder", value=false
 
 ```cel
-anyAdultOrExempt: h.people.exists(p, (has(p.isExempt) && p.isExempt) || p.age >= 18)
+anyBulkOrExempt: o.items.exists(i, (has(i.isExempt) && i.isExempt) || i.quantity >= 18)
 ```
 
 #### a filter over an item it cannot place is missing
 
 **Outcome:** differs  
-**Detail:** `adults` — required state="missing", missing=["$.h.people[1].age"]; produced state="placeholder", value=[{"age":30}]
+**Detail:** `bulkItems` — required state="missing", missing=["$.o.items[1].quantity"]; produced state="placeholder", value=[{"quantity":30}]
 
 ```cel
-adults: h.people.filter(p, p.age >= 18)
+bulkItems: o.items.filter(i, i.quantity >= 18)
 ```
 
 **Why the corpus requires this:** Whether the unknown item belongs in the result is not known, so neither is the result.
@@ -373,12 +373,12 @@ adults: h.people.filter(p, p.age >= 18)
 **Detail:** `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
-reviewMonths[].meetsHours: month.hoursWorked >= constants.monthlyHoursRequired
-reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
+reviewMonths[].meetsHours: month.hoursUsed >= constants.monthlyHoursMinimum
+reviewMonths[].qualifies: month.waived || month.meetsHours
 reviewMonths[].reviewWeeks: month.weeks
-reviewMonths[].reviewWeeks[].worked: week.hours > 0.0
-reviewMonths[].everyWeekWorked: month.reviewWeeks.all(w, w.worked)
+reviewMonths[].reviewWeeks[].active: week.hours > 0.0
+reviewMonths[].everyWeekActive: month.reviewWeeks.all(w, w.active)
 reviewMonths[].monthsPerYear: 12 / month.monthsBefore
 qualifyingMonthCount: size(reviewMonths.filter(m, m.qualifies))
 ```
@@ -391,12 +391,12 @@ qualifyingMonthCount: size(reviewMonths.filter(m, m.qualifies))
 **Detail:** `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
-reviewMonths[].meetsHours: month.hoursWorked >= constants.monthlyHoursRequired
-reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
+reviewMonths[].meetsHours: month.hoursUsed >= constants.monthlyHoursMinimum
+reviewMonths[].qualifies: month.waived || month.meetsHours
 reviewMonths[].reviewWeeks: month.weeks
-reviewMonths[].reviewWeeks[].worked: week.hours > 0.0
-reviewMonths[].everyWeekWorked: month.reviewWeeks.all(w, w.worked)
+reviewMonths[].reviewWeeks[].active: week.hours > 0.0
+reviewMonths[].everyWeekActive: month.reviewWeeks.all(w, w.active)
 reviewMonths[].monthsPerYear: 12 / month.monthsBefore
 qualifyingMonthCount: size(reviewMonths.filter(m, m.qualifies))
 ```
@@ -409,12 +409,12 @@ qualifyingMonthCount: size(reviewMonths.filter(m, m.qualifies))
 **Detail:** `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
-reviewMonths[].meetsHours: month.hoursWorked >= constants.monthlyHoursRequired
-reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
+reviewMonths[].meetsHours: month.hoursUsed >= constants.monthlyHoursMinimum
+reviewMonths[].qualifies: month.waived || month.meetsHours
 reviewMonths[].reviewWeeks: month.weeks
-reviewMonths[].reviewWeeks[].worked: week.hours > 0.0
-reviewMonths[].everyWeekWorked: month.reviewWeeks.all(w, w.worked)
+reviewMonths[].reviewWeeks[].active: week.hours > 0.0
+reviewMonths[].everyWeekActive: month.reviewWeeks.all(w, w.active)
 reviewMonths[].monthsPerYear: 12 / month.monthsBefore
 qualifyingMonthCount: size(reviewMonths.filter(m, m.qualifies))
 ```
@@ -427,9 +427,9 @@ qualifyingMonthCount: size(reviewMonths.filter(m, m.qualifies))
 **Detail:** `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
-reviewMonths[].meetsHours: month.hoursWorked >= constants.monthlyHoursRequired
-reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
+reviewMonths[].meetsHours: month.hoursUsed >= constants.monthlyHoursMinimum
+reviewMonths[].qualifies: month.waived || month.meetsHours
 ```
 
 **Why the corpus requires this:** One month without its hours does not unsettle the months that have theirs, and the missing path is the input the answer goes in, traced through the list fact.
@@ -440,12 +440,12 @@ reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
 **Detail:** `anyMonthQualifies`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
-reviewMonths[].meetsHours: month.hoursWorked >= constants.monthlyHoursRequired
-reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
+reviewMonths[].meetsHours: month.hoursUsed >= constants.monthlyHoursMinimum
+reviewMonths[].qualifies: month.waived || month.meetsHours
 reviewMonths[].reviewWeeks: month.weeks
-reviewMonths[].reviewWeeks[].worked: week.hours > 0.0
-reviewMonths[].everyWeekWorked: month.reviewWeeks.all(w, w.worked)
+reviewMonths[].reviewWeeks[].active: week.hours > 0.0
+reviewMonths[].everyWeekActive: month.reviewWeeks.all(w, w.active)
 reviewMonths[].monthsPerYear: 12 / month.monthsBefore
 anyMonthQualifies: reviewMonths.exists(m, m.qualifies)
 qualifyingMonthCount: size(reviewMonths.filter(m, m.qualifies))
@@ -459,9 +459,9 @@ qualifyingMonthCount: size(reviewMonths.filter(m, m.qualifies))
 **Detail:** `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
-reviewMonths[].meetsHours: month.hoursWorked >= constants.monthlyHoursRequired
-reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
+reviewMonths[].meetsHours: month.hoursUsed >= constants.monthlyHoursMinimum
+reviewMonths[].qualifies: month.waived || month.meetsHours
 ```
 
 **Why the corpus requires this:** Defaults work inside a list as at the top: the month is judged, but the answer is marked as resting on an assumption, unless something else settles it.
@@ -469,13 +469,13 @@ reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
 #### an inner per-item fact nests one list per outer item, and a missing inner answer names the inner input
 
 **Outcome:** cannot express  
-**Detail:** `reviewMonths[].reviewWeeks[].worked`: the bridge does not translate a per-item fact to FactGraph; `reviewMonths[].everyWeekWorked`: the bridge does not translate a per-item fact to FactGraph
+**Detail:** `reviewMonths[].reviewWeeks[].active`: the bridge does not translate a per-item fact to FactGraph; `reviewMonths[].everyWeekActive`: the bridge does not translate a per-item fact to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
 reviewMonths[].reviewWeeks: month.weeks
-reviewMonths[].reviewWeeks[].worked: week.hours > 0.0
-reviewMonths[].everyWeekWorked: month.reviewWeeks.all(w, w.worked)
+reviewMonths[].reviewWeeks[].active: week.hours > 0.0
+reviewMonths[].everyWeekActive: month.reviewWeeks.all(w, w.active)
 ```
 
 **Why the corpus requires this:** Weeks within months: each week is judged on its own, an unanswered week leaves only itself and its month unresolved, and another month can still settle the answer for the whole list.
@@ -486,9 +486,9 @@ reviewMonths[].everyWeekWorked: month.reviewWeeks.all(w, w.worked)
 **Detail:** `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
-reviewMonths[].meetsHours: month.hoursWorked >= constants.monthlyHoursRequired
-reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
+reviewMonths[].meetsHours: month.hoursUsed >= constants.monthlyHoursMinimum
+reviewMonths[].qualifies: month.waived || month.meetsHours
 ```
 
 **Why the corpus requires this:** Two months each lack an answer; each is named, so a caller knows which month to ask about.
@@ -499,9 +499,9 @@ reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
 **Detail:** `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
-reviewMonths[].meetsHours: month.hoursWorked >= constants.monthlyHoursRequired
-reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
+reviewMonths[].meetsHours: month.hoursUsed >= constants.monthlyHoursMinimum
+reviewMonths[].qualifies: month.waived || month.meetsHours
 ```
 
 **Why the corpus requires this:** The list fact keeps only the month just before, which was entered third. Its result is the only entry in the value, and the missing path points at that month in the input.
@@ -512,13 +512,13 @@ reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
 **Detail:** `reviewMonths[].monthsPerYear`: the bridge does not translate a per-item fact to FactGraph; `reviewMonths[].qualifies`: the bridge does not translate a per-item fact to FactGraph; `qualifyingMonthCount`: reads 'reviewMonths', a list fact with per-item facts, which the bridge does not translate to FactGraph
 
 ```cel
-reviewMonths: h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months
+reviewMonths: c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months
 reviewMonths[].monthsPerYear: 12 / month.monthsBefore
-reviewMonths[].meetsHours: month.hoursWorked >= constants.monthlyHoursRequired
-reviewMonths[].qualifies: month.hadMedicare || month.meetsHours
+reviewMonths[].meetsHours: month.hoursUsed >= constants.monthlyHoursMinimum
+reviewMonths[].qualifies: month.waived || month.meetsHours
 reviewMonths[].reviewWeeks: month.weeks
-reviewMonths[].reviewWeeks[].worked: week.hours > 0.0
-reviewMonths[].everyWeekWorked: month.reviewWeeks.all(w, w.worked)
+reviewMonths[].reviewWeeks[].active: week.hours > 0.0
+reviewMonths[].everyWeekActive: month.reviewWeeks.all(w, w.active)
 qualifyingMonthCount: size(reviewMonths.filter(m, m.qualifies))
 ```
 

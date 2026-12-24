@@ -5,60 +5,60 @@
   "howToRead": {
     "case": "Each case names a graph from `graphs`, the inputs to evaluate it against, and the nodes the engine must produce, keyed by fact name.",
     "partial": "Only the fields an expectation lists are asserted. A case can pin a state without committing to a value, need not name every fact, and adding a field to the node shape later does not invalidate the corpus.",
-    "missing": "Compared as a set. The order of paths is not part of the contract. A path into a list names the item by its position in the input, counting from 0: `$.h.people[1].age` is the second person's age. A list that is absent altogether is named without a position: `$.h.people[]`.",
+    "missing": "Compared as a set. The order of paths is not part of the contract. A path into a list names the item by its position in the input, counting from 0: `$.o.items[1].quantity` is the second item's quantity. A list that is absent altogether is named without a position: `$.o.items[]`.",
     "messageIncludes": "A substring check. Exact error wording is not part of the contract; naming the offending path or type is.",
     "note": "Explains what the case is pinning and why it matters.",
     "perItem": "A fact at `list[].name` is computed once for each item of the list fact `list`, which names its items with `as`. Its node's `value` has one entry per item, in the list's order, null where that item is unresolved; `state` and `missing` are as for any fact. A fact on an inner list nests the same way, one list per outer item. When a list fact's items are an input's items — the input itself, a filter of it, or a conditional whose branches are both — a missing answer on an item is reported at that input's path, at the item's position in the input; otherwise at the list fact's path."
   },
   "graphs": {
-    "eligibility": {
+    "shipping": {
       "$schema": "https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml",
-      "domain": "eligibility",
+      "domain": "shipping",
       "ruleset": "conformance",
       "outputs": [
-        "eligible"
+        "bulkDiscount"
       ],
       "inputs": {
-        "$.household.members[]": {
+        "$.order.items[]": {
           "type": "array"
         },
-        "$.household.members[].age": {
+        "$.order.items[].quantity": {
           "type": "integer"
         },
-        "$.household.income": {
+        "$.order.subtotal": {
           "type": "integer"
         },
-        "$.policy.limit": {
+        "$.terms.limit": {
           "type": "integer",
           "default": 1500
         },
-        "$.policy.minAge": {
+        "$.terms.minQuantity": {
           "type": "integer",
           "default": 18
         }
       },
       "facts": {
-        "hasAdult": {
-          "expression": "household.members.exists(m, m.age >= policy.minAge)"
+        "hasBulkItem": {
+          "expression": "order.items.exists(i, i.quantity >= terms.minQuantity)"
         },
         "withinLimit": {
-          "expression": "household.income <= policy.limit"
+          "expression": "order.subtotal <= terms.limit"
         },
-        "eligible": {
-          "expression": "hasAdult && withinLimit"
+        "bulkDiscount": {
+          "expression": "hasBulkItem && withinLimit"
         }
       },
       "dependencies": {
-        "hasAdult": [
-          "$.household.members[]",
-          "$.policy.minAge"
+        "hasBulkItem": [
+          "$.order.items[]",
+          "$.terms.minQuantity"
         ],
         "withinLimit": [
-          "$.household.income",
-          "$.policy.limit"
+          "$.order.subtotal",
+          "$.terms.limit"
         ],
-        "eligible": [
-          "hasAdult",
+        "bulkDiscount": [
+          "hasBulkItem",
           "withinLimit"
         ]
       }
@@ -102,34 +102,34 @@
     },
     "collection": {
       "outputs": [
-        "anyOld",
-        "anyNamed"
+        "anyLarge",
+        "anyLabeled"
       ],
       "inputs": {
-        "$.h.people[]": {
+        "$.o.items[]": {
           "type": "array"
         },
-        "$.h.people[].age": {
+        "$.o.items[].quantity": {
           "type": "integer"
         },
-        "$.h.people[].name": {
+        "$.o.items[].label": {
           "type": "string"
         }
       },
       "facts": {
-        "anyOld": {
-          "expression": "h.people.exists(p, p.age > 60)"
+        "anyLarge": {
+          "expression": "o.items.exists(i, i.quantity > 60)"
         },
-        "anyNamed": {
-          "expression": "h.people.exists(p, has(p.name))"
+        "anyLabeled": {
+          "expression": "o.items.exists(i, has(i.label))"
         }
       },
       "dependencies": {
-        "anyOld": [
-          "$.h.people[]"
+        "anyLarge": [
+          "$.o.items[]"
         ],
-        "anyNamed": [
-          "$.h.people[]"
+        "anyLabeled": [
+          "$.o.items[]"
         ]
       }
     },
@@ -141,125 +141,125 @@
         "inSet"
       ],
       "inputs": {
-        "$.h.n": {
+        "$.o.n": {
           "type": "integer"
         },
-        "$.h.flag": {
+        "$.o.flag": {
           "type": "boolean"
         }
       },
       "facts": {
         "isOdd": {
-          "expression": "h.n % 2 == 1"
+          "expression": "o.n % 2 == 1"
         },
         "remainder": {
-          "expression": "h.n % 4"
+          "expression": "o.n % 4"
         },
         "band": {
-          "expression": "h.flag ? \"high\" : \"low\""
+          "expression": "o.flag ? \"high\" : \"low\""
         },
         "inSet": {
-          "expression": "h.n in [1, 3, 5]"
+          "expression": "o.n in [1, 3, 5]"
         }
       },
       "dependencies": {
         "isOdd": [
-          "$.h.n"
+          "$.o.n"
         ],
         "remainder": [
-          "$.h.n"
+          "$.o.n"
         ],
         "band": [
-          "$.h.flag"
+          "$.o.flag"
         ],
         "inSet": [
-          "$.h.n"
+          "$.o.n"
         ]
       }
     },
     "temporal": {
       "outputs": [
-        "submittedAt",
-        "sinceSubmission",
+        "placedAt",
+        "sincePlaced",
         "withinWindow"
       ],
       "inputs": {
-        "$.application.submittedAt": {
+        "$.order.placedAt": {
           "type": "string",
           "format": "date-time"
         },
-        "$.application.asOf": {
+        "$.order.asOf": {
           "type": "string",
           "format": "date-time"
         }
       },
       "facts": {
-        "submittedAt": {
-          "expression": "timestamp(application.submittedAt)"
+        "placedAt": {
+          "expression": "timestamp(order.placedAt)"
         },
-        "sinceSubmission": {
-          "expression": "timestamp(application.asOf) - timestamp(application.submittedAt)"
+        "sincePlaced": {
+          "expression": "timestamp(order.asOf) - timestamp(order.placedAt)"
         },
         "withinWindow": {
-          "expression": "timestamp(application.asOf) - timestamp(application.submittedAt) < duration('720h')"
+          "expression": "timestamp(order.asOf) - timestamp(order.placedAt) < duration('720h')"
         }
       },
       "dependencies": {
-        "submittedAt": [
-          "$.application.submittedAt"
+        "placedAt": [
+          "$.order.placedAt"
         ],
-        "sinceSubmission": [
-          "$.application.submittedAt",
-          "$.application.asOf"
+        "sincePlaced": [
+          "$.order.placedAt",
+          "$.order.asOf"
         ],
         "withinWindow": [
-          "$.application.submittedAt",
-          "$.application.asOf"
+          "$.order.placedAt",
+          "$.order.asOf"
         ]
       }
     },
     "dates": {
       "outputs": [
-        "birthYear",
-        "bornBefore2009",
-        "submittedYear"
+        "shipYear",
+        "shippedBefore2009",
+        "placedYear"
       ],
       "inputs": {
-        "$.household.applicantDateOfBirth": {
+        "$.parcel.shipDate": {
           "type": "string",
           "format": "date"
         },
-        "$.application.submittedAt": {
+        "$.order.placedAt": {
           "type": "string",
           "format": "date-time"
         }
       },
       "facts": {
-        "birthYear": {
-          "expression": "household.applicantDateOfBirth.getFullYear()"
+        "shipYear": {
+          "expression": "parcel.shipDate.getFullYear()"
         },
-        "bornBefore2009": {
-          "expression": "household.applicantDateOfBirth < timestamp('2009-01-01T00:00:00Z')"
+        "shippedBefore2009": {
+          "expression": "parcel.shipDate < timestamp('2009-01-01T00:00:00Z')"
         },
-        "submittedYear": {
-          "expression": "application.submittedAt.getFullYear()"
+        "placedYear": {
+          "expression": "order.placedAt.getFullYear()"
         }
       },
       "dependencies": {
-        "birthYear": [
-          "$.household.applicantDateOfBirth"
+        "shipYear": [
+          "$.parcel.shipDate"
         ],
-        "bornBefore2009": [
-          "$.household.applicantDateOfBirth"
+        "shippedBefore2009": [
+          "$.parcel.shipDate"
         ],
-        "submittedYear": [
-          "$.application.submittedAt"
+        "placedYear": [
+          "$.order.placedAt"
         ]
       }
     },
     "booleans": {
       "$schema": "https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml",
-      "domain": "eligibility",
+      "domain": "shipping",
       "ruleset": "conformance",
       "outputs": [
         "answer"
@@ -287,122 +287,122 @@
     },
     "shortCircuit": {
       "$schema": "https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml",
-      "domain": "eligibility",
+      "domain": "shipping",
       "ruleset": "conformance",
       "outputs": [
-        "earningsExempt",
-        "anyExempt",
+        "effortMet",
+        "prioritized",
         "band",
         "defaultSettles",
         "defaultSettlesOr"
       ],
       "inputs": {
-        "$.p.working": {
+        "$.t.assigned": {
           "type": "boolean"
         },
-        "$.p.hours": {
+        "$.t.hoursLogged": {
           "type": "integer"
         },
-        "$.p.pregnant": {
+        "$.t.urgent": {
           "type": "boolean"
         },
-        "$.p.student": {
+        "$.t.escalated": {
           "type": "boolean",
           "default": false
         },
-        "$.policy.minHours": {
+        "$.terms.minHours": {
           "type": "integer",
           "default": 30
         },
-        "$.p.carer": {
+        "$.t.billable": {
           "type": "boolean",
           "default": true
         }
       },
       "facts": {
-        "earningsExempt": {
-          "expression": "p.working && p.hours >= policy.minHours"
+        "effortMet": {
+          "expression": "t.assigned && t.hoursLogged >= terms.minHours"
         },
-        "anyExempt": {
-          "expression": "p.pregnant || p.student"
+        "prioritized": {
+          "expression": "t.urgent || t.escalated"
         },
         "band": {
-          "expression": "p.working ? 'working' : 'not working'"
+          "expression": "t.assigned ? 'assigned' : 'unassigned'"
         },
         "defaultSettles": {
-          "expression": "p.student && p.pregnant"
+          "expression": "t.escalated && t.urgent"
         },
         "defaultSettlesOr": {
-          "expression": "p.carer || p.pregnant"
+          "expression": "t.billable || t.urgent"
         }
       },
       "dependencies": {
-        "earningsExempt": [
-          "$.p.working",
-          "$.p.hours",
-          "$.policy.minHours"
+        "effortMet": [
+          "$.t.assigned",
+          "$.t.hoursLogged",
+          "$.terms.minHours"
         ],
-        "anyExempt": [
-          "$.p.pregnant",
-          "$.p.student"
+        "prioritized": [
+          "$.t.urgent",
+          "$.t.escalated"
         ],
         "band": [
-          "$.p.working"
+          "$.t.assigned"
         ],
         "defaultSettles": [
-          "$.p.student",
-          "$.p.pregnant"
+          "$.t.escalated",
+          "$.t.urgent"
         ],
         "defaultSettlesOr": [
-          "$.p.carer",
-          "$.p.pregnant"
+          "$.t.billable",
+          "$.t.urgent"
         ]
       }
     },
     "itemFields": {
       "outputs": [
-        "anyAdult",
-        "allAdults",
-        "anyAdultOrExempt",
-        "adults"
+        "anyBulk",
+        "allBulk",
+        "anyBulkOrExempt",
+        "bulkItems"
       ],
       "inputs": {
-        "$.h.people[]": {
+        "$.o.items[]": {
           "type": "array"
         },
-        "$.h.people[].age": {
+        "$.o.items[].quantity": {
           "type": "integer"
         },
-        "$.h.people[].isExempt": {
+        "$.o.items[].isExempt": {
           "type": "boolean"
         }
       },
       "facts": {
-        "anyAdult": {
-          "expression": "h.people.exists(p, p.age >= 18)"
+        "anyBulk": {
+          "expression": "o.items.exists(i, i.quantity >= 18)"
         },
-        "allAdults": {
-          "expression": "h.people.all(p, p.age >= 18)"
+        "allBulk": {
+          "expression": "o.items.all(i, i.quantity >= 18)"
         },
-        "anyAdultOrExempt": {
-          "expression": "h.people.exists(p, (has(p.isExempt) && p.isExempt) || p.age >= 18)"
+        "anyBulkOrExempt": {
+          "expression": "o.items.exists(i, (has(i.isExempt) && i.isExempt) || i.quantity >= 18)"
         },
-        "adults": {
-          "expression": "h.people.filter(p, p.age >= 18)"
+        "bulkItems": {
+          "expression": "o.items.filter(i, i.quantity >= 18)"
         }
       },
       "dependencies": {
-        "anyAdult": [
-          "$.h.people[]"
+        "anyBulk": [
+          "$.o.items[]"
         ],
-        "allAdults": [
-          "$.h.people[]"
+        "allBulk": [
+          "$.o.items[]"
         ],
-        "anyAdultOrExempt": [
-          "$.h.people[]"
+        "anyBulkOrExempt": [
+          "$.o.items[]"
         ],
-        "adults": [
-          "$.h.people[]"
+        "bulkItems": [
+          "$.o.items[]"
         ]
       }
     },
@@ -410,60 +410,60 @@
       "formatVersion": "1.1",
       "outputs": [
         "reviewMonths[].qualifies",
-        "reviewMonths[].reviewWeeks[].worked",
-        "reviewMonths[].everyWeekWorked",
+        "reviewMonths[].reviewWeeks[].active",
+        "reviewMonths[].everyWeekActive",
         "qualifyingMonthCount",
         "anyMonthQualifies"
       ],
       "inputs": {
-        "$.h.kind": {
+        "$.c.kind": {
           "type": "string"
         },
-        "$.h.months[]": {
+        "$.c.months[]": {
           "type": "array"
         },
-        "$.h.months[].monthsBefore": {
+        "$.c.months[].monthsBefore": {
           "type": "integer"
         },
-        "$.h.months[].hadMedicare": {
+        "$.c.months[].waived": {
           "type": "boolean",
           "default": false
         },
-        "$.h.months[].hoursWorked": {
+        "$.c.months[].hoursUsed": {
           "type": "number"
         },
-        "$.h.months[].weeks[]": {
+        "$.c.months[].weeks[]": {
           "type": "array"
         },
-        "$.h.months[].weeks[].hours": {
+        "$.c.months[].weeks[].hours": {
           "type": "number"
         }
       },
       "constants": {
-        "monthlyHoursRequired": {
+        "monthlyHoursMinimum": {
           "value": 80
         }
       },
       "facts": {
         "reviewMonths": {
-          "expression": "h.kind == 'application' ? h.months.filter(m, m.monthsBefore <= 1) : h.months",
+          "expression": "c.kind == 'trial' ? c.months.filter(m, m.monthsBefore <= 1) : c.months",
           "as": "month"
         },
         "reviewMonths[].meetsHours": {
-          "expression": "month.hoursWorked >= constants.monthlyHoursRequired"
+          "expression": "month.hoursUsed >= constants.monthlyHoursMinimum"
         },
         "reviewMonths[].qualifies": {
-          "expression": "month.hadMedicare || month.meetsHours"
+          "expression": "month.waived || month.meetsHours"
         },
         "reviewMonths[].reviewWeeks": {
           "expression": "month.weeks",
           "as": "week"
         },
-        "reviewMonths[].reviewWeeks[].worked": {
+        "reviewMonths[].reviewWeeks[].active": {
           "expression": "week.hours > 0.0"
         },
-        "reviewMonths[].everyWeekWorked": {
-          "expression": "month.reviewWeeks.all(w, w.worked)"
+        "reviewMonths[].everyWeekActive": {
+          "expression": "month.reviewWeeks.all(w, w.active)"
         },
         "qualifyingMonthCount": {
           "expression": "size(reviewMonths.filter(m, m.qualifies))"
@@ -477,8 +477,8 @@
       },
       "dependencies": {
         "reviewMonths": [
-          "$.h.kind",
-          "$.h.months[]"
+          "$.c.kind",
+          "$.c.months[]"
         ],
         "reviewMonths[].meetsHours": [
           "reviewMonths"
@@ -490,21 +490,21 @@
         "reviewMonths[].reviewWeeks": [
           "reviewMonths"
         ],
-        "reviewMonths[].reviewWeeks[].worked": [
+        "reviewMonths[].reviewWeeks[].active": [
           "reviewMonths[].reviewWeeks"
         ],
-        "reviewMonths[].everyWeekWorked": [
+        "reviewMonths[].everyWeekActive": [
           "reviewMonths",
           "reviewMonths[].reviewWeeks",
-          "reviewMonths[].reviewWeeks[].worked"
+          "reviewMonths[].reviewWeeks[].active"
         ],
         "qualifyingMonthCount": [
           "reviewMonths",
           "reviewMonths[].meetsHours",
           "reviewMonths[].qualifies",
           "reviewMonths[].reviewWeeks",
-          "reviewMonths[].reviewWeeks[].worked",
-          "reviewMonths[].everyWeekWorked",
+          "reviewMonths[].reviewWeeks[].active",
+          "reviewMonths[].everyWeekActive",
           "reviewMonths[].monthsPerYear"
         ],
         "anyMonthQualifies": [
@@ -512,8 +512,8 @@
           "reviewMonths[].meetsHours",
           "reviewMonths[].qualifies",
           "reviewMonths[].reviewWeeks",
-          "reviewMonths[].reviewWeeks[].worked",
-          "reviewMonths[].everyWeekWorked",
+          "reviewMonths[].reviewWeeks[].active",
+          "reviewMonths[].everyWeekActive",
           "reviewMonths[].monthsPerYear"
         ],
         "reviewMonths[].monthsPerYear": [
@@ -525,23 +525,23 @@
   "cases": [
     {
       "name": "every input supplied — complete, and outputs are distinguished from intermediates",
-      "graph": "eligibility",
+      "graph": "shipping",
       "inputs": {
-        "household": {
-          "members": [
+        "order": {
+          "items": [
             {
-              "age": 30
+              "quantity": 30
             }
           ],
-          "income": 100
+          "subtotal": 100
         },
-        "policy": {
+        "terms": {
           "limit": 2000,
-          "minAge": 18
+          "minQuantity": 18
         }
       },
       "expect": {
-        "hasAdult": {
+        "hasBulkItem": {
           "type": "intermediate",
           "state": "complete",
           "value": true
@@ -551,7 +551,7 @@
           "state": "complete",
           "value": true
         },
-        "eligible": {
+        "bulkDiscount": {
           "type": "output",
           "state": "complete",
           "value": true
@@ -560,20 +560,20 @@
     },
     {
       "name": "a declared default is used — placeholder, and it travels to dependents",
-      "graph": "eligibility",
-      "note": "Neither policy value is supplied, so both facts read a default and the output computed from them is a placeholder too.",
+      "graph": "shipping",
+      "note": "Neither terms value is supplied, so both facts read a default and the output computed from them is a placeholder too.",
       "inputs": {
-        "household": {
-          "members": [
+        "order": {
+          "items": [
             {
-              "age": 30
+              "quantity": 30
             }
           ],
-          "income": 100
+          "subtotal": 100
         }
       },
       "expect": {
-        "hasAdult": {
+        "hasBulkItem": {
           "state": "placeholder",
           "value": true
         },
@@ -581,7 +581,7 @@
           "state": "placeholder",
           "value": true
         },
-        "eligible": {
+        "bulkDiscount": {
           "state": "placeholder",
           "value": true
         }
@@ -589,18 +589,18 @@
     },
     {
       "name": "defaults apply per field, not per namespace",
-      "graph": "eligibility",
-      "note": "policy.limit is supplied and policy.minAge is not. Supplying part of a namespace must not suppress defaults for the rest of it — withinLimit is complete while hasAdult is a placeholder.",
+      "graph": "shipping",
+      "note": "terms.limit is supplied and terms.minQuantity is not. Supplying part of a namespace must not suppress defaults for the rest of it — withinLimit is complete while hasBulkItem is a placeholder.",
       "inputs": {
-        "household": {
-          "members": [
+        "order": {
+          "items": [
             {
-              "age": 30
+              "quantity": 30
             }
           ],
-          "income": 100
+          "subtotal": 100
         },
-        "policy": {
+        "terms": {
           "limit": 2000
         }
       },
@@ -609,11 +609,11 @@
           "state": "complete",
           "value": true
         },
-        "hasAdult": {
+        "hasBulkItem": {
           "state": "placeholder",
           "value": true
         },
-        "eligible": {
+        "bulkDiscount": {
           "state": "placeholder",
           "value": true
         }
@@ -621,18 +621,18 @@
     },
     {
       "name": "an unreachable input — missing, naming the path",
-      "graph": "eligibility",
+      "graph": "shipping",
       "inputs": {
-        "household": {
-          "members": [
+        "order": {
+          "items": [
             {
-              "age": 30
+              "quantity": 30
             }
           ]
         },
-        "policy": {
+        "terms": {
           "limit": 2000,
-          "minAge": 18
+          "minQuantity": 18
         }
       },
       "expect": {
@@ -640,10 +640,10 @@
           "state": "missing",
           "value": null,
           "missing": [
-            "$.household.income"
+            "$.order.subtotal"
           ]
         },
-        "hasAdult": {
+        "hasBulkItem": {
           "state": "complete",
           "value": true
         }
@@ -651,15 +651,15 @@
     },
     {
       "name": "missing accumulates the paths from every unresolved dependency",
-      "graph": "eligibility",
+      "graph": "shipping",
       "inputs": {},
       "expect": {
-        "eligible": {
+        "bulkDiscount": {
           "state": "missing",
           "value": null,
           "missing": [
-            "$.household.income",
-            "$.household.members[]"
+            "$.order.subtotal",
+            "$.order.items[]"
           ]
         }
       },
@@ -667,22 +667,22 @@
     },
     {
       "name": "an absent collection is missing, and names itself",
-      "graph": "eligibility",
+      "graph": "shipping",
       "inputs": {
-        "household": {
-          "income": 100
+        "order": {
+          "subtotal": 100
         },
-        "policy": {
+        "terms": {
           "limit": 2000,
-          "minAge": 18
+          "minQuantity": 18
         }
       },
       "expect": {
-        "hasAdult": {
+        "hasBulkItem": {
           "state": "missing",
           "value": null,
           "missing": [
-            "$.household.members[]"
+            "$.order.items[]"
           ]
         }
       },
@@ -690,20 +690,20 @@
     },
     {
       "name": "a null collection is an answer: empty, and placeholder",
-      "graph": "eligibility",
+      "graph": "shipping",
       "note": "Null means asked-and-none. The fact resolves rather than blocking.",
       "inputs": {
-        "household": {
-          "members": null,
-          "income": 100
+        "order": {
+          "items": null,
+          "subtotal": 100
         },
-        "policy": {
+        "terms": {
           "limit": 2000,
-          "minAge": 18
+          "minQuantity": 18
         }
       },
       "expect": {
-        "hasAdult": {
+        "hasBulkItem": {
           "state": "placeholder",
           "value": false
         }
@@ -711,23 +711,23 @@
     },
     {
       "name": "an empty array is a complete answer",
-      "graph": "eligibility",
+      "graph": "shipping",
       "inputs": {
-        "household": {
-          "members": [],
-          "income": 100
+        "order": {
+          "items": [],
+          "subtotal": 100
         },
-        "policy": {
+        "terms": {
           "limit": 2000,
-          "minAge": 18
+          "minQuantity": 18
         }
       },
       "expect": {
-        "hasAdult": {
+        "hasBulkItem": {
           "state": "complete",
           "value": false
         },
-        "eligible": {
+        "bulkDiscount": {
           "state": "complete",
           "value": false
         }
@@ -735,19 +735,19 @@
     },
     {
       "name": "a wrong-type input errors its dependents and leaves the rest intact",
-      "graph": "eligibility",
+      "graph": "shipping",
       "inputs": {
-        "household": {
-          "members": [
+        "order": {
+          "items": [
             {
-              "age": 30
+              "quantity": 30
             }
           ],
-          "income": "not-a-number"
+          "subtotal": "not-a-number"
         },
-        "policy": {
+        "terms": {
           "limit": 2000,
-          "minAge": 18
+          "minQuantity": 18
         }
       },
       "expect": {
@@ -756,11 +756,11 @@
           "value": null,
           "messageIncludes": "expected integer"
         },
-        "eligible": {
+        "bulkDiscount": {
           "state": "error",
           "value": null
         },
-        "hasAdult": {
+        "hasBulkItem": {
           "state": "complete",
           "value": true
         }
@@ -822,22 +822,22 @@
       "graph": "collection",
       "note": "One bad item taints the collection rather than being skipped: a rule cannot give a trustworthy answer over data it could not read.",
       "inputs": {
-        "h": {
-          "people": [
+        "o": {
+          "items": [
             {
-              "age": "seventy",
-              "name": "A"
+              "quantity": "seventy",
+              "label": "A"
             }
           ]
         }
       },
       "expect": {
-        "anyOld": {
+        "anyLarge": {
           "state": "error",
           "value": null,
-          "messageIncludes": "$.h.people[]"
+          "messageIncludes": "$.o.items[]"
         },
-        "anyNamed": {
+        "anyLabeled": {
           "state": "error",
           "value": null
         }
@@ -847,21 +847,21 @@
       "name": "collection sub-fields read normally when well-typed",
       "graph": "collection",
       "inputs": {
-        "h": {
-          "people": [
+        "o": {
+          "items": [
             {
-              "age": 70,
-              "name": "A"
+              "quantity": 70,
+              "label": "A"
             }
           ]
         }
       },
       "expect": {
-        "anyOld": {
+        "anyLarge": {
           "state": "complete",
           "value": true
         },
-        "anyNamed": {
+        "anyLabeled": {
           "state": "complete",
           "value": true
         }
@@ -871,19 +871,19 @@
       "name": "an absent collection blocks every fact that reads it",
       "graph": "collection",
       "inputs": {
-        "h": {}
+        "o": {}
       },
       "expect": {
-        "anyOld": {
+        "anyLarge": {
           "state": "missing",
           "missing": [
-            "$.h.people[]"
+            "$.o.items[]"
           ]
         },
-        "anyNamed": {
+        "anyLabeled": {
           "state": "missing",
           "missing": [
-            "$.h.people[]"
+            "$.o.items[]"
           ]
         }
       },
@@ -894,7 +894,7 @@
       "graph": "operators",
       "note": "CEL defines % on integers. A conforming engine must support it.",
       "inputs": {
-        "h": {
+        "o": {
           "n": 7,
           "flag": true
         }
@@ -915,7 +915,7 @@
       "graph": "operators",
       "note": "A ternary may return any type, not only a boolean.",
       "inputs": {
-        "h": {
+        "o": {
           "n": 7,
           "flag": true
         }
@@ -931,7 +931,7 @@
       "name": "conditional expression takes the false branch",
       "graph": "operators",
       "inputs": {
-        "h": {
+        "o": {
           "n": 7,
           "flag": false
         }
@@ -947,7 +947,7 @@
       "name": "membership against a list literal",
       "graph": "operators",
       "inputs": {
-        "h": {
+        "o": {
           "n": 3,
           "flag": true
         }
@@ -963,7 +963,7 @@
       "name": "membership against a list literal — absent",
       "graph": "operators",
       "inputs": {
-        "h": {
+        "o": {
           "n": 7,
           "flag": true
         }
@@ -980,13 +980,13 @@
       "graph": "temporal",
       "note": "Timestamp and duration are protobuf well-known types, not primitives. Their specified JSON form is part of the output contract: an engine returning its own representation produces results no other engine can read, and values that may not survive serialization at all.",
       "inputs": {
-        "application": {
-          "submittedAt": "2025-02-26T00:00:00Z",
+        "order": {
+          "placedAt": "2025-02-26T00:00:00Z",
           "asOf": "2025-03-01T00:00:00Z"
         }
       },
       "expect": {
-        "submittedAt": {
+        "placedAt": {
           "state": "complete",
           "value": "2025-02-26T00:00:00Z"
         }
@@ -997,13 +997,13 @@
       "graph": "temporal",
       "note": "Three days between the two timestamps. The `s` suffix and the fractional-digit rules come from the protobuf JSON mapping, so every CEL implementation agrees on them.",
       "inputs": {
-        "application": {
-          "submittedAt": "2025-02-26T00:00:00Z",
+        "order": {
+          "placedAt": "2025-02-26T00:00:00Z",
           "asOf": "2025-03-01T00:00:00Z"
         }
       },
       "expect": {
-        "sinceSubmission": {
+        "sincePlaced": {
           "state": "complete",
           "value": "259200s"
         }
@@ -1014,8 +1014,8 @@
       "graph": "temporal",
       "note": "Only a final value needs converting — comparisons and accessors already return primitives.",
       "inputs": {
-        "application": {
-          "submittedAt": "2025-02-26T00:00:00Z",
+        "order": {
+          "placedAt": "2025-02-26T00:00:00Z",
           "asOf": "2025-03-01T00:00:00Z"
         }
       },
@@ -1029,17 +1029,17 @@
     {
       "name": "a date input is readable without a conversion",
       "graph": "dates",
-      "note": "An input declared `format: date` arrives as `1989-03-13`, which CEL's timestamp() rejects — it is not RFC 3339. A declared temporal input must reach the expression as a timestamp, or a rule cannot compute an age from a birthday written the way the schema recommends writing it.",
+      "note": "An input declared `format: date` arrives as `1989-03-13`, which CEL's timestamp() rejects — it is not RFC 3339. A declared temporal input must reach the expression as a timestamp, or a rule cannot compute a deadline from a ship date written the way the schema recommends writing it.",
       "inputs": {
-        "household": {
-          "applicantDateOfBirth": "1989-03-13"
+        "parcel": {
+          "shipDate": "1989-03-13"
         },
-        "application": {
-          "submittedAt": "2025-02-26T14:30:00Z"
+        "order": {
+          "placedAt": "2025-02-26T14:30:00Z"
         }
       },
       "expect": {
-        "birthYear": {
+        "shipYear": {
           "state": "complete",
           "value": 1989
         }
@@ -1050,15 +1050,15 @@
       "graph": "dates",
       "note": "A date carries no time and no zone. Reading it at UTC midnight is what makes two engines agree on which day it is — and lets a date be compared against an instant without a conversion.",
       "inputs": {
-        "household": {
-          "applicantDateOfBirth": "1989-03-13"
+        "parcel": {
+          "shipDate": "1989-03-13"
         },
-        "application": {
-          "submittedAt": "2025-02-26T14:30:00Z"
+        "order": {
+          "placedAt": "2025-02-26T14:30:00Z"
         }
       },
       "expect": {
-        "bornBefore2009": {
+        "shippedBefore2009": {
           "state": "complete",
           "value": true
         }
@@ -1068,15 +1068,15 @@
       "name": "a date-time input binds the same way",
       "graph": "dates",
       "inputs": {
-        "household": {
-          "applicantDateOfBirth": "1989-03-13"
+        "parcel": {
+          "shipDate": "1989-03-13"
         },
-        "application": {
-          "submittedAt": "2025-02-26T14:30:00Z"
+        "order": {
+          "placedAt": "2025-02-26T14:30:00Z"
         }
       },
       "expect": {
-        "submittedYear": {
+        "placedYear": {
           "state": "complete",
           "value": 2025
         }
@@ -1117,14 +1117,14 @@
     {
       "name": "and: a known false settles it — complete, whatever the other side",
       "graph": "shortCircuit",
-      "note": "false && x is false for every x, so the answer rests on nothing but the false: not on the unanswered hours, and not on the defaulted policy. Reporting it missing or placeholder would hold up an answer that is already settled.",
+      "note": "false && x is false for every x, so the answer rests on nothing but the false: not on the unanswered hours logged, and not on the defaulted terms. Reporting it missing or placeholder would hold up an answer that is already settled.",
       "inputs": {
-        "p": {
-          "working": false
+        "t": {
+          "assigned": false
         }
       },
       "expect": {
-        "earningsExempt": {
+        "effortMet": {
           "state": "complete",
           "value": false
         }
@@ -1134,15 +1134,15 @@
       "name": "and: when nothing settles it, every unresolved side is named",
       "graph": "shortCircuit",
       "inputs": {
-        "p": {
-          "working": true
+        "t": {
+          "assigned": true
         }
       },
       "expect": {
-        "earningsExempt": {
+        "effortMet": {
           "state": "missing",
           "missing": [
-            "$.p.hours"
+            "$.t.hoursLogged"
           ]
         }
       }
@@ -1152,13 +1152,13 @@
       "graph": "shortCircuit",
       "note": "Both sides were needed, and one rests on a default.",
       "inputs": {
-        "p": {
-          "working": true,
-          "hours": 40
+        "t": {
+          "assigned": true,
+          "hoursLogged": 40
         }
       },
       "expect": {
-        "earningsExempt": {
+        "effortMet": {
           "state": "placeholder",
           "value": true
         }
@@ -1168,12 +1168,12 @@
       "name": "or: a known true settles it — complete, whatever the other side",
       "graph": "shortCircuit",
       "inputs": {
-        "p": {
-          "pregnant": true
+        "t": {
+          "urgent": true
         }
       },
       "expect": {
-        "anyExempt": {
+        "prioritized": {
           "state": "complete",
           "value": true
         }
@@ -1183,12 +1183,12 @@
       "name": "or: a false and a defaulted false — placeholder",
       "graph": "shortCircuit",
       "inputs": {
-        "p": {
-          "pregnant": false
+        "t": {
+          "urgent": false
         }
       },
       "expect": {
-        "anyExempt": {
+        "prioritized": {
           "state": "placeholder",
           "value": false
         }
@@ -1199,13 +1199,13 @@
       "graph": "shortCircuit",
       "note": "It is not known which branch applies, so there is no answer yet.",
       "inputs": {
-        "p": {}
+        "t": {}
       },
       "expect": {
         "band": {
           "state": "missing",
           "missing": [
-            "$.p.working"
+            "$.t.assigned"
           ]
         }
       }
@@ -1213,15 +1213,15 @@
     {
       "name": "and: a defaulted false and an unanswered side — missing",
       "graph": "shortCircuit",
-      "note": "`p.student` defaults to false, which would settle the and; `p.pregnant` is unanswered. The default does not outweigh the unanswered input.",
+      "note": "`t.escalated` defaults to false, which would settle the and; `t.urgent` is unanswered. The default does not outweigh the unanswered input.",
       "inputs": {
-        "p": {}
+        "t": {}
       },
       "expect": {
         "defaultSettles": {
           "state": "missing",
           "missing": [
-            "$.p.pregnant"
+            "$.t.urgent"
           ]
         }
       }
@@ -1231,7 +1231,7 @@
       "graph": "shortCircuit",
       "note": "The counterpart to the and case above, and deliberately not its mirror: a provisional true settles an or, a provisional false does not settle an and while another operand is unanswered. The result is flagged placeholder, so it claims no more than that it rests on the default.",
       "inputs": {
-        "p": {}
+        "t": {}
       },
       "expect": {
         "defaultSettlesOr": {
@@ -1243,25 +1243,25 @@
     {
       "name": "a field one item does not have is missing, naming that item",
       "graph": "itemFields",
-      "note": "Absent is a question, not an error and not a no, inside a list as at the top: a person added before their age is known leaves \"is anyone an adult\" unanswered when no one else settles it.",
+      "note": "Absent is a question, not an error and not a no, inside a list as at the top: an item added before its quantity is known leaves \"is any item bulk\" unanswered when no other item settles it.",
       "inputs": {
-        "h": {
-          "people": [
+        "o": {
+          "items": [
             {
-              "age": 10
+              "quantity": 10
             },
             {}
           ]
         }
       },
       "expect": {
-        "anyAdult": {
+        "anyBulk": {
           "state": "missing",
           "missing": [
-            "$.h.people[1].age"
+            "$.o.items[1].quantity"
           ]
         },
-        "allAdults": {
+        "allBulk": {
           "state": "complete",
           "value": false
         }
@@ -1272,24 +1272,24 @@
       "graph": "itemFields",
       "note": "The unknown item cannot change an answer another item has already decided, so the answer is given.",
       "inputs": {
-        "h": {
-          "people": [
+        "o": {
+          "items": [
             {
-              "age": 30
+              "quantity": 30
             },
             {}
           ]
         }
       },
       "expect": {
-        "anyAdult": {
+        "anyBulk": {
           "state": "complete",
           "value": true
         },
-        "allAdults": {
+        "allBulk": {
           "state": "missing",
           "missing": [
-            "$.h.people[1].age"
+            "$.o.items[1].quantity"
           ]
         }
       }
@@ -1299,17 +1299,17 @@
       "graph": "itemFields",
       "note": "The unknown item first and the deciding one second gives the same answer as the other order.",
       "inputs": {
-        "h": {
-          "people": [
+        "o": {
+          "items": [
             {},
             {
-              "age": 30
+              "quantity": 30
             }
           ]
         }
       },
       "expect": {
-        "anyAdult": {
+        "anyBulk": {
           "state": "complete",
           "value": true
         }
@@ -1318,21 +1318,21 @@
     {
       "name": "an item settled without the field is not missing it",
       "graph": "itemFields",
-      "note": "An exempt person is true without an age, since or is decided by one true side; a field read only by has() is asked about, never needed.",
+      "note": "An exempt item is true without a quantity, since or is decided by one true side; a field read only by has() is asked about, never needed.",
       "inputs": {
-        "h": {
-          "people": [
+        "o": {
+          "items": [
             {
               "isExempt": true
             },
             {
-              "age": 10
+              "quantity": 10
             }
           ]
         }
       },
       "expect": {
-        "anyAdultOrExempt": {
+        "anyBulkOrExempt": {
           "state": "complete",
           "value": true
         }
@@ -1342,10 +1342,10 @@
       "name": "an item not settled without the field is missing it",
       "graph": "itemFields",
       "inputs": {
-        "h": {
-          "people": [
+        "o": {
+          "items": [
             {
-              "age": 10
+              "quantity": 10
             },
             {
               "isExempt": false
@@ -1354,10 +1354,10 @@
         }
       },
       "expect": {
-        "anyAdultOrExempt": {
+        "anyBulkOrExempt": {
           "state": "missing",
           "missing": [
-            "$.h.people[1].age"
+            "$.o.items[1].quantity"
           ]
         }
       }
@@ -1367,20 +1367,20 @@
       "graph": "itemFields",
       "note": "Whether the unknown item belongs in the result is not known, so neither is the result.",
       "inputs": {
-        "h": {
-          "people": [
+        "o": {
+          "items": [
             {
-              "age": 30
+              "quantity": 30
             },
             {}
           ]
         }
       },
       "expect": {
-        "adults": {
+        "bulkItems": {
           "state": "missing",
           "missing": [
-            "$.h.people[1].age"
+            "$.o.items[1].quantity"
           ]
         }
       }
@@ -1390,23 +1390,23 @@
       "graph": "perItemFacts",
       "note": "Each month is judged on its own answers, and the list of results lines up with the months, so a caller can say which month counted.",
       "inputs": {
-        "h": {
+        "c": {
           "kind": "renewal",
           "months": [
             {
               "monthsBefore": 1,
-              "hadMedicare": false,
-              "hoursWorked": 20
+              "waived": false,
+              "hoursUsed": 20
             },
             {
               "monthsBefore": 2,
-              "hadMedicare": false,
-              "hoursWorked": 90
+              "waived": false,
+              "hoursUsed": 90
             },
             {
               "monthsBefore": 3,
-              "hadMedicare": true,
-              "hoursWorked": 0
+              "waived": true,
+              "hoursUsed": 0
             }
           ]
         }
@@ -1431,18 +1431,18 @@
       "graph": "perItemFacts",
       "note": "Only the month just before counts; a per-item fact has nothing to say about the months the list fact left out.",
       "inputs": {
-        "h": {
-          "kind": "application",
+        "c": {
+          "kind": "trial",
           "months": [
             {
               "monthsBefore": 1,
-              "hadMedicare": false,
-              "hoursWorked": 90
+              "waived": false,
+              "hoursUsed": 90
             },
             {
               "monthsBefore": 2,
-              "hadMedicare": false,
-              "hoursWorked": 0
+              "waived": false,
+              "hoursUsed": 0
             }
           ]
         }
@@ -1465,7 +1465,7 @@
       "graph": "perItemFacts",
       "note": "No months is an answer, not a question: nothing qualifies.",
       "inputs": {
-        "h": {
+        "c": {
           "kind": "renewal",
           "months": []
         }
@@ -1486,17 +1486,17 @@
       "graph": "perItemFacts",
       "note": "One month without its hours does not unsettle the months that have theirs, and the missing path is the input the answer goes in, traced through the list fact.",
       "inputs": {
-        "h": {
+        "c": {
           "kind": "renewal",
           "months": [
             {
               "monthsBefore": 1,
-              "hadMedicare": false,
-              "hoursWorked": 90
+              "waived": false,
+              "hoursUsed": 90
             },
             {
               "monthsBefore": 2,
-              "hadMedicare": false
+              "waived": false
             }
           ]
         }
@@ -1509,7 +1509,7 @@
             null
           ],
           "missing": [
-            "$.h.months[1].hoursWorked"
+            "$.c.months[1].hoursUsed"
           ]
         }
       }
@@ -1519,17 +1519,17 @@
       "graph": "perItemFacts",
       "note": "Whether any month qualifies is already known from month 1. How many qualify is not, until month 2 is answered.",
       "inputs": {
-        "h": {
+        "c": {
           "kind": "renewal",
           "months": [
             {
               "monthsBefore": 1,
-              "hadMedicare": false,
-              "hoursWorked": 90
+              "waived": false,
+              "hoursUsed": 90
             },
             {
               "monthsBefore": 2,
-              "hadMedicare": false
+              "waived": false
             }
           ]
         }
@@ -1542,7 +1542,7 @@
         "qualifyingMonthCount": {
           "state": "missing",
           "missing": [
-            "$.h.months[1].hoursWorked"
+            "$.c.months[1].hoursUsed"
           ]
         }
       }
@@ -1552,16 +1552,16 @@
       "graph": "perItemFacts",
       "note": "Defaults work inside a list as at the top: the month is judged, but the answer is marked as resting on an assumption, unless something else settles it.",
       "inputs": {
-        "h": {
+        "c": {
           "kind": "renewal",
           "months": [
             {
               "monthsBefore": 1,
-              "hoursWorked": 10
+              "hoursUsed": 10
             },
             {
               "monthsBefore": 2,
-              "hoursWorked": 90
+              "hoursUsed": 90
             }
           ]
         }
@@ -1581,13 +1581,13 @@
       "graph": "perItemFacts",
       "note": "Weeks within months: each week is judged on its own, an unanswered week leaves only itself and its month unresolved, and another month can still settle the answer for the whole list.",
       "inputs": {
-        "h": {
+        "c": {
           "kind": "renewal",
           "months": [
             {
               "monthsBefore": 1,
-              "hadMedicare": false,
-              "hoursWorked": 40,
+              "waived": false,
+              "hoursUsed": 40,
               "weeks": [
                 {
                   "hours": 10
@@ -1597,8 +1597,8 @@
             },
             {
               "monthsBefore": 2,
-              "hadMedicare": false,
-              "hoursWorked": 20,
+              "waived": false,
+              "hoursUsed": 20,
               "weeks": [
                 {
                   "hours": 20
@@ -1609,7 +1609,7 @@
         }
       },
       "expect": {
-        "reviewMonths[].reviewWeeks[].worked": {
+        "reviewMonths[].reviewWeeks[].active": {
           "state": "missing",
           "value": [
             [
@@ -1621,10 +1621,10 @@
             ]
           ],
           "missing": [
-            "$.h.months[0].weeks[1].hours"
+            "$.c.months[0].weeks[1].hours"
           ]
         },
-        "reviewMonths[].everyWeekWorked": {
+        "reviewMonths[].everyWeekActive": {
           "state": "missing",
           "value": [
             null,
@@ -1638,21 +1638,21 @@
       "graph": "perItemFacts",
       "note": "Two months each lack an answer; each is named, so a caller knows which month to ask about.",
       "inputs": {
-        "h": {
+        "c": {
           "kind": "renewal",
           "months": [
             {
               "monthsBefore": 1,
-              "hadMedicare": false
+              "waived": false
             },
             {
               "monthsBefore": 2,
-              "hadMedicare": false,
-              "hoursWorked": 90
+              "waived": false,
+              "hoursUsed": 90
             },
             {
               "monthsBefore": 3,
-              "hadMedicare": false
+              "waived": false
             }
           ]
         }
@@ -1666,8 +1666,8 @@
             null
           ],
           "missing": [
-            "$.h.months[0].hoursWorked",
-            "$.h.months[2].hoursWorked"
+            "$.c.months[0].hoursUsed",
+            "$.c.months[2].hoursUsed"
           ]
         }
       }
@@ -1677,22 +1677,22 @@
       "graph": "perItemFacts",
       "note": "The list fact keeps only the month just before, which was entered third. Its result is the only entry in the value, and the missing path points at that month in the input.",
       "inputs": {
-        "h": {
-          "kind": "application",
+        "c": {
+          "kind": "trial",
           "months": [
             {
               "monthsBefore": 3,
-              "hadMedicare": false,
-              "hoursWorked": 90
+              "waived": false,
+              "hoursUsed": 90
             },
             {
               "monthsBefore": 2,
-              "hadMedicare": false,
-              "hoursWorked": 90
+              "waived": false,
+              "hoursUsed": 90
             },
             {
               "monthsBefore": 1,
-              "hadMedicare": false
+              "waived": false
             }
           ]
         }
@@ -1704,7 +1704,7 @@
             null
           ],
           "missing": [
-            "$.h.months[2].hoursWorked"
+            "$.c.months[2].hoursUsed"
           ]
         }
       }
@@ -1714,18 +1714,18 @@
       "graph": "perItemFacts",
       "note": "A side calculation failing on one month does not take down a count that never reads it, though the count depends on every fact on the months. The failure stays on the fact that failed.",
       "inputs": {
-        "h": {
+        "c": {
           "kind": "renewal",
           "months": [
             {
               "monthsBefore": 0,
-              "hadMedicare": false,
-              "hoursWorked": 90
+              "waived": false,
+              "hoursUsed": 90
             },
             {
               "monthsBefore": 1,
-              "hadMedicare": false,
-              "hoursWorked": 40
+              "waived": false,
+              "hoursUsed": 40
             }
           ]
         }

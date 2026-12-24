@@ -796,7 +796,7 @@ export function toFactGraph(graph, untranslated = new Map()) {
     const expr = factDecl?.expression;
     if (!expr) continue;
 
-    // FactGraph has these as collection facts (`/h_months/*/qualifies`), but
+    // FactGraph has these as collection facts (`/c_months/*/qualifies`), but
     // the bridge doesn't translate them, or a fact reading one.
     if (factDecl.as || factName.includes('[].')) {
       untranslated.set(factName, factDecl.as
