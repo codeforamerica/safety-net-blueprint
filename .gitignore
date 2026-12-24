@@ -2,6 +2,7 @@ node_modules/
 .DS_Store
 *.log
 .idea
+.vscode/
 
 # Mock server uploaded files and SQLite DBs (covered by generated/ below)
 packages/blueprint-mock-server/uploads/
