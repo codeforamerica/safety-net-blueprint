@@ -1,7 +1,7 @@
 /**
  * Relationship resolver for x-relationship extensions.
  *
- * States opt in by adding `x-relationship` to FK fields via overlays.
+ * A set opts in by adding `x-relationship` to FK fields via overlays.
  * This module discovers those annotations and transforms the spec based
  * on the chosen relationship style.
  *

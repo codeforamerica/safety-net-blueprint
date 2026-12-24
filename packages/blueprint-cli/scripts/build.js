@@ -126,9 +126,9 @@ covers only what was chosen.
 
 Examples:
   blueprint-build --spec=./src --overlay=./overlays --out=./build
-  blueprint-build --spec=eligibility-openapi.yaml --overlay=my-overlay.yaml --out=./build
+  blueprint-build --spec=tickets-openapi.yaml --overlay=my-overlay.yaml --out=./build
   blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
-  blueprint-build --spec=./blueprint.yaml --domain=intake --out=./build
+  blueprint-build --spec=./blueprint.yaml --domain=tickets --out=./build
 `);
 }
 
@@ -394,7 +394,7 @@ async function main() {
 
   // Generated documents — the rules API, the events AsyncAPI and the endpoints
   // rulesets, state machines and compositions imply — come from the build, which
-  // builds them after the state's overlays so they describe the contracts as
+  // builds them after the set's overlays so they describe the contracts as
   // overlaid (#500).
   const built = coreBuild(docs, {
     overlays: authoredOverlays,

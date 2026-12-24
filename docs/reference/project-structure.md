@@ -47,7 +47,6 @@ safety-net-blueprint/
 │   │   │   ├── build.js            # blueprint-build: overlays, the framework and contract packages, URL rewriting
 │   │   │   ├── release.js          # blueprint-release: releases a build for each environment, with its config
 │   │   │   ├── dereference.js      # blueprint-dereference: a build or release with every $ref inlined
-│   │   │   ├── resolve.js          # blueprint-resolve, an alias of build.js
 │   │   │   ├── validate.js         # Validator (all layers)
 │   │   │   ├── bundle-contracts.js # A contract set as one file (contracts.json)
 │   │   │   ├── scaffold.js         # blueprint-scaffold, its subcommands in scaffold/
@@ -134,8 +133,10 @@ safety-net-blueprint/
 │   │           └── sign-in.yaml    # How callers sign in
 │   │
 │   ├── safety-net-explorer/        # Private: a set using safety-net-contracts and the explorer; its portal is committed here, and GitHub Pages serves it
-│   │   ├── blueprint.yaml          # No contracts of its own (sources: []), and the explorer's settings
-│   │   ├── environments/           # Its portal settings for an environment of safety-net-contracts
+│   │   ├── source/                 # The set itself, kept apart from the site it builds
+│   │   │   ├── blueprint.yaml      # No contracts of its own (sources: []), and the explorer's settings
+│   │   │   ├── authored/           # Its own pages for state leadership (the explorer's pages setting)
+│   │   │   └── environments/       # Its portal settings for an environment of safety-net-contracts
 │   │   ├── api-reference/
 │   │   ├── data-dictionaries/
 │   │   ├── state-machine-docs/
@@ -205,7 +206,7 @@ The build adds `intake-events-asyncapi.yaml` to the build: every event the domai
 | `transcription` | `@codeforamerica/contracts-transcription` | The transcription context | `blueprint-core` (peerDep) |
 | `decision-support` | `@codeforamerica/contracts-decision-support` | The decision support context | `blueprint-core` (peerDep) |
 | `safety-net-contracts` | `@codeforamerica/blueprint-safety-net-contracts` | Domain contracts | `blueprint-mock-server`; `blueprint-cli` (devDep) |
-| `safety-net-explorer` | `@codeforamerica/blueprint-safety-net-explorer` | The safety net's Explorer site (private) | `blueprint-explorer`, `blueprint-safety-net-contracts` (devDeps) |
+| `safety-net-explorer/source` | `@codeforamerica/blueprint-safety-net-explorer` | The safety net's Explorer site (private) | `blueprint-explorer`, `blueprint-safety-net-contracts` (devDeps) |
 
 ### Framework vs. Domain Separation
 

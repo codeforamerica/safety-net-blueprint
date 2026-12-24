@@ -128,17 +128,16 @@ The framework defines two:
 | `policies` | `string[]` | Ids of entries in a `policies` registry that apply to this element |
 | `dataClassification` | `string[]` | Kinds of sensitive data the element holds, from the list below |
 
-`dataClassification` takes one or more of:
+`dataClassification` takes one or more of the framework's two values, and
+any a set adds:
 
 - `pii`: personally identifiable information, which identifies a person, such
   as a name, an address, a date of birth or a government id number.
-- `fti`: US federal tax information, which federal law restricts.
 - `phi`: protected health information.
-- `phi-behavioral`: behavioral health information, such as mental health or
-  substance use treatment, which often has stricter rules than other health
-  information.
-- `cjis`: criminal justice information, as the FBI's Criminal Justice
-  Information Services policy defines it.
+
+A set that handles other kinds of regulated data adds a value for each with
+an overlay on the framework's `defs/extensions.yaml`, as the
+[extensions conventions](../conventions/extensions.md#values) show.
 
 A classification on a key applies to everything under it: one on
 `order.shippingAddress` covers each of its fields. Validation checks the
@@ -148,7 +147,7 @@ protected, such as encryption and masking in logs, is up to the deployment.
 See [Decision 7](../decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.md).
 The [extensions conventions](../conventions/extensions.md#x-data-classification)
 also describe an `x-data-classification` extension on the OpenAPI field
-itself, with `pii`, `fti` and `phi`; no tool checks or reads it.
+itself, which takes the same values.
 
 Every other property is open, so a package or set can add its own without
 changing the schema. Common ones:
@@ -312,11 +311,14 @@ for why filtering happens in the client.
 | # | Decision | Summary |
 |---|----------|---------|
 | 1 | [Separate policy and annotation files](../decisions/contract-metadata-0001-separate-policy-and-annotation-files.md) | Registry entries stand alone; annotations cite them by id |
-| 2 | [Annotation file sections](../decisions/contract-metadata-0002-annotation-file-sections.md) | Sections by the kind of element annotated, so each key is checked against the right contract |
+| 2 | [Annotation file sections](../decisions/contract-metadata-0002-annotation-file-sections.md) | Sections by the kind of element annotated, so each key is checked against the right contract. Superseded by Decision 10. |
 | 3 | [Multiple file support](../decisions/contract-metadata-0003-multiple-file-support.md) | Registries and annotations can be split across files |
-| 4 | [Annotation endpoint placement](../decisions/contract-metadata-0004-annotation-endpoint-placement.md) | Where a runtime annotations endpoint would go |
+| 4 | [Annotation endpoint placement](../decisions/contract-metadata-0004-annotation-endpoint-placement.md) | Where a runtime annotations endpoint would go. Superseded by Decision 11. |
 | 5 | [Element path format](../decisions/contract-metadata-0005-element-path-format.md) | Dot-and-bracket notation borrowed from JSONPath, from the resource, with explicit array brackets |
 | 6 | [Citation URL](../decisions/contract-metadata-0006-citation-url.md) | Optional `citationUrl` beside the display `citation` |
 | 7 | [dataClassification vocabulary](../decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.md) | A schema-enforced vocabulary that a set can extend |
-| 8 | [Relevance and strength](../decisions/contract-metadata-0008-programs-property-and-strength.md) | An open property naming who an element matters to, with how strongly for each (`required`, `preferred` or `optional`); the framework doesn't define it |
+| 8 | [Relevance and strength](../decisions/contract-metadata-0008-programs-property-and-strength.md) | An open property naming who an element matters to, with how strongly for each (`required`, `preferred` or `optional`); the framework doesn't define it. Superseded by Decision 12. |
 | 9 | [Annotation filtering is a client-side concern](../decisions/contract-metadata-0009-annotation-filtering-is-a-client-side-concern.md) | Clients filter annotations from the generated client; the server has no filter parameter |
+| 10 | [A section for each kind of element](../decisions/contract-metadata-0010-a-section-for-each-kind-of-element.md) | `schema`, `operations`, `state-machine`, `registry`, `events` and `facts`; operations are state machine actions, as `{object}.{action}` |
+| 11 | [Annotations reach apps through the generated client](../decisions/contract-metadata-0011-annotations-reach-apps-through-the-generated-client.md) | No annotations endpoint: apps read them from the generated client, and the Explorer shows them |
+| 12 | [`programs` is not a framework property](../decisions/contract-metadata-0012-programs-is-not-a-framework-property.md) | A package that needs it adds it as an open property; the safety net's is a list of program ids |

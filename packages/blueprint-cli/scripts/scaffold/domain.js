@@ -17,12 +17,20 @@
 
 import { existsSync, mkdirSync, writeFileSync } from 'fs';
 import { dirname, join, relative } from 'path';
-import { frameworkComponents } from '../lib/framework.js';
+import { frameworkUrl } from '../lib/framework.js';
 import { contractsFolder } from '../lib/contracts-folder.js';
 import { toCamelCase, toKebabCase, toPascalCase, pluralize } from '../lib/names.js';
 
-/** The domain's API, its first resource's requests and schemas, as YAML. */
-export function apiSpec(domain, resource, componentsPrefix) {
+/**
+ * The domain's API, its first resource's requests and schemas, as YAML.
+ *
+ * @param {string} domain
+ * @param {string} resource - In PascalCase
+ * @param {string} framework - The framework's URL prefix, such as `https://contracts.codeforamerica.org/core/`
+ * @returns {string}
+ */
+export function apiSpec(domain, resource, framework) {
+  const componentsPrefix = `${framework}components`;
   const resourcePlural = pluralize(resource);
   // Paths are kebab-case (naming.md): MenuItem is served at /menu-items.
   const resourcePath = toKebabCase(resourcePlural);
@@ -210,7 +218,7 @@ components:
             type: string
             format: uuid
             readOnly: true
-            description: Unique identifier (server-generated).
+            description: Unique identifier, chosen by the creator or set by the server.
           createdAt:
             type: string
             format: date-time
@@ -224,11 +232,12 @@ components:
     ${resource}Create:
       allOf:
       - "$ref": "#/components/schemas/${resource}Writable"
+      - "$ref": "${framework}defs/operations.yaml#/$defs/NewId"
       - type: object
         description: |
           Payload to create a new ${resourceLower} record.
 
-          Note: id, createdAt, and updatedAt are server-generated (readOnly) and will be returned in the response.
+          Note: the caller may choose the id; without one, the server sets it. createdAt and updatedAt are server-generated (readOnly) and will be returned in the response.
         required:
           - name
     ${resource}Update:
@@ -404,7 +413,7 @@ export function scaffoldDomain({ root, domain, resource }) {
     if (existsSync(path)) throw new Error(`${path} is already there; not overwriting it.`);
   }
   for (const path of Object.values(files)) mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(files.api, apiSpec(name, type, frameworkComponents(root)));
+  writeFileSync(files.api, apiSpec(name, type, frameworkUrl(root)));
   writeFileSync(files.doc, domainDoc(name, type));
   writeFileSync(files.scenario, starterScenario(name, type, relative(dirname(files.scenario), files.api)));
   return Object.values(files);

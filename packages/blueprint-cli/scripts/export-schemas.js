@@ -16,8 +16,8 @@
  * Output structure:
  *   {out}/
  *     {domain}/
- *       Application.json
- *       HouseholdMember.json
+ *       Ticket.json
+ *       TicketComment.json
  *       ...
  *
  * The output directory name is the document's info.x-domain; a document

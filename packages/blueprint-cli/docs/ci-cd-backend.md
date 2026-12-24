@@ -79,7 +79,7 @@ jobs:
         run: |
           npx blueprint-build --spec=./blueprint.yaml --out=./build
           npx blueprint-release --spec=./build --environment=./environments/ci --out=./release
-          npx blueprint-generate-postman-collection --spec=./release/ci --out=./postman-collection.json
+          npx blueprint-generate-postman-collection --spec=./release/ci --out=.
 
       - name: Run the contract tests
         run: |
@@ -106,7 +106,7 @@ If the API's repository doesn't hold the contracts, generate the collection wher
 ### What the API needs
 
 - **The seed records.** The collection's requests that get, update or delete a record, or take an action on one, use the first [seed record](../../blueprint-mock-server/docs/mock-server.md#seed-data)'s ID from the contracts' `*-mock-data.yaml` files. Without seed records for a resource, the collection has only its list requests and a request for a record that doesn't exist. The API under test needs the same records.
-- **The paths.** Each request is `baseUrl` followed by its API's path, which starts with the path in the release's address for it: for `http://localhost:1080/tickets`, `/tickets`. Set `baseUrl` to the API's host.
+- **The paths.** Each request is `baseUrl` followed by its API's path, which starts with the path in the release's address for it: for `http://localhost:1080/tickets`, the API's `/tickets` is requested at `/tickets/tickets`. Set `baseUrl` to the API's host.
 - **Who's asking.** Requests that take an action send `X-Caller-Id`, from the `DOMAIN.callerId` variable.
 
 ## Collection variables

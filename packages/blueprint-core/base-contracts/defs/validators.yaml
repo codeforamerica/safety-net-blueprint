@@ -12,6 +12,7 @@ description: >
 
 $defs:
   Input:
+    title: Input
     description: What a validator is given.
     type: object
     required: [docs, extracts]
@@ -26,6 +27,7 @@ $defs:
         $ref: "#/$defs/Extracts"
 
   Document:
+    title: Document
     description: >
       One document of the contract set: a Doc exactly as core's own code has it
       (types.d.ts), which is plain data, so a validator in any language reads
@@ -92,6 +94,7 @@ $defs:
           for anything else, or for content too malformed to read.
 
   Ref:
+    title: Ref
     description: One $ref in a document, and what it points at within it.
     type: object
     required: [ref, pointer, external, file, name, resolved, target]
@@ -120,6 +123,7 @@ $defs:
         description: What it points at within the document, or null.
 
   Extracts:
+    title: Extracts
     description: >
       What core's extract() reads out of the whole set, one entry for each of
       its types but `docs`, as types.d.ts describes them; each is null when
@@ -159,12 +163,14 @@ $defs:
             target: { description: "What it points at, or null." }
 
   Output:
+    title: Output
     description: What a validator returns. Empty when it finds nothing.
     type: array
     items:
       $ref: "#/$defs/Finding"
 
   Finding:
+    title: Finding
     description: One problem a validator found in one document.
     type: object
     required: [rule, message, path]

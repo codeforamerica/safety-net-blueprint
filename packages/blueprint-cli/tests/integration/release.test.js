@@ -16,7 +16,6 @@ import yaml from 'js-yaml';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const BUILD = join(__dirname, '../../scripts/build.js');
-const RESOLVE = join(__dirname, '../../scripts/resolve.js');
 const RELEASE = join(__dirname, '../../scripts/release.js');
 
 const DEMO = 'domains/demo/demo-openapi.yaml';
@@ -128,16 +127,6 @@ describe('blueprint-release', () => {
 
     assert.equal(result.status, 1);
     assert.match(result.stderr, /apart from the build/);
-  });
-
-  test('blueprint-resolve, blueprint-build\'s deprecated former name, builds the same and says so', () => {
-    const contracts = contractsWith();
-    const out = mkdtempSync(join(tmpdir(), 'release-build-'));
-    const result = run(RESOLVE, [`--spec=${contracts}`, `--out=${out}`]);
-
-    assert.equal(result.status, 0, result.stderr);
-    assert.match(result.stderr, /blueprint-resolve is deprecated.*blueprint-build/);
-    assert.deepEqual(read(out), read(build(contracts)));
   });
 
   test('blueprint-build ignores --resolve, which it no longer needs, and says so', () => {

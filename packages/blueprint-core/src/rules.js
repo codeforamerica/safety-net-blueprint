@@ -26,15 +26,15 @@ import { buildPathEntry, toPascalCase } from './openapi/utils.js';
 /**
  * Expand a ruleset's inputs map into JSONPath field-level graph input nodes.
  *
- * Each named input in the rules schema (e.g. household, policy) is an object
+ * Each named input in the rules schema (e.g. order, customer) is an object
  * schema or $ref. The compiler walks each schema recursively and emits one
  * graph input node per reachable field, keyed by its JSONPath:
  *
- *   household.monthlyIncome (number)  →  $.household.monthlyIncome: { type: number }
- *   household.members (array)         →  $.household.members[]: { type: array }
- *   household.members[].age (integer) →  $.household.members[].age: { type: integer }
+ *   order.subtotal (number)           →  $.order.subtotal: { type: number }
+ *   order.items (array)               →  $.order.items[]: { type: array }
+ *   order.items[].quantity (integer)  →  $.order.items[].quantity: { type: integer }
  *
- * Object containers (e.g. household itself) are not emitted — only their
+ * Object containers (e.g. order itself) are not emitted — only their
  * leaf fields appear in the graph inputs map.
  *
  * @param {Object} inputsMap - { inputName: schemaOrRef, ... }
@@ -60,7 +60,7 @@ export function expandInputs(inputsMap, resolve = () => null) {
  * showing one.
  *
  * `seen` guards a schema that refers to itself. A self-referential type is
- * legitimate — a household member with dependents, say — but it has no finite
+ * legitimate — an order item with items of its own, say — but it has no finite
  * set of leaf paths, so expansion stops and the node stays opaque.
  */
 function expandSchema(prefix, schema, result, resolve = () => null, seen = new Set()) {
@@ -164,13 +164,13 @@ export function extractDeps(expression, inputPaths, factPaths) {
   for (const inputPath of inputPaths) {
     const withoutDollar = inputPath.slice(2); // $.x.y → x.y
 
-    // Skip array sub-fields ($.household.members[].age) —
-    // the parent array path ($.household.members[]) is the dependency.
+    // Skip array sub-fields ($.order.items[].quantity) —
+    // the parent array path ($.order.items[]) is the dependency.
     if (/\[\]\.[a-zA-Z]/.test(withoutDollar)) continue;
 
     // Convert to CEL reference form:
-    //   $.household.monthlyIncome → household.monthlyIncome
-    //   $.household.members[]    → household.members
+    //   $.order.subtotal → order.subtotal
+    //   $.order.items[]  → order.items
     const celRef = withoutDollar.replace(/\[\]$/, '');
 
     if (containsPathRef(expression, celRef)) {
@@ -193,7 +193,7 @@ export function extractDeps(expression, inputPaths, factPaths) {
  * Test whether a dotted CEL path appears in an expression at a reference site.
  * Requires a non-identifier character (or string start) before the path.
  * Allows any non-identifier character after — including '.' so that array
- * refs like "household.members" match before ".filter(...)".
+ * refs like "order.items" match before ".filter(...)".
  */
 function containsPathRef(expression, celRef) {
   const escaped = celRef.replace(/\./g, '\\.').replace(/\[/g, '\\[').replace(/\]/g, '\\]');
@@ -259,8 +259,8 @@ function perItemDeps(factPath, expression, direct, decls) {
 /**
  * Compile a single ruleset into a graph document.
  *
- * @param {string} domain       - domain name (e.g. 'eligibility')
- * @param {string} rulesetName  - ruleset key (e.g. 'expeditedSnap')
+ * @param {string} domain       - domain name (e.g. 'orders')
+ * @param {string} rulesetName  - ruleset key (e.g. 'shippingQuote')
  * @param {Object} ruleset      - ruleset object from the rules file
  * @param {(ref: string) => object|null} [resolve] - follows a $ref in an input
  *   declaration. Defaults to resolving nothing, which leaves a $ref'd input as
@@ -348,9 +348,9 @@ export function compileRuleset(domain, rulesetName, ruleset, resolve = () => nul
  * path its author chose — there is no default, and no way to have none. Null
  * only for a ruleset that declares no path, which validation refuses.
  *
- * @param {string} rulesetName - e.g. "expeditedSnap"
+ * @param {string} rulesetName - e.g. "shippingQuote"
  * @param {object} ruleset
- * @returns {string|null} e.g. "/determinations/evaluate-expedited-snap"
+ * @returns {string|null} e.g. "/orders/quote-shipping"
  */
 export function rulesetEndpointPath(rulesetName, ruleset) {
   return ruleset?.endpoint?.path ?? null;

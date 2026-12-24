@@ -51,7 +51,7 @@ export const CONTRACT_TYPES = {
   // A domain's own resource schemas, or a building block several share.
   schema:           { description: 'Definitions of resources, or parts several domains share, in JSON Schema.', suffix: '-schema.yaml', domain: 'optional' },
   'mock-data':      { description: 'Sample resources the mock server starts with.', suffix: '-mock-data.yaml', domain: 'required' },
-  config:           { description: 'Entries a domain\'s API serves that a deploy adds, such as a list of programs.', schema: 'config-schema.yaml', suffix: '-config.yaml', domain: 'required' },
+  config:           { description: 'Entries a domain\'s API serves that a deploy adds, such as a list of queues.', schema: 'config-schema.yaml', suffix: '-config.yaml', domain: 'required' },
   // Carries `actions:` to apply. One that still carries a `config:` block of
   // settings is an overlay too, so the build can say those settings now go
   // in the set's blueprint.yaml (build/settings.js).
@@ -375,10 +375,10 @@ function isComponentLibrary(doc) {
 }
 
 /**
- * Whether states author documents of this type by hand.
+ * Whether a set's authors write documents of this type by hand.
  *
  * Authored content is extended by overlay; replacing it wholesale discards a
- * baseline the state did not write.
+ * baseline the set's authors did not write.
  *
  * @param {string} type
  * @returns {boolean}
@@ -451,7 +451,7 @@ export function fileNameOf(path, suffix) {
 
 /**
  * Whether a document is an adapter: an API answered outside the contracts,
- * such as a state's. Its root says x-relationship type external, so every
+ * such as the deployment's own service. Its root says x-relationship type external, so every
  * operation is.
  *
  * @param {string} type - The document's contract type

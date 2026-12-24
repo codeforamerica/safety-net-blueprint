@@ -14,10 +14,10 @@ import { scaffoldProject } from '../../scripts/scaffold/project.js';
 import { apiSpec, scaffoldDomain } from '../../scripts/scaffold/domain.js';
 import { pathPrefix, scaffoldResource } from '../../scripts/scaffold/resource.js';
 import { scaffoldStateMachine } from '../../scripts/scaffold/state-machine.js';
-import { frameworkComponents } from '../../scripts/lib/framework.js';
+import { frameworkUrl } from '../../scripts/lib/framework.js';
 
 const SCRIPT = new URL('../../scripts/scaffold.js', import.meta.url).pathname;
-const COMPONENTS = 'https://contracts.codeforamerica.org/core/components';
+const FRAMEWORK = 'https://contracts.codeforamerica.org/core/';
 
 let out;
 beforeEach(() => { out = realpathSync(mkdtempSync(join(tmpdir(), 'scaffold-'))); });
@@ -71,7 +71,7 @@ describe('domain', () => {
   });
 
   test("writes no status field, which a state machine gives, and no sort parameter, with nothing sortable", () => {
-    const { paths, components } = yaml.load(apiSpec('tickets', 'Ticket', COMPONENTS));
+    const { paths, components } = yaml.load(apiSpec('tickets', 'Ticket', FRAMEWORK));
     assert.ok(!Object.keys(components.schemas.TicketWritable.properties).includes('status'));
     assert.ok(!paths['/tickets'].get.parameters.some((parameter) => String(parameter.$ref).endsWith('SortParam')));
     assert.ok(!('status' in components.examples.TicketExample1.value));
@@ -92,7 +92,7 @@ describe('domain', () => {
 
 describe("the domain's API", () => {
   test('names its paths, operations and schemas for the resource, its domain in info', () => {
-    const spec = apiSpec('menu', 'MenuItem', COMPONENTS);
+    const spec = apiSpec('menu', 'MenuItem', FRAMEWORK);
     assert.match(spec, /x-domain: menu/);
     assert.ok(!spec.includes('servers:'), 'the build gives it ${MENU_URL}');
     for (const text of ['"/menu-items"', '"/menu-items/{menuItemId}"', 'operationId: listMenuItems', 'operationId: createMenuItem',
@@ -102,32 +102,34 @@ describe("the domain's API", () => {
   });
 
   test('uses the right plural for an irregular name', () => {
-    const spec = apiSpec('families', 'Child', COMPONENTS);
+    const spec = apiSpec('families', 'Child', FRAMEWORK);
     assert.ok(spec.includes('"/children"') && spec.includes('operationId: listChildren'));
     assert.ok(!/childs/i.test(spec));
   });
 
   test('refers to the framework components by their URL', () => {
-    const spec = apiSpec('tickets', 'Ticket', COMPONENTS);
-    assert.ok(spec.includes(`"$ref": "${COMPONENTS}/parameters.yaml#/SearchQueryParam"`));
-    assert.ok(spec.includes(`"$ref": "${COMPONENTS}/responses.yaml#/BadRequest"`));
+    const spec = apiSpec('tickets', 'Ticket', FRAMEWORK);
+    assert.ok(spec.includes(`"$ref": "${FRAMEWORK}components/parameters.yaml#/SearchQueryParam"`));
+    assert.ok(spec.includes(`"$ref": "${FRAMEWORK}components/responses.yaml#/BadRequest"`));
   });
 
   test('keeps what a client writes apart from what the server sets', () => {
-    const { components } = yaml.load(apiSpec('tickets', 'Ticket', COMPONENTS));
+    const { components } = yaml.load(apiSpec('tickets', 'Ticket', FRAMEWORK));
     const { TicketWritable, Ticket, TicketCreate, TicketUpdate } = components.schemas;
     const writable = { $ref: '#/components/schemas/TicketWritable' };
     assert.deepEqual(Object.keys(TicketWritable.properties), ['name', 'description']);
     assert.deepEqual(Ticket.allOf[0], writable);
     assert.deepEqual(Object.keys(Ticket.allOf[1].properties), ['id', 'createdAt', 'updatedAt']);
     assert.deepEqual(TicketCreate.allOf[0], writable);
-    assert.deepEqual(TicketCreate.allOf[1].required, ['name']);
+    assert.deepEqual(TicketCreate.allOf[1], { $ref: `${FRAMEWORK}defs/operations.yaml#/$defs/NewId` },
+      'a client may choose the new record\'s id');
+    assert.deepEqual(TicketCreate.allOf[2].required, ['name']);
     assert.deepEqual(TicketUpdate.allOf[0], writable);
     assert.equal(TicketUpdate.allOf[1].minProperties, 1);
   });
 
-  test("is the framework's components, at the URL its blueprint.yaml gives them, from any folder", () => {
-    assert.equal(frameworkComponents(out), COMPONENTS);
+  test("is the framework's URL, as its blueprint.yaml gives it, from any folder", () => {
+    assert.equal(frameworkUrl(out), FRAMEWORK);
   });
 });
 

@@ -87,7 +87,7 @@ export function parsePath(path) {
 
 /**
  * Parse a filter expression string like ?(@.field == 'value') or ?(@.field == 42)
- * @param {string} content - Content inside brackets, e.g. "?(@.id == 'snap_expedited')"
+ * @param {string} content - Content inside brackets, e.g. "?(@.id == 'first_response')"
  * @returns {{type: 'filter', field: string, value: *} | null} Null for anything else
  */
 function parseFilterToken(content) {

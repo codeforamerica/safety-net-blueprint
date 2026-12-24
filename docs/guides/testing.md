@@ -75,10 +75,10 @@ To generate a Postman collection from the local release and run it with Newman a
 
 ```bash
 npm run postman:generate
-npx newman run packages/generated/postman --env-var baseUrl=http://localhost:1080
+npx newman run packages/generated/postman/postman-collection.json --env-var baseUrl=http://localhost:1080
 ```
 
-`postman:generate` writes the collection to `packages/generated/postman`, which is a file unless a folder of that name already exists; then it writes `postman-collection.json` inside it, and that's the path to give Newman.
+`postman:generate` writes the collection to `packages/generated/postman/postman-collection.json`.
 
 The collection covers every API's create, read, update and delete operations and its state machine operations. You can also import it into Postman.
 

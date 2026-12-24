@@ -56,7 +56,7 @@ describe('the other extensions', () => {
     assert.deepEqual(messages(api({
       info: { title: 'Intake', version: '1.0.0', 'x-domain': 'intake', 'x-api': 'interviews', 'x-status': 'beta' },
       components: { schemas: { Person: { properties: {
-        ssn: { type: 'string', 'x-data-classification': ['pii', 'fti'] },
+        ssn: { type: 'string', 'x-data-classification': ['pii', 'phi'] },
         status: { type: 'string', 'x-enum-source': { source: 'states[].id', machine: 'Application' } },
         provider: { type: 'string', 'x-enum-source': { registry: 'transcription-services' } },
         userId: { type: 'string', 'x-derived': 'object.id' },

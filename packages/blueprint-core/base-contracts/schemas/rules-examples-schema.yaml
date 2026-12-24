@@ -6,17 +6,18 @@
 # Example usage:
 #
 #   $schema: "https://contracts.codeforamerica.org/core/schemas/rules-examples-schema.yaml"
-#   domain: intake
+#   domain: orders
 #   rulesets:
-#     interviewFlags:
+#     shippingQuote:
 #       examples:
-#         - description: Income gap and unemployed members
+#         - description: An international order with one heavy parcel
 #           inputs:
-#             household:
-#               monthlyIncome: 800
-#               members:
-#                 - age: 35
-#                   isEmployed: false
+#             order:
+#               destinationCountry: CA
+#               subtotal: 80
+#               parcels:
+#                 - weightKg: 12
+#                   volumeCm3: 30000
 #
 # An examples file names a ruleset in the sibling {domain}-rules.yaml and gives
 # input sets to evaluate it against. `blueprint-evaluate` runs every ruleset and
@@ -52,7 +53,7 @@ properties:
   domain:
     type: string
     description: >
-      Domain namespace (e.g., intake, eligibility). Must match the domain of
+      Domain namespace (e.g., tickets, orders). Must match the domain of
       the rules contract whose rulesets these examples exercise.
 
 

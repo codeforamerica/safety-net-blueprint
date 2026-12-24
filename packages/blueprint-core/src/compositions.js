@@ -41,8 +41,8 @@ const LIST_QUERY_PARAMS = [
  * Extract the resource slug from an OpenAPI path.
  * The slug is the last path segment that is not a path parameter.
  *
- * "/applications/{id}/member-incomes/{memberId}" → "member-incomes"
- * "/household-info"                               → "household-info"
+ * "/tickets/{id}/comments/{commentId}" → "comments"
+ * "/ticket-summary"                    → "ticket-summary"
  *
  * @param {string} path
  * @returns {string|null}

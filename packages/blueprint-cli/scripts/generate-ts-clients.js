@@ -1,11 +1,10 @@
 #!/usr/bin/env node
 /**
  * Generate TypeScript clients from built OpenAPI specs.
- * For use in state application repositories.
+ * For use in the repositories of applications built on the contracts.
  *
  * Usage:
- *   safety-net-generate-clients --spec=./build --out=./src/api
- *   node scripts/generate-clients-typescript.js --spec=./build --out=./src/api
+ *   blueprint-generate-ts-clients --spec=./release/local --out=./src/api
  *
  * This script:
  * 1. Discovers all OpenAPI spec files in --spec file or directory
@@ -18,16 +17,14 @@
  *   {out}/
  *     index.ts                  # Re-exports all domains and search helpers
  *     search-helpers.ts         # Query string builder utilities
- *     persons/
+ *     tickets/
  *       index.ts                # SDK functions + types + Annotations re-export (if annotation files found)
- *       sdk.gen.ts              # getPerson, createPerson, etc.
+ *       sdk.gen.ts              # getTicket, createTicket, etc.
  *       types.gen.ts            # TypeScript interfaces
  *       zod.gen.ts              # Zod schemas for validation
  *       annotations.ts          # Domain annotations as Annotations const (if annotation files found)
  *       client/                 # HTTP client utilities
- *     applications/
- *     households/
- *     incomes/
+ *     orders/
  *     users/
  */
 
@@ -978,8 +975,8 @@ function buildInputType(graphInputs) {
 
 /**
  * A fact's name as a TypeScript property key: bare when it is an identifier,
- * quoted otherwise. A grouped fact (`risks.cashIncome`) and a per-item fact
- * (`reviewMonths[].qualifies`) are not identifiers.
+ * quoted otherwise. A grouped fact (`quote.shipping`) and a per-item fact
+ * (`parcels[].overweight`) are not identifiers.
  */
 function propertyKey(factName) {
   return /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(factName) ? factName : `'${factName}'`;

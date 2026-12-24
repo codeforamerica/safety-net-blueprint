@@ -1,0 +1,25 @@
+overlay: '1.0.0'
+info:
+  title: Safety Net data classifications
+  version: 1.0.0
+
+# The kinds of regulated data safety net programs handle, besides the
+# framework's pii and phi. Appended, so the framework's values stay. Both a
+# field's x-data-classification and an annotation's dataClassification take
+# their values from this list.
+#
+# - fti: US federal tax information, such as income from IRS data matches
+# - phi-behavioral: behavioral health information, such as mental health or
+#   substance use treatment, which often has stricter rules than other health
+#   information
+# - cjis: criminal justice information, as the FBI's Criminal Justice
+#   Information Services policy defines it
+#
+# What governs each is in docs/concepts/compliance.md.
+
+extends: https://contracts.codeforamerica.org/core/defs/extensions.yaml
+
+actions:
+  - target: "$.$defs.x-data-classification.items.enum"
+    description: Add safety net's data classifications
+    update: [fti, phi-behavioral, cjis]

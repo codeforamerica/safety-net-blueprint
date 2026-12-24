@@ -1,9 +1,9 @@
 /**
  * Require the caller's sign-in on every domain API.
  *
- * How a caller signs in is the contract set's, chosen per state and per
+ * How a caller signs in is the contract set's, chosen per set and per
  * environment: the schemes in the framework's `components/security-schemes.yaml`, which
- * a state's build overlays set, and an environment's overlay changes again
+ * the set's overlays set at build, and an environment's overlay changes again
  * where a deployment differs. The framework's default is `callerId`, the
  * `X-Caller-Id` header. This pass runs once, at release, after the
  * environment's overlay, so it sees the schemes the release has, and makes

@@ -58,7 +58,7 @@ describe('cli behavior — a contract file that is not valid YAML', () => {
   const invocations = [
     ['validate.js', () => [`--spec=${dir}`]],
     ['build.js', () => [`--spec=${dir}`, `--out=${join(dir, 'out')}`]],
-    ['generate-postman-collection.js', () => [`--spec=${dir}`, `--out=${join(dir, 'postman.json')}`]],
+    ['generate-postman-collection.js', () => [`--spec=${dir}`, `--out=${join(dir, 'postman')}`]],
   ];
 
   for (const [script, args] of invocations) {

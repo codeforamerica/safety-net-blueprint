@@ -208,6 +208,29 @@ however deeply it's nested. The request schema may be closed and doesn't
 need to declare the path parameters. The mock server answers `404` when the
 parent doesn't exist.
 
+Declare the parent's id field on the child's schema, the one its endpoints
+return: a `Comment` under `/tickets/{ticketId}/comments` has a `ticketId`,
+marked `readOnly`, since the path sets it. A
+[composition](../concepts/resource-composition.md#joining-records-bind)
+finds a parent's children by that field, and validation reports a
+composition whose `bind` names a field the child's schema doesn't have.
+
+```yaml
+Comment:
+  type: object
+  properties:
+    id:
+      type: string
+      format: uuid
+      readOnly: true
+    ticketId:
+      type: string
+      format: uuid
+      readOnly: true
+    body:
+      type: string
+```
+
 Add a top-level collection as well only when clients need to query children
 across parents.
 

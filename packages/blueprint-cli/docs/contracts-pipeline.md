@@ -37,7 +37,7 @@ blueprint.yaml, contracts/, overlays/
 npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
 npx blueprint-release --spec=./build --environment=./environments/local --out=./release
 npx blueprint-generate-ts-clients --spec=./release/local --out=./src/api
-npx blueprint-generate-postman-collection --spec=./release/local --out=./postman-collection.json
+npx blueprint-generate-postman-collection --spec=./release/local --out=./postman
 ```
 
 Validation runs on what the build and release write rather than on the files you wrote, because that's what's used: an overlay can remove a required response or add a list endpoint without paging, and only the result shows it.

@@ -8,8 +8,8 @@
  * patch, and `extract` reports it to consumers, so what the mock serves and
  * what the build documents come from one decision.
  *
- * A domain can span several OpenAPI documents — `eligibility-openapi.yaml`
- * beside `eligibility-adapter-openapi.yaml`, a framework file beside a set's
+ * A domain can span several OpenAPI documents — `orders-openapi.yaml`
+ * beside `orders-adapter-openapi.yaml`, a framework file beside a set's
  * own — so what something attaches to is decided by the resource it names,
  * read from each document's model, never by a filename. This replaced
  * filename rules: a state machine's `apiSpec:`, and a composition file's own

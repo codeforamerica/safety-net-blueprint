@@ -206,10 +206,11 @@ whatever the event itself says. See
 
 | # | Decision | Summary |
 |---|---|---|
-| 1 | [OAuth scope granularity](../decisions/identity-access-0001-oauth-scope-granularity.md) | Coarse per-domain scopes at the identity provider; finer checks by the domain's API, from the token's claims |
-| 2 | [Service-to-service authentication](../decisions/identity-access-0002-service-to-service-authentication.md) | Client credentials grant; the service account has an id like a user's |
+| 1 | [OAuth scope granularity](../decisions/identity-access-0001-oauth-scope-granularity.md) | Coarse per-domain scopes at the identity provider; finer checks by the domain's API, from the token's claims. Superseded by Decision 5. |
+| 2 | [Service-to-service authentication](../decisions/identity-access-0002-service-to-service-authentication.md) | Client credentials grant; the service account has an id like a user's. Superseded by Decision 5. |
 | 3 | [Event actor provenance](../decisions/identity-access-0003-event-actor-provenance.md) | CloudEvents Auth Context extension (`authid` and `authtype`) |
 | 4 | [API security declarations](../decisions/identity-access-0004-api-security-declarations.md) | Shared schemes in components, chosen per set and environment; release requires them on every domain API |
+| 5 | [Guards check the caller's roles](../decisions/identity-access-0005-guards-check-the-callers-roles.md) | Contracts read the caller's id and roles, and guards check the roles; no OAuth scopes or grant types |
 
 ## References
 

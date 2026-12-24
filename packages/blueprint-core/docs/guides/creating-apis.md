@@ -77,7 +77,10 @@ paths:
 ```
 
 The comment's create schema doesn't need a `ticketId`: the mock server takes
-it from the path and adds it to the stored record.
+it from the path and adds it to the stored record. Declare it on `Comment`,
+the record the endpoints return, as a `readOnly` field, so a composition can
+find a ticket's comments by it; see
+[Collection sub-resource](../conventions/resources.md#collection-sub-resource).
 
 ## Add fields
 

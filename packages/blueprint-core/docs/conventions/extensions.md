@@ -177,14 +177,31 @@ system.
 
 ### Values
 
+The framework has two:
+
 - `pii`: personally identifiable information, which identifies a person,
   such as a name, an address, a date of birth or a government id number.
-- `fti`: US federal tax information.
 - `phi`: protected health information.
 
+When a set handles other kinds of regulated data, add a value for each with
+an overlay on `defs/extensions.yaml` that appends to the list, so the
+framework's values stay:
+
+```yaml
+overlay: '1.0.0'
+info:
+  title: Orders data classifications
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/core/defs/extensions.yaml
+actions:
+  - target: "$.$defs.x-data-classification.items.enum"
+    description: Add payment card data
+    update: [pci]
+```
+
 An [annotations file](../concepts/contract-metadata.md#annotation-properties)
-can classify a field too, with `dataClassification`, which also takes
-`phi-behavioral` and `cjis`.
+can classify a field too, with `dataClassification`, which takes the same
+values, the ones a set adds included.
 
 ### Example
 
@@ -194,9 +211,9 @@ properties:
     type: string
     format: email
     x-data-classification: [pii]
-  taxId:
+  cardNumber:
     type: string
-    x-data-classification: [pii, fti]
+    x-data-classification: [pii, pci]   # pci added by the overlay above
 ```
 
 ## x-derived

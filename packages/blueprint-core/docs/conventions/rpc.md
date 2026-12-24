@@ -139,24 +139,11 @@ id: `from: platform/registry/DOMAIN/TYPE`.
 
 ### Value expressions
 
-Paths, body values and `set:` values use the same expressions:
-
-```text
-$ALIAS.field    a value from a context binding (e.g. $ticket.id); $ALIAS alone, the whole record
-$caller.field   a field of the caller (e.g. $caller.id)
-$this.field     a value from the current event or record envelope
-$object.field   a value from the record being operated on
-$request.field  a value from the request body
-$params.field   an argument a procedure was called with (with:)
-$now            the current time; $now+P1D is a day from now
-literal         a string, number, boolean or null
-```
-
-To build a string from several values, put expressions in braces, as
-OpenAPI runtime expressions sit in strings:
-`timerId: "tickets.{$params.timerType}.{$object.id}"`. Each `{$…}` is
-looked up like a lone expression and the pieces joined. Nothing is
-evaluated, so there are no operators; a missing value adds nothing.
+Write paths, body values and `set:` values as value expressions, such as
+`$object.id` or `$caller.id`, not CEL. Each `$` name, and how to build a
+string from several, is in
+[Value expressions](../concepts/behavioral-contract-dsl.md#value-expressions)
+in the behavioral contract DSL.
 
 ### In CEL
 

@@ -58,7 +58,7 @@ console.log('  [6/9] Generating TypeScript clients...');
 run(join(CLI, 'generate-ts-clients.js'), [`--spec=${releaseDir}`, `--out=${clientsDir}`]);
 
 console.log('  [7/9] Generating Postman collection...');
-run(join(CLI, 'generate-postman-collection.js'), [`--spec=${releaseDir}`, `--out=${join(postmanDir, 'postman-collection.json')}`]);
+run(join(CLI, 'generate-postman-collection.js'), [`--spec=${releaseDir}`, `--out=${postmanDir}`]);
 
 console.log('  [8/9] Exporting JSON schemas...');
 run(join(CLI, 'export-schemas.js'), [`--spec=${releaseDir}`, `--out=${schemasDir}`]);

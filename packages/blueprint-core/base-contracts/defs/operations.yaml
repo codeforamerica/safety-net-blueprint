@@ -11,6 +11,7 @@ description: >
 
 $defs:
   OperationCall:
+    title: OperationCall
     type: object
     description: >
       An operation and its arguments. The operationId is one the contracts
@@ -59,6 +60,7 @@ $defs:
         $ref: "#/$defs/RequestBody"
 
   CallError:
+    title: CallError
     type: object
     description: >
       Why a call failed: the HTTP status it answered with, alongside the
@@ -77,6 +79,7 @@ $defs:
         $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error/properties/details"
 
   RequestBody:
+    title: RequestBody
     type: object
     description: >
       The request body a call sends, as an Arazzo step's requestBody: the body
@@ -92,6 +95,7 @@ $defs:
         description: The request body, in the operation's request schema.
 
   NewId:
+    title: NewId
     type: object
     description: >
       The id a caller may choose for a record it creates, following JSON:API's
@@ -106,6 +110,7 @@ $defs:
         description: The new record's id, a UUID (RFC 9562).
 
   JsonPatch:
+    title: JsonPatch
     type: array
     description: >
       A JSON Patch (RFC 6902), sent as application/json-patch+json: changes
@@ -116,6 +121,7 @@ $defs:
       $ref: "#/$defs/JsonPatchOperation"
 
   JsonPatchOperation:
+    title: JsonPatchOperation
     type: object
     description: One change in a JSON Patch.
     required: [op, path]
@@ -129,7 +135,7 @@ $defs:
       path:
         type: string
         format: json-pointer
-        description: Where the change applies, e.g. `/incomes/{incomeId}/amount`.
+        description: Where the change applies, e.g. `/comments/{commentId}/body`.
       value:
         description: The value to add, replace with, or test for.
       from:

@@ -1,6 +1,6 @@
 # JSON Schema for domain annotation YAML files.
 # Validates structural correctness. The leaf level (individual annotation objects)
-# is intentionally open — states add custom annotation types via additionalProperties.
+# is intentionally open — packages and sets add their own annotation types via additionalProperties.
 #
 # Each section is a property whose $ref is a {SectionName}AnnotationMap in $defs
 # (e.g., operations → OperationsAnnotationMap). This allows tooling to derive the
@@ -15,19 +15,19 @@ description: >
   contract artifacts. Sections correspond to contract artifact types:
 
     schema        — data model fields, keyed by JSON path notation
-                    (e.g., application.members[].personalInformation.ssn),
+                    (e.g., ticket.reporterEmail),
                     and an enum field's values, by the field's path and the
                     value (e.g., transcriptEntry.speaker.staff)
     operations    — State machine actions, keyed by {objectName}.{actionId}
-                    (e.g., application.submit, verification.satisfy)
+                    (e.g., ticket.resolve, ticket.escalate)
     state-machine — State machine states, keyed by {objectName}.{stateId}
                     (e.g., transcript.recording)
     registry      — Registry entries, keyed by {registryType}.{entryId}
                     (e.g., transcription-services.aws-transcribe)
     events        — AsyncAPI event channels, keyed by event type
-                    (e.g., intake.application.submitted)
+                    (e.g., tickets.ticket.resolved)
     facts         — Ruleset facts, keyed by {ruleset}.{factName}
-                    (e.g., snapInterviewProbes.incomeInconsistency)
+                    (e.g., shippingQuote.freeShipping)
 
   Annotations reference policies by ID from the policy registry. They never
   embed citation text directly.
@@ -68,9 +68,9 @@ properties:
   schema:
     description: >
       Annotations for data model fields, keyed by JSON path notation.
-      Annotate at any granularity — a collection (e.g., application.incomes[]),
-      a specific field (e.g., application.members[].citizenship.citizenshipStatus),
-      a sub-object (e.g., application.members[].citizenship), or one value of
+      Annotate at any granularity — a collection (e.g., ticket.checklist[]),
+      a specific field (e.g., ticket.checklist[].done),
+      a sub-object (e.g., ticket.requester), or one value of
       an enum field (e.g., transcriptEntry.speaker.staff).
     $ref: "#/$defs/SchemaAnnotationMap"
 
@@ -79,8 +79,8 @@ properties:
       Annotations for state machine actions and OpenAPI path operations.
       A state machine action and its generated path operation share a key because
       they represent the same behavioral event. Keys are qualified by the state
-      machine object name using dot notation (e.g., application.submit,
-      verification.satisfy).
+      machine object name using dot notation (e.g., ticket.resolve,
+      ticket.escalate).
     $ref: "#/$defs/OperationsAnnotationMap"
 
   state-machine:
@@ -102,14 +102,14 @@ properties:
   events:
     description: >
       Annotations for AsyncAPI event channels.
-      Keys are the event type identifier (e.g., intake.application.submitted).
+      Keys are the event type identifier (e.g., tickets.ticket.resolved).
     $ref: "#/$defs/EventsAnnotationMap"
 
   facts:
     description: >
       Annotations for ruleset facts, keyed by {ruleset}.{factName}.
       The ruleset name matches the ruleset field in the compiled graph file.
-      (e.g., snapInterviewProbes.incomeInconsistency)
+      (e.g., shippingQuote.freeShipping)
     $ref: "#/$defs/FactsAnnotationMap"
 
 $defs:
@@ -118,7 +118,7 @@ $defs:
     description: >
       Map of JSON path keys to annotation objects.
       Keys use dot-and-bracket notation: segments are camelCase identifiers,
-      array segments are suffixed with [] (e.g., application.members[].citizenship.citizenshipStatus).
+      array segments are suffixed with [] (e.g., ticket.checklist[].done).
       A key naming an enum's value ends with the value, which is snake_case
       (e.g., transcriptEntry.speaker.staff).
     minProperties: 1
@@ -154,7 +154,7 @@ $defs:
     description: >
       Map of qualified action IDs to annotation objects.
       Keys must be qualified by the state machine object name:
-      {objectName}.{actionId} (e.g., application.submit, verification.satisfy).
+      {objectName}.{actionId} (e.g., ticket.resolve, ticket.escalate).
     minProperties: 1
     propertyNames:
       pattern: "^[a-z][a-zA-Z0-9]*\\.[a-z][a-zA-Z0-9-]*$"
@@ -166,7 +166,7 @@ $defs:
     description: >
       Map of AsyncAPI channel addresses to annotation objects.
       Keys are dot-separated event type identifiers with at least two segments
-      (e.g., intake.application.submitted).
+      (e.g., tickets.ticket.resolved).
     minProperties: 1
     propertyNames:
       pattern: "^[a-z][a-zA-Z0-9_-]*(\\.[a-z][a-zA-Z0-9_-]*){1,}$"
@@ -179,9 +179,9 @@ $defs:
       Map of ruleset fact keys to annotation objects.
       Keys are dot-separated: {ruleset}.{factName}, where ruleset matches
       the ruleset field in the compiled graph file
-      (e.g., snapInterviewProbes.incomeInconsistency). A fact in a group keeps
-      its whole path (e.g., interviewFlags.risks.earnedIncomeVaries), as does
-      a fact on each item of a list (e.g., review.reviewMonths[].qualifies):
+      (e.g., shippingQuote.freeShipping). A fact in a group keeps
+      its whole path (e.g., shippingQuote.quote.shipping), as does
+      a fact on each item of a list (e.g., shippingQuote.parcels[].overweight):
       everything after the first dot is the fact's path.
     minProperties: 1
     propertyNames:
@@ -206,11 +206,8 @@ $defs:
           type: string
         minItems: 1
       dataClassification:
-        type: array
         description: >
-          Data sensitivity classifications. Baseline vocabulary: pii, fti, phi,
-          phi-behavioral, cjis. States may add values via overlay.
-        items:
-          type: string
-          enum: [pii, fti, phi, phi-behavioral, cjis]
-        minItems: 1
+          Data sensitivity classifications, from the same list as the
+          x-data-classification extension: the framework's pii and phi, and
+          any a set adds by overlay.
+        $ref: "https://contracts.codeforamerica.org/core/defs/extensions.yaml#/$defs/x-data-classification"

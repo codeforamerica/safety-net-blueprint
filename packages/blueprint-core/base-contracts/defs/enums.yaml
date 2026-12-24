@@ -2,6 +2,7 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://contracts.codeforamerica.org/core/defs/enums.yaml"
 $defs:
   Domain:
+    title: Domain
     type: string
     description: >
       Blueprint domain identifier. Used as the {domain} path parameter on
@@ -11,6 +12,7 @@ $defs:
     x-enum-source: domains
 
   MetricCollection:
+    title: MetricCollection
     type: string
     description: >
       Data collection a metric queries. Used in MetricSource.collection for
@@ -21,10 +23,11 @@ $defs:
       - events   # audit log — queries transition history (action, timestamp, etc.)
 
   Frequency:
+    title: Frequency
     type: string
     description: >
       How often an amount is received, incurred, or scheduled. Applies to
-      income, expenses, SLA recurrence, scheduled reviews, and any other
+      payments, subscriptions, SLA recurrence, scheduled reviews, and any other
       time-based cadence. Domain packages can extend this enum via overlay.
     enum:
       - daily
@@ -36,11 +39,13 @@ $defs:
       - variable
 
   Language:
+    title: Language
     type: string
     description: Preferred language (BCP 47 language tag).
     pattern: "^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$"
 
   ConfigSource:
+    title: ConfigSource
     type: string
     readOnly: true
     description: >
@@ -54,6 +59,7 @@ $defs:
       - user
 
   RoleType:
+    title: RoleType
     type: string
     description: >
       Authorization roles that determine base permissions and data scoping.

@@ -132,10 +132,10 @@ The SDK sends requests with axios unless `--http-client=fetch` is given. The fet
 
 ### `blueprint-generate-postman-collection`
 
-Generates a Postman collection from a build or release, for testing an API against its contracts. `--out` is the file to write, or a folder that already exists, which gets `postman-collection.json`. The collection's `baseUrl` variable is `http://localhost:1080` unless `POSTMAN_BASE_URL` is set. See [CI/CD for Backend](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-cli/docs/ci-cd-backend.md) for running it with Newman.
+Generates a Postman collection from a build or release, for testing an API against its contracts. It writes `postman-collection.json` in the `--out` folder, which it creates if it doesn't exist. The collection's `baseUrl` variable is `http://localhost:1080` unless `POSTMAN_BASE_URL` is set. See [CI/CD for Backend](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-cli/docs/ci-cd-backend.md) for running it with Newman.
 
 ```bash
-npx blueprint-generate-postman-collection --spec=./release/local --out=./postman-collection.json
+npx blueprint-generate-postman-collection --spec=./release/local --out=./postman
 ```
 
 ### `blueprint-export-schemas`

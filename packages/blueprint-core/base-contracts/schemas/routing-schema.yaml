@@ -3,7 +3,7 @@
 # Configuration, not a contract: a contract says what an API is; routing says
 # where it's answered. The blueprint's runtime reads it (the mock server, the explorer, an app running the mock in its
 # page), and validateRouting checks a file against this schema and against the
-# contracts. A state's own services route with their own infrastructure,
+# contracts. A deployment's own services route with their own infrastructure,
 # following the same rules (packages/blueprint-core/docs/patterns/routing.md).
 #
 # routing-schema.json beside this file is generated from it, for the browser,

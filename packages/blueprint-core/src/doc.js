@@ -70,7 +70,7 @@ export function toDoc({ path, relativePath = null, url = null, package: packageN
     api: type === 'openapi' || type === 'asyncapi' ? extractApi(content) : null,
     // What the API is reached over; none for an events document. See protocolsOf.
     protocols: protocolsOf(type, content),
-    // An API answered outside the contracts, such as a state's adapter; see isAdapter.
+    // An API answered outside the contracts, such as the deployment's own service; see isAdapter.
     adapter: isAdapter(type, content),
     type,
     content,

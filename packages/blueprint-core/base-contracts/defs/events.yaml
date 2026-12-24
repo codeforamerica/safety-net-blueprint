@@ -32,6 +32,7 @@ $defs:
   #     description: Start the regulatory clock when an application is submitted.
   #     steps: [...]
   EventRef:
+    title: EventRef
     type: object
     required:
       - type
@@ -58,6 +59,7 @@ $defs:
   #       data:
   #         programs: $object.programs
   EventBase:
+    title: EventBase
     allOf:
       - $ref: '#/$defs/EventRef'
       - type: object
@@ -84,6 +86,7 @@ $defs:
   # the fully qualified event type (e.g., intake.application.submitted). Which
   # deployment sent an event is its `source`, from the set's events.source.
   Event:
+    title: Event
     allOf:
       - $ref: '#/$defs/EventBase'
       - type: object
@@ -160,8 +163,8 @@ $defs:
             description: >
               CloudEvents Auth Context extension (optional). Principal identifier
               (userId from JWT claims) of the actor who triggered the event. No PII —
-              user ID only, not name or email. Required for FTI-governed events per
-              IRS Pub. 1075. Omitted when no caller identity is present.
+              user ID only, not name or email. Omitted when no caller identity
+              is present.
           authtype:
             type:
               - string
@@ -177,12 +180,12 @@ $defs:
             description: >
               CloudEvents Auth Context extension (optional). Principal type of the
               actor who triggered the event. Required when authid is present.
-              Required for FTI-governed events per IRS Pub. 1075.
           data:
             type: object
             description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
 
   FieldChange:
+    title: FieldChange
     type: object
     description: A single field change recorded in an updated event.
     additionalProperties: false
@@ -204,6 +207,7 @@ $defs:
         description: Value of the field after the update.
 
   ResourceUpdatedEvent:
+    title: ResourceUpdatedEvent
     type: object
     description: |
       Payload for a CRUD-emitted updated event. Contains a field-level diff
@@ -222,6 +226,7 @@ $defs:
           $ref: "#/$defs/FieldChange"
 
   ResourceDeletedEvent:
+    title: ResourceDeletedEvent
     type: object
     description: |
       Payload for a CRUD-emitted deleted event. Carries no data — the entity
@@ -230,6 +235,7 @@ $defs:
     properties: {}
 
   TimerCancelledEvent:
+    title: TimerCancelledEvent
     type: object
     description: |
       Payload for a timer cancellation request sent to the timer service.
@@ -242,6 +248,7 @@ $defs:
         description: The timer to cancel.
 
   TimerRequestedEvent:
+    title: TimerRequestedEvent
     type: object
     description: |
       Payload for a timer request sent to the timer service. The timer
@@ -302,6 +309,7 @@ $defs:
             additionalProperties: true
 
   TimerCallbackEvent:
+    title: TimerCallbackEvent
     type: object
     description: |
       Payload delivered by the timer service when a timer expires. Contains

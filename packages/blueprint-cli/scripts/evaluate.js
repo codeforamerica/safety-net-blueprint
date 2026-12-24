@@ -19,7 +19,7 @@
  *
  * Arguments:
  *   --spec=<path>       A compiled graph (*-graph.yaml).
- *   --input=<JSON>      Inline JSON string of named inputs (e.g. '{"household":{...}}').
+ *   --input=<JSON>      Inline JSON string of named inputs (e.g. '{"order":{...}}').
  *                       Defaults to empty inputs.
  *   --examples=<path>   A rules examples file (*-rules-examples.yaml). Each example
  *                       it declares for the graph's ruleset is evaluated in turn.

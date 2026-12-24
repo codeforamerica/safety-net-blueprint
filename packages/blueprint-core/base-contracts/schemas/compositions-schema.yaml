@@ -5,26 +5,26 @@
 # Example usage:
 #
 #   version: "1.0"
-#   domain: intake
+#   domain: tickets
 #   compositions:
-#     applicationReview:
+#     ticketReview:
 #       compositeType: sectionView
-#       resource: Application
+#       resource: Ticket
 #       sections:
-#         identity:
-#           resource: ApplicationMember
-#           bind: applicationId
+#         comments:
+#           resource: Comment
+#           bind: ticketId
 #           index:
-#             fields: [name, dateOfBirth]
-#         household: { resource: ApplicationHousehold, bind: applicationId }
+#             fields: [id, body]
+#         attachments: { resource: Attachment, bind: ticketId }
 #       panel:
 #         include:
-#           verifications:
-#             resource: Verification
-#             bind: applicationId
-#             filter: "item.category == section.name"
+#           notes:
+#             resource: ReviewNote
+#             bind: ticketId
+#             filter: "item.section == section.name"
 #       endpoint:
-#         path: /applications/{applicationId}/review
+#         path: /tickets/{ticketId}/review
 #       state:
 #         schema:
 #           name: ReviewProgress
@@ -56,7 +56,7 @@ properties:
 
   domain:
     type: string
-    description: Domain namespace (e.g., intake, eligibility).
+    description: Domain namespace (e.g., tickets, orders).
 
 
   compositions:
@@ -136,14 +136,14 @@ $defs:
 
   CompositionView:
     # Example:
-    #   members:
-    #     resource: ApplicationMember
-    #     bind: applicationId
+    #   comments:
+    #     resource: Comment
+    #     bind: ticketId
     #     filter: "item.status == 'active'"
-    #     fields: [firstName, lastName]
+    #     fields: [id, body]
     #     links: true
     #     endpoint:
-    #       path: /applications/{applicationId}/members-summary
+    #       path: /tickets/{ticketId}/comments-summary
     description: >
       compositeType view, the default: a view served at one endpoint.
     allOf:
@@ -157,11 +157,11 @@ $defs:
     # Example:
     #   reviewContext:
     #     compositeType: sectionView
-    #     resource: Application
+    #     resource: Ticket
     #     sections:
-    #       identity: { resource: ApplicationMember, bind: applicationId }
+    #       comments: { resource: Comment, bind: ticketId }
     #     endpoint:
-    #       path: /applications/{applicationId}/review
+    #       path: /tickets/{ticketId}/review
     description: >
       compositeType sectionView: a view a worker steps through by section. Its
       endpoint answers get with a section index, each section is served at its
@@ -194,20 +194,20 @@ $defs:
 
   CompositionEditable:
     # Example:
-    #   applicationDetails:
+    #   ticketDetails:
     #     compositeType: editable
-    #     resource: Application
+    #     resource: Ticket
     #     include:
-    #       members: { resource: ApplicationMember, bind: applicationId }
-    #       incomes: { resource: Income, bind: applicationId }
+    #       comments: { resource: Comment, bind: ticketId }
+    #       attachments: { resource: Attachment, bind: ticketId }
     #     endpoint:
-    #       path: /applications/{applicationId}/details
+    #       path: /tickets/{ticketId}/details
     description: >
       compositeType editable: a composition a caller can change as well as
       read, with a JSON Patch (RFC 6902, application/json-patch+json) sent as
       its generated update operation. It's the records a change touches
       together, what domain-driven design calls an aggregate. Each include is
-      keyed by record id, so a path like /incomes/{incomeId}/amount names one
+      keyed by record id, so a path like /comments/{commentId}/body names one
       record. Records come whole: there's no fields, filter, flatten,
       sections or panel, since a patch has to see every record and know whose
       field it names. A patch applies all or nothing: each change is made
@@ -256,8 +256,8 @@ $defs:
     pattern: '^[A-Z][A-Za-z0-9]*$'
     description: >
       A resource, named by the schema its endpoints return, as x-relationship
-      and a state machine's object name one: ApplicationMember, not the path's
-      members.
+      and a state machine's object name one: Comment, not the path's
+      comments.
 
   Filter:
     type: string
@@ -311,10 +311,10 @@ $defs:
 
   Include:
     # Example — with bind and field selection:
-    #   income:
-    #     resource: Income
-    #     bind: memberId
-    #     fields: [amount, type]
+    #   attachments:
+    #     resource: Attachment
+    #     bind: commentId
+    #     fields: [fileName, contentType]
     description: An include in a view or sectionView.
     allOf:
       - $ref: "#/$defs/IncludeBase"
@@ -336,22 +336,22 @@ $defs:
 
   Section:
     # Example — section with index config:
-    #   income:
-    #     resource: Income
-    #     bind: applicationId
+    #   attachments:
+    #     resource: Attachment
+    #     bind: ticketId
     #     index:
-    #       fields: [id, memberId, type, amount]
+    #       fields: [id, commentId, fileName, contentType]
     #
     # Example — section with index filter:
-    #   demographics:
-    #     resource: ApplicationMember
-    #     bind: applicationId
+    #   internalComments:
+    #     resource: Comment
+    #     bind: ticketId
     #     index:
-    #       filter: "'primary_applicant' in item.roles"
-    #       fields: [id, firstName, lastName]
+    #       filter: "item.internal == true"
+    #       fields: [id, body]
     #
     # Example — link-only section (no index config):
-    #   household: { resource: ApplicationHousehold, bind: applicationId }
+    #   attachments: { resource: Attachment, bind: ticketId }
     type: object
     description: A section in a sectionView composition.
     required:
@@ -421,7 +421,7 @@ $defs:
   Endpoint:
     # Example:
     #   endpoint:
-    #     path: /applications/{applicationId}/review
+    #     path: /tickets/{ticketId}/review
     #     methods: [get]
     #     parentLink: true
     type: object
@@ -438,7 +438,7 @@ $defs:
         pattern: "^(/[^/]+)+$"
         description: >
           URL path for the composition endpoint, within the server of the API
-          document that declares its resource, e.g. /applications/{applicationId}/review.
+          document that declares its resource, e.g. /tickets/{ticketId}/review.
       methods:
         type: array
         description: >
@@ -517,14 +517,14 @@ $defs:
         default: false
 
   Bind:
-    # Example — single field:  bind: applicationId
-    # Example — compound:      bind: [memberId, programId]
+    # Example — single field:  bind: ticketId
+    # Example — compound:      bind: [orderId, productId]
     description: >
       Field name(s) on the child resource matching the parent's identifier.
       Single string for simple joins; array for compound joins.
     oneOf:
       - type: string
-        description: Single bind field name (e.g., applicationId).
+        description: Single bind field name (e.g., ticketId).
       - type: array
         items:
           type: string
@@ -532,12 +532,12 @@ $defs:
         description: Compound bind — list of field names for multi-key joins.
 
   Fields:
-    # Example — subset:  fields: [firstName, lastName]
-    # Example — alias:   fields: [applicationId as clientApplicationId]
+    # Example — subset:  fields: [id, body]
+    # Example — alias:   fields: [ticketId as caseId]
     # Example — all:     fields: [*]
     description: >
-      Field selection list. Plain names ('firstName'), aliased names
-      ('applicationId as clientApplicationId'), or ['*'] for all fields.
+      Field selection list. Plain names ('body'), aliased names
+      ('ticketId as caseId'), or ['*'] for all fields.
     type: array
     items:
       type: string

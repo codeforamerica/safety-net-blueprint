@@ -63,7 +63,7 @@ properties:
   domain:
     type: string
     description: >
-      Domain namespace (e.g., workflow, eligibility). Required of any document
+      Domain namespace (e.g., tickets, orders). Required of any document
       declaring machines; omitted by the framework's library, which every
       domain inherits.
 
@@ -121,7 +121,7 @@ $defs:
 
 
       Machine structure:
-        object       — the entity type this machine governs (e.g., Task, Application).
+        object       — the entity type this machine governs (e.g., Task, Ticket).
         states       — the valid lifecycle states for this entity type.
         initialState — the state assigned on creation.
         context      — stable data available to all events, actions, and procedures
@@ -258,7 +258,7 @@ $defs:
   #             where:
   #               id: $this.subject
   #       steps:
-  #         - call: open-application
+  #         - call: reopen-ticket
   # ---------------------------------------------------------------------------
   OnEvent:
     description: >
@@ -269,7 +269,7 @@ $defs:
 
 
       onEvent structure:
-        type        — fully qualified event type (e.g., intake.application.submitted).
+        type        — fully qualified event type (e.g., tickets.ticket.resolved).
         description — human-readable summary of what this subscription does.
         transition  — if present, the handler acts on the machine's record whose id is
                       the event's subject, which must exist; from limits source states.
@@ -325,7 +325,7 @@ $defs:
   #         from: pending
   #         to: in_progress
   #       guards:
-  #         - actors: [caseworker]
+  #         - actors: [agent]
   #           conditions: [taskIsUnassigned]
   #       steps:
   #         - set:
@@ -558,7 +558,7 @@ $defs:
   # match:, a where: string) are CEL, with unprefixed names.
   #
   # In path slots (call: path strings), use $alias.field like any other expression:
-  #   POST: intake/applications/$application.id/open
+  #   POST: tickets/tickets/$ticket.id/reopen
   #
   # STEP TYPES
   # Steps are the actions executed in a then: list. The following step types
@@ -574,11 +574,11 @@ $defs:
   #   Emit a domain event. The platform prefixes the full CloudEvents type
   #   automatically from the domain and object.
   #     - emit:
-  #         event: submitted
-  #         subject: $object.applicationId   # optional; overrides default resourceId
+  #         event: resolved
+  #         subject: $object.parentTicketId   # optional; overrides default resourceId
   #         data:
-  #           submittedAt: $now
-  #           programs: $object.programs
+  #           resolvedAt: $now
+  #           tags: $object.tags
   #
   # CALL (string form) — call a named procedure:
   #     - call: procedure-name
@@ -587,16 +587,16 @@ $defs:
   #
   # CALL with bind: (string form) — bind the whole response body to a variable:
   #     - call:
-  #         operationId: getInterviewFlagsInputs
+  #         operationId: getOrder
   #         parameters:
-  #           - {name: applicationId, in: path, value: $object.applicationId}
+  #           - {name: orderId, in: path, value: $object.orderId}
   #       bind: $inputs
   #
   # CALL with bind: (map form) — bind fields of the response to variables:
   #     - call:
-  #         operationId: getInterviewFlagsInputs
+  #         operationId: getOrder
   #         parameters:
-  #           - {name: applicationId, in: path, value: $object.applicationId}
+  #           - {name: orderId, in: path, value: $object.orderId}
   #       bind:
   #         asOf: asOf
   #         verified: verified
@@ -604,26 +604,26 @@ $defs:
   # CALL (object form) — POST/PATCH/GET/DELETE to an API path:
   #   POST to a collection path — creates a new resource:
   #     - call:
-  #         POST: intake/applications/documents
+  #         POST: tickets/comments
   #         requestBody:
   #           payload:
-  #             applicationId: $application.id
-  #             category: income
+  #             ticketId: $ticket.id
+  #             body: $request.note
   #
   #   POST to an operation path — triggers a state machine operation on an
   #   existing resource (path ends with the operation name):
   #     - call:
-  #         POST: intake/applications/$application.id/open
+  #         POST: tickets/tickets/$ticket.id/reopen
   #
   #   PATCH to a resource path — appends to an array field using $push:
   #     - call:
-  #         PATCH: intake/application-members/$member.id
+  #         PATCH: tickets/tickets/$ticket.id
   #         requestBody:
   #           payload:
-  #             verifications:
+  #             history:
   #               $push:
-  #                 type: $this.data.verificationType
-  #                 status: $this.data.result
+  #                 event: $this.type
+  #                 at: $this.time
   #
   #   The body of a call by method and path is written as one by operationId
   #   is, Arazzo's requestBody with its payload; a body: beside the method is
@@ -656,50 +656,49 @@ $defs:
   #   The bound variable is a flat map of fact names to nodes: { type, state, value, missing?, message? }.
   #
   #   String bind form — bind the whole result to one variable:
-  #     - evaluate: workRequirements
+  #     - evaluate: shippingQuote
   #       inputs:
-  #         person: $object.applicant
-  #         policy: $policyConfig
-  #       bind: $evaluation
-  #     - if: "evaluation.eligible.value == true"
+  #         order: $object
+  #       bind: $quote
+  #     - if: "quote.freeShipping.value == true"
   #       then:
   #         - emit:
-  #             type: intake.application.eligible
+  #             type: orders.order.free_shipping_applied
   #
   #   Map bind form — bind selected output fact values to named variables:
-  #     - evaluate: snapInterviewProbes
+  #     - evaluate: shippingQuote
   #       inputs:
-  #         household: $members
+  #         order: $object
   #       bind:
-  #         incomeInconsistency: incomeInconsistencyProbe
-  #         abawdFlag: abawdProbe
+  #         freeShipping: freeShipping
+  #         overweightCount: overweightCount
   #
   # IF
   #   Conditional branch — evaluates a CEL expression; runs then: on true, else: on false.
-  #     - if: 'task != null && task.taskType == "application_review" && application.status == "submitted"'
+  #     - if: 'task != null && task.taskType == "ticket_review" && ticket.status == "resolved"'
   #       then:
   #         - call:
-  #             POST: intake/applications/$application.id/open
+  #             POST: tickets/tickets/$ticket.id/reopen
   #       else:
   #         - call:
-  #             POST: intake/applications/$application.id/skip
+  #             POST: tickets/tickets/$ticket.id/close
   #
   # MATCH
   #   Dispatch on a single value — evaluates a CEL expression and routes to the matching branch.
   #     - match: object.category
   #       when:
-  #         identity:
+  #         billing:
   #           - call:
-  #               POST: data-exchange/service-calls
+  #               POST: tickets/tickets/$object.id/assign
   #               requestBody:
   #                 payload:
-  #                   serviceId: $identityService.id
-  #         income:
+  #                   queueId: $billingQueue.id
+  #         technical:
   #           - call:
-  #               POST: data-exchange/service-calls
+  #               POST: tickets/tickets/$object.id/assign
   #               requestBody:
   #                 payload:
-  #                   serviceId: $incomeService.id
+  #                   queueId: $technicalQueue.id
   #
   # FOREACH
   #   Query a collection and execute do: steps once per matching record.
@@ -710,13 +709,13 @@ $defs:
   #   ContextBinding returns only the first match.
   #
   #   Example:
-  #     - forEach: {from: intake/application-members, where: {applicationId: $application.id}, as: member}
+  #     - forEach: {from: tickets/comments, where: {ticketId: $ticket.id}, as: comment}
   #       do:
-  #         - call: {POST: data-exchange/service-calls, requestBody: {payload: {applicationId: $application.id, requestingResourceId: $member.id}}}
+  #         - call: {POST: tickets/notifications, requestBody: {payload: {ticketId: $ticket.id, commentId: $comment.id}}}
   #
   #   Nested forEach is supported for multi-level iteration.
   #   Use a CEL where: to filter on more than equality (see ContextBinding):
-  #     - forEach: {from: intake/application-members, where: 'item.applicationId == application.id && item.citizenshipStatus != "citizen"', as: member}
+  #     - forEach: {from: tickets/comments, where: 'item.ticketId == ticket.id && item.internal == true', as: comment}
   #   With no where:, every record.
   #
   # ---------------------------------------------------------------------------
@@ -1038,7 +1037,7 @@ $defs:
         properties:
           from:
             type: string
-            description: Collection path to query (e.g., intake/application-members).
+            description: Collection path to query (e.g., tickets/comments).
           where:
             description: >
               Filter condition — field-value equality pairs or a CEL string, as
@@ -1052,7 +1051,7 @@ $defs:
                 description: A CEL expression, true for each record to iterate over.
           in:
             type: string
-            description: "Array value expression to iterate over instead of from:/where: (e.g., $params.memberCategories)."
+            description: "Array value expression to iterate over instead of from:/where: (e.g., $params.categories)."
           as:
             type: string
             description: Alias name for each item; referenced as $alias.field in steps.
@@ -1088,7 +1087,7 @@ $defs:
           Reference caller attributes as caller.roles and object fields as
           object.field, with no $ prefix, and ask whether a field is present
           with has(object.field).
-          Example: '"applicant" in caller.roles'
+          Example: '"agent" in caller.roles'
 
   # ---------------------------------------------------------------------------
   # Procedure
@@ -1201,12 +1200,12 @@ $defs:
   #
   # Example:
   #   context:
-  #     - snapIntake:           # alias name
-  #         from: workflow/queues
+  #     - billingQueue:         # alias name
+  #         from: tickets/queues
   #         where:
-  #           id: snap-intake-queue
-  #     - application:          # alias name — referenced as $application.field
-  #         from: intake/applications
+  #           name: billing
+  #     - ticket:               # alias name — referenced as $ticket.field
+  #         from: tickets/tickets
   #         where:
   #           id: $this.subject
   #
@@ -1228,7 +1227,7 @@ $defs:
   #                   machine invocation.
   #
   #   trigger /       Dynamic data specific to the event being handled — e.g.
-  #   operation       the task or application referenced in an event payload.
+  #   operation       the task or ticket referenced in an event payload.
   #                   Resolved fresh on every invocation.
   #
   #   procedure       Optional overrides or additions for a specific procedure. Most
@@ -1250,7 +1249,7 @@ $defs:
   #     machine-specific stable config (queues, config records) on the machine.
   #     Put event-specific lookups on the trigger/operation. Put rule-specific
   #     additions only where the caller's scope doesn't already provide them.
-  #   - Name aliases by purpose, not type. Use "snapIntake" not "snapQueue";
+  #   - Name aliases by purpose, not type. Use "billingQueue" not "queue";
   #     "reviewTask" not "task".
   #   - Bindings resolve to null when no record is found. Null-guard in conditions
   #     when a miss is legitimate; access the field directly when it must exist
@@ -1279,8 +1278,8 @@ $defs:
   #       $object.field, or a literal string:
   #
   #       context:
-  #         - application:
-  #             from: intake/applications
+  #         - ticket:
+  #             from: tickets/tickets
   #             where:
   #               id: $this.subject
   #
@@ -1294,9 +1293,9 @@ $defs:
   #         - openPause:
   #             from: transcription/transcripts/entries
   #             where: item.kind == "pause" && item.transcriptId == object.id && item.endedAt == null
-  #         - member:
-  #             from: intake/application-members
-  #             where: item.applicationId == application.id && item.citizenshipStatus != "citizen"
+  #         - internalComment:
+  #             from: tickets/comments
+  #             where: item.ticketId == ticket.id && item.internal == true
   #
   #   JSON Logic, which where: used to take, is refused.
   #
@@ -1324,7 +1323,7 @@ $defs:
           type: string
           description: >
             Collection path to query: any collection the set serves, such as
-            intake/applications, intake/application-members or workflow/tasks,
+            tickets/tickets, tickets/comments or workflow/tasks,
             or a registry's entries, platform/registry/{domain}/{type}, each
             with its id.
         where:

@@ -7,7 +7,7 @@
  * values in, so one edit to a state machine cannot leave a schema enumerating
  * states that no longer exist.
  *
- * It runs after overlays, so the values reflect a state's customizations.
+ * It runs after overlays, so the values reflect the set's customizations.
  *
  * Three annotation forms, and one named source:
  *
@@ -31,7 +31,7 @@
  * The object form picks one machine's states; the string form takes every
  * machine's states in the document. The registry form takes the entry ids of
  * the domain's registry of that type, from every file of it, so a list several
- * files contribute to — the framework's providers and a state's own — is
+ * files contribute to — the framework's providers and a set's own — is
  * written nowhere as a list. `domains` is the domains the set defines —
  * those its OpenAPI, AsyncAPI and rules documents declare — so the Domain enum
  * is written nowhere as a list.

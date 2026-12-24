@@ -172,9 +172,9 @@ function findSchema(specsByDomain, candidates, domain) {
 /**
  * Walk a dotted path segment by segment, following sub-resources.
  *
- * Direct navigation misses keys like `application.householdInfo.paysRent`,
- * where `householdInfo` is a sub-resource at its own endpoint rather than a
- * property of Application. Each segment is tried as a property, then inside
+ * Direct navigation misses keys like `ticket.resolution.summary`,
+ * where `resolution` is a sub-resource at its own endpoint rather than a
+ * property of Ticket. Each segment is tried as a property, then inside
  * array items, then as a sub-resource.
  *
  * @param {object} spec
@@ -304,7 +304,7 @@ function factError(key, graphs, domain) {
  * Registry references that name no entry.
  *
  * An annotation cites entries by ID using the registry type as the field name,
- * so `policies: [snap-processing-clock]` must resolve in a policies registry.
+ * so `policies: [resolution_notice]` must resolve in a policies registry.
  * A registry is a domain's list: the one cited is the document's own domain's,
  * unless its `registryDomains` lists the type under another domain. A field
  * naming another domain's registry type that the document doesn't list is

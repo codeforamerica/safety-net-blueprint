@@ -1232,7 +1232,7 @@ function validateDoc(doc, context) {
         errors.push({
           rule: 'extends-removed',
           message: `extends is no longer read: every state machine has the framework's procedures, such as requestTimer, without it. ` +
-            'Declare guards and procedures in this document, and write a role check as actors on the guard (actors: [case_worker]).',
+            'Declare guards and procedures in this document, and write a role check as actors on the guard (actors: [agent]).',
           path: at(doc, 'extends'),
         });
       }

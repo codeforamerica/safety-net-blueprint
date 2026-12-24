@@ -69,8 +69,8 @@ function plainDoc(doc) {
  * The documents one or more domains need, and nothing else.
  *
  * A domain filter alone is not enough and fails in a way that only shows up at
- * runtime: `intake`'s specs reference the framework's `components/parameters.yaml` and
- * `common/schemas/income.yaml`, which belong to no domain. Dropping those
+ * runtime: `orders`' specs reference the framework's `components/parameters.yaml` and
+ * a set's `common/schemas/address.yaml`, which belong to no domain. Dropping those
  * leaves an artifact that parses and then cannot resolve a ref. So the named
  * domains are a starting set, and this follows every `$ref` out of them, and
  * every state machine's `extends`, until nothing new is reached.

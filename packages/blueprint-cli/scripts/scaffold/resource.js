@@ -8,7 +8,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import YAML from 'yaml';
-import { frameworkComponents } from '../lib/framework.js';
+import { frameworkUrl } from '../lib/framework.js';
 import { contractsFolder } from '../lib/contracts-folder.js';
 import { toKebabCase, toPascalCase } from '../lib/names.js';
 import { apiSpec } from './domain.js';
@@ -35,14 +35,14 @@ export function pathPrefix(paths = {}) {
  * @param {import('yaml').Document} document - The domain's API
  * @param {string} domain
  * @param {string} resource - In PascalCase
- * @param {string} componentsPrefix - Where the framework's shared parameters and responses are
+ * @param {string} framework - The framework's URL prefix, where its shared components and defs are
  * @throws {Error} When the API already has a schema by the resource's name
  */
-export function addResource(document, domain, resource, componentsPrefix) {
+export function addResource(document, domain, resource, framework) {
   if (document.hasIn(['components', 'schemas', resource])) {
     throw new Error(`The API already has a schema named ${resource}.`);
   }
-  const added = YAML.parse(apiSpec(domain, resource, componentsPrefix));
+  const added = YAML.parse(apiSpec(domain, resource, framework));
   const prefix = pathPrefix(document.get('paths')?.toJSON());
   if (!document.has('tags')) document.set('tags', document.createNode([]));
   document.get('tags').add(document.createNode(added.tags[0]));
@@ -66,7 +66,7 @@ export function scaffoldResource({ root, domain, resource }) {
   const path = join(contractsFolder(root), `${name}-openapi.yaml`);
   if (!existsSync(path)) throw new Error(`${path} isn't there. Start the domain with blueprint-scaffold domain ${name} --resource ${toPascalCase(resource)}.`);
   const document = YAML.parseDocument(readFileSync(path, 'utf8'));
-  addResource(document, name, toPascalCase(resource), frameworkComponents(root));
+  addResource(document, name, toPascalCase(resource), frameworkUrl(root));
   writeFileSync(path, document.toString());
   return [path];
 }

@@ -32,7 +32,7 @@ const PACKAGES = [
   },
   {
     workspace: 'packages/blueprint-cli',
-    required: ['scripts/build.js', 'scripts/release.js', 'scripts/resolve.js', 'scripts/scaffold.js', 'scripts/scaffold/domain.js', 'scripts/validate.js', 'README.md'],
+    required: ['scripts/build.js', 'scripts/release.js', 'scripts/scaffold.js', 'scripts/scaffold/domain.js', 'scripts/validate.js', 'README.md'],
   },
   {
     workspace: 'packages/blueprint-mock-server',

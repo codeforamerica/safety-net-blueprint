@@ -15,7 +15,6 @@
     "blueprint-generate-ts-clients": "./scripts/generate-ts-clients.js",
     "blueprint-build": "./scripts/build.js",
     "blueprint-release": "./scripts/release.js",
-    "blueprint-resolve": "./scripts/resolve.js",
     "blueprint-scaffold": "./scripts/scaffold.js",
     "blueprint-bundle-contracts": "./scripts/bundle-contracts.js",
     "blueprint-dereference": "./scripts/dereference.js"

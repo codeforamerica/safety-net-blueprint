@@ -11,9 +11,9 @@
  *   message     — error description (state: 'error' only)
  *   missing     — list of unresolved input paths (state: 'missing' only). A
  *                 field of one item of a list is named at its position:
- *                 `$.household.members[1].age`.
+ *                 `$.order.items[1].quantity`.
  *
- * A per-item fact (`reviewMonths[].qualifies`) is computed once for each item
+ * A per-item fact (`parcels[].overweight`) is computed once for each item
  * of its list fact. Its node has the same shape: `value` has one entry per
  * item, null where that item is unresolved, and `missing` names what those
  * items need.
@@ -28,8 +28,8 @@
  *   missing     — fact could not compute; missing required input paths (tracked)
  *   error       — fact threw during evaluation
  *
- * Input scope: top-level named inputs (household, policy) are placed directly in
- * scope so expressions like "household.monthlyIncome < policy.limit" resolve via
+ * Input scope: top-level named inputs (order, customer) are placed directly in
+ * scope so expressions like "order.subtotal < customer.creditLimit" resolve via
  * JavaScript property access.
  *
  * @module evaluator
@@ -110,7 +110,7 @@ function setScopePath(scope, inputs, parts, value) {
  */
 function patchNullCollections(scope, inputs, nullCollectionPaths) {
   for (const path of nullCollectionPaths) {
-    // '$.household.members[]' → ['household', 'members']
+    // '$.order.items[]' → ['order', 'items']
     setScopePath(scope, inputs, path.slice(2).replace(/\[\]$/, '').split('.'), []);
   }
 }
@@ -119,9 +119,9 @@ function patchNullCollections(scope, inputs, nullCollectionPaths) {
  * Build a map of type errors for all declared input paths.
  * Only flags values that are present but have the wrong type.
  *
- * For scalar paths ($.household.monthlyIncome), the path itself is the map key.
- * For sub-field paths ($.household.members[].age), the *parent collection path*
- * ($.household.members[]) is the key — this aligns with the dependency graph,
+ * For scalar paths ($.order.subtotal), the path itself is the map key.
+ * For sub-field paths ($.order.items[].quantity), the *parent collection path*
+ * ($.order.items[]) is the key — this aligns with the dependency graph,
  * where facts declare a dep on the collection, not individual sub-fields.
  * If any item in the collection has a wrong-type field, the whole collection
  * is flagged so all dependent facts are moved to errors.
@@ -132,12 +132,12 @@ function buildInputTypeErrors(graphInputs, inputs) {
     const inner = path.slice(2); // strip '$.'
     const subFieldIdx = inner.indexOf('[].');
     if (subFieldIdx !== -1) {
-      // Sub-field path: e.g. $.household.members[].age, or a field deeper in
-      // the item, $.household.members[].personalInformation.dateOfBirth, or in
-      // a list on the item, $.months[].weeks[].hours
-      const collRef = inner.slice(0, subFieldIdx);          // household.members
-      const fieldName = inner.slice(subFieldIdx + 3);       // age
-      const collPath = `$.${collRef}[]`;                    // $.household.members[]
+      // Sub-field path: e.g. $.order.items[].quantity, or a field deeper in
+      // the item, $.order.items[].dimensions.weightKg, or in
+      // a list on the item, $.order.parcels[].items[].quantity
+      const collRef = inner.slice(0, subFieldIdx);          // order.items
+      const fieldName = inner.slice(subFieldIdx + 3);       // quantity
+      const collPath = `$.${collRef}[]`;                    // $.order.items[]
       if (typeErrors.has(collPath)) continue;               // already flagged
       // Resolve the parent array
       const collParts = collRef.split('.');
@@ -203,7 +203,7 @@ function topoSort(factNames, dependencies) {
 // ── Input path resolution ─────────────────────────────────────────────────────
 
 /**
- * Resolve a JSONPath input key ($.household.monthlyExpenses, $.household.members[])
+ * Resolve a JSONPath input key ($.order.subtotal, $.order.items[])
  * to its value from the caller's named input objects.
  */
 function resolveInputPath(path, inputs) {
@@ -224,7 +224,7 @@ function resolveInputPath(path, inputs) {
  * CEL `int` is expressed in JavaScript.
  *
  * CEL keeps `int` and `double` apart and defines no arithmetic between them,
- * so `household.size * 3` fails when `size` arrives as a JS number: the value
+ * so `order.itemCount * 3` fails when `itemCount` arrives as a JS number: the value
  * is a double and the literal is an int. A JS number carries no int/double
  * distinction for the runtime to read, and the graph declares the type — so
  * the type it declares is the one CEL should see.
@@ -243,7 +243,7 @@ function resolveInputPath(path, inputs) {
  *
  * `integer` becomes a BigInt, which is how a CEL `int` is written in
  * JavaScript. CEL keeps `int` and `double` apart and defines no arithmetic
- * between them, so `household.size * 3` fails when the value arrives as a JS
+ * between them, so `order.itemCount * 3` fails when the value arrives as a JS
  * number: the value is a double and the literal is an int. A JS number says
  * nothing about which it is, and the graph declares the type.
  *
@@ -270,8 +270,8 @@ function coerceDeclared(spec, value) {
     // rather than silently becoming an epoch date.
     // Bound already reflected. A bare Timestamp message is reflected by CEL each
     // time it's read, which looks its type up in a registry only an evaluation
-    // has — so a date read afterwards failed: a fact returning the members
-    // whose date of birth passes a test could not be converted back.
+    // has — so a date read afterwards failed: a fact returning the items
+    // whose ship date passes a test could not be converted back.
     return Number.isNaN(date.getTime()) ? undefined : reflect(TimestampSchema, timestampFromDate(date));
   }
 
@@ -324,7 +324,7 @@ function coerceDeclaredInputs(scope, inputs, graphInputs) {
  * was absent, and required the caller to hold the rules contract this engine
  * deliberately does not depend on.
  *
- * Collection sub-fields ($.household.members[].age) are skipped here: there
+ * Collection sub-fields ($.order.items[].quantity) are skipped here: there
  * is no item to default into until the collection is supplied. Each item's
  * defaults are filled when its list's items are registered, by registerItems.
  */
@@ -342,7 +342,7 @@ function buildDefaultedPaths(graphInputs, inputs) {
  * Evaluate a compiled graph against a (possibly partial) set of inputs.
  *
  * @param {Object} graph          - compiled graph document (facts, outputs, inputs, dependencies)
- * @param {Object} inputs         - named input objects, e.g. { household: { ... } }
+ * @param {Object} inputs         - named input objects, e.g. { order: { ... } }
  * @returns {Object}              - plain map of fact names to typed nodes
  */
 export function evaluate(graph, inputs) {
@@ -604,13 +604,13 @@ function statesOf(node, deps, depState, scope, loop) {
  *
  * An absent input is missing, never an error and never a guess, and that
  * holds for a field one item of a list doesn't have as much as for an input
- * at the top: a household member added before their birth date is known
- * leaves the question "is anyone 60 or older" unanswered, not failed and not
+ * at the top: an item added before its weight is known
+ * leaves the question "is any item over 20 kg" unanswered, not failed and not
  * "no". So an item's field that isn't there is unknown for that item, and the
  * macro's answer is missing only when that item could change it: `exists`
  * with another item already true is true, `all` with one already false is
  * false, and a predicate that is settled without the field — a guard on
- * `has()`, or `isDisabled || age >= 60` for a disabled member — settles that
+ * `has()`, or `isFragile || weightKg > 20` for a fragile item — settles that
  * item. Which items come first doesn't matter.
  *
  * The parser expands every macro into one loop: a starting result, a step
@@ -654,7 +654,7 @@ function comprehensionStates(node, deps, depState, scope, loop) {
 
 /**
  * Whether any item a macro walks — at its own level, or in a macro nested in
- * its step, such as each wage record against the member's incomes — lacks a
+ * its step, such as each item against the parcel's contents — lacks a
  * field the step reads. Decided before evaluating, from the data, so a macro
  * with nothing unknown is evaluated whole and one with an unknown item is
  * walked item by item.
@@ -707,7 +707,7 @@ function withResult(loop, name, state) {
   return { ...loop, results: new Map(loop.results).set(name, state) };
 }
 
-/** `household.members` for an expression that is just a dotted name, else null. */
+/** `order.items` for an expression that is just a dotted name, else null. */
 function chainOf(node) {
   const parts = [];
   let cur = node;
@@ -808,9 +808,9 @@ function readFields(node, itemVar) {
  * whole, from the dependencies it mentions.
  *
  * Which dependencies a part mentions is read from the names it uses: a fact by
- * its identifier, an input by the dotted path it starts with — `screener.isWorking`
- * mentions `$.screener.isWorking`, and `household.members` mentions every
- * `$.household.members[]` path. Over-matching only ever makes a part less
+ * its identifier, an input by the dotted path it starts with — `order.subtotal`
+ * mentions `$.order.subtotal`, and `order.items` mentions every
+ * `$.order.items[]` path. Over-matching only ever makes a part less
  * settled than it could be, never gives it a wrong value. A per-item fact is
  * read on an item, so its state is that item's, not the list's.
  */
@@ -938,11 +938,11 @@ function itemStandings(c, scope, loop) {
  *
  * @typedef {object} ItemInfo
  * @property {string|null} path - Where a missing field is named: the item's
- *   position in the input (`$.months[1]`), or, for an item a list fact built,
- *   its position in that list (`reviewMonths[0]`)
+ *   position in the input (`$.order.parcels[1]`), or, for an item a list fact built,
+ *   its position in that list (`parcels[0]`)
  * @property {Set<string>} defaulted - Fields filled by their declared default
  * @property {string} [list] - The list fact the item belongs to
- * @property {string} [at] - Its position in that list fact, e.g. `reviewMonths[0].reviewWeeks[1]`
+ * @property {string} [at] - Its position in that list fact, e.g. `parcels[0].contents[1]`
  * @property {string} [standing] - The list fact's state for the list holding it
  * @property {Object<string, object>} [facts] - Each per-item fact's state for it, by name
  */

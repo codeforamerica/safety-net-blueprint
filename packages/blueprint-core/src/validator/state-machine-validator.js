@@ -15,7 +15,7 @@ import { resolveRef, getPropertyAtPath } from '../json-schema/index.js';
 import { snakeCase } from '../event-names.js';
 import { domainsWithRuleset } from '../indexes.js';
 
-// Generic base roles. Domain packages (e.g. safety-net) pass their own validRoles
+// Generic base roles. A set whose packages add roles passes its own validRoles
 // to validateWithinFile to extend or replace this set.
 export const VALID_ACTOR_ROLES = new Set(['readonly', 'readwrite', 'admin', 'system']);
 
@@ -309,7 +309,7 @@ function* walkAllStrings(node) {
 /**
  * Whether an event is about a machine's own resource: its type ends
  * `{domain}.{resource}.{event}` with the machine's domain and object, which is
- * how every event is named. A state's type prefix, if any, comes before.
+ * how every event is named. A set's type prefix, if any, comes before.
  *
  * @param {string} type - The event type a subscription names
  * @param {string} domain - The machine's domain

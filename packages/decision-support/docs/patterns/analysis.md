@@ -4,6 +4,8 @@ description: "Have a model or a vendor's service read unstructured content, such
 
 # Analysis
 
+Nothing implements this pattern yet.
+
 ## Summary
 
 A model or a vendor's service reads unstructured content, such as a conversation or a document, beside the record it bears on, and proposes changes and things for a person to look into. It sits behind an [adapter](../../../blueprint-core/docs/patterns/adapter.md) that whoever runs the system runs, in the domain that owns the content. Everything it produces is a [suggestion](../decision-support.md#suggestion), which a person accepts before any record changes.

@@ -89,7 +89,7 @@ npm run clients:typescript
 
 ### `npm run postman:generate`
 
-Generates a Postman collection from the local release, written to `packages/generated/postman`.
+Generates a Postman collection from the local release, written to `packages/generated/postman/postman-collection.json`.
 
 ```bash
 npm run postman:generate

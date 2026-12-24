@@ -402,8 +402,8 @@ is up to your implementation; the contracts don't prescribe it.
 What the contracts do is mark which fields are sensitive, so adapters and
 infrastructure know what needs protecting. A schema field holding regulated
 data is marked with `x-data-classification`: `pii` (personally identifiable
-information), `fti` (US federal tax information) or `phi` (protected health
-information). See
+information), `phi` (protected health information), or a kind the set adds
+itself. See
 [x-data-classification](../conventions/extensions.md#x-data-classification).
 
 Whoever runs the system is responsible for:

@@ -86,9 +86,13 @@ the schema its endpoints return (`Comment`), not by its path.
 ### Joining records: `bind`
 
 `bind` names the field on the included records that holds the parent's id,
-such as `ticketId`; the id comes from the endpoint's path parameter of the
-same name. A list of fields joins on several at once, such as
-`[orderId, productId]`.
+such as `ticketId`. The parent is the record the include sits in: the root,
+or, for an include nested inside another include, each record that include
+finds. Each field takes its value from the parent's field of the same name,
+when it has one; otherwise from the endpoint's path parameter of the same
+name; otherwise the parent's id. A list of fields joins on several at once,
+such as `[orderId, productId]`. A sectionView's sections and panel includes
+have no parent record, so they take path parameters.
 
 An include returns a list of the records it finds, or `[]` when there are
 none. An include of a singleton resource, one per parent at a path with no id
@@ -126,7 +130,8 @@ Which elements matter for a given use, as recorded in
 
 `flatten: true` drops an include's key and puts its fields directly on the
 parent. For a collection, the first matching record is used, so `bind` or
-`filter` is required. A flattened node has no key to put links on, so
+`filter` is required. Where a field's name is already on the parent, the
+parent's own value stays. A flattened node has no key to put links on, so
 `flatten` and `links` can't both be set.
 
 ### Links
@@ -148,11 +153,6 @@ building its path:
   "_links": { "ticketSummary": "/tickets/abc-123/summary" }
 }
 ```
-
-### On the mock server
-
-The mock server takes `bind` values from the endpoint's path parameters, and
-doesn't apply `flatten`, or includes nested inside includes.
 
 ## sectionView
 

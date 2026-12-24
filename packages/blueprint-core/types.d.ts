@@ -1,14 +1,14 @@
 /**
  * The contract pipeline.
  *
- *   discover → load → resolve → validate, with generate() alongside
+ *   discover → load → build → validate, with generate() alongside
  *
  * Only `discover` reads a directory, and nothing here writes: the caller
  * decides where output goes. Everything between operates on documents
  * already in memory, which is what makes each stage testable without a
  * filesystem.
  *
- * `generate`, `resolve` and `validate` take the whole document set rather
+ * `generate`, `build` and `validate` take the whole document set rather
  * than one document, because the questions they answer are cross-file. A
  * composition projects into a sibling spec, an enum is injected from another
  * document, a state machine's references resolve against schemas declared
@@ -159,7 +159,7 @@ export interface Doc {
   /**
    * Whether the document is an adapter's: an OpenAPI or AsyncAPI document
    * whose root has `x-relationship: { type: external }`, so something outside
-   * the contract set, such as a state's service, answers every operation. False for every other document. A single operation can be external too, in an API that
+   * the contract set, such as the deployment's own service, answers every operation. False for every other document. A single operation can be external too, in an API that
    * isn't: its own `x-relationship` says so.
    */
   adapter: boolean;
@@ -343,7 +343,7 @@ export interface BuildOptions {
    */
   settings?: BuildSettings;
   /**
-   * The state's overlays, applied in order. Not the generated ones: resolve
+   * The set's overlays, applied in order. Not the generated ones: the build
    * generates the rules API, events AsyncAPI and endpoint overlays itself,
    * from the contracts as these overlays leave them.
    */
@@ -469,12 +469,12 @@ export function load(file: DiscoveredFile | string | (Partial<DiscoveredFile> & 
  * Generate an artifact from a contract set.
  *
  * `graph` produces one compiled decision graph per ruleset, with where each
- * should be written; pass it the resolved documents, so a state's overlays
+ * should be written; pass it the built documents, so the set's overlays
  * reach the graph. `build` adds the same graphs to the set, so call this
  * only to compile rules without building. What a contract set generates for itself — the endpoints
  * compositions, rulesets and state machine actions imply, the API document
  * beside each rules file, the events AsyncAPI beside each OpenAPI document —
- * isn't generated here: `resolve` adds it after the state's overlays.
+ * isn't generated here: `build` adds it after the set's overlays.
  *
  * @throws If a document has no `relativePath`, since generated artifacts are
  *   positioned beside the documents they come from.
@@ -505,21 +505,13 @@ export function generate(
 ): ContractsArtifact;
 
 /**
- * The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it.
+ * The build: apply the set's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it.
  *
  * @throws When a domain chosen is none the set declares.
  * @throws When an `x-enum-source` names no values, listing every one that doesn't.
  */
 export function build(docs: Doc[], options?: BuildOptions): BuildResult;
 
-/** @deprecated Use `build`. `resolve` will be removed in a future minor version. */
-export function resolve(docs: Doc[], options?: BuildOptions): BuildResult;
-
-/** @deprecated Use `BuildOptions`. */
-export type ResolveOptions = BuildOptions;
-
-/** @deprecated Use `BuildResult`. */
-export type ResolveResult = BuildResult;
 
 /** Check the document set. Every type is checked or reported as unchecked. */
 export function validate(docs: Doc[]): ValidationResult;

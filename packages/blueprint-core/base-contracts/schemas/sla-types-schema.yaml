@@ -51,7 +51,7 @@ $defs:
           - minutes
           - hours
           - days
-        description: Federal regulatory deadlines use days; operational SLAs may use hours or minutes.
+        description: Deadlines set by regulation or agreement usually use days; operational SLAs may use hours or minutes.
     additionalProperties: false
 
   SlaType:
@@ -64,7 +64,7 @@ $defs:
     properties:
       id:
         type: string
-        description: Unique identifier for overlay targeting (e.g., snap_expedited).
+        description: Unique identifier for overlay targeting (e.g., first_response).
       name:
         type: string
         description: Human-readable label.

@@ -119,11 +119,11 @@ components:
       description: |
         Which records the metric counts, in the `q` search syntax, on the
         metric's dimensions only. For example,
-        `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab programType:snap,tanf`
-        counts the records in that queue for SNAP or TANF.
+        `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
+        counts the records in that queue with high or urgent priority.
       schema:
         type: string
-      example: "programType:snap"
+      example: "priority:high"
     MetricGroupByParam:
       name: groupBy
       in: query

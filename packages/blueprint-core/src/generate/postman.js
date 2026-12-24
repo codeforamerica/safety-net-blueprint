@@ -56,7 +56,20 @@ export function buildPostman(docs, { baseUrl = 'http://localhost:1080', collecti
     .filter((doc) => doc.type === 'openapi')
     .map((doc) => apiMetadataOf(doc, docs));
 
-  return assembleCollection(apiSpecs, { baseUrl, collectionId });
+  return assembleCollection(apiSpecs, { name: collectionNameOf(docs), baseUrl, collectionId });
+}
+
+/**
+ * The collection's name: the set's package name, from its own blueprint.yaml,
+ * as in `@your-org/tickets API Collection`. A set with no package name gets
+ * `API Collection`.
+ *
+ * @param {import('../../types.js').Doc[]} docs
+ * @returns {string}
+ */
+function collectionNameOf(docs) {
+  const name = docs.find((doc) => doc.type === 'package' && doc.relativePath === 'blueprint.yaml')?.package;
+  return name ? `${name} API Collection` : 'API Collection';
 }
 
 /**
@@ -198,7 +211,10 @@ function apiMetadataOf(doc, docs) {
       const success = method === 'post' ? '201' : '200';
       endpoints.push({
         context,
-        path: base && !path.startsWith(base) ? `${base}${path}` : path,
+        // OpenAPI paths are relative to the server's address, so the base
+        // path goes in front of every one, even one that begins with the same
+        // word: the tickets API's `/tickets` is at `/tickets/tickets`.
+        path: `${base}${path}`,
         // The resource is the spec's own top-level path, not the URL's: the
         // base path every endpoint in the API shares is not a resource.
         resource: path.split('/').filter(Boolean)[0],
@@ -233,13 +249,13 @@ function apiMetadataOf(doc, docs) {
  * `{{intake.applicationId}}`.
  *
  * @param {{ name: string, title: string, context: string }[]} apiSpecs
- * @param {{ baseUrl: string, collectionId: string|null }} options
+ * @param {{ name: string, baseUrl: string, collectionId: string|null }} options
  * @returns {object}
  */
-function assembleCollection(apiSpecs, { baseUrl, collectionId }) {
+function assembleCollection(apiSpecs, { name, baseUrl, collectionId }) {
   const collection = {
     info: {
-      name: 'Safety Net API Collection',
+      name,
       description: 'Auto-generated from OpenAPI specifications',
       schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
       _postman_id: collectionId || uuid()

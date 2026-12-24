@@ -3,7 +3,7 @@
 #
 # Each registry file defines a named set of reusable, citable items keyed by stable ID.
 # Annotation files reference registry entries by ID using the registry type as the field name
-# (e.g., policies: [snap-processing-clock], patterns: [external-ref-defs-oneOf]).
+# (e.g., policies: [resolution_notice], patterns: [external-ref-defs-oneOf]).
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml"
