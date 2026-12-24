@@ -6,15 +6,15 @@ description: "Use another team's contracts as an npm package, and publish your o
 
 A contract package is an npm package that holds contracts: one or more domains' OpenAPI documents, state machines, rules and the rest. A contract set uses a package the way code uses a library: it lists the package as a dependency, npm installs it at the version the lock file pins, and the build reads the package's contracts alongside the set's own. Nobody copies another team's files into their repository, and upgrading a package is a deliberate version change.
 
-A context is a bounded context in Domain-Driven Design's sense: a part of a system with its own model and its own words, such as tickets or document management. A contract set declares a context with `info.x-domain` on its OpenAPI, AsyncAPI and Arazzo documents, and `domain` on its other files.
+A domain is a bounded context in Domain-Driven Design's sense: a part of a system with its own model and its own words, such as tickets or document management. A contract set declares a domain with `info.x-domain` on its OpenAPI, AsyncAPI and Arazzo documents, and `domain` on its other files.
 
-This repository's test contract set, blueprint-harness, uses one: its document management is a package, in [`packages/blueprint-harness/packages/document-management/`](https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/blueprint-harness/packages/document-management).
+The blueprint repository's test harness uses one: its document management is a package, in [`packages/blueprint-harness/packages/document-management/`](https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/blueprint-harness/packages/document-management).
 
 ## Using packages in a contract set
 
 A contract set that uses packages has two files at its root, beside its contracts:
 
-- **`package.json`** lists the packages it uses, as any npm project does. npm installs them, and `package-lock.json` pins their versions. A set's `devDependencies` count as well as its `dependencies`. A package's `devDependencies` don't, since npm never installs them where the package is used. So a set that's itself published, such as a context's own contracts, lists a tool it alone uses, such as the Explorer, in its `devDependencies`, and nobody who uses it gets that tool.
+- **`package.json`** lists the packages it uses, as any npm project does. npm installs them, and `package-lock.json` pins their versions. A set's `devDependencies` count as well as its `dependencies`. A package's `devDependencies` don't, since npm never installs them where the package is used. So a set that's itself published, such as a domain's own contracts, lists a tool it alone uses, such as the [Explorer](../../../blueprint-explorer/docs/concepts/explorer.md), the site that shows a set's contracts and docs, in its `devDependencies`, and nobody who uses it gets that tool.
 - **`blueprint.yaml`** says where the set's own contracts are, its [`sources`](contract-sets.md#sources), and holds its [settings](contract-sets.md#settings). A set with no contracts of its own, only the packages it uses and its settings for them, lists none: `sources: []`.
 
 Build from the `blueprint.yaml`:
@@ -33,7 +33,7 @@ Writing a package doesn't need JavaScript; see [Before you start](../getting-sta
 
 ### Changing a package's contracts
 
-Change what a package declares with an overlay, never by editing the installed files. An overlay names the context it changes with `x-domain`, so it keeps working however the package lays out its files:
+Change what a package declares with an overlay, never by editing the installed files. An overlay names the domain it changes with `x-domain`, so it keeps working however the package lays out its files:
 
 ```yaml
 overlay: 1.0.0
@@ -53,7 +53,7 @@ When an overlay narrows a field the package's examples use, such as the subject 
 
 ### Adding to a package's lists
 
-A registry is a context's list of named entries, such as transcription services. A set adds entries to a package's registry with a registry file of its own that declares the package's domain and the registry's type. The two files' entries combine into one list, so give each entry an id the package's registry doesn't use. For example, blueprint-harness adds a fake service to the transcription package's `transcription-services` registry ([`packages/transcription/contracts/`](https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/transcription/contracts)) this way.
+A registry is a domain's list of named entries, such as the transcription services a transcription package offers. A set adds entries to a package's registry with a registry file of its own that declares the package's domain and the registry's type. The two files' entries combine into one list, so give each entry an id the package's registry doesn't use. For example, the blueprint repository's test harness adds a fake service to the transcription package's `transcription-services` registry ([`packages/transcription/contracts/`](https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/transcription/contracts)) this way.
 
 ### Settings
 
@@ -87,7 +87,13 @@ which writes both files, and `contracts/` and `docs/` folders:
 
 ```yaml
 # blueprint.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
+
+# Where the project's contracts are.
 sources: [contracts]
+
+# The URL prefix its files are known by: another project's $ref names one
+# by this prefix plus its path under contracts/.
 url: https://example.org/documents/
 ```
 
@@ -112,6 +118,8 @@ url: https://example.org/documents/
 - **Overlays it needs.** Put the overlays the package's contracts need, such as roles they add to the framework's `RoleType`, in its sources. The build applies them wherever the package is used, before the set's own. See [Apply Overlays](../concepts/build-and-release.md#2-apply-overlays) for the order.
 
 The `url` is an identifier, not an address, so it doesn't need to be a live site, but use a domain your organization controls.
+
+A package can also offer demos, apps the Explorer's playground runs to show what its contracts do, under its `./demos` export: see [Demos](../../../blueprint-explorer/docs/guides/explorer-portal.md#demos-the-demos-export).
 
 ### Sharing a package
 
@@ -188,7 +196,7 @@ actions:
 
 - **`lang`** is the language, such as `Python` or `curl`. Add a **`label`** only to tell apart two samples in one language, and keep it short, such as `Async`; put anything longer in a comment at the top of `source`.
 - **Write each value a caller fills in as an OpenAPI runtime expression in double braces:** `{{$request.path.NAME}}`, `{{$request.query.NAME}}`, `{{$request.header.NAME}}` and `{{$request.body}}`. Write every parameter, optional ones too, each optional one on a line of its own: Try it leaves out the line of one its form leaves empty.
-- **Try it escapes a value for where it goes in curl and TypeScript only.** In another language it puts the value in as it is, so place each spot where a plain value works, such as inside a string's quotes.
+- **Try it, the API reference's form for sending a request, escapes a value for where it goes in curl and TypeScript only.** In another language it puts the value in as it is, so place each spot where a plain value works, such as inside a string's quotes.
 - **Leave out credentials.** How callers sign in differs by environment, and the Explorer adds the chosen one's headers when it shows a sample.
 - **Write the address as the document's server,** such as `${TICKETS_URL}`, which each release fills in.
 - **Samples are in the order generators run:** each package's after those of the packages it uses, and the set's own last ([Packages' generators](../concepts/build-and-release.md#packages-generators)). The API reference has a tab for each language and, for one with more than one sample, a second row, naming each by its label, or by the language and its place, such as `curl 2`.
@@ -221,19 +229,19 @@ A package can declare a type of contract the framework doesn't have, or shape it
 
 A package that uses another lists it in `peerDependencies`, not `dependencies`, so the set installs one copy that every package shares, as TypeSpec (Microsoft's language for describing APIs) requires of its libraries. For an example, see the `peerDependencies` of blueprint-harness's intake package, in [`packages/blueprint-harness/packages/intake/package.json`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/packages/intake/package.json).
 
-### One context in several packages
+### One domain in several packages
 
-A context can span packages: a team can publish one context as several packages. Their definitions combine, so don't define the same route, resource name, event type, or operation id in two of them.
+A domain can span packages: a team can publish one domain as several packages. Their definitions combine, so don't define the same route, resource name, event type, or operation id in two of them.
 
-### A context's design docs
+### A domain's design docs
 
-Put a context's own doc at the top of the package's `docs/` folder, named for the context and the kind, such as `docs/document-management-architecture.md`. List `docs/` in the package's `files` so it ships with the package. The Explorer lists the doc under Domains and opens it from the context's Docs tab. See [Package docs](../conventions/contract-files.md#package-docs) for where other docs go.
+Put a domain's own doc at the top of the package's `docs/` folder, named for the domain and the kind, such as `docs/document-management-architecture.md`. List `docs/` in the package's `files` so it ships with the package. The Explorer lists the doc under Domains and opens it from the domain's Docs tab. See [Package docs](../conventions/contract-files.md#package-docs) for where other docs go.
 
-## Sharing schemas between contexts
+## Sharing schemas between domains
 
-Two contexts in separate packages sometimes need the same schema, such as a customer that orders and billing both describe. There are two ways to share it, both named in Domain-Driven Design's context mapping:
+Two domains in separate packages sometimes need the same schema, such as a customer that orders and billing both describe. There are two ways to share it, both named in Domain-Driven Design's context mapping:
 
-- **A shared kernel: a third package both depend on.** Put the shared schemas in their own package, list it in each context's `peerDependencies`, and refer to its schemas by URL. Keep it small: every change to it needs both teams, since both depend on it. The framework's shared schemas work this way for every package.
-- **Customer and supplier: one context owns the schema.** When billing only reads the orders context's customer, orders publishes the schema, and billing lists the orders package in `peerDependencies` and refers to its schema by URL.
+- **A shared kernel: a third package both depend on.** Put the shared schemas in their own package, list it in each domain's `peerDependencies`, and refer to its schemas by URL. Keep it small: every change to it needs both teams, since both depend on it. The framework's shared schemas work this way for every package.
+- **Customer and supplier: one domain owns the schema.** When billing only reads the orders domain's customer, orders publishes the schema, and billing lists the orders package in `peerDependencies` and refers to its schema by URL.
 
-Before sharing, check whether the schema really belongs to one context. Many "common" schemas are one context's, which the others refer to by id. And when a word means different things in two contexts, each gets a schema of its own: sharing one would tie two models together that should change separately.
+Before sharing, check whether the schema really belongs to one domain. Many "common" schemas are one domain's, which the others refer to by id. And when a word means different things in two domains, each gets a schema of its own: sharing one would tie two models together that should change separately.

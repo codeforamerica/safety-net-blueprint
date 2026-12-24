@@ -50,7 +50,7 @@ The caller passes if any clause is satisfied: within a clause, they must have
 one of its roles and every condition must hold. A caller without a listed
 role is refused with `403`; a failed condition is refused with `409`. A
 condition is a named guard whose CEL `condition` can read the caller, such as
-`object.assigneeId == caller.id`. See the
+`object.assignedToId == caller.id`. See the
 [behavioral contract DSL](behavioral-contract-dsl.md).
 
 The roles a guard can name are the values of `RoleType`, in the framework's
@@ -165,17 +165,46 @@ cookie), for every environment or per environment (see
 ## Signing in to a deployment
 
 The framework doesn't include a sign-in service; a deployment uses an
-identity provider. Two decisions give guidance for one:
+identity provider. The contracts read the caller's id, roles and any other
+field the scheme's `x-caller` names, such as the offices a caller works for;
+guards check the roles, and a guard reads a field as `caller.offices`, a
+step as `$caller.offices`. They declare no OAuth
+scopes or grant types: a deployment that uses scopes, or the OAuth 2.0 client
+credentials grant for services and background jobs, sets them up in its
+identity provider and its scheme's overlay, and the contracts don't check
+them. `RoleType`'s `system` role is for services and background work, and a
+service has an id like a person's, so its actions are recorded the same way. A permission finer than a role, such as
+one person's access to one record, is a guard condition or the deployment's
+own check. See
+[Guards check the caller's roles](../decisions/identity-access-0005-guards-check-the-callers-roles.md).
 
-- **OAuth scopes** stay coarse, one per domain such as `tickets:read` and
-  `tickets:write`, as the outer limit on what a client application may ask
-  for. Which operations a caller may perform is checked by the domain's API,
-  from the caller's roles or permissions in the token. See
-  [OAuth scope granularity](../decisions/identity-access-0001-oauth-scope-granularity.md).
-- **Services and background jobs** sign in with the OAuth 2.0 client
-  credentials grant, with no user present. The service account gets an id
-  like a person's, so its actions are recorded the same way. See
-  [service-to-service authentication](../decisions/identity-access-0002-service-to-service-authentication.md).
+A common arrangement has three parts:
+
+- The **identity provider**, such as Auth0, Okta, Keycloak or Amazon
+  Cognito, checks a person's credentials, including any multi-factor
+  authentication, and issues a signed token, usually a JSON Web Token (JWT).
+  A service signs in to it with client credentials. Which sign-in methods and
+  multi-factor rules apply is set there, not in the contracts.
+- A **user service** of your own holds each user's id and roles. At sign-in,
+  the identity provider asks it for them and adds them to the token as
+  claims, so the token carries the id your records hold rather than the
+  identity provider's own subject (`sub`). A service account's token can
+  skip this step.
+- **Domain APIs** check the token's signature and expiry and read the caller
+  from its claims, the ones the scheme's `x-caller` names. They make no call
+  to the identity provider or the user service per request.
+
+Because the token carries the roles, a change to someone's roles takes
+effect when they next get a token. Keep token lifetimes short, minutes rather
+than hours, to limit how long an old role stays in use. A deployment that
+needs a change to take effect at once checks a list of revoked tokens or uses
+server-side sessions instead. A deployment that doesn't put roles in the
+token has its domain APIs look them up on each request.
+
+A backend-for-frontend, a server that holds the browser's tokens and session,
+or an API gateway can sit between the browser and the domain APIs. The
+arrangement works with or without one, and any part, such as the identity
+provider's vendor, can be swapped without changing the others.
 
 ## Event actor provenance
 

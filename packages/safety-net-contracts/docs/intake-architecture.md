@@ -8,25 +8,25 @@ Industry research and design decisions for the intake domain, covering process, 
 
 **Systems compared:** IBM Cúram (Merative), Salesforce Public Sector Solutions, Pega Government Platform, CalSAWS/BenefitsCal, MAGI-in-the-Cloud (HHS), 18F SNAP API prototype, CMS Marketplace API
 
-**Regulatory standards referenced:** 7 CFR Part 273 (SNAP), 42 CFR Part 435 (Medicaid/MAGI — Modified Adjusted Gross Income, the income rules for most Medicaid eligibility), 45 CFR Part 261 (TANF), ACA/MAGI household composition rules
+**Regulatory standards referenced:** 7 CFR Part 273 (SNAP), 42 CFR Part 435 (Medicaid/MAGI — Modified Adjusted Gross Income, the income rules for most Medicaid eligibility), ACA/MAGI household composition rules; TANF's intake rules are set mostly by each state
 
 ## Overview
 
 The intake domain is responsible for capturing and structuring the data a household submits when applying for benefits. It does not determine eligibility, manage ongoing cases, or deliver benefits — those are downstream domain concerns. The intake phase begins when an application is filed (starting the regulatory clock) and ends when the application closes, after eligibility has decided. Data collection ends earlier, when the caseworker signals review is complete (interviews conducted, documents received, verification complete) — not when the applicant first clicks submit. This boundary follows the regulatory processing clock (7 CFR § 273.2, 42 CFR § 435.912), which starts at filing and runs until determination regardless of who collects the data — federal regulations make no distinction between client-submitted and caseworker-entered data for purposes of defining the application processing period.
 
-All major platforms draw a hard boundary between the intake phase and the case management phase — the blueprint follows the same pattern: the intake domain owns the application record; eligibility and case management own what happens after.
+The platforms compared draw a hard boundary between the intake phase and the case management phase — the blueprint follows the same pattern: the intake domain owns the application record; eligibility and case management own what happens after.
 
 ---
 
 ## Core design elements
 
-**Hard domain boundary.** Intake owns data collection and structuring; eligibility owns evaluation. The handoff is an event (`application.review_completed`), not a direct call — neither domain controls the other's state. One write crosses the boundary: when eligibility creates a Determination, intake creates its Decisions through eligibility's API, since intake holds who applies for what.
+**Hard domain boundary.** Intake owns data collection and structuring; eligibility owns evaluation. The handoff is an event (`intake.application.review_completed`), not a direct call — neither domain controls the other's state. One write crosses the boundary: when eligibility creates a Determination, intake creates its Decisions through eligibility's API, since intake holds who applies for what.
 
-**Cross-domain data alignment.** Shapes more than one domain uses — income, employment, assets, health coverage, contact and identity — live in `src/common/schemas/`, and intake's sub-resources compose from them. `ApplicationMember` itself is defined in `intake-schema.yaml`. Not built yet: eligibility reading these shapes; it has no member data of its own.
+**Cross-domain data alignment.** Shapes more than one domain uses — income, employment, assets, health coverage, contact and identity — live in `src/common/schemas/`, and intake's sub-resources compose from them. `ApplicationMember` itself is defined in `intake-schema.yaml`. Eligibility's adapter request carries member data in these shapes (`MemberContext` in `eligibility-adapter-openapi.yaml`). Not built yet: eligibility's state machine sending it; the adapter calls it makes don't include member data.
 
 **State machine-driven behavior.** Actions (explicit transitions) and event handlers (reactive logic triggered by events) drive all intake behavior — verification record creation, service call fan-outs, write-backs. Behavior is declared in the [state machine](../../blueprint-core/docs/concepts/behavioral-contract-dsl.md) and customized via [overlay](../../blueprint-core/docs/guides/overlay-guide.md), not hardcoded in the domain service.
 
-**Unified verification.** A single `Verification` entity and lifecycle covers both electronic checks and paper document requirements. This directly encodes the two-phase flow that Medicaid's ex parte rules require (ex parte: the agency decides from data it can get itself, without asking the household): electronic check first, document request only if inconclusive.
+**Unified verification.** A single `Verification` entity and lifecycle covers both electronic checks and paper document requirements. This directly encodes the two-phase flow Medicaid's verification rules require (42 CFR § 435.952): electronic check first, document request only if the data can't be obtained electronically or doesn't match what was reported. This doc calls deciding from data the agency can get itself, without asking the household, the ex parte path.
 
 **Neutral caseworker review surface.** The `ApplicationReview` composite view, a [composition](../../blueprint-core/docs/concepts/resource-composition.md), assembles current application state server-side. The front end organizes it for whatever review workflow the state uses; writes go through individual sub-resource endpoints.
 
@@ -36,7 +36,7 @@ All major platforms draw a hard boundary between the intake phase and the case m
 
 The baseline covers programs administered through state human services agencies that share a common MAGI/income-maintenance intake pipeline. **SNAP**, **Medicaid/MAGI**, and **CHIP** are first-class programs — all three carry substantial federal intake requirements (processing deadlines, verification obligations, interview or ex parte rules) and are commonly administered together through a joint application. CHIP follows the same MAGI household composition methodology as Medicaid and is typically co-processed on the same application. Not built yet for CHIP: an application can list `chip`, but the submitted event and eligibility Decisions don't accept it, and intake creates no CHIP verifications.
 
-**TANF** is supported as a thin baseline. Federal requirements are minimal (45 CFR Part 261): states have broad discretion over intake procedures, there is no federal interview requirement, and there is no prescribed processing deadline. TANF-specific intake customization is a state overlay concern.
+**TANF** is supported as a thin baseline. Federal requirements are minimal: states have broad discretion over intake procedures, there is no federal interview requirement, and there is no prescribed processing deadline. TANF-specific intake customization is a state overlay concern.
 
 Programs administered by federal agencies or separate state agency systems are out of scope: SSI and SSDI are administered by SSA; Medicare by CMS; unemployment insurance by state labor departments; housing assistance by housing authorities. Programs in the same administrative lane but using materially different intake models are also out of scope for the baseline — WIC uses clinical certification requiring a licensed professional; CCDF involves provider selection and provider agreements. These may be addressed in future domain designs.
 
@@ -50,9 +50,9 @@ The intake phase spans from filing through caseworker review and data collection
 2. **Confirmation notice** — the agency sends an acknowledgment to the household confirming receipt of the application and the filing date; many states are required to provide this notice. Not built yet: communication doesn't subscribe to `intake.application.submitted`.
 3. **Identity matching** — the agency attempts to match the applicant and household members to existing person records to prevent duplicate records and link to prior application history; intake records each result on the member when `client-management.person.match_resolved` arrives. Not built yet: the matching itself, in client management. See [Decision 7](decisions/intake-0007-person-identity-matching.md)
 4. **Queue assignment and routing** — the review task is routed to a queue; the baseline sends SNAP-only applications to `snap-intake` and all others to `general-intake`, and states replace the rule to route on geography, workload or their own rules
-5. **Automated eligibility determination (Medicaid)** — for MAGI Medicaid, the agency immediately attempts real-time eligibility (RTE) via the Federal Data Services Hub (FDSH) using SSA income data, IRS tax data, and citizenship/immigration status; if RTE succeeds, Medicaid is auto-approved or auto-denied with no caseworker involvement; if inconclusive, Medicaid proceeds to caseworker review; this runs before any caseworker action (42 CFR § 435.911–435.916). Eligibility starts this when the Medicaid Decision is created.
+5. **Automated eligibility determination (Medicaid)** — for MAGI Medicaid, the agency immediately attempts real-time eligibility (RTE) via the Federal Data Services Hub (FDSH) using SSA income data, IRS tax data, and citizenship/immigration status; if RTE succeeds, Medicaid is auto-approved or auto-denied with no caseworker involvement; if inconclusive, Medicaid proceeds to caseworker review; this runs before any caseworker action (42 CFR §§ 435.911, 435.952). Resolving it with no caseworker is the blueprint's choice; the rules require using the electronic data before asking the applicant for more. Eligibility starts this when the Medicaid Decision is created.
 6. **Electronic data source checks** — at submission, intake's state machine creates a `Verification` for each obligation and a data exchange service call for each electronic one: FDSH SSA for identity and citizenship, FDSH VLP for immigration, and for income the IEVS sources (the Income and Eligibility Verification System: SSA IEVS, IRS IEVS, SWICA and UIB); results inform the caseworker's review but do not replace it
-7. **Expedited screening** — for SNAP, the agency must determine within 1 business day whether the household qualifies for expedited processing (7-day track); eligibility screens when the SNAP Decision is created, and intake sets `isExpedited` on the application when the household qualifies
+7. **Expedited screening** — for SNAP, the agency must identify households that qualify for expedited processing (7-day track) when they apply (7 CFR § 273.2(i)(2)); eligibility screens when the SNAP Decision is created, and intake sets `isExpedited` on the application when the household qualifies
 8. **Caseworker review and data correction** — the caseworker reviews what the applicant submitted for accuracy and completeness; the caseworker may update, add, or correct application data on behalf of the household based on what they learn during the interview and document review
 9. **Interview** — SNAP requires an interview at initial certification; some states waive this for renewals or specific populations; information gathered in the interview may result in updates to the application data (steps 8 and 9 are often interleaved)
 10. **Document collection and verification** — the caseworker requests supporting documents; the applicant has at least 10 days to provide them (SNAP); documents may trigger further data corrections
@@ -68,7 +68,7 @@ Federal law sets maximum processing timelines that begin at application receipt 
 
 **SNAP (7 CFR § 273.2(g)):** States must complete the eligibility determination within 30 calendar days of application receipt. The receipt date is the date the household submits a minimally complete application — one that includes at minimum the household's name, address, and a signature. For applications submitted through online portals after business hours, the receipt date is the next business day. Households that meet the expedited criteria (§ 273.2(i)) must be determined within 7 calendar days.
 
-**Medicaid and CHIP (42 CFR § 435.912):** States must complete the eligibility determination within 45 calendar days of application receipt. When a disability determination is required before Medicaid eligibility can be established, the deadline extends to 90 days. CHIP does not carry a separate federal deadline; states administer Medicaid and CHIP on a joint application and process both on the same timeline.
+**Medicaid and CHIP (42 CFR § 435.912(c)(3)):** States must complete the eligibility determination within 45 calendar days of application receipt. When the applicant applies on the basis of disability, the deadline is 90 days. CHIP does not carry a separate federal deadline; states administer Medicaid and CHIP on a joint application and process both on the same timeline.
 
 **TANF:** No federal processing deadline. States define their own timelines.
 
@@ -76,23 +76,23 @@ Federal law sets maximum processing timelines that begin at application receipt 
 
 **SNAP (7 CFR § 273.2):**
 
-The agency must conduct an in-person or telephone interview with the household before making an eligibility determination (§ 273.2(e)). This requirement cannot be waived at initial certification — even if all income and household data can be verified electronically, the interview must still occur. The agency must notify the household of the interview date and time in writing, and document that the interview was completed before issuing any determination.
+The agency must interview the household at initial certification before making an eligibility determination (§ 273.2(e)(1)), even if all income and household data can be verified electronically. The state may use a telephone interview instead of a face-to-face one, for all households or some (§ 273.2(e)(2)), and must waive the face-to-face interview for a household made up entirely of SSI participants who can't appoint an authorized representative (§ 273.2(k)(2)(i)). The regulations don't provide for skipping the interview at initial certification altogether. The agency must notify the household of the interview date and time in writing, and document that the interview was completed before issuing any determination.
 
-Within 1 business day of receiving the application, the agency must determine whether the household qualifies for expedited processing (§ 273.2(i)). Households that qualify must receive benefits within 7 days. The expedited determination uses only the data the household provided at submission — no verification or interview is required before making the expedited determination. Standard verification and the full caseworker interview proceed in parallel with benefit issuance for expedited cases.
+The agency must identify households that qualify for expedited processing when they apply (§ 273.2(i)(2)). Households that qualify must receive benefits within 7 days (§ 273.2(i)(3)). Screening uses only the data the household provided at submission. Before benefits are issued, the applicant's identity must still be verified (§ 273.2(i)(4)(i)(A)); the agency makes reasonable efforts to verify the rest, but other verification can be postponed rather than delay benefits (§ 273.2(i)(4)).
 
 If the agency requests verification documents, the applicant must be given at least 10 days to provide them (§ 273.2(f)). The agency may not deny the application solely for failure to provide documents until that period has passed.
 
 All household members must be listed on the application regardless of whether they are individually applying for benefits (§ 273.1). Members who are ineligible — for example, non-citizens who do not qualify for SNAP — must still be listed because their income and resources are counted when calculating the benefit amount for the rest of the household.
 
-**Medicaid and CHIP (42 CFR § 435.911–435.916):**
+**Medicaid and CHIP (42 CFR §§ 435.911, 435.940–435.965):**
 
-Before routing a Medicaid or CHIP application to a caseworker, the agency must attempt to make an eligibility determination using data available from federal electronic sources — IRS tax records, SSA income and citizenship data, and federal hub data for immigration status (§ 435.911). This is the ex parte rule: if the electronic data is sufficient to support a favorable determination, the agency must approve the applicant without requesting any additional information or documents. Requesting documents or involving a caseworker is only permitted when electronic sources are unavailable, return inconclusive data, or the available data is insufficient for a determination.
+The agency must determine Medicaid or CHIP eligibility using data available from electronic sources — IRS tax records, SSA income and citizenship data, and federal hub data for immigration status (§§ 435.911, 435.948, 435.949, 435.956). When that data is reasonably compatible with what the applicant reported, the agency must determine eligibility from it, and may ask the applicant for more only when the data can't be obtained electronically or isn't reasonably compatible (§ 435.952(b)–(c)). This doc calls that the ex parte path, after the term for renewing coverage from data the agency already has (§ 435.916(a)(2)). The baseline resolves it without a caseworker; the regulations don't require that part.
 
 No caseworker interview is federally required for Medicaid or CHIP. When the ex parte process cannot resolve the application, it routes to a caseworker for manual review — but no interview requirement attaches to that review.
 
-When an electronic check returns an inconclusive result, the agency must document the result and advance to the next step — requesting a document or routing for caseworker review — within the 45-day processing deadline (§ 435.916).
+When an electronic check returns an inconclusive result, the agency moves to the next step — requesting a document or routing for caseworker review — within the 45-day processing deadline (§ 435.912(c)(3)).
 
-**TANF (45 CFR Part 261):**
+**TANF:**
 
 Federal requirements for TANF intake are minimal. States have broad discretion over application procedures, interview requirements, and verification obligations. There is no federal mandate for automated determination, no prescribed interview structure, and no federal processing deadline. TANF-specific intake requirements are a state overlay concern.
 
@@ -102,7 +102,7 @@ Federal regulations prescribe which categories of information must be verified b
 
 **SNAP (7 CFR § 273.2(f)):**
 
-Before certifying a household, the agency must verify: the identity of the primary applicant; that the household resides in the state (verification is document-only — no electronic check exists for residency); citizenship or immigration status for each member applying for SNAP (non-citizens must document their immigration category); and income from all sources for all household members. States may not require verification of items beyond those listed in § 273.2(f)(1). Not built yet: SNAP citizenship and immigration verifications; for SNAP, intake creates identity, income and residency obligations.
+Before certifying a household, the agency must verify: the identity of the primary applicant; that the household resides in the state (verification is document-only — no electronic check exists for residency); citizenship or immigration status for each member applying for SNAP (non-citizens must document their immigration category); and income from all sources for all household members. States must also verify information that is questionable (§ 273.2(f)(2)), and may choose to verify other factors statewide or across a project area, though not case by case (§ 273.2(f)(3)). Not built yet: SNAP citizenship and immigration verifications; for SNAP, intake creates identity, income and residency obligations.
 
 **Medicaid and CHIP (42 CFR § 435.940–435.965):**
 
@@ -116,12 +116,12 @@ Required electronic checks, in order of precedence:
 
 **IEVS (7 CFR § 272.8):**
 
-The Income and Eligibility Verification System mandate requires states to query multiple federal income sources, but not all sources are real-time. The timing of each source determines whether it can be used at intake or only for ongoing case management:
+The Income and Eligibility Verification System lets a state agency request wage and benefit information from several sources — SWICA, SSA, the IRS and the UIB agency (§ 272.8(a)(1)) — but not all sources are real-time. The timing of each source determines whether it can be used at intake or only for ongoing case management:
 
 - **SSA IEVS (SOLQ)** — real-time query; can run at application submission
 - **IRS IEVS, SWICA (wage and employment records), UIB (unemployment benefits)** — batch-processed by the federal agencies on a quarterly cycle; results are not available at submission and are used for ongoing verification during case management, not initial certification. The baseline nonetheless calls all four for each income at submission; a state can drop the batch sources with an overlay.
 
-**Domain boundary:** Intake initiates the verification-related electronic checks: at submission, and when a member or income is added to a submitted application. Eligibility makes its own calls for Medicaid ex parte and reacts to their results. See [Decision 14](decisions/intake-0014-existing-coverage-check-ownership.md) for why existing coverage checks (fdsh_medicare, fdsh_vci) are owned by eligibility rather than intake.
+**Domain boundary:** Intake initiates the verification-related electronic checks: at submission, and when a member or income is added to a submitted application. Eligibility makes its own calls for Medicaid ex parte and reacts to their results. See [Decision 14](decisions/intake-0014-existing-coverage-check-ownership.md) for why the Medicare coverage check (`fdsh_medicare`) and the current-income check (`fdsh_vci`) are eligibility's calls rather than intake's.
 
 ---
 
@@ -147,10 +147,12 @@ A person linked to an application. May be the primary applicant, a household mem
 
 SNAP requires all household members to be listed regardless of whether they are individually applying (7 CFR § 273.1).
 
-Member data is organized by category — personal information, contact, citizenship, disability and other circumstances on the member; income, jobs, assets and expenses as sub-resources of the application — so states can overlay the parts relevant to their programs without touching everything else. The sub-resources compose from shared schemas in `src/common/schemas/`. Not built yet: the member itself composing from a shared member schema that eligibility also uses; see [Decision 15](decisions/intake-0015-applicationmember-composes-from-memberyaml.md).
+Member data is organized by category — personal information, contact, citizenship, disability and other circumstances on the member; income, jobs, assets and expenses as sub-resources of the application — so states can overlay the parts relevant to their programs without touching everything else. The sub-resources compose from shared schemas in `src/common/schemas/`. `ApplicationMember` itself is defined in intake's schema; see [Decision 21](decisions/intake-0021-applicationmember-is-defined-in-intakes-schema.md).
 
 Key fields:
-- `roles` (array) — `primary_applicant`, `household_member`, `non_applying_member`, `authorized_representative`, `absent_parent`; supports multiple simultaneous roles. An authorized representative who lives in the household holds `[authorized_representative, household_member]`; a SNAP-only authorized rep (who must be a non-household-member per 7 CFR § 273.2(n)) holds `[authorized_representative]` alone. A single `role` value cannot represent both roles on one record and would require a separate representative entity. See [Decision 3](decisions/intake-0003-authorized-representative-modeling.md).
+- `roles` (array) — `primary_applicant`, `household_member`, `non_applying_member`, `authorized_representative`, `absent_parent`; supports multiple simultaneous roles. An authorized representative who lives in the household holds `[authorized_representative, household_member]`; a SNAP-only authorized rep (who must be a non-household-member per 7 CFR § 273.2(n)) holds `[authorized_representative]` alone. See [Decision 3](decisions/intake-0003-authorized-representative-modeling.md).
+
+  The role says a member acts as a representative. The authorization itself is an `AuthorizedRepresentative` record, under `/applications/{applicationId}/authorized-representatives`: who the representative is (a member, a contact or an organization), which member appointed them, which programs it covers and whether they receive notices. A representative who isn't a member, such as an organization, has only that record.
 - `programsAppliedFor` — per-member intent: which programs this specific member is applying for. Intake creates one eligibility Decision per member per program using this field — it determines who gets evaluated for what. Distinct from `Application.programsAppliedFor`, which is a household-level routing flag used at submission before member-level intent is relevant.
 - `personId` — nullable reference to a client management Person, set when identity matching confirms a match; a caseworker can also set it. Null means unmatched or matching is still pending. `personMatch` holds the match status and candidates. Once set, downstream domains (eligibility, case management) can link to prior application history and existing case records for this person. See [Decision 7](decisions/intake-0007-person-identity-matching.md).
 - `programDeterminations` — each eligibility outcome for this member, written back when a Decision is completed.
@@ -168,8 +170,8 @@ Verification records are created by state machine event handlers in response to 
 Key fields:
 - `sourceId` / `sourceType` — what's being verified. `sourceType` is `member` (`sourceId` is an ApplicationMember) or `income` (`sourceId` is an income record); both are null for household-level obligations such as proof of residency. The same entity and endpoint represent every scope.
 - `verificationType` — `electronic` (a data exchange call is made) or `document` (a document is requested).
-- `category` — the obligation type: `income | identity | residency | citizenship | immigration`. Determines which electronic service to call first (if any) and what documents to request as a fallback. `residency` is document-only — no electronic check exists (7 CFR § 273.2(f)(1)(iii)). `citizenship` and `immigration` trigger FDSH service calls before any document request is made.
-- `status` — `pending` (not yet resolved) | `inconclusive` (electronic check returned insufficient data; document fallback triggered) | `satisfied` (verified) | `waived` | `cannot_verify`. The `pending → inconclusive → satisfied` path is the two-phase flow that ex parte rules mandate for citizenship and immigration (42 CFR § 435.911): electronic check first, document request only if inconclusive. An inconclusive or partial result marks the electronic obligation `inconclusive` and creates a new document-type `Verification` for the same subject. Not built yet: handling failed calls; they arrive as `data-exchange.call.failed` or `timed_out`, which intake doesn't subscribe to. A caseworker can also `waive` an obligation, `mark-cannot-verify` it, or accept an electronic result with `mark-accept`, which records `reviewedBy` and `reviewedAt`.
+- `category` — the obligation type: `income | identity | residency | citizenship | immigration`. Determines which electronic service to call first (if any) and what documents to request as a fallback. `residency` is document-only — no electronic check exists (7 CFR § 273.2(f)(1)(vi)). `citizenship` and `immigration` trigger FDSH service calls before any document request is made.
+- `status` — `pending` (not yet resolved) | `inconclusive` (electronic check returned insufficient data; document fallback triggered) | `satisfied` (verified) | `waived` | `cannot_verify`. The `pending → inconclusive → satisfied` path is the two-phase flow Medicaid's verification rules call for on citizenship and immigration (42 CFR §§ 435.952, 435.956(a)): electronic check first, document request only if inconclusive. An inconclusive or partial result marks the electronic obligation `inconclusive` and creates a new document-type `Verification` for the same subject. Not built yet: handling failed calls; they arrive as `data-exchange.call.failed` or `timed_out`, which intake doesn't subscribe to. A caseworker can also `waive` an obligation, `mark-cannot-verify` it, or accept an electronic result with `mark-accept`, which records `reviewedBy` and `reviewedAt`.
 - `evidence[]` — sub-items accumulating both electronic results (service called, result received, timestamp) and document submissions (documentId, receivedAt) on the same record. `documentRequests[]` lists the notices sent asking for documents. A split model — electronic checks tracked separately from documents — would require caseworkers to consult two data structures to see the full verification state and would prevent a single lifecycle from covering both obligation types.
 
 See [Decision 9](decisions/intake-0009-verification-checklist-generation.md), [Decision 13](decisions/intake-0013-unified-verification-entity.md).
@@ -341,7 +343,7 @@ Quick reference — each decision is detailed in the section below.
 |---|---|---|
 | `Application.submittedAt` | Regulatory clock anchor — SNAP 30-day and Medicaid 45-day processing deadlines are measured from this timestamp | [Decision 4](decisions/intake-0004-intake-phase-end-lifecycle-state.md) |
 | `Application.status` lifecycle states | Governs when downstream domains receive handoff events; removing states breaks cross-domain coordination | [Decision 4](decisions/intake-0004-intake-phase-end-lifecycle-state.md) |
-| `ApplicationMember.roles` | Determines authorized representative legal authority and non-applying member handling; required for regulated benefit unit composition | [Decision 1](decisions/intake-0001-role-vs-relationship-on-applicationmember.md) |
+| `ApplicationMember.roles` | Determines authorized representative legal authority and non-applying member handling; required for regulated benefit unit composition | [Decision 20](decisions/intake-0020-relationships-between-any-two-people-are-personrelationship-records.md) |
 | `Verification.status` lifecycle | The verification checklist is a federal regulatory obligation (SNAP 7 CFR § 273.2(f)); removing status tracking collapses the ex parte and document-fallback resolution paths | [Decision 9](decisions/intake-0009-verification-checklist-generation.md) |
 | `Interview.completedAt` and `waiverStatus` | Track the SNAP interview regulatory obligation (7 CFR § 273.2(e)(1)); removing them makes the obligation untrackable | [Decision 10](decisions/intake-0010-interview-entity-model.md) |
 
@@ -364,7 +366,7 @@ The following are explicitly not intake domain concerns:
 | Pre-screening / eligibility screening | Portal / UI layer | Pre-screening does not start the regulatory clock and is a portal concern; the intake domain lifecycle starts at application submission |
 | Appointment scheduling mechanics | Scheduling | Intake owns the `Interview` entity (regulatory obligation); the scheduling domain owns appointments (time, location, confirmation, reminders). See [Decision 10](decisions/intake-0010-interview-entity-model.md). |
 | TANF-specific intake | State overlay | Federal TANF requirements are minimal; TANF-specific intake customization is a state overlay concern. |
-| Benefit delivery | Case Management | Created when eligibility is determined; owned by the case management domain |
+| Benefit delivery | Benefits (planned) | Planned for a benefits domain that doesn't exist yet |
 
 ---
 
@@ -374,7 +376,7 @@ The following are explicitly not intake domain concerns:
 - [7 CFR § 273.2 — SNAP application processing](https://www.law.cornell.edu/cfr/text/7/273.2)
 - [7 CFR § 273.1 — SNAP household definition](https://www.law.cornell.edu/cfr/text/7/273.1)
 - [42 CFR § 435.912 — Medicaid application processing timelines](https://www.law.cornell.edu/cfr/text/42/435.912)
-- [42 CFR Part 435 Subpart I — MAGI eligibility and household composition](https://www.law.cornell.edu/cfr/text/42/part-435/subpart-I)
+- [42 CFR § 435.603 — MAGI methodology, including household composition](https://www.law.cornell.edu/cfr/text/42/435.603)
 - [CMS MAGI Conversion Methodology](https://www.medicaid.gov/medicaid/eligibility/downloads/magi-conversion-guide.pdf)
 
 **Vendor documentation:**

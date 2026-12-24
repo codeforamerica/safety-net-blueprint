@@ -79,8 +79,8 @@ it.
 
 An engine that doesn't draw this line gives different answers from the same
 inputs, so the line is part of the evaluation contract, not an implementation
-detail. The executable form is
-`packages/blueprint-rules-engine/tests/conformance/cases.json`: graphs,
+detail. The executable form is the rules engine's
+[conformance cases](../../../blueprint-rules-engine/tests/conformance/cases.json): graphs,
 inputs, and the results any engine must produce, which a replacement engine
 checks itself against (see
 [reference implementation, not a mandated engine](../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.md),

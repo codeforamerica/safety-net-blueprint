@@ -11,7 +11,7 @@ Whether events can be modified or deleted after they are written.
 
 ## Decision Drivers
 
-- Federal QC reviews and fair hearings depend on an unaltered history of who acted, when, and why. Allowing mutations would undermine the regulatory function of the record. (7 CFR § 275)
+- Federal QC reviews and fair hearings depend on an unaltered history of who acted, when, and why. Allowing mutations would undermine the record's use in those reviews. SNAP's quality control records must be kept for 3 years (7 CFR § 275.4).
 - All major platforms maintain read-only audit trails: JSM (issue history), ServiceNow (audit log), Camunda (history service).
 
 ## Considered Options

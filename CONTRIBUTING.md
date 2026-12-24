@@ -1,5 +1,24 @@
 # Contributing
 
+## Working in this repository
+
+You need Node.js 22.11.0 or later; `.nvmrc` names 22, so `nvm use` picks it up. From the repository root:
+
+```bash
+npm install                 # every package, as npm workspaces; also installs the git hook below
+npm run build               # build the safety-net contracts
+npm run release:local       # release the build for this machine
+npm run clients:typescript  # the TypeScript clients the integration tests read
+npm test                    # every test
+```
+
+`npm install` installs a git hook, `.husky/pre-push`, that runs before every push. It checks that the committed generated files, such as the Safety Net Explorer and the test harness's outputs, are up to date, and stops the push if they aren't. It doesn't run tests. Use `git push --no-verify` to skip it for a work-in-progress push.
+
+Before opening a PR, run `npm run preflight`. It regenerates the committed files and checks them against what's committed, then runs every test suite, validation and the package and changeset checks. CI runs it on every PR. When it reports that the generated files are out of date, commit your source change, run `bash scripts/generate-artifacts.sh --commit`, and run preflight again.
+
+- [Commands](docs/commands.md): the repository's npm scripts, what each test suite covers, and how to add tests
+- [Project Structure](docs/project-structure.md): where things are
+
 ## Adding a Changeset
 
 Every PR that changes something worth releasing should include a changeset. Run the interactive CLI from the repo root:
@@ -85,11 +104,11 @@ Releases happen automatically when changesets land on `main`. You don't manually
 
 1. PRs merge to `main` with `.changeset/*.md` files included.
 2. The Release GitHub Action detects pending changesets and opens (or updates) a "Release: version packages" PR that bumps versions and updates CHANGELOGs.
-3. When that PR is merged, the action runs `changeset publish`, which publishes only the packages with new versions to npm and creates a git tag for each. The individual `.changeset/*.md` files are deleted as part of the Version PR — their content has been written into the CHANGELOGs.
+3. When that PR is merged, the action runs `changeset publish`, which publishes each package whose version isn't on npm yet and creates a git tag for each. The individual `.changeset/*.md` files are deleted as part of the Version PR — their content has been written into the CHANGELOGs.
 
 **What gets published:**
 
-Only packages with a changeset are published in a given release — not all packages publish every time. The publishable packages are:
+`changeset publish` publishes each public package whose `package.json` version isn't on npm yet. A package's version changes only when a version PR applies a changeset to it, so a package already on npm publishes only in a release that has a changeset for it. A new package needs no changeset: the first push to `main` with no pending changesets publishes the version in its `package.json`. The publishable packages are:
 
 - `@codeforamerica/blueprint-core`
 - `@codeforamerica/blueprint-cli`

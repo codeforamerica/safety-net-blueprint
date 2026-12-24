@@ -12,8 +12,9 @@ exception, and where the details are.
 
 Use an adopted standard, as the standard defines it. If none fits, borrow
 from prior art and name the source in the design. Invent only when neither
-fits, and say in the design that it's an invention, and why. When you adopt
-a standard or first borrow from a source, add it here.
+fits, and say in the design that it's an invention, and why. When the
+framework adopts a standard or first borrows from a source, its
+maintainers add it here.
 
 - adopted standard
 - borrowed prior art
@@ -86,8 +87,8 @@ a standard or first borrow from a source, add it here.
   `[*]`, as in `$.ticket.comments[*].body`. To select parts of a
   contract file, as an overlay's targets do, or items in a response, as
   a scenario's selectors do, use full JSONPath.
-- `exception`: Annotation keys, data dictionary keys and rules input paths use another
-  form (`ticket.comments[].body`). Write that form there, and field paths
+- `exception`: Annotation keys, the keys of a data dictionary (the Explorer's list of a
+  domain's fields) and rules input paths use another form (`ticket.comments[].body`). Write that form there, and field paths
   everywhere else.
 - `details`: [Field paths](naming.md#field-paths)
 
@@ -107,10 +108,9 @@ a standard or first borrow from a source, add it here.
 - `url`: [https://www.rfc-editor.org/rfc/rfc6902](https://www.rfc-editor.org/rfc/rfc6902)
 - `use`: Use it to change several related records in one request: an editable
   composition takes one as application/json-patch+json, applied all or
-  nothing, and a suggestion that proposes a change to data carries one.
-  An operation may carry members the RFC doesn't define, such as
+  nothing. An operation may carry members the RFC doesn't define, such as
   evidence; the RFC says they're ignored.
-- `details`: [compositions-schema.yaml](../../base-contracts/schemas/compositions-schema.yaml) (`CompositionEditable`), [Editable composition](resources.md#editable-composition)
+- `details`: [compositions-schema.yaml](../../base-contracts/schemas/compositions-schema.yaml) (`CompositionEditable`), [Editable composition](../patterns/composition.md#editable)
 
 ### OData referential actions
 
@@ -166,7 +166,7 @@ shape from it, and name the source in the design.
 - `url`: [https://github.com/serverlessworkflow/specification](https://github.com/serverlessworkflow/specification)
 - `use`: When you add or change a state machine step, use its name and shape
   where one fits. Don't adopt it wholesale.
-- `details`: [Decision 2](../decisions/behavioral-contract-dsl-0002-evaluating-standards-as-alternatives-to-the-custom-dsl.md)
+- `details`: [Evaluating standards as alternatives to the custom DSL](../decisions/behavioral-contract-dsl-0002-evaluating-standards-as-alternatives-to-the-custom-dsl.md)
 
 ### OpenAPI discriminator
 
@@ -219,7 +219,7 @@ shape from it, and name the source in the design.
 ### Twelve-Factor App, build, release, run
 
 - `url`: [https://12factor.net/build-release-run](https://12factor.net/build-release-run)
-- `use`: Resolving the contracts and the set's overlays is the build, once, the
+- `use`: Building the contracts with the set's overlays is the build, once, the
   same for every environment. blueprint-release releases it for an
   environment without building again: the build and that environment's
   config, its values, sign-in and routing, in a folder of its own that
@@ -339,7 +339,7 @@ shape from it, and name the source in the design.
   environments, in environments.js and a script per environment, as a
   single-page app built once is given each deployment's configuration in
   a file it loads, rather than being built again per environment.
-- `details`: [Explorer README](../../../blueprint-explorer/README.md)
+- `details`: [Explorer Portal](../../../blueprint-explorer/docs/guides/explorer-portal.md#environments)
 
 ### Stoplight Elements' mock server option
 
@@ -347,7 +347,7 @@ shape from it, and name the source in the design.
 - `use`: An environment's portal.yaml says mock: true or false, whether the page
   runs the mock, as Elements' mockUrl adds a Mock Server beside the API's
   own servers in Try It.
-- `details`: [Explorer README](../../../blueprint-explorer/README.md)
+- `details`: [Explorer Portal](../../../blueprint-explorer/docs/guides/explorer-portal.md#portalyaml)
 
 ### Swagger UI's initOAuth
 
@@ -357,7 +357,7 @@ shape from it, and name the source in the design.
   Swagger UI's initOAuth takes clientId, scopes and
   additionalQueryStringParams. The provider and the flow come from the
   contracts' security scheme, as in Swagger UI.
-- `details`: [Explorer README](../../../blueprint-explorer/README.md)
+- `details`: [Explorer Portal](../../../blueprint-explorer/docs/guides/explorer-portal.md#signing-in)
 
 ### npm dependency kinds
 

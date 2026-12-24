@@ -69,7 +69,7 @@ otherwise sends the same mistake.
 - `GONE` (410): the event stream was asked to resume after a
   `Last-Event-ID` the event log doesn't have.
 - `UNSUPPORTED_MEDIA_TYPE` (415): an
-  [editable composition](resources.md#editable-composition)'s `PATCH` not
+  [editable composition](../patterns/composition.md#editable)'s `PATCH` not
   sent as `application/json-patch+json`.
 - `SERVICE_UNAVAILABLE` (503): a write to a domain whose transaction stayed
   open too long, so the request wasn't made.
@@ -103,7 +103,7 @@ responses:
 The parameter is required, so an operation that lists it requires a key.
 List the `Idempotent-Replayed` header on its success responses. It applies
 only to operations that declare it. The `PATCH` the build generates for an
-[editable composition](resources.md#editable-composition) declares it;
+[editable composition](../patterns/composition.md#editable) declares it;
 declare it on any other create or action that a client may need to retry.
 Requiring it of an operation that didn't before is a breaking change for its
 clients.
@@ -145,7 +145,7 @@ get:
 
 Validation reports `x-sortable` without the parameter
 (`sortable-param-required`), a field or tie-breaker the list's items don't
-have (`sortable-field-unknown`, `sortable-tieBreaker-unknown`), a `default`
+have (`sortable-field-unknown`, `sortable-tie-breaker-unknown`), a `default`
 naming a field not in `fields`
 (`sortable-default-not-in-fields`), and warns when a field looks sensitive
 (`sortable-sensitive-field`) or when the parameter has no `x-sortable`

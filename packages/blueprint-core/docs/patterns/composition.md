@@ -16,14 +16,10 @@ A [composition](../concepts/resource-composition.md) is one endpoint that puts s
 
 ## Don't use when
 
-- One resource already gives the client what it needs.
-  - `use_instead`: That resource's own operations.
-- The value is computed from one record's own fields.
-  - `use_instead`: A derived field on the resource's schema ([`x-derived`](../conventions/extensions.md#x-derived)).
-- The data is a ruleset's inputs, in the ruleset's own terms.
-  - `use_instead`: A mapping in the ruleset's domain, written as the `inputs:` of the state machine step that evaluates the ruleset (`evaluate:`), over what the owning domains publish. Domain-driven design calls this an anti-corruption layer. Don't reshape a composition into the ruleset's terms.
-- The work changes records in another domain.
-  - `use_instead`: A [command](cross-domain-communication.md#command) to that domain.
+- One resource already gives the client what it needs. Instead: That resource's own operations.
+- The value is computed from one record's own fields. Instead: A derived field on the resource's schema ([`x-derived`](../conventions/extensions.md#x-derived)).
+- The data is a ruleset's inputs, in the ruleset's own terms. Instead: A mapping in the ruleset's domain, written as the `inputs:` of the state machine step that evaluates the ruleset (`evaluate:`), over what the owning domains publish. Domain-driven design calls this an anti-corruption layer. Don't reshape a composition into the ruleset's terms.
+- The work changes records in another domain. Instead: A [command](cross-domain-communication.md#command) to that domain.
 
 ## Choose
 
@@ -61,6 +57,23 @@ Named sections, each at its own endpoint, with an index that links to them.
 
 #### Rules
 
+- List the sections under `sections:`, each keyed by its name, with the `resource` that backs it and the `bind:` that joins it to the root. The build serves an index of the sections at the composition's `endpoint`, each section's entry with the fields its `index:` names and a link, and each section at a path of its own, the endpoint's path followed by the section's name: `/tickets/{ticketId}/review/comments`. Leave out `index:` for a section the index only links to. Add nodes every section's response carries, such as notes kept per section, under `panel.include`.
+
+  ```yaml
+  ticketReview:
+    compositeType: sectionView
+    resource: Ticket
+    endpoint:
+      path: /tickets/{ticketId}/review
+    sections:
+      comments:
+        resource: Comment
+        bind: ticketId
+        index:
+          fields: [id, body]
+      attachments: { resource: Attachment, bind: ticketId }
+  ```
+
 - Keep progress per section in the composition's `state:`; don't add fields to the underlying resources for it. Declare the fields a client writes in `state.schema`, with a PascalCase `name`; the build generates `{Name}Writable`, `{Name}` and `{Name}ListResponse` schemas from it, and adds `id`, `section`, `itemId` (for a section backed by a collection), `createdAt` and `updatedAt`, which you don't declare.
 - Expect the state's paths to be the composition endpoint's parent path, then the state's name in kebab case, then `{section}`, then `{itemId}` for one item of a collection-backed section: `/tickets/{ticketId}/review-progress/{section}/{itemId}`. They take GET, PUT and PATCH only; there's no endpoint across all sections. A state record is created by the first PUT or PATCH to it, and until then reads return the schema's defaults.
 - Set `flatten: true` on `state:` to return its fields at the top level of the response rather than under the state's name.
@@ -77,11 +90,14 @@ The records that change together, read as one document and changed with one JSON
 
 #### Rules
 
-- Include whole records, with no `fields`, `filter` or nested includes; a patch has to see every record.
-- Rely on each record's own operation to apply its part of the patch, so its permissions, guards and events apply; don't add rules to the composition.
+- Include whole records, with no `fields`, `filter`, `flatten`, sections or panel, and bind every include to the root: includes don't nest. A patch has to see every record and know whose field it names; records refer to each other by id.
+- Don't write the endpoint's operations. The build generates its `GET` and its `PATCH`, named `update{Name}`.
+- Expect this shape: the root record under its resource's name with a lower-case first letter (`order`), and each include beside it, keyed by record id, or, for a singleton, one record or `null`.
+- Send the `PATCH` a JSON Patch as `application/json-patch+json`, with an [Idempotency-Key](../conventions/http.md#idempotency), which it requires. It applies all or nothing. Put a `test` before a change that depends on a value the client read.
+- Rely on each record's own operation to apply its part of the patch, as the caller, so its permissions, guards and events apply; don't add rules to the composition.
 - To add a record and refer to it in the same patch, give it an id of the client's choosing (`/items/{newId}`); a create takes an optional `id` for this (`NewId` in the framework's base contracts), and refuses one already taken with `409`.
 - A record the patch removes is deleted through its delete operation. Records that refer to it are deleted with it where their reference declares `onDelete: cascade` ([x-relationship](../conventions/extensions.md#x-relationship)); otherwise the delete, and the patch, is refused with `409`.
-- Expect these errors: `400` for a body that isn't a JSON Patch, `415` for another media type, `409` when the data changed since it was read (a `test` fails, a path names nothing, or a record's state refuses its change), and `422` for a change the record's own operation would refuse, such as one to a `readOnly` field.
+- Expect these errors, with nothing saved: `400` for a body that isn't a JSON Patch; `403` when a change's own operation doesn't let the caller make it; `409` when the data changed since it was read (a `test` fails, or a record's state refuses its change); `415` for another media type; and `422` for a patch that can't be applied: a path that names nothing, or a change the record's own operation would refuse, such as one to a `readOnly` field or to the field binding a record to the root.
 
 ## Rules
 

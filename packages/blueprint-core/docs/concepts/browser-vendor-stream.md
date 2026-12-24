@@ -36,11 +36,15 @@ Use it when all of these hold:
 | The raw stream has to be kept or audited | Stream through your own server and keep it there |
 | The connection has to outlive the tab, or continue with no page open | A session on the server |
 
-Pausing is for going "off the record": a person asks that part of a
-conversation not be heard or kept, and the stream stops until they resume. A
-stream with no such need can leave out pausing.
+Pausing is for privacy: a person asks that part of a conversation not be
+heard or kept, and the stream stops until they resume. A stream with no such
+need can leave out pausing.
 
 ## The parts
+
+While the stream runs, the vendor sends drafts of each result, such as a line
+of speech as text: its best guess so far, which it revises until the result
+is finished.
 
 | Part | Where it runs | Defined by | What it does |
 |---|---|---|---|
@@ -113,9 +117,9 @@ them; where its word disagrees with the action, the session uses the word that
 agrees, so `stop` leads to `stopping`. See
 [State machine names](../conventions/naming.md#state-machine-names).
 
-**Going off the record stops the stream to the vendor.** Someone who asks to go
-off the record expects not to be heard, not only not to be written down, and a
-vendor that receives the stream may keep it. Disconnecting works the same with
+**Pausing stops the stream to the vendor.** Someone who asks for a pause
+expects not to be heard, not only not to be written down, and a vendor that
+receives the stream may keep it. Disconnecting works the same with
 every vendor; keeping a quiet connection open is done differently by each.
 
 ## Where it's used

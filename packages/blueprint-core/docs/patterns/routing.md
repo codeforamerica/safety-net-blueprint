@@ -16,10 +16,8 @@ No contract says where it runs. Configuration for each [environment](../concepts
 
 ## Don't use when
 
-- The contracts themselves have to differ for one contract set.
-  - `use_instead`: An [overlay](overlay-customization.md).
-- The other side is a service outside your system, with its own API.
-  - `use_instead`: An [adapter](adapter.md) that implements a contract; routing then says where that adapter is.
+- The contracts themselves have to differ for one contract set. Instead: An [overlay](overlay-customization.md).
+- The other side is a service outside your system, with its own API. Instead: An [adapter](adapter.md) that implements a contract; routing then says where that adapter is.
 
 ## Rules
 

@@ -14,12 +14,9 @@ How one [domain](../concepts/domains.md) reaches another: a command when it need
 
 ## Don't use when
 
-- The work stays inside one domain.
-  - `use_instead`: The domain's own [state machine](../concepts/behavioral-contract-dsl.md) [steps](../concepts/behavioral-contract-dsl.md#function-model), and a call by path to its own records.
-- The other side is a service outside your system, such as a vendor's service or a rules engine you run.
-  - `use_instead`: The [adapter pattern](adapter.md).
-- The browser and a vendor exchange a live stream.
-  - `use_instead`: The [browser-to-vendor stream pattern](browser-vendor-stream.md).
+- The work stays inside one domain. Instead: The domain's own [state machine](../concepts/behavioral-contract-dsl.md) [steps](../concepts/behavioral-contract-dsl.md#function-model), and a call by path to its own records.
+- The other side is a service outside your system, such as a vendor's service or a rules engine you run. Instead: The [adapter pattern](adapter.md).
+- The browser and a vendor exchange a live stream. Instead: The [browser-to-vendor stream pattern](browser-vendor-stream.md).
 
 ## Choose
 
@@ -27,7 +24,7 @@ Does the calling domain need a result from the other domain to finish what it's 
 
 ## Options
 
-### command
+### Command
 
 #### Summary
 
@@ -39,17 +36,15 @@ A synchronous call from one domain to another's operation.
 
 #### Don't use when
 
-- The caller is only announcing something happened.
-  - `use_instead`: A domain event.
-- The answer takes longer than one request, such as an outside service's.
-  - `use_instead`: An async command.
+- The caller is only announcing something happened. Instead: A domain event.
+- The answer takes longer than one request, such as an outside service's. Instead: An async command.
 
 #### Rules
 
 - Call the other domain's operation by its `operationId`, not by method and path, so [routing](routing.md) follows the call when that domain runs elsewhere. A call by path is for a machine's own domain's records; `blueprint-validate` warns about one into another domain.
 - Depend on the other domain's OpenAPI contract, which is the versioned, explicit dependency.
 
-### domain_event
+### Domain event
 
 #### Summary
 
@@ -61,10 +56,8 @@ An asynchronous signal a domain sends when its own state changes.
 
 #### Don't use when
 
-- The sender needs an answer back.
-  - `use_instead`: A command, or an async command.
-- The event would tell another domain what to do.
-  - `use_instead`: A command, to that domain's operation.
+- The sender needs an answer back. Instead: A command, or an async command.
+- The event would tell another domain what to do. Instead: A command, to that domain's operation.
 
 #### Rules
 
@@ -72,7 +65,7 @@ An asynchronous signal a domain sends when its own state changes.
 - Name it for the resource that sends it ([event types](../conventions/naming.md#event-types)). The sender knows nothing of its subscribers; adding one changes nothing in the sender.
 - React to it in the receiving machine's [`on:`](../concepts/behavioral-contract-dsl.md#event-model).
 
-### async_command
+### Async command
 
 #### Summary
 
@@ -84,15 +77,14 @@ A command that starts something long-running, with a domain event bringing the r
 
 #### Don't use when
 
-- The answer comes back within the request.
-  - `use_instead`: A command.
+- The answer comes back within the request. Instead: A command.
 
 #### Rules
 
 - Start it with a command, and react to the result event in `on:`.
 - Carry what the caller needs to find its own record in the call's metadata ([context passthrough](context-passthrough.md)), so the result event can be matched without a lookup.
 
-### seeding
+### Seeding
 
 #### Summary
 
@@ -105,10 +97,8 @@ One domain creating records in another, filled with data only it holds at that m
 
 #### Don't use when
 
-- The writer needs a result, or reacts to what the other domain does with the records.
-  - `use_instead`: A command, or an async command.
-- The data came from a third domain.
-  - `use_instead`: A domain event the receiving domain reacts to.
+- The writer needs a result, or reacts to what the other domain does with the records. Instead: A command, or an async command.
+- The data came from a third domain. Instead: A domain event the receiving domain reacts to.
 
 #### Rules
 
@@ -118,7 +108,7 @@ One domain creating records in another, filled with data only it holds at that m
 
 When an order is placed, the orders domain creates the shipment in the shipping domain, filled with the order's items and address.
 
-### read
+### Read
 
 #### Summary
 
@@ -130,10 +120,8 @@ Reading another domain's data through what it publishes: its resources, or a com
 
 #### Don't use when
 
-- The reader has to work when the other domain is down, or reads it too often or in bulk to call each time.
-  - `use_instead`: A copy the reader keeps, built from the other domain's domain events (what CQRS calls a read model).
-- The reader needs the other domain to change something.
-  - `use_instead`: A command.
+- The reader has to work when the other domain is down, or reads it too often or in bulk to call each time. Instead: A copy the reader keeps, built from the other domain's domain events (what CQRS calls a read model).
+- The reader needs the other domain to change something. Instead: A command.
 
 #### Rules
 

@@ -103,7 +103,7 @@ A domain that writes records into another and then waits for the result
 breaks condition 2. A domain that writes data it got from a third domain
 breaks condition 1. Neither is acceptable; use a command or an event instead.
 
-## Domain Events
+## Domain events
 
 ### CloudEvents envelope
 
@@ -151,9 +151,9 @@ Every resource sends three events when it's written, with nothing to declare:
 
 | Request | Event | Data |
 |---------|-------|------|
-| `POST /resources` | `{resource}.created` | The whole new record |
-| `PATCH /resources/{id}` | `{resource}.updated` | `{ changes: [{ field, before, after }] }` |
-| `DELETE /resources/{id}` | `{resource}.deleted` | `null` |
+| `POST /resources` | `{domain}.{resource}.created` | The whole new record |
+| `PATCH /resources/{id}` | `{domain}.{resource}.updated` | `{ changes: [{ field, before, after }] }` |
+| `DELETE /resources/{id}` | `{domain}.{resource}.deleted` | `null` |
 
 The `before` and `after` values in `updated` events let a subscriber react to
 a particular change without reading the whole record.
@@ -275,11 +275,33 @@ purposes:
 The query parameters are in the
 [events conventions](../conventions/events.md#events-endpoint).
 
+### Subscribing
+
+A service that reacts to another domain's events reads them from the log in
+one of two ways:
+
+- **Polling.** Read the events of the types it handles, oldest first, and keep
+  its place with `offset`, the number it has already read:
+
+  ```
+  GET /platform/events?type=tickets.ticket.resolved&offset=120
+  ```
+
+  A trailing `*` matches every type with that prefix: `type=tickets.*`.
+- **The stream.** Connect to `/platform/events/stream`, with the same filters,
+  and receive each event as it's sent, as server-sent events. After a dropped
+  connection, reconnect with the last event's `id` in the `Last-Event-ID`
+  header to get the events sent in between first; a browser's `EventSource`
+  does this on its own. A server that can't hold a connection open answers
+  `501`, and the service polls instead.
+
 ### Cross-domain correlation
 
-Every event carries the id of the record it's about as its `subject`. Every
-domain uses the same subject for the same record, so one query returns what
-happened to it across domains:
+Every event carries the id of the record it's about as its `subject`. By
+default an event's subject is the id of the record that sent it. An event
+about a record of another domain sets `subject:` on its `emit:` step to that
+record's id, such as `subject: $object.orderId` for a ticket's event about an
+order. One query then returns what happened to that record across domains:
 
 ```
 GET /platform/events?subject=00000004-0000-4000-8000-000000000001
@@ -362,17 +384,19 @@ Publishing and subscribing couples domains through meaning: an event's data
 shape is a contract. New fields can be added to an event without a new
 version. A breaking change, a field removed or renamed, needs a new version.
 
-A `.v2` suffix on the event type is a common convention (Confluent and AWS
-EventBridge use it, among others), and keeps the version visible in routing
-rules and logs:
+A new version of an event is a new event: declare it under `emits:` with an
+id of its own, such as `resolved_v2`, since an event's id is snake_case and
+can't contain a dot. Its type is then `tickets.ticket.resolved_v2`:
 
 ```
 tickets.ticket.resolved
-tickets.ticket.resolved.v2
+tickets.ticket.resolved_v2
 ```
 
-Both types are published side by side until every subscriber has moved; then
-the old type is retired.
+Both are sent side by side until every subscriber has moved; then the old one
+is removed. A resource's created, updated and deleted events can't be
+versioned this way: their data follows the resource's schema, so a breaking
+change to them is a breaking change to the resource.
 
 CloudEvents also has an optional `dataschema` attribute for linking to a
 schema, such as in a schema registry. It keeps type names the same across
@@ -393,7 +417,7 @@ contracts are the same either way:
 
 Moving from polling to a broker changes only how events are delivered.
 
-## PII in event payloads
+## Sensitive data in event payloads
 
 Event data may contain regulated information. How you protect it in your
 event infrastructure, such as encryption, access control and key management,

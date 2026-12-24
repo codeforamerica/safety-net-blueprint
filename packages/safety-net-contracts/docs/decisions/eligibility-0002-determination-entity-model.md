@@ -12,7 +12,7 @@ How to structure the eligibility outcome record — whether a single record per 
 ## Decision Drivers
 
 - Programs have different eligibility criteria: a household member may qualify for Medicaid but not SNAP; SNAP evaluates the household as a unit while Medicaid evaluates each person individually for MAGI
-- Federal regulations require a Notice of Action with distinct outcomes per program per member (7 CFR § 273.2(h), 42 CFR § 435.917) — a flat application-level record cannot produce this without embedding the per-member structure anyway
+- Each program needs its own Notice of Action: SNAP's goes to the household (7 CFR § 273.10(g)(1)), and Medicaid's covers each decision affecting an applicant's eligibility (42 CFR § 435.917(a)). A household can have different outcomes per program and per member — a flat application-level record cannot produce this without embedding the per-member structure anyway
 
 ## Considered Options
 

@@ -29,7 +29,8 @@ gave, adding only the timer's id.
 2. The state machine sends a timer request giving the timer's id, when to
    fire, and what event to send when it does.
 3. The timer service registers the timer, keyed by its id. A second request
-   with the same id does nothing: the existing timer is not replaced.
+   with the same id, while the first is still waiting, replaces it: the newer
+   request's time and callback apply.
 4. When the timer is due, the timer service sends the callback event named in
    the request, with the request's data unchanged and the timer's id added.
 5. The state machine receives the callback event by name, as it receives any
@@ -158,13 +159,13 @@ You build the timer service on your own infrastructure. Some ways to do it:
 
 | Infrastructure | Approach |
 |---|---|
-| AWS EventBridge Scheduler | Create a one-time schedule with `timerId` as the schedule name. Target an EventBridge bus with the callback event type and payload. Cancel by deleting the schedule by name. |
-| Quartz / Spring | Schedule a one-time job with `timerId` as the job key. Store the callback event type and payload in the JobDataMap. Send the callback event from the job. Cancel by unscheduling the job key. |
+| AWS EventBridge Scheduler | Create a one-time schedule with `timerId` as the schedule name, or update it when one by that name is waiting. Target an EventBridge bus with the callback event type and payload. Cancel by deleting the schedule by name. |
+| Quartz / Spring | Schedule a one-time job with `timerId` as the job key, replacing any job with that key. Store the callback event type and payload in the JobDataMap. Send the callback event from the job. Cancel by unscheduling the job key. |
 | Azure Durable Functions | Use durable timers. Store the callback in orchestration state. Cancel using the instance id derived from `timerId`. |
-| Cron / database | Store pending timers with fire time, callback event type, and callback payload. A polling job finds due timers, sends the callback events, and marks them fired. Canceling deletes the row. |
+| Cron / database | Store pending timers with fire time, callback event type, and callback payload, one row per `timerId`, which a new request overwrites. A polling job finds due timers, sends the callback events, and marks them fired. Canceling deletes the row. |
 
-Whatever you use, a second request with the same `timerId` must not create a
-second timer.
+Whatever you use, a second request with the same `timerId` must replace the
+waiting timer rather than create a second one.
 
 ## References
 

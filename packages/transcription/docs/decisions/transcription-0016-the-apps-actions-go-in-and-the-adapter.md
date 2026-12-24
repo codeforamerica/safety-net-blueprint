@@ -101,7 +101,7 @@ at once.
 
 When the transcript is on a server and the session in the page, the
 adapter's events reach it through the platform's `publishEvent`, routed to the
-state's event log. Publishing from a browser needs the checks in
+deployment's event log. Publishing from a browser needs the checks in
 [events from outside the server](../../../blueprint-core/docs/concepts/inter-domain-communication.md#events-from-outside-the-server):
 who may publish each event type, and for which session.
 

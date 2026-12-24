@@ -169,7 +169,7 @@ routing:
 ```
 
 The adapter loads the Whisper library from jsDelivr and its model from Hugging
-Face. The [Explorer](../../blueprint-explorer/README.md#environments) bundles
+Face. The [Explorer](../../blueprint-explorer/docs/guides/explorer-portal.md#routing) bundles
 an environment's adapters into its portal.
 
 The diagrams below show the parts in both places.
@@ -554,7 +554,7 @@ All in this package's `contracts/`.
 | # | Decision | Summary |
 |---|---|---|
 | 1 | [A context of its own](decisions/transcription-0001-a-context-of-its-own.md) | Transcription is a package of its own, which a contract set depends on |
-| 2 | [Live transcription is not a data exchange call](decisions/transcription-0002-live-transcription-is-not-a-data-exchange-call.md) | Its own resource; recordings transcribed after the fact can still use data exchange |
+| 2 | [Live transcription is not a request-and-answer adapter call](decisions/transcription-0002-live-transcription-is-not-a-data-exchange-call.md) | Its own resource; recordings transcribed after the fact can still use an adapter call |
 | 3 | [Audio never passes through the blueprint](decisions/transcription-0003-audio-never-passes-through-the-blueprint.md) | The software streams audio to the service; the blueprint receives finished lines |
 | 4 | [One timeline of entries](decisions/transcription-0004-one-timeline-of-entries.md) | Lines, lost stretches and pauses in one ordered list |
 | 5 | [An entry is judged by when it started](decisions/transcription-0005-an-entry-is-judged-by-when-it-started.md) | Not by when it arrives |
@@ -612,6 +612,32 @@ A profile also sets how long a recording transcript may go without activity
 before it closes itself. A profile that sets none leaves its transcripts open
 until they are closed; the profiles this package provides set 30 minutes.
 
+### Playground settings
+
+The package's conversation demo, which the Explorer's
+[playground](../../blueprint-explorer/docs/guides/explorer-portal.md#playground)
+runs, takes optional settings, under `packages` in the set's `blueprint.yaml`.
+Validation checks them against the `settingsSchema` in the package's
+[`blueprint.yaml`](../blueprint.yaml):
+
+```yaml
+packages:
+  '@codeforamerica/contracts-transcription':
+    playground:
+      spoken: 7a1e0c2d-0000-4000-8000-0000000000b1   # the profile a spoken conversation runs under; the first with a service by default
+      typed: 7a1e0c2d-0000-4000-8000-0000000000b3    # the profile a typed one runs under; the first with none by default
+      sample: samples/conversation.m4a               # optional audio, relative to blueprint.yaml
+```
+
+- **`playground.spoken`** is the id of the profile a spoken conversation runs
+  under. Without it, it's the first profile with a transcription service.
+- **`playground.typed`** is the id of the profile a typed conversation runs
+  under. Without it, it's the first profile with no service.
+- **`playground.sample`** is an audio file of a conversation, relative to the
+  set's `blueprint.yaml`, offered beside the microphone for a spoken
+  conversation and picked to start with. The playground gives it to the demo
+  as a `data:` URL.
+
 ## Out of scope
 
 - **The session adapter's code** — signing in to the service, streaming audio,
@@ -623,7 +649,7 @@ until they are closed; the profiles this package provides set 30 minutes.
 - **Storing audio** — the blueprint keeps the record, not the recording.
 - **Lines still being revised** — published by the adapter for the staff
   member's screen, never stored.
-- **Transcribing a recording after the fact** — a data exchange call (Decision 2).
+- **Transcribing a recording after the fact** — a request-and-answer [adapter](../../blueprint-core/docs/concepts/adapters.md) call (Decision 2).
 
 ## Capability coverage
 

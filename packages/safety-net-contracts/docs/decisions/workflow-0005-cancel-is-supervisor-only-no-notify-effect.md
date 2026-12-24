@@ -1,6 +1,6 @@
 ---
 description: "Cancellation has federal reporting implications; notification is a consumer concern"
-status: accepted
+status: superseded by workflow-0022
 ---
 
 # `cancel` is supervisor-only; no `notify` effect

@@ -4,7 +4,7 @@ description: "Deciding whether each household member qualifies for each program 
 
 # Eligibility Domain
 
-The Eligibility domain covers the process of determining whether a household and its members qualify for benefits — from the moment an application is submitted through the final per-person, per-program Decision. Regulatory context references 7 CFR § 273.2 (SNAP), 42 CFR Part 435 (Medicaid/MAGI), and 45 CFR Part 261 (TANF).
+The Eligibility domain covers the process of determining whether a household and its members qualify for benefits — from the moment an application is submitted through the final per-person, per-program Decision. Regulatory context references 7 CFR § 273.2 (SNAP) and 42 CFR Part 435 (Medicaid/MAGI — Modified Adjusted Gross Income, the income rules for most Medicaid eligibility); TANF's eligibility rules are largely set by each state.
 
 ## Overview
 
@@ -16,11 +16,11 @@ Eligibility creates the Determination when an application is submitted (`intake.
 
 ## What happens during eligibility determination
 
-Eligibility evaluates in response to two triggers: application submission and caseworker review completion. When the Decisions are created, it runs expedited screening for SNAP and, for Medicaid, electronic eligibility checks against federal data sources. For any Decisions that can be reached from that data alone, it records them immediately. The remaining Decisions are evaluated when caseworker review is signaled as complete. When all Decisions are resolved, the Determination is complete.
+Eligibility evaluates in response to two triggers: application submission and caseworker review completion. When the Decisions are created, it runs expedited screening for SNAP and, for Medicaid, electronic eligibility checks against federal data sources. For any Decisions that can be reached from that data alone, it is meant to record them right away (not built yet: see step 2 below). The remaining Decisions are evaluated when caseworker review is signaled as complete. When all Decisions are resolved, the Determination is complete.
 
 1. When a SNAP Decision is created, Eligibility calls the adapter's expedited screening (`evaluateExpeditedScreening`) to evaluate whether the household meets the criteria for expedited SNAP processing — specifically, whether the household's combined income and resources are low enough to require a 7-day determination rather than the standard 30-day timeline. (7 CFR § 273.2(i)) When it does, the Determination's `flag-expedited` action records it. This is a household-level result recorded on the Determination, not on any individual Decision. This evaluation uses only the information the household provided at submission; no additional verification or electronic data checks are required.
 
-2. When a Medicaid Decision is created, Eligibility asks data exchange to query federal data sources for that member — IRS records for MAGI income (`fdsh_fti`) and federal hub data for existing Medicare or Medicaid coverage (`fdsh_medicare`, `fdsh_vci`). (42 CFR § 435.911) `fdsh_vci` has no entry in data exchange's service catalog, `data-exchange-config.yaml`, yet. When the last of those calls completes, it is to call the adapter's Medicaid ex parte evaluation (`evaluateMedicaidExParte`). Not built yet: that step reads the Decision's id from `data.decisionId`, but `data-exchange.call.completed` carries it at `data.metadata.eligibility.decisionId`, so the evaluation isn't called. When those checks return enough data to assess eligibility, the federal ex parte rule requires Eligibility to record a formal Medicaid Decision for that member immediately, without caseworker involvement: `approved` if the member meets program criteria, `denied` if not. When checks return insufficient data — unavailable, timed out, or conflicting — the Decision remains `pending` for caseworker review. The results of each electronic check are to be recorded on the Decision (`electronicChecks`) regardless of outcome, both for the audit trail required by federal regulation and to inform caseworker review. (42 CFR § 435.916) Not built yet: nothing populates `electronicChecks`. This step applies only to Medicaid; SNAP requires a caseworker interview before any Decision is recorded. (7 CFR § 273.2(e))
+2. When a Medicaid Decision is created, Eligibility asks data exchange to query federal data sources for that member — IRS records for MAGI income (`fdsh_fti`), federal hub data for existing Medicare coverage (`fdsh_medicare`), and current employer-reported wages (`fdsh_vci`). (42 CFR §§ 435.948, 435.949) `fdsh_vci` has no entry in data exchange's service catalog, `data-exchange-config.yaml`, yet. When the last of those calls completes, it is to call the adapter's Medicaid ex parte evaluation (`evaluateMedicaidExParte`). Not built yet: that step reads the Decision's id from `data.decisionId`, but `data-exchange.call.completed` carries it at `data.metadata.eligibility.decisionId`, so the evaluation isn't called. When those checks return enough data to assess eligibility, and it is reasonably compatible with what the applicant reported, Medicaid rules call for a determination from that data without asking the applicant for more (42 CFR §§ 435.911, 435.952(b)–(c)). This doc calls that the ex parte path, after the term for renewing coverage from data the agency already has (42 CFR § 435.916(a)(2)). Eligibility is meant to record that Medicaid Decision without caseworker involvement: `approved` if the member meets program criteria, `denied` if not. When checks return insufficient data — unavailable, timed out, or conflicting — the Decision remains `pending` for caseworker review. The results of each electronic check are to be recorded on the Decision (`electronicChecks`) regardless of outcome, both for the case record, which must include information obtained electronically to support a determination (42 CFR § 431.17(b)(1)(iii)), and to inform caseworker review. Not built yet: nothing populates `electronicChecks`. This step applies only to Medicaid; SNAP requires an interview at initial certification before any Decision is recorded. (7 CFR § 273.2(e)(1))
 
 3. For any Decisions that cannot be reached at submission, Eligibility waits for a signal that the application is ready for determination. That signal is the caseworker's declaration that review is complete — Eligibility trusts it without checking verification status, and nothing else checks it either. Upon receiving it (`intake.application.review_completed`), Eligibility calls the adapter's final determination (`evaluateDetermination`) for each Decision still `pending`. See [Decision 8](decisions/eligibility-0008-eligibility-trust-boundary-with-intake.md).
 
@@ -39,20 +39,20 @@ Eligibility determinations must be completed within the regulatory deadlines tha
 | Program | Deadline | Citation | Notes |
 |---|---|---|---|
 | SNAP standard | 30 calendar days | 7 CFR § 273.2(g)(1) | From application receipt date |
-| SNAP expedited | 7 calendar days | 7 CFR § 273.2(i) | For households meeting expedited criteria |
-| Medicaid standard | 45 calendar days | 42 CFR § 435.912 | From application receipt date |
-| Medicaid disability | 90 calendar days | 42 CFR § 435.912(b) | When a disability determination is required |
-| TANF | State-defined | 45 CFR Part 261 | No federal deadline |
+| SNAP expedited | 7 calendar days | 7 CFR § 273.2(i)(3) | For households meeting expedited criteria |
+| Medicaid standard | 45 calendar days | 42 CFR § 435.912(c)(3) | From application receipt date |
+| Medicaid disability | 90 calendar days | 42 CFR § 435.912(c)(3) | When the applicant applies on the basis of disability |
+| TANF | State-defined | — | No federal deadline |
 
 ### Medicaid ex parte rule
 
-Federal law requires states to make a determination using available electronic data before requesting any additional information from the applicant. When a Medicaid applicant's data is sufficient — income from IRS records, citizenship and immigration status from federal hub data, existing coverage confirmed or ruled out — the state must make a determination automatically without caseworker involvement. Requesting documents or routing to a caseworker is permitted only when electronic checks are inconclusive or unavailable. (42 CFR § 435.911, 42 CFR § 435.916)
+Medicaid rules require the agency to determine eligibility from the information it can get electronically when that information is reasonably compatible with what the applicant reported, and not to ask the applicant for more unless the information can't be obtained electronically or isn't reasonably compatible. (42 CFR §§ 435.911, 435.952(b)–(c)) "Ex parte," acting on data the agency already has without asking the person, is the term for the same approach at renewal (42 CFR § 435.916(a)(2)); this doc uses it for application-time determinations too. The blueprint resolves such Decisions without a caseworker; the regulations don't require that part, only that the applicant not be asked for what the data already answers.
 
-This rule applies only to Medicaid. It governs the determination step; a related but distinct rule (42 CFR § 435.940) governs the electronic verification step in Intake.
+This rule applies only to Medicaid. It governs the determination step; related rules (42 CFR §§ 435.940–435.965) govern the electronic verification step in Intake.
 
 ### SNAP expedited screening
 
-Federal rules require the agency to determine within 1 business day whether a household qualifies for expedited (7-day) processing. (7 CFR § 273.2(i)) This evaluation uses only submitted income and resource data — no verification or caseworker review is required. The only submission-time evaluation for SNAP is this binary expedited flag; there is no equivalent electronic determination step for SNAP at submission.
+Federal rules require the agency to identify households that qualify for expedited (7-day) processing when they apply. (7 CFR § 273.2(i)(2)) This screening uses only submitted income and resource data. For households that qualify, the applicant's identity must still be verified before benefits are issued (7 CFR § 273.2(i)(4)(i)(A)); other verification can be postponed (7 CFR § 273.2(i)(4)). The only submission-time evaluation for SNAP is this binary expedited flag; there is no equivalent electronic determination step for SNAP at submission.
 
 Expedited criteria: households with gross monthly income below $150 and liquid resources at or below $100; migrant or seasonal farm workers with resources at or below $100; households whose combined income and resources fall below the monthly rent or mortgage and utility costs.
 
@@ -80,10 +80,10 @@ A two-level model (Determination → Decision) is used because eligibility crite
 Key fields:
 - `determinationId`, `applicationId`, `memberId`, `program` — links the Decision to its Determination, its application, the specific household member, and the program (e.g., `snap`, `medicaid`, `tanf`)
 - `status` — current evaluation state: `pending` (not yet evaluated or electronic checks were inconclusive) | `approved` (member meets program criteria) | `denied` (evaluated; did not meet eligibility criteria — has appeal rights) | `ineligible` (categorically excluded before eligibility criteria apply, e.g., citizenship status for SNAP, age for TANF). `approved`, `denied`, and `ineligible` are terminal — no further evaluation occurs once a Decision reaches one of these states. `pending` is the only non-terminal state.
-- `path` — which evaluation path reached this decision: `auto` (ex parte, no caseworker) or `manual` (caseworker review completed). Required for federal audit and CMS reporting; ex parte determinations must be distinguishable from caseworker-reviewed ones.
+- `path` — which evaluation path reached this decision: `auto` (ex parte, no caseworker) or `manual` (caseworker review completed). Lets audits and reports tell determinations made from electronic data apart from caseworker-reviewed ones.
 - `decidedAt` — when the decision was finalized; used to verify regulatory deadline compliance
 - `denialReasonCode` — coded value required when status is `denied` or `ineligible`; used to generate the Notice of Action (NOA) and establish the basis for any appeal. Codes are program-specific and defined at implementation from federal reporting code sets (FNS for SNAP, CMS for Medicaid).
-- `electronicChecks` — records of the electronic data calls made for this Decision (service queried, result received, timestamp); meant for Medicaid Decisions where ex parte evaluation was attempted. Provides the audit trail required by 42 CFR § 435.916 and supports caseworker review of why a Decision was auto-resolved or left pending. Not built yet: nothing writes it.
+- `electronicChecks` — records of the electronic data calls made for this Decision (service queried, result received, timestamp); meant for Medicaid Decisions where ex parte evaluation was attempted. Keeps the electronically obtained information the case record must hold (42 CFR § 431.17(b)(1)(iii)) and supports caseworker review of why a Decision was auto-resolved or left pending. Not built yet: nothing writes it.
 
 Not built yet:
 - `memberSnapshot` — point-in-time copy of this member's application data (demographics, income, expenses, assets, employment, health coverage) assembled by Intake when this record is created. Decision links back to its Determination for household-level data when the adapter needs it. See [Decision 13](decisions/eligibility-0013-application-data-snapshot.md).
@@ -120,24 +120,24 @@ Regulatory processing deadlines apply to the application as a whole — they run
 | Regulatory deadline | Starts when | Deadline | Citation |
 |---|---|---|---|
 | Standard SNAP | Application filed | 30 calendar days | 7 CFR § 273.2(g)(1) |
-| Expedited SNAP | Application filed | 7 calendar days | 7 CFR § 273.2(i) |
-| Standard Medicaid | Application filed | 45 calendar days | 42 CFR § 435.912 |
-| Disability Medicaid | Application filed | 90 calendar days | 42 CFR § 435.912(b) |
+| Expedited SNAP | Application filed | 7 calendar days | 7 CFR § 273.2(i)(3) |
+| Standard Medicaid | Application filed | 45 calendar days | 42 CFR § 435.912(c)(3) |
+| Disability Medicaid | Application filed | 90 calendar days | 42 CFR § 435.912(c)(3) |
 
 ## Domain events
 
 ### Event types
 
-The Eligibility domain emits six events. Two are sent when a Determination or Decision is created. One fires when a Determination is flagged expedited. One fires each time a Decision reaches a terminal state — including Medicaid Decisions resolved automatically through ex parte evaluation. One fires when all Decisions in a Determination are resolved, and one when a Determination is withdrawn. All events follow the platform's [CloudEvents](https://cloudevents.io/) format.
+The Eligibility domain emits six events. Two are sent when a Determination or Decision is created. One fires when a Determination is flagged expedited. One fires each time a Decision reaches a terminal state, which is meant to include Medicaid Decisions resolved automatically from electronic data once that path is built. One fires when all Decisions in a Determination are resolved, and one when a Determination is withdrawn. All events follow the platform's [CloudEvents](https://cloudevents.io/) format.
 
 ### Event catalog
 
 | Event | Why it's needed | Trigger | Primary consumers |
 |---|---|---|---|
 | `eligibility.determination.created` | Intake needs to know the Determination exists to create its Decisions | Eligibility creating the Determination; the public API has no create operation | Intake (create one Decision per member per program) |
-| `eligibility.determination.expedited` | SNAP requires the agency to notify caseworkers within 1 business day so the application can be prioritized (7 CFR § 273.2(i)) | `flag-expedited`, when expedited screening finds the household meets the criteria | Intake (sets `isExpedited` on the application), Workflow (sets `isExpedited` on the review task, raising its priority) |
+| `eligibility.determination.expedited` | SNAP requires expedited households to be identified when they apply and served within 7 days (7 CFR § 273.2(i)), so the application must be prioritized | `flag-expedited`, when expedited screening finds the household meets the criteria | Intake (sets `isExpedited` on the application), Workflow (sets `isExpedited` on the review task, raising its priority) |
 | `eligibility.decision.created` | Screening and electronic checks start per Decision | `POST /determinations/{determinationId}/decisions` | Eligibility (SNAP: expedited screening; Medicaid: data exchange calls) |
-| `eligibility.decision.completed` | Intake must record each decision outcome per-person per-program as it resolves; this event may fire multiple times — including for Medicaid Decisions auto-resolved via ex parte evaluation. Carries `determinationId`, `memberId`, `program`, `status`, `path` and, when denied or ineligible, `denialReasonCode` | A Decision transitions to a terminal state (`approved`, `denied`, `ineligible`) | Intake (append to the member's `programDeterminations`), Eligibility (complete the Determination when none is still pending) |
+| `eligibility.decision.completed` | Intake must record each decision outcome per-person per-program as it resolves; this event may fire multiple times. It is also meant to fire for Medicaid Decisions resolved automatically from electronic data, once that path is built. Carries `determinationId`, `memberId`, `program`, `status`, `path` and, when denied or ineligible, `denialReasonCode` | A Decision transitions to a terminal state (`approved`, `denied`, `ineligible`) | Intake (append to the member's `programDeterminations`), Eligibility (complete the Determination when none is still pending) |
 | `eligibility.determination.completed` | Intake requires a single signal that the application is fully determined before closing it. See [Decision 5](decisions/eligibility-0005-all-determined-tracking.md). | `complete`, when all Decisions in a Determination reach a terminal state | Intake (close the application; routing it for supervisor approval instead is a placeholder condition that's false unless a state's overlay enables it) |
 | `eligibility.determination.withdrawn` | Records that the Determination was closed because its application was withdrawn | `withdraw` | — |
 
@@ -194,9 +194,9 @@ Not built yet: a rules file, `eligibility-rules.yaml`, as a baseline states cust
 | Element | Reason | Decision |
 |---|---|---|
 | `Decision.path` field | Federal audit and CMS reporting requirement: ex parte determinations must be distinguishable from caseworker-reviewed determinations | [Decision 6](decisions/eligibility-0006-conditions-for-automatic-decision-resolution.md) |
-| `Decision.denialReasonCode` | Required for the Notice of Action and the appeals record; removal would prevent the agency from meeting the written notice requirement (7 CFR § 273.2(h), 42 CFR § 435.917) | [Decision 2](decisions/eligibility-0002-determination-entity-model.md) |
-| Medicaid auto-determination | Required by the ex parte rule — states must attempt real-time eligibility (RTE) before involving a caseworker (42 CFR § 435.911) | [Decision 6](decisions/eligibility-0006-conditions-for-automatic-decision-resolution.md) |
-| SNAP manual path | A caseworker interview is required before a SNAP determination; auto-determination for SNAP is not permitted under federal law (7 CFR § 273.2(e)) | [Decision 6](decisions/eligibility-0006-conditions-for-automatic-decision-resolution.md) |
+| `Decision.denialReasonCode` | Required for the Notice of Action and the appeals record; removal would prevent the agency from meeting the written notice requirement (7 CFR § 273.10(g)(1)(ii), 42 CFR § 435.917) | [Decision 2](decisions/eligibility-0002-determination-entity-model.md) |
+| Medicaid auto-determination | Medicaid rules require determining eligibility from electronic data when it's reasonably compatible, without asking the applicant for more (42 CFR §§ 435.911, 435.952); resolving those Decisions without a caseworker is the blueprint's choice | [Decision 6](decisions/eligibility-0006-conditions-for-automatic-decision-resolution.md) |
+| SNAP manual path | An interview is required at initial certification (7 CFR § 273.2(e)(1)), so a SNAP Decision isn't reached from electronic data alone | [Decision 6](decisions/eligibility-0006-conditions-for-automatic-decision-resolution.md) |
 
 ### Determination and Decision entity fields
 
@@ -206,7 +206,7 @@ States may add fields to Determination and Decision to track state-specific data
 
 The baseline treats terminal Decision states (`approved`, `denied`, `ineligible`) as final — once set, no further evaluation occurs. This is the correct default for the standard processing path.
 
-States that need caseworkers to correct terminal Decisions — for example, overriding an ex parte auto-determination that was incorrectly resolved before caseworker review — can add a revision path with a state machine overlay: an action that returns a Decision to `pending` and re-evaluate it via the planned evaluate path (see [Decision 15](decisions/eligibility-0015-evaluation-runs-and-history.md)). Two constraints apply: (1) `Decision.path` must be updated to `manual` when a caseworker overrides an auto-determined result, to preserve the regulatory distinction between ex parte and caseworker-reviewed determinations required for CMS reporting; (2) entity lifecycle events on the relevant Decision and Determination provide the before-and-after audit trail for any oversight or appeals review.
+States that need caseworkers to correct terminal Decisions — for example, overriding an ex parte auto-determination that was incorrectly resolved before caseworker review — can add a revision path with a state machine overlay: an action that returns a Decision to `pending` and re-evaluates it via the planned evaluate path (see [Decision 15](decisions/eligibility-0015-evaluation-runs-and-history.md)). Two constraints apply: (1) `Decision.path` must be updated to `manual` when a caseworker overrides an auto-determined result, to preserve the regulatory distinction between ex parte and caseworker-reviewed determinations required for CMS reporting; (2) entity lifecycle events on the relevant Decision and Determination provide the before-and-after audit trail for any oversight or appeals review.
 
 ### Submission-time electronic evaluation for non-Medicaid programs
 
@@ -229,10 +229,10 @@ The baseline runs electronic eligibility checks at submission only for Medicaid,
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Per-person per-program determinations | All major government benefits platforms (IBM Cúram, Salesforce Government Cloud, Pega) produce eligibility outcomes per member per program; required by 7 CFR § 273.2(h) and 42 CFR § 435.917, which mandate distinct written notices per person per program | **Built** — one Decision per member per program |
-| Medicaid RTE / ex parte auto-determination | Required by 42 CFR § 435.911 | **Partly built** — the data exchange calls are made; the ex parte evaluation isn't called, and its answer wouldn't be acted on |
+| Per-person per-program determinations | All major government benefits platforms (IBM Cúram, Salesforce Government Cloud, Pega) produce eligibility outcomes per member per program; Medicaid requires written notice of each decision affecting an applicant's eligibility (42 CFR § 435.917(a)); SNAP's notices go to the household (7 CFR § 273.10(g)(1)) | **Built** — one Decision per member per program |
+| Medicaid real-time eligibility (RTE) / ex parte auto-determination | Determination from electronic data is required by 42 CFR §§ 435.911, 435.952; resolving it without a caseworker is the blueprint's choice | **Partly built** — the data exchange calls are made; the ex parte evaluation isn't called, and its answer wouldn't be acted on |
 | Expedited SNAP screening | Required by 7 CFR § 273.2(i) | **Partly built** — the adapter is called on SNAP Decision creation; its answer isn't acted on |
-| Denial reason codes | Required for the Notice of Action (NOA) and appeals (7 CFR § 273.2(h), 42 CFR § 435.917) | **Built** — `denialReasonCode` |
+| Denial reason codes | Required for the Notice of Action (NOA) and appeals (7 CFR § 273.10(g)(1)(ii), 42 CFR § 435.917) | **Built** — `denialReasonCode` |
 | Determination path tracking (auto vs. manual) | Required for CMS reporting; distinguishes ex parte from caseworker-reviewed determinations | **Built** — `path` |
 | Queryable Determination and Decision REST API | Required for audit, appeals, and federal reporting; avoids distributed state duplication across consumers | **Built** — `/determinations` and `/determinations/{determinationId}/decisions`; see [Decision 7](decisions/eligibility-0007-determination-rest-query-surface.md) |
 
@@ -240,7 +240,7 @@ The baseline runs electronic eligibility checks at submission only for Medicaid,
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Medicaid electronic evaluation at submission (ex parte) | Required by 42 CFR § 435.911 — electronic checks must be attempted before involving a caseworker | **Partly built** — see Medicaid RTE above |
+| Medicaid electronic evaluation at submission (ex parte) | Electronic data must be used before asking the applicant for more (42 CFR §§ 435.911, 435.952) | **Partly built** — see Medicaid RTE above |
 | Submission-time evaluation for SNAP and TANF | No federal mandate for these programs | **Not in scope** — state overlay option; see [Submission-time electronic evaluation for non-Medicaid programs](#submission-time-electronic-evaluation-for-non-medicaid-programs) |
 
 ### Rules engine
@@ -253,6 +253,6 @@ The baseline runs electronic eligibility checks at submission only for Medicaid,
 
 ## References
 
-- **Regulatory:** 7 CFR § 273.2 (SNAP processing timelines and expedited screening), 42 CFR § 435.912 (Medicaid processing timelines), 42 CFR § 435.911 (Medicaid ex parte / real-time eligibility), 42 CFR § 435.916 (Medicaid renewal and ex parte redetermination), 42 CFR § 435.940–965 (Medicaid electronic verification)
+- **Regulatory:** 7 CFR § 273.2 (SNAP processing timelines and expedited screening), 42 CFR § 435.912 (Medicaid processing timelines), 42 CFR § 435.911 (Medicaid determination of eligibility), 42 CFR § 435.952 (use of electronic information), 42 CFR § 435.916 (Medicaid renewal), 42 CFR § 431.17 (Medicaid case records), 42 CFR § 435.940–965 (Medicaid electronic verification)
 - **Standards:** [CloudEvents](https://cloudevents.io/) spec, MITA 3.0 eligibility framework (the Medicaid Information Technology Architecture, CMS's reference for state Medicaid systems)
 - **Related docs:** [Intake Domain](intake-architecture.md), [Data Exchange Domain](data-exchange-architecture.md), [Workflow Domain](workflow-architecture.md)

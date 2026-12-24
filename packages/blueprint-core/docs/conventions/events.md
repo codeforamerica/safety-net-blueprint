@@ -66,7 +66,10 @@ validation refuses a hand-written channel for an event that is generated
 
 Write a domain's own `*-asyncapi.yaml` only for events nothing in the
 contracts sends, such as an adapter's result. Once a resource or a state
-machine sends one, remove its hand-written channel.
+machine sends one, remove its hand-written channel. Declare each such event
+in one document: validation refuses an event type that two hand-written
+documents declare, in two files or two packages (`duplicate-channel`), and
+names both. Refer to a channel another document declares with `$ref`.
 
 ## CloudEvents envelope
 
@@ -131,15 +134,16 @@ from different sources, such as an action and a reaction, take turns too
 
 ### Fact ownership
 
-Publish an event only for a fact you own. When two parties each have a
-fact about the same thing, they're two events: a session's adapter
-publishes `line_finished`, "the adapter finished this line"; the
-transcript, which decides whether to keep it, records an entry, and its
-entry's created event says "the transcript kept this line". A consumer that
-needs what was kept listens for the keeper's event, not the reporter's.
-Link the two by causation: the keeper's event names the reporter's as its
-cause in `causationid`, as a reaction's events do, so a consumer matches
-them without the keeper copying the reporter's key.
+Publish an event only for something that happened to a record you own.
+When two parties each know something about the same thing, they're two
+events: a payment provider's adapter publishes `payment_captured`, "the
+provider took this payment"; the order, which decides whether to accept
+it, records a payment, and the payment's created event says "the order
+recorded this payment". A consumer that needs what was recorded listens
+for the recorder's event, not the reporter's.
+Link the two by causation: the recorder's event names the reporter's as
+its cause in `causationid`, as a reaction's events do, so a consumer
+matches them without the recorder copying the reporter's key.
 
 Only the owner of a record can say what happened to it. An event that
 claims another party's outcome is a guess, wrong whenever that party
@@ -167,7 +171,8 @@ to deliver reliably:
   events are handled in order.
 - Have the publisher keep unsent events and retry them in order after a
   network error. Whatever keeps the result keeps it once, by a key the
-  event carries: the transcript keeps a line once for its session and key.
+  event carries: the order records a payment once for the provider's
+  payment id.
 - Send a refusal by whoever follows the event as that party's own event,
   not as the publish's response: publishing answers only that the event
   was accepted. A publisher that needs to know follows the events.
@@ -188,8 +193,11 @@ Name every event `{domain}.{resource}.{event}`: the domain as it is
 declared, the resource that sends it in snake_case, and what happened in
 snake_case. Name a timer's callback the same way, for the resource whose
 machine declares the timer. Validation refuses any other shape
-(`event-name-shape`). It accepts a namespace ahead of the domain, for an
-event another organization defines, but the build never adds one.
+(`event-name-shape`). It also accepts a namespace ahead of the domain, for
+an event another organization defines; the build never adds one. And it
+accepts `.v` and a number after the event, for a hand-written channel of an
+event versioned that way; version your own events as
+[Versioning](#versioning) says.
 
 ```yaml
 - tickets.ticket.created
@@ -227,14 +235,19 @@ channel address is the stream's name in a message broker.
 ### Versioning
 
 Add fields to an event's payload without a new version. For a breaking
-change, such as a field removed or renamed, publish a new type, the old
-one followed by `.v2`, alongside the old one until every consumer has
-moved.
+change, such as a field removed or renamed, declare a new event under
+`emits:`, its id the old one's followed by `_v2`, and send it alongside the
+old one until every consumer has moved. An event's id is snake_case, so it
+can't take a `.v2` suffix.
 
 ```yaml
 - tickets.ticket.resolved
-- tickets.ticket.resolved.v2
+- tickets.ticket.resolved_v2
 ```
+
+A resource's created, updated and deleted events can't be versioned: their
+data follows the resource's schema, so a breaking change to them is a
+breaking change to the resource.
 
 ## Lifecycle events
 
@@ -247,9 +260,9 @@ itself; neither sends a lifecycle event.
 
 | trigger | event | data |
 | --- | --- | --- |
-| POST /resources | `{resource}.created` | The whole record, in the resource's schema |
-| PATCH /resources/{id} | `{resource}.updated` | The framework's `ResourceUpdatedEvent`: the fields that changed, each with its value before and after |
-| DELETE /resources/{id} | `{resource}.deleted` | None; the framework's `ResourceDeletedEvent` has no fields |
+| POST /resources | `{domain}.{resource}.created` | The whole record, in the resource's schema |
+| PATCH /resources/{id} | `{domain}.{resource}.updated` | The framework's `ResourceUpdatedEvent`: the fields that changed, each with its value before and after |
+| DELETE /resources/{id} | `{domain}.{resource}.deleted` | None; the framework's `ResourceDeletedEvent` has no fields |
 
 `ResourceUpdatedEvent` and `ResourceDeletedEvent` are in
 [defs/events.yaml](../../base-contracts/defs/events.yaml).

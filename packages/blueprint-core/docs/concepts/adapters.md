@@ -80,8 +80,8 @@ This means:
 
 ### Base schemas
 
-Adapter request and response schemas extend the base schemas in
-`packages/blueprint-core/base-contracts/components/adapter.yaml`:
+Adapter request and response schemas extend the base schemas in the
+framework's [`components/adapter.yaml`](../../base-contracts/components/adapter.yaml):
 
 - **`AdapterRequest`** declares `metadata` as optional.
   `additionalProperties: true` lets a caller pass more context to the service
@@ -102,6 +102,31 @@ app.post('/check-address', (req, res) => {
   });
 });
 ```
+
+## Calling an adapter from a state machine
+
+A request-and-answer adapter's operations are called like any other, by
+`operationId`, from a [state machine](behavioral-contract-dsl.md#calling-an-operation)
+step. `bind` keeps the answer for the steps after it. Here an order's
+`verify-address` action asks an address service whether the shipping address
+is deliverable, and records the answer on the order:
+
+```yaml
+actions:
+  - id: verify-address
+    steps:
+      - call:
+          operationId: verifyAddress
+          requestBody:
+            payload:
+              address: $object.shippingAddress
+              metadata: {orderId: $object.id}
+        bind: $check
+      - set: {field: addressDeliverable, value: $check.deliverable}
+```
+
+[Routing](routing.md) decides what answers `verifyAddress` in each
+environment: the vendor's service behind the adapter, or the mock server.
 
 ## Responsibilities
 
@@ -218,8 +243,8 @@ answers them. The test harness's Whisper adapter, which transcribes in the
 browser with the open-source Whisper speech model, is one
 ([`packages/blueprint-harness/adapters/whisper.js`](../../../blueprint-harness/adapters/whisper.js)).
 
-The transcription session adapter
-(`packages/transcription/contracts/transcription-sessions-adapter-openapi.yaml`)
+The transcription package's
+[session adapter](../../../transcription/contracts/transcription-sessions-adapter-openapi.yaml)
 is a running adapter. The credential service, declared in the same contract,
 issues the short-lived credential it connects with.
 
@@ -227,4 +252,4 @@ issues the short-lived credential it connects with.
 
 | Artifact | File |
 |---|---|
-| Base schemas | `packages/blueprint-core/base-contracts/components/adapter.yaml` |
+| Base schemas | The framework's [`components/adapter.yaml`](../../base-contracts/components/adapter.yaml) |

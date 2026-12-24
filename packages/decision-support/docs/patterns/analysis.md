@@ -4,7 +4,7 @@ description: "Have a model or a vendor's service read unstructured content, such
 
 # Analysis
 
-Nothing implements this pattern yet.
+This pattern describes how an analysis service would produce suggestions; no package implements one yet.
 
 ## Summary
 
@@ -20,7 +20,7 @@ A model or a vendor's service reads unstructured content, such as a conversation
 - The answer follows from structured data by a rule that has to give the same answer every time, such as whether an order's total is over a limit.
   - `use_instead`: A [ruleset](../../../blueprint-core/docs/concepts/rules-contracts.md), run by a state machine's `evaluate:` step, with no adapter. The rules live in the contracts; analysis lives behind an adapter.
 - Checking a fact with an outside authority, such as whether an address exists.
-  - `use_instead`: A request-and-answer [adapter](../../../blueprint-core/docs/patterns/adapter.md), or an [async command](../../../blueprint-core/docs/patterns/cross-domain-communication.md#async_command) when the answer comes later.
+  - `use_instead`: A request-and-answer [adapter](../../../blueprint-core/docs/patterns/adapter.md), or an [async command](../../../blueprint-core/docs/patterns/cross-domain-communication.md#async-command) when the answer comes later.
 - Turning a live stream into its content, such as speech into transcript lines.
   - `use_instead`: The [browser-to-vendor stream](../../../blueprint-core/docs/patterns/browser-vendor-stream.md); analysis reads what that produces.
 

@@ -11,7 +11,7 @@
 
 ## What It Is
 
-A reference contract set, built on the Blueprint framework, for safety net benefits programs. It defines the API surface — data operations (REST), behavioral operations (RPC), events, and field metadata — as contract artifacts that states can adopt, customize with overlays, and build [adapters](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/concepts/adapters.md) against.
+A reference contract set, built on the Blueprint framework, for safety net benefits programs. It defines the API surface — data operations ([REST](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/concepts/api-architecture.md)), behavioral operations ([RPC](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/concepts/api-architecture.md)), events, and field metadata — as contract artifacts that states can adopt, customize with [overlays](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/guides/overlay-guide.md), and build [adapters](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/concepts/adapters.md) against.
 
 States don't fork this package. They install it, apply overlays to customize contracts for their context (renaming fields, removing fields they don't use, setting domain-specific defaults), and build and release them with the Blueprint CLI.
 
@@ -42,7 +42,7 @@ Contract artifacts are organized under `src/` by domain:
 Every domain has an OpenAPI spec (`*-openapi.yaml`), and most a schema file (`*-schema.yaml`). Some have more, among them:
 
 - **State machine** (`*-state-machine.yaml`) — lifecycle states, actions, guards and the events each handles: intake, eligibility and workflow
-- **Annotations** (`*-annotations.yaml`) — field-level program context and policy citations: intake; intake and client management also have `*-annotations-docs.yaml`
+- **Annotations** — notes on fields, actions and events, kept apart from the schemas: intake. `intake-annotations.yaml` says which programs each field matters to and which policies it answers to; `intake-annotations-docs.yaml` says, in a sentence per field, why it's collected
 - **Compositions** (`intake-compositions.yaml`) — the caseworker review view and its per-section progress: intake
 - **Events** (`*-asyncapi.yaml`) — events no resource or state machine generates: client management, communication, data exchange, document management, eligibility. The build generates the rest.
 - **Config** (`*-config.yaml`) — queues (workflow), services (data exchange), document types (document management); workflow also has SLA types and metrics
@@ -51,11 +51,13 @@ Every domain has an OpenAPI spec (`*-openapi.yaml`), and most a schema file (`*-
 
 ## Adopting the Blueprint
 
-Install the package with the CLI and the mock server. In a repository with a `blueprint.yaml`, your `overlays/` and an environment file (the adoption guide below sets these up), build, release for an environment, then validate and mock the release. These commands need a `@codeforamerica/blueprint-cli` release newer than 0.6.0: 0.6.0 doesn't have `blueprint-build` or `blueprint-release`.
+Install the package with the CLI and the mock server. In a repository with a `blueprint.yaml`, your `overlays/` and an environment file (the adoption guide below sets these up), build, release for an environment, then validate and mock the release. Validating reports `sort-without-x-sortable` warnings on intake's review views; they're expected.
 
 ```bash
 npm install --save-exact @codeforamerica/blueprint-safety-net-contracts
-npm install @codeforamerica/blueprint-cli @codeforamerica/blueprint-mock-server
+npm install @codeforamerica/blueprint-cli@^0.7.0 @codeforamerica/blueprint-mock-server
+
+mkdir -p overlays
 
 # The build applies the package's own overlays first, without being given
 # them; its contracts don't validate without them. Then your overlays.
@@ -67,6 +69,16 @@ npx blueprint-release --spec=./build --out=./release \
 
 npx blueprint-validate --spec=./release/dev-localhost
 npx blueprint-mock --spec=./release/dev-localhost
+```
+
+The mock answers at `http://localhost:1080`. Reading needs no caller; an action, such as claiming a task, needs to know who is calling, from the `X-Caller-Id` and `X-Caller-Roles` headers (see the mock server's [caller context](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-mock-server/docs/mock-server.md#caller-context)):
+
+```bash
+curl http://localhost:1080/workflow/tasks/00000009-0000-4000-8000-000000000001
+
+curl -X POST http://localhost:1080/workflow/tasks/00000009-0000-4000-8000-000000000001/claim \
+  -H "X-Caller-Id: 00000002-0000-4000-8000-000000000001" \
+  -H "X-Caller-Roles: case_worker"
 ```
 
 See [Adopting the Safety Net Contracts](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/safety-net-contracts/docs/guides/adopting.md) for the full walkthrough and the [Overlay Guide](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-core/docs/guides/overlay-guide.md) for overlay authoring.

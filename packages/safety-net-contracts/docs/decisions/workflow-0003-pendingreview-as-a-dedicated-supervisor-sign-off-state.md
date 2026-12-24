@@ -1,5 +1,5 @@
 ---
-description: "QC regulations require structured approval before determination"
+description: "Many states require supervisor sign-off before a determination is final"
 status: accepted
 ---
 
@@ -11,7 +11,7 @@ Whether supervisor approval before determination is a first-class lifecycle stat
 
 ## Decision Drivers
 
-- SNAP and Medicaid QC regulations require supervisor approval before a determination is finalized in many states. (7 CFR § 275) Without a first-class state, this approval is invisible to the state machine — no SLA accountability, no audit event, no queue visibility.
+- Many states require supervisor approval before a determination is finalized. Federal quality control (7 CFR Part 275 for SNAP) reviews a sample of cases but doesn't prescribe an approval step. Without a first-class state, this approval is invisible to the state machine — no SLA accountability, no audit event, no queue visibility.
 - This is distinct from escalation: escalation is upward for help or urgency; `pending_review` is a structured approval gate before completion.
 - JSM and ServiceNow both support approval states within workflows; Pega models these as approval shapes in the case lifecycle.
 

@@ -68,7 +68,7 @@ small apps that show what a package's domains do as someone would use them.
 
 **Docs** collects the docs of every package in the set, grouped by section.
 A domain's own doc, the one its package
-[names for it](../../../blueprint-core/docs/guides/contract-packages.md#a-contexts-design-docs),
+[names for it](../../../blueprint-core/docs/guides/contract-packages.md#a-domains-design-docs),
 is listed under a Domains heading and opens from that domain's Docs tab.
 
 ## Running the contracts in the page
@@ -93,5 +93,6 @@ A project gets an Explorer by adding the Explorer package to its contract set;
 every build then includes the site. In the set's [settings](../../../blueprint-core/docs/guides/contract-sets.md#settings), the project names
 the site, gives it its own logo, colors and pages, chooses which annotations
 to show, and leaves out sections it doesn't need. Each environment can also
-put a notice across the top of every page, such as "Fictional data only." The [Explorer package's README](../../README.md) has the commands
-and every setting.
+put a notice across the top of every page, such as "Fictional data only." [Explorer Settings](../guides/explorer-settings.md) has every setting, and
+[Explorer Portal](../guides/explorer-portal.md) the commands that put a portal
+together.

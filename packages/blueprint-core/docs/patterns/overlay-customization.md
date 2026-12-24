@@ -14,12 +14,9 @@ A [contract set](../guides/contract-sets.md) that builds on a [package](../guide
 
 ## Don't use when
 
-- Every set that uses the package needs the change.
-  - `use_instead`: A change to the package itself.
-- The difference is per environment, such as where a domain runs or which service answers it.
-  - `use_instead`: The environment's own files, outside the contracts: the domain's address in its `.env` file (`${TICKETS_URL}` for a tickets domain; see [Set Where an API Runs](../guides/overlay-guide.md#set-where-an-api-runs)), and what answers each part in its [routing](routing.md) file.
-- The set needs a domain the package doesn't have.
-  - `use_instead`: The set's own contract files, beside the package's, following the same conventions.
+- Every set that uses the package needs the change. Instead: A change to the package itself.
+- The difference is per environment, such as where a domain runs or which service answers it. Instead: The environment's own files, outside the contracts: the domain's address in its `.env` file (`${TICKETS_URL}` for a tickets domain; see [Set Where an API Runs](../guides/overlay-guide.md#set-where-an-api-runs)), and what answers each part in its [routing](routing.md) file.
+- The set needs a domain the package doesn't have. Instead: The set's own contract files, beside the package's, following the same conventions.
 
 ## Rules
 

@@ -1,5 +1,5 @@
 ---
-description: "Google, a self-hosted model, or any service a state fronts itself; how the adapter reaches it is the adapter's business"
+description: "Google, a self-hosted model, or any service an organization fronts itself; how the adapter reaches it is the adapter's business"
 status: accepted
 ---
 
@@ -8,21 +8,21 @@ status: accepted
 ## Context and Problem Statement
 
 Some services can't be reached from a browser at
-all — Google Cloud Speech-to-Text accepts only gRPC, and a model a state runs
+all — Google Cloud Speech-to-Text accepts only gRPC, and a model an organization runs
 itself has no browser credentials — so how a deployment uses one decides
 whether it can.
 
 ## Decision Drivers
 
 - Something outside the browser has to receive the audio and pass it on: a
-  server the state runs in front of the service. The mock running in a page
+  server the organization runs in front of the service. The mock running in a page
   can't, since it's code in the same browser.
 - The adapter streams to that server as it would to any service, so audio
   still never passes through the blueprint
   ([Decision 3](transcription-0003-audio-never-passes-through-the-blueprint.md)).
-- A model a state runs on its own servers, such as Whisper or NVIDIA Riva, is
-  a real option for a state that doesn't want interview audio sent to a
-  vendor, and has no browser path of its own.
+- A model an organization runs on its own servers, such as Whisper or NVIDIA
+  Riva, is a real option for an organization that doesn't want conversation
+  audio sent to a vendor, and has no browser path of its own.
 - The session and the transcript see the same calls and events whatever the
   adapter streams to. How the adapter talks to the server in front of a
   service is inside the adapter's black box, as how it talks to Amazon is.
@@ -37,7 +37,7 @@ whether it can.
   messages, subprotocol and signed tokens, none of which the session or the
   transcript ever sees.
 - **(C) ✓** An adapter for that service, like any other, registered for its
-  entry in the transcription-services registry. The state runs a server in
+  entry in the transcription-services registry. The organization runs a server in
   front of the service, and the adapter streams to it.
 
 ## Decision Outcome
@@ -46,9 +46,9 @@ Chosen option: C.
 
 The session adapter is the one contract behind the session. A
 service a browser can't reach is one more adapter: its credential service
-answers `requestCredentials` with where the state's server is and a credential
+answers `requestCredentials` with where the organization's server is and a credential
 that server accepts, and the adapter speaks whatever that server
-speaks. The blueprint defines no contract for that connection. A state that
+speaks. The blueprint defines no contract for that connection. An organization that
 fronts several services with one server can reuse one adapter's code for all
 of them, registered once for each.
 

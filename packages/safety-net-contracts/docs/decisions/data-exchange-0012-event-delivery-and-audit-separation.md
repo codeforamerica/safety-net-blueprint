@@ -15,7 +15,7 @@ How async results are delivered to calling domains, and how the audit record is 
 - For async calls, the `call.completed` event is the delivery mechanism — calling domains subscribe and receive the full result payload inline. Querying an event store to retrieve async results is inconsistent with event-driven architecture.
 - The event store retains all events as the immutable audit record, consistent with the platform CloudEvents approach.
 - A separate `/audit` endpoint is additive and can be introduced later without breaking contract changes, once access control and retention requirements are defined.
-- Result payloads contain PII and FTI. The blueprint marks sensitive fields with `x-data-classification` so adapters know which fields require regulatory safeguards. How states implement those safeguards (encryption, access control, log masking) is an infrastructure concern. See [PII in event payloads](../../../blueprint-core/docs/concepts/inter-domain-communication.md#pii-in-event-payloads).
+- Result payloads contain PII and FTI. The blueprint marks sensitive fields with `x-data-classification` so adapters know which fields require regulatory safeguards. How states implement those safeguards (encryption, access control, log masking) is an infrastructure concern. See [Sensitive data in event payloads](../../../blueprint-core/docs/concepts/inter-domain-communication.md#sensitive-data-in-event-payloads).
 
 ## Considered Options
 

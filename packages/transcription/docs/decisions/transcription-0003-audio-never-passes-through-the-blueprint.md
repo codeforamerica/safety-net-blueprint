@@ -25,7 +25,7 @@ decides what the blueprint has to understand.
 - **(A)** The software sends audio to the blueprint, which relays it to the
   service and writes the lines itself.
 - **(B) ✓** The software streams audio straight to the service and adds each
-  finished line to the transcript. A state that wants audio kept off staff
+  finished line to the transcript. An organization that wants audio kept off staff
   machines runs a service that implements the transcript contract and
   transcribes on its side.
 

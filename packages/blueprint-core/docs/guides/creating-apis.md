@@ -142,7 +142,7 @@ npx blueprint-scaffold state-machine Comment --domain tickets --states visible,h
 This adds the machine to `contracts/tickets-state-machine.yaml`, starting
 each comment in `visible`, and gives `Comment` a read-only `status` field
 whose values are the states. Write the actions that move a comment between
-states yourself, under the machine's `initialState`:
+states yourself, after the machine's `initialState`:
 
 ```yaml
     actions:
@@ -176,7 +176,7 @@ error   fk-x-relationship-required (at /components/schemas/TicketWritable/proper
 
 The [resource conventions](../conventions/resources.md) give the rule name
 beside each rule. `--brief` prints the counts only. See
-[Validation](../../../blueprint-cli/docs/validation.md) for every check.
+[Validation](../concepts/validation.md) for every check.
 
 ## The conventions an API follows
 

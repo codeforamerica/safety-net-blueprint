@@ -14,10 +14,8 @@ The history of who changed what, and when, is kept once, from the [events](../co
 
 ## Don't use when
 
-- The history is part of the domain's own meaning, such as the past versions of a document that people read and compare.
-  - `use_instead`: Records in the domain's own contract, with their own operations.
-- Someone needs to know the change happened, to react to it.
-  - `use_instead`: A domain event, which also lands in the history ([cross-domain communication](cross-domain-communication.md#domain_event)).
+- The history is part of the domain's own meaning, such as the past versions of a document that people read and compare. Instead: Records in the domain's own contract, with their own operations.
+- Someone needs to know the change happened, to react to it. Instead: A domain event, which also lands in the history ([cross-domain communication](cross-domain-communication.md#domain-event)).
 
 ## Rules
 

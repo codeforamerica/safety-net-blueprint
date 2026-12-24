@@ -10,17 +10,18 @@ documents and which place in them its extension goes.
 
 ## Definitions
 
-What `x-api`, `x-data-classification`, `x-derived`, `x-domain`,
-`x-enum-source`, `x-relationship`, `x-sortable`, `x-status` and
-`x-unique-keys` may hold is defined in JSON Schema, one definition per
-extension, named for it, in the framework's
+What `x-api`, `x-caller`, `x-data-classification`, `x-derived`,
+`x-domain`, `x-enum-source`, `x-pii`, `x-relationship`, `x-sortable`,
+`x-status` and `x-unique-keys` may hold is defined in JSON Schema, one
+definition per extension, named for it, in the framework's
 [defs/extensions.yaml](../../base-contracts/defs/extensions.yaml)
 (`https://contracts.codeforamerica.org/core/defs/extensions.yaml`).
 Validation checks every x- field a contract has against the definition of
 that name, and reports one that doesn't match (`extension-shape`). An x-
 field the file doesn't define isn't checked against it: the Arazzo
-extensions `x-actors`, `x-branch` and `x-internal`, and a package's own.
-Validation checks `x-actors` itself, as its entry says.
+extensions `x-actors`, `x-branch` and `x-internal`; `x-generated`, which
+only the build writes; and a package's own. Validation checks `x-actors`
+itself, as its entry says.
 Where an extension may go, and what it must agree with in other contracts,
 a definition can't say; validation checks those as each entry below
 describes. When you change an extension here, change its definition too.
@@ -68,8 +69,9 @@ the step (a support agent who clicks resolve, then the software that sends
 the request). Leave it off a step that only checks what happened. Use
 exactly the listed name for an actor everywhere in the scenario's text,
 never a second name for the same actor. A scenario isn't an actor.
-Validation refuses an actor without an `id` or a `name`, and an `id`
-listed twice. The Explorer's Scenarios page shows each step's actors as
+Validation refuses an actor without an `id` or a `name`, an `id`
+listed twice, and a step naming an id `info` doesn't list (`unknown-actor`).
+The Explorer's Scenarios page shows each step's actors as
 colored badges joined by arrows above its title, with the description on
 hover.
 
@@ -107,15 +109,14 @@ workflows:
 Names an API of its own within the document's domain, for a part of the
 domain deployed apart from the rest. Leave it off a document that belongs
 to its domain's own API, as nearly every document does. Use it when a part
-of a domain runs somewhere else: transcription's sessions run in the page,
-where the microphone is, apart from the transcripts they fill, so the
-sessions' documents, and their adapter's, declare `x-api: sessions`. An API
-declared this way gets its own events document
-(`transcription-sessions-events-asyncapi.yaml`) and receive operations
-(`transcriptionSessionsReceives…`), and routing names it with its domain
-(`domain: transcription`, `api: sessions`). Its operations are still in its
+of a domain runs somewhere else: a tickets domain's live chat might run in
+the customer's browser, apart from the tickets it opens, so the chat's
+documents, and its adapter's, declare `x-api: chat`. An API declared this
+way gets its own events document (`tickets-chat-events-asyncapi.yaml`) and
+receive operations (`ticketsChatReceives…`), and routing names it with its
+domain (`domain: tickets`, `api: chat`). Its operations are still in its
 domain's client and on its domain's API reference page. Its adapter's
-address is named for both: `${TRANSCRIPTION_SESSIONS_ADAPTER_URL}`. Name it
+address is named for both: `${TICKETS_CHAT_ADAPTER_URL}`. Name it
 in lower case with dashes, unique within its domain; validation refuses any
 other name (`extension-shape`), and an `x-api` on a document that isn't
 OpenAPI or AsyncAPI (`invalid-api-name`).
@@ -127,9 +128,9 @@ OpenAPI or AsyncAPI (`invalid-api-name`).
 
 ```yaml
 info:
-  title: Transcription sessions
-  x-domain: transcription
-  x-api: sessions
+  title: Ticket chat
+  x-domain: tickets
+  x-api: chat
 ```
 
 ## x-branch
@@ -163,6 +164,42 @@ workflows:
         workflowId: startAndConnect
 ```
 
+## x-caller
+
+Says where a security scheme finds the caller's fields: their `id`, their
+`roles`, and any other field you name, such as the teams a caller works
+on. Guards read them in CEL as `caller.id`, `caller.roles` and
+`caller.teams`, and steps as `$caller.id`. Write it on each scheme in the
+framework's `components/security-schemes.yaml` and in an overlay that
+replaces it ([Security](security.md#shared-security-schemes)).
+
+- For a scheme in a header (`type: apiKey`, `in: header`), the header's
+  value is the caller's id, and each other field names the header it's
+  read from. The framework's `callerId` scheme reads the id from
+  `X-Caller-Id` and has `roles: X-Caller-Roles`.
+- For a bearer token, OAuth 2.0 or OpenID Connect scheme, each field names
+  the token claim it's read from. Without `x-caller`, or without a field,
+  `id` comes from `sub` and `roles` from `roles`.
+- Roles may be a list or a comma-separated string.
+
+Give `id` the id your records hold for the caller, not the identity
+provider's own id, when the two differ.
+
+- `location`: a security scheme
+- `type`: object, each field's value a header or claim name
+
+### Example
+
+```yaml
+oidc:
+  type: openIdConnect
+  openIdConnectUrl: ${OIDC_DISCOVERY_URL}
+  x-caller:
+    id: userId
+    roles: groups
+    teams: teams
+```
+
 ## x-data-classification
 
 Marks a schema property that holds sensitive data, with the kinds of data
@@ -180,7 +217,8 @@ system.
 The framework has two:
 
 - `pii`: personally identifiable information, which identifies a person,
-  such as a name, an address, a date of birth or a government id number.
+  such as a name, an address, a date of birth or a national id or tax
+  number.
 - `phi`: protected health information.
 
 When a set handles other kinds of regulated data, add a value for each with
@@ -226,8 +264,13 @@ implementation (`@bufbuild/cel`), such as `object.tags.size()` or
 `has(object.middleName) ? object.middleName : ""`. An expression that
 doesn't evaluate, such as one reading a field the record doesn't have,
 leaves the field out of the response, and the mock logs why. The mock fills
-the field on every response: get, list, create and update. Don't also write
-`readOnly: true`; a field with `x-derived` is read-only.
+the field on every response: get, list, create and update. Seed data leaves
+the field out, since it's never stored.
+
+Declare the field in the resource's read schema (`{Resource}`), not the
+writable base, and mark it `readOnly: true` too: the build doesn't add it,
+and `readOnly` is what tells clients and generated code not to send the
+field.
 
 - `location`: schema property (on a computed field)
 - `type`: string
@@ -235,11 +278,11 @@ the field on every response: get, list, create and update. Don't also write
 ### Example
 
 ```yaml
-userId:
-  type: string
-  format: uuid
-  x-derived: "object.id"
-  description: Alias for id, used in JWT claims context.
+tagCount:
+  type: integer
+  readOnly: true
+  x-derived: "object.tags.size()"
+  description: How many tags the ticket has.
 ```
 
 ## x-domain
@@ -301,12 +344,18 @@ beside them.
 
 It takes four forms:
 
-- A string, a collection expression: `states[].id` or `slaTypes[].id`.
-  States and SLA types come from the annotated document's own domain, since
-  a machine's name is unique only within its domain; a domain with none of
-  its own gets no enum and a warning.
-- An object with `source` and `machine`, to take the states of one machine
-  when a domain's state machine file defines several.
+- A string, a collection expression: a list in another contract and the
+  field to take from each of its items, `states[].id` for the ids of a
+  state machine's states or `slaTypes[].id` for the ids of a domain's
+  [SLA types](../concepts/behavioral-contract-dsl.md#sla-types), the
+  deadlines its work must meet. States and SLA types come from the
+  annotated document's own domain, since a machine's name is unique only
+  within its domain; a domain with none of its own gets no enum and a
+  warning.
+- An object with `source` and `machine`, to take the states of one
+  machine. Naming the machine is needed only when the domain's state
+  machine files define several, but it's never wrong:
+  `blueprint-scaffold` names it even for a domain's only machine.
 - An object with `registry: TYPE`: the entry ids of the field's own
   domain's registry of that type, from every file of it, sorted. A
   registry's values may come from several files, such as a package's and
@@ -372,6 +421,19 @@ Domain:
   x-enum-source: domains
 ```
 
+## x-generated
+
+Marks a schema the build generated rather than one a contract declares.
+Don't write it: the build writes `x-generated: section-enum` on the enum of
+a [sectionView](../patterns/composition.md#sectionview) composition's
+section names (`{Name}Sections`). No tool reads it; it tells someone
+reading a built document that the schema has no source to edit.
+
+- `location`: a component schema, in a built document
+- `type`: string
+- `values`:
+  - `section-enum`
+
 ## x-internal
 
 Marks an API that an Arazzo scenario uses only along the way, such as one
@@ -405,11 +467,13 @@ sourceDescriptions:
 
 Marks a schema property that holds personal information. Validation warns
 when a list endpoint lets callers sort by it (`sortable-sensitive-field`),
-since sort order can reveal it. Fields with names that usually hold personal
-information, such as `email`, `phoneNumber` or `dateOfBirth`, get the same
-warning without it; write `x-pii: true` on the others. To say what kind of
-data a field holds, use `dataClassification` in an annotation file; see
-[Contract metadata](../concepts/contract-metadata.md).
+since sort order can reveal it. A field with any
+[x-data-classification](#x-data-classification), and a field whose name
+usually holds personal information, such as `email`, `phoneNumber` or
+`dateOfBirth`, gets the same warning without it. Prefer
+`x-data-classification`, which also says what kind of data the field holds;
+write `x-pii: true` on a field that holds personal information none of its
+values describes.
 
 - `location`: schema property
 - `type`: boolean
@@ -446,10 +510,11 @@ OpenAPI document `DOMAIN-adapter-openapi.yaml`; validation warns when the
 name and the mark disagree. `blueprint-build --domain` writes `type: external` on every operation of an API kept only because a
 chosen API calls it, so its contract is there and its behavior isn't.
 
-Every writable field named `…Id` that holds a uuid must declare
-`x-relationship`; validation fails with `id-without-relationship`
-otherwise. Fields that are `readOnly` or `x-derived` are exempt, and a uuid
-naming something outside the contract set declares `resource: External`.
+Every field named `…Id` that holds a uuid must declare `x-relationship`,
+`readOnly` ones included; validation fails with
+`fk-x-relationship-required` otherwise. Only a field with `x-derived` is
+exempt. A uuid naming something outside the contract set declares
+`resource: External`.
 
 - `location`: schema property (a field naming another record); operation
   (generated by the build, or one external operation); or the document
@@ -479,7 +544,7 @@ naming something outside the contract set declares `resource: External`.
   state machine step among them, finds the id under the same name whatever
   the style. `expand` applies only to forward references; a
   back-reference is written as `links-only`
-  ([Direction-aware expand](../guides/overlay-guide.md#direction-aware-expand)).
+  ([Direction-aware expand](#direction-aware-expand)).
   `links-only` adds a `links` object beside the field without expanding
   it. Without a style, the set's `relationships.style` applies; with
   neither, the field is left as it is, and `x-relationship` is read only by
@@ -590,6 +655,195 @@ get:
     id: ticketSummary
 ```
 
+### How the build writes a relationship
+
+A field that holds another record's id is a plain string in the contracts.
+Its style, or the set's `relationships.style`
+([Settings](../guides/contract-sets.md#settings)), says how the build
+writes the related record into the built contracts:
+
+- `links-only`: adds a read-only `links` object beside the field, with a
+  link to the related record.
+- `expand`: adds the related record beside the field, which stays.
+
+The set's style is for what a client reads. A request body sends plain ids,
+so the build leaves every schema a request body reaches as written: the one
+an operation names as its body, such as `TicketCreate`, and every schema
+that one composes or refers to, such as `TicketWritable`. For a field
+declared in one of those, the build writes the style into each read schema
+that composes it instead, in the read schema's own part. So with
+`Ticket: allOf: [TicketWritable, {…}]`, `Ticket` has the added property and
+`TicketCreate` and `TicketUpdate` take the id alone.
+
+A field's own `style` is written into the schema that declares the field,
+request bodies included. `links-only` is safe there, since `links` is
+read-only. For `expand` on a field a client sets, declare the field in the
+read schema's own part with its `style`, so the create and update bodies
+don't take the related record.
+
+Add `x-relationship` to a field, or change its `style`, with an overlay
+([Overlay Guide](../guides/overlay-guide.md)):
+
+```yaml
+x-domain: tickets
+actions:
+  - target: $.components.schemas.Ticket.allOf[1].properties
+    description: Expand the assignee with some of their fields, when a ticket is read
+    update:
+      assigneeId:
+        type: string
+        format: uuid
+        x-relationship:
+          resource: Agent
+          style: expand
+          fields: [id, name]
+```
+
+#### links-only
+
+```yaml
+# TicketWritable.assigneeId names an Agent; Ticket composes TicketWritable.
+# Result, in Ticket's own part (TicketWritable keeps assigneeId as it was):
+Ticket:
+  properties:
+    links:
+      type: object
+      readOnly: true
+      properties:
+        assignee:
+          type: string
+          format: uri-reference
+```
+
+#### expand
+
+The new field is named for the id field without its `Id` suffix, and the
+response's shape is fixed when the contracts are built, with no query
+parameters.
+
+Without `fields`, the new field is a `$ref` to the related schema where
+it's declared, and example data is expanded recursively. A schema in
+another document, such as another domain's, is referred to by the relative
+path to that document, not copied into this one. When the related schema
+has `x-relationship` fields of its own, those are expanded too, in the
+schema and the example data. Its id fields without `x-relationship` stay
+plain ids.
+
+```yaml
+# Ticket's own part declares assigneeId with
+# x-relationship: { resource: Agent, style: expand }. Result:
+Ticket:
+  properties:
+    assigneeId:
+      type: string
+      format: uuid
+    assignee:
+      $ref: '#/components/schemas/Agent'
+
+# With Agent in the agents domain's document instead,
+# x-relationship: { resource: Agent, domain: agents, style: expand }:
+#   assignee:
+#     $ref: '../agents/agents-openapi.yaml#/components/schemas/Agent'
+
+# Example data (when Agent.teamId has x-relationship: { resource: Team, style: expand }):
+# TicketExample1.assignee:
+#   id: 8c5e…
+#   name: Jane Smith
+#   team:            expanded, because Agent.teamId also has x-relationship
+#     id: 41f0…
+#     name: Hardware
+#   deskId: 9b2d…    kept as a plain id: no x-relationship
+```
+
+With `fields`, the new field is an object with only those fields:
+
+```yaml
+# x-relationship: { resource: Agent, style: expand, fields: [id, name] }. Result:
+Ticket:
+  properties:
+    assignee:
+      type: object
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        name: { type: string }
+```
+
+#### Fields along a chain
+
+Use dots in `fields` to reach into related records along a chain of ids.
+Each segment before the last must be an id field, named without its `Id`
+suffix, that has `x-relationship` on the schema it passes through. Dots
+work to any depth, and example data follows them, joining ids across
+example files.
+
+```yaml
+# Comment.ticketId → Ticket, Ticket.assigneeId → Agent
+x-relationship:
+  resource: Ticket
+  style: expand
+  fields:
+    - id              # Ticket.id
+    - status          # Ticket.status
+    - assignee.id     # Ticket → Agent → id
+    - assignee.name
+
+# Result:
+Comment:
+  properties:
+    ticket:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string }
+        assignee:
+          type: object
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+```
+
+Choose how far along a chain to go for each field:
+
+```yaml
+fields:
+  - id
+  - assigneeId          # the id, as it is
+  - assignee.id         # one step: Ticket → Agent
+  - assignee.team.name  # two steps: Ticket → Agent → Team
+```
+
+#### Direction-aware expand
+
+`expand` is for forward references: a record pulling in a record it
+depends on. The build tells direction from the API's paths: a sub-resource
+(such as `Comment`, served at `/tickets/{ticketId}/comments`) has a
+back-reference to its parent (`Ticket`), while records under the same
+parent, and top-level records, have forward references to each other. The
+set's `expand` applies only to forward references; on a back-reference it
+would put the parent inside every child, and so inside every place the
+child appears.
+
+| Configuration | What the build does |
+|---|---|
+| The set's `expand`, forward reference | Expands it |
+| The set's `expand`, back-reference | Writes `links-only` instead, without a warning; the id stays |
+| The field's `style: expand`, forward reference | Expands it |
+| The field's `style: expand`, back-reference | Expands it to its `fields`; stops when `fields` is missing or empty |
+| The field's `style: links-only`, either direction | Writes `links-only`, whatever the set's style |
+| A reference to another domain (`domain:` given) | Treats it as forward: direction from paths only means something within one domain |
+
+`fields: []` stops the build: it would give an object with no properties.
+
+Two schemas at the same level, neither a parent of the other, can both
+`expand` each other. When example data forms a cycle (a ticket's
+`assigneeId` names an agent whose `currentTicketId` names the ticket), the
+build stops expanding at the repeated record, includes only its `id`, and
+warns, naming the cycle. In the schemas, expanding both in full gives
+circular `$ref`s: valid OpenAPI, but most code generators and documentation
+tools can't handle it. The build warns about such a cycle; break it by
+giving at least one of the two a `fields` list, which makes an inline
+object rather than a `$ref`.
+
 ## x-sortable
 
 Declares the sort behavior of a list operation: which fields a client may
@@ -599,8 +853,8 @@ client may send. An operation that references the `SortParam` component
 must declare `x-sortable`; an operation without it refuses any `?sort=`
 with 400 `INVALID_SORT_FIELD`. See [Sorting](http.md#sorting) for what
 validation checks. Never list a field whose
-order would leak information, such as a government id number, a date of
-birth, an internal risk score or a sensitive flag, even when it's
+order would leak information, such as a national id or tax number, a date
+of birth, an internal risk score or a sensitive flag, even when it's
 sortable: paging through a sort can reveal its values without the field
 being shown.
 
@@ -646,8 +900,7 @@ The Explorer shows it as a badge on its APIs page, and shows a document
 without one as `planned`. A
 document whose status is `deprecated` is left out: it isn't built,
 validated, served or given a client. On an operation it's a note for
-readers; no tool reads it there. Add a matching line to the description,
-so the status shows in any tool that reads the document.
+readers; no tool reads it there.
 
 - `location`: `info` or operation
 - `type`: string
@@ -662,17 +915,16 @@ so the status shows in any tool that reads the document.
 
 ```yaml
 info:
-  title: Tickets API
+  title: Ticket API
+  version: 0.1.0
+  x-domain: tickets
   x-status: alpha
-  description: |
-    > **Status: Alpha.** Breaking changes expected.
 ```
 
 ## x-unique-keys
 
 Declare `x-unique-keys` on a resource's schema when the same record must
-not be made twice, such as a suggestion proposed again while the first is
-open. List each key's fields; add a CEL `where`, with the record as
+not be made twice, such as a second open ticket for the same order. List each key's fields; add a CEL `where`, with the record as
 `item`, when only some records count, as a partial unique index does. The
 mock refuses a repeat with 409, naming the record it repeats. Each key is
 checked on its own, and a new record is checked as it would be stored, in
@@ -703,8 +955,8 @@ indexes.
 ```yaml
 components:
   schemas:
-    Suggestion:
+    Ticket:
       x-unique-keys:
-        - fields: [call]
-          where: item.kind == "operation" && item.status in ["proposed", "refused", "dismissed"]
+        - fields: [orderId, category]
+          where: item.status in ["open", "waiting_on_customer"]
 ```

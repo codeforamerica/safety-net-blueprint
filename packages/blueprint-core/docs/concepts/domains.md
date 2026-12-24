@@ -7,7 +7,7 @@ description: "What a domain is, why a system is divided into domains, and how do
 A domain is a part of a system with one job and its own words, such as
 handling payments or sending notifications. Domain-driven design, a method for
 dividing a system into parts, calls it a bounded context, or a context for
-short; the docs use both words. This page explains what a domain is, how its
+short; these docs say domain. This page explains what a domain is, how its
 [contracts](contracts.md) say which domain they belong to,
 and how domains work together.
 
@@ -41,10 +41,10 @@ Each domain has its own contracts. The main kinds are:
 
 A domain can have others, such as [compositions](resource-composition.md),
 which assemble several of its
-[resources](../getting-started/glossary.md#resource) into one, and
-[registries](../getting-started/glossary.md#registry): lists of named entries
-that other contracts cite. [Contract kinds](../guides/contract-types.md) covers
-these and how to add a kind of your own.
+[resources](../conventions/resources.md) into one, and
+[registries](platform.md#registry-entry): lists of named entries
+that other contracts cite. A package can add a kind of its own, a
+[contract type](../guides/contract-types.md).
 
 ## Saying which domain a file belongs to
 

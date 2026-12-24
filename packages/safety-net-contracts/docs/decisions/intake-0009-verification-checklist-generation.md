@@ -25,6 +25,6 @@ Chosen option: B.
 
 ## More Information
 
-**Verification categories:** `income`, `identity`, `residency`, `citizenship`, `immigration`. Residency is SNAP-required (7 CFR § 273.2(f)(1)(iii)) and document-only — no electronic check exists. Citizenship and immigration are created per member, SNAP only.
+**Verification categories:** `income`, `identity`, `residency`, `citizenship`, `immigration`. Residency is SNAP-required (7 CFR § 273.2(f)(1)(vi)) and document-only — no electronic check exists. Citizenship and immigration are created per member, for Medicaid.
 
 From [intake-architecture](../intake-architecture.md).

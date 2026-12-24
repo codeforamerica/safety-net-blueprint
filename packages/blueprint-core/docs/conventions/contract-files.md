@@ -23,12 +23,44 @@ and each stays readable on its own.
 
 ### Found by type
 
-A file's type comes from its content or its suffix (-openapi.yaml, -state-machine.yaml, .arazzo.yaml and the rest). Folders are for organizing only.
+A file's type comes from its content or its suffix, as the table below lists. Folders are for organizing only.
+
+The framework reads a file's type, in this order, from:
+
+1. its `$schema`: one of the framework's schemas below, by its URL under `https://contracts.codeforamerica.org/core/schemas/`; any other schema named by URL makes the file `custom` ([Own contract type](#own-contract-type)), and a json-schema.org meta-schema makes it `schema`
+2. its version field: `openapi`, `asyncapi`, `arazzo` or `overlay`
+3. its file name's suffix
+4. its shape: a file of named objects and nothing else is `components`
+
+Give every file the suffix of its type, even when its content already says it, so a reader knows a file's type from its name.
+
+| Type | What it is | Suffix | Schema |
+| --- | --- | --- | --- |
+| `openapi` | An API: its endpoints and the resources they read and change | `-openapi.yaml` | OpenAPI 3.1 |
+| `asyncapi` | The events a domain sends and receives | `-asyncapi.yaml` | AsyncAPI 3.0 |
+| `arazzo` | A scenario: API calls in order toward a goal | `.arazzo.yaml` | Arazzo 1.1 |
+| `state-machine` | A resource's states, and what it does when acted on or when an event arrives | `-state-machine.yaml` | `state-machine-schema.yaml` |
+| `rules` | Decisions a domain makes, worked out from what it's given | `-rules.yaml` | `rules-schema.yaml` |
+| `rules-examples` | Example inputs for a domain's rules | `-rules-examples.yaml` | `rules-examples-schema.yaml` |
+| `graph` | A domain's rules compiled for tools to run; the build writes it | `-graph.yaml` | `graph-schema.yaml` |
+| `compositions` | Views that bring several resources together | `-compositions.yaml` | `compositions-schema.yaml` |
+| `annotations` | Notes on a domain's fields, operations and states | `-annotations.yaml` | `annotations-schema.yaml` |
+| `registry` | A named list of entries other contracts cite | `-registry-TYPE.yaml` by [naming](naming.md#registry-types); typed by its schema | `registry-schema.yaml` |
+| `sla-types` | Deadlines a domain's work must meet | `-sla-types.yaml` | `sla-types-schema.yaml` |
+| `metrics` | Measures worked out from a domain's resources | `-metrics.yaml` | `metrics-schema.yaml` |
+| `schema` | Resource definitions, or parts several domains share, in JSON Schema | `-schema.yaml` | a json-schema.org meta-schema |
+| `mock-data` | Sample records the mock server starts with | `-mock-data.yaml` | none |
+| `config` | Records every deployment starts with ([Config-managed resources](resources.md#config-managed-resources)) | `-config.yaml` | `config-schema.yaml` |
+| `overlay` | Changes applied to other contracts as they're built | `-overlay.yaml`, or none | OpenAPI Overlay 1.0 |
+| `components` | Parts of an API, such as schemas and parameters, in a file of their own | none | none |
+| `package` | A package's or a set's `blueprint.yaml` | the name `blueprint.yaml` | `blueprint-schema.yaml` |
+| `custom` | A contract following a schema a package defines | none | the package's schema |
 
 Rationale:
 
 Moving or regrouping files changes nothing. No tool reads meaning into a
-directory name or a file name beyond its type suffix.
+directory name or a file name beyond its type suffix. The list is
+`CONTRACT_TYPES` in core's `src/contract-types.js`.
 
 ### Name schema by url
 
@@ -42,7 +74,7 @@ refuses a file name or a version, saying what to write.
 
 ### Own contract type
 
-Before declaring a kind of contract of your own, use a standard format, then one of the framework's types, then a field or annotation on an existing contract. When none fits, write a JSON Schema in your package's `schemas/` folder with a title and a description saying when to write one; its contracts name it by URL and are custom. To shape the framework's registry or config for your entries, extend its schema with `allOf`; extend no other.
+Before declaring a kind of contract of your own, use a standard format, then one of the framework's types, then a field or annotation on an existing contract. When none fits, write a JSON Schema among your package's contracts, for example in a `schemas/` folder, with a title and a description saying when to write one; its contracts name it by URL and are custom. To shape the framework's registry or config for your entries, extend its schema with `allOf`; extend no other.
 
 Rationale:
 
@@ -53,7 +85,9 @@ which the framework serves and checks. See [Contract types](../guides/contract-t
 
 ### Domain declared
 
-Every file that belongs to a domain declares it: `info.x-domain` on OpenAPI, AsyncAPI and Arazzo, `domain` on everything else. Shared building blocks (schemas, components) and overlays declare none.
+Every file that belongs to a domain declares it: `info.x-domain` on OpenAPI, AsyncAPI and Arazzo, `domain` on everything else. Shared building blocks (schemas, components) belong to no domain and declare none. An overlay belongs to no domain either; its top-level `x-domain` names the domain it changes ([Change by overlay](#change-by-overlay)).
+
+A domain is a bounded context in Domain-Driven Design's sense: a part of a system with its own model and its own words, such as tickets or orders.
 
 Rationale:
 
@@ -83,17 +117,17 @@ a hand-written operation that a generated one would replace.
 
 ### One resource per name
 
-Give each resource a name no other resource in its context has, across every file and package that declares the context. A resource's name is the schema its item endpoint returns (`Ticket` for `/tickets/{ticketId}`).
+Give each resource a name no other resource in its domain has, across every file and package that declares the domain. A resource's name is the schema its item endpoint returns (`Ticket` for `/tickets/{ticketId}`).
 
 Rationale:
 
-A context can span files and packages, but a state machine finds the
-resource it governs by its context and name, and the build names the
+A domain can span files and packages, but a state machine finds the
+resource it governs by its domain and name, and the build names the
 resource's events for them (`tickets.ticket.created`). Two resources
-of one name in a context would leave which one a machine governs, and
+of one name in a domain would leave which one a machine governs, and
 whose events are whose, to load order. Validation refuses the pair
 (duplicate-resource), naming both files; rename one, or move it to a
-context of its own. The same name in two contexts is no conflict.
+domain of its own. The same name in two domains is no conflict.
 
 ### One source per event
 
@@ -109,21 +143,21 @@ in two files or two packages (duplicate-channel), naming both.
 
 ### Address from environment
 
-Don't write `servers` in a contract or an overlay. The build gives every API in a context one server, `${CONTEXT_URL}` (`${TICKETS_URL}` for tickets), and an adapter one named for its domain (`${TICKETS_ADAPTER_URL}`), and for its API too when the adapter declares [`x-api`](extensions.md#x-api) (`${TRANSCRIPTION_SESSIONS_ADAPTER_URL}`). Give the value in each environment's env file: `http://localhost:1080/tickets` for the mock server on your machine, `/tickets` for the mock in the Explorer's page, or wherever the environment deploys it.
+Don't write `servers` in a contract or an overlay. The build gives every API in a domain one server, `${DOMAIN_URL}` (`${TICKETS_URL}` for tickets), and an adapter one named for its domain (`${TICKETS_ADAPTER_URL}`), and for its API too when the adapter declares [`x-api`](extensions.md#x-api) (`${TRANSCRIPTION_SESSIONS_ADAPTER_URL}`). Give the value in each environment's env file: `http://localhost:1080/tickets` for the mock server on your machine, `/tickets` for the mock in the Explorer's page, or wherever the environment deploys it.
 
 Rationale:
 
 Where an API runs differs by environment, so it's a release's value, not
 the contract's, as the Twelve-Factor App keeps config out of the build.
-Naming the variable for the context, as Kubernetes names a service's
+Naming the variable for the domain, as Kubernetes names a service's
 variables after the service, means nobody invents names and every
-environment's file is predictable. A context's APIs share one address,
+environment's file is predictable. A domain's APIs share one address,
 so two of them can't declare the same route ([One source per route](#one-source-per-route)).
 The build replaces `servers` a contract declares, and warns.
 
 ### Change by overlay
 
-Change what another file declares with an overlay, never by editing it — above all, never by editing a framework file. Name the context the overlay changes with `x-domain`, or one file no context owns, such as the framework's shared schemas, with `extends`; never put `file` or `files` on an action. Make [settings](../guides/contract-sets.md#settings) for the whole set in its `blueprint.yaml`, not in an overlay.
+Change what another file declares with an overlay, never by editing it — above all, never by editing a framework file. Name the domain the overlay changes with `x-domain`, or one file no domain owns, such as the framework's shared schemas, with `extends`; never put `file` or `files` on an action. Make [settings](../guides/contract-sets.md#settings) for the whole set in its `blueprint.yaml`, not in an overlay.
 
 Rationale:
 
@@ -145,13 +179,13 @@ the package's domain. A duplicate id is a validation error
 
 ### Framework files
 
-Name a framework file by its URL, `https://contracts.codeforamerica.org/core/` followed by its path in [base-contracts](../../base-contracts/), never by the folder a build puts it in (`packages/@codeforamerica/blueprint-core/`). The build brings the framework's contracts into every set: its shared schemas and components and the platform domain. A context with business meaning, such as transcription, is a package of its own, which comes when the set depends on it.
+Name a framework file by its URL, `https://contracts.codeforamerica.org/core/` followed by its path in [base-contracts](../../base-contracts), never by the folder a build puts it in (`packages/@codeforamerica/blueprint-core/`). The build brings the framework's contracts into every set: its shared schemas and components and the platform domain. A domain with business meaning, such as transcription, is a package of its own, which comes when the set depends on it.
 
 Rationale:
 
 Every set gets the platform's infrastructure without writing it, and
-takes a context by depending on its package rather than carrying
-contracts it does not use. A set includes any context the same way.
+takes a domain by depending on its package rather than carrying
+contracts it does not use. A set includes any domain the same way.
 
 ### Scenarios
 
@@ -166,7 +200,7 @@ Writing:
 - When a scenario has more than one actor, list them in `info.x-actors` ([x-actors](extensions.md#x-actors)), with the same ids and names in every scenario of a capability, and on each step in `x-actors`, the one who starts it first. A step that registers a stub lists only the part it stands in for.
 - Give each step a description whose first line is its title and whose bullets are what to notice. Say who does what (the support agent, the AI assistant, a state machine, an API) in plain, literal words.
 - Name, in backticks, the contract elements that do the work, such as an action, a procedure, a ruleset, a fact, the event a reaction listens for, a composition or a field. The Explorer's Scenarios page shows each from the contracts.
-- Take a value from a response with a JSON Pointer when it's at a fixed place, and with a JSONPath selector when you find it by what it holds ([Arazzo](standards.md#arazzo)).
+- Take a value from a response as [Arazzo](standards.md#arazzo) in Standards says.
 
 Rationale:
 
@@ -202,7 +236,7 @@ build refuses a package that makes them.
 
 ### Use a package
 
-Use a package by listing it in the set's `package.json` dependencies, giving the set a `blueprint.yaml`, and building from that `blueprint.yaml`. Change what a package declares with an overlay ([Change by overlay](#change-by-overlay)), never by editing the installed files.
+Use a package by listing it in the set's `package.json`, giving the set a `blueprint.yaml`, and building from that `blueprint.yaml`. List it in `dependencies`, or in `devDependencies` when the set is itself published and only the set uses it, such as the Explorer ([npm dependency kinds](standards.md#npm-dependency-kinds)); the build reads both, and `peerDependencies` and `optionalDependencies` too. Change what a package declares with an overlay ([Change by overlay](#change-by-overlay)), never by editing the installed files.
 
 Rationale:
 
@@ -233,13 +267,13 @@ refuses them.
 
 ### Share schemas
 
-Before sharing a schema between contexts in separate packages, check whether it belongs to one of them; when a word means different things in two contexts, give each its own schema. When both truly use one schema, either put it in a small third package both list in `peerDependencies` (a shared kernel), or have the context that owns it publish it and the other list that context's package in `peerDependencies` (customer and supplier).
+Before sharing a schema between domains in separate packages, check whether it belongs to one of them; when a word means different things in two domains, give each its own schema. When both truly use one schema, either put it in a small third package both list in `peerDependencies` (a shared kernel), or have the domain that owns it publish it and the other list that domain's package in `peerDependencies` (customer and supplier).
 
 Rationale:
 
 Both are Domain-Driven Design's context-mapping patterns. A shared kernel
 ties every change to it to both teams, so keep it small; many "common"
-schemas are one context's, which the others refer to by id. Sharing a
+schemas are one domain's, which the others refer to by id. Sharing a
 schema between models that mean different things ties together what
 should change separately. See [Contract Packages](../guides/contract-packages.md).
 
@@ -250,20 +284,21 @@ These rules are for a package's docs, not its contracts. Write a package's docs 
 - Sort docs into folders by kind: `getting-started/` for walkthroughs, `guides/` for one task each, `concepts/` for how something works and why, `conventions/` for rules for writing contracts, `patterns/` for designs to reuse, `decisions/` for decision records, one file per decision in the MADR format, named for the doc it comes from and numbered within it (`tickets-0003-short-title.md` for `tickets-architecture.md`). The Explorer shows each record under that doc. The same folder in several packages is one section in the Explorer's Docs.
 - Give each folder a `README.md` that introduces the section. In its front matter, give `title`, the section's name, and `weight`, its place among sections, lowest first (getting-started 10, guides 20, concepts 30, conventions 40, patterns 50).
 - Start every doc with front matter giving `description`: one sentence saying what the doc covers. The Explorer shows it under the doc's title and in its section's list. Add `weight` only when the doc must come before the others in its section, which are listed by title.
-- Put a context's own doc at the top of `docs/`, named for the context and the kind, as contract files are named for the context and their type (`docs/tickets-architecture.md`, which `blueprint-scaffold domain` writes), or for the context alone (`docs/transcription.md`). The Explorer lists it under Domains and on the context's Docs tab. When a context spans packages, put its doc in one of them.
+- Put a domain's own doc at the top of `docs/`, named for the domain and the kind, as contract files are named for the domain and their type (`docs/tickets-architecture.md`, which `blueprint-scaffold domain` writes), or for the domain alone (`docs/transcription.md`). The Explorer lists it under Domains and on the domain's Docs tab. When a domain spans packages, put its doc in one of them. Write it, its decision records and its diagrams as [Docs](docs.md) says.
 - Open a doc with what it's about. Don't add status lines or "See also" lines to the top, and keep decisions in their own records, linked from the doc.
-- Link the first mention of anything another doc explains, by the relative path between the two files, also into another package's `docs/`. Link to the glossary only for a term no doc explains.
+- Link the first mention of anything another doc explains, by the relative path between the two files, also into another package's `docs/` when every set that has your package has that one too, such as the framework's. Link to a package a set may not have by its URL on the web. Link to the glossary only for a term no doc explains.
 
 Rationale:
 
 The reasons for a design ship with the contracts they explain, and the
 Explorer shows every package's docs/ folder, so no one keeps an index of
 links. A docs/ folder beside the sources is how Backstage's TechDocs
-and MkDocs' monorepo plugin find a package's docs. Which kinds a context
+and MkDocs' monorepo plugin find a package's docs. Which kinds a domain
 carries, an architecture doc and whichever other Domain-Driven Design
-artifacts earn their place, varies by context; the naming holds
+artifacts earn their place, varies by domain; the naming holds
 for each. Relative links keep working on GitHub, where packages sit side
-by side, and the Explorer follows them to its own pages.
+by side, and the Explorer follows them to its own pages; a relative link
+into a package the set doesn't have leads nowhere in the Explorer.
 Sorting docs by kind follows Diátaxis (https://diataxis.fr/) and the
 Kubernetes docs' Concepts, Tasks, Tutorials and Reference
 (https://kubernetes.io/docs/contribute/style/page-content-types/). A
@@ -278,4 +313,4 @@ a docs/ folder beside each component's catalog-info.yaml, and Go's
 doc.go beside a package's code (https://go.dev/blog/godoc). Both name
 their files without the component's name because their folder is the
 component. Here folders are for organizing only, so the file carries
-the context's name, as contract files do; that naming is ours.
+the domain's name, as contract files do; that naming is ours.

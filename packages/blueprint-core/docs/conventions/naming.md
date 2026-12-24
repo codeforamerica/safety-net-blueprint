@@ -1,5 +1,5 @@
 ---
-description: "How to name paths, operations, schemas, fields, files, events and contexts, where to define schemas, and how to write a spec."
+description: "How to name paths, operations, schemas, fields, files, events and domains, where to define schemas, and how to write a spec."
 ---
 
 # Naming & Authoring Style
@@ -20,8 +20,9 @@ reader what they're looking at.
   and most JSON APIs.
 - A name that ends up in a URL or a file name: kebab-case, the usual form
   for both.
-- A value a contract set defines, such as an enum value, a state id or a
-  registry entry id: snake_case, the most common casing for JSON values
+- A value a contract set defines, such as an enum value, a state id or the
+  id of an entry in a registry, a named list other contracts cite:
+  snake_case, the most common casing for JSON values
   (GitHub, Stripe). Values are stored and compared in rules, so they keep
   one casing.
 - A keyword the framework defines, which you write but don't choose, such
@@ -74,8 +75,8 @@ the work, such as `startStream`, `pauseStream`, `stopStream`
 
 ### Operation references
 
-To name an operation from a state machine call, a suggestion's call or a
-routing entry, use its id, which is unique in the contract set; validation
+To name an operation from a state machine call, a routing entry or any
+other contract, use its id, which is unique in the contract set; validation
 refuses one two documents declare (`duplicate-operation-id`). An Arazzo step
 writes `$sourceDescriptions.NAME.ID`, as Arazzo requires once it has more
 than one source.
@@ -119,8 +120,10 @@ Example: `$.ticket.comments[*].author.email`
 Annotation keys and rules input paths use another form, with no `$` and `[]` for `[*]` (`ticket.comments[].body`). Write that
 form there, and field paths everywhere else.
 
-Not field paths: a fact's name, which is a CEL name (`ageVerified`), and a
-search field, which is a name in the search syntax (`author.email`).
+Not field paths: the name of a fact, a value a ruleset works out
+([Rules Guide](../guides/rules-guide.md#facts)), which is a CEL name
+(`freeShipping`), and a search field, which is a name in the
+[search syntax](resources.md#search-syntax) (`author.email`).
 
 ### Files
 
@@ -166,7 +169,7 @@ snake_case.
 
 CloudEvents types: `{domain}.{resource}.{event}`.
 
-Example: `decision-support.suggestion.created`
+Example: `tickets.ticket_comment.created`
 
 The domain as it is declared (kebab-case, as everywhere else); the resource
 as its schema is named, in snake_case (`TicketComment` → `ticket_comment`);
@@ -206,34 +209,34 @@ connects. Its adapter publishes connected and ended, and the session
 follows them to connected and closed.
 ```
 
-### Context names
+### Domain names
 
-Use these rules to name a new context (its `x-domain` and package), or a
+Use these rules to name a new domain (its `x-domain` and package), or a
 resource in one. The name is in every path and event type, so it's costly
 to change.
 
 #### Rules
 
-- Name a context for the model it owns: its records and the words it uses
+- Name a domain for the model it owns: its records and the words it uses
   for them. Not for its first user, the product behind it, or how it
   works. Transcription, not call-transcripts; decision-support, not
-  suggestions; and, as a made-up example, roleplay, not voice-agent. Using AI is how something works,
-  not what it is.
+  suggestions. Name it for what it is, not how it works: using AI is how
+  something works, not what it is.
 - Check that someone with another purpose, who has never heard of the
   first user, would recognize the name as what they need. A
   word from the first user's world, such as support call or customer,
-  belongs to that user's context.
-- Put a use in the context of whoever uses it, not in the shared one: a
-  support call's transcript is the support desk's use of transcription,
-  and a training exercise is a training context's use of roleplay.
-- Name a resource plainly, never prefixed with its context: `Session` in
+  belongs to that user's domain.
+- Put a use in the domain of whoever uses it, not in the shared one: a
+  support call's transcript is the support desk's use of transcription.
+- Name a resource plainly, never prefixed with its domain: `Session` in
   transcription, not `TranscriptionSession`.
-- Write out one path, `/context/collection`, and one event type,
-  `context.resource.event`. When a word repeats, rename the resource, not
-  the context.
-- Before naming a context for a product or a service, check whether it
-  produces another context's records. If so, it's that context's adapter:
-  a model behind decision support's adapter, not a context of its own.
+- Write out one path, `/domain/collection`, and one event type,
+  `domain.resource.event`. When a word repeats, rename the resource, not
+  the domain.
+- Before naming a domain for a product or a service, check whether it
+  produces another domain's records. If so, it's that domain's
+  [adapter](../patterns/adapter.md): a model behind decision support's
+  adapter, not a domain of its own.
 
 #### Example
 
@@ -262,7 +265,6 @@ specs short and consistent. Defaults to leave out:
 
 - `style: form` (the default for query parameters)
 - `explode: true` (the default for `style: form`)
-- `explode: false` (leave it out unless the behavior is ambiguous)
 - `required: false` (the default for parameters)
 
 ### Schema titles
@@ -270,6 +272,7 @@ specs short and consistent. Defaults to leave out:
 Give every named schema in a `$defs` block a `title` equal to its key. Code
 generators, data model diagrams and documentation tools use the title as
 the type's name; without it, they show `{ type: object }` instead.
+Validation warns about a named schema without one (`schema-title-missing`).
 
 #### Example
 
@@ -292,7 +295,8 @@ Define a resource's schemas in its OpenAPI document's
   `createdAt`, `updatedAt` or other server-managed field.
 - `{Resource}`: `allOf` the writable schema and the server-managed fields
   (`id`, `createdAt`, `updatedAt`, each `readOnly`). Endpoints return it.
-- `{Resource}Create`: `allOf` the writable schema and the fields a create
+- `{Resource}Create`: `allOf` the writable schema, the framework's `NewId`,
+  which lets a caller choose the new record's id, and the fields a create
   requires.
 - `{Resource}Update`: `allOf` the writable schema and `minProperties: 1`.
 - `{Resource}List`: the list envelope, `items` of the resource, with
@@ -307,8 +311,8 @@ inheriting read-only fields. See
 Define a schema several documents or packages use, such as a value type
 with no foreign keys to any one domain, in a JSON Schema file of its own,
 with `$schema`, an `$id` giving its URL, and a `$defs` map, as the
-framework's [defs/](../../base-contracts/defs/) files are written. Refer to
-it by URL. Before sharing one between contexts, check that it belongs to
+framework's [defs/](../../base-contracts/defs) files are written. Refer to
+it by URL. Before sharing one between domains, check that it belongs to
 none of them ([Share schemas](contract-files.md#share-schemas)).
 
 #### Example
@@ -335,6 +339,7 @@ Ticket:                        # what endpoints return
 TicketCreate:                  # POST body
   allOf:
     - $ref: "#/components/schemas/TicketWritable"
+    - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
     - type: object
       required: [name]
 

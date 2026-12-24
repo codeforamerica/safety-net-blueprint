@@ -18,7 +18,7 @@ For example, an API's records belong in OpenAPI, and a list of named entries oth
 
 ## Declaring your own type
 
-A type is one JSON Schema file in your package, in its `schemas/` folder beside the rest of its contracts. Give it a `title`, the name people see, and a `description` that says when to write one.
+A type is one JSON Schema file among your package's contracts, for example in a `schemas/` folder. Give it a `title`, the name people see, and a `description` that says when to write one.
 
 ```yaml
 # the tickets package: contracts/schemas/checklist-schema.yaml
@@ -52,7 +52,7 @@ items:
 The framework gives such a contract the type `custom`. It:
 
 - checks the contract against the schema, and fails the build where it doesn't match
-- requires the contract's `domain`, which an OpenAPI or rules document of the set must define
+- requires the contract's `domain`, which an OpenAPI, AsyncAPI or rules document of the set must define
 - ships the schema and its contracts in the build and the release, so other code can read them
 
 It does nothing else with them. The mock server doesn't serve them, and nothing is generated from them. What the schema can't state, such as a checklist naming an operation that doesn't exist, a validator of your own checks (below).
@@ -145,4 +145,4 @@ Extending any other framework schema, such as a state machine's, fails the build
 
 ## Changing a type
 
-Once released, a type's schema is public: other teams write contracts against it. A removed field, a changed field type, or a new required field breaks them. A package can put a version in its URL prefix, such as `url: https://example.org/permits/v1/`, and change it when its contracts break people; every file's URL follows. The framework doesn't require it.
+Once released, a type's schema is public: other teams write contracts against it. A removed field, a changed field type, or a new required field breaks them. A package can put a version in its URL prefix, such as `url: https://example.org/tickets/v1/`, and change it when its contracts break people; every file's URL follows. The framework doesn't require it.

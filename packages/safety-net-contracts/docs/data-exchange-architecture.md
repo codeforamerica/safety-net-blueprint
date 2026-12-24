@@ -25,9 +25,9 @@ Three actors collaborate on every external service call:
 - optionally `callMode` — `sync` (the call waits for the external result) or `async` (the result arrives later as an event) — to override the service's default, and `data`, non-PII per-call context
 - optionally `metadata` — context the calling domain needs to resume when the result arrives (e.g., which verification to update), keyed by domain name
 
-No PII (personally identifiable information) — no Social Security number (SSN), name, or date of birth — travels through the Data Exchange API surface.
+The request carries no PII (personally identifiable information) — no Social Security number (SSN), name, or date of birth. The result does: `data-exchange.call.completed` carries the external service's answer in `serviceResult`, which can hold income, immigration status and other sensitive data.
 
-**Adapter** (state-implemented code that calls the external service; see the framework's [adapter pattern](../../blueprint-core/docs/patterns/adapter.md)) uses `requestingResourceId` and `requestingResourceType` from the call to fetch the sensitive input fields it needs directly from the source domain using system credentials, then calls the external service. The adapter is the only actor that ever touches PII.
+**Adapter** (state-implemented code that calls the external service; see the framework's [adapter pattern](../../blueprint-core/docs/patterns/adapter.md)) uses `requestingResourceId` and `requestingResourceType` from the call to fetch the sensitive input fields it needs directly from the source domain using system credentials, then calls the external service. The adapter is the only actor that handles the PII sent to the external service; the result it returns reaches the calling domain through the event.
 
 **ExternalService catalog** (`data-exchange-config.yaml`) declares each service's type, default call mode, and the programs it supports. States overlay this file to add their endpoint URLs. No credentials live here.
 
@@ -40,7 +40,7 @@ When the external service responds, a `data-exchange.call.completed` event carri
 3. For synchronous requests, the Data Exchange domain calls the external source and returns the result before the requesting process continues.
 4. For asynchronous requests, the Data Exchange domain acknowledges the submission and the calling process enters a waiting state. The call is routed to the external source.
 5. When the external source responds, the call resolves and a result event is emitted. The calling process resumes based on the result.
-6. Every call transition emits a domain event in the platform's [CloudEvents format](../../blueprint-core/docs/concepts/inter-domain-communication.md#cloudevents-envelope). These events are meant to serve as the audit record of data matching that the federal rules call for (see 7 CFR § 272.8 and 42 CFR § 435.945).
+6. Every call transition emits a domain event in the platform's [CloudEvents format](../../blueprint-core/docs/concepts/inter-domain-communication.md#cloudevents-envelope). These events are meant to serve as the record of each data match, which helps a state document the matching that federal rules require (7 CFR § 272.8 for SNAP, 42 CFR § 435.940–435.965 for Medicaid).
 
 Steps 3–6 describe the planned call lifecycle; today only the submission and the `call.completed` result event are defined.
 
@@ -50,7 +50,7 @@ Steps 3–6 describe the planned call lifecycle; today only the submission and t
 
 | Program | Requirement | Citation | Notes |
 |---|---|---|---|
-| SNAP | Income and Eligibility Verification System (IEVS) — agencies must query SSA, IRS, and state wage records | 7 CFR § 272.8 | — |
+| SNAP | Income and Eligibility Verification System (IEVS) — agencies may request wage and benefit information from SSA, the IRS, state wage records and unemployment insurance | 7 CFR § 272.8 | — |
 | Medicaid | Electronic verification of income, citizenship, and immigration status | 42 CFR § 435.940–965 | Commonly done through the federal data services hub |
 | All programs | Computer Matching and Privacy Protection Act — data matching requires formal agreements | 5 U.S.C. § 552a | Agreement management is an operational state responsibility; out of scope for the blueprint contract layer |
 
@@ -60,7 +60,7 @@ Federal data exchange services fall into two categories:
 
 **CMS Federal Data Services Hub (FDSH)** — a CMS-operated routing layer that connects state eligibility systems to multiple federal data sources through a single interface. FDSH exposes discrete named services that can be called selectively; it is not a single bundled call. States configure which FDSH services to invoke based on the eligibility factor being verified. See [Decision 7](decisions/data-exchange-0007-service-type-model.md).
 
-**Income and Eligibility Verification System (IEVS)** — a federal mandate (7 CFR § 272.8, 45 CFR § 205.51) requiring states to query SSA, IRS, state wage records, and unemployment insurance. IEVS is a regulatory framework, not a single service — the underlying systems are separate with distinct interfaces, response schemas, and query cycles. See [Decision 7](decisions/data-exchange-0007-service-type-model.md).
+**Income and Eligibility Verification System (IEVS)** — a federal framework (7 CFR § 272.8, 45 CFR § 205.51) under which states query SSA, IRS, state wage records, and unemployment insurance; for SNAP, requesting them is the state's option (7 CFR § 272.8(a)(1)). IEVS is a regulatory framework, not a single service — the underlying systems are separate with distinct interfaces, response schemas, and query cycles. See [Decision 7](decisions/data-exchange-0007-service-type-model.md).
 
 Other federal services: USCIS SAVE (immigration status), inter-state enrollment hubs (duplicate benefit checks), and SSA correctional facility data (incarceration status).
 
@@ -82,7 +82,7 @@ In config, an entry may also carry `endpoint` (connection parameters a state fil
 
 ### ExternalServiceCall
 
-The runtime resource tracking a single external service call from submission through resolution. It serves as the correlation handle adapters use when calling back with a result.
+The runtime resource tracking a single external service call from submission through resolution. Planned: it serves as the correlation handle adapters use when calling back with a result. No operation lets an adapter call back yet.
 
 Key fields:
 - `id`, `createdAt`, `updatedAt` — standard resource fields; `createdAt` is when the call was submitted, `updatedAt` when status last changed
@@ -165,10 +165,10 @@ All four call events take the service call ID as their `subject` and carry `serv
 | 8 | [Idempotency via requestingResourceId + serviceId](decisions/data-exchange-0008-idempotency-via-requestingresourceid-serviceid.md) | Duplicate submissions are detected by checking for an existing pending call on the same resource and service |
 | 9 | [Credentials not in config](decisions/data-exchange-0009-credentials-not-in-config.md) | `data-exchange-config.yaml` holds connection parameters only; credentials are injected at deploy time |
 | 10 | [Failure classification via failureReason](decisions/data-exchange-0010-failure-classification-via-failurereason.md) | `call.failed` event carries a `failureReason` field so calling domains can distinguish retriable from non-retriable failures |
-| 11 | [Partial results for multi-component service calls](decisions/data-exchange-0011-partial-results-for-multi-component-service-calls.md) | Calls with selectable sub-components resolve as completed with a partial result; consumers evaluate sufficiency. The contracts carry this as `result: partial` on `call.completed`; the per-sub-component `matchStatus` the record describes is planned. |
+| 11 | [Partial results for multi-component service calls](decisions/data-exchange-0011-partial-results-for-multi-component-service-calls.md) | Calls with selectable sub-components resolve as completed with a partial result; consumers evaluate sufficiency. Decision 11 describes the planned design: the contracts carry `result: partial` on `call.completed`, and the per-sub-component `matchStatus` is planned. |
 | 12 | [Event delivery and audit separation](decisions/data-exchange-0012-event-delivery-and-audit-separation.md) | `/events` delivers results to subscribers; event store is the audit record; `/audit` endpoint deferred |
 | 13 | [No PII in request payload](decisions/data-exchange-0013-no-pii-in-request-payload.md) | ExternalServiceCall carries no PII; adapters use system credentials to fetch sensitive fields from the source domain |
-| 14 | [Resource type in service config](decisions/data-exchange-0014-resource-type-in-service-config.md) | Decision record 14 puts the resource type in the catalog entry. The contracts differ: callers send `requestingResourceType` with each call, and the catalog has no such field. |
+| 14 | [Resource type in service config](decisions/data-exchange-0014-resource-type-in-service-config.md) | Decision 14 describes the planned design, with the resource type in the catalog entry. Until then, callers send `requestingResourceType` with each call, and the catalog has no such field. |
 | 15 | [Per-service input schemas](decisions/data-exchange-0015-per-service-input-schemas.md) | `data` field is polymorphic on `serviceType`; per-service-type input schema components in OpenAPI, mirroring result schemas (Decision 7) |
 
 ---
@@ -189,7 +189,7 @@ States customize the Data Exchange domain primarily through `data-exchange-confi
 
 - **Call lifecycle** — no state machine moves a call from `pending`, so the `call.*` events are not generated from the contracts (see [ExternalServiceCall lifecycle](#externalservicecall-lifecycle-planned)).
 - **Retry logic** — no defined mechanism for automatic retries on retriable failures (`connection_error`, `service_error`). States will need to implement retry orchestration in their calling domain or adapter layer.
-- **Batch calls** — several service types (`irs_ievs`, `swica`, and quarterly `ssa_ievs`) are inherently batch-only: they operate on files submitted periodically rather than per-member requests. The current model creates one ExternalServiceCall per resource, which does not fit a batch submission pattern. Batch support would require a different lifecycle model — likely a parent-level batch submission record with child call records per member result.
+- **Batch calls** — several service types (`irs_ievs`, `swica`, and quarterly `ssa_ievs`) are inherently batch-only: they operate on files submitted periodically rather than per-member requests. The current model creates one ExternalServiceCall per resource, which does not fit a batch submission pattern. Intake doesn't account for this: for each income Verification it submits a per-member `irs_ievs` and `swica` call alongside `ssa_ievs` and `uib`. Batch support would require a different lifecycle model — likely a parent-level batch submission record with child call records per member result.
 - **Result caching and reuse** — no defined policy for reusing a recent result rather than making a new call. States performing repeated determinations on the same household may need to implement caching in their adapter layer.
 - **Manual review resolution (planned)** — a result that needs a caseworker to adjudicate it (a `pending_manual_review` status) is not defined in the contracts, and neither is how a caseworker would resolve it. This likely belongs in the Workflow domain (a task type).
 - **Audit endpoint** — deferred in Decision 12; access control and data retention requirements must be defined before this can be specified.

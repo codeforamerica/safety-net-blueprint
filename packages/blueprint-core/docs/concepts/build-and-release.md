@@ -9,68 +9,53 @@ The build puts a [contract set](../guides/contract-sets.md) together: its own co
 ## Overview
 
 ```
-contract set (--spec=blueprint.yaml)   overlay directory (--overlay)
-  blueprint.yaml   ← sources, URL,       modifications.yaml
-                     settings
-  package.json     ← packages it uses
-  domains/*/                             (any structure)
-    *-openapi.yaml                       │
-    *-state-machine.yaml                 │
-    *-compositions.yaml                  │
-        │                                │
-        ▼                                │
-  1. Discover: the set's files, the      │
-     framework's, and each contract      │
-     package's                           │
-        │                                │
-        └────────────────────────────────┤
-                                         ▼
-                              2. Apply overlays
-                                         │
-                    ┌────────────────────┘
-                    ▼
-           3. Generation: action and composition
-              requests, rules APIs, events AsyncAPI,
-              enum values, event types, API addresses
-                    │
-                    ▼
-           4. Relationship resolution and
-           5. the example transform
-                    │
-                    ▼
-           Rules graphs (part of 3)
-                    │
-                    ▼
-           6. JSON Schema validation
-                    │
-                    ▼
-           URL rewriting (part of 1)
-                    │
-                    ▼
-              --out directory
-                domains/*/
-                  *-openapi.yaml        (merged spec, URLs rewritten)
-                  *-openapi-examples.yaml  (transformed)
-                  *-state-machine.yaml  (copied)
-                  *-sla-types.yaml      (copied)
-                  *-metrics.yaml        (copied)
-                *.arazzo.yaml           (copied — scenarios, wherever they sit)
-                packages/
-                  @codeforamerica/blueprint-core/  (the framework's contracts)
-                    components/
-                    domains/
-                    schemas/
-                  NAME/                 (each contract package the set uses)
-                generated/NAME/         (contracts packages' generators add)
-                dist/NAME/              (what generators make for people)
-                blueprint.yaml          (the set's, and each package's in its folder)
-                .blueprint/
-                  manifest.yaml         (marks the folder as built)
+contract set (--spec=blueprint.yaml)
+  blueprint.yaml    ← sources, URL, settings
+  package.json      ← the packages it uses
+  contracts/
+    tickets-openapi.yaml
+    tickets-state-machine.yaml
+    tickets-compositions.yaml
+    scenarios/tickets.arazzo.yaml
+        │
+        ▼
+1. Discover: the set's files, the framework's, and each contract package's
+        │
+        ▼
+2. Apply overlays  ◄──  the packages' overlays, then the set's (--overlay)
+        │
+        ▼
+3. Generation: action and composition requests, rules APIs and graphs,
+   events AsyncAPI, enum values, event types, API addresses
+        │
+        ▼
+4. Relationship resolution
+        │
+        ▼
+5. Example transform
+        │
+        ▼
+6. JSON Schema validation
+        │
+        ▼
+8. Output (--out), each $ref by URL rewritten to a relative path (section 1)
+     tickets-openapi.yaml           (merged, URLs rewritten)
+     tickets-events-asyncapi.yaml   (generated)
+     tickets-state-machine.yaml     (copied)
+     tickets-compositions.yaml      (copied)
+     scenarios/tickets.arazzo.yaml  (copied)
+     packages/
+       @codeforamerica/blueprint-core/   (the framework's contracts)
+       NAME/                             (each contract package the set uses)
+     generated/NAME/                (what contract packages' generators add)
+     dist/NAME/                     (what generators make for people)
+     blueprint.yaml                 (the set's, and each package's in its folder)
+     .blueprint/manifest.yaml       (marks the folder as built)
 ```
 
-## Pipeline Stages
+## Pipeline stages
 
-### 1. The Framework and Contract Packages
+### 1. The framework and contract packages
 
 A contract set's files aren't only its own. The build starts with `discover`, which finds:
 
@@ -93,7 +78,7 @@ The build stops, naming what's wrong, when:
 Validation also reports two files with the same URL, such as two schemas declaring one `$id` (`duplicate-url`), a scenario source that names no document in the set (`unknown-source`), and, in a domain that spans packages, two files that define the same route, resource name, event type, or operation id within one API, naming both.
 
 ```yaml
-# In source spec (domains/tickets/tickets-openapi.yaml)
+# In source spec (contracts/tickets-openapi.yaml)
 parameters:
   - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/LimitParam"
   - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/OffsetParam"
@@ -102,10 +87,10 @@ parameters:
 At the end of the build, it writes each package's files under `packages/`, in a folder named for the package (`packages/@codeforamerica/blueprint-core/` for the framework), and rewrites every `$ref`, and every scenario source's `url`, that names a file by its URL into a relative path:
 
 ```yaml
-# In build output (build/domains/tickets/tickets-openapi.yaml)
+# In build output (build/tickets-openapi.yaml)
 parameters:
-  - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
-  - $ref: ../../packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
+  - $ref: packages/@codeforamerica/blueprint-core/components/parameters.yaml#/LimitParam
+  - $ref: packages/@codeforamerica/blueprint-core/components/parameters.yaml#/OffsetParam
 ```
 
 The relative path depends on where the file is in the output, so files at different depths get different prefixes. This follows the JSON Schema and OpenAPI practice of naming a document by a URL that identifies it, its `$id`, rather than by where it sits. Nothing is fetched from these URLs.
@@ -147,13 +132,13 @@ With it, the tools that read a build or a release:
 
 `blueprint-release` writes the manifest into each release, with the environment's name, and `blueprint-bundle-contracts` carries it into the single JSON file it bundles a set into.
 
-### 2. Apply Overlays
+### 2. Apply overlays
 
 If `--overlay` is given, `blueprint-build` applies the overlay files there to the contracts. Overlays can target any YAML contract, including `*-openapi.yaml`, `*-state-machine.yaml` and `*-compositions.yaml` files. See [Overlay Actions](../guides/overlay-guide.md#overlay-actions) for what an overlay can do.
 
 `--overlay` takes a file or a directory. In a directory, the build finds every `.yaml` file with `overlay: 1.0.0` at its top level, at any depth, and applies them in alphabetical order. `--overlay` can be given more than once, and the paths are applied in the order given. They come after the overlays of the contract packages the set uses, which the build applies itself: the overlay files in each package's sources, each package's after those of the packages it uses, as Kustomize applies a base's own patches before those of the overlay that uses it.
 
-Settings that apply to the whole set, such as `relationships.style` and `events.source`, are in the set's `blueprint.yaml`, not in an overlay: they change no document. See [Settings](../guides/contract-sets.md#settings) for the full reference. An overlay with a `config:` block stops the build, with the lines to move to `blueprint.yaml`. Build a set that has settings from its `blueprint.yaml`: one given as a folder whose `blueprint.yaml` makes settings is refused, since they'd be left out. A value the schema allows that the build doesn't support, such as `casing: snake_case`, stops the build, naming the value that works.
+Settings that apply to the whole set, such as `relationships.style` and `events.source`, are in the set's `blueprint.yaml`, not in an overlay: they change no document. See [Settings](../guides/contract-sets.md#settings) for the full reference. Build a set that has settings from its `blueprint.yaml`: one given as a folder whose `blueprint.yaml` makes settings is refused, since they'd be left out. A value the schema allows that the build doesn't support, such as `casing: snake_case`, stops the build, naming the value that works.
 
 ### 3. Generation
 
@@ -161,7 +146,7 @@ After overlays have been applied, `blueprint-build` adds what the contracts impl
 
 **Action requests** — from each `*-state-machine.yaml`, a request for each action (e.g. `POST /tickets/{ticketId}/resolve`).
 
-**Composition requests and schemas** — from each `*-compositions.yaml`, composite view requests (e.g. `GET /orders/{orderId}/summary`), state requests (e.g. `PATCH /orders/{orderId}/review-progress/{section}`), and their request and response schemas. A composition that sets `parentLink: true` also adds `_links.<compositionId>` to the parent resource's response schema. See [Resource Composition](resource-composition.md).
+**Composition requests and schemas** — from each `*-compositions.yaml`, composite view requests (e.g. `GET /orders/{orderId}/summary`), state requests (e.g. `PATCH /orders/{orderId}/review-progress/{section}`), and their request and response schemas. A composition whose `endpoint` sets `parentLink: true` also adds `_links.<compositionId>` to the parent resource's response schema. See [Resource Composition](resource-composition.md).
 
 **Rules APIs** — beside each rules file, an OpenAPI document of its evaluate requests (`orders-rules-openapi.yaml` beside `orders-rules.yaml`).
 
@@ -183,7 +168,7 @@ servers:
 
 Generation runs after overlays, so a set's changes to state machines, compositions and rulesets are reflected in everything generated from them: a moved endpoint, a described event, a changed constant. An overlay targets the authored documents, never a generated one. Only the framework applies what generation implies, inside `build`, so a caller passes only the set's own overlays.
 
-### 4. Relationship Resolution
+### 4. Relationship resolution
 
 A field holding another record's id, such as `assignedToId`, can declare the record it refers to with [`x-relationship`](../conventions/extensions.md#x-relationship). The build decides how each such field appears in responses. The set's `relationships.style`, in its `blueprint.yaml`, sets the style for every relationship, and a relationship's own `style` overrides it:
 
@@ -196,7 +181,7 @@ A field holding another record's id, such as `assignedToId`, can declare the rec
 
 **`x-relationship` stays in the build** after resolution, on both `expand` and `links-only` fields. The mock server reads it at runtime to decide which fields to expand and which to fill with links. `blueprint-generate-ts-clients` strips it before passing specs to `@hey-api/openapi-ts`.
 
-### 5. Example Transform
+### 5. Example transform
 
 After resolving relationships, the build applies the same changes to each `*-openapi-examples.yaml` file:
 
@@ -205,7 +190,7 @@ After resolving relationships, the build applies the same changes to each `*-ope
 
 The examples from every file are indexed by resource type, so a record in one API's examples can be found from another's.
 
-### 6. JSON Schema Validation
+### 6. JSON Schema validation
 
 After generation, the build validates every document whose `$schema` names a schema by its URL, such as state machines, annotations, registries, config files and contracts of a package's own type, against that schema. OpenAPI documents are validated separately after the build. A document that fails its schema stops the build before anything is written.
 
@@ -270,7 +255,7 @@ Each release goes in a folder of its environment's name under `--out`:
 ```
 release/production/
   .blueprint/manifest.yaml    the build's, with environment: production and config: config
-  domains/… packages/…        the contracts, released
+  tickets-openapi.yaml … packages/…   the contracts, released
   config/
     routing.yaml
     adapters/whisper.js
@@ -323,7 +308,7 @@ Everything released is published: the Explorer shows it, and clients are generat
 This follows the split the Twelve-Factor App calls build, release, run (https://12factor.net/build-release-run): build once, release that build for each environment, and run only a release. Running the contracts in production is the implementer's application. The blueprint's own reference implementation is the mock, and like any runtime it takes a release:
 
 - **The mock server**, `blueprint-mock --spec=release/production`, uses the release's routing, `config/routing.yaml`, unless it's given `--routing`.
-- **The Explorer's portal**, `blueprint-portal --build=build --release=release/dev --release=release/prod --out=portal`, puts together the Explorer's site from the build with each release, so a reader can switch between them. See [the Explorer's README](../../../blueprint-explorer/README.md).
+- **The Explorer's portal**, `blueprint-portal --build=build --release=release/dev --release=release/prod --out=portal`, puts together the Explorer's site from the build with each release, so a reader can switch between them. See [Explorer Portal](../../../blueprint-explorer/docs/guides/explorer-portal.md).
 
 An environment's routing and adapters are for the runtime that environment runs in. An adapter written for a page, such as one that transcribes with Whisper in the browser, belongs to an environment that runs in a page.
 
@@ -331,7 +316,7 @@ See [Decision 2](../decisions/build-and-release-0002-how-an-environment-differs.
 
 ### 8. Output
 
-Built specs are written to the path specified by `--out`. The build mirrors the domain structure of the source specs but contains fully-merged, URL-rewritten, relationship-resolved contracts, with the framework's and each contract package's files under `packages/` and the manifest in `.blueprint/` (see [section 1](#1-the-framework-and-contract-packages)).
+Built specs are written to the path specified by `--out`. The build keeps the folders of the set's sources, without the source folder itself, but contains fully-merged, URL-rewritten, relationship-resolved contracts, with the framework's and each contract package's files under `packages/` and the manifest in `.blueprint/` (see [section 1](#1-the-framework-and-contract-packages)).
 
 Built specs keep every `$ref`; nothing is inlined. This keeps the output readable and lets downstream tools follow references normally. For a tool that can't follow a `$ref` into another file, `blueprint-dereference` writes a copy of a build or release with every `$ref` inlined. It reads the folder that's already written, so nothing is built a second time and no generator runs again, and it leaves out the `dist` folder.
 
@@ -339,14 +324,14 @@ Built specs keep every `$ref`; nothing is inlined. This keeps the output readabl
 blueprint-dereference --spec=./build --out=./dereferenced
 ```
 
-A release is what the other tools take:
+The other tools take a build or a release:
 
-- `blueprint-validate` runs every validation layer.
-- `blueprint-generate-postman-collection` produces a Postman collection.
-- `blueprint-mock` serves it; the mock relies on the `x-relationship` annotations to drive expand and links-only behavior at runtime.
-- `blueprint-generate-ts-clients` generates TypeScript clients.
+- `blueprint-validate` runs every validation layer, on either.
+- `blueprint-generate-postman-collection` produces a Postman collection, from either.
+- `blueprint-mock` serves a release; the mock relies on the `x-relationship` annotations to drive expand and links-only behavior at runtime.
+- `blueprint-generate-ts-clients` generates TypeScript clients, from a release, so each API's address is the environment's.
 
-## Invoking the Pipeline
+## Invoking the pipeline
 
 The build is `blueprint-build` and the release `blueprint-release`, both from `@codeforamerica/blueprint-cli`:
 

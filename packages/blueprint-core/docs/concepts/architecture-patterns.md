@@ -222,6 +222,25 @@ unfamiliar part of the system is likely to work before reading its own doc.
   system that uses it, rather than each folding it into its own diverging
   copy.
 
+### 8. Build once, release per environment
+
+*Why this matters:* see [Architecture Philosophy §8](architecture-philosophy.md#8-build-once-release-per-environment).
+
+**Patterns used:**
+
+- **Build, release, run** (the Twelve-Factor App). The contracts are built
+  once, the same for every environment, and each environment's
+  [release](build-and-release.md#7-release) adds only its config: its
+  addresses, from an env file, how its callers sign in, and its routing. The
+  tools that run the contracts take a release. Without this, each
+  environment would have its own build, and what was tested wouldn't be what
+  runs. *Reference:* [The Twelve-Factor App: Build, release, run](https://12factor.net/build-release-run).
+- **An overlay folder per environment** (Kustomize). Each environment is a
+  folder holding what differs for it, applied on top of the one build, as
+  Kustomize keeps an overlay per environment over a shared base. Without it,
+  an environment's differences would be edits to the contracts themselves.
+  *Reference:* [Kustomize overlays](https://kubectl.docs.kubernetes.io/references/kustomize/glossary/#overlay).
+
 ## Where to go deeper
 
 | Document | Covers |

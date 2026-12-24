@@ -86,7 +86,7 @@ TICKETS_URL=https://api.example.org/tickets
 TRANSCRIPTION_URL=https://api.example.org/transcription
 ```
 
-See [Release](../concepts/build-and-release.md#7-release).
+See [Releasing to an Environment](releasing.md).
 
 ### Add Properties
 
@@ -132,7 +132,7 @@ A rename changes only the property. Change the rest yourself, in the same overla
   - target: $.components.schemas.Ticket.required
     description: Require the title
     replace: [id, title, createdAt, updatedAt]
-  - target: $.components.schemas.TicketCreate.allOf[1].required
+  - target: $.components.schemas.TicketCreate.allOf[2].required
     description: Require the title on create
     replace: [title]
   ```
@@ -349,22 +349,23 @@ A guard lets a caller with one of its `actors` roles act when each of its `condi
   description: Add an escalated state
   update:
     - id: escalated
-- target: $.machines[?(@.object == 'Ticket')].actions
-  description: Agents can escalate an open ticket
+- target: $.machines[?(@.object == 'Ticket')]
+  description: Agents can escalate an open ticket, and say when they do
   update:
-    - id: escalate
-      description: Escalate the ticket.
-      guards:
-        - actors: [agent]
-      transition: {from: open, to: escalated}
-      steps:
-        - emit: escalated
-- target: $.machines[?(@.object == 'Ticket')].emits
-  description: Say when a ticket is escalated
-  update:
-    - id: escalated
-      description: The ticket was escalated.
+    actions:
+      - id: escalate
+        description: Escalate the ticket.
+        guards:
+          - actors: [agent]
+        transition: {from: open, to: escalated}
+        steps:
+          - emit: escalated
+    emits:
+      - id: escalated
+        description: The ticket was escalated.
 ```
+
+The machine is the target because `actions` and `emits` may not be there yet, as in a machine `blueprint-scaffold` wrote; `update` adds to each list when it is.
 
 An `emit:` step names one of the machine's `emits:` by its short id; the build expands it to `tickets.ticket.escalated`. The build adds the request too: `POST /tickets/{ticketId}/escalate`. The action's `agent` role needs [Adding Roles](#adding-roles) too.
 
@@ -413,178 +414,13 @@ actions:
 
 ## Relationship Configuration
 
-A field that holds another record's id is a plain string in the contracts. `x-relationship` on the field says which resource it names, and a style says how the build writes the related record into the built contracts. See [References between records](../conventions/resources.md#references-between-records).
-
-### Available styles
-
-| Style | Description |
-|-------|-------------|
-| `links-only` | Adds a `links` object with URIs to related resources |
-| `expand` | Adds the related object beside the id field, which stays, resolved at build time |
-
-### Setting a global default
-
-Set `relationships.style` in the set's `blueprint.yaml`; see [Settings](contract-sets.md#settings). It applies to response schemas only: request body schemas (POST/PUT/PATCH) always keep plain ids. A per-field `style` overrides it, and is honored wherever it appears. Without it, fields with no per-field `style` are left as they are.
-
-### Per-field configuration
-
-Add `x-relationship` to a field, or change its `style`, with an overlay. A per-field `style` overrides the global default:
-
-```yaml
-x-domain: tickets
-actions:
-  - target: $.components.schemas.Ticket.properties.assigneeId
-    description: Expand the assignee with some of their fields
-    update:
-      type: string
-      format: uuid
-      description: The agent the ticket is assigned to.
-      x-relationship:
-        resource: Agent
-        style: expand
-        fields: [id, name, email]
-```
-
-- `resource` (required): the schema the id names, such as `Agent`.
-- `style` (optional): overrides the global style for this field.
-- `fields` (optional, expand only): the fields to include; dot notation reaches into related records.
-
-### What each style produces
-
-**links-only** keeps the id field and adds a read-only `links` object to the schema:
-
-```yaml
-# Ticket.assigneeId names an Agent
-# Result:
-Ticket:
-  properties:
-    assigneeId:
-      type: string
-      format: uuid
-    links:
-      type: object
-      readOnly: true
-      properties:
-        assignee:
-          type: string
-          format: uri
-```
-
-**expand** adds the related object beside the id field, resolved at build time. The new field is named for the id field without its `Id` suffix, the id field stays, and the response shape is fixed, with no query parameters.
-
-Without `fields`, the new field is a `$ref` to the related schema where it's declared, and example data is expanded recursively. A schema in another document, such as another domain's, is referred to by the relative path to that document, not copied into this one. If the related schema has `x-relationship` fields of its own, those are expanded too, in the schema and the example data. Its id fields without `x-relationship` stay plain ids.
-
-```yaml
-# x-relationship: { resource: Agent, style: expand }
-# Schema result:
-Ticket:
-  properties:
-    assigneeId:
-      type: string
-      format: uuid
-    assignee:
-      $ref: '#/components/schemas/Agent'
-
-# With Agent in the agents domain's document instead, x-relationship: { resource: Agent, domain: agents, style: expand }:
-#   assignee:
-#     $ref: '../agents/agents-openapi.yaml#/components/schemas/Agent'
-
-# Example data result (assuming Agent.teamId has x-relationship: { resource: Team, style: expand }):
-# TicketExample1.assignee:
-#   id: agent-001
-#   name: Jane Smith
-#   team:           ← expanded because Agent.teamId also has x-relationship
-#     id: team-001
-#     name: Hardware
-#   deskId: desk-001   ← kept as a plain id: no x-relationship
-```
-
-With `fields`, the new field is an object with just those fields:
-
-```yaml
-# x-relationship: { resource: Agent, style: expand, fields: [id, name, email] }
-# Result:
-Ticket:
-  properties:
-    assignee:
-      type: object
-      properties:
-        id: { type: string, format: uuid }
-        name: { type: string }
-        email: { type: string, format: email }
-```
-
-### Dot notation in fields
-
-Use dot notation in `fields` to reach into related records along a chain of ids. Each segment must be an id field with `x-relationship` on the schema it passes through.
-
-```yaml
-# Comment.ticketId → Ticket, Ticket.assigneeId → Agent
-x-relationship:
-  resource: Ticket
-  style: expand
-  fields:
-    - id              # Ticket.id
-    - status          # Ticket.status
-    - assignee.id     # Ticket → Agent → id
-    - assignee.name
-```
-
-Result:
-
-```yaml
-Comment:
-  properties:
-    ticket:
-      type: object
-      properties:
-        id: { type: string, format: uuid }
-        status: { type: string }
-        assignee:
-          type: object
-          properties:
-            id: { type: string, format: uuid }
-            name: { type: string }
-```
-
-Dot notation works to any depth. Example data is transformed too: ids are joined across example files to make the nested structure.
-
-You can choose how far along a chain to go for each field:
-
-```yaml
-fields:
-  - id
-  - assigneeId          # the id, as it is
-  - assignee.id         # one level: Ticket → Agent
-  - assignee.team.name  # two levels: Ticket → Agent → Team
-```
-
-### Direction-aware expand
-
-`expand` is for **forward** references: a record pulling in a record it depends on. The build tells direction from the API's paths: a sub-resource (such as `Comment`, served at `/tickets/{ticketId}/comments`) has a back-reference to its parent (`Ticket`), while records under the same parent, and top-level records, have forward references to each other.
-
-The build applies a global `expand` default only to forward references. On a back-reference it would put the parent inside every child, and so inside every place the child appears.
-
-| Configuration | Behavior |
-|---|---|
-| Global `expand` + forward reference | Expanded |
-| Global `expand` + back-reference | `links-only` instead, without a warning; the id stays |
-| Per-field `style: expand` + forward reference | Expanded |
-| Per-field `style: expand` + back-reference | Requires `fields`: the build stops if `fields` is absent or empty. With `fields`, it's expanded to those fields, as deep as their dot notation goes. |
-| Per-field `style: links-only`, either direction | Honored, over the global default |
-| Reference to another domain (`domain:` on the `x-relationship`) | Always forward: direction from paths only makes sense within one domain |
-
-**`fields` must not be empty when given.** `fields: []` stops the build: it would otherwise give `type: object, properties: {}` in the schema and `{}` in example data.
-
-**Mutual forward references.** Two schemas at the same level, neither a parent of the other, can both `expand` each other. When example data forms a cycle (such as `ticket-001.assigneeId = agent-001` and `agent-001.currentTicketId = ticket-001`), the build stops expanding at the repeated record, includes only its `{ id }`, and warns, naming the cycle. In the schemas, expanding both in full gives circular `$ref`s in the built contracts: valid OpenAPI, but most code generators and documentation tools can't handle it. The build warns when it finds such a cycle; break it by giving at least one of the two a `fields` list, which gives an inline object rather than a `$ref`.
+Add `x-relationship` to a field, or change its `style`, with an overlay like any other. What each style writes, and where, is in [How the build writes a relationship](../conventions/extensions.md#how-the-build-writes-a-relationship).
 
 ## Working with Shared Types
 
-A shared schema, such as the framework's `Name` in `defs/identity.yaml`, is referred to with `$ref` by many schemas. There are two ways to change it.
+A shared schema, such as the framework's `Name` in `defs/identity.yaml`, is referred to with `$ref` by many schemas.
 
-### Approach 1: Modify the shared type via overlay
-
-The change reaches every schema that refers to it.
+Change the shared type itself with an overlay, and the change reaches every schema that refers to it.
 
 ```yaml
 # Add a field to Name, everywhere it's used
@@ -598,19 +434,7 @@ actions:
         description: The name the person goes by.
 ```
 
-### Approach 2: Replace a $ref with an inline schema
-
-Stop using the shared type in one place. Use `replace` to swap a `$ref` for a schema of your own; `update` would merge into the object and keep the `$ref`.
-
-```yaml
-x-domain: tickets
-actions:
-  - target: $.components.schemas.TicketWritable.properties.requester.properties.name
-    description: Use a single name field
-    replace:
-      type: string
-      description: The requester's full name.
-```
+To stop using a shared type in one place, swap the `$ref` for a schema of your own with `replace` ([Replace a Value](#replace-a-value)); `update` would merge into the object and keep the `$ref`.
 
 ## Adding Roles
 
@@ -649,7 +473,7 @@ Then list the set's own generator under `generators` in its `blueprint.yaml`. Th
 
 ## Environment Overlays
 
-An environment's overlay, in the same format, is applied at release rather than at build, changes only how that environment's callers sign in, and is kept apart from the set's overlays; see [Release](../concepts/build-and-release.md#7-release) for it and for writing a value that differs by environment as a `${NAME}` placeholder.
+An environment's overlay, in the same format, is applied at release rather than at build, changes only how that environment's callers sign in, and is kept apart from the set's overlays; see [Releasing to an Environment](releasing.md#4-change-how-callers-sign-in), and [Release](../concepts/build-and-release.md#7-release) for it and for writing a value that differs by environment as a `${NAME}` placeholder.
 
 ## Best Practices
 
@@ -695,7 +519,7 @@ When renaming a field, check for references in:
 - `*-sla-types.yaml`: field names in CEL conditions (`pauseWhen` and the rest), read as `object.FIELD`
 - `*-metrics.yaml`: field names in CEL `filter` expressions, read as `item.FIELD`
 
-Validation runs after overlays are applied, as part of the build, and reports these. See [Field references across contracts](../../../blueprint-cli/docs/validation.md#field-references-across-contracts) for every check.
+Validation runs after overlays are applied, as part of the build, and reports these. See [Validation](../concepts/validation.md#other-contracts) for every check.
 
 ### Test After Changes
 
@@ -728,7 +552,7 @@ The build stops with an error like this:
 ```
 An overlay can't be applied:
   - Target $.components.schemas.TicketWritable.properties.building does not exist in any file of tickets (action: "Remove building")
-  - Target $.info.description exists in 6 files (scenarios/tickets.arazzo.yaml, tickets-openapi.yaml, packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml, ...). Name the context the overlay changes with x-domain, or the one file with extends (action: "Describe the API")
+  - Target $.info.description exists in 6 files (scenarios/tickets.arazzo.yaml, tickets-openapi.yaml, packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml, ...). Name the domain the overlay changes with x-domain, or the one file with extends (action: "Describe the API")
 ```
 
 **Cause:** No document has the target path, or more than one does and the overlay doesn't say which it means.
@@ -764,10 +588,6 @@ If your changes don't appear in the build:
 ### Validation Errors After Overlay
 
 The build validates the set after applying overlays. Each finding names its rule, the file and the path within it, such as an enum value a guard uses that an overlay removed. Fix the overlay, or change the other contract with an overlay too.
-
-## Not built yet
-
-Two relationship styles the schema names aren't implemented, and the build stops on either: `include`, which would send each related record once, in an `included` list beside the response's own records, as the JSON:API standard does; and `embed`, which would always put the related records inside the response.
 
 ## Reference
 

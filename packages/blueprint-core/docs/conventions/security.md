@@ -21,7 +21,7 @@ does. For a real deployment, replace it with an
 [overlay](../guides/overlay-guide.md): OpenID Connect or OAuth 2.0 pointing
 at your identity provider, a bearer JWT, or a cookie.
 
-Name the token claims, or headers, that identify the caller with `x-caller`,
+Name the token claims, or headers, that identify the caller with [`x-caller`](extensions.md#x-caller),
 so contracts can read `id`, `roles`, and any other field you name, such as
 `teams`: a guard condition, written in CEL, as `caller.id`, and a value
 expression in a step as `$caller.id`. With no `x-caller`, a token scheme
@@ -158,21 +158,21 @@ event from anyone else. See [Published from outside](events.md#published-from-ou
 
 ## Sensitive fields
 
-Mark a field that holds personal information with `x-pii: true`. Validation
-warns when such a field is sortable (`sortable-sensitive-field`), since sort
-order can reveal it. It also warns for fields whose names usually hold
+Mark a field that holds sensitive data with
+[`x-data-classification`](extensions.md#x-data-classification), which says
+what kind of data it holds, or with [`x-pii: true`](extensions.md#x-pii)
+when none of its values fits. An annotation file can classify a field too,
+with `dataClassification`; see
+[Contract metadata](../concepts/contract-metadata.md). Validation warns when
+a list lets callers sort by a marked field (`sortable-sensitive-field`),
+since sort order can reveal it, and by a field whose name usually holds
 personal information, such as `email`, `phoneNumber`, `dateOfBirth` or
-`address`, marked or not. To say what kind of data a field holds, use
-`dataClassification` in an annotation file; see
-[Contract metadata](../concepts/contract-metadata.md).
+`address`, marked or not.
 
 ## Not built yet
 
 - Returning fewer fields, or masked values, to callers whose roles don't
   allow a field.
-- Checking OAuth scopes. Identity and Access recommends
-  [coarse scopes](../concepts/identity-access.md#signing-in-to-a-deployment),
-  but nothing checks them.
 - Rate limiting, with `429` and `Retry-After`.
 - Security headers, such as `Strict-Transport-Security`, and CORS settings
   per environment. The mock server allows any origin.

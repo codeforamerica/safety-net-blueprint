@@ -15,7 +15,7 @@ DoD 5015.2 and all five major records management vendors (Laserfiche, Hyland OnB
 
 - DoD 5015.2 requires hold management that suspends normal disposition. OpenText (Documentum) and IBM FileNet/IER are DoD 5015.2 certified; Laserfiche and Hyland OnBase meet the functional requirements without formal certification.
 - No major vendor treats legal hold as a lifecycle state. All implement it as an orthogonal flag that overrides the normal lifecycle — an object on legal hold can still be in `retained` state; the hold prevents advancement to disposition until lifted.
-- Medicaid estate recovery (42 CFR § 433.36) requires indefinite retention, handled by setting a very long `retentionYears` or using `document_date` as the trigger on the applicable document type.
+- Records a Medicaid estate recovery claim (42 CFR § 433.36) depends on may need keeping until the claim is resolved; the regulation sets no retention period. A state handles this by setting a very long `retentionYears` or using `document_date` as the trigger on the applicable document type.
 
 ## Considered Options
 

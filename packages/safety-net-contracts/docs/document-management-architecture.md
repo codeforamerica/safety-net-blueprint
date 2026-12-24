@@ -32,8 +32,8 @@ Steps 1–3 are built. Steps 4–7 are planned.
 
 | Program | Minimum retention | Citation | Notes |
 |---|---|---|---|
-| SNAP | 3 years from the month the record was created; fiscal records 3 years from fiscal or administrative closure | [7 CFR § 272.1(f)](https://www.law.cornell.edu/cfr/text/7/272.1) | Federal floor; states may require longer |
-| Medicaid estate recovery | Indefinite | 42 CFR § 433.36 | Hold until estate claim is resolved |
+| SNAP | 3 years from the month of origin of each record; fiscal records 3 years from fiscal or administrative closure | [7 CFR § 272.1(f)](https://www.law.cornell.edu/cfr/text/7/272.1) | Federal floor; states may require longer |
+| Medicaid estate recovery | State-defined | 42 CFR § 433.36 | The regulation sets no retention period; a state may keep records an estate claim depends on until the claim is resolved |
 
 ### HIPAA requirements
 
@@ -79,7 +79,7 @@ Key fields:
 - `fileName` — original filename as uploaded; distinct from `Document.title`; needed for download and display
 - `mimeType` — the file's MIME type, the standard label for its format (e.g., `application/pdf`); sets the `Content-Type` on delivery and can gate accepted file types
 - `sizeBytes` — file size in bytes; supports storage quota management and upload validation
-- `uploadedById` — identity of the uploader; supports HIPAA access audit (45 CFR § 164.312) and records chain of custody
+- `uploadedById` — identity of the uploader. The framework's [audit trail](../../blueprint-core/docs/patterns/audit-trail.md) pattern keeps who changed a record in the event log, not in changed-by fields; this field is kept anyway because who submitted a file is a fact about the document that caseworkers and records staff read, not only history. It also helps the chain of custody HIPAA's audit controls (45 CFR § 164.312) call for
 - `createdAt` — upload timestamp; the authoritative record of when the file was received, independent of storage backend metadata
 - `contentHash` — SHA-256 hash of the file bytes, computed on upload. See [Decision 7](decisions/document-management-0007-duplicate-detection.md).
 
@@ -105,7 +105,7 @@ Key fields:
 - `documentId` — links to the Document this association belongs to
 - `subjectType` — what kind of record the document is linked to: `application` or `case`; states add values via [overlay](../../blueprint-core/docs/guides/overlay-guide.md) (e.g., `appeal`, `redetermination`, `member`)
 - `subjectId` — ID of the linked record
-- `linkedBy` — identity of who created the link; audit trail for document association (HIPAA chain of custody)
+- `linkedBy` — identity of who created the link. Kept on the record, like `uploadedById`, because who associated a document with a case is part of the document's evidence record; the change history itself is in the event log ([audit trail](../../blueprint-core/docs/patterns/audit-trail.md))
 - `createdAt`
 - `closedAt` — null while the subject is open; meant to be set when the subject closes and used as the trigger timestamp for `case_closure` and `application_denial` retention triggers; for documents linked to multiple subjects, the latest `closedAt` across all links is used. No operation sets it yet.
 
@@ -136,7 +136,7 @@ Retention deadlines are date-based regulatory requirements, not performance targ
 
 ### Event catalog
 
-Like every REST resource, this domain's resources send [lifecycle events](../../blueprint-core/docs/conventions/events.md#lifecycle-events) when written: `document-management.document.created` and `.updated`, `document-management.document_type.created` and `.deleted`, and `document-management.document_link.created`. The reference mock's upload handler sends `document.created` with data `{ documentId, latestVersionId }`.
+Like every REST resource, this domain's resources send [lifecycle events](../../blueprint-core/docs/conventions/events.md#lifecycle-events) when written: `document-management.document.created` and `.updated`, `document-management.document_type.created` and `.deleted`, and `document-management.document_link.created`. The build also generates `document-management.document.deleted`: it reads `DELETE /documents/{documentId}/metadata/{domain}`, whose responses are a `Document`, as deleting a Document, so removing a domain's metadata sends it even though the document itself remains. The reference mock's upload handler sends `document.created` with data `{ documentId, latestVersionId }`.
 
 `document-management.document_version.created` is declared in [`document-management-asyncapi.yaml`](../src/domains/document-management/document-management-asyncapi.yaml). Its subject is the document version ID, and its `data` has `documentId` and `documentVersionId`. Intake subscribes to it, reading `data.metadata.intake.verificationId` to satisfy a pending Verification.
 
@@ -197,10 +197,10 @@ Elements with external compliance or structural dependencies:
 | `Document.documentTypeId` | Anchor for per-type retention rules; without it the retention system has no basis for computing deadlines | [Decision 10](decisions/document-management-0010-retention-trigger-evaluation-model.md) |
 | `Document.retentionDeadline` | Stores the computed deadline so the document can advance to `pending_disposition` automatically; removing it requires an alternative mechanism | [Decision 10](decisions/document-management-0010-retention-trigger-evaluation-model.md) |
 | `Document.dispositionApprovedBy` / `dispositionApprovedAt` | The destruction certificate's who and when, modeled on DoD 5015.2 | [Decision 11](decisions/document-management-0011-destruction-scope-and-metadata-retention.md) |
-| `DocumentVersion.uploadedById` | Supports HIPAA audit controls (45 CFR § 164.312) and chain of custody — who uploaded each version | — |
+| `DocumentVersion.uploadedById` | Who uploaded each version, a fact about the document; helps chain of custody under HIPAA audit controls (45 CFR § 164.312) | — |
 | `DocumentVersion.createdAt` | Authoritative upload timestamp; the domain cannot rely on storage backend metadata for this | — |
 | `DocumentLink.closedAt` | The trigger event timestamp for closure-based retention; removing it breaks `case_closure` and `application_denial` retention triggers | [Decision 3](decisions/document-management-0003-document-subject-association-model.md) |
-| `DocumentLink.linkedBy` | Supports HIPAA audit controls (45 CFR § 164.312) and chain of custody — who created each document-subject association | — |
+| `DocumentLink.linkedBy` | Who created each document-subject association, part of the document's evidence record; helps chain of custody under HIPAA audit controls (45 CFR § 164.312) | — |
 
 ### Document types
 

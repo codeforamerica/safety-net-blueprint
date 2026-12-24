@@ -1,11 +1,11 @@
 ---
-description: "Why each environment says where each domain, API and operation is answered."
+description: "Why each environment says where each domain, OpenAPI document and operation is answered."
 ---
 
 # Routing
 
-Routing says where each [domain](domains.md), API and operation is answered
-in one [environment](build-and-release.md#7-release): by the mock server, by
+Routing says where each [domain](domains.md), OpenAPI document and
+operation is answered in one [environment](build-and-release.md#7-release): by the mock server, by
 a service at a URL, or by code you supply. The rules are in the
 [routing pattern](../patterns/routing.md); this doc says why each one is
 there.
@@ -26,7 +26,7 @@ vendor it uses, are its own.
 Routing still gets what any configuration a person writes should: a published
 schema, [`schemas/routing-schema.yaml`](../../base-contracts/schemas/routing-schema.yaml)
 in blueprint-core, and validation against the contracts it routes. Every
-domain, API, operation and `except` it names must exist; a `match` must name a
+domain, OpenAPI document, operation and `except` it names must exist; a `match` must name a
 field of a request it routes, with a value that field allows; each entry has
 one answer. `blueprint-validate --spec=DIR --routing=FILE` runs the checks,
 and so do the mock server and the Explorer's build, with the same messages, so
@@ -43,8 +43,8 @@ gateway:
 - `domain: tickets`, `to: https://api.example.com/tickets`: send the tickets
   domain's paths to its service.
 - `domain: '*'`, `except: [{ domain: tickets, api: comments }]`: send every
-  domain to your services, except the comments API declared within tickets,
-  which the mock server in the page answers.
+  domain to your services, except the tickets domain's comments OpenAPI
+  document, which the mock server in the page answers.
 - `operation: [startStream, …]`, `match: { provider: aws-transcribe }`,
   `to: https://…`, for one transcription service
   ([several implementations](#several-implementations-chosen-per-request)):
@@ -55,8 +55,9 @@ gateway:
 
 `handler` is code that answers a route. In a file, it's the path of a
 JavaScript module that exports a handler for each operation it answers, by
-operationId; in code, a function, or such a module itself. A module needn't
-answer every operation of the API it's routed for: an operation it doesn't
+operationId; when calling the mock from JavaScript, a function, or such a
+module itself. A module needn't
+answer every operation of the OpenAPI document it's routed for: an operation it doesn't
 answer is answered as if the entry weren't there, such as by another entry
 that sends it to your server. The mock server's command, `blueprint-mock`,
 imports the module; `blueprint-release` and the Explorer's build bundle it,
@@ -73,7 +74,7 @@ A [running adapter](adapters.md#a-running-adapter) reports with it.
 
 ## Several implementations, chosen per request
 
-Some APIs have more than one implementation in a deployment, such as one
+Some OpenAPI documents have more than one implementation in a deployment, such as one
 [adapter](adapters.md) per outside service, with a field of the request
 deciding which answers. Each gets an entry with a `match`, written as a
 [mock server stub](../../../blueprint-mock-server/docs/mock-server.md#event-stubs)'s match
@@ -90,20 +91,18 @@ naming the same resource, by a path parameter with the name and value of a
 field of that request, here `sessionId`. Without that, every deployment with
 two vendors would have to write the same bookkeeping.
 
-A match is equality only. If routing needs more, such as one of several
-values, it would be a [CEL](https://cel.dev/) expression, the language the
-blueprint's other conditions use, rather than a richer match.
+A match is equality only.
 
 ## Single operations
 
-Routing a whole domain or API keeps its data in one place. Routing one
-operation of an API elsewhere splits it: a record the routed operation creates
-is missing from the reads the rest of the API answers. So a single operation is
+Routing a whole domain or OpenAPI document keeps its data in one place.
+Routing one of its operations elsewhere splits it: a record the routed
+operation creates is missing from the reads the rest of the document answers. So a single operation is
 routed only when that can't happen: something outside the contracts answers it
 anyway, as an adapter's operations are; several implementations answer it,
 chosen by match; or it keeps no data of its own, as a credentials request or a
 ruleset evaluation doesn't. Validation warns about a single operation routed
-apart from the rest of its API.
+apart from the rest of its OpenAPI document.
 
 ## Prior art
 

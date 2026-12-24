@@ -332,7 +332,7 @@ The endpoint is required, and there is no default path and no way to have
 none. A ruleset defined in the blueprint is reachable through its API, the same
 as a resource or a state machine action. To evaluate a ruleset without the
 blueprint's APIs, give the graph the build compiles for it to the
-[rules engine](../../../blueprint-rules-engine/README.md),
+[rules engine](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-rules-engine/README.md),
 `@codeforamerica/blueprint-rules-engine`.
 
 The path is one or more segments with no trailing slash, takes no parameters,
@@ -358,7 +358,18 @@ its state and what that state carries: `value` when complete or a
 placeholder, `missing` when inputs are absent, `message` on an error. A result
 is read by name, such as `#/quote.shipping/value`, and the generated response
 schema types each output's `value` as the ruleset declares it. For the
-shipping quote, with one parcel's weight not yet known:
+shipping quote, with the parcel facts from
+[Facts on each item of a list](#facts-on-each-item-of-a-list) among its
+outputs:
+
+```yaml
+outputs:
+  quote.shipping: { type: number }
+  overweightCount: { type: integer }
+  parcels[].billableKg: { type: number }
+```
+
+and one parcel's weight not yet known, the response is:
 
 ```json
 {
@@ -429,7 +440,7 @@ rather than of ids:
 
 A state machine can turn each into a suggestion to change that record to that
 value. A suggestion is a record, from the
-[decision-support package](../../../decision-support/docs/decision-support.md),
+[decision-support package](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/docs/decision-support.md),
 that puts something in front of a person to accept or dismiss.
 
 The ruleset only flags. It knows nothing about who looks at the records or how,
@@ -442,7 +453,7 @@ no entries, and a set adds its own in a registry file of its own, such as
 what a person reads when the flag is put in front of them, and its
 `subjectType` the kind of record it's about, as the package's
 `suggestion-subjects` registry names it
-([Category](../../../decision-support/docs/decision-support.md#category)):
+([Category](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/docs/decision-support.md#category)):
 
 ```yaml
 $schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
@@ -463,7 +474,7 @@ category, so renaming one brings back everything dismissed under the old name.
 A flag can be renamed freely.
 
 How a state machine evaluates the ruleset and turns each flagged record into a
-suggestion is in [Decision Support](../../../decision-support/docs/decision-support.md#from-flags-to-suggestions).
+suggestion is in [Decision Support](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/docs/decision-support.md#from-flags-to-suggestions).
 
 ## Examples
 
@@ -496,7 +507,7 @@ npx blueprint-evaluate --spec=build/orders-shippingQuote-graph.yaml \
 
 It prints one result per example, every fact with its state, and exits 1 naming any fact that came back
 as an error. Examples carry inputs only. Expected results are pinned in the rules
-engine's [conformance corpus](../../../blueprint-rules-engine/CONFORMANCE.md):
+engine's [conformance corpus](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-rules-engine/tests/conformance/cases.json):
 graphs, inputs, and the results any engine that evaluates a graph must give.
 A second set of expectations would drift from it.
 

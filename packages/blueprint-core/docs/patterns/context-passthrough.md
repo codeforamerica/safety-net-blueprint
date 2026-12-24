@@ -15,10 +15,8 @@ Metadata a domain attaches to a record in another domain, or to an adapter reque
 
 ## Don't use when
 
-- The answer comes back in the same request.
-  - `use_instead`: Nothing; the caller already has its record.
-- The other domain needs the value to do its own work.
-  - `use_instead`: A real field in that domain's contract.
+- The answer comes back in the same request. Instead: Nothing; the caller already has its record.
+- The other domain needs the value to do its own work. Instead: A real field in that domain's contract.
 
 ## Rules
 

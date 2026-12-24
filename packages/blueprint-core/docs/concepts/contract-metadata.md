@@ -23,7 +23,7 @@ read by an app at runtime.
 
 There are two layers:
 
-- **[Registries](../getting-started/glossary.md#registry):** named lists of
+- **[Registries](platform.md#registry-entry):** named lists of
   entries with stable ids, such as a list of the policies a system follows.
   An entry exists whether or not anything cites it. A registry belongs to a
   domain, and its type is any name the domain gives it (`policies`,
@@ -89,7 +89,8 @@ facts:
 ```
 
 To cite another domain's registry, list its type under that domain:
-`registryDomains: { platform: [policies] }`.
+`registryDomains: { orders: [policies] }` makes `policies` cite the `orders`
+domain's registry.
 
 ### Sections
 
@@ -132,7 +133,7 @@ The framework defines two:
 any a set adds:
 
 - `pii`: personally identifiable information, which identifies a person, such
-  as a name, an address, a date of birth or a government id number.
+  as a name, an address, a date of birth or a passport number.
 - `phi`: protected health information.
 
 A set that handles other kinds of regulated data adds a value for each with
@@ -226,14 +227,14 @@ the same domain and type, since files of one domain and type combine. An
 overlay changes documents already in the set, so it can't add a file:
 
 ```yaml
-# support-registry-policies.yaml
+# tickets-registry-policies.yaml
 $schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml
 domain: tickets
 type: policies
 
 entries:
-  escalation_contact:
-    description: "An escalated ticket names a contact in the support team."
+  resolution_survey:
+    description: "The reporter is asked to rate the help they got when their ticket is resolved."
     citation: "Support Policy § 6.1"
 ```
 
@@ -250,13 +251,13 @@ actions:
   - target: $.schema
     description: Classify the assignee field
     update:
-      ticket.assigneeId:
+      ticket.assignedToId:
         dataClassification: [pii]
 
-  - target: $.operations['ticket.escalate'].policies
+  - target: $.operations['ticket.resolve'].policies
     description: Cite the set's own policy beside the package's
     update:
-      - escalation_contact
+      - resolution_survey
 ```
 
 The second action adds to a `policies` list the package's annotation already
@@ -317,8 +318,8 @@ for why filtering happens in the client.
 | 5 | [Element path format](../decisions/contract-metadata-0005-element-path-format.md) | Dot-and-bracket notation borrowed from JSONPath, from the resource, with explicit array brackets |
 | 6 | [Citation URL](../decisions/contract-metadata-0006-citation-url.md) | Optional `citationUrl` beside the display `citation` |
 | 7 | [dataClassification vocabulary](../decisions/contract-metadata-0007-dataclassification-vocabulary-and-inheritance.md) | A schema-enforced vocabulary that a set can extend |
-| 8 | [Relevance and strength](../decisions/contract-metadata-0008-programs-property-and-strength.md) | An open property naming who an element matters to, with how strongly for each (`required`, `preferred` or `optional`); the framework doesn't define it. Superseded by Decision 12. |
+| 8 | [Relevance and strength](../decisions/contract-metadata-0008-programs-property-and-strength.md) | An open property naming who an element matters to, and how strongly. Superseded by Decision 12. |
 | 9 | [Annotation filtering is a client-side concern](../decisions/contract-metadata-0009-annotation-filtering-is-a-client-side-concern.md) | Clients filter annotations from the generated client; the server has no filter parameter |
 | 10 | [A section for each kind of element](../decisions/contract-metadata-0010-a-section-for-each-kind-of-element.md) | `schema`, `operations`, `state-machine`, `registry`, `events` and `facts`; operations are state machine actions, as `{object}.{action}` |
 | 11 | [Annotations reach apps through the generated client](../decisions/contract-metadata-0011-annotations-reach-apps-through-the-generated-client.md) | No annotations endpoint: apps read them from the generated client, and the Explorer shows them |
-| 12 | [`programs` is not a framework property](../decisions/contract-metadata-0012-programs-is-not-a-framework-property.md) | A package that needs it adds it as an open property; the safety net's is a list of program ids |
+| 12 | [`programs` is not a framework property](../decisions/contract-metadata-0012-programs-is-not-a-framework-property.md) | A package that needs it adds it as an open property |

@@ -36,18 +36,20 @@ the action's `response:` declares.
 
 ### Error responses
 
-The mock checks who is calling, then the request body, then the
-conditions, and answers with the first that fails:
+The mock checks a request in this order, and answers with the first check
+that fails:
 
-- `400`: No caller identified.
-- `403`: The caller has none of the roles in the action's guards
-  (`actors`).
-- `404`: No record with that id.
-- `409`: The record isn't in a state the action starts from, or a guard's
-  condition failed. The body has `code: CONFLICT` and a message saying
-  which condition.
-- `422`: The body doesn't match `schema.request`.
-- `500`: An unexpected server error.
+1. `400`: No caller identified.
+2. `404`: No record with that id.
+3. `409`: The record isn't in a state the action starts from, or a context
+   binding the action needs found no record.
+4. `403`: The caller has none of the roles in the action's guards
+   (`actors`).
+5. `422`: The body doesn't match `schema.request`.
+6. `409`: A guard's condition failed. The body has `code: CONFLICT` and a
+   message saying which condition.
+
+It answers `500` for an unexpected server error.
 
 ### Guards
 
@@ -59,9 +61,9 @@ condition as `caller.id` and `caller.roles`. See
 
 ### Validation
 
-Validation doesn't hold an action's path to the rules for creating a
-record (a request body, a `201`, a `Location` header): a path with a
-segment after its last path parameter is an action.
+Validation treats a `POST` to a path with a segment after its last path
+parameter as an action, not a create, so it doesn't require what a create
+needs (a request body, a `201`, a `Location` header).
 
 ## Sub-resources and actions
 
@@ -86,7 +88,9 @@ each step; this is a summary to write them from.
 
 ### Rules
 
-- Write every condition in CEL, with no dialect: a guard's condition,
+- Write every condition in standard CEL, plus the functions the
+  [Rules Guide](../guides/rules-guide.md#functions-the-blueprint-adds)
+  lists: a guard's condition,
   `if:`, `match:`, a `where:` string in a context binding or `forEach`, a
   composition's `filter:`, `x-derived`, a metric's `filter:` and an SLA
   type's conditions. They're evaluated by a spec-compliant implementation
@@ -180,7 +184,9 @@ by id builds an index when it loads the file.
 
 Some lists are keyed by name, as their schemas define them: a config
 file's catalogs (`categories:`), a registry's `entries`, and an OpenAPI
-schema's `properties`. Write those as their schemas say.
+schema's `properties`. Write those as their schemas say. Mind the two kinds
+of entries: a config catalog's `entries` is an array, each with an `id`,
+and a registry's `entries` is a map keyed by id.
 
 #### Examples
 
@@ -196,6 +202,7 @@ guards:
     condition: object.assignedToId == caller.id
 actions:
   - id: resolve
+    transition: {from: open, to: resolved}
     schema:
       request:
         type: object

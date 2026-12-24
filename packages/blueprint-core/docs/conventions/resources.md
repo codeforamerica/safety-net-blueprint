@@ -13,9 +13,9 @@ break by the rule name given here. Name things as
 [Contract files](contract-files.md) says.
 
 The framework's shared components are at
-`https://contracts.codeforamerica.org/core/components/`: `parameters.yaml`,
-`responses.yaml`, `headers.yaml` and `pagination.yaml`. Refer to them with
-`$ref`, as the examples here do.
+`https://contracts.codeforamerica.org/core/components/`, among them
+`parameters.yaml`, `responses.yaml`, `headers.yaml` and `pagination.yaml`.
+Refer to them with `$ref`, as the examples here do.
 
 ## Required info fields
 
@@ -42,13 +42,15 @@ machine; see [RPC endpoints](rpc.md#rpc-endpoints).
 - Take a request body (`post-request-body`), with the `TicketCreate` schema.
 - Answer `201` with the new record (`post-201-response`), and a `Location`
   header with its URL (`post-location-header`, a warning).
-- Declare `400`, `422` and `500`. Declare `409` too where a create can
-  conflict: the mock server answers `409` when a caller chooses an id another
-  record has, or when the record repeats another by one of its
-  [x-unique-keys](extensions.md#x-unique-keys).
+- Declare `400`, `422` and `500`, and `409` where a create can conflict:
+  the mock server answers `409` when a caller chooses an id another record
+  has, or when the record repeats another by one of its
+  [x-unique-keys](extensions.md#x-unique-keys). `blueprint-scaffold`
+  declares `409` on every create it writes, since its creates take `NewId`.
 
 Let a caller choose the new record's id by adding the framework's `NewId` to
-the create schema: `https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId`.
+the create schema, as `blueprint-scaffold` does:
+`https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId`.
 Without an id, the server sets one. Without `NewId` in the schema, an `id` in
 the body is refused with `422`, since `id` is read-only.
 
@@ -210,7 +212,9 @@ parent doesn't exist.
 
 Declare the parent's id field on the child's schema, the one its endpoints
 return: a `Comment` under `/tickets/{ticketId}/comments` has a `ticketId`,
-marked `readOnly`, since the path sets it. A
+marked `readOnly`, since the path sets it. Like any field that holds
+another record's id, it declares the record it names with
+[x-relationship](#references-between-records). A
 [composition](../concepts/resource-composition.md#joining-records-bind)
 finds a parent's children by that field, and validation reports a
 composition whose `bind` names a field the child's schema doesn't have.
@@ -227,6 +231,8 @@ Comment:
       type: string
       format: uuid
       readOnly: true
+      x-relationship:
+        resource: Ticket
     body:
       type: string
 ```
@@ -257,29 +263,9 @@ record if there is none yet.
 
 When a client changes several related records at once, declare a
 composition with `compositeType: editable` instead of making the client send
-one request per record. The build generates its `GET` and its `PATCH`,
-named `update{Name}`; don't write them yourself.
-
-- **Shape.** The root record sits under its resource name with a lower-case
-  first letter (`ticket`). Each included resource sits beside it, keyed by
-  record id, or, for a singleton, as one record or `null`. Records come
-  whole, and includes don't nest: bind each to the root, and let records
-  refer to each other by id.
-- **Patch.** The `PATCH` takes a JSON Patch (RFC 6902) as
-  `application/json-patch+json` and requires an
-  [Idempotency-Key](http.md#idempotency). It applies all or nothing. Each
-  change goes through its record's own operation, as the caller, so
-  permissions, guards and events apply as they would to that request. To add
-  a record, add it under an id the caller chooses (`/comments/{newId}`);
-  another change in the same patch may name that id. Put a `test` before a
-  change that depends on a value the client read.
-- **Refused.** A change the record's own operation would refuse, such as one
-  to a `readOnly` field or to the field binding a record to the root, is
-  refused with `422`, and nothing is saved. The composition adds no rules of
-  its own.
-
-See [editable](../concepts/resource-composition.md#editable) in Resource
-Composition.
+one request per record. The build generates its `GET` and its `PATCH`; see
+[editable](../patterns/composition.md#editable) in the Composition pattern
+for its shape, its patch and its errors.
 
 ### Tagging
 
@@ -353,7 +339,8 @@ schema in the writable base and override it in `{Resource}`.
 A resource with a state machine has a `status` field in `{Resource}`, not the
 writable base: `readOnly`, with its values taken from the machine's states by
 `x-enum-source: { source: states[].id, machine: Ticket }`.
-`blueprint-scaffold state-machine` adds it.
+`blueprint-scaffold state-machine`, and `blueprint-scaffold domain` with
+`--states`, add it.
 
 ### Closing composed schemas
 
@@ -427,34 +414,35 @@ Validation refuses OpenAPI 3.0's `nullable` keyword (`nullable-keyword`).
   null, and a required array to `[]`, and leaves out an optional property
   nobody gave.
 
-The same rule applies wherever a
-[state machine](../concepts/behavioral-contract-dsl.md)'s value
-[expression](../concepts/behavioral-contract-dsl.md#expressions) fills
-something in: a call's request body, an `emit`'s data, an action's
-`response.payload`, a `set:`, a ruleset's inputs, or a procedure's `with:`.
+#### Filled in by a state machine
 
-- An expression that finds nothing leaves its property out. A `set:` sets
-  nothing.
-- An expression that finds null, or a literal null, is sent, unless the
-  schema the value goes into doesn't accept null there; then the property is
-  left out. That schema is the operation's request schema, the event's data
-  schema, the action's `response.schema`, or the field on the machine's
-  resource. Where none is declared, null is sent.
-- So a `PATCH` leaves a property it leaves out as it was. To clear one, write
-  a literal null where the property accepts it.
-- A required property left out fails the schema, which names it.
+A [state machine](../concepts/behavioral-contract-dsl.md) follows the same
+rule, so a resource's schema decides what it sends. A
+[value expression](../concepts/behavioral-contract-dsl.md#value-expressions)
+in a call's request body, an `emit`'s data, an action's
+`response.payload`, a `set:`, a ruleset's inputs or a procedure's `with:`:
 
-The rule doesn't apply where a value is looked up rather than filled in: a
-`where:` in a [context binding](../concepts/behavioral-contract-dsl.md#context)
-or a `forEach`, or a guard's field or value. Leaving a condition out of a
-`where:` would match every record. There, a missing value behaves this way:
-in a binding, a missing field of `$object` (the record the action acts on)
-finds no record, while a missing field of `$this` (the current event or
-record envelope) or of another binding matches null; in a `forEach`, a
-missing `$request` (request body) field skips the loop, while any other
-matches null. Data a
+- leaves its property out when it finds nothing, so a `PATCH` leaves that
+  property as it was, and a `set:` sets nothing;
+- sends null when it finds null, or is a literal null, unless the schema
+  the value goes into doesn't accept null there; then it leaves the
+  property out. That schema is the operation's request schema, the event's
+  data schema, the action's `response.schema`, or the field on the
+  machine's resource; where none is declared, null is sent. To clear a
+  property, write a literal null where it accepts null.
+
+A required property left out fails the schema, which names it. Data a
 client wrote, such as a composition's patch or a stored call, is sent as
 written.
+
+A value that's looked up rather than filled in, such as a `where:` in a
+[context binding](../concepts/behavioral-contract-dsl.md#context-bindings)
+or a `forEach`, or a guard's field or value, isn't left out, since leaving
+a condition out would match every record. In a binding, a missing field of
+`$object` (the record the action acts on) finds no record, and a missing
+field of `$this` (the current event or record) or of another binding
+matches null. In a `forEach`, a missing `$request` (request body) field
+skips the loop, and any other matches null.
 
 ### Reusable schemas
 
@@ -481,9 +469,9 @@ assigneeId:
     resource: Agent
 ```
 
-- Validation reports a uuid field ending in `Id` without `x-relationship`
-  (`fk-x-relationship-required`, `id-without-relationship`). A field marked
-  `x-derived` is exempt.
+- Validation reports a uuid field ending in `Id` without `x-relationship`,
+  `readOnly` ones included (`fk-x-relationship-required`). Only a field
+  marked `x-derived` is exempt.
 - Name the resource by the schema its endpoints return, as
   [Resource references](naming.md#resource-references) says. For a resource
   in another domain, add `domain:`. Validation warns when the resource isn't
@@ -516,7 +504,6 @@ subjectId:
     discriminator:
       propertyName: subjectType
       mapping:
-        comment: { resource: Comment }
         account: { resource: Account, domain: accounts }
         outside_record: External
 ```
@@ -525,12 +512,12 @@ subjectId:
 
 Some collections hold both records every deployment starts with, from a
 `*-config.yaml` file, and records created through the API. Each record's
-`source` field says which, so a client can leave out a delete it would be
-refused, without trying it first.
+`source` field says which, so a client knows a seeded record can't be
+deleted, and can hide its delete button, without trying the delete first.
 
 ### Catalog
 
-Every key of a config file other than its envelope (`$schema`, `version`,
+Every key of a config file other than its envelope (`$schema` and
 `domain`) is a catalog, and names the resource its entries are. The
 resource is found by name among the OpenAPI documents of the config's
 domain, never by the catalog's key or a collection name. Validation reports
@@ -589,8 +576,10 @@ running system; change it through the API, or with a data migration.
 ## Not built yet
 
 - Other paging styles: `pagination.style` values `cursor`, `page` and
-  `links`. Only `offset` works.
+  `links`. The build refuses them.
 - Other search styles: `search.style` values `filtered` and `post-search`.
-  Only `simple`, the `q` syntax above, works.
-- Other reference styles: `relationships.style` values `include` and
-  `embed`.
+  The build refuses them; use `simple`, the `q` syntax above.
+- Other reference styles: `relationships.style` values `include`, which
+  would send each related record once, in an `included` list beside the
+  response's own records, as JSON:API does, and `embed`, which would always
+  put the related records inside the response. The build refuses them.

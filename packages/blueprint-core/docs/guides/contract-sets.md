@@ -35,7 +35,7 @@ relationships:
 | Setting | Options | Default | Description |
 |-----|---------|---------|-------------|
 | `events.source` | a URL ending in `/` | none | Where the system's events are from: each event's CloudEvents `source` is this followed by its domain (`https://example.org/tickets`). Without it, an event's source is its domain alone (`/tickets`). Event types aren't changed. |
-| `relationships.style` | `links-only`, `expand` | relationships are left as written | Default style for every `x-relationship` without a style of its own. See [Relationship Configuration](overlay-guide.md#relationship-configuration). |
+| `relationships.style` | `links-only`, `expand` | relationships are left as written | Default style for every `x-relationship` without a style of its own. See [How the build writes a relationship](../conventions/extensions.md#how-the-build-writes-a-relationship). |
 | `casing` | `camelCase` | `camelCase` | How field names are written on the wire. |
 | `pagination.style` | `offset` | `offset` | How list endpoints page. |
 | `search.style` | `simple` | `simple` | How list endpoints take search criteria. |

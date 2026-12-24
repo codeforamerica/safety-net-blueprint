@@ -74,7 +74,7 @@ the contracts declare them. You walk the main path first, then each other
 situation, and can run any of them on its own.
 
 Each [domain](domains.md) also gets a Scenarios tab listing the scenarios that
-call its services, and a service's reference page links to them.
+call its services, and the domain's overview page links to each one.
 
 ## Writing one
 

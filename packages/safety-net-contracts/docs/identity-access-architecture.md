@@ -4,59 +4,36 @@ description: "Safety net's users, roles and claims, and the regulations they ans
 
 # Identity & Access
 
-Safety net's identity-access domain: the User Service, its users, roles and claims, how tokens
-live, and the regulations it answers to. How any blueprint API authenticates and authorizes
-callers is the framework's [Identity & Access](../../blueprint-core/docs/concepts/identity-access.md).
+Safety net's identity-access domain: the User Service, its users, roles and claims, and the
+regulations it answers to. How any blueprint API authenticates and authorizes callers is the
+framework's [Identity & Access](../../blueprint-core/docs/concepts/identity-access.md).
 
-## Three-layer auth model
+## How safety net callers sign in
+
+Safety net follows the arrangement in the framework's
+[Signing in to a deployment](../../blueprint-core/docs/concepts/identity-access.md#signing-in-to-a-deployment):
+the state's identity provider signs people in and issues a JSON Web Token (JWT), and the User
+Service in this domain supplies the claims it carries.
 
 ```
-┌──────────────┐         ┌─────────────────────────────────────────┐
-│   Frontend   │────────▶│         Identity Provider (IdP)         │
-│              │  login  │  Auth0, Okta, Keycloak, Cognito, etc.  │
-│  - Stores JWT│◀────────│  - Authenticates users (login, MFA)    │
-│  - Calls APIs│   JWT   │  - Calls User Service to enrich tokens │
-└──────┬───────┘         └──────────────────┬──────────────────────┘
-       │                                    │
-       │ GET /users/me                      │ GET /token/claims/{sub}
-       │ (ui + preferences)                 │ (at login time)
-       │                                    ▼
-       │                 ┌─────────────────────────────────────────┐
-       │                 │              User Service               │
-       │                 │  - Stores role and scope assignments   │
-       │                 │  - Provides claims for JWT enrichment  │
-       │                 └─────────────────────────────────────────┘
-       │
-       │ Authorization: Bearer <jwt>
-       ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                          Domain APIs                            │
-│  - Validate JWT signature                                       │
-│  - Read permissions from claims                                 │
-│  - Filter data by organizational scope                          │
-│  - No runtime calls to User Service                             │
-└─────────────────────────────────────────────────────────────────┘
+Frontend ──login──▶ Identity provider ──GET /token/claims/{sub}──▶ User Service
+   │                                                      (at sign-in: userId, roles, counties)
+   ├──GET /users/me──▶ User Service (ui and preferences for the frontend)
+   │
+   └──Authorization: Bearer JWT──▶ Domain APIs (check the token, read the caller from its claims)
 ```
 
-- **Identity Provider:** authenticates credentials (password, MFA,
-  certificates, or client credentials for a service account) and issues JWTs.
-- **User Service:** at login, the IdP calls `GET /token/claims/{sub}` for the
-  user's role, permissions and organizational scope, and embeds them in the
-  JWT. A service account signing in with client credentials skips this call.
-- **Domain APIs:** validate the JWT's signature and expiry and read the
-  caller from its claims. The sign-in overlay, `src/overlays/sign-in.yaml`,
-  maps the `userId`, `roles` and `counties` claims to the caller, so a state
-  machine guard's `actors` are checked against the caller's roles, and a
-  guard's condition can read `caller.counties` to limit staff to their
-  counties. The `permissions` in each role are there for an implementation
-  that checks them itself. No runtime calls to the IdP or the User Service.
+- **User Service:** at sign-in, the identity provider calls `GET /token/claims/{sub}` for the
+  user's id, roles and counties, and adds them to the JWT. A service account signing in with
+  client credentials skips this call. `GET /users/me` gives the frontend its `ui` and
+  `preferences`.
+- **Domain APIs:** the sign-in overlay, [`src/overlays/sign-in.yaml`](../src/overlays/sign-in.yaml),
+  maps the `userId`, `roles` and `counties` claims to the caller, so a state machine guard's
+  `actors` are checked against the caller's roles. The `permissions` in each role are there
+  for an implementation that checks them itself.
 
-A deployment can put a Backend-for-Frontend or API gateway between the
-frontend and domain APIs, for token enrichment and session management; the
-model works with or without one. States can substitute a component within a
-layer, such as the IdP vendor, without changing the others. A state not using
-JWT removes `/token/claims/{sub}` by overlay, and its domain APIs then need
-runtime authorization calls.
+A state not using JWTs removes `/token/claims/{sub}` by overlay, and its domain APIs then look
+the caller's roles up on each request.
 
 ## Entity model
 
@@ -118,50 +95,52 @@ state_admin
     └── partner_readonly
 
 applicant (separate hierarchy — self-service only)
+
+system (service accounts for background and service-to-service work)
 ```
 
 The hierarchy is conceptual; the User Service computes the `permissions` array for each role.
 States extend the `RoleType` enum via overlay to add state-specific roles.
 
-| Role | Permissions | Data scope |
+The table below is an example of permissions a User Service might compute. The contracts don't
+define permission strings, and the resources named are illustrations, not a list of the
+contracts' resources.
+
+| Role | Example permissions | Example data scope |
 |---|---|---|
-| `applicant` | applications:read/create/update, persons:read, households:read | Own records (by personId) |
-| `case_worker` | applications:*, persons:*, households:*, incomes:* | Assigned organizational unit(s) |
+| `applicant` | applications:read/create/update, persons:read | Own records (by personId) |
+| `case_worker` | applications:*, persons:*, incomes:* | Assigned organizational unit(s) |
 | `supervisor` | case_worker + applications:approve, persons:read:pii | Multiple organizational units |
 | `county_admin` | supervisor + users:create/update, applications:delete | Assigned organizational unit |
 | `state_admin` | All permissions | All organizational units |
 | `partner_readonly` | applications:read, persons:read | Per agreement |
+| `system` | What the service account's job needs | None |
 
 ### Organizational scoping
 
-Staff may be scoped by geography, program, or both. The base spec uses counties; states
+Staff may be scoped by geography, program, or both. The baseline uses counties; states
 customize via overlays.
 
-| Pattern | Example states | JWT claim |
-|---|---|---|
-| County-based | California, Texas | `counties: ["06001", "06013"]` |
-| District-based | — | `districts: ["D1", "D2"]` |
-| Region-based | — | `regions: ["central", "northern"]` |
-| Program-based | — | `programs: ["snap", "tanf"]` |
-| Hybrid | — | `counties: [...], programs: [...]` |
+**Not built yet:** filtering by scope. The sign-in overlay maps the `counties` claim to the
+caller, but no guard or query reads `caller.counties`, so nothing limits staff to their
+counties.
 
-## Authorization lifecycle
-
-### Token states
-
-| State | Description |
+| Pattern | JWT claim |
 |---|---|
-| `active` | Valid JWT within TTL; accepted by domain APIs |
-| `expired` | TTL elapsed (15–60 minutes); client must refresh or re-authenticate |
-| `revoked` | Force-invalidated due to role change or deactivation; next validation fails |
+| County-based | `counties: ["06001", "06013"]` |
+| District-based | `districts: ["D1", "D2"]` |
+| Region-based | `regions: ["central", "northern"]` |
+| Program-based | `programs: ["snap", "tanf"]` |
+| Hybrid | `counties: [...], programs: [...]` |
 
-### Key transitions
+## Token lifetime
 
-- **Login → active** — IdP authenticates, User Service provides claims, JWT issued with
-  configured TTL.
-- **TTL elapsed → expired** — Client presents refresh token or re-authenticates.
-- **Role change → revoked** — User Service flags the change; subsequent API calls fail,
-  requiring re-authentication. Short TTL bounds the exposure window.
+A token carries the user's roles and counties as they were at sign-in, so a change takes effect
+when the user next gets a token. Keep token lifetimes short; see
+[Signing in to a deployment](../../blueprint-core/docs/concepts/identity-access.md#signing-in-to-a-deployment).
+
+**Not built yet:** revoking a token. The User Service has no way to mark a token revoked when a
+user's roles change or the user is deactivated.
 
 ## Regulatory requirements
 
@@ -177,19 +156,18 @@ eligibility) must meet IRS Pub. 1075 safeguard requirements:
 | Audit log retention | 7 years minimum for all records involving FTI access |
 | Weekly log review | Audit logs must be reviewed weekly |
 
-Events about FTI data must carry both `authid` and `authtype`, the framework's
-[event actor provenance](../../blueprint-core/docs/concepts/identity-access.md#event-actor-provenance).
+What events about FTI must carry is in [Compliance](concepts/compliance.md#data-classifications).
 
 The User Service provides unique user identification. States must implement audit log archival
 independently — see [Compliance capabilities](#compliance-capabilities).
 
-### NIST SP 800-53 / FedRAMP
+### NIST SP 800-53
 
 | Control | Requirement |
 |---|---|
-| AC-2 | Unique user identification in all audit logs |
+| AC-2 (Account Management) | Accounts are individually assigned, approved and reviewed |
+| IA-2 (Identification and Authentication) | Each user is uniquely identified and authenticated |
 | AU-2 / AU-3 | Audit records must include: user identity, event type, time, outcome |
-| OAuth 2.0 | Required for API authentication under FedRAMP baseline |
 
 ## Customization
 
@@ -208,24 +186,27 @@ States can override the following via overlay, beside what the framework allows 
 
 | Artifact | File |
 |---|---|
-| User Service API | `packages/safety-net-contracts/src/domains/identity-access/users-openapi.yaml` |
-| Identity-access domain schemas | `packages/safety-net-contracts/src/domains/identity-access/identity-access-schema.yaml` |
-| JWT claim schemas (`BackendAuthContext`, `JwtClaims`, `FrontendAuthContext`, `Role`) | `packages/safety-net-contracts/src/domains/identity-access/identity-access-schema.yaml` |
+| User Service API | [`users-openapi.yaml`](../src/domains/identity-access/users-openapi.yaml) |
+| Identity-access domain schemas | [`identity-access-schema.yaml`](../src/domains/identity-access/identity-access-schema.yaml) |
+| JWT claim schemas (`BackendAuthContext`, `JwtClaims`, `FrontendAuthContext`, `Role`) | [`identity-access-schema.yaml`](../src/domains/identity-access/identity-access-schema.yaml) |
+| Sign-in overlay | [`sign-in.yaml`](../src/overlays/sign-in.yaml) |
 
 ## Out of scope
 
+Staff are Users in this domain. Data about them as workers is planned in Case Management.
+
 | Capability | Domain | Notes |
 |---|---|---|
-| CaseWorker operational data (skills, team, workload) | Workflow | Owned by the Workflow domain |
-| Person identity (name, SSN, contact details) | Intake | Owned by the Intake domain |
+| Worker data (skills, team, office, caseload) | Case Management | Planned; see [Case Management](case-management-architecture.md) |
+| Person identity (name, SSN, contact details) | Client Management | See [Client Management](client-management-architecture.md) |
 | Work assignments and task routing | Workflow | Owned by the Workflow domain |
-| Policy decision engines (OPA, Cedar) | State extension | Baseline JWT model covers standard needs; states may adopt a PDP via overlay |
+| Policy decision engines (OPA, Cedar) | State extension | Baseline JWT model covers standard needs; states may adopt a policy decision point (PDP), a separate service that answers access questions, via overlay |
 
 ## Compliance capabilities
 
 | Capability | Industry standard | Blueprint status |
 |---|---|---|
-| Audit log retention (7-year FTI) | Enterprise platforms delegate log archival to SIEM or cloud storage | **Adapter layer** — states handling FTI configure external archival at their IdP/infrastructure layer |
+| Audit log retention (7-year FTI) | Enterprise platforms delegate log archival to a security information and event management (SIEM) system or cloud storage | **Adapter layer** — states handling FTI configure external archival at their IdP/infrastructure layer |
 | Immediate token revocation | All major platforms support token blocklists or session invalidation | **Adapter layer** — JWT TTL bounds the exposure window (15–60 min); states requiring immediate revocation implement a blocklist or switch to session auth via overlay |
 | MFA policy enforcement | All major platforms delegate MFA policy to the IdP | **Adapter layer** — IdP responsibility; baseline contracts have no opinion on MFA policy |
 

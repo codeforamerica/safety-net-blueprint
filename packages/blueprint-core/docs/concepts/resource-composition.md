@@ -129,16 +129,16 @@ Which elements matter for a given use, as recorded in
 ### Promoting fields: `flatten`
 
 `flatten: true` drops an include's key and puts its fields directly on the
-parent. For a collection, the first matching record is used, so `bind` or
-`filter` is required. Where a field's name is already on the parent, the
-parent's own value stays. A flattened node has no key to put links on, so
-`flatten` and `links` can't both be set.
+parent. For a collection, the first matching record is used, so validation
+requires `bind` or `filter` beside it. Where a field's name is already on the
+parent, the parent's own value stays. A flattened node has no key to put
+links on, so validation refuses `flatten` and `links` together.
 
 ### Links
 
 `links: true` on a node adds `_links.self` to each record, its URL at its own
 endpoint, so a client knows where to write a change. Validation checks that
-the resource has a GET endpoint for it. Links don't carry down to includes:
+the resource has a GET by id for the link to point to. Links don't carry down to includes:
 each node opts in.
 
 `parentLink: true` on the `endpoint` is different: it adds
@@ -283,10 +283,30 @@ A change can add a record under an id the client chooses, and another change
 in the same patch can refer to it; removing a record deletes it through its
 delete operation, along with records that refer to it where their
 [x-relationship](../conventions/extensions.md#x-relationship) says to cascade,
-and is otherwise refused. Errors
-follow [RFC 5789](https://www.rfc-editor.org/rfc/rfc5789): a body that isn't
-a JSON Patch, or data that changed since it was read, is refused before
-anything is saved.
+and is otherwise refused.
+
+**Errors.** They follow [RFC 5789](https://www.rfc-editor.org/rfc/rfc5789),
+and nothing is saved:
+
+- `400`: the body isn't a JSON Patch.
+- `403`: a change's own operation doesn't let the caller make it.
+- `409`: the data changed since it was read: a `test` operation failed, or a
+  record's state refuses its change.
+- `415`: the body isn't `application/json-patch+json`.
+- `422`: the patch can't be applied: a path names nothing in the document,
+  or a change's own operation refuses it, such as one to a `readOnly` field.
+
+**Detecting changes since a read.** Put a `test` operation before the
+changes, with the value the client read. If the value is different now, the
+patch is refused with `409` and nothing is saved, so the client can read the
+document again rather than overwrite someone else's change:
+
+```json
+[
+  { "op": "test", "path": "/items/i-1/quantity", "value": 2 },
+  { "op": "replace", "path": "/items/i-1/quantity", "value": 3 }
+]
+```
 
 ## Overlay extensibility
 

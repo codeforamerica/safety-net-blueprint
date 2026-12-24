@@ -90,6 +90,6 @@ Validation resolves `$ref`s against the loaded set rather than reading files on 
 ## References
 
 - [Build and Release](../../blueprint-core/docs/concepts/build-and-release.md) — what the build and release do
-- [Validation Guide](validation.md) — every check, and how to fix what it reports
+- [Validation Guide](validation.md) — the main checks, and how to fix what they report
 - [CI/CD for Backend](ci-cd-backend.md) — running the pipeline in CI
 - [AJV documentation](https://ajv.js.org/) — JSON Schema validator

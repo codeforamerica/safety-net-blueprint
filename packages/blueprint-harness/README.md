@@ -8,23 +8,23 @@ This is a private, internal package. It is not published to npm.
 
 A test contract set: a complete sample system, used as the shared test fixture across the blueprint's framework packages (`blueprint-cli`, `blueprint-explorer`, `blueprint-mock-server`, `blueprint-rules-engine` and the rest). Its contracts are shaped like a government benefits program, but they're fictional and exist only to test the tools. For contracts meant to be used, see the [safety net contracts](../safety-net-contracts/README.md).
 
-`contracts/domains/` has the harness's own eligibility domain, and files the set adds to other domains: entries for the decision-support and transcription packages' registries, transcription annotations and sample records, and a checklist for intake. Intake comes from a contract package, in `packages/intake/`, which uses two others: document management, in `packages/document-management/`, and the platform registries of policies and patterns that intake and eligibility both cite, in `packages/registries/`. The set also depends on the decision-support and transcription packages.
+`contracts/domains/` has the harness's own eligibility domain, and files the set adds to other domains: entries for the decision-support and transcription packages' registries, transcription annotations and sample records, and a checklist for intake. Intake comes from a contract package, in `packages/intake/`, which uses three others: document management, in `packages/document-management/`, the platform registries of policies and patterns that intake and eligibility both cite, in `packages/registries/`, and the decision-support package. The set also depends on the decision-support and transcription packages.
 
 | Directory | Contents |
 |-----------|----------|
-| `blueprint.yaml` | The contract set's `sources` and settings, the Explorer's and intake's among them |
+| `blueprint.yaml` | The contract set's `sources` and settings, the Explorer's, transcription's and intake's among them |
 | `contracts/` | Source contract files — the inputs that tooling packages process |
-| `packages/intake/` | A contract package the set uses, which uses the next two (see [Contract packages](#contract-packages)) |
+| `packages/intake/` | A contract package the set uses, which uses the next two and the decision-support package (see [Contract packages](#contract-packages)) |
 | `packages/document-management/` | A contract package the set uses (see [Contract packages](#contract-packages)) |
 | `packages/registries/` | A contract package of the platform `policies` and `patterns` registries intake and eligibility cite (see [Contract packages](#contract-packages)) |
 | `environments/` | A folder for each environment, which its release applies or carries. Each has its `.env` and `portal.yaml`; dev-browser and dev-browser-hybrid have a `routing.yaml`; dev-browser-hybrid has an overlay, `sign-in.yaml` |
 | `adapters/` | The adapters environments' routing names, shared by the environments that use them |
-| `explorer/` | The Explorer's pages, which its settings name, and the sample audio transcription's settings name (`playground.sample`); not generated |
+| `explorer/` | The Explorer's pages, which its settings name, and the sample audio that transcription's settings name (`playground.sample`); not generated. The one page, `pages/fake-sign-in.html`, is the stand-in sign-in page dev-browser-hybrid signs in through: it signs in anyone, by any name and role, so signing in can be tried with nothing running |
 | `generated/build/` | The build, produced by `blueprint-build`, with the Explorer's site in `dist/@codeforamerica/blueprint-explorer/`: the documentation, before any environment |
 | `generated/release/NAME/` | The build released for each environment, with its config in `config/`. dev-localhost's, with no overlay and the mock server's addresses on this machine, is what the clients, the Postman collection, the schemas and the mock server's tests come from |
 | `generated/portal/` | The Explorer's portal: the build's site with each environment's release, put together by `blueprint-portal`. Compare it with the build's site to see what the portal adds |
 | `generated/bundled/` | The build with every `$ref` inlined, by `blueprint-dereference` |
-| `generated/clients/` | TypeScript clients produced by `blueprint-cli generate-ts-clients` |
+| `generated/clients/` | TypeScript clients produced by `blueprint-generate-ts-clients` |
 | `generated/contracts.json` | The dev-localhost release as one artifact, which the mock server's tests boot from |
 | `generated/postman/`, `generated/schemas/` | A Postman collection, exported JSON Schemas |
 
@@ -36,7 +36,7 @@ Tests in every package name these folders through [`paths.js`](paths.js) rather 
 
 `packages/registries/` is another, with `url: https://contracts.codeforamerica.org/harness/registries/`: the program policies and contract patterns intake and eligibility both cite, as platform registry files. Each names the platform as its domain, so a domain that cites one depends on the platform.
 
-`packages/intake/`, with `url: https://contracts.codeforamerica.org/harness/intake/`, is a domain that builds on others: its `package.json` lists document management, the registries package and `blueprint-core` in `peerDependencies`, and refers to their files by URL. Eligibility, still in the harness's own set, uses intake as intake publishes it: it reacts to intake's events and links to its records. The schemas only intake uses, such as `Household`, are in `packages/intake/contracts/schemas/`.
+`packages/intake/`, with `url: https://contracts.codeforamerica.org/harness/intake/`, is a domain that builds on others: its `package.json` lists document management, the registries package, the decision-support package and `blueprint-core` in `peerDependencies`, and refers to their files by URL. Eligibility, still in the harness's own set, uses intake as intake publishes it: it reacts to intake's events and links to its records. The schemas only intake uses, such as `Household`, are in `packages/intake/contracts/schemas/`.
 
 See [Contract Packages](../blueprint-core/docs/guides/contract-packages.md).
 
@@ -77,6 +77,10 @@ When you add a feature to a framework package, add a contract here that exercise
 - Action steps: `set` (record timestamps) and `emit` (fire domain events)
 - Procedures that evaluate a ruleset and propose decision-support suggestions, with `call`, `evaluate`, `forEach` and `catch`, on the `Interview` machine
 - An actor guard: `withdraw` is limited to `applicant` and `case_worker`, so a caller without either gets a 403. The framework-features scenario never calls it, so it runs with no roles
+
+**[`contracts/domains/eligibility/eligibility-state-machine.yaml`](contracts/domains/eligibility/eligibility-state-machine.yaml)**
+- A `Determination` machine in the set's own domain, with a guard on a CEL condition over the record's decisions (`allProgramsResolved`) and an action, `complete`, that emits an event eligibility's metrics count
+- A subscription across domains: on intake's `intake.application.submitted` event, a `call` step creates a determination for the application, the event's subject (`$this.subject`)
 
 ### SLA types
 
@@ -165,10 +169,21 @@ Each overlay names what it changes: a domain with `x-domain`, or one file with t
 **[`contracts/overlays/state-overlay.yaml`](contracts/overlays/state-overlay.yaml)**
 - Names its domain, `x-domain: intake`, and adds a `countyCode` field to `ApplicationWritable`, a sort field for it on the applications list, and its annotation: a field of the set's own, which intake itself doesn't know
 
+### Mock data
+
+**[`packages/intake/contracts/intake-mock-data.yaml`](packages/intake/contracts/intake-mock-data.yaml)**, **[`contracts/domains/eligibility/eligibility-mock-data.yaml`](contracts/domains/eligibility/eligibility-mock-data.yaml)** and **[`contracts/domains/transcription/transcription-transcripts-mock-data.yaml`](contracts/domains/transcription/transcription-transcripts-mock-data.yaml)**
+- The records the mock starts with (see the mock server's [seed data](../blueprint-mock-server/docs/mock-server.md#seed-data)), each keyed by the schema it is an example of, such as `ApplicationExample1`
+- A determination's `applicationId` names intake's sample application, so the relationship across domains resolves on a read
+- Two transcripts: an interview being recorded, with a few lines, a dropped connection and a pause, and a closed typed chat with no transcription service
+
 ### Registries the packages leave empty
 
 **[`contracts/domains/transcription/transcription-registry-transcript-subjects.yaml`](contracts/domains/transcription/transcription-registry-transcript-subjects.yaml)**, and decision support's **[`suggestion-authors`](contracts/domains/decision-support/decision-support-registry-suggestion-authors.yaml)**, **[`suggestion-categories`](contracts/domains/decision-support/decision-support-registry-suggestion-categories.yaml)** and **[`suggestion-evidence-sources`](contracts/domains/decision-support/decision-support-registry-suggestion-evidence-sources.yaml)**
 - What the transcription and decision-support packages' references may name in the harness: registries those packages leave empty, which the harness adds to as intake does (`packages/intake/contracts/intake-registry-suggestion-*.yaml`), each entry saying which resource it is, or for a category, which kind of record it's about
+
+**[`contracts/domains/transcription/transcription-transcripts-registry-transcription-services.yaml`](contracts/domains/transcription/transcription-transcripts-registry-transcription-services.yaml)**
+- Adds an entry to a registry the transcription package fills itself: `fake-secured`, a fake service behind sign-in, so the harness can show signing in without naming a real service. Its entries combine with the package's own
+- The `fake-secured` profile uses it (`contracts/overlays/transcription-profiles.yaml`), and dev-browser-hybrid's routing answers its adapter's operations with [`adapters/fake-secured.js`](adapters/fake-secured.js), which sends a few set lines
 
 ### Policies
 

@@ -30,7 +30,7 @@ npm init -y
 
 ```bash
 npm install --save-exact @codeforamerica/blueprint-safety-net-contracts
-npm install @codeforamerica/blueprint-cli @codeforamerica/blueprint-mock-server
+npm install @codeforamerica/blueprint-cli@^0.7.0 @codeforamerica/blueprint-mock-server
 ```
 
 `--save-exact` pins the contracts to one version, so you choose when to take changes to them. See [Updating to a new version](#updating-to-a-new-version).
@@ -50,6 +50,12 @@ my-contracts/
   package.json
 ```
 
+Create the folders you need now; `overlays/` must exist before the first build, even while it's empty:
+
+```bash
+mkdir -p overlays environments
+```
+
 `npm install` listed the Safety Net Contracts in your `package.json`'s dependencies; that's how the build finds them. Your `blueprint.yaml` says where your own contracts are and holds your [settings](../../../blueprint-core/docs/guides/contract-sets.md#settings):
 
 ```yaml
@@ -59,7 +65,7 @@ sources: [src]
 
 You don't need to create `src/` until you have contracts of your own: the build works without it.
 
-An environment's file gives a value for each `${VAR}` in the contracts, such as each domain's address. The package doesn't include its env files, so copy [dev-localhost.env](../../environments/dev-localhost.env) from `packages/safety-net-contracts/environments/` in [this repository](https://github.com/codeforamerica/safety-net-blueprint): it points each domain at the mock server on `localhost:1080`. For another environment, such as `production.env`, start from the same names. Releasing with a value missing stops with an error that lists every `${VAR}` without one.
+An environment's file gives a value for each `${VAR}` in the contracts, such as each domain's address. The package doesn't include its env files, so copy `dev-localhost.env` from `packages/safety-net-contracts/environments/` in [this repository](https://github.com/codeforamerica/safety-net-blueprint), at the tag for the version you installed, `@codeforamerica/blueprint-safety-net-contracts@VERSION`: it points each domain at the mock server on `localhost:1080`. The copy on `main` can name domains your version doesn't have, or miss ones it does. For another environment, such as `production.env`, start from the same names. Releasing with a value missing stops with an error that lists every `${VAR}` without one.
 
 Add `build/` and `release/` to `.gitignore`:
 
@@ -85,7 +91,23 @@ release/
 
 The build is given your `blueprint.yaml`, and `--overlay` gives only your overlays. The package's own overlays, which add its roles and without which its contracts don't validate, are applied by the build itself, before yours. See [Contract Packages](../../../blueprint-core/docs/guides/contract-packages.md).
 
+`npm run verify` reports `sort-without-x-sortable` warnings on intake's review views; they're expected.
+
 A release is named for its env file, so `dev-localhost.env` is released into `release/dev-localhost/`. An environment can also have an overlay that changes how its callers sign in (`--env-overlay`), and a routing file saying where its calls go when something other than the mock answers some (`--routing`). Run `npx blueprint-release --help` for every flag.
+
+## Calling the mock
+
+`npm run mock:start` serves every domain at `http://localhost:1080`. Reading needs no caller. An action, such as claiming a task, needs to know who is calling: send the caller's id in `X-Caller-Id` and their roles in `X-Caller-Roles` (see the mock server's [caller context](../../../blueprint-mock-server/docs/mock-server.md#caller-context)). With the package's example data:
+
+```bash
+curl http://localhost:1080/workflow/tasks/00000009-0000-4000-8000-000000000001
+
+curl -X POST http://localhost:1080/workflow/tasks/00000009-0000-4000-8000-000000000001/claim \
+  -H "X-Caller-Id: 00000002-0000-4000-8000-000000000001" \
+  -H "X-Caller-Roles: case_worker"
+```
+
+A caller without a role the action allows is refused with `403`.
 
 ## Overlay authoring
 
@@ -138,7 +160,7 @@ The mock runs the local release, for `dev-localhost`, whose env file gives the m
 The Explorer makes visual and reference documentation of your contracts: state machine docs, event catalog, API reference, data dictionaries, and more. It's a contract package: list it in your `devDependencies`, and every build has its site:
 
 ```bash
-npm install --save-dev @codeforamerica/blueprint-explorer
+npm install --save-dev @codeforamerica/blueprint-explorer@^0.4.0
 npm run build    # the site is in build/dist/@codeforamerica/blueprint-explorer/
 ```
 
@@ -162,7 +184,7 @@ To try the contracts in the browser too, put the site together with your release
 npm run release:local && npm run portal
 ```
 
-Either is a set of static HTML files that can be published alongside your contracts. See the [Explorer's README](../../../blueprint-explorer/README.md) for its settings and environments.
+Either is a set of static HTML files that can be published alongside your contracts. See the Explorer's [settings](../../../blueprint-explorer/docs/guides/explorer-settings.md) and [portal](../../../blueprint-explorer/docs/guides/explorer-portal.md) guides for its settings and environments.
 
 ## Updating to a new version
 

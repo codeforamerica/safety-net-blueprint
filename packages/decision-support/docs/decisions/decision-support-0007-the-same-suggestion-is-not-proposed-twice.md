@@ -19,7 +19,7 @@ sees one twice, or one already turned down.
   not what identifies an informing suggestion.
 - Personal values should not be readable from whatever is kept to compare.
 - A model chooses a new id for each record it proposes, every time it reads, so
-  the same new member comes with a different id each time.
+  the same new order comes with a different id each time.
 - Headers say how a request is sent, not what it changes.
 
 ## Considered Options
@@ -31,10 +31,10 @@ sees one twice, or one already turned down.
   in each category's registry entry.
 - **(C) ✓** A proposed change is identified by its call: the operation, its
   path and query parameters, and its body. In a patch, the ids of records it
-  creates are read in their order of appearance, so the same new member under a
+  creates are read in their order of appearance, so the same new order under a
   fresh id matches. An informing suggestion is identified by its subject, the
   field within it, and its category — or, with no category, its message. A
-  proposal matching one still open, or one dismissed, is refused. The
+  proposal matching one still open, or one dismissed, is rejected. The
   comparison is a keyed hash of those values, normalized, so they cannot be
   read back from it.
 

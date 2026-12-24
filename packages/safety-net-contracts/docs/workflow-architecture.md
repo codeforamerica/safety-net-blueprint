@@ -4,7 +4,7 @@ description: "Caseworker tasks: how they're created, assigned, tracked against d
 
 # Workflow Domain
 
-The Workflow domain manages the lifecycle of caseworker tasks — the discrete units of work generated during benefits processing. This document covers the domain model, task lifecycle, SLA tracking, domain events, and the design decisions behind them. Systems compared: Atlassian Jira Service Management (JSM), ServiceNow, IBM Cúram, Salesforce Government Cloud, Pegasystems (Pega), Appian, Camunda, WS-HumanTask. Regulatory standards: 7 CFR Part 273 (SNAP), 42 CFR Part 435 (Medicaid/MAGI).
+The Workflow domain manages the lifecycle of caseworker tasks — the discrete units of work generated during benefits processing. This document covers the domain model, task lifecycle, SLA (service-level agreement: here, a deadline a task is tracked against) tracking, domain events, and the design decisions behind them. Systems compared: Atlassian Jira Service Management (JSM), ServiceNow, IBM Cúram, Salesforce Government Cloud, Pegasystems (Pega), Appian, Camunda, WS-HumanTask. Regulatory standards: 7 CFR Part 273 (SNAP), 42 CFR Part 435 (Medicaid/MAGI).
 
 ## Overview
 
@@ -18,11 +18,11 @@ The primary object is the **Task** — a unit of work assigned to a caseworker, 
 2. The task is routed to a queue. The baseline routes on the programs applied for: a SNAP-only application goes to `snap-intake`, anything else to `general-intake`. States replace the routing procedure to route on geography, workload or their own rules.
 3. A caseworker claims the task from the queue and begins active work. Intake reacts to the claim by opening the application for review and creating its interview record.
 4. The caseworker reviews submitted data, conducts required interviews, and requests and reviews documents.
-5. If the caseworker is waiting for a client response or a third-party verification result, the task enters a waiting state. Client-caused delays are excluded from the agency's processing clock under federal regulations. (7 CFR § 273.2)
-6. For SNAP, the agency must determine within 1 business day whether the household qualifies for the 7-day expedited track. (7 CFR § 273.2(i)) When eligibility screening finds that it does (`eligibility.determination.expedited`), workflow sets `isExpedited` on the review task, which raises its `priority` to 1. The task's SLA types don't change: they're fixed when the task is created.
+5. If the caseworker is waiting for a client response or a third-party verification result, the task enters a waiting state. Every baseline SLA type pauses its deadline in both waiting states, whether the client or a third party is the one being waited on.
+6. For SNAP, the agency must identify households that qualify for the 7-day expedited track when they apply (7 CFR § 273.2(i)(2)); a deadline for screening, such as one business day, is a state's choice. When eligibility screening finds that it does (`eligibility.determination.expedited`), workflow sets `isExpedited` on the review task, which raises its `priority` to 1. The task's SLA types don't change: they're fixed when the task is created.
 7. When a deadline approaches or supervisor involvement is needed, the task is escalated, by a person or by a timer. Escalation does not pause the regulatory clock — the deadline continues running.
-8. When a determination needs supervisor sign-off (`intake.application.approval_needed`), the review task moves to `pending_review` and workflow creates a `determination_approval` task for a supervisor. If the supervisor rejects the determination, the review task returns to the caseworker. (7 CFR Part 275)
-9. When intake closes the application, workflow approves the review task if it's `pending_review`, completes it if it's `in_progress`, or cancels it if it's still `pending`, and completes any `determination_approval` task. Completing a task emits `workflow.task.completed`. Not built yet: a domain that reacts to it.
+8. When a determination needs supervisor sign-off (`intake.application.approval_needed`), the review task moves to `pending_review` and workflow creates a `determination_approval` task for a supervisor. The approval task is routed like any other, to `snap-intake` or `general-intake`, and a caseworker as well as a supervisor can claim it. If the supervisor rejects the determination, the review task returns to the caseworker.
+9. When intake closes the application, workflow approves the review task if it's `pending_review`, completes it if it's `in_progress`, or cancels it if it's still `pending`, and completes any `determination_approval` task. Completing a task emits `workflow.task.completed`. Not built yet: a domain that reacts to it, and completing an approval task no one has claimed: `complete` works only from `in_progress`, so the call is refused and the task stays `pending`.
 
 ## Regulatory requirements
 
@@ -33,13 +33,13 @@ Federal law sets maximum processing timelines that begin at application receipt,
 | Program | Deadline | Citation | Notes |
 |---|---|---|---|
 | SNAP standard | 30 calendar days | 7 CFR § 273.2(g)(1) | From application receipt date |
-| SNAP expedited | 7 calendar days | 7 CFR § 273.2(i) | For households meeting expedited criteria |
-| Medicaid standard | 45 calendar days | 42 CFR § 435.912 | From application receipt date |
-| Medicaid disability | 90 calendar days | 42 CFR § 435.912(b) | When a disability determination is required |
+| SNAP expedited | 7 calendar days | 7 CFR § 273.2(i)(3) | For households meeting expedited criteria |
+| Medicaid standard | 45 calendar days | 42 CFR § 435.912(c)(3) | From application receipt date |
+| Medicaid disability | 90 calendar days | 42 CFR § 435.912(c)(3) | When the applicant applies on the basis of disability |
 
 ### Quality control requirements
 
-SNAP requires federal quality control audits that review a sample of cases each year. Determinations must be documented and, in many states, supervisor-reviewed before finalization. (7 CFR § 275) Medicaid has a parallel QC framework. (42 CFR Part 431, Subpart F) The workflow domain supports structured supervisor sign-off as a first-class lifecycle state to satisfy these requirements.
+SNAP's quality control reviews a sample of cases each year (7 CFR Part 275), and Medicaid has a parallel quality control program (42 CFR Part 431, Subpart P). Neither prescribes an approval workflow; many states have supervisors review determinations before they're final. The workflow domain supports that review as a lifecycle state, `pending_review`, and keeps each step as an event a reviewer can read back.
 
 ## Entity model
 
@@ -67,13 +67,13 @@ All major platforms have an equivalent task/work item concept with explicit owne
 
 ### Queue
 
-A queue is a named pool of tasks, typically organized by program type, team, or skill level. The `assignToQueue` procedure sets a task's `queueId` when the task is created, released, de-escalated or reopened, and again when its `programType` or `queueId` changes. Supervisors can move a task to another queue with `assign`.
+A queue is a named pool of tasks, typically organized by program type, team, or skill level. The `assignToQueue` procedure sets a task's `queueId` when the task is created, released, de-escalated or reopened, and again when its `programType` or `queueId` changes through PATCH. Because it runs on a `queueId` change, a `queueId` set by PATCH is replaced by the routing rule's choice. Supervisors can move a task to another queue with `assign`, whose change the routing doesn't undo.
 
 Key fields:
 - `name` — logical identifier used by routing rules (e.g., `snap-intake`, `general-intake`)
 - `description` — what the queue is for
 
-Workers are not members of a queue: a task belongs to a queue, and any caseworker can claim it. The baseline queues, `snap-intake` and `general-intake`, are deployment-time configuration in `workflow-config.yaml`, not runtime data. See [Decision 19](decisions/workflow-0019-queue-definitions-in-workflow-configyaml.md).
+Workers are not members of a queue: a task belongs to a queue, and any caseworker can claim it. The baseline queues, `snap-intake` and `general-intake`, are deployment-time configuration in `workflow-config.yaml`. The API also has `createQueue`, `updateQueue` and `deleteQueue` for queues added or changed at runtime. See [Decision 19](decisions/workflow-0019-queue-definitions-in-workflow-configyaml.md).
 
 ### SLA types
 
@@ -102,7 +102,7 @@ Operational metrics give supervisors visibility into queue health, team performa
 |---|---|
 | `pending` | In queue awaiting caseworker claim |
 | `in_progress` | Claimed; actively being worked |
-| `awaiting_client` | Waiting for client response; federal regulations exclude this time from the agency's deadline. See [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
+| `awaiting_client` | Waiting for client response; the baseline SLA types pause while a task is here. See [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
 | `awaiting_verification` | Waiting for a third-party verification result. See [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
 | `escalated` | Elevated for supervisor attention; agency deadline continues running |
 | `pending_review` | Submitted for supervisor sign-off before completion. See [Decision 3](decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.md) |
@@ -126,7 +126,7 @@ Each SLA type says when its deadline pauses and completes: every workflow SLA ty
 - **`approve`**: `pending_review` → `completed` — supervisor or system approves, recording the outcome
 - **`return-to-worker`**: `pending_review` → `in_progress` — supervisor or system returns the task for revision; it stays with the same caseworker
 - **`complete`**: `in_progress` → `completed` — the assigned worker, or the system, marks work done without supervisor review; can create a follow-up task for the same subject in the same queue
-- **`cancel`**: `pending` | `in_progress` | `escalated` → `cancelled` — supervisor or system; see [Decision 5](decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.md)
+- **`cancel`**: `pending` | `in_progress` | `escalated` → `cancelled` — supervisor or system; see [Decision 22](decisions/workflow-0022-supervisors-and-the-system-can-cancel.md)
 - **`auto-cancel`**: `awaiting_client` → `cancelled` — system only, when the client timeout fires; the reason is `client_unresponsive`
 - **`reopen`**: `cancelled` → `pending` — supervisor reinstates; clears `cancelledAt`, then re-routes and re-prioritizes the task
 - **`assign`**: any state but `completed` and `cancelled`, no state change — supervisor assigns the task to a caseworker and can move it to another queue
@@ -138,7 +138,7 @@ The state machine schedules five [timers](../../blueprint-core/docs/concepts/tim
 
 | Timer | Scheduled | Fires | Then |
 |---|---|---|---|
-| `creation_deadline` | On create | 72 business hours later | `sla-escalate` with reason `deadline_exceeded` |
+| `creation_deadline` | On create | 72 business hours later | `sla-escalate` with reason `deadline_exceeded`; claiming the task doesn't cancel it |
 | `sla_warning` | On create and on resume, and when `slaDeadline` changes, if the task has an `slaDeadline` | 48 hours before `slaDeadline` | `sla-escalate` with reason `sla_deadline_approaching` |
 | `sla_breach` | Same as `sla_warning` | At `slaDeadline` | `sla-escalate` with reason `sla_deadline_exceeded` |
 | `client_timeout` | On `await-client` | 30 calendar days later | `auto-cancel` |
@@ -166,7 +166,7 @@ Each task carries one `slaInfo` record per applicable SLA type. The baseline typ
 
 ## Domain events
 
-Every action emits an immutable domain event. Events are the audit trail required by federal QC regulations and the integration surface for cross-domain coordination — other domains subscribe to workflow events rather than polling task state. See [Decision 15](decisions/workflow-0015-the-audit-trail-is-immutable.md).
+Every action emits an immutable domain event. Events are the task's [audit trail](../../blueprint-core/docs/patterns/audit-trail.md), which quality control reviews and fair hearings can read, and the integration surface for cross-domain coordination — other domains subscribe to workflow events rather than polling task state. See [Decision 15](decisions/workflow-0015-the-audit-trail-is-immutable.md).
 
 ### Event catalog
 
@@ -213,9 +213,9 @@ Intake subscribes only to `claimed`. Not built yet: case management and communic
 |---|---|---|
 | 1 | [Task state is explicit, not derived](decisions/workflow-0001-task-state-is-explicit-not-derived.md) | State is a first-class stored field, changed only via named transitions |
 | 2 | [`awaiting_client` and `awaiting_verification` as separate states](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) | Federal regulations treat client-caused and agency-caused delays differently |
-| 3 | [`pending_review` as dedicated supervisor sign-off state](decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.md) | QC regulations require structured approval before determination |
+| 3 | [`pending_review` as dedicated supervisor sign-off state](decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.md) | Many states require supervisor sign-off before a determination is final |
 | 4 | [`calendarType` is explicit per timer transition](decisions/workflow-0004-calendartype-is-explicit-per-timer-transition.md) | Regulatory deadlines are calendar days; staffing SLAs are business hours — conflating them produces incorrect enforcement |
-| 5 | [`cancel` is supervisor-only; no `notify` effect](decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.md) | Cancellation has federal reporting implications; notification is a consumer concern. The contracts also let the system cancel. |
+| 5 | [`cancel` is supervisor-only; no `notify` effect](decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.md) | Cancellation has federal reporting implications; notification is a consumer concern. Superseded by Decision 22. |
 | 6 | [Automated verification uses a dedicated system-triggered transition](decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.md) | Keeps automated callbacks distinguishable from human actions in the audit trail. Superseded by Decision 21. |
 | 7 | [Guards on `taskType` enable multiple lifecycles per state machine](decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.md) | One API surface and shared infrastructure serving multiple task types |
 | 8 | [Routing and priority procedures are independently replaceable](decisions/workflow-0008-routing-and-priority-procedures-are-independently-replaceable.md) | Routing logic varies significantly across states |
@@ -232,6 +232,7 @@ Intake subscribes only to `claimed`. Not built yet: case management and communic
 | 19 | [Queue definitions in `workflow-config.yaml`](decisions/workflow-0019-queue-definitions-in-workflow-configyaml.md) | Queues are deployment-time configuration, not runtime data |
 | 20 | [Deadlines pause and complete through SLA types](decisions/workflow-0020-deadlines-pause-and-complete-through-sla-types.md) | Each SLA type says when its deadline pauses and completes; states carry no clock setting |
 | 21 | [Automated resume sends the same resumed event](decisions/workflow-0021-automated-resume-sends-the-same-resumed-event.md) | `auto-resume` is the system's own action and sends `workflow.task.resumed`, like `resume`; the event's `authtype` and `causationid` tell them apart |
+| 22 | [Supervisors and the system can cancel](decisions/workflow-0022-supervisors-and-the-system-can-cancel.md) | `cancel` admits a supervisor or the system, never a caseworker; no `notify` effect |
 
 ---
 
@@ -244,7 +245,7 @@ Intake subscribes only to `claimed`. Not built yet: case management and communic
 | `status` field on Task | Required for state machine evaluation; removing it breaks transition enforcement | [Decision 1](decisions/workflow-0001-task-state-is-explicit-not-derived.md) |
 | `slaInfo` array on Task | Required for regulatory deadline tracking; removing it breaks SLA enforcement | [Decision 13](decisions/workflow-0013-multiple-sla-types-can-apply-per-task.md) |
 | Named transition endpoints | Required for audit trail integrity and guard enforcement | — |
-| `awaiting_client` / `awaiting_verification` distinction | Required for correct federal SLA reporting — client-caused vs. agency-caused delays are treated differently | [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
+| `awaiting_client` / `awaiting_verification` distinction | Tells caseworkers and reports why a task is waiting. Every baseline SLA type pauses on both states, so the deadline treats them the same | [Decision 2](decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.md) |
 
 ### State machine
 

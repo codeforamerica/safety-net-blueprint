@@ -12,7 +12,7 @@ by another that meets the same contracts. This page says which contracts a
 running system. [Architecture Philosophy](architecture-philosophy.md) explains
 why the blueprint is built this way.
 
-## Contract Artifacts
+## Contract artifacts
 
 What a domain needs depends on whether it's mostly data or mostly behavior.
 
@@ -43,8 +43,8 @@ It may also have:
 
 - **[Rules](rules-contracts.md):** how it makes a decision, such as a
   ticket's priority.
-- **[SLA types](behavioral-contract-dsl.md#sla-types):** deadlines on a record, with the conditions that start, pause
-  and complete them.
+- **[SLA types](behavioral-contract-dsl.md#sla-types):** deadlines on a record, with the conditions that start, pause,
+  resume, complete and reset them.
 - **[Metrics](platform.md#metric):** what to measure, such as how many tickets
   are open, served by the platform.
 - **[Compositions](resource-composition.md):** several resources read and
@@ -55,14 +55,14 @@ its elements such as where a requirement comes from, and
 [registries](contract-metadata.md) they cite.
 [Scenarios](scenarios.md) show its parts working together, and run as tests.
 [Contracts](contracts.md#how-contracts-connect) explains how these refer to
-each other, and [Contract kinds](../guides/contract-types.md) how to add a
+each other, and [Contract types](../guides/contract-types.md) how to add a
 kind of your own.
 
 All of them are YAML files checked by schemas and validators, so they can be reviewed in
 a diff and validated together, and changed with an
 [overlay](../guides/overlay-guide.md) rather than edited.
 
-## From Contracts to Implementation
+## From contracts to implementation
 
 A domain's service is whatever answers its requests and sends its events as
 its contracts say. It can be built in any language, on any product. The
@@ -76,7 +76,7 @@ on:
   layer translates between the contracts' requests and the product's API.
 - **A plain backend,** a database and application code, enforces the
   contracts itself: checking transitions and guards, running the steps,
-  keeping SLA clocks.
+  tracking SLA deadlines.
 - **A mix of the two,** the product handling some parts, such as states and
   timers, and the service the rest.
 

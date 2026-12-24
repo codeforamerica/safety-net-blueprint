@@ -9,6 +9,13 @@ The words the docs use, in alphabetical order. Each entry says when two words
 mean the same thing, and what a term is part of or made of. For how it all
 fits together, read [What is the blueprint?](what-is-the-blueprint.md) first.
 
+## Action
+
+A named request that moves a [resource](#resource) through its lifecycle,
+such as resolving a ticket, beside creating, reading, updating and deleting
+it. A [state machine](#state-machine) declares it, and it becomes a request
+in the [API](#api).
+
 ## Adapter
 
 Code that connects a system to an outside [service](#service) it doesn't
@@ -24,11 +31,13 @@ so the contracts they describe stay unchanged.
 
 ## API
 
-A [service](#service)'s contract: its published interface, the only part of
-a service others see from the outside. It has two halves: the requests the
+A [service](#service)'s published interface, the only part of a service
+others see from the outside, described by [contracts](#contract). It has two
+halves: the requests the
 service accepts and what it returns, such as the [resources](#resource) it
 lets you read and change; and the [events](#event) it sends when something
-happens, and those it listens for.
+happens, and those it listens for. Its requests are described in an
+OpenAPI document, and its events in an AsyncAPI document.
 
 ## Build (a contract set)
 
@@ -99,7 +108,7 @@ Events are one half of a service's [API](#api), beside its requests.
 
 The website the tools make from a [contract set](#contract-set). It documents
 each [domain](#domain). [Scenarios](#scenario) and the [playground](#playground) come with a
-[portal](../../../blueprint-explorer/docs/concepts/explorer.md#running-the-contracts-in-the-page): the site with a [release](#release) for each [environment](#environment).
+[portal](#portal).
 
 ## Fact
 
@@ -126,6 +135,11 @@ are waiting, declared in the domain's [contracts](#contract).
 A stand-in server that answers as the [contracts](#contract) say, for
 development and testing. It isn't meant to serve real users.
 
+## Operation
+
+One request an [API](#api) answers, such as creating a ticket, named by its
+`operationId` (`createTicket`).
+
 ## Overlay
 
 A small file that changes [contracts](#contract) that came from a [package](#package)
@@ -145,9 +159,23 @@ A proven way to solve a design problem that comes up again and
 again, with when to use it and when not to. Where a [convention](#convention) says how to
 write [contracts](#contract), a pattern says how to design the parts they describe.
 
+## Platform
+
+The [domain](#domain) the framework gives every [contract set](#contract-set):
+the log of every [event](#event), the [registries](#registry) and the
+[metrics](#metric). It has no business process of its own. See
+[Platform](../concepts/platform.md).
+
 ## Playground
 
 The part of the [Explorer](#explorer) where you try [packages'](#package) [demos](#demo).
+
+## Portal
+
+A version of the [Explorer](#explorer) a reader can switch between
+[environments](#environment) in, each from its [release](#release). It adds
+[scenarios](#scenario) to walk through and the [playground](#playground). See
+[running the contracts in the page](../../../blueprint-explorer/docs/concepts/explorer.md#running-the-contracts-in-the-page).
 
 ## Registry
 
@@ -167,8 +195,10 @@ an order or a message. It's made of [fields](#field).
 
 ## Routing
 
-Settings that say, for one [environment](#environment), where each [domain](#domain)'s
-requests go: to the [mock server](#mock-server), or to a real [service](#service).
+Settings that say, for one [environment](#environment), what answers each
+[domain](#domain), API or [operation](#operation): the
+[mock server](#mock-server), a [service](#service) at a URL, or code you
+supply. See [Routing](../concepts/routing.md).
 
 ## Rules
 
@@ -203,6 +233,19 @@ language, and replaced by another that does what its API says.
 
 The kind of [contract](#contract) that says the steps a process goes
 through and what moves it from one to the next.
+
+## Step
+
+One thing a [state machine](#state-machine) does when an [action](#action)
+runs or an [event](#event) arrives, such as setting a [field](#field),
+sending an event or calling an [operation](#operation). In a
+[scenario](#scenario), a step is one request or event in the sequence.
+
+## Timer
+
+A request, from a [state machine](#state-machine), for an [event](#event) to
+be sent at a later time, such as a deadline. See
+[Timers](../concepts/timers.md).
 
 ## Validator
 

@@ -27,7 +27,7 @@ A mock API server that reads a release of your contracts — built OpenAPI specs
 - **SLA tracking** — starts, pauses and stops each record's SLA clocks as it changes state
 - **Event streaming** — the platform's event log, and a Server-Sent Events stream of every event as it's sent
 - **Event and HTTP stubbing** — simulate other services' answers for testing event-driven flows
-- **Document upload** — accepts multipart uploads to document APIs and records each file's name, type, size and hash; the bytes are never stored
+- **Document upload** — only for the `document-management` operations of `@codeforamerica/blueprint-safety-net-contracts` (`uploadDocument`, `uploadDocumentVersion`, `getDocumentVersionContent`); records each file's name, type, size and hash, never the bytes. See [Document upload](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-mock-server/docs/mock-server.md#what-gets-served)
 - **Metrics endpoints** — computes and serves metrics from the records it holds
 - **Search, filtering and pagination** on every list endpoint, and sorting on those that declare it
 - **Routing** — hands domains, APIs or operations to a real service, or to code, while the rest stays mocked
@@ -52,7 +52,9 @@ goes from an empty folder to a domain running on the mock.
 
 | Import | What it has |
 |---|---|
+| `@codeforamerica/blueprint-mock-server` | `startMockServer`, `stopServer` and `isServerRunning`: the HTTP server, Node only |
 | `@codeforamerica/blueprint-mock-server/server` | `createMockServer`, a mock that answers through `fetch`, in Node or a page; in Node also `startMockServer` and `stopServer`; and `runScenario` for running scenarios |
+| `@codeforamerica/blueprint-mock-server/browser` | What `/server` has in a page, in Node too: `createMockServer` and the scenario functions, without the HTTP server |
 | `@codeforamerica/blueprint-mock-server/client` | `createMockClient`, which runs some APIs in the page and sends the rest to a server |
 | `@codeforamerica/blueprint-mock-server/store` | `createMemoryStore`, the in-memory store |
 | `@codeforamerica/blueprint-mock-server/test-utils` | Helpers for tests against a running server |
@@ -75,11 +77,7 @@ In a page, fetch `contracts.json` instead, and a path such as `/tickets/tickets`
 
 ## Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `MOCK_SERVER_HOST` | `localhost` | Server bind address |
-| `MOCK_SERVER_PORT` | `1080` | Server port |
-| `MOCK_STORE` | `sqlite` | `sqlite` or `memory` — takes precedence over `--store` |
+The host, port, store and seed-data check can be set with environment variables; see [Configuration](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-mock-server/docs/mock-server.md#configuration).
 
 ## Documentation
 

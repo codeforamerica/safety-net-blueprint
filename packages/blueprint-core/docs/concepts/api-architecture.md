@@ -32,13 +32,13 @@ The conventions define the patterns every API follows:
   sensitive fields.
 
 Version numbers in paths, batch operations, long-running operations, ETags,
-rate limiting, security headers and audit logging of API access aren't built;
-see the "Not built yet" lists in the [HTTP](../conventions/http.md#not-built-yet)
-and [security](../conventions/security.md#not-built-yet) conventions.
+rate limiting, security headers and audit logging of API access aren't built
+yet. Each set of conventions ends with what it doesn't cover yet, such as the
+[HTTP conventions](../conventions/http.md#not-built-yet).
 
 ---
 
-## Vendor Independence
+## Vendor independence
 
 Contracts define what the system must do. Whoever builds a domain's service
 can use any product behind it, and reaches outside services through
@@ -49,7 +49,7 @@ business logic or the user interface. See
 
 ---
 
-## Operational Concerns
+## Operational concerns
 
 ### Observability
 
@@ -60,7 +60,7 @@ business logic or the user interface. See
 | Audit trail built from events | [Audit trail pattern](../patterns/audit-trail.md) |
 | A domain's metrics, such as how many items are waiting | Declared in its metrics contract and served by the platform ([Metric](platform.md#metric)) |
 
-### Configuration Management
+### Configuration management
 
 If the people who run the system need to change something, it's
 configuration; if only a developer would, it's code.
@@ -99,7 +99,7 @@ How an action and the calls it makes succeed or fail together is in
 
 ---
 
-## Quality Attributes Index
+## Quality attributes index
 
 | Quality attribute | Location |
 |-------------------|----------|

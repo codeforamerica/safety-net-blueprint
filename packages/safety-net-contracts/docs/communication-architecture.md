@@ -20,7 +20,7 @@ placeholder. Intake's handling of that event is built.
 
 ## Notices
 
-The safety net contracts define notices, official correspondence about an
+The safety net contracts plan notices, official correspondence about an
 application or case.
 
 ### Entity model
@@ -51,6 +51,20 @@ created — either at application submission (e.g., residency) or as a fallback
 after an inconclusive electronic check — Communication would send a document
 request notice to the applicant.
 
+### Inbound: other intake events (planned)
+
+Communication would also subscribe to:
+
+- `intake.application.submitted`, to send a notice confirming the application
+  was received and its filing date.
+- `intake.application.withdrawn`, to confirm a withdrawal.
+- `intake.application.closed`, to send the notice of action with the
+  eligibility outcome. It waits for the close rather than the eligibility
+  result, so any supervisor approval has happened first; see
+  [Eligibility Decision 10](decisions/eligibility-0010-notice-of-action-trigger.md).
+
+Interview notices would come from Scheduling's appointment events.
+
 ### Outbound: `communication.notice.sent` (placeholder)
 
 Emitted after a notice is sent. The channel and its schema are declared in
@@ -78,10 +92,10 @@ In the safety net contract set, `safety-net-contracts/src/domains/communication/
 
 | Artifact | Notes |
 |----------|-------|
-| OpenAPI spec | `communication-openapi.yaml` — shell spec with no paths (alpha). |
+| OpenAPI spec | `communication-openapi.yaml` — shell spec with no paths, marked [`x-status: alpha`](../../blueprint-core/docs/conventions/extensions.md#x-status). |
 | Event schemas | `communication-asyncapi.yaml` — `NoticeSentEvent`; `communication.notice.sent` is a placeholder until the notice resource and its state machine exist. |
 | State machine YAML | Planned: notice lifecycle |
-| Rules YAML | Planned: routing rules, retry policies |
+| Rules YAML | Planned: retry policies |
 | Metrics YAML | Planned: delivery success rates, time-to-send |
 
 ### Key design decisions

@@ -11,7 +11,7 @@ Under what conditions a Decision can be recorded automatically — without casew
 
 ## Decision Drivers
 
-- 45 CFR § 435.911 requires Medicaid to be auto-determined when electronic data is sufficient — income from IRS (FDSH FTI), citizenship from SSA records (FDSH SSA), existing coverage from Medicare and VCI checks
+- 42 CFR §§ 435.911 and 435.952 require Medicaid to be determined from electronic data, without asking the applicant for more, when that data is reasonably compatible with what the applicant reported — income from IRS (FDSH FTI) and current wages (FDSH VCI), citizenship from SSA records (FDSH SSA), existing coverage from Medicare checks
 - SNAP cannot be auto-determined: federal law requires a caseworker interview before a SNAP determination (7 CFR § 273.2(e))
 - If an application includes both Medicaid and SNAP, Medicaid decisions may auto-complete while SNAP awaits caseworker review; the Determination enters `in_progress` while the SNAP Decisions remain `pending`
 

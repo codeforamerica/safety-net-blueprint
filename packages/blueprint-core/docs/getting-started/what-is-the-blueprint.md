@@ -30,17 +30,22 @@ Each part is then built to match the contracts, not the other parts. Any part
 can be replaced by another that does what the contracts say, and a part can
 be built before the parts it relies on exist.
 
-Contracts are plain text files. They use widely used formats where those fit,
-and the blueprint adds a few kinds of its own for what those don't cover,
-such as **[state machines](../concepts/behavioral-contract-dsl.md)**, which say the steps a process goes through and
+Contracts are plain text files. They use widely used formats where those fit:
+[OpenAPI](https://spec.openapis.org/oas/latest.html) for the requests a
+service accepts, [AsyncAPI](https://www.asyncapi.com/docs/reference/specification/latest)
+for the events it sends, [JSON Schema](https://json-schema.org/) for the shape
+of its data, and [Arazzo](https://spec.openapis.org/arazzo/latest.html) for a
+series of requests. The blueprint adds a few kinds of its own for what those
+don't cover, such as **[state machines](../concepts/behavioral-contract-dsl.md)**, which say the steps a process goes through and
 what moves it from one to the next, and **[rules](../concepts/rules-contracts.md)**, which say how a decision is
 made.
 
 ## The pieces
 
-- **[Contract kinds](../guides/contract-types.md) and conventions.** The framework defines the kinds of
+- **[Kinds of contract](../concepts/contracts.md#the-kinds-of-contract) and conventions.** The framework defines the kinds of
   contract, and the [conventions](../conventions/README.md): rules for writing
-  contracts so they fit together.
+  contracts so they fit together. A package can add a kind of its own, called
+  a [contract type](../guides/contract-types.md).
 - **[Domains](../concepts/domains.md).** A system is divided into domains: parts that each have one job,
   such as handling payments or sending notifications. Each domain has its own
   contracts, which describe its services: what they accept, return and send.
@@ -55,8 +60,8 @@ made.
   small files that say what to change, applied on top. Your changes stay when
   the package is updated.
 - **The [Explorer](../../../blueprint-explorer/docs/concepts/explorer.md)** is the website the tools make from a contract set. It
-  documents each domain. A [portal](../../../blueprint-explorer/docs/concepts/explorer.md#running-the-contracts-in-the-page), the site with a release for each
-  environment, adds [scenarios](../concepts/scenarios.md) to walk through, examples of the system's
+  documents each domain. A [portal](../../../blueprint-explorer/docs/concepts/explorer.md#running-the-contracts-in-the-page), a version of the site a reader can switch
+  between environments in, each from its [release](../concepts/build-and-release.md), adds [scenarios](../concepts/scenarios.md) to walk through, examples of the system's
   parts working together a step at a time, and a playground to try demos in.
 - **The [mock server](../../../blueprint-mock-server/docs/mock-server.md)** is the stand-in. It answers as the contracts say, for
   development and testing; it isn't meant to serve real users.

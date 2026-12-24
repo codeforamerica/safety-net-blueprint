@@ -16,7 +16,7 @@ The safety net contracts are organized into 11 domains:
 |--------|---------|
 | **Intake** | The application as the client reports it, and the caseworker's review of it |
 | **Eligibility** | Per-program, per-person eligibility decisions for an application |
-| **Workflow** | Caseworker tasks, queues and SLA tracking |
+| **Workflow** | Caseworker tasks, queues and SLA (service-level agreement) deadline tracking |
 | **Client Management** | Persistent identity for people across applications and cases |
 | **Case Management** | Ongoing client relationships and staff assignments |
 | **Data Exchange** | Facade for calls to outside data sources |
@@ -29,8 +29,8 @@ The safety net contracts are organized into 11 domains:
 **Cross-cutting concerns:**
 - **Communication** - Notices and correspondence can originate from any domain (application received, documents needed, eligibility determined, appointment scheduled, etc.)
 - **Reporting** - Each domain exposes data that reporting systems consume; audit events live where actions happen
-- **Configuration Management** - Business-configurable rules, thresholds, and settings that can be changed without code deployments
-- **Observability** - Health checks, metrics, logging, and tracing for operations staff
+- **Configuration Management** - see the framework's [Configuration Management](../../../blueprint-core/docs/concepts/api-architecture.md#configuration-management)
+- **Observability** - see the framework's [Observability](../../../blueprint-core/docs/concepts/api-architecture.md#observability)
 - **Search** - Search across domains
 - **Decision Support** - Suggestions about a record in any domain, put in front of the person acting on it; a framework package of its own, [Decision Support](../../../decision-support/docs/decision-support.md)
 
@@ -66,7 +66,7 @@ Program-specific interpretation of application data and benefit determination. *
 **Key decisions:**
 - Eligibility happens at the intersection of: **who** (member) + **what** (program) + **when** (point in time)
 - A single application may contain multiple members applying for multiple programs — each combination gets its own Decision
-- Eligibility calls the rules through an adapter (`eligibility-adapter-openapi.yaml`): expedited SNAP screening, Medicaid ex parte, and final determination
+- Eligibility calls the rules through an adapter (`eligibility-adapter-openapi.yaml`): expedited SNAP screening, Medicaid ex parte (deciding from data the agency can get itself, without asking the applicant), and final determination
 
 Not built yet: program-specific groupings such as the SNAP household or Medicaid tax unit, and per-program verification requirements. Recertification and mid-certification changes are planned for Case Management, which would start them when a case nears its review date; eligibility would evaluate them.
 
@@ -77,7 +77,7 @@ Work items, tasks, and SLA tracking. **[Details →](../workflow-architecture.md
 | Entity | Purpose |
 |--------|---------|
 | **Task** | A work item requiring action, with its queue, priority, assignment and SLA tracking |
-| **Queue** | Organizes tasks for routing; defined in `workflow-config.yaml` |
+| **Queue** | Organizes tasks for routing; the baseline queues are in `workflow-config.yaml`, and the API can create, change and delete queues at runtime |
 
 SLA types (`workflow-sla-types.yaml`) and metrics (`workflow-metrics.yaml`) are configuration, not resources. The domain event log is the task's audit trail.
 
@@ -152,15 +152,15 @@ Not built yet — the planned entities:
 
 | Entity | Purpose |
 |--------|---------|
-| **Notice** | Official communication (approval, denial, RFI, etc.) |
+| **Notice** | Official communication (approval, denial, request for information (RFI), etc.) |
 | **Correspondence** | Other communications |
 | **DeliveryRecord** | Tracking of delivery status |
 
 **Key decisions (planned, with the entities above):**
 - Communication is cross-cutting because notices can be triggered by events in any domain:
-  - Intake: "Application received"
+  - Intake: "Application received", "Documents needed" (from its verifications)
   - Eligibility: "Approved", "Denied", "Request for information"
-  - Workflow: "Documents needed", "Interview scheduled"
+  - Scheduling: "Interview scheduled"
   - Case Management: "Case worker assigned"
 - Entities live in a Communication domain but are consumed/triggered by all domains
 
@@ -189,9 +189,9 @@ External service integrations — a facade for all interactions with IRS, SSA, U
 
 **Key decisions:**
 - Data Exchange acts as a facade — other domains call Data Exchange; Data Exchange calls external services
-- Supports both sync (blocking, result inline) and async (event-driven, calling domain waits) call modes
+- Planned: both sync (blocking, result inline) and async (event-driven, calling domain waits) call modes; the call lifecycle isn't built yet
 - ExternalService catalog is defined in `data-exchange-config.yaml`; the blueprint defines known federal service entries (IRS, SSA, USCIS SAVE); states overlay with their endpoint configuration
-- Domain events emitted as a call progresses (`data-exchange.call.submitted`, `completed`, `failed`, `timed_out`) are the immutable audit record for federal data matching compliance (7 CFR § 272.8, 42 CFR § 435.945)
+- Planned: domain events emitted as a call progresses (`data-exchange.call.submitted`, `completed`, `failed`, `timed_out`) as the record of each call, which helps a state document its federal data matching
 - Intake's `Verification` records reference ExternalServiceCall records in their evidence
 
 #### Scheduling
@@ -238,14 +238,14 @@ From submission to close, an application goes like this:
 1. Intake submits the application and sends `intake.application.submitted`. Workflow creates a review task; Eligibility creates a Determination; Intake creates verification obligations, and each electronic one calls Data Exchange.
 2. Intake creates one Decision per member per program on `eligibility.determination.created`. A SNAP Decision starts expedited screening; a Medicaid Decision starts data exchange calls for ex parte evaluation.
 3. A caseworker claims the review task (`workflow.task.claimed`); Intake opens the application and creates its interview.
-4. Data Exchange results (`data-exchange.call.completed`) satisfy verifications or mark them inconclusive; identity matches (`client-management.person.match_resolved`) are written to members.
+4. Data Exchange results (`data-exchange.call.completed`) satisfy verifications or mark them inconclusive; identity matches (`client-management.person.match_resolved`) are written to members (not built yet: nothing sends that event).
 5. The caseworker completes the review (`intake.application.review_completed`); Eligibility calls the adapter's final determination for each pending Decision. Each resolved Decision (`eligibility.decision.completed`) is recorded on its member. Not built yet: resolving a Decision from the adapter's answer — the state machine doesn't read the answer, and an adapter can't call back in.
 6. When every Decision is resolved, Eligibility completes the Determination; Intake closes the application. Workflow then approves the review task if it's `pending_review`, completes it if it's `in_progress`, or cancels it if it's still `pending`, and completes any `determination_approval` task.
 
 Not built yet: Client Management matching members to Person records, an uploaded document satisfying a verification (the upload event carries no verification id), linking a scheduled appointment to the application's interview, Case Management creating a case when intake closes, and Communication sending notices on these events.
 
 **Flow notes:**
-- **MAGI Medicaid** can often be determined automatically without caseworker involvement (no asset test, standardized income rules, electronic data verification)
+- **MAGI Medicaid** (Medicaid under the Modified Adjusted Gross Income rules) can often be determined automatically without caseworker involvement (no asset test, standardized income rules, electronic data verification)
 - **SNAP and TANF** typically require caseworker review due to asset tests, complex household rules, and interview requirements
 
 ---

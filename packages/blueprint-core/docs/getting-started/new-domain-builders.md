@@ -65,10 +65,12 @@ first. This writes:
   a `name` and a `description`; add the fields your tickets need to
   `TicketWritable`, the fields a client can set. See
   [Creating APIs](../guides/creating-apis.md#add-fields).
-- `contracts/tickets-state-machine.yaml`, the ticket's
-  [state machine](../concepts/behavioral-contract-dsl.md): its states, and
-  later the actions that move it between them. A ticket's `status` field
-  shows which state it's in.
+- `contracts/tickets-state-machine.yaml`, the ticket's state machine: its
+  states, and later the actions that move it between them. A ticket's
+  `status` field shows which state it's in. State machines are written in the
+  [behavioral contract DSL](../concepts/behavioral-contract-dsl.md), the YAML
+  language (a domain-specific language, or DSL) the blueprint uses for what a
+  domain does.
 - `contracts/scenarios/tickets.arazzo.yaml`, a
   [scenario](../concepts/scenarios.md) that creates a ticket and reads it
   back. Scenarios are examples of the domain at work, and tests too.
@@ -128,7 +130,9 @@ The build puts your contracts together, in `build/`, with the ones every
 system gets from the framework. It adds the action requests to your API,
 writes `tickets-events-asyncapi.yaml`, your domain's events in
 [AsyncAPI](https://www.asyncapi.com/), and makes the Explorer's documentation
-pages. The requests and the events together are your domain's API: everything
+pages, at `build/dist/@codeforamerica/blueprint-explorer/index.html`: the
+Explorer is one of the project's packages, so the build runs it. The
+requests and the events together are your domain's API: everything
 the rest of a system sees of it. The
 check, `blueprint-validate`, reports anything that breaks the
 [conventions](../conventions/README.md) or doesn't fit together, such as an
@@ -238,12 +242,40 @@ The `caller` parameter sends `X-Caller-Id`, as in step 6.
 Build, release and put the Explorer together again, and the scenario has a
 third step. See [Scenarios](../concepts/scenarios.md) for how to write them.
 
+## 9. Save the commands, and what to commit
+
+Each change means building, releasing and putting the Explorer together
+again, so save the three commands as scripts in `package.json`:
+
+```json
+"scripts": {
+  "build": "blueprint-build --spec=./blueprint.yaml --out=./build && blueprint-validate --spec=./build",
+  "release": "blueprint-release --spec=./build --environment=./environments/local --out=./release",
+  "portal": "blueprint-portal --build ./build --release ./release/local --out ./portal"
+}
+```
+
+Then `npm run build && npm run release && npm run portal` does all three.
+
+`build/`, `release/` and `portal/` are made from your contracts each time, so
+leave them out of version control, with a `.gitignore`:
+
+```
+node_modules/
+build/
+release/
+portal/
+```
+
+Commit `environments/`: an env file holds addresses and other values that
+differ by environment, never a secret.
+
 ## Next steps
 
 - [Creating APIs](../guides/creating-apis.md): naming, fields and the
   patterns an API follows.
-- [State machines](../concepts/behavioral-contract-dsl.md): who may
-  take an action, what it does, and how a domain reacts to events.
+- [Behavioral contract DSL](../concepts/behavioral-contract-dsl.md): who
+  may take an action, what it does, and how a domain reacts to events.
 - [Events](../concepts/inter-domain-communication.md): what your domain
   sends when something happens, so other domains can react, and when to send
   an event instead of calling another domain. [Events](../conventions/events.md)
@@ -264,7 +296,7 @@ third step. See [Scenarios](../concepts/scenarios.md) for how to write them.
   add a check of your own, in any language.
 - [API Clients](../../../blueprint-cli/docs/api-clients.md): generate code
   for calling your API.
-- [Explorer environments](../../../blueprint-explorer/README.md#environments):
+- [Explorer environments](../../../blueprint-explorer/docs/guides/explorer-portal.md#environments):
   have the Explorer call your running mock server, or a real one, instead of
   the mock in the page.
 - [Mock Server](../../../blueprint-mock-server/docs/mock-server.md): seed

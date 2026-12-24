@@ -7,8 +7,8 @@ status: accepted
 
 ## Context and Problem Statement
 
-Rules can find things to suggest — income below
-expenses, a member with no medical costs — but a suggestion only makes sense
+Rules can find things to suggest — an order with
+no payment, a ticket with no contact email — but a suggestion only makes sense
 in some context: during a conversation, while a record is under review. What
 evaluates the rules and creates the suggestions decides whether the domain has
 to know about every such context.

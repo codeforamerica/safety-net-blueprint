@@ -6,7 +6,7 @@ description: "Let the browser stream live to a vendor while the system keeps the
 
 ## Summary
 
-The browser streams directly to a vendor, for something live such as speech, while the system keeps the result. A session resource in the page tracks the connection; its [running adapter](adapter.md) streams to the vendor and reports by publishing the session's events; a record on the server keeps the finished results; and a credential service issues short-lived credentials for the vendor. In the [transcription package](../../../transcription/docs/transcription.md), the session is the transcription session and the record is the transcript.
+The browser streams directly to a vendor, for something live such as speech, while the system keeps the result. A session resource in the page tracks the connection; its [running adapter](adapter.md) streams to the vendor and reports by publishing the session's events; a record on the server keeps the finished results; and a credential service issues short-lived credentials for the vendor. In the [transcription package](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/docs/transcription.md), the session is the transcription session and the record is the transcript.
 
 ## Use when
 
@@ -18,14 +18,10 @@ The browser streams directly to a vendor, for something live such as speech, whi
 
 ## Don't use when
 
-- One request and one answer, such as checking a fact with an outside authority.
-  - `use_instead`: A request-and-answer [adapter](adapter.md).
-- Processing content already stored, such as an uploaded document or a recording transcribed after the fact.
-  - `use_instead`: A server-side adapter that reads the stored content.
-- The raw stream has to be kept or audited.
-  - `use_instead`: Stream through your own server, and keep it there.
-- The connection has to outlive the tab, or continue with no page open.
-  - `use_instead`: A session on the server, not in the page.
+- One request and one answer, such as checking a fact with an outside authority. Instead: A request-and-answer [adapter](adapter.md).
+- Processing content already stored, such as an uploaded document or a recording transcribed after the fact. Instead: A server-side adapter that reads the stored content.
+- The raw stream has to be kept or audited. Instead: Stream through your own server, and keep it there.
+- The connection has to outlive the tab, or continue with no page open. Instead: A session on the server, not in the page.
 
 ## Rules
 
@@ -43,7 +39,7 @@ The browser streams directly to a vendor, for something live such as speech, whi
 
 ## Example
 
-Transcription, in the transcription package: the transcription session, the transcript and the transcription session adapter. See [how the parts work together](../../../transcription/docs/transcription.md#how-the-parts-work-together) and its [key design decisions](../../../transcription/docs/transcription.md#key-design-decisions) 3 and 11 to 17.
+Transcription, in the transcription package: the transcription session, the transcript and the transcription session adapter. See [how the parts work together](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/docs/transcription.md#how-the-parts-work-together) and its [key design decisions](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/docs/transcription.md#key-design-decisions) 3 and 11 to 17.
 
 ## Rationale
 

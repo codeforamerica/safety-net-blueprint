@@ -24,7 +24,7 @@ contract set includes it by depending on it ([Decision 1](decisions/decision-sup
 2. The proposal is checked as it arrives: a proposed change is one the
    contracts allow, in the shape they require, and a category it names must be
    one the set declares. One already open, or already turned down, is
-   refused.
+   rejected with `409`.
 3. The person deciding sees it beside its evidence — the lines of the
    conversation, the document — and decides.
 4. Accepting a proposed change makes the change, as that person, under the same
@@ -76,7 +76,7 @@ One thing put in front of a person, and their decision on it.
   ([context passthrough](../../blueprint-core/docs/patterns/context-passthrough.md)).
 - **What was performed** — the call as it was accepted, when the person changed
   it first.
-- **What identifies it**, for refusing the same one again: the call, for an
+- **What identifies it**, for rejecting the same one again: the call, for an
   `operation` suggestion; otherwise the subject and the category, or the message when
   there's no category. See
   [Decision 7](decisions/decision-support-0007-the-same-suggestion-is-not-proposed-twice.md).
@@ -94,12 +94,12 @@ are registry entries, so a contract set, or any package it uses, adds its own
 with a file naming this package's `suggestion-categories-schema.yaml`, which
 extends the registry schema: each entry has a description and the kind of
 record it's about, its `subjectType`. A suggestion with a subject and a
-category is about that kind of record, or it's refused with `409`: the
+category is about that kind of record, or it's rejected with `409`: the
 suggestions state machine reads the category's entry from the registry, as
 `platform/registry/decision-support/suggestion-categories`. This package
-declares none. A narrow category makes a dismissal specific: dismissing one
-suggestion refuses the same category about the same field of the same record,
-however it is worded.
+declares none. A narrow category makes a dismissal specific: after one
+suggestion is dismissed, another with the same category about the same field
+of the same record is rejected with `409`, however it is worded.
 
 A model can find something no category covers. It proposes it with a message
 and no category, rather than in the wrong one; it cannot add a category, since
@@ -128,7 +128,7 @@ took it up.
 A person can correct an `operation` suggestion before accepting it by sending the call
 with the accept: it must name the same operation, and accepting makes that call
 instead, keeping it as what was performed. A call naming another operation, or
-any call sent to accept an `informing` suggestion, is refused with `409`. A patch
+any call sent to accept an `informing` suggestion, is rejected with `409`. A patch
 is corrected by its values only: the same changes, to the same paths, in the
 same order, with each `test` as proposed, since it records what was read.
 
@@ -213,7 +213,7 @@ procedures:
 ```
 
 - **It proposes through the operation**, so the API's checks apply as they
-  would to a person proposing it: one already open, or dismissed, is refused
+  would to a person proposing it: one already open, or dismissed, is rejected
   with `409`, which `catch` ignores. It proposes as the system, the
   default, so it isn't held to the roles of whoever started the conversation.
 - **Each suggestion is proposed in a procedure of its own**, because a failed

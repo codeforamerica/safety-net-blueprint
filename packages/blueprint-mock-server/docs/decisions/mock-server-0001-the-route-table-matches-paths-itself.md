@@ -66,7 +66,7 @@ Chosen option: D.
 - If contract paths ever need wildcards, optional segments or patterns,
   `urlpattern-polyfill` behind the same `matchPath` interface is the
   replacement, with its trailing-slash handling dealt with.
-- `tests/unit/route-table.test.js` covers the matching rules.
+- [`tests/unit/route-table.test.js`](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-mock-server/tests/unit/route-table.test.js) covers the matching rules.
 
 ## More Information
 

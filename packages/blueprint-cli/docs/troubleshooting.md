@@ -29,27 +29,7 @@ nvm use 22
 node --version
 ```
 
-### Native Module Build Failure (better-sqlite3)
-
-```
-gyp ERR! build error
-```
-
-The mock server depends on `better-sqlite3`, a native module, which npm builds from source when there's no prebuilt copy for your platform and Node version.
-
-**Solution:** Install build tools, then install again.
-
-**macOS:**
-```bash
-xcode-select --install
-```
-
-**Ubuntu/Debian:**
-```bash
-sudo apt-get install build-essential python3
-```
-
-**Windows:** install Python and the Visual Studio Build Tools, with the "Desktop development with C++" workload. See [node-gyp's instructions for Windows](https://github.com/nodejs/node-gyp#on-windows).
+For a `better-sqlite3` build failure while installing the mock server, see the [mock server's troubleshooting](../../blueprint-mock-server/docs/mock-server.md#better-sqlite3-fails-to-build).
 
 ## Validation Errors
 
@@ -82,55 +62,7 @@ Error: Overlay path does not exist: /home/you/tickets/overlays
 
 ## Mock Server Issues
 
-The [mock server](../../blueprint-mock-server/docs/mock-server.md) is in `@codeforamerica/blueprint-mock-server`.
-
-### Port Already in Use
-
-```
-Error: listen EADDRINUSE: address already in use :::1080
-```
-
-**Solution:** Stop the existing process, or use a different port.
-
-```bash
-# macOS/Linux
-lsof -ti:1080 | xargs kill
-
-# Or use a different port
-MOCK_SERVER_PORT=8080 npx blueprint-mock --spec=./release/local
-```
-
-A server started with `--detach` stops with `npx blueprint-mock --stop`.
-
-### Database Corruption
-
-```
-Error: SQLITE_CORRUPT: database disk image is malformed
-```
-
-**Solution:** Start the server with `--store=memory`, which keeps nothing on disk.
-
-### Search Not Working
-
-**Symptom:** Search returns no results when it should.
-
-**Causes:**
-- Wrong field name
-- Case: an exact match (`field:value`) compares case as written; other text matches ignore it
-- No seed records have a value for the field
-
-**Solution:** Check the query against [Search syntax](../../blueprint-core/docs/conventions/resources.md#search-syntax), and the seed records.
-
-### Wrong Data Returned
-
-**Symptom:** The API returns records left over from earlier requests.
-
-**Solution:** Clear the records, then load the seed records again.
-
-```bash
-curl -X POST http://localhost:1080/mock/reset
-curl -X POST http://localhost:1080/mock/reseed
-```
+See the [mock server's troubleshooting](../../blueprint-mock-server/docs/mock-server.md#troubleshooting): a port in use, a corrupt database, search returning nothing, and stale data.
 
 ## Client Generation Issues
 
@@ -176,14 +108,17 @@ Invalid input: expected string, received number
 
 ### Collection Not Found
 
+Newman reports:
+
 ```
-Could not find collection file
+Error: collection could not be loaded
+  unable to read data from file "postman-collection.json"
 ```
 
 **Solution:** Generate the collection first.
 
 ```bash
-npx blueprint-generate-postman-collection --spec=./release/local --out=./postman-collection.json
+npx blueprint-generate-postman-collection --spec=./release/local --out=.
 ```
 
 ### Tests Fail with 404

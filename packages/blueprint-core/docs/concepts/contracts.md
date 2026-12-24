@@ -5,14 +5,14 @@ description: "What a contract is, how contracts relate to the services that impl
 # Contracts
 
 Contracts are plain text files that say what one part of a system does.
-People read it to understand the part, and tools check it. Each
+People read them to understand the part, and tools check them. Each
 [domain](domains.md), a part of a system with one job, such as handling
 payments or sending notifications, has its own contracts. This page explains
 what contracts describe, the kinds there are, and how they fit together.
 
 ## Contracts and services
 
-A [service](../getting-started/glossary.md#service) is the implementation that
+A service is the implementation that
 does part of a system's work. Its API is its contract:
 its published interface, the only part of it others see from the outside. An
 API has two halves:
@@ -40,7 +40,7 @@ domain's contracts say what it does, without saying how it's built.
 
 - **[APIs](api-architecture.md)** describe a service's requests and its
   [events](inter-domain-communication.md), as above, and define its
-  [resources](../getting-started/glossary.md#resource): the kinds of thing it
+  [resources](../conventions/resources.md): the kinds of thing it
   lets you read and change, such as a support ticket or a payment.
 - **[State machines](behavioral-contract-dsl.md)** say the states a resource
   moves through, such as a ticket going from open to resolved,
@@ -56,11 +56,11 @@ domain's contracts say what it does, without saying how it's built.
   requests, events and states, such as why a field is needed, kept in files of their
   own.
 
-There are others, such as [registries](../getting-started/glossary.md#registry),
+There are others, such as [registries](platform.md#registry-entry),
 named lists of entries that other contracts cite, and
 [metrics](platform.md#metric), measures worked out from a
-domain's data. [Contract kinds](../guides/contract-types.md) covers how to add
-a kind of your own.
+domain's data. A package can add a kind of its own, a contract type: see
+[Contract types](../guides/contract-types.md).
 
 ## How contracts connect
 

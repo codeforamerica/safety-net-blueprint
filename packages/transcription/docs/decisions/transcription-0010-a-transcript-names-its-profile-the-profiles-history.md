@@ -8,7 +8,7 @@ status: accepted
 ## Context and Problem Statement
 
 A transcript has to say what produced it for as long
-as it is kept, while the profiles it is started under change — a state moves a
+as it is kept, while the profiles it is started under change — an organization moves a
 profile to another service, or adds a language.
 
 ## Decision Drivers

@@ -6,7 +6,7 @@ description: "One search across people, cases, applications, tasks and appointme
 
 ## Overview
 
-Search is cross-cutting because it spans people, cases, applications, tasks and appointments — caseworkers need a single search bar to find people, cases, applications, tasks and appointments without knowing which resource type to look for.
+Search is cross-cutting because caseworkers need a single search bar to find people, cases, applications, tasks and appointments without knowing which resource type to look for.
 
 The Platform domain serves it at `GET /search`, in `platform-openapi.yaml`. It takes the shared `q`, `limit` and `offset` [list parameters](../../blueprint-core/docs/conventions/resources.md#list-endpoints), and `types` to search only some resource types: `person`, `case`, `application`, `task`, `appointment`.
 

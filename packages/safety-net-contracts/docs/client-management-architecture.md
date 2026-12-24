@@ -24,7 +24,7 @@ The schema has only `id`, `createdAt` and `updatedAt`, and accepts additional pr
 
 ## Person Matching
 
-When an application is submitted, Client Management matches each applying member to an existing person record.
+When an application is submitted, Client Management would match each applying member to an existing person record.
 
 **Not built yet:** Client Management does not subscribe to `intake.application.submitted`, fetch members, or emit `client-management.person.match_resolved`. The channel and its payload schemas are declared in [`client-management-asyncapi.yaml`](../src/domains/client-management/client-management-asyncapi.yaml) as a placeholder. Intake's side, handling the event, is built (see [How Intake uses the result](#how-intake-uses-the-result)).
 
@@ -32,7 +32,7 @@ When an application is submitted, Client Management matches each applying member
 
 Intake emits this event on submission with the application as its subject and `programs`, `channel` and `memberIds` (all household members) as data. Client Management would fetch each member record from the Intake API and match only members who are applying for at least one program (`programsAppliedFor` is non-empty). Members with no programs — household members counted for size only — are skipped.
 
-Client Management does not receive PII (personally identifiable information) from the event. It would call `GET /applications/{applicationId}/members/{memberId}` on the Intake API with appropriate authorization to retrieve the data it needs for matching: name, date of birth (DOB), Social Security number (SSN) and address. PII is kept off the event bus because the event bus is treated as lower-trust here: broader fan-out, longer retention, more consumers. Direct authenticated API calls carry PII only to the consumer that needs it.
+Client Management does not receive PII (personally identifiable information) from the event. It would call `GET /applications/{applicationId}/members/{memberId}` on the Intake API with appropriate authorization to retrieve the data it needs for matching: name, date of birth (DOB), Social Security number (SSN) and address. The framework leaves protecting sensitive event data to the implementation; see [Sensitive data in event payloads](../../blueprint-core/docs/concepts/inter-domain-communication.md#sensitive-data-in-event-payloads). Safety net goes further and keeps this PII off the event bus, which has more consumers and longer retention than a direct call; an authenticated API call carries it only to the consumer that needs it. See [Decision 1](decisions/client-management-0001-pii-stays-off-the-event-bus.md).
 
 ### Outbound: `client-management.person.match_resolved` (planned)
 
@@ -83,7 +83,7 @@ Intake owns `ApplicationMember`; Client Management owns `Person`. Intake's state
 
 | Artifact | Notes |
 |----------|-------|
-| OpenAPI spec | `client-management-openapi.yaml` — Person CRUD (alpha). |
+| OpenAPI spec | `client-management-openapi.yaml` — Person CRUD, marked [`x-status: alpha`](../../blueprint-core/docs/conventions/extensions.md#x-status). |
 | Event schemas | `client-management-asyncapi.yaml` — `client-management.person.match_resolved` is a placeholder channel, with `PersonMatchResolvedEvent` and `PersonMatchCandidate`, until the matching resource and its state machine exist. |
 | Event subscriptions | None yet. Planned: `intake.application.submitted`. |
 | Event publications | `client-management.person.created`, `.updated` and `.deleted` (lifecycle events). Planned: `client-management.person.match_resolved`. |

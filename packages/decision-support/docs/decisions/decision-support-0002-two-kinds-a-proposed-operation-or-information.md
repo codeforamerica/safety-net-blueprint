@@ -21,7 +21,7 @@ it does.
   rules run on it, before accepting. An operation and its arguments don't say
   that; every app would work it out from the operation's method and path.
 - A model often finds a new record together with records that refer to it,
-  such as a new member and their income.
+  such as a new order and its line items.
 
 ## Considered Options
 

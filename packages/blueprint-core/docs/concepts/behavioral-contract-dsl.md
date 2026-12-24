@@ -18,10 +18,9 @@ on them, and what happens in response. It adds to the OpenAPI documents. An
 OpenAPI document defines the resources: their schemas, and the requests to
 create, read, update, delete and list them. A state machine adds the
 lifecycle: each of its actions becomes a `POST /{resources}/{id}/{actionId}`
-request that the build adds to the API. Each machine attaches to the resource
-in its domain named for its `object`, the item path whose GET returns that
-schema, in whichever OpenAPI document declares it, so a domain's machines can
-govern resources in more than one document. Together they form the domain's
+request that the build adds to the API. Each machine governs the resource
+its `object` names, by the schema the resource's GET returns, in any of the
+domain's OpenAPI documents. Together they form the domain's
 API contract: the OpenAPI document describes the shape; the state machine
 describes who can do what, when, and what happens as a result.
 
@@ -29,8 +28,8 @@ The DSL appears in three kinds of contract:
 
 | Artifact | Purpose | Schema |
 |---|---|---|
-| `*-state-machine.yaml` | A resource's lifecycle: states, actions, event subscriptions, procedures and guards | [`state-machine-schema.yaml`](../../base-contracts/schemas/state-machine-schema.yaml) |
-| `*-sla-types.yaml` | Deadlines: a duration, and the conditions that start, pause and complete it | [`sla-types-schema.yaml`](../../base-contracts/schemas/sla-types-schema.yaml) |
+| `*-state-machine.yaml` | A resource's lifecycle: states, actions, reactions to events, procedures and guards | [`state-machine-schema.yaml`](../../base-contracts/schemas/state-machine-schema.yaml) |
+| `*-sla-types.yaml` | Deadlines: a duration, and the conditions that start, pause, resume, complete and reset it | [`sla-types-schema.yaml`](../../base-contracts/schemas/sla-types-schema.yaml) |
 | `*-metrics.yaml` | Metric definitions: filters and aggregations | [`metrics-schema.yaml`](../../base-contracts/schemas/metrics-schema.yaml) |
 
 These contracts say what every implementation of the domain must do, whether
@@ -47,15 +46,8 @@ model.
 ### State machine files (`*-state-machine.yaml`)
 
 A state machine file covers one domain and may contain several machines, one
-per resource the domain governs. Every machine has the framework's
-procedures, `requestTimer` and `cancelTimer`, without naming them. The
-precedence chain is framework → domain
-→ machine: each level can override a definition from the level above by using
-the same id. A role check is written as `actors:` on a guard.
-
-A file declaring `machines:` must declare `domain:`. The framework's own
-library, `platform-state-machine.yaml`, has only `procedures:` and declares
-neither, since every domain inherits it.
+per resource the domain governs. A file declaring `machines:` must declare
+`domain:`.
 
 ```
 platform-state-machine.yaml          domain-state-machine.yaml
@@ -67,9 +59,10 @@ machine inherits)                     │   └── (one per governed resource
                                       │       ├── initialState: state on creation
                                       │       ├── context:      named data bindings
                                       │       ├── actions:      actor- or system-triggered operations
-                                      │       ├── on:           event subscriptions
+                                      │       ├── on:           reactions to events
                                       │       ├── emits:        events its resource sends
                                       │       ├── timers:       timer types it uses
+                                      │       ├── resources:    when its resources may be created or updated
                                       │       ├── guards:       conditions scoped to this machine
                                       │       └── procedures:   step sequences scoped to this machine
                                       ├── guards:     conditions shared across all machines
@@ -92,15 +85,25 @@ ticket `waiting_on_customer` pauses its response deadline.
 **Guards** — what must hold before an action runs. An action's `guards:` is a
 list of clauses; the caller passes if any clause passes. Each clause has
 `actors:`, the roles allowed to act, and `conditions:`, named guards that must
-all pass. A named guard has an id and a CEL `condition:`, and is declared once
-and referred to by name everywhere it applies.
+all pass. A role check is always `actors:` on a clause; a named guard has an
+id and a CEL `condition:`, and is declared once and referred to by name
+everywhere it applies. An entry of `conditions:` can also be
+`{any: [isUrgent, isEscalated]}`, which passes when at least one of the named
+guards does, or `{all: [...]}`, which passes when every one does.
 
-**Events** — the machine's subscriptions to named events, under `on:`. When
-an event arrives with a matching `type:`, the machine runs its steps. Record
-creation, field changes and timer callbacks all arrive as events: see
+**Reactions** — what the machine does when an event arrives, under `on:`.
+When an event arrives with a matching `type:`, the machine runs the reaction's
+steps. Record creation, field changes and timer callbacks all arrive as
+events: see
 [Decision 4](../decisions/behavioral-contract-dsl-0004-fully-event-driven-model.md).
-A subscription can load more context, such as the record the event names,
-before running its steps.
+A reaction can load more context, such as the record the event names,
+before running its steps. A reaction can also have a `transition:`, as an
+action does: it then acts on the machine's record whose id is the event's
+`subject`, when that record is in a `from:` state, and moves it `to:` another;
+an event about another resource acts on each of the machine's records that
+refers to it through a field declaring
+[x-relationship](../conventions/extensions.md#x-relationship). A reaction with
+a transition to a state needs no steps: moving the record is the reaction.
 
 **Actions** — operations a caller or the system asks for. Each becomes a
 `POST /{resources}/{id}/{actionId}` request, served at the domain's address.
@@ -129,17 +132,55 @@ with what its call to an adapter bound, leaving out the adapter's `metadata`:
       currency: $quote.currency
 ```
 
-**Procedures** — named step sequences called from events, actions or other
+**Steps** — what an action, a reaction or a procedure runs, in order:
+
+- `set` a field of the record;
+- `emit` an event the machine declares;
+- `call` a procedure or an operation ([Function model](#function-model));
+- `evaluate` a [ruleset](rules-contracts.md) and keep its answer;
+- `if` and `match` to branch ([Condition and branching syntax](#condition-and-branching-syntax));
+- `forEach` to run steps once for each record a query finds, or each item of a
+  list;
+- `fail` to stop with an error ([fail step](#fail-step)).
+
+In a call's request body, `$merge` copies every field of an object, with the
+keys beside it taking precedence, and `$push` appends a value to an array
+field. The [state machine schema](../../base-contracts/schemas/state-machine-schema.yaml)
+has an example of each.
+
+**Procedures** — named step sequences called from reactions, actions or other
 procedures with `call:`. They keep logic from being repeated at each place it
 runs. A procedure inherits all context in scope where it's called;
 parameterized procedures take more arguments with `with:`, read as
 `$params.name` inside the procedure.
 
-**Context** — named data bindings that load related records and make them
-available as named variables. Each binding is
+**Context bindings** — named data bindings that load related records and
+make them available as named variables. Each binding is
 `name: { from: resource-path, where: { field: value } }`. Context can be
-declared at any scope: machine, event, action or procedure. See
-[Context](#context) below.
+declared at any scope: machine, reaction, action or procedure. See
+[Context bindings](#context-bindings) below.
+
+**Resources** — when a resource may be created or updated other than by an
+action: `resources:` lists the machine's own object, or resources nested
+under it, by schema name, each with `create:` and `update:` guards that work
+as an action's do, with `request` the body and `object` the machine's record.
+A refusal answers `403` for `actors` and `409` for a condition:
+
+```yaml
+resources:
+  Comment:
+    create:
+      guards:
+        - conditions: [ticketIsOpen]
+```
+
+Every machine has the framework's procedures, `requestTimer` and
+`cancelTimer`, without naming them. Guards and procedures can be declared at
+the top of the file, for every machine in it, or on one machine. The
+precedence chain is framework → file → machine: each level can override a
+definition from the level above by using the same id. The framework's own
+library, `platform-state-machine.yaml`, has only `procedures:` and declares
+neither `machines:` nor `domain:`, since every domain inherits it.
 
 ### SLA types
 
@@ -156,6 +197,7 @@ optional `warningThresholdPercent`, and CEL conditions that read the record as
 - `resetWhen`: complete the current cycle and start a new one.
 
 ```yaml
+domain: tickets
 slaTypes:
   - id: first_response
     name: First response
@@ -164,6 +206,14 @@ slaTypes:
     pauseWhen: object.status == "waiting_on_customer"
     completedWhen: has(object.firstRespondedAt)
 ```
+
+A record carries its SLAs in an `slaInfo` field, a list of the framework's
+`SlaInfo` (`https://contracts.codeforamerica.org/core/components/sla.yaml#/SlaInfo`):
+one entry per SLA type that applies, with its `status` (`active`, `warning`,
+`paused`, `breached` or `completed`), when its clock started, and its
+`deadline`. Whatever runs the domain manages every field but `slaTypeCode`,
+updating them whenever the record changes. A record can also declare
+`slaDeadline` (`SlaDeadline`), the earliest deadline still running.
 
 An overlay can change an SLA type, such as its duration, like any other
 contract.
@@ -212,8 +262,8 @@ each record they count, return or search as `item`. Common patterns:
 | Field equality | `object.status == "open"` |
 | List membership | `"billing" in object.tags` |
 | List size | `object.tags.size() == 1` |
-| Null check | `object.field != null` |
 | Field present | `has(object.field)` — reading a field the record doesn't have is an error, which a condition counts as no match |
+| Field absent or null | `!has(object.field) \|\| object.field == null` — comparing a field the record doesn't have with `null` is an error too |
 | Logical and / or | `a && b` / `a \|\| b` |
 | Negation | `!condition` |
 | Any in list satisfies | `object.tags.exists(t, t == "billing")` |
@@ -225,7 +275,7 @@ an action's guard clauses, beside the roles allowed to take it:
 ```yaml
 guards:
   - id: ticketIsUnassigned
-    condition: object.assignedToId == null
+    condition: '!has(object.assignedToId)'
   - id: hasResolution
     condition: has(object.resolution)
 
@@ -265,7 +315,7 @@ up, or a literal.
 ```text
 $ALIAS.field    a value from a context binding (e.g. $ticket.id); $ALIAS alone, the whole record
 $caller.field   a field of the caller (e.g. $caller.id)
-$this.field     a value from the current event or record envelope
+$this.field     a value from the event being reacted to (e.g. $this.subject)
 $object.field   a value from the record being operated on
 $request.field  a value from the request body
 $params.field   an argument a procedure was called with (with:)
@@ -276,7 +326,7 @@ literal         a string, number, boolean or null
 `$now` takes `+` or `-` and an ISO 8601 duration; see
 [Requesting and canceling a timer](#requesting-and-canceling-a-timer) for
 an example. Context bindings, the `$ALIAS` names, are declared in
-[Context](#context).
+[Context bindings](#context-bindings).
 
 To build a string from several values, put expressions in braces, as
 OpenAPI runtime expressions sit in strings:
@@ -339,11 +389,15 @@ object form, with the method as the key.
 When a procedure declares `parameters:`, callers pass values with `with:`.
 Inside the procedure, parameters are read as `$params.name`.
 
-An HTTP call by method and path is the machine's own direct write. A create or
-an update skips the API's checks — the create or update schema, the check
-that a call stored in the record is one its operation would accept, the
-operation's guards, refusing a duplicate — and is
-checked only against the resource's full schema. A call to another record's
+A call's path is the domain followed by the request's path, without its
+leading slash: `tickets/tickets/$object.id/reopen` for
+`POST /tickets/{ticketId}/reopen` in the tickets domain. A context binding's
+or a `forEach`'s `from:` names a collection the same way, leaving out ids:
+`tickets/comments`.
+
+An HTTP call by method and path is the machine's own direct write: a create
+or an update skips the API's checks, such as the request schema and the
+operation's guards, and is checked only against the resource's full schema. A call to another record's
 action runs as the system: it skips only role matching, and the action's
 `from`, conditions and request schema still apply. The calls are made once
 the action or reaction has saved its record, so an action called on that
@@ -409,9 +463,8 @@ default, makes it as the system: it skips only role matching — who a guard's
 (`authid: system`, `authtype: system`), their `causationid` linking them to
 the event of what caused the call. `caller` makes it as whoever triggered the
 action — in a reaction to an event, the system — under their roles, as making
-it by hand would be. Salesforce Flow's run context and ServiceNow's Run As
-make the same choice explicit. A client can't make a call as the system: a
-role named `system` that it sends is only a role.
+it by hand would be. A client can't make a call as the system: a role named
+`system` that it sends is only a role.
 
 `catch` says what happens when the call fails: its `do:` steps run instead of
 the action's, which are discarded, with what their calls changed in the
@@ -429,8 +482,7 @@ itself, with no `try` around it; `as` and `do`, and `error` as the name when
 Workflow](https://github.com/serverlessworkflow/specification/blob/main/dsl-reference.md)'s
 catch. `to` is the DSL's own, as in a transition: the States Language's `Next`
 names the next step of a workflow, where `to` names the state the record ends
-in. It isn't named `onFailure`, which Arazzo — the scenarios' format — uses
-for retrying or leaving a step.
+in.
 
 In a reaction to an event, `catch` works the same way: `to` replaces the
 reaction's transition, and with no `catch` nothing the reaction did in its
@@ -490,10 +542,9 @@ call fails. Test what's wrong with `if:` first:
 `fail` is the [Amazon States Language](https://states-language.net/spec.html)'s
 `Fail`, which `catch` also comes from. A failed guard in a reaction skips it
 quietly, since a reaction's guard says which events it's for; `fail` says that
-an event it's for is wrong. It isn't named `raise`, which in SCXML and XState
-sends an event.
+an event it's for is wrong.
 
-### Context
+### Context bindings
 
 `context:` declares named data bindings: each fetches a related record and
 makes it available as `$name` or `$name.field` in steps. Context can be
@@ -502,7 +553,7 @@ declared at any scope where it makes sense:
 | Scope | When to use |
 |---|---|
 | Machine | Stable configuration shared by all events, actions and procedures in the machine, such as named queues or config records. |
-| Event subscription | Data specific to the event being handled, such as the record the event names. Looked up again for each event. |
+| Reaction | Data specific to the event being handled, such as the record the event names. Looked up again for each event. |
 | Action | Data specific to that action, such as a related record needed only for that operation. |
 | Procedure | Additions for one procedure when the caller's scope doesn't already provide them. Most procedures need no local context: they inherit everything already in scope. |
 
@@ -523,8 +574,8 @@ A machine reacts to events in its `on:` section, and declares the events its
 resource sends in `emits:`. The names follow XState's: `on` for what a machine
 receives, `emit` for what it sends.
 
-Reactions are named event subscriptions. Record creation, field changes and
-timer callbacks use the same subscription model as events from other domains.
+Each reaction names the event it's for by `type:`. Record creation, field
+changes and timer callbacks arrive the same way as events from other domains.
 
 ```yaml
 on:
@@ -568,32 +619,28 @@ to send writes just `emit: assigned`.
 
 ## Timer design
 
-Time-based callbacks follow the same subscription model as all other events.
+A time-based callback arrives as an event, and a machine reacts to it as to any other.
 See [Decision 5](../decisions/behavioral-contract-dsl-0005-timer-as-event.md).
 
 ### Requesting and canceling a timer
 
-A step requests a timer by emitting `platform.timer.requested`, and cancels it
-by emitting `platform.timer.cancelled` with the same `timerId`. The framework
-provides both events to every contract set:
+A step requests a timer by calling the framework's `requestTimer` procedure,
+and cancels it by calling `cancelTimer` with the same `timerId`. Every state
+machine has both; they send the framework's `platform.timer.requested` and
+`platform.timer.cancelled` events:
 
 ```yaml
-- emit:
-    type: platform.timer.requested
-    data:
-      timerId: "tickets.first_response_deadline.{$object.id}"
-      fireAfter: P2D   # ISO 8601 duration; use fireAt + fireOffset for deadline-relative
-      calendarType: business   # count only business days; or: calendar
-      callback: {event: tickets.ticket.first_response_deadline, data: {}}
-- emit:
-    type: platform.timer.cancelled
-    data: {timerId: "tickets.first_response_deadline.{$object.id}"}
+- call: requestTimer
+  with:
+    timerId: "tickets.first_response_deadline.{$object.id}"
+    fireAfter: P2D   # ISO 8601 duration; use fireAt + fireOffset for deadline-relative
+    calendarType: business   # count only business days; or: calendar
+    callback: {event: tickets.ticket.first_response_deadline, data: {}}
+- call: cancelTimer
+  with: {timerId: "tickets.first_response_deadline.{$object.id}"}
 ```
 
-The framework also gives every state machine two procedures, `requestTimer`
-and `cancelTimer`, that emit these events; call them with
-`call: requestTimer` and `with:` the same fields. See
-[Timers](timers.md#shared-procedures).
+See [Timers](timers.md#shared-procedures).
 
 `fireAfter` takes an ISO 8601 duration (`P30D` = 30 days, `PT72H` = 72 hours).
 Use `fireAt` with an ISO 8601 timestamp when the deadline is stored on the
@@ -612,12 +659,11 @@ value:
 - if: '!has(object.autoCloseAt)'
   then:
     - set: {field: autoCloseAt, value: $now+P7D}
-- emit:
-    type: platform.timer.requested
-    data:
-      timerId: "tickets.auto_close.{$object.id}"
-      fireAt: $object.autoCloseAt
-      callback: {event: tickets.ticket.auto_close, data: {}}
+- call: requestTimer
+  with:
+    timerId: "tickets.auto_close.{$object.id}"
+    fireAt: $object.autoCloseAt
+    callback: {event: tickets.ticket.auto_close, data: {}}
 ```
 
 ### Receiving the callback
@@ -684,7 +730,7 @@ for how generation works.
 | 1 | [CEL as the expression language](../decisions/behavioral-contract-dsl-0001-cel-as-the-expression-language.md) | CEL for every condition in the behavioral contracts |
 | 2 | [Standards evaluation](../decisions/behavioral-contract-dsl-0002-evaluating-standards-as-alternatives-to-the-custom-dsl.md) | CNCF Serverless Workflow, BPMN 2.0 and CMMN were weighed as alternatives. No standard covers all three layers, so the DSL is the blueprint's own, with vocabulary from recognized concepts. |
 | 3 | [Internal consistency](../decisions/behavioral-contract-dsl-0003-internal-consistency.md) | `if`/`match`/`when` as step types, `call:` for every invocation, guards as CEL conditions: one condition syntax in the execution layer |
-| 4 | [Fully event-driven model](../decisions/behavioral-contract-dsl-0004-fully-event-driven-model.md) | Every reaction, including to creation, field changes and timer callbacks, is a named event subscription |
+| 4 | [Fully event-driven model](../decisions/behavioral-contract-dsl-0004-fully-event-driven-model.md) | Every reaction, including to creation, field changes and timer callbacks, names the event it's for |
 | 5 | [Timer-as-event](../decisions/behavioral-contract-dsl-0005-timer-as-event.md) | Timers are requested and delivered as events, with predictable timer ids. The timer service contract is the event boundary. |
 | 6 | [Named RPC transitions, not PATCH](../decisions/behavioral-contract-dsl-0006-named-rpc-transitions-not-patch.md) | Each action is a named request; PATCH is for field updates. Named actions map to audit events and can take their own request bodies. |
 | 7 | [Effects declared in state machine YAML](../decisions/behavioral-contract-dsl-0007-effects-declared-in-state-machine-yaml.md) | The contract is the specification: behavior can be inspected without reading code |

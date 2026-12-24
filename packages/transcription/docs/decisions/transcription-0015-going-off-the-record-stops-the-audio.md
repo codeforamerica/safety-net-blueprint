@@ -22,7 +22,7 @@ service doesn't hear it decides what pausing has to do to the connection.
   seconds without audio, Deepgram after 10 unless sent a keepalive. A pause
   can last much longer.
 - The contracts have to work the same with every service, so an app doesn't
-  depend on which vendor a state chose. Keeping a quiet connection open is
+  depend on which vendor an organization chose. Keeping a quiet connection open is
   done differently by each vendor; disconnecting and connecting again is the
   same for all of them.
 - The adapter already knows how to start: it gets a credential and connects

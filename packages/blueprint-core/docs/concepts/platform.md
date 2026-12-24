@@ -6,12 +6,13 @@ description: "The infrastructure every contract set shares: the event log, regis
 
 The platform is a [domain](domains.md) the framework gives every
 [contract set](../guides/contract-sets.md), whatever other domains it has. It
-serves four things: one log of every [event](inter-domain-communication.md)
+serves three things: one log of every [event](inter-domain-communication.md)
 every domain sends; the [registries](#registry-entry) the contracts declare,
 named lists of entries that other contracts cite, such as the transcription
-services a transcript may name;
-the [metrics](#metric) the contracts define over each domain's records; and
-the events that ask for a [timer](timers.md). It has no business process and
+services a transcript may name; and the [metrics](#metric) the contracts
+define over each domain's records. It also defines the events that ask for a
+[timer](timers.md), and the [procedures](behavioral-contract-dsl.md#function-model),
+named step sequences any state machine can call, that send them. It has no business process and
 no lifecycle of its own. Anything with business meaning, such as transcripts
 or suggestions, is a domain in a [package](../guides/contract-packages.md) of
 its own, which a set includes by depending on it.
@@ -49,9 +50,9 @@ event: it doesn't also send an event about the event.
 An event's type is the same in every deployment. When your system shares an
 event bus with other systems, its events are told apart by their CloudEvents
 `source`: give the URL your events are from once, as `events.source` in the
-set's `blueprint.yaml` ([Settings](../guides/contract-sets.md#settings)), and
-each event's source is that URL followed by its domain
-(`https://example.com/tickets`). Without it, an event's source is its domain
+set's `blueprint.yaml` ([Settings](../guides/contract-sets.md#settings)),
+ending in `/` (`https://example.com/`), and each event's source is that URL
+followed by its domain (`https://example.com/tickets`). Without it, an event's source is its domain
 alone (`/tickets`).
 
 ### Registry entry
@@ -71,7 +72,7 @@ another domain's that they list in `registryDomains`
 
 A set adds a registry, or entries to an existing one, with a registry file of
 its own that names the domain whose list it is: its own domain for a new one,
-or a package's domain to add to a list the package left open. For example,
+or a package's domain to add to the package's list. For example,
 the [transcription package](../../../transcription/README.md), which keeps
 transcripts of conversations, lists the speech-to-text services a transcript
 may name in a `transcription-services` registry; a set adds a service with a
@@ -95,8 +96,7 @@ nothing. A metric's id is a name in its domain, as a registry's type is.
 
 A metric's `dimensions` are the fields of the records it counts that a caller
 can filter it by (`q`) and group it by (`groupBy`), such as a ticket's
-`status` and `priority`, as semantic layers such as dbt's MetricFlow and Cube
-declare the dimensions a measure can be grouped by. Validation checks that each is a field of every
+`status` and `priority`. Validation checks that each is a field of every
 collection the metric counts.
 
 A set adds metrics with a metrics file in the domain whose records they
@@ -125,9 +125,13 @@ All in the framework's `base-contracts/domains/platform/`.
 | Events: requesting and canceling a timer | `platform-timers-asyncapi.yaml` |
 | Procedures for requesting and canceling a timer | `platform-state-machine.yaml` |
 
-A set's own registry files, `*-registry-{type}.yaml` in any domain, are what
-the registries API serves, and its metrics files, `*-metrics.yaml`, are what
-the metrics API computes.
+A set's own registry files, in any domain, are what the registries API
+serves. A file is a registry because its `$schema` names the registry schema;
+naming it `{domain}-registry-{type}.yaml` is a convention. Its metrics files,
+`*-metrics.yaml`, are what the metrics API computes.
+
+Every environment's release needs the platform's address, `PLATFORM_URL`, in
+its env file, beside each domain's ([Release](build-and-release.md#7-release)).
 
 ## Key design decisions
 
@@ -141,6 +145,10 @@ the metrics API computes.
 ## References
 
 - [CloudEvents 1.0](https://cloudevents.io/)
+- dbt's [MetricFlow](https://docs.getdbt.com/docs/build/about-metricflow) and
+  [Cube](https://cube.dev/docs/product/data-modeling/concepts), semantic layers
+  that declare the dimensions a measure can be grouped by, as a metric's
+  `dimensions` do
 - [W3C Trace Context](https://www.w3.org/TR/trace-context/)
 - [Events](inter-domain-communication.md)
 - [Transcription](../../../transcription/docs/transcription.md) and

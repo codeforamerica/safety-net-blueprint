@@ -20,7 +20,7 @@ documentation, November 2026:
 | Service | What the server gets | How the browser presents it | How long it lasts |
 |---|---|---|---|
 | [Amazon Transcribe](https://docs.aws.amazon.com/transcribe/latest/dg/streaming-setting-up.html) | A presigned WebSocket URL, with the language and audio format signed into it | The URL is the credential | At most 5 minutes to connect |
-| [Google Cloud Speech-to-Text](https://docs.cloud.google.com/speech-to-text/docs/streaming-recognize) | Nothing: streaming is gRPC only, which a browser cannot open | Through a server the state runs ([Decision 12](transcription-0012-a-service-a-browser-cant-reach-gets-an.md)) | — |
+| [Google Cloud Speech-to-Text](https://docs.cloud.google.com/speech-to-text/docs/streaming-recognize) | Nothing: streaming is gRPC only, which a browser cannot open | Through a server the organization runs ([Decision 12](transcription-0012-a-service-a-browser-cant-reach-gets-an.md)) | — |
 | [Google Gemini Live](https://aistudio.google.com/docs/live-api/ephemeral-tokens) | An ephemeral token | `access_token` query parameter | 1 minute to connect, 30 to use |
 | [Azure AI Speech](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/rest-speech-to-text-short#authentication) | A token, and the region it works in | An argument to Azure's SDK, the only browser client | 10 minutes, renewed during a session |
 | [OpenAI Realtime](https://developers.openai.com/api/reference/resources/realtime/subresources/client_secrets/methods/create) | A client secret | A bearer header (WebRTC) or a WebSocket subprotocol | Up to 2 hours, reusable |
@@ -70,7 +70,7 @@ The operation is `requestCredentials`, `POST /credentials`, in
 calls it, routed to the server, when it starts, again to renew a
 credential, and again to reconnect. It answers `200`: nothing is stored, and
 each call issues a fresh credential. It requires the caller's sign-in, since a
-credential spends the state's account with the service.
+credential spends the organization's account with the service.
 
 The request takes what any service needs to issue a credential:
 
