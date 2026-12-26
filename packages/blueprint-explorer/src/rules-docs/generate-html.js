@@ -11,9 +11,9 @@
  *
  * Below the graph, the ruleset is laid out as a call is on a resource's page:
  * its inputs and outputs on the left, as fields; on the right, its inputs to
- * edit, starting from an example (lib/example-box.js), the call that
- * evaluates them with the generated TypeScript client, and what they give,
- * worked out as they change. Browser-side evaluation uses
+ * edit, starting from an example (lib/example-box.js), how to evaluate them
+ * with the generated TypeScript client, and the outputs they give, worked out
+ * as they change. Browser-side evaluation uses
  * window.RulesEngine.evaluate exposed by the rules-engine.js IIFE — no mock
  * server required.
  */
@@ -226,10 +226,13 @@ function renderDetailStrip() {
 
 // ── Below the graph: the ruleset, as a call is laid out ───────────────────────
 
-/** The call that evaluates a ruleset with the generated client, split where its inputs go. */
+/**
+ * How to evaluate a ruleset with the generated client. Its inputs are the
+ * Inputs box above it, so the call names them rather than repeating them.
+ */
 const clientEvaluate = (graph) => {
   const namespace = namespaceOf(graph.domain);
-  return [`${clientImport(namespace)}\n\nconst result = ${namespace}.Rules.${graph.ruleset}.evaluate(`, ');'];
+  return `${clientImport(namespace)}\n\nconst result = ${namespace}.Rules.${graph.ruleset}.evaluate(inputs);`;
 };
 
 /** A field's name, as the API reference shows it. */
@@ -237,7 +240,7 @@ const fieldName = (name) => `<code class="fname">${esc(name)}</code>`;
 
 /**
  * Its inputs and outputs, as fields, on the left; on the right, a place for
- * the inputs to edit (filled in in the page), the call, and what it gives.
+ * the inputs to edit (filled in in the page), the call, and its outputs.
  * Each output can show the graph of only what it depends on.
  */
 function renderTry(graph) {
@@ -262,8 +265,8 @@ function renderTry(graph) {
   </div>
   <aside class="op-side">
     <div id="rules-inputs"></div>
-    ${renderCodeSamples([{ lang: 'TypeScript', source: '' }])}
-    <div class="op-section"><h4 class="op-h">What they give</h4>
+    ${renderCodeSamples([{ lang: 'TypeScript', source: clientEvaluate(graph) }])}
+    <div class="op-section"><h4 class="op-h">Outputs</h4>
       <div id="eval-errors" style="margin-bottom:6px;font-size:var(--code-sm);color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
       <div id="eval-results-body" style="font-family:var(--font-mono);font-size:var(--code-sm);color:#9ca3af;">Evaluating…</div>
     </div>
@@ -311,7 +314,7 @@ function legendHtml() {
     </span>`
   ).join('')}
   <span style="font-size:var(--text-xs);color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
-  <a class="rules-view" href="#all-facts" style="font-size:var(--text-xs);margin-left:auto;">Every fact</a>
+  <a class="rules-view" href="#all-facts" hidden style="font-size:var(--text-xs);margin-left:auto;">Every fact</a>
 </div>`;
 }
 
@@ -381,10 +384,9 @@ const RULESET_INPUTS = ${rulesetInputsJson};
 const REGISTRY_FIELDS = new Map(Object.entries(${registryFieldsJson}));
 // Each of their entries' rows on its registry's page.
 const REGISTRY_ENTRY_HREFS = ${entryHrefsJson};
-const CLIENT_CALL = ${JSON.stringify(clientEvaluate(graph))};
 
 // The inputs, in a box like a request's body, starting from an example; the
-// call shows them, and what they give is worked out as they change.
+// outputs they give are worked out as they change.
 ${exampleBox.toString()}
 const { box: inputsBox, textarea: inputsText } = exampleBox({
   label: 'Inputs',
@@ -393,12 +395,7 @@ const { box: inputsBox, textarea: inputsText } = exampleBox({
 });
 inputsText.id = 'eval-inputs';
 document.getElementById('rules-inputs').replaceWith(inputsBox);
-function showCode() {
-  const pre = document.querySelector('.code-samples pre');
-  pre.textContent = pre.dataset.copy = CLIENT_CALL[0] + inputsText.value.trim() + CLIENT_CALL[1];
-}
-inputsText.addEventListener('input', () => { showCode(); runEval(); });
-showCode();
+inputsText.addEventListener('input', runEval);
 ${CODE_SAMPLES_SCRIPT}
 
 // ── Click-to-highlight (ported from spike's visualize-graph-html.js) ──────────
@@ -832,8 +829,9 @@ runEval();
 // own graph — the output and everything it transitively reads — stays small. The
 // picker lays that subset out with the same function the build used, moves the
 // nodes there and hides the rest, so clicking, highlighting and the detail panel
-// work as they do on the whole graph. The menu's links pick it: #all-facts, or
-// #output-{name}.
+// work as they do on the whole graph. Each output's Its graph link picks it,
+// #output-{name}; while one is shown, Every fact (#all-facts) brings the whole
+// graph back.
 (function () {
   const svg = document.querySelector('.graph-viewport svg');
   if (!svg || !window.graphViewport) return;
@@ -880,7 +878,10 @@ runEval();
     if (output && !GRAPH.outputs.includes(output)) return;
     if (output || hash === '#all-facts') show(output);
     const current = output ? '#output-' + encodeURIComponent(output) : '#all-facts';
-    views.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === current));
+    views.forEach(a => {
+      a.classList.toggle('nav-active', a.getAttribute('href') === current);
+      if (a.getAttribute('href') === '#all-facts') a.hidden = !output;
+    });
   }
   window.addEventListener('hashchange', fromHash);
   fromHash();
