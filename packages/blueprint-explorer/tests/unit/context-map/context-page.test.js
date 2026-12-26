@@ -9,10 +9,10 @@ const pages = (domains, events = [], docs = []) => contextPages({ docs, config: 
 const openapi = (domain, info, relativePath = `${domain}-openapi.yaml`) => ({ type: 'openapi', domain, relativePath, content: { info: { 'x-domain': domain, ...info } } });
 
 describe('contextPages', () => {
-  it('says what the context is, as its card on the home page does when it has no doc, and leaves places for its doc\'s link and a card for each of its pages', () => {
+  it('says what the context is, as its card on the home page does when it has no doc, and leaves a place for a card for each of its pages', () => {
     const html = pages([{ id: 'intake', label: 'Intake', description: 'Application intake and screening.' }]).get('intake');
 
-    assert.match(html, /<section id="overview"[^>]*><p>Application intake and screening\.<!-- read more --><!-- \/read more --><\/p><\/section>\s*<!-- domain cards --><!-- \/domain cards -->/);
+    assert.match(html, /<section id="overview"[^>]*><p>Application intake and screening\.<\/p><\/section>\s*<!-- domain cards --><!-- \/domain cards -->/);
   });
 
   it("shows its package's files as a tree, each linking to its source, and links what the overview names to them", () => {

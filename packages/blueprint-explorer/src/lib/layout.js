@@ -430,6 +430,11 @@ const FONTS_STYLE = 'code, pre, kbd, samp { font-family: var(--font-mono); } but
  * How a single-column page styles its content: links, code and tables. A
  * two-column page of the same kind of content passes it as extraStyle.
  */
+/** "More", which opens the rest of a description in place, wherever one is cut short. */
+export const MORE_STYLE = `
+  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: ${COLORS.midBlue}; background: none !important; }
+  details.more[open] > summary { margin-bottom: 4px; }`;
+
 export const CONTENT_STYLE = `
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }

@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { COLORS } from './theme.js';
 import { esc } from './html.js';
+import { MORE_STYLE } from './layout.js';
 
 /** A block of code samples (renderCodeSamples): its tabs, the code, and Copy. */
 export const CODE_STYLE = `
@@ -71,8 +72,7 @@ export const OPERATION_STYLE = `
   .field-summary .chevron { font-size: var(--text-xs); color: #aaa; }
   /* A name keeps its own casing in a section heading, as it's written everywhere else. */
   .op-h .schema-name, .op-h a, .op-h .pill, .op-h .freq { text-transform: none; letter-spacing: normal; }
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: ${COLORS.midBlue}; background: none !important; }
-  details.more[open] > summary { margin-bottom: 4px; }
+${MORE_STYLE}
   .schema-name { font: 600 var(--code-sm) var(--font-mono); color: ${COLORS.midBlue}; }
   .returns { color: #888; font-weight: 400; }
   .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }
