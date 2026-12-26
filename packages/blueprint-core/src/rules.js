@@ -20,6 +20,7 @@
  */
 
 import { buildPathEntry, toPascalCase } from './openapi/utils.js';
+import { valueList } from './schema-values.js';
 
 // ── Input expansion ──────────────────────────────────────────────────────────
 
@@ -133,7 +134,8 @@ function expandSchema(prefix, schema, result, resolve = () => null, seen = new S
   if (schema.type) node.type = schema.type;
   if (schema.description) node.description = schema.description;
   if (schema.default !== undefined) node.default = schema.default;
-  if (schema.enum) node.enum = schema.enum;
+  const values = valueList(schema);
+  if (values) node.enum = values;
   if (schema.format) node.format = schema.format;
   result[prefix] = node;
 }

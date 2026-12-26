@@ -1,8 +1,7 @@
 /**
- * The site's home page, <contentDir>/index.html: the map of its contexts,
- * each opening its context's page, with a menu of them on the left, under
- * the site's title and tagline. A site with one context opens on that
- * context's overview instead.
+ * The site's home page, <contentDir>/index.html: a card for each of the
+ * set's domains, with what it is, each opening its overview, under the
+ * site's title and tagline.
  *
  * Built last, after every section, it also builds the site's own pages, and
  * puts the control panel, the site's script and what removes
@@ -20,8 +19,7 @@ import { addSiteScript } from './lib/site-script.js';
 import { addEnvironmentsHook } from './lib/environment-script.js';
 import { buildSitePages } from './lib/site-pages.js';
 import { siteTitle, siteHeader, siteFooter } from './lib/site-header.js';
-import { resolveConfig } from './context-map/resolve-config.js';
-import { overviewSvg } from './context-map/render.js';
+import { resolveConfig, PLATFORM } from './context-map/resolve-config.js';
 
 /**
  * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
@@ -31,35 +29,29 @@ export function build({ contentDir, docs, config }) {
   // The site's own pages, before the control panel and its script go on every page.
   buildSitePages(contentDir, config);
 
-  // The contexts with a page, which the site doesn't have when it hides the context map.
+  // The contexts with a page, which the site doesn't have when it hides the
+  // context map: the set's own, then the platform, the framework's, as the menu lists them.
   const mapConfig = resolveConfig(docs, config);
-  const contexts = mapConfig.domains.filter((d) => existsSync(join(contentDir, 'context-map', `domain_${d.id}.html`)));
+  const withPage = mapConfig.domains.filter((d) => existsSync(join(contentDir, 'context-map', `domain_${d.id}.html`)));
+  const contexts = [...withPage.filter((d) => d.id !== PLATFORM), ...withPage.filter((d) => d.id === PLATFORM)];
 
-  // A site with one context opens on it: a map of one box is a click with nothing to choose.
-  if (contexts.length === 1) {
-    const overview = `context-map/domain_${contexts[0].id}.html`;
-    writeFileSync(join(contentDir, 'index.html'), `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>${esc(siteTitle(config))}</title>
-<meta http-equiv="refresh" content="0; url=${esc(overview)}"><link rel="canonical" href="${esc(overview)}"></head>
-<body><a href="${esc(overview)}">${esc(contexts[0].label)}</a></body></html>
-`, 'utf8');
-    console.error(`  wrote ${join(contentDir, 'index.html')}, opening ${overview}`);
-    finish(contentDir, config);
-    return;
-  }
-
-  const navHtml = contexts.length ? `<div class="nav-section"><div class="nav-section-label">Domains</div>
-      ${contexts.map((d) => `<a class="nav-link" href="context-map/domain_${d.id}.html">${esc(d.label)}</a>`).join('\n      ')}</div>` : '';
-
-  const mainHtml = `${contexts.length ? `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;padding:12px;">${overviewSvg({ ...mapConfig, domains: contexts }, 'context-map/')}</div>` : ''}${siteFooter(config)}`;
+  // The site's menu lists the domains too (site-menu.js), so the page has no menu of its own.
+  const card = (d) => `<a class="domain-card" href="context-map/domain_${d.id}.html"><span class="domain-name">${esc(d.label)}</span>${d.description ? `<span class="domain-about">${esc(d.description)}</span>` : ''}</a>`;
+  const mainHtml = `${contexts.length ? `<div class="domain-cards">${contexts.map(card).join('')}</div>` : ''}${siteFooter(config)}`;
 
   writeFileSync(join(contentDir, 'index.html'), twoColumnPage({
     title: esc(siteTitle(config)),
     breadcrumbs: [],
     headerHtml: siteHeader(config),
-    navHtml,
+    navHtml: '',
     mainHtml,
     navWidth: 220,
+    extraStyle: `
+    .domain-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .domain-card { display: block; background: ${COLORS.white}; border: 1px solid ${COLORS.sandDark}; border-radius: 8px; padding: 1rem 1.1rem; text-decoration: none; color: ${COLORS.text}; }
+    .domain-card:hover { border-color: ${COLORS.midBlue}; }
+    .domain-name { display: block; font-weight: 800; font-size: 1rem; color: ${COLORS.heading}; margin-bottom: 0.3rem; }
+    .domain-about { display: block; font-size: var(--text-sm); line-height: 1.5; color: ${COLORS.textLight}; }`,
   }), 'utf8');
   console.error(`  wrote ${join(contentDir, 'index.html')}`);
   finish(contentDir, config);

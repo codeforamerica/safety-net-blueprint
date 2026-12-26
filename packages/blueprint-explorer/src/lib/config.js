@@ -13,5 +13,37 @@ import yaml from 'js-yaml';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const schema = yaml.load(readFileSync(resolve(__dirname, '../../blueprint.yaml'), 'utf8')).settingsSchema;
 
-/** The site's sections, in the order they're built: the names `hide` takes, from the schema. */
-export const SECTIONS = schema.properties.hide.items.enum;
+/** Each section's folder in the site, by its name in the settings (sections). */
+const FOLDERS = {
+  overview: 'context-map',
+  scenarios: 'scenarios',
+  'api-reference': 'api-reference',
+  events: 'event-catalog',
+  'data-dictionary': 'data-dictionaries',
+  rules: 'rules-docs',
+  playground: 'playground',
+  docs: 'docs',
+};
+
+/** The site's sections, as the settings name them, from the schema. */
+export const SECTIONS = Object.keys(schema.properties.sections.properties);
+const unplaced = SECTIONS.filter((name) => !FOLDERS[name]);
+if (unplaced.length) throw new Error(`The settings schema names sections with no folder in config.js: ${unplaced.join(', ')}.`);
+
+/** A section's folder in the site: overview → context-map. */
+export const folderOf = (section) => FOLDERS[section];
+
+/** One section's settings, {} when the site gives none. */
+export const sectionSettings = (config, section) => config.sections?.[section] ?? {};
+
+/** The sections the settings hide. */
+export const hiddenSections = (config) => SECTIONS.filter((section) => sectionSettings(config, section).hide);
+
+/** The domains the settings hide, by name. */
+export const hiddenDomains = (config) => Object.entries(config.domains ?? {})
+  .filter(([, settings]) => settings?.hide).map(([name]) => name);
+
+/** The resources the settings hide, as [domain, resource] pairs: [['platform', 'metrics']]. */
+export const hiddenResources = (config) => Object.entries(config.domains ?? {})
+  .flatMap(([domain, settings]) => Object.entries(settings?.resources ?? {})
+    .filter(([, resource]) => resource?.hide).map(([name]) => [domain, name]));

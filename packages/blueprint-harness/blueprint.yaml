@@ -30,8 +30,10 @@ packages:
   # named here are relative to this file.
   '@codeforamerica/blueprint-explorer':
     name: Blueprint Harness
-    first_tour: scenarios/framework-features.arazzo.yaml
     pages: explorer/pages
+    sections:
+      scenarios:
+        first: scenarios/framework-features.arazzo.yaml
   # Transcription's conversation demo, which the explorer's playground shows
   # in the environment picked in the header. Its spoken profile is whisper,
   # which dev-browser's routing transcribes in the page; its typed one is

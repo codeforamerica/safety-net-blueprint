@@ -4,6 +4,7 @@
 
 import { COLORS, FONT } from './theme.js';
 import { POINTER } from './hidden-sections.js';
+import { registryEntryAnchor, registryPage } from './registries.js';
 
 export const METHOD_STYLE = {
   get:     { bg: COLORS.lightGreen,  color: COLORS.deepGreen, border: COLORS.midGreen },
@@ -28,14 +29,14 @@ export const TYPE_STYLE = {
 export function methodBadge(method) {
   const m = method.toLowerCase();
   const c = METHOD_STYLE[m] ?? { bg: '#f0f0f0', color: '#444', border: '#ccc' };
-  return `<span style="font-size:9.5px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:${c.bg};color:${c.color};border:1px solid ${c.border};flex-shrink:0;font-family:${FONT};">${esc(method.toUpperCase())}</span>`;
+  return `<span style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:${c.bg};color:${c.color};border:1px solid ${c.border};flex-shrink:0;font-family:${FONT};">${esc(method.toUpperCase())}</span>`;
 }
 
 /** Render a colored schema type badge. */
 export function typeBadge(type) {
   const base = type.startsWith('array') ? 'array' : type;
   const c = TYPE_STYLE[base] ?? { bg: '#f0f0f0', color: '#555' };
-  return `<span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:3px;background:${c.bg};color:${c.color};font-family:var(--font-mono);">${esc(type)}</span>`;
+  return `<span style="font-size:var(--code-sm);font-weight:600;padding:1px 6px;border-radius:3px;background:${c.bg};color:${c.color};font-family:var(--font-mono);">${esc(type)}</span>`;
 }
 
 /** Escape HTML special characters. */
@@ -53,13 +54,15 @@ export function esc(s) {
  * opening its own page, and a context's state machines, each opening its
  * machine.
  *
- * A group given `open` folds: closed, it shows only its name, which opens it
- * when clicked, as a docs site's sidebar shows its sections; open, its items
- * too. An item with `items` of its own is a group inside the group, shown
- * the same way: by its label, or as a link when it has `href` too, such as a
- * doc with its decisions under it.
+ * A group given `open` folds: closed, it shows only its name, which opens and
+ * closes it when clicked, as a docs site's sidebar shows its sections; open,
+ * its items too, after its own page, `href`, under the label `page` (its
+ * name by default) when no item is that page. An item with `items` of its
+ * own is a group inside the group, shown the same way, such as a doc with its
+ * decisions under it, or, when it doesn't fold, by its label, a link when it
+ * has `href`.
  *
- * @param {Array<{ label: string, href: string, open?: boolean, items: MenuItem[] }>} groups
+ * @param {Array<{ label: string, href: string, open?: boolean, current?: boolean, page?: string, items: MenuItem[] }>} groups
  *   In the order they're shown; an item's count, if any, beside it, and the
  *   page it is, if any, marked
  * @returns {string}
@@ -68,18 +71,23 @@ export function esc(s) {
  */
 export function groupedMenu(groups) {
   // Indented a step more for each group it's inside, past the first, which the class indents.
-  const indent = (depth) => (depth > 1 ? ` style="padding-left:${1.5 * depth}rem;"` : '');
+  const indent = (depth) => (depth > 1 ? ` style="padding-left:${0.7 * depth + 0.4}rem;"` : '');
+  const link = (label, to, current, depth, count) => `<a class="nav-link nav-group-item${current ? ' nav-active' : ''}" href="${esc(to)}"${indent(depth)}>${esc(label)}${count === undefined ? '' : ` <span class="nav-count">${count}</span>`}</a>`;
+  // A group that folds has its name fold it, and its page, if it has one the
+  // items don't, first under it.
+  const own = (label, to, current, items, depth) => (to && !items.some((child) => child.href === to) ? link(label, to, current, depth) : '');
   const item = ({ label, href: to, count, current, open, items }, depth) => (items
-    ? fold(to
-      ? `<a class="nav-link nav-group-item${current ? ' nav-active' : ''}" href="${esc(to)}"${indent(depth)}>${esc(label)}</a>`
-      : `<span class="nav-link nav-subgroup"${indent(depth)}>${esc(label)}</span>`, items.map((child) => item(child, depth + 1)).join(''), open, 'nav-subsection')
-    : `<a class="nav-link nav-group-item${current ? ' nav-active' : ''}" href="${esc(to)}"${indent(depth)}>${esc(label)}${count === undefined ? '' : ` <span class="nav-count">${count}</span>`}</a>`);
-  const fold = (head, body, open, cls) => (open === undefined
+    ? (open === undefined
+      ? fold(to ? link(label, to, current, depth) : `<span class="nav-link nav-subgroup"${indent(depth)}>${esc(label)}</span>`, items.map((child) => item(child, depth + 1)).join(''), open, 'nav-subsection')
+      : fold(`<span class="nav-link nav-subgroup">${esc(label)}</span>`, own(label, to, current, items, depth + 1) + items.map((child) => item(child, depth + 1)).join(''), open, 'nav-subsection', depth))
+    : link(label, to, current, depth, count));
+  // A group that folds inside another lines its mark up with the items beside it.
+  const fold = (head, body, open, cls, depth = 1) => (open === undefined
     ? `<div class="${cls}">${head}${body}</div>`
-    : `<details class="${cls} nav-fold"${open ? ' open' : ''}><summary>${head}</summary>${body}</details>`);
-  return groups.map(({ label: name, href, open, items }) => fold(
-    `<a class="nav-link nav-group" href="${esc(href)}">${esc(name)}</a>`,
-    items.map((child) => item(child, 1)).join(''),
+    : `<details class="${cls} nav-fold"${open ? ' open' : ''}><summary${depth > 1 ? ` style="padding-left:${0.7 * depth - 0.6}rem;"` : ''}>${head}</summary>${body}</details>`);
+  return groups.map(({ label: name, href, open, current, page, items }) => fold(
+    open === undefined ? `<a class="nav-link nav-group" href="${esc(href)}">${esc(name)}</a>` : `<span class="nav-link nav-group">${esc(name)}</span>`,
+    (open === undefined ? '' : own(page ?? name, href, current, items, 1)) + items.map((child) => item(child, 1)).join(''),
     open,
     'nav-section',
   )).join('');
@@ -95,77 +103,93 @@ export function titleCase(str) {
   return String(str ?? '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
-/**
- * Where a page's header puts the bar of tabs across the top, which
- * addSiteTabs (site-tabs.js) fills once the site is built.
- */
-export const SITE_TABS = '<!-- site tabs --><!-- /site tabs -->';
+/** A name in words, capitalized as a sentence: transcription-services → Transcription services. */
+export function sentenceCase(str) {
+  const words = String(str ?? '').replace(/[-_]/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 /**
- * Where a page's header puts the row of tabs of the context it's about,
- * which addContextTabs (context-tabs.js) fills on the pages about a context.
- * What the page puts at the row's end, such as its count and an Export
- * button, rides in it between end marks.
+ * Where a page's header puts the bar across the top, which addSiteMenu
+ * (site-menu.js) fills once the site is built.
+ */
+export const SITE_BAR = '<!-- site bar --><!-- /site bar -->';
+
+/**
+ * Where a page's header puts the header of the domain it's about, which
+ * addSiteMenu (site-menu.js) fills on a domain's pages: the way back to the
+ * site and the domain, and the domain's name. What the page puts at its
+ * end, such as its count and an Export button, rides in it between end
+ * marks.
  *
  * @param {string} [end] - HTML
  */
-export function contextTabs(end = '') {
-  return `<!-- context tabs --><!-- end -->${end}<!-- /end --><!-- /context tabs -->`;
+export function contextHeader(end = '') {
+  return `<!-- context header --><!-- end -->${end}<!-- /end --><!-- /context header -->`;
 }
-export const CONTEXT_TABS = contextTabs();
 
 /** A description's first sentence: its first paragraph up to the first full stop. */
 export function firstSentence(description) {
-  const paragraph = String(description ?? '').trim().split(/\n\s*\n/)[0].replace(/\s+/g, ' ');
-  return paragraph.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? paragraph;
+  return splitFirstSentence(description).first;
+}
+
+/**
+ * A description as its first sentence and the rest, so a row can show the one
+ * and open to the other. The first sentence ends at the first full stop of
+ * its first paragraph that isn't an abbreviation's, as in "e.g." or "i.e.".
+ *
+ * @param {string|undefined} description - Markdown
+ * @returns {{ first: string, rest: string }} The rest is Markdown, '' when there's none
+ */
+export function splitFirstSentence(description) {
+  const text = String(description ?? '').trim();
+  const [paragraph, ...paragraphs] = text.split(/\n\s*\n/);
+  const flat = (paragraph ?? '').replace(/\s+/g, ' ');
+  const end = flat.match(/^.*?(?<!\b(?:e\.g|i\.e|etc|vs))[.!?](?=\s|$)/)?.[0] ?? flat;
+  const rest = [flat.slice(end.length).trim(), ...paragraphs].filter(Boolean).join('\n\n');
+  return { first: end, rest };
 }
 
 /**
  * The band under the bar across the top that names what a page is about,
  * the same on every page: a small label above or before it, its title, a
- * sentence on it, what the page puts at the end, and under them, a context's
- * tabs (context-tabs.js).
+ * sentence on it, what the page puts at the end, and anything under them.
  *
  * @param {{ title: string, label?: string, about?: string, end?: string, below?: string }} parts -
  *   HTML, but title, which is text
  */
 export function titleBand({ title, label = '', about = '', end = '', below = '' }) {
-  return `<header class="title-band" style="background:${COLORS.paleBlue};border-bottom:1px solid ${COLORS.lightBlue};padding:0.6rem 1.25rem ${below ? '0' : '0.7rem'};font-family:${FONT};">`
+  return `<header class="title-band" style="padding:0 0 ${below ? '0' : '0.8rem'};font-family:${FONT};">`
+    + (label ? `<span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">${label}</span>` : '')
     + `<div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;">`
-    + (label ? `<span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:${COLORS.textLight};">${label}</span>` : '')
-    + `<span style="font-size:1.4rem;font-weight:800;color:${COLORS.darkBlue};">${esc(title)}</span>`
-    + (about ? `<span style="font-size:13px;color:${COLORS.textLight};">${about}</span>` : '')
-    + `<span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:${COLORS.textLight};white-space:nowrap;">${end}</span></div>`
+    + `<h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">${esc(title)}</h1>`
+    + `<span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;">${end}</span></div>`
+    + (about ? `<p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">${about}</p>` : '')
     + below
     + '</header>';
 }
 
 /**
- * Render a page's breadcrumbs, under the bar across the top (site-tabs.js),
- * leading to the page's title below them. The site's name in that bar goes
- * home, so the breadcrumbs start at the page's section. They're shown only
- * when they lead somewhere: a page with nothing above it to go back to, such
- * as a section's first page, has the bar's tab for that, and a context's
- * page passes none, since its tabs say where it is.
+ * A page's breadcrumbs, under the bar across the top: the site, which goes
+ * home, then the page's section and the page, as `segments` give them, the
+ * last the page itself. addSiteMenu (site-menu.js) puts the site's name in,
+ * and on a domain's page puts the domain's header in their place. A page
+ * with none, the home page, has no breadcrumbs.
+ *
  * @param {Array<{label: string, href?: string}>} segments
- *   Last segment is always rendered as plain text (current page).
- * @param {string} [contextEnd] - What a context's page puts at its tab row's end
+ * @param {string} [contextEnd] - What a domain's page puts at its header's end
  */
 export function breadcrumb(segments, contextEnd = '') {
-  if (!segments.slice(0, -1).some((seg) => seg.href)) return SITE_TABS + contextTabs(contextEnd);
-  const sep = `<span style="opacity:0.5;">/</span>`;
-  const parts = segments.map((seg, i) => {
-    const isLast = i === segments.length - 1;
-    if (isLast) {
-      return `<a href="#" style="color:${COLORS.white};text-decoration:none;">${esc(seg.label)}</a>`;
-    }
-    if (!seg.href) {
-      return `<span style="color:${COLORS.white};">${esc(seg.label)}</span>`;
-    }
-    return `<a href="${seg.href}" style="color:${COLORS.lightBlue};text-decoration:none;">${esc(seg.label)}</a>`;
-  });
-  return `${SITE_TABS}<div class="page-crumbs" style="background:${COLORS.darkBlue};padding:0.6rem 1.25rem 0;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:${FONT};color:${COLORS.lightBlue};">${parts.join(sep)}</div>${contextTabs(contextEnd)}`;
+  if (!segments.length) return SITE_BAR + contextHeader(contextEnd);
+  const sep = `<span style="opacity:0.5;margin:0 0.4rem;">/</span>`;
+  const parts = segments.map((seg, i) => (i < segments.length - 1 && seg.href
+    ? `<a href="${seg.href}">${esc(seg.label)}</a>`
+    : `<span>${esc(seg.label)}</span>`));
+  return `${SITE_BAR}<!-- crumbs --><div class="page-crumbs" style="${CRUMBS_STYLE}"><!-- home crumb --><!-- /home crumb -->${parts.join(sep)}</div><!-- /crumbs -->${contextHeader(contextEnd)}`;
 }
+
+/** The breadcrumbs' line. */
+export const CRUMBS_STYLE = `padding:0 0 0.4rem;font-size:var(--text-sm);font-family:${FONT};color:var(--faint);`;
 
 // ── Inline expand helpers ──────────────────────────────────────────────────
 
@@ -185,11 +209,11 @@ export function expandHidden(eid, contentHtml, style = '') {
 
 /** Render a chip that toggles an expand block via data-expand-id. No href — expands inline only. */
 export function expandChip(label, eid, chipStyle) {
-  return `<span role="button" tabindex="0" data-expand-id="${eid}" style="${chipStyle}cursor:pointer;"><span class="chip-arrow" style="font-size:9px;opacity:0.7;">&#x25B6;</span> ${label}</span>`;
+  return `<span role="button" tabindex="0" data-expand-id="${eid}" style="${chipStyle}cursor:pointer;"><span class="chip-arrow" style="font-size:var(--text-xs);opacity:0.7;">&#x25B6;</span> ${label}</span>`;
 }
 
 /** Inline &lt;code&gt; style for use inside dark header bars. */
-export const HEADER_CODE_STYLE = `color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;`;
+export const HEADER_CODE_STYLE = `color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:var(--text-xs);`;
 
 // ── Cross-artifact URL helpers ─────────────────────────────────────────────────
 // One function per artifact type. Call sites pass a relative base so each page
@@ -200,27 +224,19 @@ export function apiEndpointSlug(method, path) {
   return `op-${method.toLowerCase()}-${path.replace(/\//g, '-').replace(/[{}]/g, '').replace(/--+/g, '-').replace(/^-|-$/g, '')}`;
 }
 
-/** URL to a registry's page in the annotations explorer. */
-export function registryPageHref(field, base = '../annotations-explorer', registryDomain = null) {
-  // A registry's page is its domain's and type's: two domains can each have one of a type.
-  const typeSlug = (registryDomain ? `${registryDomain}-${field}` : field).replace(/[^a-z0-9]/gi, '-').toLowerCase();
-  return `${base}/${typeSlug}.html`;
+/** URL to a registry's page, among its domain's resources in the API reference (registries.js). */
+export function registryPageHref(type, domain, base = '../api-reference') {
+  return `${base}/${registryPage(domain, type)}.html`;
 }
 
-/** URL to an annotations-explorer entry. */
-export function annotationsExplorerHref(field, entryId, base = '../annotations-explorer', registryDomain = null) {
-  const entrySlug = String(entryId).replace(/[^a-z0-9]/gi, '-').toLowerCase();
-  return `${registryPageHref(field, base, registryDomain)}#entry--${entrySlug}`;
+/** URL to an entry's row on its registry's page. */
+export function registryEntryHref(type, entryId, domain, base = '../api-reference') {
+  return `${registryPageHref(type, domain, base)}#${registryEntryAnchor(entryId)}`;
 }
 
 /** URL to a data-dictionary field entry. */
 export function dataDictFieldHref(domain, fieldPath, base = '../data-dictionaries') {
   return `${base}/${domain}.html#field-${encodeURIComponent(fieldPath)}`;
-}
-
-/** URL to an API reference endpoint. */
-export function apiReferenceHref(domain, method, path, base = '../api-reference') {
-  return `${base}/${domain}.html#${apiEndpointSlug(method, path)}`;
 }
 
 /**
@@ -232,20 +248,8 @@ export function objectSlug(object) {
   return String(object).replace(/[^a-z0-9]/gi, '').toLowerCase();
 }
 
-/** The element id of a machine's action on its state-machine-docs page. */
-export function actionAnchor(object, actionId) {
-  return `action-${objectSlug(object)}-${actionId}`;
-}
 
-/** The element id of a machine's subscription to an event on its state-machine-docs page. */
-export function subscriptionAnchor(object, eventType) {
-  return `on-${objectSlug(object)}-${eventType}`;
-}
 
-/** URL to a state-machine-docs action. Actions are named per machine, so the machine is part of the anchor. */
-export function stateMachineDocsHref(domain, object, actionId, base = '../state-machine-docs') {
-  return `${base}/${domain}.html#${actionAnchor(object, actionId)}`;
-}
 
 /** URL to a rules-docs ruleset page, optionally anchored to a fact. */
 export function rulesDocsHref(domain, ruleset, factName = null, base = '../rules-docs') {
@@ -270,11 +274,11 @@ export function eventCatalogHref(eventKey, base = '../event-catalog') {
 // Pass an href from the URL helpers above; optionally pass extraStyle for
 // caller-specific layout adjustments (margin, flex-shrink, font-size overrides).
 
-const _relBadge = `font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;`;
+const _relBadge = `font-size:var(--text-xs);border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;`;
 
 /** Monospace field-name link with underline on hover (API reference → data dictionary). */
 export function fieldNameLink(name, href) {
-  return `<a href="${esc(href)}" style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.text};text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${esc(name)}</a>`;
+  return `<a href="${esc(href)}" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:${COLORS.text};text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">${esc(name)}</a>`;
 }
 
 /** Purple badge link to a state machine action. */
@@ -295,44 +299,18 @@ export function apiReferenceLink(href, label = 'API ref →', extraStyle = '', t
   return `<a ${POINTER} href="${esc(href)}"${titleAttr} style="${_relBadge}background:${COLORS.paleBlue};border-color:${COLORS.lightBlue};color:${COLORS.midBlue};${extraStyle}">${esc(label)}</a>`;
 }
 
-/**
- * Render a section+key usage chip linking to the artifact page where that annotation is used.
- * Used in the annotations explorer to show where each annotation entry appears.
- *
- * @param {string} section - annotation section (e.g. 'schema', 'operations', 'facts', 'events')
- * @param {string} key     - annotation key (e.g. 'application.submittedAt')
- * @param {string|null} href - link target; with none, plain text, not a chip
- */
-export function usageChip(section, key, href) {
-  const inner =
-    `<span style="padding:1px 5px;background:#e8ecf5;color:${COLORS.midBlue};font-size:10px;font-weight:600;border-right:1px solid ${COLORS.sandDark};">${esc(section)}</span>` +
-    `<code style="padding:1px 6px;background:#f8f9fc;font-size:11px;">${esc(key)}</code>`;
-  const chipStyle = `display:inline-flex;align-items:center;gap:0;border:1px solid ${COLORS.sandDark};border-radius:4px;overflow:hidden;text-decoration:none;color:inherit;`;
-  if (href) {
-    return `<a href="${esc(href)}" style="${chipStyle}" onmouseover="this.style.borderColor='${COLORS.midBlue}'" onmouseout="this.style.borderColor='${COLORS.sandDark}'">${inner}</a>`;
-  }
-  // With nowhere to go, no border, so it doesn't look like something to press.
-  return `<span>${esc(section)} <code>${esc(key)}</code></span>`;
-}
 
 /**
- * Render an array of annotation entry IDs as linked chips pointing to the annotations explorer.
- * Consuming pages must define CSS for the 'ann-chip' class.
+ * A registry's entries, as chips that link to each one's row on its
+ * registry's page. Consuming pages include ANNOTATION_CSS.
  *
- * @param {string} field - annotation field name (e.g. 'policies')
- * @param {string[]} values - array of entry IDs
- * @param {string} explorerBase - relative URL to the annotations-explorer directory
- * @param {function} [labelFn] - optional label transform, defaults to identity
+ * @param {string} type - The registry's type, as the annotation field names it (e.g. 'policies')
+ * @param {string[]} values - The entries' ids
+ * @param {string} domain - The registry's domain
  */
-export function annotationChips(field, values, explorerBase, labelFn = v => String(v), registryDomain = null) {
-  return values.map(v => {
-    const href = annotationsExplorerHref(field, String(v), explorerBase, registryDomain);
-    return `<a href="${esc(href)}" class="ann-chip">${esc(labelFn(v))}</a>`;
-  }).join('');
+export function annotationChips(type, values, domain) {
+  return values.map((v) => `<a href="${esc(registryEntryHref(type, String(v), domain))}" class="ann-chip">${esc(String(v))}</a>`).join('');
 }
-
-/** Where an annotation explorer link goes from any section's page. */
-const ANNOTATIONS_EXPLORER = '../annotations-explorer';
 
 // Longest an annotation value may be and still sit on a shared row. Program
 // codes and field names fit; the interview questions annotations carry do
@@ -361,7 +339,7 @@ export function annotationRows(ann, registries = new Map(), show = () => true) {
     if (Array.isArray(value) && value.length > 0) {
       if (registries.has(field)) {
         const from = registries.get(field);
-        parts.push(`<div class="ann-row">${label}<a class="ann-from" href="${esc(registryPageHref(field, ANNOTATIONS_EXPLORER, from))}">from the ${esc(field)} registry in ${esc(from)}</a>${annotationChips(field, value, ANNOTATIONS_EXPLORER, undefined, from)}</div>`);
+        parts.push(`<div class="ann-row">${label}<a class="ann-from" href="${esc(registryPageHref(field, from))}">from the ${esc(field)} registry in ${esc(from)}</a>${annotationChips(field, value, from)}</div>`);
       } else if (value.every(isLink)) {
         const items = value.map((v) => `<li>${href(v.url) ? `<a href="${esc(href(v.url))}">${esc(v.title)}</a>` : esc(v.title)}</li>`).join('');
         parts.push(`<div class="ann-row ann-row--col">${label}<ul class="ann-list">${items}</ul></div>`);
@@ -382,24 +360,49 @@ export function annotationRows(ann, registries = new Map(), show = () => true) {
   return parts.length ? `<div class="card-ann">${parts.join('')}</div>` : '';
 }
 
+/**
+ * The annotations filed under a key and under the keys below it, such as a
+ * field's and its values', each headed by the key as the generated client
+ * reads it: `schema['transcriptEntry.speaker']`. Consuming pages include
+ * ANNOTATION_CSS.
+ *
+ * @param {object} annotations - A domain's, from loadAnnotations
+ * @param {string} section - `schema`, `operations`, `state-machine`, `registry`, `events` or `facts`
+ * @param {string} key - The key, such as `transcriptEntry.speaker`
+ * @param {(field: string) => boolean} [show] - Which annotation fields to show (the `annotations` setting)
+ * @returns {string} HTML, or '' when nothing is annotated there
+ */
+export function annotationsUnder(annotations, section, key, show = () => true) {
+  const entries = Object.entries(annotations?.[section] ?? {})
+    .filter(([each]) => each === key || each.startsWith(`${key}.`))
+    .map(([each, ann]) => [each, annotationRows(ann, annotations.registries, show)])
+    .filter(([, rows]) => rows);
+  if (!entries.length) return '';
+  return `<div class="op-section annotations-section"><h4 class="op-h">Annotations</h4>${entries.map(([each, rows]) =>
+    `<div class="ann-key"><code>${esc(section)}['${esc(each)}']</code>${rows}</div>`).join('')}</div>`;
+}
+
 /** The styles annotationRows needs. */
 export const ANNOTATION_CSS = `
 .card-ann { display: flex; flex-direction: column; gap: 0.3rem; }
-.ann-reason { font-size: 0.78rem; color: #333; line-height: 1.5; margin: 0; }
-.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; }
+.ann-reason { font-size: var(--text-sm); color: #333; line-height: 1.5; margin: 0; }
+.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: var(--text-xs); }
 .ann-row--col { align-items: flex-start; }
 .ann-list { margin: 0; padding-left: 1.2rem; }
 .ann-label {
-  display: inline-block; font-size: 0.6rem; font-weight: 700;
+  display: inline-block; font-size: var(--text-xs); font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.05em;
   border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
   vertical-align: middle; white-space: nowrap; flex-shrink: 0;
   background: #F5F0ED; color: #6b4c3b; border: 1px solid ${COLORS.sandDark};
 }
-.ann-from { font-size: 0.65rem; color: #666; }
+.ann-from { font-size: var(--text-xs); color: #666; }
 .ann-chip { text-decoration: none; background: ${COLORS.paleBlue}; color: ${COLORS.midBlue}; border: 1px solid ${COLORS.lightBlue}; }
 .ann-chip:hover { background: ${COLORS.lightBlue}; }
-.val-list code { font-size: 0.72rem; background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+.val-list code { font-size: var(--text-xs); background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+.ann-key { display: grid; grid-template-columns: minmax(12rem, max-content) 1fr; gap: 0.75rem; align-items: baseline; padding: 0.3rem 0; border-top: 1px solid #f0f0f0; }
+.ann-key:first-of-type { border-top: 0; }
+.ann-key > code { font-size: var(--text-xs); color: #555; }
 `;
 
 /**
@@ -428,7 +431,7 @@ export function navGroups(names, link, ungroupedLabel = '') {
 
 /** Render a status badge for lifecycle phase status values. */
 export function statusBadge(status) {
-  const base = `font-size:9px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:1px 6px;border-radius:100px;flex-shrink:0;`;
+  const base = `font-size:var(--text-xs);font-weight:800;letter-spacing:0.06em;text-transform:uppercase;padding:1px 6px;border-radius:100px;flex-shrink:0;`;
   if (status === 'implemented') {
     return `<span style="${base}background:rgba(0,173,147,0.25);color:#7ffff0;border:1px solid rgba(0,173,147,0.4);">Complete</span>`;
   }

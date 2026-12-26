@@ -63,6 +63,42 @@ export function themeColors(colors = {}) {
   }));
 }
 
+/**
+ * The page's neutral colors, every page's, as the Scenarios player first had
+ * them: text (ink, muted and faint), the lines between parts, the page and a
+ * card on it, a link, and what's fine, wrong or to watch. Each is a CSS
+ * property of its own name: var(--line).
+ */
+export const SURFACES = {
+  ink: '#1a1a1a',
+  muted: '#555',
+  faint: '#888',
+  line: '#e2e2e2',
+  bg: '#fafafa',
+  card: '#fff',
+  soft: '#f1f4f8',
+  current: '#eef4fb',
+  accent: '#2b6cb0',
+  ok: '#2f7a3f',
+  bad: '#b02b2b',
+  warm: '#8a6d3b',
+};
+
+/**
+ * The page's type sizes, every page's: one scale, so text of one kind is one
+ * size wherever it is. Prose and field text, secondary lines and labels, tags
+ * and small headings, code, small code, and a card's title. Each is a CSS
+ * property of its own name: var(--text-sm).
+ */
+export const TYPE = {
+  text: '.88rem',
+  'text-sm': '.8rem',
+  'text-xs': '.7rem',
+  code: '.82rem',
+  'code-sm': '.75rem',
+  'text-lg': '1.05rem',
+};
+
 /** A color by the theme's name, as CSS: var(--color-NAME). */
 export const color = (name) => `var(--color-${name})`;
 
@@ -79,10 +115,13 @@ export const COLORS = {
   lightRed:    color('error-lighter'),
   warmYellow:  color('warning'),
   lightYellow: color('warning-lighter'),
-  sandDark:    color('accent-warm'),
-  sandMid:     color('accent-warm-lighter'),
+  // Lines and the soft background of what's hovered or set apart.
+  sandDark:    'var(--line)',
+  sandMid:     'var(--soft)',
   bg:          color('base-lightest'),
   white:       '#FFFFFF',
   text:        color('base'),
+  // Headings, in the text's own color.
+  heading:     'var(--ink)',
   textLight:   color('base-light'),
 };

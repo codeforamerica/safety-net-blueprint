@@ -355,16 +355,31 @@ uses `unevaluatedProperties: false`, which counts the `id` from `NewId`.
 
 ### Enums
 
-Use `enum` for a field whose values are known, such as a status, a type or a
-category, in request bodies, responses and event data alike. Don't make it
-an open string so others can add values: a contract set adds values with an
-[overlay](../guides/overlay-guide.md#add-to-an-array) on the enum.
+Give a field whose values are known, such as a status, a type or a
+category, a fixed list of values, in request bodies, responses and event
+data alike. Write the list as a `oneOf` of `const`, with a `description` on
+each value saying what it means, rather than a bare `enum`: OpenAPI 3.1
+supports it, and the Explorer and the generated clients show each meaning
+beside its value.
 
 ```yaml
 priority:
   type: string
-  enum: [low, normal, high]
+  description: How soon the ticket needs attention.
+  oneOf:
+    - const: low
+      description: Can wait until higher-priority work is done.
+    - const: normal
+      description: Handled in the usual order.
+    - const: high
+      description: Handled before anything else.
 ```
+
+Don't make the field an open string so others can add values: a contract set
+adds values with an [overlay](../guides/overlay-guide.md#add-to-an-array) on
+the `oneOf`. When the values come from another contract, such as a state
+machine's states or a registry, don't write them at all: use
+[`x-enum-source`](extensions.md#x-enum-source).
 
 ### Type fields
 

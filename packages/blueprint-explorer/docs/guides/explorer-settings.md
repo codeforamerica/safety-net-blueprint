@@ -60,34 +60,96 @@ value a caller fills in is written as an OpenAPI runtime expression, such as
 tools that show `x-codeSamples` show them too. To add a language, see
 [Adding code samples in a language](../../../blueprint-core/docs/guides/contract-packages.md#adding-code-samples-in-a-language).
 
-## Sections and `hide`
+## Sections
 
-The site's sections are the tabs across the top of every page, and the tabs
-of each [domain](../../../blueprint-core/docs/concepts/domains.md)'s pages. The
-`hide` setting names them by the second column.
+The site's sections are what the menu down the left of every page lists,
+under each [domain](../../../blueprint-core/docs/concepts/domains.md) and
+across them all. `sections` names them by the second column.
 
-| Section | `hide` | What it shows |
+| Section | In `sections` | What it shows |
 |------|------|-------------|
-| **Domains** | `context-map` | The home page: every domain and the calls and events between them, built from the contracts. Each domain has an overview, the first of its tabs, with what it is, its APIs, the scenarios that show them working, the domains it exchanges calls and events with, and the files it's made from |
-| **APIs** | `api-reference` | Endpoint docs from the built OpenAPI specs: parameters, request and response schemas, status codes, and links to related state machine transitions. Each operation shows its code samples, a tab for each language. With Try it on, they're filled in from its form, and the call goes to the mock running in the page |
-| **Data dictionary** | `data-dictionaries` | Each field of the writable schemas: its name, type, policy citations and data classification. Export CSV downloads the fields shown as a spreadsheet. Each domain's fields, with their types, are also in `data-dictionaries/DOMAIN-field-inventory.yaml`, one line per field |
-| **Events** | `event-catalog` | Every event a domain sends, with its sender, what it carries, and who listens for it |
-| **State machines** | `state-machine-docs` | Each resource's states, transitions, guard conditions, actor restrictions and event subscriptions |
-| **Rules** | `rules-docs` | Each ruleset's graph, and a call that evaluates it through the generated TypeScript client, filled in with an example's inputs and showing the outputs they give. It's worked out in the page, with no request to the service. With Try it on, the inputs can be edited in the call |
-| **Annotations** and **Registries** | `annotations-explorer` | Each domain's [annotations](../../../blueprint-core/docs/concepts/contract-metadata.md), the notes attached to its contracts, and each [registry](../../../blueprint-core/docs/getting-started/glossary.md#registry)'s entries, with where they're cited |
-| **Scenarios** | `scenarios` | In a portal: the Arazzo scenarios, played a step at a time against the mock server running in the browser ([Scenarios](explorer-portal.md#scenarios)). Set `first_tour` to choose the scenario it opens with |
+| **Overview** | `overview` | Each domain's overview, the first of its pages, with what it is, its APIs, the scenarios that show them working, the domains it exchanges calls and events with, and the files it's made from. The home page has a card for each |
+| **APIs** | `api-reference` | A page for each resource, as its operations' tags group them: its states, its calls, its fields and its events, each a line that opens to the rest. A call that runs a state machine action says what it does, and fields, states and actions show their annotations. Each registry a domain declares has a page too, listed with its resources: its entries and the fields that take their values from it. An adapter's API has no pages, since it's for whoever connects the outside service, not the API's callers. Each operation shows its code samples, a tab for each language. With Try it on, they're filled in from its form, and the call goes to the mock running in the page |
+| **Data dictionary** | `data-dictionary` | Each field of the writable schemas: its name, type, policy citations and data classification. Export CSV downloads the fields shown as a spreadsheet. Each domain's fields, with their types, are also in `data-dictionaries/DOMAIN-field-inventory.yaml`, one line per field |
+| **Events** | `events` | Every event a domain sends, with its sender, what it carries, and who listens for it |
+| **Rules** | `rules` | Each ruleset's graph, and a call that evaluates it through the generated TypeScript client, filled in with an example's inputs and showing the outputs they give. It's worked out in the page, with no request to the service. With Try it on, the inputs can be edited in the call |
+| **Scenarios** | `scenarios` | In a portal: the Arazzo scenarios, played a step at a time against the mock server running in the browser ([Scenarios](explorer-portal.md#scenarios)) |
 | **Playground** | `playground` | In a portal: the demos the set's packages offer ([Playground](explorer-portal.md#playground)) |
-| **Docs** | `docs` | The docs of every package in the set, by section. A domain's own doc also opens from its Docs tab |
+| **Docs** | `docs` | The docs of every package in the set, by section, or only the packages its `packages` names. A domain's own doc is also its Docs page |
 
-A site with one domain opens on that domain, and has no Domains, APIs, Data
-dictionary or Events tab across the top: its domain's own tabs show the same.
+A site with more than one domain also lists APIs, Events, Scenarios,
+Playground and Data dictionary across all of them, under All
+domains in the menu. With one domain, its own pages show the same.
 
-`hide` lists sections the site leaves out, such as `hide: [context-map]` for a
-developer portal. A hidden section isn't built, the home page has no card for
-it, and a link to it from another section shows as plain text, or is left out
-when it only points there, such as a "State machine →" badge. A name that
-isn't a section fails validation. In a portal, hiding `scenarios` keeps the
-mock that Try it and the playground run on.
+Each entry in `sections` holds that section's settings, `hide` and any of its
+own:
+
+```yaml
+sections:
+  overview:
+    package-details: false     # its package's needs, additions and files left out
+  scenarios:
+    first: scenarios/place-an-order.arazzo.yaml   # the one it opens with; the first when omitted
+  docs:
+    packages: ['@example/orders']                 # the packages whose docs it shows; all when omitted
+  playground:
+    hide: true
+```
+
+- **`hide: true`** leaves a section out. It isn't built or in the menu, and a
+  link to it from another section shows as plain text, or is left out when it
+  only points there, such as "See it work: …". Hiding `overview` leaves the
+  home page without cards, since they open the overviews. In a portal, hiding
+  `scenarios` keeps the mock that Try it and the playground run on.
+- **`overview.package-details: false`** leaves out what each domain's overview
+  says about its package: what it needs, what it adds to the build and its
+  files. Those are for people packaging contracts, so a developer portal for
+  the services' callers can leave them out.
+- **`scenarios.first`** is the scenario the Scenarios page opens with, by its
+  path in the contract set. Without it, it's the first.
+- **`docs.packages`** lists the packages whose docs the Docs section shows, by
+  their npm names, such as a developer portal showing only its services' docs
+  and not the framework's. Without it, every package's docs are shown. A name
+  that isn't a package with docs stops the build.
+
+A section name that isn't in the table fails validation.
+
+## Domains
+
+Every domain the set has is in the site, with all of its resources, unless
+`domains` hides it. Settings go under each domain's name, the same way as
+`sections`. This example hides a whole domain:
+
+```yaml
+domains:
+  decision-support:
+    hide: true
+```
+
+A hidden domain has no pages in the site, no item in the menu and no card on
+the home page, and links to its pages show as plain text. Its package's docs
+are the Docs section's to show, chosen by `sections.docs.packages`.
+
+`resources` hides one resource of a domain and keeps the rest. A resource is
+what an operation's first tag names, and it has its own page in the API
+reference. A developer portal for transcription might leave out Platform's
+Metrics, since transcription declares no metrics. It would keep Events and
+Registries, which its callers use:
+
+```yaml
+domains:
+  platform:
+    resources:
+      metrics:
+        hide: true
+```
+
+A resource is named as its page is: its tag in lower case with dashes, so
+"Transcription sessions" is `transcription-sessions`. A hidden resource has
+no page or row in the API reference, and links to its calls show as plain
+text.
+
+A domain or resource name the set doesn't have stops the build.
 
 ## A site's own content
 
@@ -97,8 +159,6 @@ the build copies them into the site:
 
 ```yaml
 name: Orders
-title: Orders Developer Portal    # on the home page; "NAME Explorer" when omitted
-tagline: APIs for placing and tracking orders. **Try them in your browser.**
 logo: logo.svg                    # in the header, in place of the Blueprint mark
 colors:                           # Code for America's when omitted
   primary: '#1d4f91'
@@ -107,22 +167,22 @@ organization:                     # in the footer; Code for America when omitted
   name: Example Co.
   url: https://example.com
 pages: pages                      # a folder of the site's own pages
-featured_heading: Start here
-featured_links:                   # under the tagline
-  - label: Getting started
-    href: pages/getting-started.html
-  - label: Live demo
-    href: https://example.com/demo
 annotations: [reason, policy]     # the annotation fields to show; all when omitted
-first_tour: scenarios/place-an-order.arazzo.yaml
 script: portal.js
+home:
+  title: Orders Developer Portal  # "NAME Explorer" when omitted
+  tagline: APIs for placing and tracking orders. **Try them in your browser.**
+  featured:                       # under the tagline
+    heading: Start here
+    links:
+      - label: Getting started
+        href: pages/getting-started.html
+      - label: Live demo
+        href: https://example.com/demo
 ```
 
 - **`name`** is the project's name: in the bar across the top of every page,
   the footer, and the default title.
-- **`title`** is the home page's title. Without it, it's "*name* Explorer".
-- **`tagline`** is a sentence or two of Markdown under the site's title.
-  Without one, it's "Reference and tools for the *name* contracts."
 - **`logo`** is an image, SVG, PNG, JPEG or WebP, shown beside the name in the
   home page's header in place of the Blueprint mark.
 - **`colors`** are named as the
@@ -137,30 +197,38 @@ script: portal.js
 - **`organization`** is who publishes the site, named in the footer, with a
   link when it has a `url`. Without it, it's Code for America.
 - **`annotations`**: see [Annotations](#annotations).
-- **`first_tour`** is the scenario the Scenarios page opens with, by its path
-  in the contract set. Without it, it's the first.
 - **`script`**: see [A site's own script](#a-sites-own-script).
+- **`home`** is the home page: see [The home page](#the-home-page).
 
 ### Pages
 
 `pages` is a folder. Each Markdown page in it becomes an HTML page of the same
 name in the Explorer's layout, titled by its first heading: links, code
 blocks and tables included. Anything else, an HTML page or an image, is used
-as it is. Link a page from `featured_links`.
+as it is.
 
-### Featured links
+The menu lists the folder's pages first, by their titles, in the order of
+their file names. Each folder inside it is a group of its own at the end of
+the menu, named for the folder, such as `pages/help/` for a Help group. Link a
+page from `home.featured` too, to put it under the tagline on the home page.
 
-`featured_links` are links under the tagline on the home page, each with a
-`label` and an `href`: the site's own pages, such as
-`pages/getting-started.html`, or anything else, such as a live demo.
-`featured_heading` puts a label before them. There's none by default.
+### The home page
+
+- **`home.title`** is the home page's title. Without it, it's "*name*
+  Explorer".
+- **`home.tagline`** is a sentence or two of Markdown under the title. Without
+  one, it's "Reference and tools for the *name* contracts."
+- **`home.featured.links`** are links under the tagline, each with a `label`
+  and an `href`: the site's own pages, such as `pages/getting-started.html`,
+  or anything else, such as a live demo. `home.featured.heading` puts a label
+  before them. There's none by default.
 
 ## Annotations
 
 [Annotations](../../../blueprint-core/docs/concepts/contract-metadata.md) are
 notes attached to the contracts, such as the policy a field is collected for.
 `annotations` lists the annotation fields the site shows, in the data
-dictionary and on the Annotations and Registries pages. Without it, every
+dictionary and on the API reference's pages. Without it, every
 field is shown. Use it to leave out internal fields your readers don't need.
 
 ## A site's own script

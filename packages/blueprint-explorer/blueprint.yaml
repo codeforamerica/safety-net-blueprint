@@ -18,18 +18,6 @@ settingsSchema:
     name:
       description: Display name for the project (used in hub title and footer).
       type: string
-    title:
-      description: >-
-        The site's title on its home page (e.g. AI Services Developer Portal). Defaults to "<name>
-        Explorer".
-      type: string
-      minLength: 1
-    tagline:
-      description: >-
-        What the site is, a sentence or two of Markdown, shown under its title on the home page.
-        Defaults to "Reference and tools for the <name> contracts."
-      type: string
-      minLength: 1
     logo:
       description: >-
         An image of the site's own, relative to the set's blueprint.yaml (e.g. logo.svg), shown beside
@@ -121,53 +109,156 @@ settingsSchema:
       description: >-
         A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each
         Markdown page is rendered in the Explorer's layout as an HTML page of the same name, titled by
-        its first heading; anything else is copied as it is. Link a page from featured_links (e.g.
+        its first heading; anything else is copied as it is. Link a page from home.featured (e.g.
         pages/getting-started.html).
       type: string
       pattern: ^(?!/)(?!.*\.\.)[^/]+(/[^/]+)*/?$
-    hide:
+    home:
+      description: The home page.
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          description: >-
+            The site's title on its home page (e.g. AI Services Developer Portal). Defaults to "<name>
+            Explorer".
+          type: string
+          minLength: 1
+        tagline:
+          description: >-
+            What the site is, a sentence or two of Markdown, shown under its title on the home page.
+            Defaults to "Reference and tools for the <name> contracts."
+          type: string
+          minLength: 1
+        featured:
+          description: >-
+            Links under the tagline on the home page: the site's own pages, or anything else, such as a
+            live demo.
+          type: object
+          required:
+            - links
+          additionalProperties: false
+          properties:
+            heading:
+              description: A label before the links (e.g. Start here). None by default.
+              type: string
+              minLength: 1
+            links:
+              type: array
+              minItems: 1
+              items:
+                type: object
+                required:
+                  - label
+                  - href
+                additionalProperties: false
+                properties:
+                  label:
+                    type: string
+                    minLength: 1
+                  href:
+                    type: string
+                    minLength: 1
+    sections:
       description: >-
-        Sections the site leaves out: they aren't built, and the home page has no card for them.
-      type: array
-      items:
-        enum:
-          - annotations-explorer
-          - context-map
-          - data-dictionaries
-          - state-machine-docs
-          - rules-docs
-          - event-catalog
-          - api-reference
-          - docs
-          - scenarios
-          - playground
-      uniqueItems: true
-    first_tour:
+        The site's sections, as the menu names them, each with whether the site leaves it out and its
+        own settings. Every section is built unless it's hidden here.
+      type: object
+      additionalProperties: false
+      properties:
+        overview:
+          description: Each domain's overview, the first of its pages.
+          type: object
+          additionalProperties: false
+          properties:
+            hide:
+              $ref: '#/settingsSchema/$defs/hide'
+            package-details:
+              description: >-
+                Whether a domain's overview says what its package needs, what it adds to the build, and
+                its files, which are for people packaging contracts. A site for the services' callers
+                can leave them out with false. Defaults to true.
+              type: boolean
+        scenarios:
+          description: The scenarios, played a step at a time against the mock, in a portal.
+          type: object
+          additionalProperties: false
+          properties:
+            hide:
+              $ref: '#/settingsSchema/$defs/hide'
+            first:
+              description: >-
+                The scenario the Scenarios page opens with, by its path in the contract set (e.g.
+                scenarios/framework-features.arazzo.yaml). Defaults to the first.
+              type: string
+              minLength: 1
+        api-reference:
+          $ref: '#/settingsSchema/$defs/section'
+        events:
+          $ref: '#/settingsSchema/$defs/section'
+        data-dictionary:
+          $ref: '#/settingsSchema/$defs/section'
+        rules:
+          $ref: '#/settingsSchema/$defs/section'
+        playground:
+          $ref: '#/settingsSchema/$defs/section'
+        docs:
+          description: The docs of the set's packages.
+          type: object
+          additionalProperties: false
+          properties:
+            hide:
+              $ref: '#/settingsSchema/$defs/hide'
+            packages:
+              description: >-
+                The packages whose docs the Docs section shows, by their npm names (e.g.
+                '@codeforamerica/contracts-transcription'). Every package's docs when omitted.
+              type: array
+              items:
+                type: string
+                minLength: 1
+              uniqueItems: true
+    domains:
       description: >-
-        The scenario the Scenarios page opens with, by its path in the contract set (e.g.
-        scenarios/framework-features.arazzo.yaml). Defaults to the first.
-      type: string
-    featured_links:
-      description: >-
-        Optional links shown under the tagline on the home page: the site's own pages, or anything
-        else, such as live demos.
-      type: array
-      items:
+        Settings for the set's domains, by their names (e.g. platform). The site shows every domain,
+        and every resource of each, unless it's hidden here. A name the set doesn't have fails the build.
+      type: object
+      additionalProperties:
         type: object
-        required:
-          - label
-          - href
         additionalProperties: false
         properties:
-          label:
-            type: string
-          href:
-            type: string
-    featured_heading:
-      description: A label before the featured links (e.g. For maintainers). None by default.
-      type: string
-      minLength: 1
+          hide:
+            description: >-
+              Whether the site leaves the domain out: none of its pages are in the site, and it isn't in
+              the menu or on the home page. Links to it are plain text. Its package's docs are the Docs
+              section's to show (sections.docs.packages). Defaults to false.
+            type: boolean
+          resources:
+            description: >-
+              Settings for the domain's resources, which its operations' first tags name, each by its page's
+              name in the API reference: platform's Metrics is metrics, transcription's "Transcription
+              sessions" is transcription-sessions.
+            type: object
+            additionalProperties:
+              type: object
+              additionalProperties: false
+              properties:
+                hide:
+                  description: >-
+                    Whether the site leaves the resource out: it has no page or row in the API reference,
+                    and links to its calls are plain text. Defaults to false.
+                  type: boolean
   $defs:
+    hide:
+      description: Whether the site leaves the section out. It isn't built or in the menu. Defaults to false.
+      type: boolean
+    section:
+      description: A section with no settings of its own but whether it's hidden.
+      type: object
+      additionalProperties: false
+      properties:
+        hide:
+          $ref: '#/settingsSchema/$defs/hide'
     color:
       title: color
       description: A CSS hex color, such as "#1d4f91".

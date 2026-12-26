@@ -18,14 +18,24 @@ import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { COLORS } from './lib/theme.js';
-import { esc, titleCase, groupedMenu, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, stateMachineLink, rulesLink, stateMachineDocsHref, rulesDocsHref, titleBand, firstSentence } from './lib/html.js';
+import { esc, titleCase, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, groupedMenu, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, titleBand, firstSentence } from './lib/html.js';
+import { HTTP_METHODS, apiPageIndex, documented, eventAnchor, eventPages, recordPages, resourceOf, resourcePage, domainOf } from './lib/api-pages.js';
+import { domainName, slugOf, words } from './lib/names.js';
+import { hiddenResources } from './lib/config.js';
+import { stateMachineIndex } from './lib/state-machines.js';
+import { eventsOf } from './lib/events.js';
+import { externalSendersOf } from './lib/event-senders.js';
+import { loadAnnotations } from './annotations.js';
+import { loadRegistries, registryEntryAnchor, registryPage } from './lib/registries.js';
+import { stepsHtml, stateBadge, STEPS_CSS } from './state-machine-docs/steps-html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
 import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
-import { dereferenceDoc } from './lib/dereference.js';
+import { dereferenceDoc, nodeAt, MEANINGS } from './lib/dereference.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, renderCodeSamples } from './lib/operation-page.js';
 import { searchExample } from './lib/typescript.js';
-import { domainsFromContracts } from './context-map/resolve-config.js';
+import { listItemOf } from './lib/schemas.js';
+import { ownDomains } from './context-map/resolve-config.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
 
@@ -46,15 +56,10 @@ function resolveDefRef(ref, fileMap) {
 
   const file = ref.slice(0, hashIdx);
   const content = fileMap.get(file) ?? fileMap.get(file.replace(/^\.\//, ''));
-  if (!content) return null;
-
-  let node = content;
-  for (const segment of ref.slice(hashIdx + 1).split('/').filter(Boolean)) {
-    if (node === null || typeof node !== 'object') return null;
-    node = node[segment];
-  }
-  return node ?? null;
+  return content ? nodeAt(content, ref.slice(hashIdx)) : null;
 }
+
+
 
 /**
  * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
@@ -65,7 +70,7 @@ export async function build({ contentDir, docs, config }) {
 const outDir = resolve(contentDir, 'api-reference');
 const { name: projectName } = config;
 mkdirSync(outDir, { recursive: true });
-readdirSync(outDir).filter(f => f.endsWith('.html')).forEach(f => rmSync(resolve(outDir, f)));
+readdirSync(outDir).filter(f => f.endsWith('.html') || f.endsWith('.json')).forEach(f => rmSync(resolve(outDir, f)));
 
 // Every component library merged, then partitioned by what OpenAPI says each
 // object is. Matching on shape rather than on a filename or a per-file type
@@ -92,8 +97,7 @@ const byPath = new Map(docs.map((d) => [d.path, d]));
 
 const specs = (
   await Promise.all(
-    docs
-      .filter((d) => d.type === 'openapi')
+    documented(docs)
       .sort((a, b) => a.relativePath.localeCompare(b.relativePath))
       .map(async (doc) => {
         // The document's own name, to find its source files by. Its page is its domain's.
@@ -116,7 +120,6 @@ const specs = (
 
 // ── Constants ─────────────────────────────────────────────────────────────
 
-const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
 
 // ── Endpoint relationship index ───────────────────────────────────────────
 // Maps "method:path" → { type, domain, resource?, id } from x-relationship on generated
@@ -125,14 +128,12 @@ const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'
 const relIndex = new Map(); // "method:path" → { type, domain, resource?, id }
 
 try {
-  for (const entry of docs) {
-    if (entry.type !== 'openapi') continue;
+  for (const entry of documented(docs)) {
     for (const [path, pathItem] of Object.entries(entry.content?.paths ?? {})) {
       for (const method of HTTP_METHODS) {
         const op = pathItem?.[method];
         if (!op) continue;
-        // An adapter's operations are all external, though none says so itself.
-        const rel = op['x-relationship'] ?? (entry.adapter ? { type: 'external' } : null);
+        const rel = op['x-relationship'];
         if (!rel?.type || rel.type === 'fk') continue;
         // Answered outside the contracts: it names no artifact, so it has no id.
         if (rel.type !== 'external' && (!rel.domain || !rel.id)) continue;
@@ -142,16 +143,62 @@ try {
   }
 } catch { /* a document that can't be read — silently skip */ }
 
+// ── What the resource pages say about each record ─────────────────────────
+
+const apiDocs = docs.filter((d) => d.type === 'openapi');
+// The state machines: what an action does, who sends each event and who receives it.
+const smIndex = stateMachineIndex(docs);
+const asyncapis = docs.filter((d) => d.type === 'asyncapi');
+const allEvents = eventsOf(asyncapis);
+const outsideSenders = externalSendersOf(asyncapis);
+const docsByPath = new Map(docs.map((d) => [d.path, d]));
+const recordPageOf = recordPages(apiDocs);
+const eventPageOf = eventPages(apiDocs);
+// The registries, each with a page among its domain's resources.
+const allRegistries = loadRegistries(docs);
+
+// The annotation fields the settings show, every one when they name none.
+const shownAnnotation = config.annotations ? (field) => config.annotations.includes(field) : () => true;
+// Each resource's page, to its name, for the links that name it.
+const resourceNames = new Map([...apiPageIndex(apiDocs)].map(([key, page]) => {
+  const [domain, method, path] = key.split(' ');
+  const operation = apiDocs.find((d) => domainOf(d) === domain && d.content?.paths?.[path]?.[method])?.content.paths[path][method];
+  return [page, resourceOf(operation, path)];
+}));
+
 // ── Enum display ──────────────────────────────────────────────────────────
 
-/** Render enum values as chips under a "Values" label. */
-function renderEnumValues(values) {
+/**
+ * A field's values, a row each, every enum the same way, with what each
+ * means beside it when the contract says (MEANINGS, lib/dereference.js).
+ */
+function renderEnumValues(values, meanings = new Map()) {
   if (!values?.length) return '';
-  const chips = values.map(v => `<code class="value-chip">${esc(String(v))}</code>`).join('');
-  return `<div class="values"><span class="values-label">Values</span>${chips}</div>`;
+  return `<div class="values-table"><span class="values-label">Values</span><span></span>${values.map((value) => `<div class="value-row"><code class="value-chip">${esc(String(value))}</code><span>${inlineMd(meanings.get(String(value)) ?? '')}</span></div>`).join('')}</div>`;
 }
 
-/** A field's type as plain text: `string · date`, or the schema it names. */
+/** A field's row on its resource's page, by its path, as the data dictionary names it: session.subjectType. */
+const fieldAnchor = (path) => `field-${path}`;
+
+/**
+ * One row of a list in a panel, as fields, states and registry entries are
+ * shown: what it is on the left, its first sentence on the right, opening to
+ * the rest when there's more.
+ *
+ * @param {{ head: string, first?: string, line?: string, opened?: string, id?: string }} row - HTML
+ *   for what it is and what it opens to; its first sentence, as Markdown, or
+ *   the line on the right as HTML; its element id
+ */
+function fieldRow({ head, first = '', line: given = '', opened = '', id = '' }) {
+  const said = given || (first ? inlineMd(first) : '');
+  const line = `<span class="field-head">${opened ? '<span class="chevron">&#x25B6;</span>' : ''}${head}</span>${said ? `<span class="fdesc">${said}</span>` : ''}`;
+  const attrs = id ? ` id="${esc(id)}"` : '';
+  return opened
+    ? `<div class="field"${attrs}><details><summary class="field-summary">${line}</summary><div class="field-more">${opened}</div></details></div>`
+    : `<div class="field"${attrs}>${line}</div>`;
+}
+
+/** A field's type as plain text: `string · date`, `enum · TranscriptEntryKind` for one the contract names, or the schema it names. */
 function fieldType(type, format = '') {
   return `<span class="ftype">${esc(type)}${format ? ` · ${esc(format)}` : ''}</span>`;
 }
@@ -269,7 +316,7 @@ function namedPropRef(rawProp) {
 
 /** Render a oneOf/anyOf schema as a collapsible "(one of)" row with per-variant accordions.
  *  @param {string|null} typeName  Optional schema name to show as a type chip (e.g. "EvaluationFact") */
-function renderOneOfBlock(variants, discriminatorProp, depth, rawSchemas, fileMap, typeName = null, fieldPath = '', dataDictHref = null, validPaths = null) {
+function renderOneOfBlock(variants, discriminatorProp, depth, rawSchemas, fileMap, typeName = null, fieldPath = '', about = {}) {
   const pad = 0;
   const variantPad = pad;
   const variantsHtml = variants.map(v => {
@@ -280,23 +327,23 @@ function renderOneOfBlock(variants, discriminatorProp, depth, rawSchemas, fileMa
       if (enumVal != null) title = `${discriminatorProp}: ${enumVal}`;
     }
     title ??= v.description?.split(/[.,]/)[0]?.trim() ?? 'Variant';
-    const inner = renderProps(v, depth + 1, rawSchemas, null, fileMap, fieldPath, dataDictHref, validPaths);
+    const inner = renderProps(v, depth + 1, rawSchemas, null, fileMap, fieldPath, about);
     return `<details style="border-top:1px solid #ede8f5;">
       <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding:4px ${variantPad}px;background:rgba(124,92,191,0.03);">
-        <span class="chevron" style="font-size:9px;color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-        <span style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">${esc(title)}</span>
+        <span class="chevron" style="font-size:var(--text-xs);color:#7c5cbf;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7c5cbf;">${esc(title)}</span>
       </summary>
-      ${inner || `<div style="padding:4px ${variantPad + 20}px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>`}
+      ${inner || `<div style="padding:4px ${variantPad + 20}px;font-size:var(--text-xs);color:#aaa;font-style:italic;">No additional fields</div>`}
     </details>`;
   }).join('');
   const typeChip = typeName
-    ? `<span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeName)}</span>`
+    ? `<span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeName)}</span>`
     : '';
   return `<div style="padding:7px 0;">
     <details>
       <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
-        <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-        <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:#aaa;">(one of)</span>
+        <span class="chevron" style="font-size:var(--text-xs);color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+        <span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:#aaa;">(one of)</span>
         ${typeChip}
       </summary>
       <div class="nested">${variantsHtml}</div>
@@ -304,7 +351,7 @@ function renderOneOfBlock(variants, discriminatorProp, depth, rawSchemas, fileMa
   </div>`;
 }
 
-function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fileMap = null, fieldPath = '', dataDictHref = null, validPaths = null, alsoRequired = []) {
+function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fileMap = null, fieldPath = '', about = {}, alsoRequired = []) {
   if (depth > 8 || !schema || typeof schema !== 'object') return '';
 
   // Merge allOf into a single view, propagating the correct raw schema for each entry.
@@ -324,7 +371,7 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
         } else if (rawEntry && !rawEntry['$ref']) {
           entryRaw = rawEntry;
         }
-        return renderProps(s, depth, rawSchemas, entryRaw, fileMap, fieldPath, dataDictHref, validPaths, required);
+        return renderProps(s, depth, rawSchemas, entryRaw, fileMap, fieldPath, about, required);
       })
       .join('');
   }
@@ -337,18 +384,18 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     const rawItemRef = rawItems?.['$ref'] ?? null;
     const itemRefName = rawItemRef ? (namedPropRef({ '$ref': rawItemRef })?.name ?? null) : null;
     const itemTypeLabel = itemRefName ?? typeStr(items);
-    const innerHtml = renderProps(items, depth + 1, rawSchemas, itemRefName ? (rawSchemas?.[itemRefName] ?? null) : rawItems, fileMap, fieldPath, dataDictHref, validPaths);
-    const typeChip = `<span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(itemTypeLabel)}</span>`;
+    const innerHtml = renderProps(items, depth + 1, rawSchemas, itemRefName ? (rawSchemas?.[itemRefName] ?? null) : rawItems, fileMap, fieldPath, about);
+    const typeChip = `<span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(itemTypeLabel)}</span>`;
     return `<div style="padding:7px 0;">
       <details>
         <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
-          <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-          <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:#aaa;">[] items</span>
+          <span class="chevron" style="font-size:var(--text-xs);color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+          <span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:#aaa;">[] items</span>
           ${typeChip}
         </summary>
         ${innerHtml
           ? `<div class="nested">${innerHtml}</div>`
-          : `<div style="padding:6px 12px 6px ${pad + 20}px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>`}
+          : `<div style="padding:6px 12px 6px ${pad + 20}px;font-size:var(--text-xs);color:#aaa;font-style:italic;">No additional fields</div>`}
       </details>
     </div>`;
   }
@@ -356,13 +403,12 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
   // Render oneOf/anyOf as a collapsible "(one of)" row containing per-variant accordions
   if (schema.oneOf || schema.anyOf) {
     const typeName = schema.title ?? schema['x-schema-name'] ?? null;
-    return renderOneOfBlock(schema.oneOf ?? schema.anyOf, schema.discriminator?.propertyName ?? null, depth, rawSchemas, fileMap, typeName, fieldPath, dataDictHref, validPaths);
+    return renderOneOfBlock(schema.oneOf ?? schema.anyOf, schema.discriminator?.propertyName ?? null, depth, rawSchemas, fileMap, typeName, fieldPath, about);
   }
 
   const props    = schema.properties ?? {};
   const reqs     = new Set([...(schema.required ?? []), ...alsoRequired]);
   const rawProps = getRawProps(rawSchema, fileMap);
-  const pad      = 0;
 
   // Render additionalProperties as a synthetic "* (any key)" row when there
   // are no explicit properties — covers map-typed schemas like EvaluationResult.
@@ -378,26 +424,26 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     // row rather than nesting: (any key) → type → (one of).
     const apVariants = ap.oneOf ?? ap.anyOf ?? null;
     if (apVariants) {
-      return renderOneOfBlock(apVariants, ap.discriminator?.propertyName ?? null, depth, rawSchemas, fileMap, refName, fieldPath, dataDictHref, validPaths);
+      return renderOneOfBlock(apVariants, ap.discriminator?.propertyName ?? null, depth, rawSchemas, fileMap, refName, fieldPath, about);
     }
     const typeLabel = refName ?? typeStr(ap);
     const innerSchema = ap.type === 'object' || ap.properties || ap.allOf ? ap : null;
     const innerRaw    = refName ? (rawSchemas?.[refName] ?? null) : null;
-    const innerHtml   = innerSchema ? renderProps(innerSchema, depth + 1, rawSchemas, innerRaw, fileMap, fieldPath, dataDictHref, validPaths) : '';
+    const innerHtml   = innerSchema ? renderProps(innerSchema, depth + 1, rawSchemas, innerRaw, fileMap, fieldPath, about) : '';
     // Simple scalar map — no meaningful inner content, show as flat note
     if (!innerHtml) {
       return `<div style="padding:7px 0;display:flex;align-items:baseline;gap:6px;">
-        <span style="font-family:var(--font-mono);font-size:11px;color:#aaa;">{ [key: string]:</span>
-        <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
-        <span style="font-family:var(--font-mono);font-size:11px;color:#aaa;">}</span>
+        <span style="font-family:var(--font-mono);font-size:var(--code-sm);color:#aaa;">{ [key: string]:</span>
+        <span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
+        <span style="font-family:var(--font-mono);font-size:var(--code-sm);color:#aaa;">}</span>
       </div>`;
     }
     return `<div style="padding:7px 0;">
       <details>
         <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
-          <span class="chevron" style="font-size:9px;color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
-          <span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:#aaa;">* (any key)</span>
-          <span style="font-family:var(--font-mono);font-size:11px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
+          <span class="chevron" style="font-size:var(--text-xs);color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
+          <span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:#aaa;">* (any key)</span>
+          <span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(typeLabel)}</span>
         </summary>
         <div class="nested">${innerHtml}</div>
       </details>
@@ -414,127 +460,106 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     const rawProp  = rawProps[name] ?? null;
     const named    = rawSchemas ? namedPropRef(rawProp) : null;
 
-    // Named schema ref — render as an expandable chip showing the schema name.
-    // The expanded content is the dereferenced schema so readers can inspect fields.
-    if (named) {
-      const { name: refName, isArray } = named;
-      const typeLabel = isArray ? `array[${refName}]` : refName;
-      const innerSchema = isArray ? prop.items : prop;
-      const innerRaw    = rawSchemas?.[refName] ?? null;
-      const propPath    = fieldPath ? `${fieldPath}.${name}` : name;
-      // Pagination list wrappers use `items` as their payload property; the data dict
-      // path skips this level (application.id, not application.items[].id).
-      const isListItems = isArray && name === 'items';
-      const innerPath   = isListItems ? fieldPath : (isArray ? `${propPath}[]` : propPath);
-      const innerHtml   = renderProps(innerSchema, depth + 1, rawSchemas, innerRaw, fileMap, innerPath, dataDictHref, validPaths);
-      const readOnly    = prop.readOnly  ? `<span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>` : '';
-      const writeOnly   = prop.writeOnly ? `<span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">write-only</span>` : '';
-      const dataDictPath = (validPaths && !validPaths.has(innerPath)) ? null : innerPath;
-      const nameHtml = (dataDictHref && dataDictPath)
-        ? fieldNameLink(name, `${dataDictHref}#field-${encodeURIComponent(dataDictPath)}`)
-        : `<span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
-      return `<div style="padding:7px 0;">
-        <details>
-          <summary class="field-summary">
-            <span class="field-head">
-              <span class="chevron">&#x25B6;</span>
-              ${nameHtml}
-              ${fieldType(typeLabel)}
-              ${childPreview(innerSchema)}
-              ${isReq ? REQUIRED : ''}
-              ${readOnly}${writeOnly}
-            </span>
-            ${desc ? `<span class="fdesc">${esc(desc)}</span>` : ''}
-          </summary>
-          ${innerHtml
-            ? `<div class="nested">${innerHtml}</div>`
-            : `<div style="padding:6px 12px 6px ${pad + 20}px;font-size:11px;color:#aaa;font-style:italic;">No additional fields</div>`}
-        </details>
-      </div>`;
-    }
-
-    const type     = typeStr(prop);
-    // A const is the one value a field may have: a message's type, say.
-    const enumVals = prop.enum
-      ? renderEnumValues(prop.enum)
-      : prop.const !== undefined
-        ? renderEnumValues([prop.const])
-      : prop.type === 'array' && prop.items?.enum
-        ? renderEnumValues(prop.items.enum)
-        : '';
-    const readOnly  = prop.readOnly  ? `<span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">read-only</span>` : '';
-    const writeOnly = prop.writeOnly ? `<span style="font-size:9px;color:#888;background:#f5f5f5;border:1px solid #ddd;border-radius:3px;padding:0 4px;margin-left:2px;">write-only</span>` : '';
-
-    // Determine what to recurse into (inline anonymous objects)
-    let inner = null;
+    // Its values, when it allows a fixed set, as the pages read every such
+    // schema (lib/dereference.js), or a list's items'; a `const` is the one
+    // value it may have.
     const isArrayProp = prop.type === 'array';
-    if (prop.type === 'object' || prop.properties || prop.allOf || prop.oneOf || prop.anyOf) inner = prop;
-    else if (isArrayProp && prop.items && typeof prop.items === 'object') {
-      const items = prop.items;
-      if (items.type === 'object' || items.properties || items.allOf) inner = items;
-    }
-
-    const propPath    = fieldPath ? `${fieldPath}.${name}` : name;
+    const valued = isArrayProp && prop.items?.enum ? prop.items : prop;
+    const listed = valued.enum ?? (prop.const !== undefined ? [prop.const] : null);
+    // What it holds, folded under it: a named object's fields, or an inline
+    // object's. A named value, such as an enum, is a field like any other, its
+    // schema's name after its kind.
+    const objectLike = (each) => !listed && Boolean(each && (each.type === 'object' || each.properties || each.allOf || each.oneOf || each.anyOf));
+    const namedObject = named && objectLike(named.isArray ? prop.items : prop) ? named : null;
+    const inner = namedObject ? (namedObject.isArray ? prop.items : prop)
+      : objectLike(prop) ? prop
+      : isArrayProp && objectLike(prop.items) ? prop.items : null;
+    const propPath = fieldPath ? `${fieldPath}.${name}` : name;
+    // Pagination list wrappers use `items` as their payload property; the data dict
+    // path skips this level (application.id, not application.items[].id).
     const isListItems = isArrayProp && name === 'items';
-    const innerPath   = isListItems ? fieldPath : (isArrayProp ? `${propPath}[]` : propPath);
-    const children = inner ? renderProps(inner, depth + 1, rawSchemas, null, fileMap, innerPath, dataDictHref, validPaths) : '';
-    const hasCh = children.trim().length > 0;
+    const innerPath = isListItems ? fieldPath : (isArrayProp ? `${propPath}[]` : propPath);
+    const children = inner
+      ? renderProps(inner, depth + 1, rawSchemas, namedObject ? rawSchemas?.[namedObject.name] ?? null : null, fileMap, innerPath, about)
+      : '';
+    const type = namedObject ? (namedObject.isArray ? `array[${namedObject.name}]` : namedObject.name) : typeStr(prop);
+    const detail = namedObject ? '' : [prop.format, named?.name].filter(Boolean).join(' · ');
 
-    const dataDictPath = (validPaths && !validPaths.has(innerPath)) ? null : innerPath;
-    const nameHtml = (dataDictHref && dataDictPath)
-      ? fieldNameLink(name, `${dataDictHref}#field-${encodeURIComponent(dataDictPath)}`)
-      : `<span style="font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
+    // What each value means: as the contract says beside it, else as the
+    // contract its values come from does, a state's or a registry entry's.
+    const meanings = new Map(Object.entries(valued[MEANINGS] ?? {}));
+    for (const [value, meaning] of sourceMeanings(prop['x-enum-source'], about)) if (!meanings.has(value)) meanings.set(value, meaning);
+    const { first, rest } = splitFirstSentence(desc);
 
-    // An object's own fields start folded away, its names previewed.
-    if (hasCh) {
-      return `<div class="field">
-        <details>
-          <summary class="field-summary">
-            <span class="field-head">
-              <span class="chevron">&#x25B6;</span>
-              ${nameHtml}
-              ${fieldType(type, prop.format)}
-              ${childPreview(inner)}
-              ${isReq ? REQUIRED : ''}
-              ${readOnly}${writeOnly}
-            </span>
-            ${desc ? `<span class="fdesc">${esc(desc)}</span>` : ''}
-          </summary>
-          ${enumVals}
-          <div class="nested">${children}</div>
-        </details>
-      </div>`;
-    }
-
-    return `<div class="field">
-      <div class="field-head">
-        ${nameHtml}
-        ${fieldType(type, prop.format)}
-        ${isReq ? REQUIRED : ''}
-        ${readOnly}${writeOnly}
-      </div>
-      ${desc ? `<div class="fdesc">${esc(desc)}</div>` : ''}
-      ${enumVals}
-    </div>`;
+    const dataDictPath = (about.validPaths && !about.validPaths.has(innerPath)) ? null : innerPath;
+    const nameHtml = (about.dataDictHref && dataDictPath)
+      ? fieldNameLink(name, `${about.dataDictHref}#field-${encodeURIComponent(dataDictPath)}`)
+      : `<span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:${COLORS.text};">${esc(name)}</span>`;
+    const head = [
+      nameHtml,
+      fieldType(type, detail),
+      inner ? childPreview(inner) : '',
+      isReq ? REQUIRED : '',
+      prop.readOnly ? '<span class="ftag">read-only</span>' : '',
+      prop.writeOnly ? '<span class="ftag">write-only</span>' : '',
+    ].join('');
+    // Opened: the rest of its description, its values, what it holds and its annotations.
+    const opened = [
+      rest ? `<div class="fdesc">${inlineMd(rest)}</div>` : '',
+      listed ? `${renderEnumValues(listed, meanings)}${valuesFrom(prop['x-enum-source'], about)}` : '',
+      children.trim() ? `<div class="nested">${children}</div>` : '',
+      annotationsUnder(about.annotations, 'schema', innerPath, about.show),
+    ].join('');
+    // On a resource's own list of its fields, each row is a place a link can go to.
+    return fieldRow({ head, first, opened, id: about.anchored ? fieldAnchor(innerPath) : '' });
   }).join('');
+}
+
+/**
+ * What each value means when another contract keeps them (x-enum-source): a
+ * state machine's states, or a registry's entries, each by the first sentence
+ * of its description.
+ *
+ * @returns {Map<string, string>}
+ */
+function sourceMeanings(source, about) {
+  if (!source) return new Map();
+  const first = (text) => splitFirstSentence(text).first;
+  if (typeof source === 'object' && source.registry) {
+    const registry = allRegistries.get(`${about.domain}/${source.registry}`);
+    return new Map([...(registry?.entries ?? [])].filter(([, entry]) => entry?.description).map(([id, entry]) => [id, first(entry.description)]));
+  }
+  const machine = typeof source === 'object' && source.machine ? smIndex.machineOf(about.domain, source.machine)?.machine : about.machine;
+  return new Map((machine?.states ?? []).filter((state) => state.description).map((state) => [state.id, first(state.description)]));
+}
+
+/**
+ * Where a field's values come from, after them, when another contract keeps
+ * them (x-enum-source): a state machine's states, on this page, or a
+ * registry's entries, on its page.
+ */
+function valuesFrom(source, about) {
+  if (source?.machine && about.statesHref) return ` <a class="values-from" href="${esc(about.statesHref)}">States</a>`;
+  if (source?.registry) return ` <a class="values-from" href="${esc(registryPageHref(source.registry, about.domain, '.'))}">The ${esc(source.registry)} registry</a>`;
+  return '';
 }
 
 /** Derive the data dictionary root path prefix from a component schema name.
  *  Strips common write-variant suffixes so "ApplicationCreate" → "application",
  *  matching the path prefix used in the field inventory. */
 
-function renderSchema(schema, rawSchemas = null, rawSchema = null, fileMap = null, rootPrefix = '', dataDictHref = null, validPaths = null) {
+function renderSchema(schema, rawSchemas = null, rawSchema = null, fileMap = null, rootPrefix = '', about = {}) {
   if (!schema || typeof schema !== 'object') return '';
 
   if (schema.type === 'array' && schema.items) {
-    const itemsBody = renderProps(schema.items, 0, rawSchemas, rawSchema, fileMap, rootPrefix, dataDictHref, validPaths);
+    const itemsBody = renderProps(schema.items, 0, rawSchemas, rawSchema, fileMap, rootPrefix, about);
     const itemsDesc = itemsBody.trim()
-      ? `<div style="font-size:10px;font-weight:700;letter-spacing:0.04em;color:#888;padding:5px 12px;background:#fafafa;border-bottom:1px solid #f0f0f0;">Array items:</div>${itemsBody}`
+      ? `<div style="font-size:var(--text-xs);font-weight:700;letter-spacing:0.04em;color:#888;padding:5px 12px;background:#fafafa;border-bottom:1px solid #f0f0f0;">Array items:</div>${itemsBody}`
       : typeBadge(typeStr(schema));
     return itemsDesc;
   }
 
-  const body = renderProps(schema, 0, rawSchemas, rawSchema, fileMap, rootPrefix, dataDictHref, validPaths);
+  const body = renderProps(schema, 0, rawSchemas, rawSchema, fileMap, rootPrefix, about);
   if (body.trim()) return body;
   return `<div style="padding:8px 12px;">${typeBadge(typeStr(schema))}</div>`;
 }
@@ -574,12 +599,12 @@ function localResponseRef(rawResponse) {
   return null;
 }
 
-const CHIP_STYLE = `display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:12px;font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:2px 8px;text-decoration:none;cursor:pointer;`;
+const CHIP_STYLE = `display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:2px 8px;text-decoration:none;cursor:pointer;`;
 
 function responseLink(name, eid = '') {
   return eid
     ? expandChip(esc(name), eid, CHIP_STYLE)
-    : `<a href="#response-${esc(name)}" style="${CHIP_STYLE}"><span class="chip-arrow" style="font-size:9px;opacity:0.7;">&#x25B6;</span> ${esc(name)}</a>`;
+    : `<a href="#response-${esc(name)}" style="${CHIP_STYLE}"><span class="chip-arrow" style="font-size:var(--text-xs);opacity:0.7;">&#x25B6;</span> ${esc(name)}</a>`;
 }
 
 // ── Parameter table ───────────────────────────────────────────────────────
@@ -651,7 +676,7 @@ function returnsName(rawResponses = {}) {
   return raw ? (localRef(raw) ?? localResponseRef(raw)) : null;
 }
 
-function renderRequestBody(reqBody, rawReqBody, rawSchemas = null, fileMap = null, dataDictHref = null, validPaths = null, domainSlug = '', prefixOf = () => null, returns = null) {
+function renderRequestBody(reqBody, rawReqBody, rawSchemas = null, fileMap = null, about = {}, domainSlug = '', prefixOf = () => null, returns = null) {
   if (!reqBody) return '';
   const content    = reqBody.content ?? {};
   const mediaType  = content['application/json'] ?? Object.values(content)[0] ?? {};
@@ -661,53 +686,58 @@ function renderRequestBody(reqBody, rawReqBody, rawSchemas = null, fileMap = nul
   const refName = localRef(rawReqBody);
   const type = Object.keys(content)[0] ?? 'application/json';
   const fields = refName
-    ? renderSchema(schema, rawSchemas, rawSchemas?.[refName] ?? null, fileMap, prefixOf(refName) ?? domainSlug, dataDictHref, validPaths)
-    : renderSchema(schema, rawSchemas, null, fileMap, domainSlug, dataDictHref, validPaths);
+    ? renderSchema(schema, rawSchemas, rawSchemas?.[refName] ?? null, fileMap, prefixOf(refName) ?? domainSlug, about)
+    : renderSchema(schema, rawSchemas, null, fileMap, domainSlug, about);
 
   return `<div class="op-section request-body-section">
     <h4 class="op-h">Body
       ${refName ? `<span class="schema-name">${esc(refName)}</span>` : ''}
-      ${refName && returns ? `<span class="returns">→</span> <span class="schema-name">${esc(returns)}</span>` : ''}
+      ${refName && returns ? `<span class="returns">→</span> ${returnsHtml(returns, rawSchemas, about.domain)}` : ''}
       <span class="pill">${esc(type)}</span>
-      ${reqBody.required ? `<span class="pill pill-req">required</span>` : ''}
+      ${reqBody.required ? REQUIRED : ''}
     </h4>
     <div class="body-fields">${fields}</div>
   </div>`;
 }
 // ── Response section ──────────────────────────────────────────────────────
 
-function renderResponses(responses, rawResponses = {}, rawSchemas = null, fileMap = null, dataDictHref = null, validPaths = null, domainSlug = '', prefixOf = () => null) {
-  if (!responses || !Object.keys(responses).length) return '';
+/**
+ * What a success answers with, by name, linked to that record's fields when
+ * it has a page: "Session", or "a list of Session" for a list of them.
+ *
+ * @param {string} name - The response's schema, as the contract names it
+ * @param {object|null} rawSchemas - The contract's own components.schemas
+ */
+function returnsHtml(name, rawSchemas, domain) {
+  const item = localRef(listItemOf(rawSchemas?.[name]));
+  const shown = item ?? name;
+  const page = recordPageOf(domain, shown);
+  // One look for a schema's name, linked or not.
+  const named = page ? `<a class="schema-name" href="${page}.html#fields">${esc(shown)}</a>` : `<span class="schema-name">${esc(shown)}</span>`;
+  return item ? `a list of ${named}` : named;
+}
 
-  // One tab per status, the first open: most readers want the success.
-  const statuses = Object.entries(responses).filter(([, resp]) => resp);
-  const tabs = statuses.map(([status], i) => {
+function renderResponses(responses, rawResponses = {}, about = {}, rawSchemas = null) {
+  if (!responses || !Object.keys(responses).length) return '';
+  // A line each: its status and what it means; a success, the record it
+  // returns, linked to that record's fields rather than listing them again;
+  // the example answer the contract gives, folded under it.
+  const rows = Object.entries(responses).filter(([, resp]) => resp).map(([status, resp]) => {
     const n = parseInt(status, 10);
     const kind = n >= 200 && n < 300 ? 'ok' : n >= 400 ? 'bad' : 'other';
-    return `<button type="button" class="resp-tab resp-${kind}${i === 0 ? ' on' : ''}" data-resp="${i}">${esc(status)}</button>`;
+    const media = resp.content?.['application/json'] ?? Object.values(resp.content ?? {})[0] ?? {};
+    const name = localResponseRef(rawResponses[status]) ? null : localRef(rawResponses[status]);
+    const returns = kind === 'ok' && name ? ` Returns ${returnsHtml(name, rawSchemas, about.domain)}.` : '';
+    const example = media.example ?? Object.values(media.examples ?? {})[0]?.value;
+    return fieldRow({
+      head: `<span class="resp-status resp-${kind}">${esc(status)}</span>`,
+      line: `${inlineMd(splitFirstSentence(resp.description ?? '').first)}${returns}`,
+      opened: example !== undefined ? `<pre class="resp-example">${esc(JSON.stringify(example, null, 2))}</pre>` : '',
+    });
   }).join('');
-
-  const panels = statuses.map(([status, resp], i) => {
-    const content    = resp.content ?? {};
-    const mediaType  = content['application/json'] ?? Object.values(content)[0] ?? {};
-    const schema     = mediaType.schema;
-    const responseRefName = localResponseRef(rawResponses[status]);
-    const schemaRefName   = !responseRefName ? localRef(rawResponses[status]) : null;
-    const rawSchema  = schemaRefName ? (rawSchemas?.[schemaRefName] ?? null) : null;
-    const rootPrefix = schemaRefName ? (prefixOf(schemaRefName) ?? domainSlug) : domainSlug;
-    const name       = schemaRefName ?? responseRefName;
-    const type       = Object.keys(content)[0];
-    const fields     = schema ? renderSchema(schema, rawSchemas, rawSchema, fileMap, rootPrefix, dataDictHref, validPaths) : '';
-    return `<div class="resp-panel" data-resp="${i}"${i === 0 ? '' : ' hidden'}>
-      <div class="fdesc">${inlineMd(resp.description ?? '')}${name ? ` <span class="schema-name">${esc(name)}</span>` : ''}${type ? ` <span class="pill">${esc(type)}</span>` : ''}</div>
-      ${fields ? `<div class="body-fields">${fields}</div>` : ''}
-    </div>`;
-  }).join('');
-
   return `<div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
-    <div class="resp-tabs" role="tablist">${tabs}</div>
-    ${panels}
+    <div class="resp-list">${rows}</div>
   </div>`;
 }
 
@@ -715,42 +745,33 @@ function renderResponses(responses, rawResponses = {}, rawSchemas = null, fileMa
 
 /** The element id an operation's card has, for links and the sidebar. */
 /**
- * One operation's card, as the API reference lays every one out: a row that
- * opens, naming it, and under it the docs and, beside them, the side column,
- * where Send and the documented answers go (try-it/send-panel.js).
+ * One row of a list in a panel, as the API reference lays out calls and
+ * events: one line, what it is on the left and what it does on the right,
+ * that opens to the docs and, beside them, the side column, where Send and
+ * the documented answers go (try-it/send-panel.js).
  *
  * @param {object} card
  * @param {string} card.id - The element id, for links and the sidebar
  * @param {string} [card.className] - More classes for the card
  * @param {string} [card.attrs] - More attributes, starting with a space
- * @param {string} card.lineHtml - What names it, in the row
- * @param {string} [card.nameHtml] - After the request, such as its summary
- * @param {string} [card.idHtml] - Beside that, such as its operationId
- * @param {string} [card.badgesHtml] - At the row's end, before the link
+ * @param {string} card.lineHtml - What names it, on the left
+ * @param {string} [card.nameHtml] - On the right, such as its summary
+ * @param {string} [card.idHtml] - First when it's open, such as its operationId
+ * @param {string} [card.badgesHtml] - Tags after what names it, such as action
  * @param {string} card.docsHtml
  * @param {string} [card.sideHtml]
  * @param {boolean} [card.open] - Open from the start
- * @param {string} [card.linkTitle]
  */
-function operationCard({ id, className = '', attrs = '', lineHtml, nameHtml = '', idHtml = '', badgesHtml = '', docsHtml, sideHtml = '', open = false, linkTitle = 'Link to this endpoint' }) {
-  return `<div id="${id}" class="content-item${className ? ` ${className}` : ''}"${attrs} style="border:1px solid ${COLORS.sandDark};border-radius:6px;margin-bottom:6px;overflow:hidden;">
+function operationCard({ id, className = '', attrs = '', lineHtml, nameHtml = '', idHtml = '', badgesHtml = '', docsHtml, sideHtml = '', open = false }) {
+  return `<div id="${id}" class="content-item op-card${className ? ` ${className}` : ''}"${attrs}>
   <details${open ? ' open' : ''}>
-    <summary class="op-row" style="display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
-      <span class="op-line">
-        <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
-        ${lineHtml}
-      </span>
-      <span class="op-meta">
-        ${nameHtml}
-        ${idHtml}
-        <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;">
-          ${badgesHtml}
-          <a href="#${id}" class="permalink" title="${linkTitle}">#</a>
-        </span>
-      </span>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span>${lineHtml}${badgesHtml}</span>
+      ${nameHtml}
     </summary>
     <div class="op-body">
       <div class="op-docs">
+        ${idHtml ? `<p class="op-idline">${idHtml}</p>` : ''}
         ${docsHtml}
       </div>
       <aside class="op-side">${sideHtml}</aside>
@@ -763,37 +784,32 @@ function endpointId(method, path) {
   return `op-${method}-${path.replace(/\//g, '-').replace(/[{}]/g, '').replace(/--+/g, '-').replace(/^-|-$/g, '')}`;
 }
 
-function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map(), rawSchemas = null, fileMap = null, dataDictHref = null, validPaths = null, domainSlug = '', prefixOf = () => null, tryFile = null) {
+function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map(), rawSchemas = null, fileMap = null, about = {}, domainSlug = '', prefixOf = () => null, tryFile = null) {
   const id       = endpointId(method, path);
   const params   = op.parameters ?? [];
   // Its first paragraph, the rest behind More, as a parameter's is.
   const desc     = firstThenMore(op.description);
   const descHtml = op.description
-    ? `<div class="op-desc" style="padding:12px 16px;border-top:1px solid #f0f0f0;">${desc.first}${desc.more}</div>`
+    ? `<div class="op-desc">${desc.first}${desc.more}</div>`
     : '';
 
   // What a success answers with: beside the body's name when there's a
   // named body (ApplicationCreate → Application), else a line of its own.
   const returns = returnsName(rawOp?.responses ?? {});
   const returnsLine = returns && !localRef(rawOp?.requestBody)
-    ? `<div class="op-returns">Returns <span class="schema-name">${esc(returns)}</span></div>` : '';
+    ? `<div class="op-returns">Returns ${returnsHtml(returns, rawSchemas, about.domain)}</div>` : '';
 
   const rel = relIndex.get(`${method.toLowerCase()}:${path}`);
   const relBadge = (() => {
     if (!rel) return '';
-    const compStyle = `font-size:10px;border:1px solid;border-radius:3px;padding:1px 6px;text-decoration:none;white-space:nowrap;`;
     if (rel.type === 'state-machine-action' && rel.resource) {
-      return stateMachineLink(stateMachineDocsHref(rel.domain, rel.resource, rel.id), `State machine action: ${rel.id}`);
+      return `<span class="tag" title="Runs the ${esc(rel.resource)} state machine's ${esc(rel.id)} action: what it does is below.">action</span>`;
     }
-    if (rel.type === 'ruleset') {
-      return rulesLink(rulesDocsHref(rel.domain, rel.id), `Rules: ${rel.id}`);
-    }
+    if (rel.type === 'ruleset') return `<a class="tag" href="${esc(rulesDocsHref(rel.domain, rel.id))}">rules: ${esc(rel.id)}</a>`;
     if (rel.type === 'external') {
-      return `<span style="${compStyle}background:#fff7ed;border-color:#fed7aa;color:#b45309;" title="Answered outside the contracts, such as by a state's adapter: the mock in the page answers it only with a stub, or sends it where the site routes it.">External</span>`;
+      return '<span class="tag" title="Answered outside the contracts: the mock in the page answers it only with a stub, or sends it where the site routes it.">external</span>';
     }
-    if (rel.type === 'composition') {
-      return `<span style="${compStyle}background:#f0fdf4;border-color:#bbf7d0;color:#15803d;" title="Composition: ${esc(rel.id)}">Composition</span>`;
-    }
+    if (rel.type === 'composition') return `<span class="tag" title="Composition: ${esc(rel.id)}">composition</span>`;
     return '';
   })();
 
@@ -807,18 +823,65 @@ function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map()
         <code class="op-path">${path.split('/').map((segment) => `<span>${esc(segment)}</span>`).join('/<wbr>')}</code>`,
     nameHtml: op.summary ? `<span class="op-name">${esc(op.summary)}</span>` : '',
     idHtml: op.operationId ? `<code class="op-id" title="operationId">${esc(op.operationId)}</code>` : '',
-    badgesHtml: `${op.deprecated ? `<span style="font-size:9px;font-weight:700;color:#7A4800;background:${COLORS.lightYellow};border:1px solid ${COLORS.warmYellow};border-radius:3px;padding:1px 6px;">DEPRECATED</span>` : ''}
-        ${relBadge}`,
+    badgesHtml: `${op.deprecated ? '<span class="tag">deprecated</span>' : ''}${relBadge}`,
     docsHtml: `${descHtml}
         ${returnsLine}
         ${renderParams(params, paramNameByKey, rawOp?.parameters ?? [], {
     // A search is easier built with the client's helpers than written by hand.
-    q: `<div class="fdesc">With the TypeScript client, build it with its helpers, from <code>'./generated'</code>: <code>${esc(searchExample(op.responses?.['200']?.content?.['application/json']?.schema))}</code></div>`,
+    q: `<div class="fdesc">With the TypeScript client, build it with its helpers:</div><pre class="code-block">${esc(searchExample(op.responses?.['200']?.content?.['application/json']?.schema))}</pre>`,
   })}
-        ${renderRequestBody(op.requestBody, rawOp?.requestBody, rawSchemas, fileMap, dataDictHref, validPaths, domainSlug, prefixOf, returns)}`,
+        ${renderRequestBody(op.requestBody, rawOp?.requestBody, rawSchemas, fileMap, about, domainSlug, prefixOf, returns)}
+        ${actionDoes(rel, about)}`,
     sideHtml: `${renderCodeSamples(op['x-codeSamples'])}
-        ${renderResponses(op.responses, rawOp?.responses ?? {}, rawSchemas, fileMap, dataDictHref, validPaths, domainSlug, prefixOf)}`,
+        ${renderResponses(op.responses, rawOp?.responses ?? {}, about, rawSchemas)}`,
   });
+}
+
+// ── What a state machine does ─────────────────────────────────────────────
+
+const lowerCamel = (name) => String(name).replace(/^./, (c) => c.toLowerCase());
+
+/**
+ * What an action or a subscription does, in words: the state it moves the
+ * record from and to, what refuses it, and its steps, each call linked to the
+ * operation it calls and each event to its row.
+ *
+ * @param {object} item - A normalized action or subscription
+ * @param {{ machine: object, view: object }} found - Its machine, and its domain's machines (stateMachineIndex)
+ */
+function doesHtml(item, { machine, view }, domain) {
+  const noun = words(machine.object);
+  const guards = (item.guards ?? []).flatMap((guard) => guard.conditions ?? [])
+    .map((id) => machine.guards?.find((g) => g.id === id)?.description?.trim().replace(/\.$/, '') ?? id);
+  const actors = (item.guards ?? []).flatMap((guard) => guard.actors ?? []);
+  const from = [item.transition?.from ?? []].flat();
+  const lines = [
+    item.transition?.to ? `<p class="does-line">Moves the ${esc(noun)}${from.length ? ` from ${from.map(esc).join(', ')}` : ''} to <b>${esc(item.transition.to)}</b>.</p>` : '',
+    guards.length ? `<p class="does-line">Refused unless ${guards.map((guard) => inlineMd(guard)).join('; and ')}.</p>` : '',
+    actors.length ? `<p class="does-line">Only for ${actors.map(esc).join(', ')}.</p>` : '',
+  ].join('');
+  // The steps folded under the lines above, as a long description's rest is.
+  const count = item.steps?.length ?? 0;
+  const steps = count
+    ? `<details class="more"><summary>${count} step${count === 1 ? '' : 's'}</summary>${stepsHtml(item.steps, {
+      procedures: [...(machine.procedures ?? []), ...(view.procedures ?? [])],
+      callTarget: smIndex.targetOf,
+      eventHref: eventRowHref,
+      noun,
+      domain,
+    })}</details>`
+    : '<p class="does-line muted">Nothing else.</p>';
+  return `${lines}${steps}`;
+}
+
+/** An action operation's "What it does", with the action's annotations. */
+function actionDoes(rel, about) {
+  if (rel?.type !== 'state-machine-action') return '';
+  const found = smIndex.machineOf(rel.domain, rel.resource);
+  const action = found?.machine.actions?.find((a) => a.id === rel.id);
+  if (!action) return '';
+  return `<div class="op-section does-section"><h4 class="op-h">What it does</h4>${doesHtml(action, found, rel.domain)}</div>
+    ${annotationsUnder(about.annotations, 'operations', `${lowerCamel(found.machine.object)}.${action.id}`, about.show)}`;
 }
 
 // ── Domain page ───────────────────────────────────────────────────────────
@@ -868,32 +931,33 @@ function readDictionary(inventoryPath) {
 }
 
 /**
- * A domain's page, with every one of its documents — its own API's, any API
- * declared within it, and its adapter's — each
- * operation sent from the document that declares it.
+ * A domain's API reference: a page for each of its resources and registries,
+ * and its APIs' page, which lists the resources under each API's header. Its
+ * own API's documents and any API declared within it are here, each operation
+ * sent from the document that declares it; an adapter's aren't (documented,
+ * api-pages.js).
  *
  * @param {string} domain
  * @param {Array<{ slug: string, spec: object, raw: object, fileMap: Map, doc: object|null }>} entries - Its documents
+ * @returns {{ file: string, html: string }[]}
  */
-function buildDomainPage(domain, entries) {
-  // The domain's own API first, then any declared within it, then adapters.
-  const rank = (e) => (e.doc?.adapter ? 2 : e.doc?.api ? 1 : 0);
+function buildDomainPages(domain, entries) {
+  // The domain's own API first, then any declared within it.
+  const rank = (e) => (e.doc?.api ? 1 : 0);
   entries = [...entries].sort((a, b) => rank(a) - rank(b));
-  const primary = entries[0];
   const slug = domain;
   // Only where there is one to link to. A data dictionary is built from a
   // domain's annotations, so a domain with none gets no page — and every
   // field on this page pointed into it regardless, which is hundreds of
   // dead links per domain. Data dictionaries are built before this tool, so
   // the answer is on disk by now.
-  const dictSlug = domain;
-  const dataDictFile = resolve(contentDir, 'data-dictionaries', `${dictSlug}.html`);
-  const dataDictHref = existsSync(dataDictFile) ? `../data-dictionaries/${dictSlug}.html` : null;
-  const dictionary = readDictionary(resolve(contentDir, 'data-dictionaries', `${dictSlug}-field-inventory.yaml`));
-
-  // One document's title and description; the page's own when it has one document.
-  const info       = entries.length === 1 ? (primary.spec.info ?? {}) : { ...(primary.spec.info ?? {}), title: titleCase(domain), description: null };
-  const tagMap     = new Map(entries.flatMap((e) => (e.spec.tags ?? []).map(t => [t.name, t.description ?? ''])));
+  const dataDictFile = resolve(contentDir, 'data-dictionaries', `${domain}.html`);
+  const dataDictHref = existsSync(dataDictFile) ? `../data-dictionaries/${domain}.html` : null;
+  const dictionary = readDictionary(resolve(contentDir, 'data-dictionaries', `${domain}-field-inventory.yaml`));
+  // What the page says about each field: its entry in the data dictionary and its annotations.
+  // Only the annotation fields the settings show (annotations), when they name some.
+  // A record's fields' paths start with its prefix in the dictionary: session.subjectType.
+  const about = { domain, dataDictHref, validPaths: dictionary.fields, annotations: loadAnnotations(domain, docsByPath), show: shownAnnotation, prefixOf: (name) => dictionary.prefixOf(name) ?? slug };
 
   // Merge spec-local and shared (external file) component parameters.
   // sharedParams covers SearchQueryParam, LimitParam, OffsetParam, SortParam which
@@ -906,164 +970,363 @@ function buildDomainPage(domain, entries) {
     if (pDef?.name && pDef?.in) paramNameByKey.set(`${pDef.name}:${pDef.in}`, pName);
   }
 
-  // Collect all operations grouped by tag, each with the document it's in.
-  const byTag = new Map(); // tag → [{path, method, op, rawOp, entry}]
-
+  // Every operation, with the document it's in and its resource.
+  const allOps = [];
   for (const entry of entries) {
-  const { spec, raw } = entry;
-  for (const [path, pathItem] of Object.entries(spec.paths ?? {})) {
-    if (!pathItem || typeof pathItem !== 'object') continue;
-    // Path-level parameters inherited by all operations
-    const pathParams = pathItem.parameters ?? [];
+    const { spec, raw } = entry;
+    for (const [path, pathItem] of Object.entries(spec.paths ?? {})) {
+      if (!pathItem || typeof pathItem !== 'object') continue;
+      // Path-level parameters inherited by all operations
+      const pathParams = pathItem.parameters ?? [];
 
-    for (const method of HTTP_METHODS) {
-      const op = pathItem[method];
-      if (!op) continue;
+      for (const method of HTTP_METHODS) {
+        const op = pathItem[method];
+        if (!op) continue;
 
-      // Merge path-level params (op params override by name)
-      const opParams  = op.parameters ?? [];
-      const nameInSet = new Set(opParams.map(p => `${p.name}:${p.in}`));
-      const merged    = [
-        ...pathParams.filter(p => !nameInSet.has(`${p.name}:${p.in}`)),
-        ...opParams,
-      ];
-      const opWithParams = { ...op, parameters: merged };
+        // Merge path-level params (op params override by name)
+        const opParams  = op.parameters ?? [];
+        const nameInSet = new Set(opParams.map(p => `${p.name}:${p.in}`));
+        const merged    = [
+          ...pathParams.filter(p => !nameInSet.has(`${p.name}:${p.in}`)),
+          ...opParams,
+        ];
 
-      // Raw (pre-dereference) operation — used to detect local $ref links.
-      // Merge raw path-level + op-level params in the same order as the dereferenced merge.
-      const rawPathItem  = raw?.paths?.[path] ?? {};
-      const rawOpBase    = rawPathItem[method] ?? {};
-      const rawPathParams = rawPathItem.parameters ?? [];
-      const rawOpParams   = rawOpBase.parameters ?? [];
-      const rawOpNames   = new Set(rawOpParams.map(p => localParamRef(p) ?? p?.name));
-      const rawMerged    = [
-        ...rawPathParams.filter(p => !rawOpNames.has(localParamRef(p) ?? p?.name)),
-        ...rawOpParams,
-      ];
-      const rawOp = { ...rawOpBase, parameters: rawMerged };
+        // Raw (pre-dereference) operation — used to detect local $ref links.
+        // Merge raw path-level + op-level params in the same order as the dereferenced merge.
+        const rawPathItem  = raw?.paths?.[path] ?? {};
+        const rawOpBase    = rawPathItem[method] ?? {};
+        const rawPathParams = rawPathItem.parameters ?? [];
+        const rawOpParams   = rawOpBase.parameters ?? [];
+        const rawOpNames   = new Set(rawOpParams.map(p => localParamRef(p) ?? p?.name));
+        const rawMerged    = [
+          ...rawPathParams.filter(p => !rawOpNames.has(localParamRef(p) ?? p?.name)),
+          ...rawOpParams,
+        ];
 
-      // Infer a group from the path when no tags are declared.
-      // Uses the second static segment (after the root collection) so that e.g.
-      // /applications/{id}/review/… → "Review" and
-      // /applications/{id}/review-progress/{s}/… → "Review Progress".
-      const inferredTag = (() => {
-        const staticSegs = path.split('/').filter(s => s && !s.startsWith('{'));
-        const seg = staticSegs[1] ?? staticSegs[0] ?? 'Other';
-        return titleCase(seg);
-      })();
-      const opTags = op.tags?.length ? op.tags : [inferredTag];
-      for (const tag of opTags) {
-        if (!byTag.has(tag)) byTag.set(tag, []);
-        byTag.get(tag).push({ path, method, op: opWithParams, rawOp, entry });
+        allOps.push({ path, method, op: { ...op, parameters: merged }, rawOp: { ...rawOpBase, parameters: rawMerged }, entry, resource: resourceOf(op, path) });
       }
     }
   }
-  }
 
-  // Count total endpoints
-  const total = [...byTag.values()].reduce((n, ops) => n + ops.length, 0);
+  // Each resource, a page, with its operations from whichever of the domain's
+  // APIs have them: a resource is its domain's, so two APIs that tag
+  // operations alike share its page. Under the API its first operation is in,
+  // in the order the operations come.
+  const tagAbout = (name) => entries.flatMap((e) => e.spec.tags ?? []).find((t) => t.name === name)?.description ?? '';
+  // But the ones the settings hide (domains.NAME.resources), and an API with none left.
+  const hidden = hiddenResources(config).filter(([name]) => name === domainName(domain))
+    .map(([, resource]) => resourcePage(domain, resource));
+  const resources = [...new Set(allOps.map((op) => op.resource))].map((name) => {
+    const ops = allOps.filter((op) => op.resource === name);
+    return { name, about: tagAbout(name), page: resourcePage(domain, name), ops, entry: ops[0].entry };
+  }).filter((resource) => !hidden.includes(resource.page));
+  const apis = entries.map((entry, i) => ({ entry, i, resources: resources.filter((r) => r.entry === entry) }))
+    .filter((api) => api.resources.length);
+  const apiTitle = (api) => api.entry.spec.info?.title ?? titleCase(domain);
 
-  // Sidebar nav — uses nav-link / nav-section classes from lib/layout.js
-  // Show last 2 path segments to keep nav readable on long paths; full path on hover.
-  function navPath(p) {
-    const segs = p.split('/').filter(Boolean);
-    return segs.length > 2 ? '/' + segs.slice(-2).join('/') : p;
-  }
-
-  const schemaNames   = entries.flatMap((e) => Object.keys(e.spec.components?.schemas ?? {}));
-  const paramNames    = Object.keys(allComponentParams);
-  const responseNames = Object.keys(sharedResponses);
-
-  function sectionId(tag) {
-    return `section-${tag.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
-  }
-
-  // The sidebar by resource, as Stripe's is: each group headed by a
-  // collection's path, written once, and each operation by its method and
-  // the rest of its path, with its name on hover. A collection is a path some
-  // operation follows with an id (…/incomes, because …/incomes/{incomeId});
-  // an operation goes under the longest one its path starts with.
-  const allOps = [...byTag.values()].flat();
-  const collections = new Set();
-  for (const { path } of allOps) {
-    const segments = path.split('/');
-    segments.forEach((segment, i) => {
-      if (i > 0 && /^\{.+\}$/.test(segment) && !/^\{.+\}$/.test(segments[i - 1])) collections.add(segments.slice(0, i).join('/'));
-    });
-  }
-  const byCollection = new Map();
-  for (const entry of allOps) {
-    const under = [...collections].filter((c) => entry.path === c || entry.path.startsWith(`${c}/`))
-      .sort((a, b) => b.length - a.length)[0] ?? entry.path;
-    if (!byCollection.has(under)) byCollection.set(under, []);
-    byCollection.get(under).push(entry);
-  }
   // A path breaks only after a slash when it wraps.
   const wrapped = (path) => path.split('/').map((segment) => `<span>${esc(segment)}</span>`).join('/<wbr>');
-  const navHtml = [...byCollection.entries()].map(([under, ops]) => `<div class="nav-section">
-    <div class="nav-section-label nav-resource">${wrapped(under)}</div>
-    ${ops.map(({ path, method, op }) => `<a href="#${endpointId(method, path)}" class="nav-link nav-op" title="${esc(op.summary ?? '')}">
-      <span class="nav-method nav-method-${esc(method.toLowerCase())}">${esc(method.toUpperCase() === 'DELETE' ? 'DEL' : method.toUpperCase())}</span>
-      <span class="nav-op-path">${wrapped(path.slice(under.length))}</span>
-    </a>`).join('')}
-  </div>`).join('');
+  // Its registries, each a page listed with its resources.
+  const registries = [...allRegistries.values()].filter((registry) => domainName(registry.domain) === domainName(domain))
+    .sort((a, b) => a.type.localeCompare(b.type))
+    .map((registry) => ({ name: sentenceCase(registry.type), registry, page: registryPage(registry.domain, registry.type) }));
 
-  // Main content sections — nav links point to tag sections; endpoint cards are content-items within
-  const sections = [...byTag.entries()].map(([tag, ops]) => {
-    const tagDesc = tagMap.get(tag) ?? '';
-    const endpoints = ops.map(({ path, method, op, rawOp, entry }) => renderEndpoint(path, method, op, rawOp, paramNameByKey,
-      entry.raw?.components?.schemas ?? null, entry.fileMap ?? new Map(), dataDictHref, dictionary.fields, slug, dictionary.prefixOf,
-      entry.doc ? entry.doc.relativePath : null)).join('');
-    return `<section id="${sectionId(tag)}" style="margin-bottom:2.5rem;">
-      <div style="margin-bottom:1rem;">
-        <h2 style="font-size:1rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.25rem;">${esc(tag)}</h2>
-        ${tagDesc ? `<p style="font-size:12px;color:#666;">${esc(tagDesc)}</p>` : ''}
-      </div>
-      ${endpoints}
-    </section>`;
-  }).join('');
+  // An API's header: its name, version and base URL, and what it's for.
+  const apiMeta = (api) => {
+    const { version } = api.entry.spec.info ?? {};
+    // A server still written as an environment's variable, such as ${TRANSCRIPTION_URL}, is
+    // filled in at release, so each operation shows the one it calls instead.
+    const server = api.entry.spec.servers?.map((each) => each.url).find((url) => url && !url.includes('${'));
+    return [version && `Version ${esc(version)}`, server && `Base URL <code>${esc(server)}</code>`].filter(Boolean).join(' · ');
+  };
+  // Its pages are in the site's menu, under Reference (site-menu.js), so a page has no menu of its own.
+  const page = ({ title, main }) => {
+    const html = twoColumnPage({
+      title: `${projectName} \u2014 ${esc(title)}`,
+      breadcrumbs: [],
+      headerHtml: '',
+      navHtml: '',
+      mainHtml: main,
+      navWidth: 260,
+      navSearch: true,
+      extraStyle: `${OPERATION_STYLE}${API_STYLE}${ANNOTATION_CSS}${STEPS_CSS}`,
+    });
+    // Each operation is marked (data-try-op) for the portal to add Try it to (lib/operation-page.js, addTryIt).
+    return html.replace('</body>', () => `<script>${OPERATION_SCRIPT}</script>\n</body>`);
+  };
 
-  const serverUrl = primary.spec.servers?.[0]?.url ?? '';
-  // Operations are sent from the documents they're in, where the page has them.
-  const tryFile = entries.some((e) => e.doc) ? true : null;
+  // Its resources, then its registries, as the site's menu lists them under Reference (site-menu.js).
+  const pages = [{
+    file: `${domain}.json`,
+    html: JSON.stringify([...resources, ...registries].map((r) => ({ label: r.name, page: `api-reference/${r.page}.html`, ...(r.registry && { kind: 'registry' }) }))),
+  }];
 
-  // A context's page: its tabs say where it is, and end with its count.
-  const contextEnd = `${total} endpoint${total !== 1 ? 's' : ''}`;
+  for (const api of apis) {
+    for (const r of api.resources) {
+      const { entry } = r;
+      const rawSchemas = entry.raw?.components?.schemas ?? null;
+      const fileMap = entry.fileMap ?? new Map();
+      const record = recordOf(r.ops.filter((op) => op.entry === entry));
+      const found = record ? smIndex.machineOf(domain, record.name) : null;
+      const states = found ? statesHtml(found, record, about) : '';
+      const fields = record
+        ? renderSchema(record.schema, rawSchemas, rawSchemas?.[record.name] ?? null, fileMap, dictionary.prefixOf(record.name) ?? slug, { ...about, statesHref: states ? '#states' : null, machine: found?.machine ?? null, anchored: true })
+        : '';
+      const events = record ? eventsHtml(domain, r, record, found) : { html: '', count: 0 };
+      // Each operation from the document that declares it.
+      const calls = r.ops.map(({ path, method, op, rawOp, entry: from }) => renderEndpoint(path, method, op, rawOp, paramNameByKey,
+        from.raw?.components?.schemas ?? null, from.fileMap ?? new Map(), about, slug, dictionary.prefixOf, from.doc ? from.doc.relativePath : null)).join('');
 
-  // Where operations have code, each shows the server it calls, so the page
-  // doesn't repeat it above them.
-  const baseUrl = serverUrl && !tryFile
-    ? `<div style="margin-top:10px;font-size:11px;color:#888;">Base URL: <code style="font-size:11px;color:#555;background:#f0f0f0;padding:1px 5px;border-radius:3px;">${esc(serverUrl)}</code></div>`
-    : '';
-  // The endpoints come first: what the context is, its APIs' descriptions
-  // and the scenarios that show them working, is on its Overview
-  // (context-map/context-about.js).
-  const mainHtml = `${baseUrl ? `<div style="margin-bottom:1.5rem;">${baseUrl}</div>` : ''}${sections}`;
-
-  const page = twoColumnPage({
-    title: `${projectName} \u2014 ${esc(info.title ?? slug)}`,
-    breadcrumbs: [],
-    headerHtml: '',
-    contextEnd,
-    navHtml,
-    mainHtml,
-    navWidth: 260,
-    navSearch: true,
-    extraStyle: OPERATION_STYLE,
-  });
-  const withNav = (entries.every((e) => e.doc?.adapter) ? markedAdapter(page, primary.doc) : page).replace('</body>', () => `<script>${OPERATION_SCRIPT}</script>\n</body>`);
-  // Each operation is marked (data-try-op) for the portal to add Try it to (lib/operation-page.js, addTryIt).
-  return withNav;
+      // The APIs its operations are in, each with its version and base URL.
+      const inApis = apis.filter((each) => r.ops.some((op) => op.entry === each.entry));
+      const main = `<div class="resource">
+        <header class="api-header">
+          ${r.about ? `<div class="api-about">${renderMarkdown(r.about)}</div>` : ''}
+          ${inApis.map((each) => `<p class="api-meta">${esc(apiTitle(each))}${apiMeta(each) ? ` · ${apiMeta(each)}` : ''}</p>`).join('')}
+        </header>
+        ${states}
+        <h2 class="resource-h" id="calls">Calls</h2>
+        <div class="rows">${calls}</div>
+        ${fields ? `<h2 class="resource-h" id="fields">The ${esc(words(record.name))}</h2><div class="resource-fields body-fields" ${nameColumn(Object.keys(fieldsOf(record.schema)), fields)}>${fields}</div>` : ''}
+        ${events.html ? `<h2 class="resource-h" id="events">Events</h2><div class="rows">${events.html}</div>` : ''}
+      </div>`;
+      pages.push({ file: `${r.page}.html`, html: page({ title: r.name, main }) });
+    }
+  }
+  for (const r of registries) {
+    pages.push({ file: `${r.page}.html`, html: page({ title: r.name, main: registryHtml(r, about) }) });
+  }
+  return pages;
 }
 
 /**
- * An adapter's page, marked: it's built, for whoever implements it, but Try
- * it lists it rather than the API reference, and the home page skips it by
- * this mark (hub.js).
+ * A registry's page: which fields take their values from it, then its
+ * entries, a line each that opens to the rest of its description and its
+ * annotations.
  */
-const markedAdapter = (page, doc) => (doc?.adapter
-  ? page.replace('</head>', () => '<meta name="blueprint-adapter" content="true"/>\n</head>')
-  : page);
+function registryHtml({ registry }, about) {
+  const entries = [...registry.entries];
+  const users = registryUsers(registry);
+  const fields = [...new Set(users.map((user) => user.field))];
+  const records = [...new Set(users.map((user) => user.record))];
+  const lede = users.length
+    ? `The registry of allowed values for ${fields.map((f) => `<code>${esc(f)}</code>`).join(' and ')} on ${records.map((record) => {
+      const page = recordPageOf(registry.domain, record);
+      const field = users.find((user) => user.record === record).field;
+      return page ? `<a href="${page}.html#${fieldAnchor(`${about.prefixOf(record)}.${field}`)}">${esc(sentenceCase(resourceNames.get(page) ?? record).toLowerCase())}</a>` : esc(record);
+    }).join(' and ')}.`
+    : '';
+  const rows = entries.map(([id, entry]) => {
+    const { first, rest } = splitFirstSentence(entry?.description);
+    return fieldRow({
+      id: registryEntryAnchor(id),
+      head: `<code class="field-name">${esc(id)}</code>`,
+      first,
+      opened: `${rest ? `<div class="fdesc">${inlineMd(rest)}</div>` : ''}${annotationsUnder(about.annotations, 'registry', `${registry.type}.${id}`, about.show)}`,
+    });
+  }).join('');
+  const main = `<div class="resource">
+    <header class="api-header">${lede ? `<p class="api-about">${lede}</p>` : ''}</header>
+    <h2 class="resource-h" id="entries">Entries</h2>
+    ${entries.length ? `<div class="resource-fields body-fields" ${nameColumn(entries.map(([id]) => id))}>${rows}</div>` : '<p class="api-about">None yet.</p>'}
+  </div>`;
+  return main;
+}
+
+/**
+ * The fields whose values a registry keeps (x-enum-source: { registry }),
+ * each with the record it's on: a schema with a page, not one of its
+ * variants, such as the fields a write takes.
+ */
+function registryUsers(registry) {
+  const users = [];
+  for (const { spec, domain } of specs.filter((each) => domainName(each.domain) === domainName(registry.domain))) {
+    for (const [record, schema] of Object.entries(spec.components?.schemas ?? {})) {
+      if (!recordPageOf(domain, record)) continue;
+      for (const [field, prop] of Object.entries(fieldsOf(schema))) {
+        if (prop?.['x-enum-source']?.registry === registry.type && !users.some((u) => u.record === record && u.field === field)) users.push({ record, field });
+      }
+    }
+  }
+  return users;
+}
+
+/**
+ * The record a resource's operations serve: the schema its item's read
+ * answers with, else its create's. With its name, as the schemas have it.
+ *
+ * @returns {{ name: string, schema: object }|null}
+ */
+function recordOf(ops) {
+  const answer = (method, status, item) => ops.find((o) => o.method === method && o.path.endsWith('}') === item
+    && localRef(o.rawOp?.responses?.[status]?.content?.['application/json']?.schema ?? o.rawOp?.responses?.[status]));
+  const op = answer('get', '200', true) ?? answer('post', '201', false);
+  if (!op) return null;
+  const status = op.method === 'get' ? '200' : '201';
+  const raw = op.rawOp.responses[status];
+  const name = localRef(raw?.content?.['application/json']?.schema ?? raw);
+  const schema = op.op.responses?.[status]?.content?.['application/json']?.schema;
+  return name && schema ? { name, schema } : null;
+}
+
+/**
+ * A list's left column, as wide as what's in it, as a table's is: its
+ * longest name, or type under a name, in the monospace face, and room for
+ * the mark a row that opens has.
+ *
+ * @param {string[]} names
+ * @param {string} [html] - The list, for the types under its names
+ * @returns {string} The attribute that sets it
+ */
+const nameColumn = (names, html = '') => {
+  const longest = (list) => Math.max(0, ...list.map((text) => String(text).length));
+  const types = [...html.matchAll(/class="ftype">([^<]*)</g)].map(([, type]) => type.trim());
+  const rem = Math.max(longest(names) * 0.52, longest(types) * 0.45) + 1.4;
+  return `style="--name-col:${Math.min(16, Math.max(5, rem)).toFixed(1)}rem"`;
+};
+
+/** A schema's own fields, through allOf. */
+const fieldsOf = (schema) => ({
+  ...(schema?.properties ?? {}),
+  ...Object.assign({}, ...(schema?.allOf ?? []).map(fieldsOf)),
+});
+
+/**
+ * The record's states, folded into one line at the top of its page: the
+ * field that holds them and their names. Each state opens to the rest of its
+ * description and its annotations.
+ */
+function statesHtml({ machine }, record, about) {
+  if (!machine.states?.length) return '';
+  const field = Object.entries(fieldsOf(record.schema)).find(([, prop]) => prop?.['x-enum-source']?.machine)?.[0];
+  const rows = machine.states.map((state) => {
+    const { first, rest } = splitFirstSentence(state.description);
+    return fieldRow({
+      head: `${stateBadge(state.id)}${state.id === machine.initialState ? ' <span class="first-state">first</span>' : ''}`,
+      first,
+      opened: `${rest ? `<div class="fdesc">${inlineMd(rest)}</div>` : ''}${annotationsUnder(about.annotations, 'state-machine', `${lowerCamel(machine.object)}.${state.id}`, about.show)}`,
+    });
+  }).join('');
+  return `<details id="states" class="states-fold">
+    <summary><span class="chevron">&#x25B6;</span> <strong>States</strong>${field ? ` of its <code>${esc(field)}</code>` : ''}: ${machine.states.map((s) => esc(s.id)).join(', ')}</summary>
+    <p class="states-about">The calls marked Action move it from one to the next.</p>
+    <div class="resource-fields body-fields" ${nameColumn(machine.states.map((state) => state.id))}>${rows}</div>
+  </details>`;
+}
+
+/**
+ * The resource's events, in one list: those its domain's AsyncAPI documents
+ * name a record it serves in — its own and those under it, such as an
+ * application's interviews — and those its state machine receives. Each is a line that opens
+ * to the rest of its description, who sends it and who receives it, and what
+ * the record does when it receives it.
+ */
+function eventsHtml(domain, resource, record, found) {
+  const own = [...allEvents.values()]
+    .filter((event) => event.domain === domain && recordPageOf(domain, event.type.split('.').slice(-2, -1)[0] ?? '') === resource.page)
+    .map((event) => event.type).sort();
+  const handlers = new Map((found?.machine.on ?? []).map((sub) => [sub.type, sub]));
+  const types = [...own, ...[...handlers.keys()].filter((type) => !own.includes(type)).sort()];
+  if (!types.length) return { html: '', count: 0 };
+  const html = types.map((type) => {
+    const event = allEvents.get(type);
+    const handler = handlers.get(type);
+    const { first, rest } = splitFirstSentence(event?.summary || handler?.description || '');
+    const receivers = (smIndex.eventIndex.subscribers[type] ?? [])
+      .map((sub) => recordPageOf(sub.domain, sub.object))
+      .filter((page, i, all) => page && all.indexOf(page) === i);
+    const others = receivers.filter((page) => page !== resource.page)
+      .map((page) => `<a href="${page}.html#${esc(eventAnchor(type))}">${esc((resourceNames.get(page) ?? page).toLowerCase())}</a>`);
+    const received = handler
+      ? `received here${others.length ? ` and by ${others.join(', ')}` : ''}`
+      : others.length ? `received by ${others.join(', ')}` : '';
+    const sender = sentBy(type, resource, domain);
+    const who = [sender && `<strong>Sent by</strong> ${sender}`, received].filter(Boolean).join(' · ');
+    const does = handler
+      ? `<div class="op-section does-section"><h4 class="op-h">What it does</h4>${handler.description ? `<p class="does-line">${inlineMd(handler.description)}</p>` : ''}${doesHtml(handler, found, domain)}</div>`
+      : '';
+    return operationCard({
+      id: eventAnchor(type),
+      // Its own record's events by their last part; any other's in full.
+      lineHtml: `<code class="op-path">${esc(objectSlug(type.split('.').slice(-2, -1)[0] ?? '') === objectSlug(record.name) ? type.split('.').pop() : type).replaceAll('.', '.<wbr>')}</code>`,
+      nameHtml: first ? `<span class="op-name">${inlineMd(first)}</span>` : '',
+      docsHtml: `${rest ? `<div class="op-desc">${renderMarkdown(rest)}</div>` : ''}${who ? `<p class="who">${who}</p>` : ''}${does}`,
+    });
+  }).join('');
+  return { html, count: types.length };
+}
+
+/**
+ * Who sends an event, from the page of a resource: its adapter, or another
+ * outside sender, by name; this resource, for an event about its own record;
+ * else the action or write that does, or the timer service.
+ */
+function sentBy(type, resource, domain) {
+  const outside = outsideSenders.get(type);
+  if (outside) return outside.adapter && domainName(outside.domain) === domainName(domain) ? 'its adapter' : esc(outside.title);
+  if (eventRowHref(type) === `${resource.page}.html#${eventAnchor(type)}`) return 'this resource';
+  const sender = smIndex.senderOf(type);
+  if (!sender) return '';
+  return sender.href ? `<a href="${esc(sender.href)}">${esc(sender.label)}</a>` : esc(sender.label);
+}
+
+/** An event's row on its record's page, or its entry in the event catalog when it has no such page. */
+function eventRowHref(type) {
+  return eventPageOf(type) ?? eventCatalogHref(type);
+}
+
+/** An API's header on its domain's page, and its name in the page's menu. */
+const API_STYLE = `
+  .api-header { margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 2px solid ${COLORS.sandDark}; }
+  .api-title { font-size: 1.25rem; font-weight: 800; color: ${COLORS.heading}; margin: 0 0 0.25rem; }
+  .api-meta { font-size: var(--text-xs); color: ${COLORS.textLight}; margin: 0; }
+  .api-meta a { color: var(--accent); text-decoration: none; }
+  .api-meta code { font-size: var(--text-xs); background: ${COLORS.sandMid}; padding: 1px 5px; border-radius: 3px; }
+  .api-about { font-size: var(--text-sm); color: ${COLORS.textLight}; margin: 0.35rem 0 0; }
+  /* A resource's page: its states folded into a line, then its calls, fields and events. */
+  .resource-h { font-size: 1rem; font-weight: 800; color: ${COLORS.heading}; margin: 2rem 0 0.75rem; display: flex; align-items: baseline; gap: 8px; }
+  .states-fold { margin: 0.5rem 0 0; font-size: var(--text-sm); }
+  .states-fold > summary { list-style: none; cursor: pointer; }
+  .states-fold > summary::-webkit-details-marker { display: none; }
+  .states-fold > summary .chevron { font-size: var(--text-xs); color: #aaa; }
+  .states-about { font-size: var(--text-xs); color: ${COLORS.textLight}; margin: 0.5rem 0; }
+  .first-state { font-size: var(--text-xs); color: #888; border: 1px solid #ddd; border-radius: 8px; padding: 0 6px; }
+  .who, .does-line { margin: 0.4rem 0; }
+  /* Calls and events: a panel of one-line rows, what it is on the left and
+     what it does on the right, each opening in place. */
+  .rows, .resource-fields { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .3rem 1.2rem; font-size: var(--text); line-height: 1.45; }
+  .op-card { border-bottom: 1px solid var(--line); }
+  .op-card:last-child { border-bottom: none; }
+  .op-card > details > summary { list-style: none; }
+  .op-card > details > summary::-webkit-details-marker { display: none; }
+  .op-row { display: grid; grid-template-columns: minmax(0, 26rem) minmax(10rem, 1fr); gap: .2rem 1rem; align-items: baseline; padding: .5rem 0; cursor: pointer; user-select: none; }
+  .op-row:hover { background: #f7f9fc; }
+  .op-row .op-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; min-width: 0; }
+  .op-row .chevron { font-size: var(--text-xs); color: var(--faint); width: 1rem; flex-shrink: 0; }
+  .op-row .op-path { font: 400 var(--code) var(--font-mono); color: var(--ink); }
+  .op-row .op-name { font-size: var(--text); color: var(--ink); }
+  .op-card > details[open] > summary { border-bottom: none; }
+  .op-card .op-body { background: var(--bg); border-radius: 4px; padding: .8rem 1rem; margin: .2rem 0 .6rem; }
+  .op-idline { margin: 0 0 .4rem; }
+  .tag { font-size: var(--text-xs); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 0 .4rem; white-space: nowrap; text-decoration: none; }
+  /* Fields and entries: the name and its type on the left, what it is on the right. */
+  .resource-fields > .field + .field { border-top: 1px solid var(--line); }
+  .resource-fields .field-summary, .resource-fields > .field:not(:has(> details)) { display: grid; grid-template-columns: minmax(0, var(--name-col, 13rem)) minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: .5rem 0; }
+  .resource-fields .field-head { display: block; padding-left: 1rem; }
+  .resource-fields .field-head .chevron { display: inline-block; width: 1rem; margin-left: -1rem; }
+  .resource-fields .field-head .ftype { display: block; font-size: var(--code-sm); color: var(--faint); font-family: var(--font-mono); }
+  /* A resource's own description and its API, under its name, as a lede and a line. */
+  .resource > .api-header { border-bottom: none; padding-bottom: 0; }
+  .resource > .api-header .api-about { color: var(--muted); font-size: .95rem; max-width: 46rem; margin: 0 0 .4rem; }
+  .resource > .api-header .api-about p { margin: 0; }
+  .resource a { color: var(--accent); text-decoration: none; }
+  /* A field's values, each with what it means: the value in its own column, as a table has it. */
+  .values-table { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem .8rem; align-items: baseline; margin: .1rem 0 .3rem; }
+  .value-row { display: contents; }
+  .resource a:hover { text-decoration: underline; }
+  .resource > .api-header .api-meta { font-size: var(--text-sm); color: var(--faint); }
+  .resource-fields .field-more { background: var(--bg); border-radius: 4px; padding: .8rem 1rem; margin: 0 0 .6rem; }
+`;
 
 // ── Index (landing) page ──────────────────────────────────────────────────
 
@@ -1078,11 +1341,10 @@ function countEndpoints(spec) {
  * The APIs page: every context's APIs, one row each, opening the context's
  * reference, with a menu of the contexts and their APIs on the left.
  */
-function buildIndexPage(entries) {
-  // By x-domain, in the order they come. Adapters aren't public APIs: an
-  // adapter is reached through the API it serves.
+function buildIndexPage(entries, firstPage) {
+  // By x-domain, in the order they come.
   const byDomain = new Map();
-  for (const entry of entries.filter((e) => !e.doc?.adapter)) {
+  for (const entry of entries) {
     const domain = entry.spec.info?.['x-domain'] ?? entry.slug;
     if (!byDomain.has(domain)) byDomain.set(domain, []);
     byDomain.get(domain).push(entry);
@@ -1090,13 +1352,15 @@ function buildIndexPage(entries) {
   // In the contexts' order, as every other menu has them.
   const ordered = new Map([...byDomain].sort(([a], [b]) => a.localeCompare(b)));
 
+  // Each domain opens at the first page of its reference.
+  const href = (domain) => firstPage.get(domain) ?? '#';
   const navHtml = groupedMenu([...ordered].map(([domain, list]) => ({
-    label: titleCase(domain), href: `${domain}.html`, items: list.map(({ slug, spec }) => ({ label: spec.info?.title ?? slug, href: `${domain}.html` })),
+    label: titleCase(domain), href: href(domain), items: list.map(({ slug, spec }) => ({ label: spec.info?.title ?? slug, href: href(domain) })),
   })));
 
   const rows = [...ordered].flatMap(([domain, list]) => list.map(({ slug, spec }) => `<tr class="content-item">
-      <td><a href="${esc(domain)}.html">${esc(titleCase(domain))}</a></td>
-      <td><a href="${esc(domain)}.html"><strong>${esc(spec.info?.title ?? slug)}</strong></a></td>
+      <td><a href="${esc(href(domain))}">${esc(titleCase(domain))}</a></td>
+      <td><a href="${esc(href(domain))}"><strong>${esc(spec.info?.title ?? slug)}</strong></a></td>
       <td>${esc(firstSentence(spec.info?.description) ?? '')}</td>
       <td style="white-space:nowrap;">${countEndpoints(spec)}</td>
       <td style="white-space:nowrap;"><code>v${esc(spec.info?.version ?? '')}</code> ${statusBadge(spec.info?.['x-status'])}</td>
@@ -1118,27 +1382,31 @@ function buildIndexPage(entries) {
       <tbody>${rows}</tbody></table></div>`,
     navWidth: 240,
     navSearch: true,
-    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
+    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: var(--text); line-height: 1.5; }`,
   });
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────
 
-// A page per domain, with all of its APIs.
+// Each domain's APIs page, and a page for each of its resources.
 const byDomainPage = new Map();
 for (const entry of specs) {
   if (!byDomainPage.has(entry.domain)) byDomainPage.set(entry.domain, []);
   byDomainPage.get(entry.domain).push(entry);
 }
 for (const [domain, entries] of byDomainPage) {
-  const html = buildDomainPage(domain, entries);
-  writeFileSync(resolve(outDir, `${domain}.html`), html, 'utf8');
-  console.error(`  Written: ${domain}.html`);
+  for (const { file, html } of buildDomainPages(domain, entries)) {
+    writeFileSync(resolve(outDir, file), html, 'utf8');
+    console.error(`  Written: ${file}`);
+  }
 }
+// Each domain's first page in its reference, which the index opens it at.
+const firstPage = new Map([...byDomainPage.keys()].map((domain) => [domain,
+  JSON.parse(readFileSync(resolve(outDir, `${domain}.json`), 'utf8'))[0]?.page.replace(/^api-reference\//, '') ?? null]));
 
 // A site with one context has no index across contexts: its Reference tab is the list.
-if (domainsFromContracts(docs).length > 1) {
-  writeFileSync(resolve(outDir, 'index.html'), buildIndexPage(specs), 'utf8');
+if (ownDomains(docs).length > 1) {
+  writeFileSync(resolve(outDir, 'index.html'), buildIndexPage(specs, firstPage), 'utf8');
   console.error(`  Written: index.html`);
 }
 } // end build()

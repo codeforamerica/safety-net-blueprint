@@ -26,6 +26,10 @@
  */
 
 import { buildApiModel } from './openapi/model.js';
+import { schemaValues } from './schema-values.js';
+
+/** The types besides OpenAPI that hold schemas, whose model is what it says about them. */
+const SCHEMA_TYPES = new Set(['asyncapi', 'schema', 'components']);
 import { extractDomain, extractApi, protocolsOf, isAdapter } from './contract-types.js';
 
 /**
@@ -196,7 +200,9 @@ function fileOnTheWay(root, pointer) {
  * Build the normalized view for blueprint-authored contract types.
  *
  * State machines are normalized so every step has one shape; an OpenAPI
- * document is read as the resources it serves (`openapi/model.js`). Rules and
+ * document is read as the resources it serves (`openapi/model.js`). Every
+ * document that holds schemas lists those with a fixed set of values, by
+ * where each is (`schema-values.js`). Rules and
  * compositions get a model when something needs to walk them — adding one is
  * additive, since every Doc already carries the field.
  *
@@ -205,7 +211,9 @@ function fileOnTheWay(root, pointer) {
  * @returns {*|null} Normalized view, or null for standards-defined types
  */
 function buildModel(type, content) {
-  if (type === 'openapi') return content && typeof content === 'object' ? buildApiModel(content) : null;
+  if (type === 'openapi') return content && typeof content === 'object' ? { ...buildApiModel(content), schemas: schemaValues(content) } : null;
+  // A document of schemas only, its own or an API's events: what it says about them.
+  if (SCHEMA_TYPES.has(type)) return content && typeof content === 'object' ? { schemas: schemaValues(content) } : null;
   if (type !== 'state-machine') return null;
   if (!content || typeof content !== 'object') return null;
 

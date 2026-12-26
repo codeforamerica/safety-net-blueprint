@@ -2,8 +2,8 @@
  * generate-html.js
  *
  * HTML output for rules-docs pages.
- * Generates each ruleset's page into the output directory; its context's
- * tabs (lib/context-tabs.js) lead to it.
+ * Generates each ruleset's page into the output directory; its domain's
+ * items in the site's menu (lib/site-menu.js) lead to it.
  *
  * The graph visualisation reuses buildCandidateSubgraphSvg from the spike's
  * visualize-graph-html.js, with a thin adapter that converts the *-graph.yaml
@@ -19,13 +19,14 @@
 import { writeFileSync } from 'fs';
 import { join, relative } from 'path';
 import { COLORS } from '../lib/theme.js';
-import { esc, apiReferenceHref, rulesetLabel, navGroups } from '../lib/html.js';
+import { esc, rulesetLabel, navGroups, registryEntryHref } from '../lib/html.js';
+import { operationHref } from '../lib/api-pages.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { PALETTE, box, rawSvgElement } from '../lib/diagram.js';
 import { renderCodeSamples, CODE_STYLE, CODE_SAMPLES_SCRIPT } from '../lib/operation-page.js';
 import { namespaceOf, clientImport } from '../lib/typescript.js';
 
-const ZOOM_BUTTON = 'font:inherit;font-size:12px;min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;';
+const ZOOM_BUTTON = 'font:inherit;font-size:var(--text-xs);min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;';
 
 // ── Data adapter ──────────────────────────────────────────────────────────────
 // Converts a *-graph.yaml document into nodes and what each one reads: inputs
@@ -240,26 +241,26 @@ function renderBottomPanel(graph, examples) {
   const [before, after] = clientEvaluate(graph);
   const examplesNav = hasExamples ? `
   <div id="example-nav" style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;">
-    <button onclick="loadExample(-1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">‹</button>
-    <span id="example-label" style="font-size:11px;color:#374151;flex:1;">${esc(examples[0].description)}</span>
-    <button onclick="loadExample(1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">›</button>
+    <button onclick="loadExample(-1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:var(--text-sm);line-height:1;margin-top:1px;">‹</button>
+    <span id="example-label" style="font-size:var(--text-xs);color:#374151;flex:1;">${esc(examples[0].description)}</span>
+    <button onclick="loadExample(1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:var(--text-sm);line-height:1;margin-top:1px;">›</button>
   </div>` : '';
 
   // The inputs are edited in the code, between its parentheses; this holds their text.
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #e5e7eb;border-radius:6px;margin-top:8px;background:#fafafa;">
 
   <div style="padding:16px;border-right:1px solid #e5e7eb;">
-    <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Inputs</div>
+    <div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Inputs</div>
     ${examplesNav}
-    <p style="font-size:12px;color:#555;margin:0 0 6px;">The generated client can evaluate this ruleset itself, with no request to the service:</p>
+    <p style="font-size:var(--text-xs);color:#555;margin:0 0 6px;">The generated client can evaluate this ruleset itself, with no request to the service:</p>
     ${renderCodeSamples([{ lang: 'TypeScript', source: before + initialJson + after }])}
     <textarea id="eval-inputs" hidden>${esc(initialJson)}</textarea>
   </div>
 
   <div style="padding:16px;">
-    <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px;">Outputs</div>
-    <div id="eval-errors" style="margin-bottom:6px;font-size:10px;color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
-    <div id="eval-results-body" style="font-family:var(--font-mono);font-size:10.5px;color:#9ca3af;">Evaluating…</div>
+    <div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px;">Outputs</div>
+    <div id="eval-errors" style="margin-bottom:6px;font-size:var(--code-sm);color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
+    <div id="eval-results-body" style="font-family:var(--font-mono);font-size:var(--code-sm);color:#9ca3af;">Evaluating…</div>
   </div>
 
 </div>`;
@@ -274,7 +275,7 @@ function renderBottomPanel(graph, examples) {
 function shell(title, body, contextEnd, outputs) {
   // Outputs grouped by the object they're in, such as flagged and risks.
   const link = (output, shown) => `<a class="nav-link rules-view" href="#output-${encodeURIComponent(output)}" title="${esc(output)}">${esc(shown)}</a>`;
-  const navHtml = `<div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">${esc(title)}</div>
+  const navHtml = `<div class="nav-section"><div class="nav-section-label">${esc(title)}</div>
       <a class="nav-link rules-view" href="#all-facts">Every fact</a></div>
     ${navGroups(outputs, link, 'Outputs')}`;
   return twoColumnPage({
@@ -288,9 +289,9 @@ function shell(title, body, contextEnd, outputs) {
     navWidth: 260,
     extraStyle: `${CONTENT_STYLE}
     ${CODE_STYLE}
-    #content { font-size: 14px; line-height: 1.6; }
+    #content { font-size: var(--text); line-height: 1.6; }
     #sidebar a.rules-view { word-break: break-word; }
-    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }`,
+    .ann-chip { display:inline-block; font-size:var(--text-xs); font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }`,
   });
 }
 
@@ -304,11 +305,11 @@ function legendHtml() {
   ];
   return `<div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
   ${items.map(({ style, label }) =>
-    `<span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
+    `<span style="display:inline-flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#374151;">
       <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:${style.fill};border:1.5px solid ${style.stroke};"></span>${esc(label)}
     </span>`
   ).join('')}
-  <span style="font-size:11px;color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
+  <span style="font-size:var(--text-xs);color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
 </div>`;
 }
 
@@ -320,8 +321,8 @@ export function generateRulesetHtml(graph, annotations, registries, examples, ru
 
   let apiLinkHtml = '';
   if (endpointInfo) {
-    const { path, method, page = graph.domain } = endpointInfo;
-    apiLinkHtml = `<a href="${apiReferenceHref(page, method, path)}" style="color:${COLORS.midBlue};text-decoration:none;">API endpoint →</a>`;
+    const { path, method, page } = endpointInfo;
+    apiLinkHtml = `<a href="${operationHref(page, method, path)}" style="color:${COLORS.midBlue};text-decoration:none;">API endpoint →</a>`;
   }
 
   const svgHtml = buildGraphSvg(graph, `arrow-${rulesetName}`);
@@ -342,6 +343,9 @@ export function generateRulesetHtml(graph, annotations, registries, examples, ru
   const examplesJson = JSON.stringify(examples);
   const rulesetInputsJson = JSON.stringify(rulesetInputs);
   const registryFieldsJson = JSON.stringify(Object.fromEntries(registryDomains));
+  // Each cited entry's row on its registry's page.
+  const entryHrefsJson = JSON.stringify(Object.fromEntries([...registryDomains].map(([field, domain]) => [field,
+    Object.fromEntries(Object.keys(registries[field] ?? {}).map((id) => [id, registryEntryHref(field, id, domain)]))])));
 
   const body = `
 
@@ -353,7 +357,7 @@ ${legendHtml()}
     <button type="button" class="graph-zoom" data-zoom="out" title="Zoom out" style="${ZOOM_BUTTON}">&minus;</button>
     <button type="button" class="graph-zoom" data-zoom="fit" title="Show the whole graph" style="${ZOOM_BUTTON}">Fit</button>
   </div>
-  <div style="position:absolute;bottom:6px;left:10px;font-size:11px;color:#9ca3af;pointer-events:none;">Scroll to zoom, drag to move</div>
+  <div style="position:absolute;bottom:6px;left:10px;font-size:var(--text-xs);color:#9ca3af;pointer-events:none;">Scroll to zoom, drag to move</div>
 </div>
 ${detailStripHtml}
 ${bottomHtml}
@@ -369,6 +373,8 @@ const EXAMPLES = ${examplesJson};
 const RULESET_INPUTS = ${rulesetInputsJson};
 // Each annotation field backed by a registry, with the domain whose registry it is.
 const REGISTRY_FIELDS = new Map(Object.entries(${registryFieldsJson}));
+// Each of their entries' rows on its registry's page.
+const REGISTRY_ENTRY_HREFS = ${entryHrefsJson};
 const CLIENT_CALL = ${JSON.stringify(clientEvaluate(graph))};
 const STARTING_INPUTS = document.getElementById('eval-inputs').value;
 let exampleIndex = 0;
@@ -529,8 +535,7 @@ function closeDetail() {
 }
 
 // ── Annotation field rendering ────────────────────────────────────────────────
-const ANN_EXPLORER = '../annotations-explorer';
-const ANN_LABEL_STYLE = 'font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;';
+const ANN_LABEL_STYLE = 'font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;';
 
 // A registry entry declares only description; everything else it carries is
 // type-specific. Showing the description plus whatever else is there keeps the
@@ -549,11 +554,8 @@ function renderAnnotFields(annot) {
     const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
     html += '<div style="' + ANN_LABEL_STYLE + '">' + escHtml(label) + '</div>';
     if (REGISTRY_FIELDS.has(key) && Array.isArray(val)) {
-      // A registry's page is its domain's and type's.
-      const typeSlug = (REGISTRY_FIELDS.get(key) + '-' + key).replace(/[^a-z0-9]/gi, '-').toLowerCase();
       html += '<div style="margin-bottom:10px;">' + val.map(id => {
-        const entrySlug = String(id).replace(/[^a-z0-9]/gi, '-').toLowerCase();
-        const href = ANN_EXPLORER + '/' + typeSlug + '.html#entry--' + entrySlug;
+        const href = REGISTRY_ENTRY_HREFS[key]?.[id] ?? '';
         // Registry entries render the same way whatever their type: the ID is
         // the name, and the tooltip is the description followed by whatever
         // other fields the entry happens to carry. Naming a type or a field
@@ -562,13 +564,13 @@ function renderAnnotFields(annot) {
                '" class="ann-chip">' + escHtml(id) + '</a>';
       }).join('') + '</div>';
     } else if (Array.isArray(val) && val.length === 1) {
-      html += '<div style="font-size:11px;color:#374151;margin-bottom:10px;">' + escHtml(String(val[0]).trim()) + '</div>';
+      html += '<div style="font-size:var(--text-xs);color:#374151;margin-bottom:10px;">' + escHtml(String(val[0]).trim()) + '</div>';
     } else if (Array.isArray(val)) {
       html += '<ol style="margin:0 0 10px;padding-left:16px;">' + val.map(item =>
-        '<li style="font-size:11px;color:#374151;margin-bottom:6px;line-height:1.5;">' + escHtml(String(item).trim()) + '</li>'
+        '<li style="font-size:var(--text-xs);color:#374151;margin-bottom:6px;line-height:1.5;">' + escHtml(String(item).trim()) + '</li>'
       ).join('') + '</ol>';
     } else if (typeof val === 'string') {
-      html += '<div style="font-size:11px;color:#374151;margin-bottom:10px;">' + escHtml(val.trim()) + '</div>';
+      html += '<div style="font-size:var(--text-xs);color:#374151;margin-bottom:10px;">' + escHtml(val.trim()) + '</div>';
     }
   }
   return html;
@@ -593,41 +595,41 @@ function showDetail(nodeName) {
   const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate fact';
   const roleColor = isInput ? 'var(--color-accent-cool)' : isOutput ? 'var(--color-primary)' : '#E65100';
 
-  let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:var(--font-mono)">' + escHtml(nodeName) + '</div>';
-  html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';
+  let html = '<div style="font-size:var(--code);font-weight:700;color:#111827;margin-bottom:3px;font-family:var(--font-mono)">' + escHtml(nodeName) + '</div>';
+  html += '<div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';
 
   // Current value — only for intermediate facts (outputs shown in panel, inputs have no computed value)
   if (isIntermediate && lastNodes) {
     const node = lastNodes[nodeName];
     if (node && (node.state === 'complete' || node.state === 'placeholder')) {
-      const stateLabel = node.state === 'placeholder' ? ' <span style="font-size:9px;font-weight:600;color:#92400e;background:#fef3c7;padding:1px 4px;border-radius:2px;margin-left:4px;">placeholder</span>' : '';
-      html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Current value' + stateLabel + '</div>';
-      html += '<code style="display:block;font-size:11px;padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
+      const stateLabel = node.state === 'placeholder' ? ' <span style="font-size:var(--text-xs);font-weight:600;color:#92400e;background:#fef3c7;padding:1px 4px;border-radius:2px;margin-left:4px;">placeholder</span>' : '';
+      html += '<div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Current value' + stateLabel + '</div>';
+      html += '<code style="display:block;font-size:var(--code-sm);padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
     } else if (node?.state === 'error') {
-      html += '<div style="font-size:10px;color:#991b1b;margin-bottom:10px;font-style:italic;">Error: ' + escHtml(node.message) + '</div>';
+      html += '<div style="font-size:var(--text-xs);color:#991b1b;margin-bottom:10px;font-style:italic;">Error: ' + escHtml(node.message) + '</div>';
     } else if (node?.state === 'missing') {
-      html += '<div style="font-size:10px;color:#9ca3af;margin-bottom:10px;font-style:italic;">Missing inputs: ' + escHtml((node.missing ?? []).join(', ')) + '</div>';
+      html += '<div style="font-size:var(--text-xs);color:#9ca3af;margin-bottom:10px;font-style:italic;">Missing inputs: ' + escHtml((node.missing ?? []).join(', ')) + '</div>';
     }
   }
 
   if (isInput) {
     const paths = Object.entries(GRAPH.inputs).filter(([p]) => p.slice(2).split('.')[0] === nodeName);
-    html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Paths</div>';
+    html += '<div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Paths</div>';
     html += '<ul style="margin:0 0 10px;padding-left:14px;">' + paths.map(([p, def]) =>
-      '<li style="font-size:10.5px;font-family:var(--font-mono);color:#374151;margin-bottom:3px;">' + escHtml(p) +
+      '<li style="font-size:var(--code-sm);font-family:var(--font-mono);color:#374151;margin-bottom:3px;">' + escHtml(p) +
       (def?.type ? ' <span style="color:#9ca3af;">(' + escHtml(def.type) + ')</span>' : '') +
-      (def?.description ? '<br><span style="font-size:10px;color:#9ca3af;">' + escHtml(def.description) + '</span>' : '') +
+      (def?.description ? '<br><span style="font-size:var(--text-xs);color:#9ca3af;">' + escHtml(def.description) + '</span>' : '') +
       '</li>'
     ).join('') + '</ul>';
   }
 
   if (fact?.description) {
-    html += '<div style="font-size:11px;color:#374151;margin-bottom:10px;">' + escHtml(fact.description.trim()) + '</div>';
+    html += '<div style="font-size:var(--text-xs);color:#374151;margin-bottom:10px;">' + escHtml(fact.description.trim()) + '</div>';
   }
 
   if (fact?.expression) {
-    html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Expression</div>';
-    html += '<code style="display:block;font-size:10.5px;padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);">' + escHtml(fact.expression) + '</code>';
+    html += '<div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Expression</div>';
+    html += '<code style="display:block;font-size:var(--code-sm);padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);">' + escHtml(fact.expression) + '</code>';
   }
 
   if (annot) {

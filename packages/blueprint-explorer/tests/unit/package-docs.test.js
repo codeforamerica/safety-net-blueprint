@@ -50,22 +50,23 @@ describe('the Docs section', () => {
 
   it('lists the sections by their README weight, then the domains, each folding, the current one open', () => {
     const menu = page('framework/guides/sets.html');
-    const groups = [...menu.matchAll(/class="nav-link nav-group" href="[^"]*">([^<]*)</g)].map((m) => m[1]);
+    const groups = [...menu.matchAll(/<summary><span class="nav-link nav-group">([^<]*)</g)].map((m) => m[1]);
     assert.deepEqual(groups, ['Getting started', 'Guides', 'Domains']);
-    assert.match(menu, /<details class="nav-section nav-fold" open><summary><a class="nav-link nav-group" href="[^"]*guides\/README\.html">Guides/);
-    assert.match(menu, /<details class="nav-section nav-fold"><summary><a class="nav-link nav-group" href="[^"]*">Getting started/);
+    // A section's name folds it; its own page is first under it.
+    assert.match(menu, /<details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Guides<\/span><\/summary><a class="nav-link nav-group-item" href="[^"]*guides\/README\.html"[^>]*>Overview</);
+    assert.match(menu, /<details class="nav-section nav-fold"><summary><span class="nav-link nav-group">Getting started/);
   });
 
   it("orders a section's docs by weight, then title, and names a domain's doc for its domain", () => {
     const items = [...page('index.html').matchAll(/class="nav-link nav-group-item[^"]*" href="[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1]);
-    assert.deepEqual(items, ['Overview', 'Another', 'Contract Sets', 'Tickets', 'Z first', 'B second']);
+    assert.deepEqual(items, ['Overview', 'Overview', 'Another', 'Overview', 'Contract Sets', 'Tickets', 'Z first', 'B second']);
   });
 
-  it('puts a decision under the doc it comes from, folding, in number order', () => {
+  it('puts a decision under the doc it comes from, in a Decisions group that folds, in number order', () => {
     const decision = page('tickets/decisions/tickets-0002-second.html');
-    assert.match(decision, /<details class="nav-subsection nav-fold" open><summary><a class="nav-link nav-group-item" href="[^"]*tickets\.html">Tickets<\/a><\/summary><a [^>]*>Z first<\/a><a [^>]*nav-active[^>]*>B second<\/a>/);
+    assert.match(decision, /<a [^>]*href="[^"]*tickets\.html"[^>]*>Tickets<\/a><details class="nav-subsection nav-fold" open><summary[^>]*><span class="nav-link nav-subgroup"[^>]*>Decisions<\/span><\/summary><a [^>]*>Z first<\/a><a [^>]*nav-active[^>]*>B second<\/a>/);
     assert.match(decision, /Tickets decision/);
-    assert.match(decision, /<details class="nav-section nav-fold" open><summary><a class="nav-link nav-group" href="[^"]*">Domains/);
+    assert.match(decision, /<details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Domains/);
   });
 
   it("shows a doc's description under its title, not its front matter", () => {
@@ -121,6 +122,43 @@ describe('numbered docs', () => {
       ] });
       const menu = readFileSync(join(dir, 'site', 'docs', 'tickets', 'decisions', 'tickets-0002-second.html'), 'utf8');
       assert.match(menu, /<details class="nav-subsection nav-fold" open><summary><span class="nav-link nav-subgroup"[^>]*>Tickets<\/span><\/summary><a [^>]*>Z first<\/a><a [^>]*nav-active[^>]*>A second<\/a>/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('docs.packages', () => {
+  /** Two packages with docs, built with these settings for Docs. */
+  function built(settings) {
+    const dir = mkdtempSync(join(tmpdir(), 'package-docs-only-'));
+    const framework = join(dir, 'framework');
+    const tickets = join(dir, 'tickets');
+    write(join(framework, 'docs', 'guides', 'sets.md'), '# Contract Sets\n');
+    write(join(tickets, 'docs', 'tickets.md'), '# Tickets\n');
+    const docs = [
+      { type: 'package', package: '@example/framework', path: join(framework, 'blueprint.yaml'), relativePath: 'packages/@example/framework/blueprint.yaml' },
+      { type: 'package', package: '@example/tickets', path: join(tickets, 'blueprint.yaml'), relativePath: 'packages/@example/tickets/blueprint.yaml' },
+      { type: 'openapi', package: '@example/tickets', domain: 'tickets', path: join(tickets, 'tickets-openapi.yaml'), relativePath: 'packages/@example/tickets/tickets-openapi.yaml' },
+    ];
+    return { dir, run: () => build({ contentDir: join(dir, 'site'), docs, config: { name: 'Example', ...settings } }) };
+  }
+
+  it('shows only the packages it names', () => {
+    const { dir, run } = built({ sections: { docs: { packages: ['@example/tickets'] } } });
+    try {
+      run();
+      assert.ok(existsSync(join(dir, 'site', 'docs', 'tickets', 'tickets.html')));
+      assert.ok(!existsSync(join(dir, 'site', 'docs', 'framework')));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a name that is no package with docs, naming those there are', () => {
+    const { dir, run } = built({ sections: { docs: { packages: ['@example/tickts'] } } });
+    try {
+      assert.throws(run, /sections\.docs\.packages @example\/tickts[\s\S]*@example\/framework, @example\/tickets/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

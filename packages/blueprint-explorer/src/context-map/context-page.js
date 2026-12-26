@@ -2,22 +2,27 @@
  * A context's overview: what it is, its APIs' descriptions and the
  * scenarios that show them working, the domains it exchanges calls and
  * events with or shares a kernel with, and how each relates to it, and the
- * files it's made from. It's the first of the context's tabs (lib/context-tabs.js),
- * beside its reference, state machines, events, rules and data dictionary,
- * which its side menu lists too, above the other contexts. A set's only
- * context's overview is the site's home page, with its header and footer.
+ * files it's made from. It's the first of the context's pages in the site's
+ * menu (lib/site-menu.js), beside its reference, state machines, events, rules and data dictionary,
+ * which its side menu lists too, above the other contexts.
  *
  * A context is a domain, the `x-domain` its documents declare, however the
  * set is split into packages.
  */
 
+import { domainName } from '../lib/names.js';
 import { COLORS } from '../lib/theme.js';
 import { esc } from '../lib/html.js';
+import { sectionSettings } from '../lib/config.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { neighborsSvg, FLOW_COLOR, FLOW_MARK, lineSample } from './render.js';
 import { relationshipsOf, dependencies } from './relationships.js';
 import { contextAbout } from './context-about.js';
-import { siteHeader, siteFooter } from '../lib/site-header.js';
+import { PLATFORM } from './resolve-config.js';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { packagesWithDocs, frontMatter } from '../package-docs.js';
+import { renderMarkdown } from '../lib/site-pages.js';
 
 /**
  * Each domain's overview, by the snake_case id the context map uses.
@@ -31,34 +36,75 @@ import { siteHeader, siteFooter } from '../lib/site-header.js';
  */
 export function contextPages({ contentDir, docs, config, mapConfig }) {
   const domains = mapConfig.domains ?? [];
+  // What a domain's package needs, adds and is made of, for whoever packages
+  // contracts, which a site for the services' callers can leave out (sections.overview.package-details).
+  const packaging = sectionSettings(config, 'overview')['package-details'] !== false;
+  const about = (entry) => {
+    const found = contextAbout({ contentDir, docs, config, domain: domainName(entry.id) });
+    return packaging ? found : { ...found, needs: null, adds: null, files: null };
+  };
   return new Map(domains.map((entry) => [entry.id, page({
     entry,
-    ...contextAbout({ contentDir, docs, config, domain: entry.id.replace(/_/g, '-') }),
+    ...about(entry),
+    ...fromDoc(docs, domainName(entry.id)),
     config,
     neighbors: neighborsSvg(mapConfig, entry.id),
     legend: legend(relationshipsOf(mapConfig, entry.id)),
     relationships: relationshipList(entry, relationshipsOf(mapConfig, entry.id), domains),
-    others: domains.filter((d) => d.id !== entry.id),
+    // The set's other domains. The platform, the framework's domain in every
+    // set, isn't one of them, and has none: it's after them in the site's menu (site-menu.js).
+    others: entry.id === PLATFORM ? [] : domains.filter((d) => d.id !== entry.id && d.id !== PLATFORM),
   })]));
 }
 
+/**
+ * What a domain's own doc says first, which the docs conventions give every
+ * domain doc: its Overview, a paragraph on what the domain owns, and "What
+ * happens during …", numbered steps in plain language. Links in them are
+ * written for the doc, so they're shown as their text here.
+ *
+ * @returns {{ overview: string|null, happens: { title: string, html: string }|null }}
+ */
+function fromDoc(docs, domain) {
+  const names = [`${domain}.md`, `${domain}-architecture.md`];
+  for (const pkg of packagesWithDocs(docs)) {
+    const file = names.find((name) => pkg.files.includes(name));
+    if (!file) continue;
+    const { markdown: body } = frontMatter(readFileSync(join(pkg.dir, file), 'utf8'));
+    const sections = body.split(/^## /m).slice(1).map((section) => {
+      const [title, ...rest] = section.split('\n');
+      return { title: title.trim(), markdown: rest.join('\n') };
+    });
+    const html = (markdown) => renderMarkdown(markdown).replace(/<a href="(?!https?:)[^"]*">([\s\S]*?)<\/a>/g, '$1');
+    const overview = sections.find((section) => section.title === 'Overview');
+    const happens = sections.find((section) => section.title.startsWith('What happens'));
+    return {
+      overview: overview ? html(overview.markdown) : null,
+      happens: happens ? { title: happens.title, html: html(happens.markdown) } : null,
+    };
+  }
+  return { overview: null, happens: null };
+}
+
 const STYLE = `
-  .ctx-panel p { font-size:14px; line-height:1.6; }
-  .ctx-panel { background:${COLORS.white}; border:1px solid ${COLORS.sandDark}; border-radius:8px; padding:16px 20px; margin-bottom:16px; }
-  .ctx-panel h2 { font-size:15px; margin:0 0 12px; }
+  .ctx-panel p, .ctx-panel li { font-size:var(--text); line-height:1.65; }
+  .ctx-panel ol, .ctx-panel ul { padding-left:1.5rem; margin:0 0 1rem; }
+  .ctx-panel li { margin:0.25rem 0; }
+  .ctx-panel { margin:0 0 2.25rem; max-width:52rem; }
+  .ctx-panel h2 { font-size:1.15rem; font-weight:800; color:${COLORS.heading}; margin:0 0 0.6rem; }
   .ctx-intro { color:${COLORS.textLight}; margin:-6px 0 12px; }
-  .ctx-legend { display:flex; align-items:baseline; font-size:12px; color:${COLORS.textLight}; margin-bottom:6px; }
+  .ctx-legend { display:flex; align-items:baseline; font-size:var(--text-xs); color:${COLORS.textLight}; margin-bottom:6px; }
   .ctx-legend b { color:${COLORS.text}; flex:none; width:5.5rem; }
   .ctx-legend > div { display:flex; flex-wrap:wrap; gap:6px 16px; }
   .ctx-legend span { display:inline-flex; align-items:center; gap:6px; }
-  .ctx-none { font-size:13px; color:${COLORS.textLight}; }
+  .ctx-none { font-size:var(--text-sm); color:${COLORS.textLight}; }
   .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
   .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
-  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:12.5px; padding-right:2rem; }
-  .ctx-tree .ctx-about { font-size:13px; color:${COLORS.textLight}; min-width:18rem; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:${COLORS.textLight}; min-width:18rem; }
   .ctx-tree tr:hover td { background:none; }
   .ctx-tree tr:target td { background:${COLORS.lightYellow}; }
-  .ctx-relationships { font-size:13px; border-collapse:collapse; margin-top:12px; width:100%; }
+  .ctx-relationships { font-size:var(--text-sm); border-collapse:collapse; margin-top:12px; width:100%; }
   .ctx-relationships th { text-align:left; font-weight:700; color:${COLORS.textLight}; padding:4px 16px 4px 0; }
   .ctx-relationships td { padding:4px 16px 4px 0; border-top:1px solid ${COLORS.sandDark}; }
 `;
@@ -113,29 +159,14 @@ function relationshipList(entry, partners, domains) {
     : '';
 }
 
-function page({ entry, about, needs, adds, files, neighbors, legend, relationships, others, config }) {
+function page({ entry, overview, happens, about, needs, adds, files, neighbors, legend, relationships, others, config }) {
   const label = entry.label;
   // The page's sections, as other pages list what's on them; its header has
   // the context's other pages.
-  const sections = [
-    about && ['about', 'About'],
-    others.length && ['relationships', 'Context map'],
-    needs && ['needs', 'What it needs'],
-    adds && ['adds', 'What it adds to the build'],
-    files && ['files', 'Files'],
-  ].filter(Boolean);
-  const navHtml = `
-    ${sections.length ? `<div class="nav-section">
-      <div class="nav-section-label">${esc(label)}</div>
-      ${sections.map(([id, title]) => `<a class="nav-link" href="#${id}">${title}</a>`).join('\n      ')}
-    </div>` : ''}
-    ${others.length ? `<div class="nav-section">
-      <div class="nav-section-label">Other domains</div>
-      ${others.map((d) => `<a class="nav-link" href="domain_${d.id}.html">${esc(d.label)}</a>`).join('\n      ')}
-    </div>` : ''}`;
-
   const mainHtml = `
-    ${about ? `<section id="about" class="ctx-panel"><h2>About</h2>${about}</section>` : ''}
+    ${overview ? `<section id="overview" class="ctx-panel">${overview}</section>` : ''}
+    ${happens ? `<section id="how" class="ctx-panel"><h2>${esc(happens.title)}</h2>${happens.html}</section>` : ''}
+    ${about ? `<section id="about" class="ctx-panel"><h2>APIs</h2>${about}</section>` : ''}
     ${others.length ? `<section id="relationships" class="ctx-panel">
       <h2>Context map</h2>
       <p class="ctx-intro">How ${esc(label)} relates to other domains.</p>
@@ -146,17 +177,16 @@ function page({ entry, about, needs, adds, files, neighbors, legend, relationshi
     ${needs ? `<section id="needs" class="ctx-panel"><h2>What it needs</h2>${needs}</section>` : ''}
     ${adds ? `<section id="adds" class="ctx-panel"><h2>What it adds to the build</h2>${adds}</section>` : ''}
     ${files ? `<section id="files" class="ctx-panel"><h2>Files</h2>${files}</section>` : ''}
-    ${others.length ? '' : siteFooter(config)}`;
+`;
 
   return twoColumnPage({
     title: `${esc(config.name)} — ${esc(label)}`,
     breadcrumbs: [],
-    // The only context's overview is the home page (hub.js), with the site's header and footer.
-    headerHtml: others.length ? '' : siteHeader(config, '../'),
-    navHtml,
+    headerHtml: '',
+    // No menu of its own: the site's menu is the page's, as the mockup has it.
+    navHtml: '',
     mainHtml,
     navWidth: 200,
-    navSearch: true,
     extraStyle: `${CONTENT_STYLE}${STYLE}`,
   });
 }

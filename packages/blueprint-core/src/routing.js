@@ -16,6 +16,7 @@
 import Ajv from 'ajv/dist/2020.js';
 import schema from '../base-contracts/schemas/routing-schema.json' with { type: 'json' };
 import { readOperations, findOperation, ambiguity } from './operations.js';
+import { valueList } from './schema-values.js';
 
 /** The domain an entry names to route every domain, as a proxy's catch-all is written. */
 export const EVERY_DOMAIN = '*';
@@ -123,7 +124,7 @@ function collectFields(schema, root, fields, seen = new Set()) {
     return;
   }
   for (const [field, property] of Object.entries(schema.properties ?? {})) {
-    if (!fields.has(field)) fields.set(field, Array.isArray(property?.enum) ? property.enum : null);
+    if (!fields.has(field)) fields.set(field, valueList(property));
   }
   for (const part of [...(schema.allOf ?? []), ...(schema.oneOf ?? []), ...(schema.anyOf ?? [])]) collectFields(part, root, fields, seen);
 }

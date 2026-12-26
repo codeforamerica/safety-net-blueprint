@@ -157,6 +157,34 @@ function resolveOpenApiTsBin() {
  *
  * @param {object} spec - Bundled OpenAPI spec object
  */
+/**
+ * Hand hey-api each fixed set of values the documents write as a `oneOf` of
+ * `const`, JSON Schema's way to give each value a meaning, in the form it
+ * reads: an `enum`, which it makes a named const (TranscriptEntryKind.GAP),
+ * with each value's meaning in `x-enum-descriptions`, which it writes as the
+ * member's doc comment. Read as a `oneOf`, it gives only a union of the values.
+ * Which schemas, and their values, are the documents' models' (core's
+ * Doc.model.schemas), by where each is; a schema written as an `enum`
+ * already is one. Mutates the spec in place.
+ *
+ * @param {object} spec - The domain's bundled spec
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - Its documents
+ */
+function describedEnums(spec, docs) {
+  const at = (pointer) => pointer.slice(2).split('/')
+    .map((segment) => segment.replace(/~1/g, '/').replace(/~0/g, '~'))
+    .reduce((node, segment) => (node && typeof node === 'object' ? node[segment] : undefined), spec);
+  for (const doc of docs) {
+    for (const [pointer, { values }] of Object.entries(doc?.model?.schemas ?? {})) {
+      const schema = at(pointer);
+      if (!schema?.oneOf || schema.enum) continue;
+      schema.enum = values.map(({ value }) => value);
+      if (values.some(({ description }) => description)) schema['x-enum-descriptions'] = values.map(({ description }) => description ?? '');
+      delete schema.oneOf;
+    }
+  }
+}
+
 function stripXRelationship(spec) {
   const schemas = spec?.components?.schemas;
   if (!schemas) return;
@@ -516,6 +544,7 @@ async function main() {
     // produce unexpected output when it appears on schema properties.
     // Pass --preserve-x-extensions to skip stripping.
     if (!preserveXExtensions) stripXRelationship(bundledSpec);
+    describedEnums(bundledSpec, files.map((file) => docs.find((d) => d.relativePath === file)));
     const bundledSpecPath = join(outputDir, `${domain}-bundled.yaml`);
     writeFileSync(bundledSpecPath, yaml.dump(bundledSpec, { noRefs: true }));
 

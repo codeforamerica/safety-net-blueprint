@@ -72,6 +72,27 @@ export function anyScheme(docs) {
   return null;
 }
 
+/**
+ * The headers a caller says who they are in, from the first scheme in the
+ * contract set that identifies them by a header (core's callerId): its own
+ * header for their id, and the one its `x-caller` names for their roles, each
+ * with what the scheme says about it. Null when no scheme does.
+ *
+ * @param {object[]} docs
+ * @returns {{ id: string, roles: string|null, description: string }|null}
+ */
+export function callerHeaderScheme(docs) {
+  for (const doc of docs.filter((d) => d.type === 'openapi')) {
+    for (const node of Object.values(doc.content?.components?.securitySchemes ?? {})) {
+      const scheme = followed(doc, node, docs);
+      if (scheme?.type === 'apiKey' && scheme.in === 'header' && scheme.name) {
+        return { id: scheme.name, roles: scheme['x-caller']?.roles ?? null, description: String(scheme.description ?? '').trim().replace(/\s+/g, ' ') };
+      }
+    }
+  }
+  return null;
+}
+
 /** A name for who signed in, from the token's claims when it's a JWT. */
 function nameOf(token) {
   try {
@@ -134,7 +155,8 @@ export async function signIn(scheme, where) {
     popup.location.href = url.href;
     const answer = await new Promise((resolve, reject) => {
       const heard = (event) => {
-        if (event.source !== popup || !event.data?.blueprintSignIn) return;
+        // Only from this site's return page, in the popup this page opened.
+        if (event.origin !== location.origin || event.source !== popup || !event.data?.blueprintSignIn) return;
         removeEventListener('message', heard);
         clearInterval(watching);
         resolve(new URLSearchParams(event.data.blueprintSignIn.hash || event.data.blueprintSignIn.search));

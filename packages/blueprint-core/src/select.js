@@ -54,6 +54,7 @@ import { followRef, indexByRelativePath, isRemoteRef } from './ref-lookup.js';
 import { frameworkLibraryOf } from './contract-readers.js';
 import { buildSchemaIndex } from './indexes.js';
 import { RESERVED_RESOURCES, typeResource, citedRegistryDomain, fileNameOf } from './contract-types.js';
+import { valueList } from './schema-values.js';
 
 
 /**
@@ -246,7 +247,7 @@ function withExternalTypes(doc, kept, inSet, keptSchemas, setSchemas) {
       const relationship = definition?.['x-relationship'];
       if (relationship?.resource !== 'Polymorphic') continue;
       const typeField = relationship.discriminator?.propertyName;
-      const values = local(content, properties[typeField])?.enum;
+      const values = valueList(local(content, properties[typeField]));
       if (!Array.isArray(values)) continue;
       for (const value of values.filter((v) => v !== null)) {
         const named = typeResource(relationship, value, doc.domain ?? null);

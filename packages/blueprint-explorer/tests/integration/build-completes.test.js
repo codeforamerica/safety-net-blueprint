@@ -23,8 +23,11 @@ import { discover, load } from '@codeforamerica/blueprint-core';
 const here = dirname(fileURLToPath(import.meta.url));
 const generator = resolve(here, '../../generators/site.js');
 
-/** Two domains, as writeContracts takes them. */
-const TWO_DOMAINS = [['intake', { '/applications': { get: { responses: {} } } }], ['platform', {}]];
+/** Two domains and the framework's platform, as writeContracts takes them. */
+const TWO_DOMAINS = [['intake', { '/applications': { get: { responses: {} } } }], ['appeals', {}], ['platform', {}]];
+
+/** One domain and the framework's platform, as every set has. */
+const ONE_DOMAIN = TWO_DOMAINS.filter(([domain]) => domain !== 'appeals');
 
 /** A contract set with these domains, no rule graphs and no state machines. */
 function writeContracts(dir, domains) {
@@ -67,9 +70,10 @@ function filesUnder(dir, base = dir) {
  *
  * @param {Array<[string, object]>} domains - As writeContracts takes them
  * @param {Record<string, string>} [files] - More files of the set, by path
+ * @param {object} [settings] - More of the Explorer's settings
  * @returns {{ contentDir: string, output: string }} Where it wrote the site, and what it said
  */
-function buildSite(domains, files = {}) {
+function buildSite(domains, files = {}, settings = {}) {
   const root = mkdtempSync(join(tmpdir(), 'explorer-build-'));
   const contractsDir = join(root, 'contracts');
   const contentDir = join(root, 'content');
@@ -87,7 +91,7 @@ function buildSite(domains, files = {}) {
 
   // What it says it did goes to stderr, as progress does; stdout is the files.
   const run = spawnSync(process.execPath, [generator], {
-    cwd: resolve(here, '../..'), encoding: 'utf8', input: JSON.stringify({ docs, extracts: {}, settings: SETTINGS }), maxBuffer: 1024 ** 3,
+    cwd: resolve(here, '../..'), encoding: 'utf8', input: JSON.stringify({ docs, extracts: {}, settings: { ...SETTINGS, ...settings } }), maxBuffer: 1024 ** 3,
   });
   if (run.status !== 0) throw new Error(run.stderr);
   for (const { path, content, encoding } of JSON.parse(run.stdout)) {
@@ -130,26 +134,56 @@ describe('the explorer build', () => {
 
   it('says what it skipped rather than stopping', () => {
     assert.match(output, /skipping rules-docs/);
-    assert.match(output, /skipping state-machine-docs/);
   });
 
   it('writes an API reference describing the domains it was given', () => {
     const html = readFileSync(join(contentDir, 'api-reference', 'index.html'), 'utf8');
 
-    assert.match(html, /for 2 domains/);
+    assert.match(html, /for 3 domains/);
   });
 
   it('leaves no link pointing at a page that was not written', () => {
     assert.deepEqual(danglingLinks(contentDir), []);
   });
 
-  it('draws every domain the contracts declare, and only those', () => {
-    // The home page maps the contexts.
-    const overview = readFileSync(join(contentDir, 'index.html'), 'utf8');
+  /** The menu down the left of a page (lib/site-menu.js). */
+  const menuOf = (html) => html.match(/<div class="site-menu">[\s\S]*?<!-- \/site menu -->/)[0];
 
-    assert.match(overview, /Intake/);
-    assert.match(overview, /Platform/);
-    assert.doesNotMatch(overview, /Appeals|Benefits/);
+  it("has a card on the home page for every domain the contracts declare, and only those, the platform's last, as the menu lists them", () => {
+    const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
+    const cards = [...home.matchAll(/class="domain-name">([^<]+)</g)].map(([, name]) => name);
+    const domains = [...menuOf(home).matchAll(/class="nav-link nav-group"[^>]*>([^<]+)</g)].map(([, name]) => name);
+
+    assert.deepEqual(cards, ['Appeals', 'Intake', 'Platform']);
+    assert.deepEqual(domains, cards);
+  });
+
+  it("opens a domain's pages in the menu only on its own pages, with the page marked and its resources under Reference", () => {
+    const applications = menuOf(readFileSync(join(contentDir, 'api-reference/intake-applications.html'), 'utf8'));
+
+    // A resource's page is in its domain's Reference, a fold with no page of its own, marked, with no list of its own calls.
+    assert.match(applications, /<details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Reference<\/span><\/summary>[\s\S]*?class="nav-link nav-sub-item nav-current" href="\.\.\/api-reference\/intake-applications\.html"[^>]*>Applications</);
+    assert.doesNotMatch(applications, /href="#op-get-applications"/);
+    assert.ok(!existsSync(join(contentDir, 'api-reference/intake.html')), 'Reference has no page of its own');
+    assert.match(applications, /href="\.\.\/context-map\/domain_intake\.html">Overview</);
+    assert.match(applications, /<details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Intake</);
+    assert.match(applications, /<details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Appeals</);
+  });
+
+  it("gives a domain's page its way back home and its name, and every other page but home breadcrumbs", () => {
+    const applications = readFileSync(join(contentDir, 'api-reference/intake-applications.html'), 'utf8');
+    const apisIndex = readFileSync(join(contentDir, 'api-reference/index.html'), 'utf8');
+    const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
+
+    assert.match(applications, /class="page-crumbs"[^>]*><a href="\.\.\/index\.html">Fixture<\/a>[\s\S]*?>Intake<\/a>[\s\S]*?<span>Reference<\/span>[\s\S]*?<span>Applications<\/span>/);
+    assert.match(apisIndex, /class="page-crumbs"[^>]*><a href="\.\.\/index\.html">Fixture<\/a>/);
+    assert.doesNotMatch(home, /class="page-crumbs"/);
+  });
+
+  it("gives each resource's page its API's name and version", () => {
+    const applications = readFileSync(join(contentDir, 'api-reference/intake-applications.html'), 'utf8');
+
+    assert.match(applications, /<p class="api-meta">intake API · Version 1\.0\.0<\/p>/);
   });
 });
 
@@ -158,7 +192,7 @@ describe('the explorer build of a set with one context', () => {
 
   before(() => {
     // A registry no annotation cites, as a list other contracts use is.
-    ({ contentDir } = buildSite(TWO_DOMAINS.slice(0, 1), {
+    ({ contentDir } = buildSite(ONE_DOMAIN, {
       'domains/intake/intake-registry-offices.yaml': '$schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml\ndomain: intake\ntype: offices\nentries:\n  north: { description: The north office. }\n',
     }));
   });
@@ -167,47 +201,63 @@ describe('the explorer build of a set with one context', () => {
     if (contentDir) rmSync(resolve(contentDir, '..'), { recursive: true, force: true });
   });
 
-  it('opens on the context, with no map to choose it from', () => {
-    assert.match(readFileSync(join(contentDir, 'index.html'), 'utf8'), /url=context-map\/domain_intake\.html/);
+  /** The menu down the left of a page (lib/site-menu.js). */
+  const menuOf = (html) => html.match(/<div class="site-menu">[\s\S]*?<!-- \/site menu -->/)[0];
+
+  it('has a home page with a card for the context, under the site\'s header', () => {
+    const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
+
+    assert.match(home, />Fixture Explorer</);
+    assert.match(home, /href="context-map\/domain_intake\.html"><span class="domain-name">Intake</);
   });
 
-  it("brands the context's overview as the home page, with the site's header and footer", () => {
-    const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
-
-    assert.match(overview, />Fixture Explorer</);
-    assert.match(overview, /href="https:\/\/example\.test\/fixture"[^>]*>Fixture</);
-  });
-
-  it('has no lists across contexts, which its own tabs cover', () => {
+  it('has no lists across contexts, which its own pages cover', () => {
     const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
 
     assert.ok(!existsSync(join(contentDir, 'api-reference/index.html')));
     assert.ok(!existsSync(join(contentDir, 'event-catalog/index.html')));
-    const siteBar = overview.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0];
-    assert.doesNotMatch(siteBar, />(Domains|APIs|Events)<\/a>/);
+    assert.doesNotMatch(menuOf(overview), /All domains/);
     assert.doesNotMatch(overview, /Context map|Other domains/);
   });
 
-  it("lists the context's registries, though no annotation cites them", () => {
+  it("doesn't count the platform as a second context, and lists it in the menu", () => {
     const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
-    const registry = readFileSync(join(contentDir, 'annotations-explorer/intake-offices.html'), 'utf8');
+    const platform = readFileSync(join(contentDir, 'context-map/domain_platform.html'), 'utf8');
 
-    assert.match(overview.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0], />Registries<\/a>/);
-    assert.match(registry, /The north office\./);
-    assert.doesNotMatch(registry, /unused|No usages found/);
+    assert.match(menuOf(overview), /class="nav-link nav-group"[^>]*>Platform</);
+    // The platform's pages open its items in the menu, with its own header.
+    assert.match(menuOf(platform), /aria-current="page">Overview</);
+    assert.match(platform, />Framework<\/span>/);
+    assert.doesNotMatch(platform, /Other domains/);
   });
 
-  it("keeps the context's tabs on the site's own pages, with none current", () => {
-    const registries = readFileSync(join(contentDir, 'annotations-explorer/index.html'), 'utf8');
-    const contextRow = registries.match(/<nav class="context-tabs"[\s\S]*?<\/nav>/)?.[0];
+  it("lists the context's registries with its resources, though no annotation cites them", () => {
+    const registry = readFileSync(join(contentDir, 'api-reference/intake-offices-registry.html'), 'utf8');
 
-    assert.ok(contextRow, 'the Registries page has no row of the context\'s tabs');
-    assert.match(contextRow, /href="\.\.\/api-reference\/intake\.html"[^>]*>APIs</);
-    assert.doesNotMatch(contextRow, /aria-current/);
-    assert.match(registries.match(/<nav class="site-tabs"[\s\S]*?<\/nav>/)[0], /aria-current="page"[^>]*>Registries</);
+    assert.match(menuOf(registry), /href="\.\.\/api-reference\/intake-offices-registry\.html"[^>]*>Offices <span class="nav-kind">registry<\/span>/);
+    assert.match(registry, /The north office\./);
   });
 
   it('leaves no link pointing at a page that was not written', () => {
     assert.deepEqual(danglingLinks(contentDir), []);
+  });
+});
+
+describe('the explorer build with sections.overview.package-details: false', () => {
+  let contentDir;
+
+  before(() => {
+    ({ contentDir } = buildSite(ONE_DOMAIN, {}, { sections: { overview: { 'package-details': false } } }));
+  });
+
+  after(() => {
+    if (contentDir) rmSync(resolve(contentDir, '..'), { recursive: true, force: true });
+  });
+
+  it("leaves what a domain's package needs, adds and is made of out of its overview", () => {
+    const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
+
+    assert.doesNotMatch(overview, /What it needs|What it adds to the build|id="files"/);
+    assert.match(overview, /<title>Fixture — Intake<\/title>/);
   });
 });

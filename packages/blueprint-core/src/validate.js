@@ -59,6 +59,7 @@ import { readdirSync, readFileSync } from 'fs';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { join } from 'path';
+import { valueList } from './schema-values.js';
 
 /**
  * Contract types with no validator of their own.
@@ -649,7 +650,7 @@ function buildDomainSchemaIndex(docs) {
  */
 function findRoleTypeEnum(docs) {
   for (const doc of docs) {
-    const values = doc.content?.$defs?.RoleType?.enum;
+    const values = valueList(doc.content?.$defs?.RoleType);
     if (Array.isArray(values) && values.length > 0) return new Set(values);
   }
   return null;

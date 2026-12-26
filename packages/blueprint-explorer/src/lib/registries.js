@@ -1,3 +1,5 @@
+import { slugOf } from './names.js';
+
 /**
  * A contract set's registries, as its files declare them: several files of a
  * type and domain combine into one list, so each list keeps the files it's
@@ -32,8 +34,12 @@ export function loadRegistries(docs) {
   return registries;
 }
 
-/** A registry's page, under the annotations explorer: `decision-support/suggestion-subjects` → `decision-support-suggestion-subjects.html`. */
-export const registryPage = (key) => `${key.replace(/[^a-z0-9]/gi, '-').toLowerCase()}.html`;
+/**
+ * A registry's page in the API reference, without its extension, among its
+ * domain's resources: transcription's transcription-services registry is
+ * transcription-transcription-services-registry.
+ */
+export const registryPage = (domain, type) => `${slugOf(domain)}-${slugOf(type)}-registry`;
 
-/** A domain's Registries tab, under the annotations explorer: the registries it defines (context-tabs.js). */
-export const domainRegistriesPage = (domain) => `registries-${domain}.html`;
+/** An entry's row on its registry's page. */
+export const registryEntryAnchor = (id) => `entry-${slugOf(id)}`;

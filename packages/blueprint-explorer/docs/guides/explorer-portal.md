@@ -75,7 +75,7 @@ page that runs it.
 The Scenarios page runs a mock of its own, so running a scenario never touches
 what you made with Try it. Picking a scenario, or Start over, starts it on a
 fresh mock with the sample records. Set
-[`first_tour`](explorer-settings.md#a-sites-own-content) to choose the
+[`sections.scenarios.first`](explorer-settings.md#sections) to choose the
 scenario it opens with.
 
 ## Environments
@@ -177,8 +177,11 @@ in (OAuth 2.0's implicit or authorization code flow, or OpenID Connect), the
 Try it panel has Sign in, and a call that requires it asks you to sign in
 before it's sent, as Swagger UI's Authorize does. Signing in opens the
 provider's page in a popup, which returns to the portal's
-`sign-in-return.html`. The token is kept for the browser tab and sent with
-each call that requires it. Each environment names the client it signs in as
+`sign-in-return.html`, and that page hands what the provider sent only to the
+portal's own pages ([why](../decisions/explorer-portal-0001-sign-in-hands-a-code-only-to-its-own-site.md)). The token is kept for the browser tab and sent with
+each call that requires it. Signing in needs the portal served over `https`,
+or from `localhost` while testing: providers send people back only to
+addresses registered with them, and not to a page opened from disk. Each environment names the client it signs in as
 with `oauth`, in its `portal.yaml`:
 
 ```yaml
@@ -274,3 +277,9 @@ same against a real server:
 
 For a demo to start from, see the transcription package's conversation demo,
 in its [README](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/README.md#whats-included).
+
+## Key design decisions
+
+| # | Decision | Summary |
+|---|---|---|
+| 1 | [Sign-in hands a code only to its own site](../decisions/explorer-portal-0001-sign-in-hands-a-code-only-to-its-own-site.md) | The sign-in return page hands what the provider sent only to a page of its own site; to anything else, such as a copy opened from disk, it will show the code to paste. |

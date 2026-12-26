@@ -21,13 +21,12 @@ import { extract } from '@codeforamerica/blueprint-core/browser';
 import { loadResults, saveResults } from './records.js';
 import { startMock, ORIGIN } from './start-mock.js';
 import { loggedFetch } from './activity.js';
-import { tryView } from './try-view.js';
 import { hostMock, mockChanged, showInActivity } from './control-panel.js';
 import { combobox, COMBO_STYLE } from './combobox.js';
 import { routingInUse, entryFor, destinationOf } from './routing.js';
 import { inSandbox } from './environments.js';
 import { signInPrompt, ADAPTER_STYLE } from './adapter-panel.js';
-import { signIn, schemeFor } from './sign-in.js';
+import { signIn, schemeFor, callerHeaderScheme } from './sign-in.js';
 import { followedInto } from './references.js';
 import { shellQuote } from '../lib/curl.js';
 import { fillSample } from '../lib/fill-sample.js';
@@ -203,40 +202,30 @@ const startingBodies = (docs, examples, op) => {
 
 
 const STYLE = `
-  /* Two views of an operation. With Try it off, the doc view: the reference,
-     and the call as code beside it; the means to send it go. */
+  /* An operation's docs stay on the left whether Try it is on or off, so the
+     page keeps its shape; the column beside them is the call as code, and with
+     Try it on, the form that fills it in, Send and what came back. */
   html:not([data-try-it="on"]) .try-params, html:not([data-try-it="on"]) .try-body,
-  html:not([data-try-it="on"]) .try-code .foot, html:not([data-try-it="on"]) .resp-tab.sent,
-  html:not([data-try-it="on"]) .try-docs { display: none; }
-  /* With it on, the Try it view: one column the card's width, the request,
-     Send and the response; the docs folded under its description, opened
-     on asking; what it set off in the control panel. */
-  html[data-try-it="on"] .trying .op-body { grid-template-columns: minmax(0, 1fr) !important; }
-  html[data-try-it="on"] .trying:not(.docs-open) .op-docs > :not(.op-desc):not(.try-docs) { display: none; }
-  html[data-try-it="on"] .trying:not(.docs-open) .resp-tab:not(.sent),
-  html[data-try-it="on"] .trying:not(.docs-open) .resp-panel:not([data-resp="sent"]),
-  html[data-try-it="on"] .trying:not(.docs-open) .responses-section:not(:has(.resp-tab.sent)) { display: none; }
-  .try-docs { font: 600 12px var(--font-sans); color: var(--color-primary); background: none; border: 0; padding: 4px 0; cursor: pointer; }
+  html:not([data-try-it="on"]) .try-code .foot, html:not([data-try-it="on"]) .sent-answer { display: none; }
   .try-params .row { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: 8px; align-items: center; padding: 3px 0; }
-  .try-params label { font: 600 12px var(--font-mono); color: #333; }
-  .try-params label span { font: 400 11px var(--font-sans); color: #888; margin-left: 4px; }
-  .try-params input, .try-body textarea, .try-body select { font: 12px var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
+  .try-params label { font: 600 var(--code-sm) var(--font-mono); color: #333; }
+  .try-params label span { font: 400 var(--text-xs) var(--font-sans); color: #888; margin-left: 4px; }
+  .try-params input, .try-body textarea, .try-body select { font: var(--code-sm) var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
   .try-body textarea { min-height: 9rem; resize: vertical; }
-  .try-body .pick { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 11px; color: #555; }
+  .try-body .pick { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: var(--text-xs); color: #555; }
   .try-body .pick select { width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; }
   .try-code .foot { display: flex; justify-content: flex-end; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
-  .try-code .send { font: 600 12px var(--font-sans); padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
+  .try-code .send { font: 600 var(--text-xs) var(--font-sans); padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
   .try-code .send:disabled { opacity: .5; cursor: default; }
   .try-code .foot { gap: 8px; align-items: center; }
-  .try-code .real { font: 600 11px var(--font-sans); color: #fff; background: #b45309; padding: 2px 8px; border-radius: 3px; }
-  .resp-tab.sent { font-family:var(--font-sans); }
-  .resp-panel .sent-activity { margin: 2px 0 6px; font-size: 12px; color: #555; } .resp-panel .sent-activity a { color: var(--color-secondary); }
-  .resp-panel .sent-status { font-weight: 700; } .resp-panel .sent-status.ok { color: #15803d; } .resp-panel .sent-status.bad { color: #b42318; }
-  .resp-panel .sent-headers { margin: 4px 0 0; font: 11px var(--font-mono); color: #555; }
-  .resp-panel .sent-headers div { white-space: pre-wrap; word-break: break-all; }
-  .resp-panel pre.sent-body { margin: 6px 0 0; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 22rem; overflow: auto; white-space: pre-wrap; font-size: 11px; }
-  .try-params .caller-boxes { display: flex; gap: 6px; }
-  .try-params .caller-boxes select { width: auto; }
+  .try-code .real { font: 600 var(--text-xs) var(--font-sans); color: #fff; background: #b45309; padding: 2px 8px; border-radius: 3px; }
+  .sent-answer { margin: 0 0 .6rem; padding: 0 0 .6rem; border-bottom: 1px solid var(--line); }
+  .sent-answer .sent-activity { margin: 2px 0 6px; font-size: var(--text-xs); color: #555; } .sent-answer .sent-activity a { color: var(--color-secondary); }
+  .sent-answer .sent-status { font-weight: 700; } .sent-answer .sent-status.ok { color: #15803d; } .sent-answer .sent-status.bad { color: #b42318; }
+  .sent-answer .sent-headers { margin: 4px 0 0; font: var(--code-sm) var(--font-mono); color: #555; }
+  .sent-answer .sent-headers div { white-space: pre-wrap; word-break: break-all; }
+  .sent-answer pre.sent-body { margin: 6px 0 0; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 22rem; overflow: auto; white-space: pre-wrap; font-size: var(--text-xs); }
+  .try-params .caller select { width: auto; font: var(--code-sm) var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; background: #fff; }
 `;
 
 /**
@@ -246,20 +235,10 @@ export async function mountSendPanels({ contracts, version, scope }) {
   const holders = [...document.querySelectorAll('[data-try-op]')];
   if (!holders.length) return;
   document.head.append(Object.assign(el('style'), { textContent: STYLE + COMBO_STYLE + ADAPTER_STYLE }));
-  // An operation's responses as its view has them: what was sent, in the Try
-  // it view; the documented ones, in the doc view.
-  const showAnswers = (holder) => {
-    const asTried = trying();
-    const section = holder.querySelector('.responses-section');
-    const tab = section?.querySelector(asTried ? '.resp-tab.sent' : '.resp-tab:not(.sent)');
-    if (tab && !tab.classList.contains('on')) tab.click();
-  };
-  // Try it turned off: bodies are read, not edited, and each operation shows
-  // its documented responses again rather than what was sent.
+  // Bodies are edited only once there's somewhere to send them (lib/control-panel.js).
   const trying = () => document.documentElement.dataset.tryIt === 'on';
   const followTryIt = () => {
     for (const body of document.querySelectorAll('.try-code .body-edit')) body.contentEditable = trying() ? 'plaintext-only' : 'false';
-    for (const holder of document.querySelectorAll('[data-try-op]')) showAnswers(holder);
   };
   new MutationObserver(followTryIt).observe(document.documentElement, { attributes: true, attributeFilter: ['data-try-it'] });
 
@@ -278,19 +257,22 @@ export async function mountSendPanels({ contracts, version, scope }) {
   const results = loadResults(records);
   const roles = docs.find((d) => Array.isArray(d.content?.$defs?.RoleType?.enum))?.content.$defs.RoleType.enum ?? [];
   const caller = { id: 'the-explorer', role: '' };
+  // The headers a caller says who they are in, as the contracts' scheme names them (X-Caller-Id, X-Caller-Roles).
+  const scheme = callerHeaderScheme(docs);
   const callerHeaders = () => ({
-    ...(caller.id.trim() ? { 'X-Caller-Id': caller.id.trim() } : {}),
-    ...(caller.role ? { 'X-Caller-Roles': caller.role } : {}),
+    ...(scheme && caller.id.trim() ? { [scheme.id]: caller.id.trim() } : {}),
+    ...(scheme?.roles && caller.role ? { [scheme.roles]: caller.role } : {}),
   });
 
   const refreshers = [];
   const refreshAll = () => { for (const refresh of refreshers) refresh(); };
 
-  // Who is calling: one caller for the page, set from any operation.
+  // Who is calling, in the headers that say so, a row each as a parameter has
+  // them: one caller for the page, set from any operation.
   const callerRows = [];
   const callerRow = () => {
+    if (!scheme) return [];
     const id = Object.assign(el('input'), { type: 'text', value: caller.id, autocomplete: 'off' });
-    id.setAttribute('aria-label', 'Caller id');
     const role = el('select');
     role.append(Object.assign(el('option', 'no role'), { value: '' }), ...roles.map((r) => Object.assign(el('option', r), { value: r })));
     role.value = caller.role;
@@ -306,11 +288,16 @@ export async function mountSendPanels({ contracts, version, scope }) {
     id.addEventListener('input', sync);
     role.addEventListener('change', sync);
     callerRows.push({ id, role });
-    const row = el('div', '', 'row caller');
-    const both = el('span', '', 'caller-boxes');
-    both.append(id, role);
-    row.append(el('label', 'Calling as'), both);
-    return row;
+    const header = (name, box) => {
+      box.setAttribute('aria-label', name);
+      const label = el('label', name);
+      label.append(el('span', 'header'));
+      label.title = scheme.description;
+      const row = el('div', '', 'row caller');
+      row.append(label, box);
+      return row;
+    };
+    return [header(scheme.id, id), ...(scheme.roles ? [header(scheme.roles, role)] : [])];
   };
 
   // ── The mock ─────────────────────────────────────────────────────────────
@@ -422,8 +409,6 @@ export async function mountSendPanels({ contracts, version, scope }) {
       if (samples) samples.before(node); else place(node);
     };
     if (!op || !body) continue;
-    // With Try it on, the Try it view, its docs folded under the description.
-    tryView(holder);
 
 
     // The parameters whose values the client exports as a constant.
@@ -466,7 +451,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
       form.append(row);
       values.set(`${param.dataset.in}:${param.dataset.param}`, box);
     }
-    form.prepend(el('h4', values.size ? 'Parameters' : 'Request', 'op-h'), callerRow());
+    form.prepend(el('h4', 'Parameters', 'op-h'), ...callerRow());
     placeForm(form);
     const pathNames = [...op.path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]);
     const pathBox = (name) => values.get(`path:${name}`);
@@ -617,51 +602,40 @@ export async function mountSendPanels({ contracts, version, scope }) {
     const askBox = el('div');
     place(askBox);
 
-    // Send, inside the code block, and what came back as the first of the
-    // response tabs, beside the documented ones.
+    // Send, inside the code block, and what came back at the top of the
+    // responses, above the documented ones.
     const foot = el('div', '', 'foot');
     const real = Object.assign(el('span', 'Real service', 'real'), { hidden: true });
     realTags.push({ tag: real, op });
     foot.append(real, button);
     code.append(foot);
-    const showSent = (tabText, ok, content) => {
-      const key = 'sent';
+    const showSent = (content) => {
       let section = holder.querySelector('.op-side > .responses-section');
       if (!section) {
         section = el('div', '', 'op-section responses-section');
-        section.append(el('h4', 'Responses', 'op-h'), el('div', '', 'resp-tabs'));
+        section.append(el('h4', 'Responses', 'op-h'));
         side.append(section);
       }
-      const tabs = section.querySelector('.resp-tabs');
-      let tab = tabs.querySelector(`.resp-tab[data-resp="${key}"]`);
-      let panel = section.querySelector(`.resp-panel[data-resp="${key}"]`);
-      if (!tab) {
-        tab = Object.assign(el('button', '', 'resp-tab sent'), { type: 'button' });
-        tab.dataset.resp = key;
-        tabs.prepend(tab);
-        panel = el('div', '', 'resp-panel');
-        panel.dataset.resp = key;
-        tabs.after(panel);
+      let answer = section.querySelector('.sent-answer');
+      if (!answer) {
+        answer = el('div', '', 'sent-answer');
+        section.querySelector('.op-h').after(answer);
       }
-      tab.textContent = tabText;
-      tab.classList.toggle('resp-ok', ok);
-      tab.classList.toggle('resp-bad', !ok);
-      panel.replaceChildren(...content);
-      for (const other of tabs.querySelectorAll('.resp-tab')) other.classList.toggle('on', other === tab);
-      for (const other of section.querySelectorAll('.resp-panel')) other.hidden = other !== panel;
+      answer.replaceChildren(...content);
     };
-    // A response, as Send shows it. What the call set off is in the control
-    // panel's activity log; a link under the response opens it at this send.
+    // A response, as Send shows it. What the call set off is in the Activity
+    // panel's log, which a link under the response opens at this send.
     const showResult = ({ status, statusText, ok, ms, headers, shown, streaming, events, since }) => {
       const headerList = el('div', '', 'sent-headers');
       for (const [name, value] of headers) headerList.append(el('div', `${name}: ${value}`));
       const count = events?.length ?? 0;
-      const activity = el('p', count ? `Set off ${count} event${count === 1 ? '' : 's'} · ` : '', 'sent-activity');
-      const link = Object.assign(el('a', 'see in Activity'), { href: '#' });
+      const activity = el('p', count ? `${count} thing${count === 1 ? '' : 's'} happened behind the scenes · ` : '', 'sent-activity');
+      const link = Object.assign(el('a', count ? `see ${count === 1 ? 'it' : 'them'}` : 'See it in Activity'), { href: '#' });
       link.onclick = (event) => { event.preventDefault(); showInActivity(since); };
       activity.append(link);
-      showSent(String(status), ok, [
-        el('div', `${status}${statusText ? ` ${statusText}` : ''} · ${ms} ms`, `sent-status ${ok ? 'ok' : 'bad'}`),
+      // Named as yours, so it's told apart from the documented response of the same status.
+      showSent([
+        el('div', `Sent · ${status}${statusText ? ` ${statusText}` : ''} · ${ms} ms`, `sent-status ${ok ? 'ok' : 'bad'}`),
         ...(since ? [activity] : []),
         headerList,
         el('pre', streaming ? `${shown || '(nothing yet)'}\n\n(a stream: shown for its first ${STREAM_MS / 1000} seconds, then closed)` : (shown || '(no body)'), 'sent-body'),
@@ -729,7 +703,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
         if (key) key.value = crypto.randomUUID();
         refresh();
       } catch (error) {
-        showSent('Error', false, [el('div', `Not sent: ${error.message}`, 'sent-status bad')]);
+        showSent([el('div', `Not sent: ${error.message}`, 'sent-status bad')]);
         mockChanged();
       } finally {
         button.disabled = false;

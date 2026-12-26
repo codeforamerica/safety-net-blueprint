@@ -38,6 +38,7 @@ import { readStateMachines } from '../contract-readers.js';
 import { extractDomain, extractApi } from '../contract-types.js';
 import { buildExamples } from '../examples.js';
 import { relativeFile } from '../ref-lookup.js';
+import { valueList } from '../schema-values.js';
 
 const BASE_EVENTS = 'https://contracts.codeforamerica.org/core/defs/events.yaml';
 
@@ -73,7 +74,8 @@ function sampleValue(schema, name, record) {
   if (schema.example !== undefined) return schema.example;
   if (Array.isArray(schema.examples) && schema.examples.length) return schema.examples[0];
   if (schema.default !== undefined) return schema.default;
-  if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
+  const values = valueList(schema);
+  if (values?.length) return values[0];
   const type = typeOf(schema);
   if (type === 'object' || schema.properties) return sampleData(schema, null);
   if (type === 'array') return [];
@@ -107,10 +109,10 @@ function propertiesOf(schema, schemas, seen = new Set()) {
  */
 function sampleChange(record, properties) {
   const fields = Object.entries(properties).filter(([name, schema]) => !MANAGED_FIELDS.has(name) && !schema?.readOnly && name in record);
-  const listed = fields.find(([name, schema]) => Array.isArray(schema?.enum) && schema.enum.some((v) => v !== record[name]));
+  const listed = fields.find(([name, schema]) => valueList(schema)?.some((v) => v !== record[name]));
   if (listed) {
     const [name, schema] = listed;
-    return { field: name, before: record[name], after: schema.enum.find((v) => v !== record[name]) };
+    return { field: name, before: record[name], after: valueList(schema).find((v) => v !== record[name]) };
   }
   const text = fields.find(([name]) => typeof record[name] === 'string');
   return text ? { field: text[0], before: record[text[0]], after: 'example' } : null;

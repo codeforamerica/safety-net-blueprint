@@ -204,22 +204,6 @@ workflows:
             subject: $steps.create.outputs.id
             partitionkey: $steps.create.outputs.id
             data: {transcriptId: $steps.start.outputs.transcriptId}
-
-      - stepId: connected
-        x-actors: [staff, session]
-        description: |
-          Get the session: connected
-
-          - It names the transcript it started.
-        operationId: $sourceDescriptions.sessions.getSession
-        parameters:
-          - reference: $components.parameters.caller
-          - name: sessionId
-            in: path
-            value: $steps.create.outputs.id
-        successCriteria:
-          - condition: $statusCode == 200
-          - condition: $response.body#/status == 'connected'
     outputs:
       sessionId: $steps.create.outputs.id
       transcriptId: $steps.start.outputs.transcriptId

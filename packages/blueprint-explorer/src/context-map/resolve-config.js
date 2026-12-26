@@ -47,7 +47,10 @@ export function resolveConfig(docs, config) {
 export function domainsFromContracts(docs) {
   const found = new Map();
 
-  for (const doc of docs) {
+  // A domain's own APIs before an adapter's, which describes what's behind them,
+  // so its description is from what callers use.
+  const ordered = [...docs].sort((a, b) => Number(Boolean(a.adapter)) - Number(Boolean(b.adapter)));
+  for (const doc of ordered) {
     if (doc.type !== 'openapi') continue;
     const name = doc.content?.info?.['x-domain'] ?? doc.domain;
     if (!name) continue;
@@ -83,6 +86,23 @@ function shortDescription(info) {
   const text = (info?.summary ?? info?.description ?? '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
   if (!text) return null;
   return info?.summary ? text : text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
+}
+
+/**
+ * The framework's own domain, in every contract set: the event log, timers
+ * and registries every domain uses. It isn't one of the set's domains, so
+ * the Domains map leaves it out and doesn't count it, and the site's menu
+ * lists it after them (site-menu.js).
+ */
+export const PLATFORM = 'platform';
+
+/**
+ * The set's own domains: every domain but the platform.
+ *
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
+ */
+export function ownDomains(docs) {
+  return domainsFromContracts(docs).filter((domain) => domain.id !== PLATFORM);
 }
 
 /** `client_management` → `Client Management`. */

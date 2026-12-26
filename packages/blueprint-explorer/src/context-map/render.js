@@ -1,16 +1,16 @@
 /**
  * render.js
  *
- * Draws the overview of every domain, and each domain with its neighbors for
- * its context page, from the enriched explorer config.
+ * Draws each domain with its neighbors, for its context page, from the
+ * enriched explorer config.
  *
- * Exports: overviewSvg(pkgConfig, base), neighborsSvg(pkgConfig, domainId)
+ * Exports: neighborsSvg(pkgConfig, domainId)
  */
 
 import { relationshipsOf, dependencies } from './relationships.js';
 import { color, FONT } from '../lib/theme.js';
 
-// Set by overviewSvg() or neighborsSvg() before any helper function is called.
+// Set by neighborsSvg() before any helper function is called.
 let config;
 
 // ── Constants ──────────────────────────────────────────────────────────────
@@ -113,66 +113,6 @@ function textBlock(cx, startY, lines, lh, size, fill, weight = 'normal') {
   return lines.map((line, i) =>
     svgText(line, cx, startY + i * lh, { anchor: 'middle', size, weight, fill })
   );
-}
-
-// ── Overview (SVG hex grid) ────────────────────────────────────────────────
-
-function renderOverview(base) {
-  const R_OV        = 100;  // hex vertex-radius — sized for readable text
-  const COL_COUNT   = 4;
-  const COL_SPACING = 310;  // center-to-center column distance
-  const ROW_SPACING = 235;  // center-to-center row distance
-  const GRID_TOP    = 30 + R_OV;  // the first row's center, with a margin
-
-  const W = 1400;
-
-  // Every domain, in a stable order, placed by its position in the list.
-  //
-  // The coordinates for this grid were computed here all along; the x and y
-  // in the layout config were only ever read back to sort by, which made a
-  // diagram config into a second register of which domains exist. It fell
-  // out of step with the contracts and drew two domains that had been
-  // deleted. Ordering alphabetically needs nobody to maintain anything.
-  const sortedDomains = [...config.domains]
-    .sort((a, b) => a.id.localeCompare(b.id))
-    .map((d, idx) => ({
-      ...d,
-      cx: Math.round((W - (COL_COUNT - 1) * COL_SPACING) / 2) + (idx % COL_COUNT) * COL_SPACING,
-      cy: GRID_TOP + Math.floor(idx / COL_COUNT) * ROW_SPACING,
-    }));
-
-  // Tall enough for however many rows there are, so a domain added to the
-  // contracts appears instead of being drawn past the bottom edge.
-  const rows = Math.max(1, Math.ceil(sortedDomains.length / COL_COUNT));
-  const H = GRID_TOP + (rows - 1) * ROW_SPACING + R_OV + 30;
-
-  const parts = [];
-
-  // Domain hexagons
-  const inrOv   = R_OV * hcos(30);
-  const LABEL_W = inrOv * 1.5;   // labels are short — generous budget
-  const DESC_W  = inrOv * 1.45;  // descriptions are medium-length prose
-
-  for (const d of sortedDomains) {
-    const { cx, cy } = d;
-
-    parts.push(`<a href="${base}domain_${d.id}.html">`);
-    parts.push(hexPoly(cx, cy, R_OV));
-
-    const labelLines = wrapLines(d.label, LABEL_W, 13);
-    const descLines  = wrapLines(d.description || '', DESC_W, 9, 5);
-
-    const LLH = 17, DLH = 12, GAP = 5;
-    const totalH = labelLines.length*LLH + GAP + descLines.length*DLH;
-    let ty = cy - totalH/2 + LLH * 0.8;
-
-    parts.push(...textBlock(cx, ty, labelLines, LLH, 13, '#000000', 700));
-    ty += labelLines.length*LLH + GAP;
-    parts.push(...textBlock(cx, ty, descLines, DLH, 9, '#6b7280'));
-    parts.push(`</a>`);
-  }
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-width:${W}px;" role="img" aria-label="The contexts">\n${parts.join('\n')}\n</svg>`;
 }
 
 // ── A domain and its neighbors (for its context page) ─────────────────────
@@ -305,19 +245,6 @@ function useConfig(pkgConfig) {
     kernels:       pkgConfig.kernels,
     domains:       pkgConfig.domains || [],
   };
-}
-
-/**
- * The overview, every domain on the hex grid, each opening its context's
- * page; the home page draws it (hub.js).
- *
- * @param {Object} pkgConfig  enriched explorer config (from resolveConfig())
- * @param {string} base       the context pages' folder, from the page it's on
- * @returns {string} SVG
- */
-export function overviewSvg(pkgConfig, base) {
-  useConfig(pkgConfig);
-  return renderOverview(base);
 }
 
 /**

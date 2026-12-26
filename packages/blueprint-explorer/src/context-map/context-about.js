@@ -7,15 +7,17 @@
 
 import { typeDescription } from '@codeforamerica/blueprint-core';
 import { COLORS } from '../lib/theme.js';
-import { esc, firstSentence, titleCase } from '../lib/html.js';
+import { esc, firstSentence, registryPageHref, titleCase } from '../lib/html.js';
 import { renderMarkdown } from '../lib/markdown.js';
 import { existsSync } from 'node:fs';
 import yaml from 'js-yaml';
 import { join, posix } from 'node:path';
 import { fileNameOf, ownFiles, sourceLink } from '../lib/paths.js';
 import { parseDataModel } from '../lib/field-inventory.js';
-import { loadRegistries, registryPage } from '../lib/registries.js';
+import { loadRegistries } from '../lib/registries.js';
 import { POINTER } from '../lib/hidden-sections.js';
+import { allHidden } from '../lib/api-pages.js';
+import { hiddenResources } from '../lib/config.js';
 import { NEEDS_ENVIRONMENTS } from '../lib/environment-script.js';
 import { toursAbout } from '../try-it/build.js';
 import { demoPackages, demoPage } from '../playground/build.js';
@@ -26,11 +28,14 @@ import { demoPackages, demoPage } from '../playground/build.js';
  * @param {object} opts
  * @param {string} [opts.contentDir] - The site, with its data dictionaries built, which the records link into
  * @param {import('@codeforamerica/blueprint-core').Doc[]} opts.docs - The build
+ * @param {object} [opts.config] - The site's settings, which may hide resources (domains.NAME.resources)
  * @param {string} opts.domain - As the documents name it, such as `decision-support`
  * @returns {{ about: string, needs: string, adds: string, files: string }} HTML for the overview's sections; empty when it has none
  */
-export function contextAbout({ contentDir, docs, domain }) {
-  const apis = docs.filter((doc) => doc.type === 'openapi' && (doc.content?.info?.['x-domain'] ?? doc.domain) === domain);
+export function contextAbout({ contentDir, docs, config = {}, domain }) {
+  // Its APIs, but one whose resources the settings all hide.
+  const hidden = hiddenResources(config);
+  const apis = docs.filter((doc) => doc.type === 'openapi' && (doc.content?.info?.['x-domain'] ?? doc.domain) === domain && !allHidden(doc, hidden));
 
   // The APIs its packages wrote: not one a generator made from another
   // contract, such as a rules API, whose description says how it was made,
@@ -44,7 +49,7 @@ export function contextAbout({ contentDir, docs, domain }) {
     const { title, description } = doc.content.info;
     return described.length === 1
       ? `<div>${renderMarkdown(description)}</div>`
-      : `<div style="margin-bottom:1rem;"><h3 style="font-size:0.875rem;font-weight:800;color:${COLORS.darkBlue};margin-bottom:0.25rem;">${esc(title ?? fileNameOf(doc.relativePath))}</h3>${renderMarkdown(description)}</div>`;
+      : `<div style="margin-bottom:1rem;"><h3 style="font-size:var(--text);font-weight:800;color:${COLORS.heading};margin-bottom:0.25rem;">${esc(title ?? fileNameOf(doc.relativePath))}</h3>${renderMarkdown(description)}</div>`;
   }).join('');
 
   // The scenarios that call its APIs.
@@ -55,7 +60,7 @@ export function contextAbout({ contentDir, docs, domain }) {
     ? ` <a ${POINTER} ${NEEDS_ENVIRONMENTS} href="../playground/${demoPage(domain)}">Try it live in the playground</a>`
     : '';
   const seeIt = scenarios.length || tryLive
-    ? `<p style="margin:.5rem 0 0;font-size:14px;">${scenarios.length ? `<span ${POINTER} ${NEEDS_ENVIRONMENTS}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
+    ? `<p style="margin:.5rem 0 0;font-size:var(--text);">${scenarios.length ? `<span ${POINTER} ${NEEDS_ENVIRONMENTS}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
     : '';
 
   const held = records(contentDir, domain, written);
@@ -104,23 +109,23 @@ function needs(docs, domain, owners) {
     if (!schema?.properties) return '';
     const given = set?.content?.packages?.[name];
     const shown = yaml.dump({ packages: { [name]: given ?? {} } }, { lineWidth: -1 });
-    return `<p style="margin:0;font-size:14px;">Settings, which each project using the package chooses for itself, so they're in the project's ${file}, not the package's:</p>`
-      + `<pre style="margin:.4rem 0 .5rem;padding:.5rem .75rem;background:${COLORS.sandMid};border:1px solid ${COLORS.sandDark};border-radius:4px;font-size:12px;overflow-x:auto;"><code style="background:none;border:none;padding:0;">${esc(shown)}</code></pre>`
+    return `<p style="margin:0;font-size:var(--text);">Settings, which each project using the package chooses for itself, so they're in the project's ${file}, not the package's:</p>`
+      + `<pre style="margin:.4rem 0 .5rem;padding:.5rem .75rem;background:${COLORS.sandMid};border:1px solid ${COLORS.sandDark};border-radius:4px;font-size:var(--text-xs);overflow-x:auto;"><code style="background:none;border:none;padding:0;">${esc(shown)}</code></pre>`
       + list(Object.entries(schema.properties).map(([key, property]) => setting(key, property)));
   }).join('');
 
   const lists = [...loadRegistries(docs)]
     .filter(([, registry]) => registry.domain === domain
       && registry.files.some((file) => owners.has(file.package) && !Object.keys(file.content.entries ?? {}).length))
-    .map(([key, registry]) => {
+    .map(([, registry]) => {
       const description = registry.files.find((file) => owners.has(file.package) && file.content.description)?.content.description;
       const added = [...registry.entries.keys()].map((id) => `<code>${esc(id)}</code> from ${who(registry.addedBy.get(id))}`);
-      return `<li><a href="../annotations-explorer/${registryPage(key)}">${esc(registry.type)}</a>${description ? `: ${esc(description.trim())}` : ''}<br>Added: ${added.length ? added.join(', ') : 'nothing yet'}</li>`;
+      return `<li><a href="${esc(registryPageHref(registry.type, registry.domain))}">${esc(registry.type)}</a>${description ? `: ${esc(description.trim())}` : ''}<br>Added: ${added.length ? added.join(', ') : 'nothing yet'}</li>`;
     });
 
   return [
     settings,
-    lists.length ? `<p style="margin:0;font-size:14px;">Registries it leaves empty for others to fill, and what's been added:</p>${list(lists)}` : '',
+    lists.length ? `<p style="margin:0;font-size:var(--text);">Registries it leaves empty for others to fill, and what's been added:</p>${list(lists)}` : '',
   ].join('');
 }
 
@@ -128,7 +133,7 @@ function needs(docs, domain, owners) {
 const setOf = (docs) => docs.find((doc) => doc.type === 'package' && doc.relativePath === 'blueprint.yaml');
 
 /** A list, as the overview's sections show them. */
-const list = (items) => `<ul style="padding-left:1.25rem;margin:.25rem 0 .75rem;font-size:14px;line-height:1.7;">${items.join('')}</ul>`;
+const list = (items) => `<ul style="padding-left:1.25rem;margin:.25rem 0 .75rem;font-size:var(--text);line-height:1.7;">${items.join('')}</ul>`;
 
 /** When a generator runs, in words, by its phase (core's blueprint-schema.yaml). */
 const PHASES = {
@@ -171,9 +176,9 @@ function adds(docs, domain, owners) {
     generators.push(...(declared.generators ?? []).map((entry) => `<li>${runs(entry)}, ${esc(PHASES[entry.phase] ?? entry.phase)}${entry.description ? `: ${esc(entry.description)}` : ''}</li>`));
   }
   return [
-    types.length ? `<p style="margin:0;font-size:14px;">Contract types, each a schema that other files follow:</p>${list(types)}` : '',
-    validators.length ? `<p style="margin:0;font-size:14px;">Validators, which run checks the schemas can't:</p>${list(validators)}` : '',
-    generators.length ? `<p style="margin:0;font-size:14px;">Generators, which add contracts or files to the build:</p>${list(generators)}` : '',
+    types.length ? `<p style="margin:0;font-size:var(--text);">Contract types, each a schema that other files follow:</p>${list(types)}` : '',
+    validators.length ? `<p style="margin:0;font-size:var(--text);">Validators, which run checks the schemas can't:</p>${list(validators)}` : '',
+    generators.length ? `<p style="margin:0;font-size:var(--text);">Generators, which add contracts or files to the build:</p>${list(generators)}` : '',
   ].join('');
 }
 
@@ -272,7 +277,7 @@ function fileTree({ name, root, files }) {
       const shown = esc(label).replace(/-/g, '-<wbr>');
       return [`<tr id="${fileAnchor(name, value)}"><td class="ctx-file" ${indent}>${href ? `<a href="${esc(href)}">${shown}</a>` : shown}</td><td class="ctx-about">${esc(about)}</td></tr>`];
     });
-  return `<p style="margin:0 0 .25rem;font-size:14px;">The package <code>${esc(name)}</code>${root ? `, in ${esc(root)}` : ''}:</p><table class="ctx-tree">${rows(tree, 0).join('')}</table>`;
+  return `<p style="margin:0 0 .25rem;font-size:var(--text);">The package <code>${esc(name)}</code>${root ? `, in ${esc(root)}` : ''}:</p><table class="ctx-tree">${rows(tree, 0).join('')}</table>`;
 }
 
 /**
@@ -292,5 +297,5 @@ function records(contentDir, domain, apis) {
   const link = (name) => sections.has(name)
     ? `<a href="../data-dictionaries/${esc(domain)}.html#sec-${esc(name)}">${esc(name)}</a>`
     : esc(name);
-  return `<p style="margin:.5rem 0 0;font-size:14px;">Resources: ${names.map(link).join(', ')}.</p>`;
+  return `<p style="margin:.5rem 0 0;font-size:var(--text);">Resources: ${names.map(link).join(', ')}.</p>`;
 }

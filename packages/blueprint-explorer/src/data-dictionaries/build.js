@@ -20,6 +20,7 @@ import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
 import { esc as h, titleCase, titleBand, groupedMenu, annotationRows, ANNOTATION_CSS } from '../lib/html.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
+import { PLATFORM } from '../context-map/resolve-config.js';
 import { parseDataModel } from '../lib/field-inventory.js';
 import { generateFromDocs as generateFieldInventory } from './generate-field-inventory.mjs';
 
@@ -188,7 +189,7 @@ const FIELD_CSS = `
   --red-light:   ${COLORS.lightRed};
 }
 .csv-btn {
-  font-size: 0.78rem; padding: 0.25rem 0.65rem;
+  font-size: var(--text-sm); padding: 0.25rem 0.65rem;
   border: 1px solid ${COLORS.midBlue}; border-radius: 4px;
   background: ${COLORS.white}; color: ${COLORS.darkBlue}; cursor: pointer; white-space: nowrap;
 }
@@ -208,22 +209,22 @@ const FIELD_CSS = `
 }
 .card.hidden { display: none; }
 .card-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; background: var(--lb-light); }
-.field-path { font-size: 0.82rem; font-weight: 600; color: var(--blue-dark); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.field-path { font-size: var(--text-sm); font-weight: 600; color: var(--blue-dark); flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .type-badge {
-  flex-shrink: 0; font-size: 0.65rem; font-weight: 600;
+  flex-shrink: 0; font-size: var(--text-xs); font-weight: 600;
   background: var(--blue-light); color: var(--blue-dark);
   border-radius: 4px; padding: 0.1rem 0.4rem; text-transform: uppercase; letter-spacing: 0.03em;
 }
 .rel-badge {
-  flex-shrink: 0; font-size: 0.65rem; font-weight: 600;
+  flex-shrink: 0; font-size: var(--text-xs); font-weight: 600;
   background: var(--green-light); color: var(--green-dark);
   border-radius: 4px; padding: 0.1rem 0.4rem; letter-spacing: 0.02em;
 }
-.applies-expr { font-size: 0.72rem; background: var(--yellow-light); border-radius: 3px; padding: 0.05rem 0.4rem; color: #5a4000; }
+.applies-expr { font-size: var(--text-xs); background: var(--yellow-light); border-radius: 3px; padding: 0.05rem 0.4rem; color: #5a4000; }
 .card-body { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
-.ann-modeling { font-size: 0.75rem; color: #555; line-height: 1.5; margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
+.ann-modeling { font-size: var(--text-xs); color: #555; line-height: 1.5; margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
 .ann-modeling .ann-label { flex-shrink: 0; }
-.badge { font-size: 0.65rem; font-weight: 600; border-radius: 3px; padding: 0.1rem 0.35rem; letter-spacing: 0.03em; background: #e8e8e8; color: #444; }
+.badge { font-size: var(--text-xs); font-weight: 600; border-radius: 3px; padding: 0.1rem 0.35rem; letter-spacing: 0.03em; background: #e8e8e8; color: #444; }
 ${ANNOTATION_CSS}
 @keyframes field-highlight {
   0%   { background: #fef9c3; border-left-color: #ca8a04; }
@@ -235,8 +236,8 @@ ${ANNOTATION_CSS}
 const INDEX_CSS = `
 .index-layout { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
 .index-header { margin-bottom: 2.5rem; }
-.index-header h1 { font-size: 2rem; font-weight: 700; color: ${COLORS.darkBlue}; margin-bottom: 0.5rem; }
-.index-sub { color: #555; font-size: 0.9rem; max-width: 560px; line-height: 1.5; }
+.index-header h1 { font-size: 2rem; font-weight: 700; color: ${COLORS.heading}; margin-bottom: 0.5rem; }
+.index-sub { color: #555; font-size: var(--text); max-width: 560px; line-height: 1.5; }
 .domain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
 .domain-card {
   display: block; text-decoration: none; background: #fff;
@@ -244,8 +245,8 @@ const INDEX_CSS = `
   cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s;
 }
 .domain-card:hover { border-color: ${COLORS.midBlue}; box-shadow: 0 2px 8px rgba(86,80,190,0.12); }
-.domain-card-title { font-size: 1rem; font-weight: 700; color: ${COLORS.darkBlue}; margin-bottom: 0.3rem; }
-.domain-card-meta { font-size: 0.75rem; color: #888; }
+.domain-card-title { font-size: 1rem; font-weight: 700; color: ${COLORS.heading}; margin-bottom: 0.3rem; }
+.domain-card-meta { font-size: var(--text-xs); color: #888; }
 `;
 
 // ── Domain page JS: CSV export ────────────────────────────────────────────────
@@ -352,7 +353,7 @@ function buildIndexPage(domains) {
       <tbody>${rows}</tbody></table></div>`,
     navWidth: 240,
     navSearch: true,
-    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
+    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: var(--text); line-height: 1.5; }`,
   });
 }
 
@@ -420,8 +421,9 @@ function main() {
     console.error(`  Written: ${d.domain}.html`);
   }
   // A site with one context has no index across contexts: its Data
-  // dictionary tab is the list, as for the APIs page.
-  if (domains.length > 1) {
+  // dictionary tab is the list, as for the APIs page. The platform, the
+  // framework's domain in every set, isn't counted.
+  if (domains.filter((d) => d.domain !== PLATFORM).length > 1) {
     writeFileSync(resolve(outputDir, 'index.html'), buildIndexPage(domains), 'utf8');
     console.error('  Written: index.html');
   }

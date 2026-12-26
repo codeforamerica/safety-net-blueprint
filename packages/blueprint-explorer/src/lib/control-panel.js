@@ -63,32 +63,27 @@ const resetOnReload = (root) => `
  * Try it and what it runs, for a page `root` away from the explorer's top:
  * '' for index.html, '../' for a page in a folder.
  *
- * A page that sends to the mock has a Try it button in each operation, where
- * its form is, as Swagger UI and Redocly put it; pressing one docks the
- * control panel beside the page (try-it/control-panel.js), which narrows to
- * make room, and the panel's Close turns it off. Any other page, such as a
- * ruleset's, has one switch in the top bar, and only marks itself as tried
- * (`data-try-it`), which its own script follows. Whether it's on is stored in
- * sessionStorage, so it holds for every page in the browser tab.
+ * A page that sends to the mock has each operation ready to send, its form
+ * beside its docs, as Stripe and ReadMe do: Try it is on from the start, with
+ * nothing to turn on, once the site has somewhere to send to. The Activity
+ * panel opens only from the link under an answer (try-it/control-panel.js).
+ * Any other page, such as a ruleset's, has one switch in the top bar, and only
+ * marks itself as tried (`data-try-it`), which its own script follows. Whether
+ * that's on is stored in sessionStorage, so it holds for every page in the
+ * browser tab.
  *
  * @param {string} root
  * @param {boolean} panel - Whether the page sends to the mock, so has the control panel
  */
 const launcher = (root, panel) => `
 <style>
-  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-sans);
+  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 var(--text-xs) var(--font-sans);
     color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
   #try-it-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; transition: background .15s; }
   #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
   #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
   #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
   #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: var(--color-primary); }
-  .op-try { display: block; margin: 0 0 .6rem auto; font: 600 12px var(--font-sans); color: #fff; background: var(--color-secondary);
-    border: 0; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
-  html[data-try-it="on"] .op-try { display: none; }
-${panel ? `  html[data-try-it="on"] body { padding-right: var(--mock-panel-width, 30rem); }
-  /* Narrow, the panel docks along the bottom instead, as developer tools do. */
-  @media (max-width: 1200px) { html[data-try-it="on"] body { padding-right: 0; padding-bottom: var(--mock-panel-height, 40vh); } }` : ''}
 </style>
 <script>
 (() => {
@@ -108,20 +103,10 @@ ${panel ? `  html[data-try-it="on"] body { padding-right: var(--mock-panel-width
     return load(new URL('mock/mock.js', root).href);
   };
 
-  // A page that sends to the mock has Try it on each operation, as Swagger UI
-  // and Redocly do, where its form is; any other, one switch in the top bar.
+  // A page that sends to the mock has no switch: its operations are ready to
+  // send. Any other has one, in the top bar.
   let toggle = null;
-  const tryButtons = [];
-  if (${panel}) {
-    for (const side of document.querySelectorAll('[data-try-op] .op-side')) {
-      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'op-try', textContent: 'Try it' });
-      button.title = 'Send this request to the mock running in this page';
-      button.setAttribute('aria-controls', 'mock-panel');
-      button.onclick = () => turn(true);
-      side.prepend(button);
-      tryButtons.push(button);
-    }
-  } else {
+  if (!${panel}) {
     toggle = document.createElement('button');
     toggle.id = 'try-it-switch';
     toggle.type = 'button';
@@ -138,21 +123,21 @@ ${panel ? `  html[data-try-it="on"] body { padding-right: var(--mock-panel-width
     toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to edit the inputs';
   };
   const turn = (on) => {
-    remember(on);
+    // Only the switch's choice is kept for the tab; a page that sends is always on.
+    if (!${panel}) remember(on);
     show(on);
     // In the environment the reader picked, as released (try-it/environments.js).
-    ${panel ? 'return ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(on, site));' : '// No mock here: the page follows data-try-it itself.'}
+    // The forms only: the Activity panel opens from the "see it" link under an answer.
+    ${panel ? 'return ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(on, site, { panel: false }));' : '// No mock here: the page follows data-try-it itself.'}
   };
   if (toggle) toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
-  // The panel's own Close turns it off.
-  addEventListener('try-it', (event) => { remember(event.detail.on); show(event.detail.on); });
-  show(stored());
+  show(${panel} ? false : stored());
   // Wait until every script on the page has run: environments.js, which lists
   // the environments, comes after this one. A site with none, the
   // documentation alone, has nothing to try, so Try it goes.
   const settle = () => {
-    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle?.remove(); for (const button of tryButtons) button.remove(); return; }
-    if (stored()) turn(true);
+    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle?.remove(); return; }
+    if (${panel} || stored()) turn(true);
   };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });
   else settle();
@@ -176,7 +161,9 @@ const signInReturn = `<!doctype html>
 <script>
 // The provider sent the visitor here, with a token or a code after # or ?.
 // The page that opened this window finishes signing in (try-it/sign-in.js).
-if (window.opener) window.opener.postMessage({ blueprintSignIn: { hash: location.hash.slice(1), search: location.search.slice(1) } }, '*');
+// Only a page of this site gets it: any site can open this page, and a code
+// handed to another site could be traded for the visitor's token.
+if (window.opener) window.opener.postMessage({ blueprintSignIn: { hash: location.hash.slice(1), search: location.search.slice(1) } }, '/');
 window.close();
 </script>
 </body></html>

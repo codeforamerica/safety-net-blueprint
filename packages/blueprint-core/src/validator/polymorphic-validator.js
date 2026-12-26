@@ -21,6 +21,7 @@
  */
 
 import { typeResource } from '../contract-types.js';
+import { valueList } from '../schema-values.js';
 
 /** Follow a ref within the same document. */
 function local(content, schema) {
@@ -113,7 +114,7 @@ export function polymorphicReferenceErrors({ docs }) {
         report(doc, 'polymorphic-type-field', `${field} is Polymorphic, so it names the field beside it that says its type: x-relationship.discriminator.propertyName${typeField ? ` (${typeField} isn't one)` : ''}.`, at);
         continue;
       }
-      const values = local(doc.content, properties[typeField])?.enum;
+      const values = valueList(local(doc.content, properties[typeField]));
       if (!Array.isArray(values) || values.length === 0) {
         written ??= alwaysWritten(doc.content);
         const required = written.has(holder) && (holder.required ?? []).includes(typeField);

@@ -12,11 +12,16 @@
  * same page offering only those, for the context's Scenarios tab.
  */
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { fileNameOf, sourceLink } from '../lib/paths.js';
-import { breadcrumb } from '../lib/html.js';
+import { breadcrumb, SITE_BAR, titleCase } from '../lib/html.js';
+import { apiPageIndex, eventPages } from '../lib/api-pages.js';
+import { eventsOf } from '../lib/events.js';
+import { docOf } from '../lib/site-menu.js';
+import { sectionSettings } from '../lib/config.js';
+import { MENU_STYLE } from '../lib/layout.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -40,19 +45,29 @@ export function build({ contentDir, docs, config }) {
     const link = sourceLink(doc);
     return link ? [[doc.relativePath, link]] : [];
   }));
-  // The API reference pages built before this one, so a step can link to its
-  // operation's page only when there is one.
-  const apiDir = join(contentDir, 'api-reference');
-  const apiPages = existsSync(apiDir)
-    ? readdirSync(apiDir).filter((name) => name.endsWith('.html') && name !== 'index.html').map((name) => name.slice(0, -'.html'.length))
-    : [];
+  // Each operation's API reference page, `domain method path` → page, so a
+  // step can link to its operation's page, when the site built them.
+  const apiPages = existsSync(join(contentDir, 'api-reference'))
+    ? Object.fromEntries(apiPageIndex(docs.filter((doc) => doc.type === 'openapi')))
+    : {};
+  // Each event's row in the API reference, by its type, for a step that
+  // sends or receives one; and each domain's doc, for a scenario about it.
+  const eventPageOf = eventPages(docs.filter((doc) => doc.type === 'openapi'));
+  const eventPagesByType = existsSync(join(contentDir, 'api-reference'))
+    ? Object.fromEntries([...eventsOf(docs.filter((doc) => doc.type === 'asyncapi')).keys()]
+      .map((type) => [type, eventPageOf(type)]).filter(([, page]) => page).map(([type, page]) => [type, `../api-reference/${page}`]))
+    : {};
+  const docsPages = Object.fromEntries([...new Set(docs.map((doc) => doc.domain).filter(Boolean))].flatMap((domain) =>
+    docOf(contentDir, domain).map(({ page }) => [domain, { label: `${titleCase(domain)} docs`, href: `../${page}` }])));
   // The same way back to the explorer every other page has.
   const crumbs = breadcrumb([{ label: 'Scenarios' }]);
   const template = readFileSync(join(__dirname, 'page.html'), 'utf8');
   // The page, offering every scenario or only those named (`only`).
   const page = (only = null) => {
-    const pageConfig = JSON.stringify({ sourceLinks, firstTour: only ? only[0] : config.first_tour ?? null, apiPages, only });
-    return template.replace('<body>', () => `<body>\n${crumbs}`).replace(
+    const pageConfig = JSON.stringify({ sourceLinks, firstTour: only ? only[0] : sectionSettings(config, 'scenarios').first ?? null, apiPages, eventPages: eventPagesByType, docsPages, only });
+    // The bar across the top, and the breadcrumbs at the top of the page's column, as every page has them (layout.js).
+    return template.replace('</style>', () => `${MENU_STYLE}\n</style>`).replace('<body>', () => `<body>\n${SITE_BAR}`)
+      .replace('<header id="masthead">', () => `<header id="masthead">${crumbs.replace(SITE_BAR, '')}`).replace(
       '<script type="module">',
       () => `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
         '<script src="../mock/mock.js"></script>\n<script type="module">',

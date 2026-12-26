@@ -22,7 +22,7 @@ import { buildMock } from '../../src/try-it/build-mock.js';
 import { discover, load } from '@codeforamerica/blueprint-core';
 import { buildBrowser } from '../../scripts/build-browser.js';
 import { noticeProblems } from '../../../../scripts/third-party-notices.js';
-import { SITE_TABS } from '../../src/lib/html.js';
+import { SITE_BAR } from '../../src/lib/html.js';
 import { buildDir, explorerDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -33,7 +33,7 @@ const configOf = (html) => JSON.parse(html.match(/<script type="application\/jso
 const built = await (async () => {
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
   const config = {
-    first_tour: 'scenarios/framework-features.arazzo.yaml',
+    sections: { scenarios: { first: 'scenarios/framework-features.arazzo.yaml' } },
   };
   // The mock, which a portal's site has for every page that runs it, then the page.
   buildMock({ contentDir });
@@ -78,7 +78,7 @@ test('mock/mock.js defines the BlueprintMock global', () => {
 
 test("the page links each contract file to where it is in its package's repository, and opens on its first tour", () => {
   const { sourceLinks, ...rest } = configOf(built.html);
-  assert.deepEqual(rest, { firstTour: 'scenarios/framework-features.arazzo.yaml', apiPages: [], only: null });
+  assert.deepEqual(rest, { firstTour: 'scenarios/framework-features.arazzo.yaml', apiPages: {}, eventPages: {}, docsPages: {}, only: null });
   const repository = 'https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD';
   assert.equal(sourceLinks['packages/@codeforamerica/blueprint-harness-intake/intake-state-machine.yaml'],
     `${repository}/packages/blueprint-harness/packages/intake/contracts/intake-state-machine.yaml`, "a package's file, in its own folder");
@@ -96,13 +96,17 @@ test("a context's page offers only the scenarios that call its APIs, opening on 
   assert.ok(!existsSync(join(built.dir, 'intake.html')));
 });
 
-test('the page knows which API reference pages were built, for steps to link to', () => {
+test("the page knows each operation's and each event's place in the API reference, when it was built, for steps to link to", () => {
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
   mkdirSync(join(contentDir, 'api-reference'));
-  for (const name of ['index.html', 'intake.html', 'intake-rules.html']) writeFileSync(join(contentDir, 'api-reference', name), '');
   build({ contentDir, docs: discover(specDir).map(load), config: {} });
   const { apiPages } = configOf(readFileSync(join(contentDir, 'scenarios', 'index.html'), 'utf8'));
-  assert.deepEqual(apiPages.sort(), ['intake', 'intake-rules'], 'every page but the index');
+  // Its resource's page, named for its domain and its tag.
+  assert.equal(apiPages['transcription post /sessions/{sessionId}/start'], 'transcription-transcription-sessions');
+  assert.equal(apiPages['transcription get /transcripts'], 'transcription-transcripts');
+  // An event's row, on the page of the record it's about.
+  const { eventPages } = configOf(readFileSync(join(contentDir, 'scenarios', 'index.html'), 'utf8'));
+  assert.equal(eventPages['transcription.session.connected'], '../api-reference/transcription-transcription-sessions.html#event-transcription.session.connected');
 });
 
 test('the bundle carries the notices of every third-party package inside it', async () => {
@@ -118,5 +122,5 @@ test('the bundle carries the notices of every third-party package inside it', as
 });
 
 test('the page has the bar across the top, as every other page does', () => {
-  assert.ok(built.html.includes(`<body>\n${SITE_TABS}`));
+  assert.ok(built.html.includes(`<body>\n${SITE_BAR}`));
 });

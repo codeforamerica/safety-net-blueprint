@@ -23,22 +23,18 @@ import { join } from 'path';
 import { buildEventIndex } from './contract-nav.js';
 import { eventsOf, stateMachinesOf } from './lib/events.js';
 import { COLORS } from './lib/theme.js';
-import { esc as h, titleCase, groupedMenu, subscriptionAnchor, titleBand } from './lib/html.js';
-import { eventSenders, pathLabel } from './lib/event-senders.js';
+import { esc as h, titleCase, groupedMenu, titleBand } from './lib/html.js';
+import { eventAnchor, recordPages } from './lib/api-pages.js';
+import { eventSenders, externalSendersOf, pathLabel } from './lib/event-senders.js';
 import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
 import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
 import { fileNameOf, sourceLink } from './lib/paths.js';
-import { domainsFromContracts } from './context-map/resolve-config.js';
-
-const SM_DOCS = '../state-machine-docs';
+import { ownDomains } from './context-map/resolve-config.js';
 
 const link = (href, label) => `<a href="${h(href)}">${label}</a>`;
 const labeled = (kind, html) => `<span class="who-kind">${kind}:</span> ${html}`;
-/** A machine subscribed to an event, linked to its subscription row. */
-const subscriberLink = (type) => (sub) => labeled('State machine',
-  link(`${SM_DOCS}/${sub.domain}.html#${subscriptionAnchor(sub.object, type)}`, pathLabel(titleCase(sub.domain), sub.object)));
-const none = '<span style="color:#999;font-size:11px;">none</span>';
+const none = '<span style="color:#999;font-size:var(--text-xs);">none</span>';
 
 /**
  * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
@@ -56,23 +52,14 @@ const eventIndex = buildEventIndex(stateMachinesOf(docs));
 const asyncapis = docs.filter((doc) => doc.type === 'asyncapi');
 const events = eventsOf(asyncapis);
 
-/**
- * The events something outside the contracts sends, such as a running
- * adapter: an AsyncAPI document marked external whose send operations name
- * another document's event channels. Event type → the sender's title.
- */
-const externalSenders = new Map();
-for (const doc of asyncapis) {
-  const content = doc.content ?? {};
-  if (content['x-relationship']?.type !== 'external') continue;
-  for (const operation of Object.values(content.operations ?? {})) {
-    if (operation?.action !== 'send') continue;
-    const key = String(operation.channel?.$ref ?? '').split('/').pop();
-    const ref = String(content.channels?.[key]?.$ref ?? '');
-    const type = ref.includes('#/channels/') ? ref.slice(ref.indexOf('#/channels/') + '#/channels/'.length).replace(/~1/g, '/').replace(/~0/g, '~') : null;
-    if (type) externalSenders.set(type, { title: content.info?.title ?? doc.relativePath, file: doc.relativePath });
-  }
-}
+const externalSenders = externalSendersOf(asyncapis);
+// A record whose state machine receives an event, linked to the event's row on its page.
+const recordPageOf = recordPages(docs.filter((doc) => doc.type === 'openapi'));
+const subscriberLink = (type) => (sub) => {
+  const page = recordPageOf(sub.domain, sub.object);
+  const label = pathLabel(titleCase(sub.domain), sub.object);
+  return labeled('Received by', page ? link(`../api-reference/${page}.html#${eventAnchor(type)}`, label) : label);
+};
 
 const senderOf = eventSenders(eventIndex, docs.filter((doc) => doc.type === 'openapi'));
 
@@ -131,7 +118,7 @@ const indexRows = domains.map((domain) => `<tbody>${[
 ].join('')}</tbody>`).join('');
 
 // A site with one context has no index across contexts: its Events tab is the list.
-if (domainsFromContracts(docs).length > 1) {
+if (ownDomains(docs).length > 1) {
 writeFileSync(join(outputDir, 'index.html'), twoColumnPage({
   title: `${projectName} — Events`,
   breadcrumbs: [],
@@ -145,7 +132,7 @@ writeFileSync(join(outputDir, 'index.html'), twoColumnPage({
       ${indexRows}</table></div>`,
   navWidth: 240,
   navSearch: true,
-  extraStyle: `${CONTENT_STYLE}\n    #content { font-size: 14px; line-height: 1.5; }`,
+  extraStyle: `${CONTENT_STYLE}\n    #content { font-size: var(--text); line-height: 1.5; }`,
 }), 'utf8');
 console.error('  wrote event-catalog/index.html');
 }
@@ -168,7 +155,7 @@ for (const domain of domains) {
     return `<div id="event-${h(event.type)}" class="content-item op-post" style="border:1px solid ${COLORS.sandDark};border-radius:6px;margin-bottom:6px;overflow:hidden;">
   <details>
     <summary class="op-row" style="display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;list-style:none;user-select:none;">
-      <span style="font-size:10px;color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
+      <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">${h(event.type)}</code>
         ${event.summary ? `<span class="op-name">${h(event.summary)}</span>` : ''}
@@ -202,8 +189,8 @@ for (const domain of domains) {
     extraStyle: `${OPERATION_STYLE}
   .op-docs a { color: ${COLORS.midBlue}; text-decoration: none; }
   .op-docs .who-kind { color: ${COLORS.textLight}; }
-  .op-docs .how { margin-top: 4px; font-size: 12px; color: ${COLORS.textLight}; }
-  .event-example { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e8e6ff; border-radius: 6px; font-size: 11.5px; overflow: auto; max-height: 28rem; }
+  .op-docs .how { margin-top: 4px; font-size: var(--text-xs); color: ${COLORS.textLight}; }
+  .event-example { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e8e6ff; border-radius: 6px; font-size: var(--text-xs); overflow: auto; max-height: 28rem; }
   .op-docs a:hover { text-decoration: underline; }`,
   });
   const withNav = page.replace('</body>', () => `<script>${OPERATION_SCRIPT}</script>\n</body>`);

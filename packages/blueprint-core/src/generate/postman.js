@@ -16,6 +16,7 @@ import { extractDomain, fileNameOf } from '../contract-types.js';
 import { buildExamples } from '../examples.js';
 import { readConfigs } from '../contract-readers.js';
 import { resolveRef } from '../ref-lookup.js';
+import { valueList } from '../schema-values.js';
 
 /**
  * The set's state machine documents, for the duration of one build.
@@ -751,7 +752,7 @@ function generateListRequests(apiMetadata, endpoint, examples) {
     }
 
     // Add filter example
-    const filterValue = param.schema?.enum?.[0] || 'example';
+    const filterValue = valueList(param.schema)?.[0] || 'example';
     requests.push({
       name: `Filter by ${param.name}`,
       request: createRequest('GET', {

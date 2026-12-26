@@ -43,6 +43,19 @@ test('an environment whose portal settings name an OAuth client brings the page 
   assert.ok(existsSync(join(out, 'sign-in-return.html')));
 });
 
+test("the page the popup returns to hands the provider's answer only to the site's own pages", async () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'portal-')), 'portal');
+  await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-browser-hybrid')], out }));
+  const script = readFileSync(join(out, 'sign-in-return.html'), 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+  const sent = [];
+  // Opened by any page: it sends only to its own origin, which postMessage's '/' means.
+  vm.runInNewContext(script, {
+    location: { hash: '#code=secret', search: '' },
+    window: { opener: { postMessage: (message, target) => sent.push({ message, target }) }, close() {} },
+  });
+  assert.deepEqual(sent.map(({ target }) => target), ['/']);
+});
+
 test("a release of another build is refused, since its contracts aren't the site's", async () => {
   const other = join(mkdtempSync(join(tmpdir(), 'portal-')), 'dev-localhost');
   cpSync(release('dev-localhost'), other, { recursive: true });

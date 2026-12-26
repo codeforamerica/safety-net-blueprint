@@ -84,13 +84,13 @@ function notice({ type, label, html }) {
 }
 
 const STYLE = `
-  #environment-picker, #environment-sign-in button { font: 600 12px var(--font-sans); color: #fff; background: var(--color-primary);
+  #environment-picker, #environment-sign-in button { font: 600 var(--text-xs) var(--font-sans); color: #fff; background: var(--color-primary);
     border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 2px 6px; cursor: pointer; }
-  #environment-sign-in { display: inline-flex; align-items: center; gap: 8px; font: 12px var(--font-sans); }
+  #environment-sign-in { display: inline-flex; align-items: center; gap: 8px; font: var(--text-xs) var(--font-sans); }
   #environment-sign-in .who { color: var(--color-secondary-light); }
   #environment-sign-in button:disabled { opacity: .5; cursor: default; }
-  .site-notice { padding: .45rem 1rem; font: 14px var(--font-sans); color: var(--color-base); }
-  .site-notice strong { display: inline-block; margin-right: .6rem; padding: 0 .45rem; border-radius: 3px; font-size: 12px;
+  .site-notice { padding: .45rem 1rem; font: var(--text) var(--font-sans); color: var(--color-base); }
+  .site-notice strong { display: inline-block; margin-right: .6rem; padding: 0 .45rem; border-radius: 3px; font-size: var(--text-xs);
     text-transform: uppercase; letter-spacing: .03em; color: #fff; }
   .site-notice[data-type="info"] { background: var(--color-info-lighter); border-bottom: 2px solid var(--color-info); }
   .site-notice[data-type="info"] strong { background: var(--color-info); }

@@ -13,7 +13,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join, sep } from 'path';
 import { Marked } from 'marked';
-import { CONTENT_STYLE, singleColumnPage } from './layout.js';
+import { CONTENT_STYLE, twoColumnPage } from './layout.js';
 import { COLORS } from './theme.js';
 
 // Markdown read as a whole page, not a field's description, so the full
@@ -22,15 +22,15 @@ import { COLORS } from './theme.js';
 // explorer's other pages have them. The site's own pages and packages' docs
 // (package-docs.js) both use it.
 export const PROSE_STYLE = `
-  .prose { font-size: 14px; line-height: 1.65; max-width: 860px; }
-  .prose h1 { font-size: 1.5rem; font-weight: 800; color: ${COLORS.darkBlue}; margin: 0 0 1rem; }
-  .prose h2 { font-size: 1.15rem; font-weight: 800; color: ${COLORS.darkBlue}; margin: 2rem 0 0.6rem; }
-  .prose h3 { font-size: 1rem; font-weight: 700; color: ${COLORS.darkBlue}; margin: 1.5rem 0 0.5rem; }
-  .prose h4 { font-size: 0.9rem; font-weight: 700; color: ${COLORS.darkBlue}; margin: 1.25rem 0 0.4rem; }
+  .prose { font-size: var(--text); line-height: 1.65; max-width: 860px; }
+  .prose h1 { font-size: 1.5rem; font-weight: 800; color: ${COLORS.heading}; margin: 0 0 1rem; }
+  .prose h2 { font-size: 1.15rem; font-weight: 800; color: ${COLORS.heading}; margin: 2rem 0 0.6rem; }
+  .prose h3 { font-size: 1rem; font-weight: 700; color: ${COLORS.heading}; margin: 1.5rem 0 0.5rem; }
+  .prose h4 { font-size: var(--text); font-weight: 700; color: ${COLORS.heading}; margin: 1.25rem 0 0.4rem; }
   .prose p, .prose ul, .prose ol, .prose table, .prose pre, .prose blockquote { margin: 0 0 1rem; }
   .prose ul, .prose ol { padding-left: 1.5rem; }
   .prose li { margin: 0.2rem 0; }
-  .prose pre { background: ${COLORS.sandMid}; border: 1px solid ${COLORS.sandDark}; border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: 12px; }
+  .prose pre { background: ${COLORS.sandMid}; border: 1px solid ${COLORS.sandDark}; border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: var(--text-xs); }
   .prose pre code { background: none; padding: 0; }
   .prose blockquote { border-left: 3px solid ${COLORS.sandDark}; padding: 0.25rem 1rem; color: ${COLORS.textLight}; }
   .prose table { width: auto; background: ${COLORS.white}; border: 1px solid ${COLORS.sandDark}; }
@@ -103,11 +103,16 @@ export function buildSitePages(contentDir, config) {
   for (const file of filesUnder(folder).filter((path) => path.endsWith('.md'))) {
     const markdown = readFileSync(file, 'utf8');
     const title = titleOf(markdown, file);
-    writeFileSync(file.replace(/\.md$/, '.html'), singleColumnPage({
+    const body = renderMarkdown(markdown);
+    writeFileSync(file.replace(/\.md$/, '.html'), twoColumnPage({
       title: `${projectName} — ${title}`,
       breadcrumbs: [{ label: title }],
-      bodyHtml: `<main class="site-page prose">${renderMarkdown(markdown)}</main>`,
-      extraStyle: `${CONTENT_STYLE}${PROSE_STYLE}\n  .site-page { margin: 0 auto; padding: 2rem 1.5rem 4rem; }`,
+      headerHtml: '',
+      // Its own menu: its sections, by their headings.
+      navHtml: [...body.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)]
+        .map(([, id, text]) => `<a class="nav-link" href="#${id}">${text}</a>`).join(''),
+      mainHtml: `<div class="site-page prose">${body}</div>`,
+      extraStyle: `${CONTENT_STYLE}${PROSE_STYLE}`,
     }));
   }
 }

@@ -8,20 +8,19 @@
  * removed when it loads.
  */
 
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { SECTIONS } from './lib/config.js';
+import { SECTIONS, folderOf, hiddenDomains, hiddenResources, hiddenSections } from './lib/config.js';
+import { resourcesOf } from './lib/api-pages.js';
+import { domainName } from './lib/names.js';
 import { pagesUnder, setRepository } from './lib/paths.js';
 import { packagesWithSettings, settingFiles } from './lib/package-settings.js';
 import { HIDDEN_SECTIONS_ID, unlinkHidden } from './lib/hidden-sections.js';
-import { addSiteTabs } from './lib/site-tabs.js';
-import { addContextTabs } from './lib/context-tabs.js';
+import { addSiteMenu, domainPages, pagesOfItems } from './lib/site-menu.js';
 import { domainsFromContracts } from './context-map/resolve-config.js';
-import { build as buildAnnotationsExplorer } from './annotations-explorer/build.js';
 import { build as buildContextMap } from './context-map/build.js';
 import { build as buildDataDictionaries } from './data-dictionaries/build.js';
-import { build as buildStateMachineDocs } from './state-machine-docs/build.js';
 import { build as buildRulesDocs } from './rules-docs/build.js';
 import { build as buildEventCatalog } from './event-catalog.js';
 import { build as buildApiReference } from './api-reference.js';
@@ -32,11 +31,72 @@ import { build as buildPackageDocs } from './package-docs.js';
 export const PORTAL_SECTIONS = ['scenarios', 'playground'];
 
 /**
+ * The resource pages the settings hide (domains.NAME.resources.NAME.hide),
+ * by their paths in the site.
+ *
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
+ * @param {object} config - The site's settings
+ * @returns {string[]}
+ * @throws {Error} When the settings name a domain the set doesn't have, or a resource its domain doesn't have
+ */
+function hiddenResourcePages(docs, config) {
+  const domains = domainsFromContracts(docs).map((context) => domainName(context.id));
+  const unknown = Object.keys(config.domains ?? {}).filter((name) => !domains.includes(name));
+  if (unknown.length) {
+    throw new Error(`The Explorer's settings name domain ${unknown.join(', ')} (domains), but the set has no such domain. Its domains: ${domains.join(', ')}.`);
+  }
+  const resources = resourcesOf(docs.filter((doc) => doc.type === 'openapi'));
+  return hiddenResources(config).map(([domain, name]) => {
+    const found = resources.find((resource) => resource.domain === domain && resource.name === name);
+    if (found) return `api-reference/${found.page}.html`;
+    const its = resources.filter((resource) => resource.domain === domain).map((resource) => resource.name);
+    throw new Error(`The Explorer's settings hide resource ${name} (domains.${domain}.resources), but ${domain} has no such resource. Its resources: ${its.join(', ') || 'none'}.`);
+  });
+}
+
+/**
+ * The pages, and lists beside them, that the sections name for a domain:
+ * `DOMAIN.html`, `DOMAIN.json` or `DOMAIN-….html` in a section's folder, such
+ * as event-catalog/transcription.html or api-reference/transcription-transcripts.html.
+ */
+function namedFor(outDir, domain) {
+  const owned = (file) => file === `${domain}.html` || file === `${domain}.json` || (file.startsWith(`${domain}-`) && file.endsWith('.html'));
+  return SECTIONS.map(folderOf).filter((folder) => existsSync(join(outDir, folder)))
+    .flatMap((folder) => readdirSync(join(outDir, folder)).filter(owned).map((file) => `${folder}/${file}`));
+}
+
+/**
+ * Finish a built site: leave out the domains and resources the settings hide,
+ * then the home page, which has a card for each domain left, the menu on every
+ * page, and links into what's hidden, as plain text. Run again when a portal
+ * adds its sections (portal.js).
+ *
+ * @param {{ outDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} site
+ * @throws {Error} When the settings name a domain or resource the set doesn't have
+ */
+export function finishSite({ outDir, docs, config }) {
+  const contexts = domainsFromContracts(docs);
+  const hidden = hiddenDomains(config);
+  const nameOf = (context) => domainName(context.id);
+  // A hidden domain's pages: those the menu lists and every other page a
+  // section names for it, such as its events page, but its package's docs,
+  // which are the Docs section's to show (sections.docs.packages); and each
+  // hidden resource's page.
+  const hiddenPages = [...new Set([...contexts.filter((context) => hidden.includes(nameOf(context)))
+    .flatMap((context) => [...pagesOfItems(domainPages(outDir, context)), ...namedFor(outDir, nameOf(context))])
+    .filter((page) => !page.startsWith('docs/')), ...hiddenResourcePages(docs, config)])];
+  for (const page of hiddenPages) rmSync(join(outDir, page), { force: true });
+  buildHub({ contentDir: outDir, docs, config });
+  addSiteMenu(outDir, contexts.filter((context) => !hidden.includes(nameOf(context))), config);
+  unlinkHiddenSections(outDir, [...hiddenSections(config).map(folderOf), ...hiddenPages]);
+}
+
+/**
  * On every page, links into a hidden section as plain text. A page that runs
  * the mock also gets the hidden sections, for what it draws itself.
  *
  * @param {string} outDir - The built site
- * @param {string[]} hidden
+ * @param {string[]} hidden - The hidden sections' folders, and hidden pages, by their paths in the site
  */
 export function unlinkHiddenSections(outDir, hidden) {
   if (!hidden.length) return;
@@ -58,35 +118,30 @@ export function unlinkHiddenSections(outDir, hidden) {
  * @param {string} options.outDir - Where the site goes
  * @param {string|null} [options.only] - Build this section only, then the hub
  * @returns {Promise<void>}
- * @throws {Error} When `only` names no section or a hidden one, or a file the settings name is missing
+ * @throws {Error} When `only` names no section or a hidden one, a file the settings name is missing, or they name a domain or resource the set doesn't have
  */
 export async function siteFrom({ docs, config: settings, configDir, outDir, only = null }) {
   // With the set's repository, from its package.json, which the site links to.
   const config = { name: 'Blueprint', ...settings, repository: setRepository(docs) };
   if (only && !SECTIONS.includes(only)) throw new Error(`No section named ${only}. The sections: ${SECTIONS.join(', ')}.`);
-  const { hide = [] } = config;
-  if (only && hide.includes(only)) throw new Error(`${only} is hidden in the Explorer's settings (hide), so it isn't built.`);
+  const hide = hiddenSections(config);
+  if (only && hide.includes(only)) throw new Error(`${only} is hidden in the Explorer's settings (sections.${only}.hide), so it isn't built.`);
   if (configDir !== outDir) copyNamed(config, docs, configDir, outDir);
 
   if (only && PORTAL_SECTIONS.includes(only)) throw new Error(`${only} is a portal's (blueprint-portal), not the documentation's.`);
   const wanted = (section) => !hide.includes(section) && (!only || only === section);
   const contentDir = outDir;
   // A hidden section's pages from an earlier build don't ship.
-  for (const section of hide) rmSync(join(outDir, section), { recursive: true, force: true });
-  if (wanted('annotations-explorer')) buildAnnotationsExplorer({ contentDir, docs, config });
-  if (wanted('data-dictionaries')) await buildDataDictionaries({ contentDir, docs, config });
+  for (const section of hide) rmSync(join(outDir, folderOf(section)), { recursive: true, force: true });
+  if (wanted('data-dictionary')) await buildDataDictionaries({ contentDir, docs, config });
   // After the data dictionaries, which a context's overview links into.
-  if (wanted('context-map')) buildContextMap({ contentDir, docs, config });
-  if (wanted('state-machine-docs')) buildStateMachineDocs({ contentDir, docs });
-  if (wanted('rules-docs')) buildRulesDocs({ contentDir, docs });
-  if (wanted('event-catalog')) buildEventCatalog({ contentDir, docs, config });
+  if (wanted('overview')) buildContextMap({ contentDir, docs, config });
+  if (wanted('rules')) buildRulesDocs({ contentDir, docs });
+  if (wanted('events')) buildEventCatalog({ contentDir, docs, config });
   if (wanted('api-reference')) await buildApiReference({ contentDir, docs, config });
   if (wanted('docs')) buildPackageDocs({ contentDir, docs, config });
-  // The hub is built last, so it can scan every page's output.
-  buildHub({ contentDir, docs, config });
-  addContextTabs(outDir, domainsFromContracts(docs));
-  addSiteTabs(outDir, config);
-  unlinkHiddenSections(outDir, hide);
+  // The home page last, so it can scan every page's output.
+  finishSite({ outDir, docs, config });
 }
 
 /**

@@ -16,6 +16,7 @@ import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { extract } from '@codeforamerica/blueprint-core';
 import { citedRegistries } from '../annotations.js';
+import { apiPages } from '../lib/api-pages.js';
 import { generateRulesetHtml } from './generate-html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -104,9 +105,8 @@ for (const doc of contentsEndingWith('-annotations.yaml')) {
 const openapiDocs = docs.filter((doc) => doc.type === 'openapi');
 const endpointIndex = extract(openapiDocs, 'relationships');
 
-// The API reference has a page per domain, with all of its documents, the
-// rules document among them.
-const apiPageFor = (domain) => domain;
+// The API reference page with the ruleset's endpoint.
+const pageOf = apiPages(openapiDocs);
 const fileMap = new Map(docs.map((doc) => [doc.path, doc]));
 
 // ── Copy browser bundle ───────────────────────────────────────────────────────
@@ -137,7 +137,7 @@ for (const graph of graphFiles) {
   const rulesetInputs = rulesetInputsByDomainRuleset[domain]?.[rulesetName] ?? {};
   const slug = `${domain}-${rulesetName}`;
   const endpoint = endpointIndex.get(`ruleset:${domain}:${rulesetName}`);
-  const endpointInfo = endpoint && { ...endpoint, page: apiPageFor(domain, endpoint) };
+  const endpointInfo = endpoint && { ...endpoint, page: pageOf(endpoint.domain ?? domain, endpoint.method, endpoint.path) };
   // The registries this domain's annotations cite, each its own domain's.
   const cited = citedRegistries(domain, fileMap);
   const citedEntries = Object.fromEntries([...cited].map(([field, from]) => [field, registries[from]?.[field] ?? {}]));

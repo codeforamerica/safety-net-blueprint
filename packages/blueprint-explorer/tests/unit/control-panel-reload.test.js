@@ -39,7 +39,7 @@ test('a reload forgets what the tab chose and made: records, stubs, the server a
   }
 });
 
-test('a page with operations gets Try it on each one, a ruleset\'s the switch, and any other neither', () => {
+test('a page with operations is ready to send with no switch, a ruleset\'s has the switch, and any other neither', () => {
   const dir = mkdtempSync(join(tmpdir(), 'explorer-switch-'));
   try {
     mkdirSync(join(dir, 'mock'));
@@ -49,12 +49,12 @@ test('a page with operations gets Try it on each one, a ruleset\'s the switch, a
     writeFileSync(join(dir, 'ruleset.html'), '<html><body><form id="eval-inputs"></form></body></html>');
     writeFileSync(join(dir, 'scenarios.html'), '<html><head></head><body><main id="tours"></main></body></html>');
     addControlPanel(dir);
-    // Which Try it the page's script draws: one per operation, the page's one switch, or none.
+    // What the page's script does: send from each operation, always on, or draw the page's one switch, or neither.
     const tryIt = (page) => {
       const html = readFileSync(join(dir, page), 'utf8');
-      return html.includes('if (true) {') ? 'each operation' : html.includes('if (false) {') ? 'switch' : 'none';
+      return html.includes('if (!true) {') ? 'ready to send' : html.includes('if (!false) {') ? 'switch' : 'none';
     };
-    assert.deepEqual(['index.html', 'intake.html', 'ruleset.html', 'scenarios.html'].map(tryIt), ['none', 'each operation', 'switch', 'none']);
+    assert.deepEqual(['index.html', 'intake.html', 'ruleset.html', 'scenarios.html'].map(tryIt), ['none', 'ready to send', 'switch', 'none']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

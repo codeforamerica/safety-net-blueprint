@@ -17,20 +17,25 @@ it; the tools write it from what the contracts already say.
 
 ## Each domain
 
-The home page is a map of the system's
-[domains](../../../blueprint-core/docs/concepts/domains.md): every domain, and
-the calls and [events](../../../blueprint-core/docs/concepts/inter-domain-communication.md)
-that pass between them. Use it to see how the system is divided and which parts
-depend on which. A system with only one domain opens on that domain instead.
+The home page has a card for each of the system's
+[domains](../../../blueprint-core/docs/concepts/domains.md), saying what it
+is. Every page has one menu down the left: the site's own pages, then each
+domain, then what covers all of them. Clicking a domain's name in the menu
+folds its pages open or closed; the domain you're in starts open, and the page you're on has its own
+items, such as an API's operations, under it. A line of breadcrumbs at the top
+of each page leads back to the home page.
 
-Each domain has its own pages, under a row of tabs. Its overview says what the
-domain is, lists its APIs and the scenarios that show them working, names the
-domains it exchanges calls and events with, and lists the files it's made
-from. The other tabs show one kind of contract each, where the domain has it:
+A domain's overview says what the domain is, lists its APIs and the scenarios
+that show them working, names the domains it exchanges calls and
+[events](../../../blueprint-core/docs/concepts/inter-domain-communication.md)
+with, and shows how it depends on them. Its other pages show one kind of
+contract each, where the domain has it, in the order a reader goes through
+them: Scenarios, APIs, Events, Playground and Docs, described below, then:
 
 - **APIs:** each request the domain's [services](../../../blueprint-core/docs/concepts/contracts.md#contracts-and-services)
   accept, with its parameters, what it returns, and code samples for calling
   it, one using the [generated client](../../../blueprint-cli/docs/api-clients.md).
+  Each API is headed by its name and version.
 - **Data dictionary:** each field the domain's data holds, with its type and
   any notes about it.
 - **Events:** the messages the domain sends, what each one carries, and which
@@ -44,17 +49,18 @@ from. The other tabs show one kind of contract each, where the domain has it:
   ([annotations](../../../blueprint-core/docs/concepts/contract-metadata.md)).
 - **Registries:** named lists of entries the contracts cite
   ([registries](../../../blueprint-core/docs/getting-started/glossary.md#registry)).
-- **Scenarios, Playground and Docs:** the domain's scenarios, its package's
-  demos, and its own doc, described below.
 
 ## Across domains
 
-The tabs across the top of every page cover all the domains at once. Domains
-opens the map. APIs, Data dictionary, Events and Registries each list what
-every domain has of that kind, so you can look something up without knowing
-which domain it belongs to, or see every listener for an event in one place. A
-system with one domain has no Domains, APIs, Data dictionary or Events tab
-across the top: its domain's own tabs show the same.
+With more than one domain, the menu's All domains group lists APIs, Events,
+Scenarios, Playground, Data dictionary and Registries across every domain, so
+you can look something up without knowing which domain it belongs to, or see
+every listener for an event in one place. With one domain, its own pages show
+the same.
+
+The framework's own domain, the platform, holds the event log, timers and
+registries every domain uses. It isn't one of the system's domains, so its
+card on the home page and its place in the menu come after theirs.
 
 **Scenarios** walks through the [scenarios](../../../blueprint-core/docs/concepts/scenarios.md):
 examples of the system's parts working together, one step at a time. Use them
@@ -69,7 +75,7 @@ small apps that show what a package's domains do as someone would use them.
 **Docs** collects the docs of every package in the set, grouped by section.
 A domain's own doc, the one its package
 [names for it](../../../blueprint-core/docs/guides/contract-packages.md#a-domains-design-docs),
-is listed under a Domains heading and opens from that domain's Docs tab.
+is listed under a Domains heading and is that domain's Docs page in the menu.
 
 ## Running the contracts in the page
 

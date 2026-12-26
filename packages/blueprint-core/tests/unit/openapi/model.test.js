@@ -112,9 +112,30 @@ describe('Doc.model for an OpenAPI document', () => {
     assert.equal(passed.model.servers[0].base, '/elsewhere');
   });
 
-  test('stays null for AsyncAPI and JSON Schema', () => {
-    assert.equal(toDoc({ path: '/x/a.yaml', type: 'asyncapi', content: { asyncapi: '3.0.0' } }).model, null);
-    assert.equal(toDoc({ path: '/x/s.yaml', type: 'schema', content: { $defs: {} } }).model, null);
+  test('is, for AsyncAPI and JSON Schema, the schemas with a fixed set of values', () => {
+    assert.deepEqual(toDoc({ path: '/x/a.yaml', type: 'asyncapi', content: { asyncapi: '3.0.0' } }).model, { schemas: {} });
+    assert.deepEqual(toDoc({ path: '/x/s.yaml', type: 'schema', content: { $defs: {} } }).model, { schemas: {} });
+  });
+
+  test("lists each schema with a fixed set of values by where it is, each value with what it means when the contract says", () => {
+    const content = {
+      openapi: '3.1.0', info: { title: 'T', version: '1' }, paths: {},
+      components: {
+        schemas: {
+          Kind: { type: 'string', oneOf: [{ const: 'line', description: 'Something said.' }, { const: 'gap' }] },
+          Speaker: { type: 'string', enum: ['staff', 'client'] },
+          Entry: { type: 'object', properties: { status: { type: 'string', enum: ['open', 'closed'] }, kind: { $ref: '#/components/schemas/Kind' } } },
+          Shape: { oneOf: [{ type: 'object' }, { type: 'string' }] },
+        },
+      },
+    };
+    assert.deepEqual(toDoc({ path: '/x/t.yaml', type: 'openapi', content }).model.schemas, {
+      '#/components/schemas/Kind': { values: [{ value: 'line', description: 'Something said.' }, { value: 'gap' }] },
+      '#/components/schemas/Speaker': { values: [{ value: 'staff' }, { value: 'client' }] },
+      '#/components/schemas/Entry/properties/status': { values: [{ value: 'open' }, { value: 'closed' }] },
+    });
+    const defs = toDoc({ path: '/x/e.yaml', type: 'schema', content: { $defs: { RoleType: { type: 'string', enum: ['caseworker'] } } } });
+    assert.deepEqual(defs.model.schemas, { '#/$defs/RoleType': { values: [{ value: 'caseworker' }] } });
   });
 });
 

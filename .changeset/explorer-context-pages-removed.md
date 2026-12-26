@@ -2,4 +2,4 @@
 "@codeforamerica/blueprint-explorer": minor
 ---
 
-**Breaking:** The pages listing every context's state machines (`state-machine-docs/index.html`), the events they send and receive (`state-machine-docs/events.html`) and the rulesets (`rules-docs/index.html`) are removed, as is the Markdown copy of each domain's state machine docs: link to each context's own pages, from its tabs. (#471)
+**Breaking:** The state machine pages (`state-machine-docs/`), the annotation and registry pages (`annotations-explorer/`) and the page listing every context's rulesets (`rules-docs/index.html`) are removed. What they showed is on the API reference's pages: each resource's states, what its actions do and the events it sends and receives, the annotations on each, and a page for each registry among its domain's resources. An adapter's API is no longer in the API reference. (#471)

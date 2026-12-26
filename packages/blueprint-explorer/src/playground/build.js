@@ -39,7 +39,7 @@ import { toursAbout } from '../try-it/build.js';
 const STYLE = `
   .pg-demo-section > h1 { font-size: 1.6rem; margin: 0 0 .25rem; color: var(--color-primary); }
   .pg-intro { color: var(--color-base-light); margin: 0 0 .5rem; }
-  .pg-step-by-step { font-size: 14px; margin: 0 0 1.25rem; }
+  .pg-step-by-step { font-size: var(--text); margin: 0 0 1.25rem; }
 `;
 
 /** The media type of a file a setting names, by its extension, for its data: URL. */

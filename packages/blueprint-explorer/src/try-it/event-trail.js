@@ -14,20 +14,20 @@ const el = (tag, text = '', className = '') => {
 };
 
 export const HAPPENED_STYLE = `
-  .happened { margin-top: 10px; font: 11.5px var(--font-mono); }
-  .happened .happened-title { font: 700 12px var(--font-sans); color: #333; margin-bottom: 4px; }
+  .happened { margin-top: 10px; font: var(--code-sm) var(--font-mono); }
+  .happened .happened-title { font: 700 var(--text-xs) var(--font-sans); color: #333; margin-bottom: 4px; }
   .happened .happened-event { white-space: pre-wrap; word-break: break-all; line-height: 1.6; }
   .happened details.happened-event > summary { cursor: pointer; list-style: none; }
   .happened details.happened-event > summary::-webkit-details-marker { display: none; }
   .happened .happened-type { color: var(--color-secondary); }
   .happened details.happened-event > summary:hover .happened-type { text-decoration: underline; }
   .happened details.happened-event[open] > summary .happened-type { font-weight: 700; }
-  .happened pre.happened-body { margin: 4px 0 6px; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 18rem; overflow: auto; white-space: pre-wrap; font-size: 11px; }
+  .happened pre.happened-body { margin: 4px 0 6px; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 18rem; overflow: auto; white-space: pre-wrap; font-size: var(--text-xs); }
   .happened .happened-branch, .happened .happened-subject { color: #888; }
-  .happened .happened-subscribers { font: 11px var(--font-sans); color: #888; margin: 0 0 4px; }
+  .happened .happened-subscribers { font: var(--text-xs) var(--font-sans); color: #888; margin: 0 0 4px; }
   .happened .happened-subscribers a { color: var(--color-secondary); }
-  .happened .happened-heading { font: 700 11px var(--font-sans); color: #666; margin-top: 8px; }
-  .happened .happened-none, .happened .happened-note { font: 12px var(--font-sans); color: #666; margin-top: 4px; }
+  .happened .happened-heading { font: 700 var(--text-xs) var(--font-sans); color: #666; margin-top: 8px; }
+  .happened .happened-none, .happened .happened-note { font: var(--text-xs) var(--font-sans); color: #666; margin-top: 4px; }
   .happened .happened-note a, .happened a.happened-type { color: var(--color-secondary); }
 `;
 
@@ -83,9 +83,9 @@ export function followedFrom(ids, events) {
 }
 
 /**
- * Events, each nested under the one that caused it (its `causationid`),
- * opening to the event as it was published, with the machines subscribed to
- * it.
+ * Events, each nested under the one that caused it (its `causationid`), a
+ * line each, opening to the event as it was published and the machines
+ * subscribed to it.
  *
  * @param {object[]} events - Oldest first
  * @param {{ trail: ReturnType<typeof trailFor>, shown?: string, newestFirst?: boolean }} where - Where
@@ -117,14 +117,21 @@ export const eventLines = (events, { trail, shown, newestFirst = false }) => {
     if (!above) row.append(el('pre', JSON.stringify(event, null, 2), 'happened-body'));
     const subscribers = trail.subscribersOf(event.type);
     const listed = el('div', `Received by: ${subscribers.length ? '' : 'none'}`, 'happened-subscribers');
-    listed.style.paddingLeft = `${depth * 16 + (depth ? 16 : 0)}px`;
     // A state machine's subscription opens to the logic it ran.
     subscribers.forEach((subscriber, i) => {
       if (subscriber.logic) { listed.append(subscriber.logic); return; }
       if (i) listed.append(', ');
       listed.append(subscriber.label);
     });
-    lines.push(row, listed);
+    // Folded, an event is its one line; its subscribers open with it. Shown
+    // above, it doesn't fold, so they follow it.
+    if (above) {
+      listed.style.paddingLeft = `${depth * 16 + (depth ? 16 : 0)}px`;
+      lines.push(row, listed);
+    } else {
+      row.append(listed);
+      lines.push(row);
+    }
   };
   const walk = (parent, depth) => {
     const children = childrenOf.get(parent) ?? [];

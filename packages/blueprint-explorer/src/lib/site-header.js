@@ -13,7 +13,7 @@ import { inlineMd } from './markdown.js';
 const fromPage = (href, root) => (/^([a-z]+:|\/|#)/i.test(href) ? href : `${root}${href}`);
 
 /** The site's title, on its home page. */
-export const siteTitle = (config) => config.title ?? `${config.name} Explorer`;
+export const siteTitle = (config) => config.home?.title ?? `${config.name} Explorer`;
 
 /**
  * @param {object} config - The site's settings
@@ -21,12 +21,14 @@ export const siteTitle = (config) => config.title ?? `${config.name} Explorer`;
  */
 export function siteHeader(config, root = '') {
   // What the site is, under its title; a sentence or two of Markdown.
-  const tagline = config.tagline ?? `Reference and tools for the ${config.name} contracts.`;
-  const links = (config.featured_links ?? []).map((l) => `<a href="${esc(fromPage(l.href, root))}" style="color:${COLORS.darkBlue};text-decoration:none;background:${COLORS.white};border:1px solid ${COLORS.lightBlue};padding:0.15rem 0.7rem;border-radius:100px;font-size:12px;font-weight:600;">${esc(l.label)}</a>`);
+  const tagline = config.home?.tagline ?? `Reference and tools for the ${config.name} contracts.`;
+  // The links the home page features, with a label before them (home.featured).
+  const featured = config.home?.featured ?? {};
+  const links = (featured.links ?? []).map((l) => `<a href="${esc(fromPage(l.href, root))}" style="color:${COLORS.darkBlue};text-decoration:none;background:${COLORS.white};border:1px solid ${COLORS.lightBlue};padding:0.15rem 0.7rem;border-radius:100px;font-size:var(--text-xs);font-weight:600;">${esc(l.label)}</a>`);
   return titleBand({
     title: siteTitle(config),
     about: inlineMd(tagline).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${fromPage(href, root)}" style="color:inherit;text-decoration:underline;">${text}</a>`),
-    end: links.length ? `${config.featured_heading ? `<span style="font-size:11px;text-transform:uppercase;letter-spacing:0.04em;">${esc(config.featured_heading)}</span>` : ''}${links.join('')}` : '',
+    end: links.length ? `${featured.heading ? `<span style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.04em;">${esc(featured.heading)}</span>` : ''}${links.join('')}` : '',
   });
 }
 
@@ -35,5 +37,5 @@ export function siteFooter(config) {
   // Who publishes it.
   const organization = config.organization ?? { name: 'Code for America', url: 'https://codeforamerica.org' };
   const link = (text, url) => (url ? `<a href="${esc(url)}" style="color:${COLORS.midBlue};">${esc(text)}</a>` : esc(text));
-  return `<p style="margin-top:2rem;font-size:12px;color:${COLORS.textLight};">${link(config.name, config.repository)} · ${link(organization.name, organization.url)}</p>`;
+  return `<p style="margin-top:2rem;font-size:var(--text-xs);color:${COLORS.textLight};">${link(config.name, config.repository)} · ${link(organization.name, organization.url)}</p>`;
 }

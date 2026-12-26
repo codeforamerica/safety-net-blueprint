@@ -15,6 +15,7 @@ import { pointer } from './pointer.js';
 import { resolveSchemaRefs, resolveRef, collectTopLevelProperties, getPropertyAtPath } from '../json-schema/index.js';
 import { citedRegistryDomain } from '../contract-types.js';
 import { domainsWithRuleset } from '../indexes.js';
+import { valueList } from '../schema-values.js';
 
 /**
  * @param {import('../../types.js').Doc} doc - An annotations document
@@ -118,7 +119,7 @@ function isEnumValue(spec, schema, fieldPath) {
   if (dot === -1) return false;
   const field = getPropertyAtPath(spec, schema, fieldPath.slice(0, dot));
   const resolved = field?.$ref ? resolveRef(spec, field.$ref) : field;
-  return Array.isArray(resolved?.enum) && resolved.enum.includes(fieldPath.slice(dot + 1));
+  return valueList(resolved)?.includes(fieldPath.slice(dot + 1)) ?? false;
 }
 
 /**

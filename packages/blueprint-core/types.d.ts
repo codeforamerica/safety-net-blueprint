@@ -168,13 +168,14 @@ export interface Doc {
   refs: RefEntry[];
   /**
    * Normalized view of blueprint-authored types; for an OpenAPI document, the
-   * resources it serves; null for AsyncAPI and JSON Schema. The OpenAPI model
-   * is a read-only view of what the document states, never written back —
-   * the document stays the source, and tools that speak OpenAPI read it as
-   * before. Null too for content too malformed to read, which validation
-   * reports.
+   * resources it serves and its schemas with a fixed set of values; for an
+   * AsyncAPI document or a file of schemas, those schemas. A model is a
+   * read-only view of what the document states, never written back — the
+   * document stays the source, and tools that speak OpenAPI read it as
+   * before. Null for other types, and for content too malformed to read,
+   * which validation reports.
    */
-  model: StateMachineModel | ApiModel | null;
+  model: StateMachineModel | ApiModel | SchemasModel | null;
 }
 
 /**
@@ -191,6 +192,27 @@ export interface ApiModel {
   servers: Array<{ url: string; base: string }>;
   /** Every resource, nested ones included, parents before children. */
   resources: ApiResource[];
+  /** Its schemas with a fixed set of values (SchemasModel). */
+  schemas: Record<string, SchemaValues>;
+}
+
+/** What a document of schemas, an AsyncAPI document's or a file of them, says about them. */
+export interface SchemasModel {
+  /**
+   * Each schema that allows only a fixed set of values, by where it is in the
+   * document, the pointer a `$ref` to it uses: `#/components/schemas/Speaker`,
+   * `#/$defs/RoleType`, or a field's own,
+   * `#/components/schemas/Task/properties/status`.
+   */
+  schemas: Record<string, SchemaValues>;
+}
+
+/**
+ * A schema's values, in order, from its `enum` or from a `oneOf` of `const`
+ * values, each with what it means when the contract gives a `description`.
+ */
+export interface SchemaValues {
+  values: Array<{ value: string | number | boolean | null; description?: string }>;
 }
 
 /**

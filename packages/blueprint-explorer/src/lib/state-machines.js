@@ -1,0 +1,102 @@
+/**
+ * The set's state machines, read once for every page that explains them: each
+ * domain's machines, who sends each event, and what an action's or a
+ * subscription's steps publish.
+ */
+
+import { extract } from '@codeforamerica/blueprint-core';
+import { buildEventIndex } from '../contract-nav.js';
+import { stateMachineView } from '../state-machine-docs/walk.js';
+import { eventSenders, callTargets } from './event-senders.js';
+
+/**
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
+ * @returns {{
+ *   domains: ReturnType<typeof stateMachineView>[],
+ *   eventIndex: ReturnType<typeof buildEventIndex>,
+ *   senderOf: ReturnType<typeof eventSenders>,
+ *   targetOf: ReturnType<typeof callTargets>,
+ *   stepEmits: (steps: object[], domain: string, object: string) => { type: string, via?: object }[],
+ *   machineOf: (domain: string, object: string) => { machine: object, view: object }|null,
+ * }}
+ */
+export function stateMachineIndex(docs) {
+  const stateMachines = docs.filter((doc) => doc.type === 'state-machine');
+  const apiDocs = docs.filter((doc) => doc.type === 'openapi');
+
+  // What each machine attaches to comes from core, which needs the whole set.
+  const entries = extract(docs, 'state-machines');
+  // A domain has every machine its documents declare: transcription has one
+  // document for transcripts and one for sessions.
+  const byDomain = new Map();
+  for (const view of stateMachines
+    .filter((doc) => doc.domain && Array.isArray(doc.content?.machines))
+    .map((doc) => stateMachineView(doc, entries, docs))) {
+    const seen = byDomain.get(view.domain);
+    byDomain.set(view.domain, seen ? {
+      ...seen,
+      apis: [...new Set([...seen.apis, ...view.apis])],
+      machines: [...seen.machines, ...view.machines],
+      procedures: [...seen.procedures, ...view.procedures],
+    } : view);
+  }
+  const domains = [...byDomain.values()];
+
+  const eventIndex = buildEventIndex(stateMachines);
+  const senderOf = eventSenders(eventIndex, apiDocs);
+  const targetOf = callTargets(apiDocs);
+
+  // What each procedure emits — platform's requestTimer emits
+  // platform.timer.requested — so a machine calling one is seen to publish it.
+  // Keyed by the calling machine's domain and object, and the id, as a call
+  // resolves it: the machine's own, else its document's, else the one its
+  // document extends.
+  const procedureEmits = new Map();
+  const emitsOf = (node, found = []) => {
+    if (Array.isArray(node)) node.forEach((item) => emitsOf(item, found));
+    else if (node && typeof node === 'object') {
+      if (typeof node.emit?.type === 'string') found.push(node.emit.type);
+      Object.values(node).forEach((value) => emitsOf(value, found));
+    }
+    return found;
+  };
+  for (const { domain, object, stateMachine, machine } of entries) {
+    const callable = [...(stateMachine._platformProcedures ?? []), ...(stateMachine.procedures ?? []), ...(machine.procedures ?? [])];
+    for (const procedure of callable) procedureEmits.set(`${domain}:${object}:${procedure.id}`, emitsOf(procedure));
+  }
+
+  // What steps publish themselves: their emits, and the procedures they call.
+  const ownEmits = (steps, domain, object) => (steps ?? []).flatMap((step) => [
+    ...(step.kind === 'emit' && step.type ? [step.type] : []),
+    ...(step.kind === 'call' && step.procedure
+      ? procedureEmits.get(`${domain}:${object}:${step.procedure}`) ?? [] : []),
+    ...ownEmits(step.children, domain, object),
+  ]);
+  const actionEmits = new Map();
+  for (const sm of domains) {
+    for (const machine of sm.machines) {
+      for (const action of machine.actions ?? []) actionEmits.set(`${sm.domain}:${machine.object}:${action.id}`, ownEmits(action.steps, sm.domain, machine.object));
+    }
+  }
+  // And what the endpoints they call send: a write's created, updated or deleted
+  // event, or what the action an endpoint runs emits.
+  const stepEmits = (steps, domain, object) => [
+    ...ownEmits(steps, domain, object).map((type) => ({ type })),
+    ...(function calls(list) {
+      return (list ?? []).flatMap((step) => {
+        const target = step.kind === 'call' && !step.procedure ? targetOf(step.request) : null;
+        const rel = target?.relationship;
+        const types = target?.event ? [target.event] : rel ? actionEmits.get(`${rel.domain}:${rel.resource}:${rel.id}`) ?? [] : [];
+        return [...types.map((type) => ({ type, via: target })), ...calls(step.children)];
+      });
+    })(steps),
+  ];
+
+  const machineOf = (domain, object) => {
+    const view = byDomain.get(domain);
+    const machine = view?.machines.find((m) => m.object === object);
+    return machine ? { machine, view } : null;
+  };
+
+  return { domains, eventIndex, senderOf, targetOf, stepEmits, machineOf };
+}

@@ -15,8 +15,8 @@
  * title too; a section with none is named for its folder
  * and comes after, by name. Each domain's own doc, named for it at its
  * package's top (intake-architecture.md, transcription.md), is under Domains,
- * after the framework's sections, and opens from the domain's Docs tab
- * (lib/context-tabs.js). Any other
+ * after the framework's sections, and is the domain's Docs item in the
+ * site's menu (lib/site-menu.js). Any other
  * doc at a package's top is under its package.
  *
  * A link from one doc to another, written as the relative path between the
@@ -33,6 +33,7 @@ import { esc, groupedMenu, titleBand, titleCase } from './lib/html.js';
 import { sourceLink } from './lib/paths.js';
 import { PROSE_STYLE, filesUnder, renderMarkdown, titleOf } from './lib/site-pages.js';
 import { COLORS } from './lib/theme.js';
+import { sectionSettings } from './lib/config.js';
 
 /** The folder a package keeps its docs in, beside its blueprint.yaml. */
 const DOCS_FOLDER = 'docs';
@@ -167,12 +168,19 @@ function sectionsOf(packages, docs, read) {
  * @param {object} options
  * @param {string} options.contentDir - The built site
  * @param {import('@codeforamerica/blueprint-core').Doc[]} options.docs - The build
- * @param {{ name: string }} options.config - The site's settings
+ * @param {{ name: string, docs?: { packages?: string[] } }} options.config - The site's settings
  */
 export function build({ contentDir, docs, config }) {
   const outDir = join(contentDir, SECTION);
   rmSync(outDir, { recursive: true, force: true });
-  const packages = packagesWithDocs(docs);
+  // Only the packages the settings name, when they name some (sections.docs.packages).
+  const wanted = sectionSettings(config, 'docs').packages;
+  const all = packagesWithDocs(docs);
+  const unknown = (wanted ?? []).filter((name) => !all.some((pkg) => pkg.name === name));
+  if (unknown.length) {
+    throw new Error(`The Explorer's settings name sections.docs.packages ${unknown.join(', ')}, but no package in the set by ${unknown.length === 1 ? 'that name has' : 'those names has'} docs. The packages with docs: ${all.map((pkg) => pkg.name).join(', ')}.`);
+  }
+  const packages = all.filter((pkg) => !wanted || wanted.includes(pkg.name));
   if (!packages.some((pkg) => pkg.pages.length)) return;
 
   // Every doc, by where it is in the build and in its repository, so a link
@@ -203,10 +211,10 @@ export function build({ contentDir, docs, config }) {
   // A section's items, numbered docs under a fold for their group, the one the
   // page is in open.
   const itemsOf = (pages, current, root) => {
-    // A doc with docs under it, such as its decisions, folds, open when the page is one of them.
+    // A doc with its decisions under it, in a group that folds, open when the page is one of them.
     const item = (doc) => (doc.children
       ? { label: doc.label, href: `${root}${doc.page}`, current: doc.page === current,
-        open: doc.page === current || doc.children.some((child) => child.page === current), items: doc.children.map(item) }
+        items: [{ label: 'Decisions', open: doc.children.some((child) => child.page === current), items: doc.children.map(item) }] }
       : { label: doc.label, href: `${root}${doc.page}`, current: doc.page === current });
     const groups = new Map();
     const items = [];
@@ -225,6 +233,9 @@ export function build({ contentDir, docs, config }) {
   const menu = (current, root) => groupedMenu(sections.map((found) => ({
     label: found.label,
     href: `${root}${found.page ?? found.pages[0].page}`,
+    // A section's own page, its README, first under its name.
+    page: 'Overview',
+    current: Boolean(found.page) && found.page === current,
     open: found.page === current || found.pages.some((item) => item.page === current || item.children?.some((child) => child.page === current)),
     items: itemsOf(found.pages, current, root),
   })));
@@ -274,8 +285,8 @@ export function build({ contentDir, docs, config }) {
         title,
         current: at,
         root,
-        // A domain's doc is one of its tabs, under its name (context-tabs.js).
-        headerHtml: isDomain ? '' : titleBand({ title, label: isSection ? 'Docs' : found?.label ?? (ownerOf.has(at) ? `${ownerOf.get(at).label} decision` : ''), about: esc(read.get(at).meta.description ?? '') }),
+        // Every doc is under Docs in the site's menu (site-menu.js), a domain's too, so each has its title.
+        headerHtml: titleBand({ title, label: isSection || isDomain ? 'Docs' : found?.label ?? (ownerOf.has(at) ? `${ownerOf.get(at).label} decision` : ''), about: esc(read.get(at).meta.description ?? '') }),
         mainHtml: `<div class="prose">${body}${isSection ? listOf(found, at) : ''}</div>`,
       }));
     }

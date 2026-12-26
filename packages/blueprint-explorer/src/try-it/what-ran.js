@@ -6,8 +6,8 @@
  * subscription to it. Each shows what the contract says in words (its
  * description, the states it moves between and what it's allowed on), then
  * what it does as the contract has it: the declaration, the guards it names
- * and the procedures it calls. A link opens the whole state machine in a new
- * tab, so the page stays as it was.
+ * and the procedures it calls. A link opens where the API reference documents
+ * it in a new tab, so the page stays as it was.
  *
  * What ran is found from the contracts and the mock's routes, not from a
  * record the mock keeps: the request's endpoint names its action, and an
@@ -15,7 +15,8 @@
  * marked by the reasons the mock gave, which are the guards' descriptions.
  */
 
-import { actionAnchor, subscriptionAnchor } from '../lib/html.js';
+import { apiEndpointSlug } from '../lib/html.js';
+import { HTTP_METHODS, apiPages, documented, domainOf, eventAnchor, recordPages } from '../lib/api-pages.js';
 import { transitionHtml, stateBadge } from '../state-machine-docs/steps-html.js';
 import { asYaml } from './contract-yaml.js';
 import { POINTER, unlinkHiddenIn } from '../lib/hidden-sections.js';
@@ -28,7 +29,7 @@ const el = (tag, text = '', className = '') => {
 };
 
 export const WHAT_RAN_STYLE = `
-  .ran { font: 12px/1.5 var(--font-sans); color: #333; margin: 4px 0 6px; white-space: normal; word-break: normal; overflow-wrap: anywhere; }
+  .ran { font: var(--text-xs)/1.5 var(--font-sans); color: #333; margin: 4px 0 6px; white-space: normal; word-break: normal; overflow-wrap: anywhere; }
   .ran > summary { cursor: pointer; color: var(--color-secondary); font-weight: 600; }
   .ran-body { border-left: 2px solid #eeeaf8; padding: 4px 0 4px 10px; margin: 4px 0 0 4px; }
   .ran-said { margin: 0 0 6px; }
@@ -36,7 +37,7 @@ export const WHAT_RAN_STYLE = `
   .ran-guards { margin: -2px 0 6px 18px; padding: 0; }
   .ran .not-met { color: #b42318; }
   .ran-yaml { margin: 0; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 24rem; overflow: auto;
-    font: 11px/1.45 var(--font-mono); white-space: pre; overflow-wrap: normal; }
+    font: var(--code-sm)/1.45 var(--font-mono); white-space: pre; overflow-wrap: normal; }
   .ran a[target="_blank"]::after { content: ' ↗'; }
   .ran-whole { display: inline-block; margin-top: 6px; color: var(--color-secondary); }
 `;
@@ -66,7 +67,20 @@ function calledProcedures(steps, procedures, found = new Set()) {
  */
 export function whatRanFor(docs, { routes, scope }) {
   const page = (path) => new URL(`../${path}`, scope).href;
-  const eventHref = (type) => eventCatalogHref(type, page('event-catalog'));
+  // Where the API reference documents each call, record and event (api-pages.js).
+  const apiDocs = documented(docs);
+  const callPage = apiPages(apiDocs);
+  const recordPage = recordPages(apiDocs);
+  const reference = (file, anchor) => (file ? `${page(`api-reference/${file}.html`)}#${anchor}` : null);
+  const callHref = (operationId) => {
+    for (const doc of apiDocs) {
+      for (const [path, item] of Object.entries(doc.content?.paths ?? {})) {
+        const method = HTTP_METHODS.find((m) => item?.[m]?.operationId === operationId);
+        if (method) return reference(callPage(domainOf(doc), method, path), apiEndpointSlug(method, path));
+      }
+    }
+    return null;
+  };
   // Each state machine, as authored and as normalized, with where it's documented.
   const machines = [];
   for (const doc of docs.filter((d) => d.type === 'state-machine')) {
@@ -150,10 +164,12 @@ export function whatRanFor(docs, { routes, scope }) {
       ].join('\n');
       body.append(el('pre', yaml.trim(), 'ran-yaml'));
 
-      const whole = Object.assign(el('a', `Whole ${machine.raw.object} state machine`, 'ran-whole'), { href, target: '_blank', rel: 'noopener' });
-      whole.title = 'Opens in a new tab';
-      whole.setAttribute(POINTER, '');
-      body.append(whole);
+      if (href) {
+        const where = Object.assign(el('a', 'In the API reference', 'ran-whole'), { href, target: '_blank', rel: 'noopener' });
+        where.title = 'Opens in a new tab';
+        where.setAttribute(POINTER, '');
+        body.append(where);
+      }
       box.append(body);
     });
     // Links into a section the site hides are shown as plain text.
@@ -180,7 +196,7 @@ export function whatRanFor(docs, { routes, scope }) {
           return logic({
             title: `What ran: ${machine.raw.object} state machine › ${declared.id}`,
             machine, declared, normalized: machine.model.actions?.[index], transition: declared.transition, refusal,
-            href: `${page(`state-machine-docs/${machine.domain}.html`)}#${actionAnchor(machine.raw.object, declared.id)}`,
+            href: callHref(route.operationId),
           });
         }
         break;
@@ -197,7 +213,7 @@ export function whatRanFor(docs, { routes, scope }) {
           title: `What ran: ${machine.raw.object} state machine › ${resource.name} ${change}`,
           machine, declared, normalized: null, refusal,
           under: (rules) => ({ resources: { [resource.name]: { [change]: rules } } }),
-          href: page(`state-machine-docs/${machine.domain}.html`),
+          href: reference(recordPage(machine.domain, resource.name), 'fields'),
         });
       }
       return null;
@@ -220,7 +236,7 @@ export function whatRanFor(docs, { routes, scope }) {
             logic: logic({
               title: label,
               machine, declared, normalized: machine.model.on?.[index], transition: declared.transition,
-              href: `${page(`state-machine-docs/${machine.domain}.html`)}#${subscriptionAnchor(machine.raw.object, type)}`,
+              href: reference(recordPage(machine.domain, machine.raw.object), eventAnchor(type)),
             }),
           });
         });

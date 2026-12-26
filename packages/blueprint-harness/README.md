@@ -125,7 +125,7 @@ When you add a feature to a framework package, add a contract here that exercise
 
 **[`contracts/scenarios/framework-features.arazzo.yaml`](contracts/scenarios/framework-features.arazzo.yaml)**
 - The Scenarios page's walkthrough of the framework's core features, one workflow per feature — resources, composite views, an editable composition, state machines, rules, events and the mock's own controls — with one SNAP application as the example throughout
-- The scenario the Scenarios page opens with (`first_tour` in the Explorer's settings, in `blueprint.yaml`). Each step's first line is its title in the page, and its bullets are what to notice
+- The scenario the Scenarios page opens with (`sections.scenarios.first` in the Explorer's settings, in `blueprint.yaml`). Each step's first line is its title in the page, and its bullets are what to notice
 - Written down, not worked out from the contracts, so it reads the same however the set changes
 
 **[`contracts/scenarios/transcription.arazzo.yaml`](contracts/scenarios/transcription.arazzo.yaml)** and **[`transcription-chat.arazzo.yaml`](contracts/scenarios/transcription-chat.arazzo.yaml)**

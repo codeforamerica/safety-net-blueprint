@@ -12,7 +12,7 @@ export function inlineMd(raw) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   // Split on code spans: the odd parts are their contents.
   return escaped.split(/`([^`\n]+)`/).map((part, i) => (i % 2
-    ? `<code style="font-size:11px;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">${part}</code>`
+    ? `<code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">${part}</code>`
     : part.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>'))).join('');
 }
 
@@ -22,19 +22,19 @@ export function parsePipeTable(lines) {
   if (!dataLines.length) return null;
   const parseRow = l => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim());
   const [head, ...body] = dataLines;
-  const thStyle = `padding:4px 8px;font-size:10px;font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;`;
-  const tdStyle = `padding:4px 8px;font-size:11px;border:1px solid #e0e0e0;`;
+  const thStyle = `padding:4px 8px;font-size:var(--text-xs);font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;`;
+  const tdStyle = `padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;`;
   const ths = parseRow(head).map(h => `<th style="${thStyle}">${inlineMd(h)}</th>`).join('');
   const trs = body.map(r => `<tr>${parseRow(r).map(c => `<td style="${tdStyle}">${inlineMd(c)}</td>`).join('')}</tr>`).join('');
-  return `<div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:11px;"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
+  return `<div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:var(--text-xs);"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table></div>`;
 }
 
 /** Render a multi-block GFM markdown string to HTML. */
 export function renderMarkdown(text) {
   if (!text) return '';
-  const mdStyle = `font-size:13px;color:#444;line-height:1.65;`;
-  const h3 = `font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#666;margin:14px 0 4px;`;
-  const h2 = `font-size:13px;font-weight:800;color:#333;margin:14px 0 4px;`;
+  const mdStyle = `font-size:var(--text);color:#444;line-height:1.6;`;
+  const h3 = `font-size:var(--text-xs);font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:#666;margin:14px 0 4px;`;
+  const h2 = `font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;`;
 
   const blocks = text.split(/\n{2,}/).map(b => b.trim()).filter(Boolean);
 

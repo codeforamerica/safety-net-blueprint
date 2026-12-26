@@ -192,14 +192,13 @@ components:
         authorType:
           type: string
           description: >
-            What kind of thing proposed it, such as `interview` or
-            `assistant_session`. Set when it's proposed; it doesn't change.
+            What kind of thing proposed it, such as an interview or an
+            assistant's session. Set when it's proposed; it doesn't change.
             The kinds are the suggestion-authors registry's, which each
             package that proposes suggestions, or the set, adds to. With none,
             the build warns, and no author can be named.
           x-enum-source:
             registry: suggestion-authors
-          example: interview
         authorId:
           type: string
           format: uuid
@@ -250,13 +249,12 @@ components:
         subjectType:
           type: string
           description: >
-            What kind of record it is about, e.g. `ticket`. The
+            What kind of record it is about, such as a ticket. The
             kinds are the suggestion-subjects registry's, which each package
             whose records suggestions are about, or the set, adds to. With
             none, the build fails, since an informing suggestion can't be made.
           x-enum-source:
             registry: suggestion-subjects
-          example: ticket
         subjectId:
           type: string
           format: uuid
