@@ -179,16 +179,16 @@
 
 <script type="module">
 // Classic scripts beside the page define both, so it works opened from disk.
-const { startMock, extract, generate, startScenario, operationIndex, controlOperations, awayFrom, inEnvironment, asYaml, essential,
-  loggedFetch, hostMock, mockChanged, activitySwitch } = globalThis.BlueprintMock;
+const { startMock, extract, generate, startScenario, operationIndex, controlOperations, awayFrom, inEnvironment, asYaml,
+  essential } = globalThis.BlueprintMock;
 
 // The site as the picked environment has it (environments.js), and where this
 // explorer keeps the mock's records between its pages: under the mock's own
 // folder, which every page that runs it shares, apart for each environment.
 // Scenarios run against the mock, so always in the site's first environment, the sandbox.
 const site = await inEnvironment({ scope: new URL('../mock/', location.href).href }, { first: true });
-// Its Activity log is its own, apart from the API reference pages'.
-const records = { scope: site.scope, version: site.version, log: 'scenarios' };
+// What happened behind the scenes shows in each step's card, so it keeps no Activity log.
+const records = { scope: site.scope, version: site.version };
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, text = '', className = '') => {
@@ -529,11 +529,6 @@ const derive = async ({ seed = true } = {}) => {
   // pages' mock comes in, and nothing this one does goes back to them.
   const started = await startMock({ contracts: set, ...records, seed, basePath, shared: false });
   ({ mock } = started);
-  // Activity shows this mock, and starts over with it.
-  hostMock({
-    mock: () => mock, restart: ({ seed: again }) => derive({ seed: again }), reroute: async () => {},
-    seeded: started.seeded, ms: started.ms, keep: async () => {},
-  });
 
   // The system is new, so nothing the walk did to the old one still holds:
   // the records it made are gone with the store that held them.
@@ -745,15 +740,12 @@ const sectionIntroOf = (workflow) => {
 /** The run of the tour on this server, started at its first step. */
 const runnerFor = (doc) => {
   if (!tourRunner) {
-    // Each step's request logged for Activity, but not the runner reading
-    // the events it waits for.
-    const fetchHere = loggedFetch((request) => {
+    // Each step's request, to this page's mock.
+    const fetchHere = (input, init) => {
+      const request = new Request(input, init);
       const { pathname, search } = new URL(request.url);
       return mock.fetch(new Request(new URL(basePath + pathname + search, location.origin), request));
-    }, records, {
-      logs: (request) => !(request.method === 'GET' && /\/platform\/events(\/|\?|$)/.test(new URL(request.url).pathname)),
-      logged: () => mockChanged(),
-    });
+    };
     // A branched scenario runs one branch's workflows, from where the run
     // started; another runs every workflow no step runs.
     const workflows = isBranched(doc) ? (tourScope ?? workflowsOf(doc).map((workflow) => workflow.workflowId)) : undefined;
@@ -1681,8 +1673,6 @@ const boot = async () => {
   const hash = new URLSearchParams(location.hash.slice(1));
   if (hash.has('tour')) tour = hash.get('tour');
 
-  // Activity, like a browser's developer tools: closed until asked for.
-  activitySwitch({ contracts, ...records });
   await derive({ seed: true });
   // After the first derive, never before: this renders, and there is
   // nothing to render until the server exists.
