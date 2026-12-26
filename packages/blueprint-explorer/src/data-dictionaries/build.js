@@ -18,9 +18,8 @@ import yaml from 'js-yaml';
 import { loadAnnotations } from '../annotations.js';
 import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
-import { esc as h, titleCase, titleBand, groupedMenu, annotationRows, ANNOTATION_CSS } from '../lib/html.js';
-import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
-import { PLATFORM } from '../context-map/resolve-config.js';
+import { esc as h, titleCase, annotationRows, ANNOTATION_CSS } from '../lib/html.js';
+import { twoColumnPage } from '../lib/layout.js';
 import { parseDataModel } from '../lib/field-inventory.js';
 import { byFieldPath } from '../lib/schemas.js';
 import { generateFromDocs as generateFieldInventory } from './generate-field-inventory.mjs';
@@ -234,22 +233,6 @@ ${ANNOTATION_CSS}
 .card.field-highlight { animation: field-highlight 1.8s ease-out; }
 `;
 
-const INDEX_CSS = `
-.index-layout { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }
-.index-header { margin-bottom: 2.5rem; }
-.index-header h1 { font-size: 2rem; font-weight: 700; color: ${COLORS.heading}; margin-bottom: 0.5rem; }
-.index-sub { color: #555; font-size: var(--text); max-width: 560px; line-height: 1.5; }
-.domain-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
-.domain-card {
-  display: block; text-decoration: none; background: #fff;
-  border: 1px solid ${COLORS.sandDark}; border-radius: 8px; padding: 1.25rem 1rem;
-  cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s;
-}
-.domain-card:hover { border-color: ${COLORS.midBlue}; box-shadow: 0 2px 8px rgba(86,80,190,0.12); }
-.domain-card-title { font-size: 1rem; font-weight: 700; color: ${COLORS.heading}; margin-bottom: 0.3rem; }
-.domain-card-meta { font-size: var(--text-xs); color: #888; }
-`;
-
 // ── Domain page JS: CSV export ────────────────────────────────────────────────
 // Layout.js handles nav filtering and item-level search via .content-item class.
 
@@ -323,42 +306,6 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
   });
 }
 
-/**
- * The Data dictionary page: every context's records, one row each with its
- * number of fields, opening its section on the context's page, with a menu
- * of the contexts and their records on the left, as the APIs page lists
- * every API. For finding a field when you don't know its context.
- */
-function buildIndexPage(domains) {
-  const navHtml = groupedMenu(domains.map(({ domain, sections }) => ({
-    label: titleCase(domain), href: `${domain}.html`, items: sections.map((s) => ({ label: s.name, href: `${domain}.html#sec-${s.name}`, count: s.fields.length })),
-  })));
-
-  const rows = domains.flatMap(({ domain, sections }) => sections.map((s) => `<tr class="content-item">
-      <td><a href="${h(domain)}.html">${h(domainLabel(domain))}</a></td>
-      <td><a href="${h(domain)}.html#${h(`sec-${s.name}`)}"><strong>${h(s.name)}</strong></a></td>
-      <td style="white-space:nowrap;">${s.fields.length}</td>
-    </tr>`)).join('');
-
-  const headerHtml = titleBand({
-    title: 'Data dictionary',
-    about: `Every record, by domain, for ${domains.length} domains. Each opens its fields in its domain's data dictionary.`,
-  });
-
-  return twoColumnPage({
-    title: `${projectName} \u2014 Data dictionary`,
-    breadcrumbs: [],
-    headerHtml,
-    navHtml,
-    mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
-      <thead><tr><th>Domain</th><th>Record</th><th>Fields</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>`,
-    navWidth: 240,
-    navSearch: true,
-    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: var(--text); line-height: 1.5; }`,
-  });
-}
-
 // ── Main ──────────────────────────────────────────────────────────────────────
 
 function main() {
@@ -421,13 +368,6 @@ function main() {
     const pageHtml = buildDomainPage(d.domain, d.sections, d.resolveAnn, d.allowedAnnotations, d.registries);
     writeFileSync(resolve(outputDir, `${d.domain}.html`), pageHtml, 'utf8');
     console.error(`  Written: ${d.domain}.html`);
-  }
-  // A site with one context has no index across contexts: its Data
-  // dictionary tab is the list, as for the APIs page. The platform, the
-  // framework's domain in every set, isn't counted.
-  if (domains.filter((d) => d.domain !== PLATFORM).length > 1) {
-    writeFileSync(resolve(outputDir, 'index.html'), buildIndexPage(domains), 'utf8');
-    console.error('  Written: index.html');
   }
 
   console.error(`  ✓ Generated data dictionary (${domains.length} domain${domains.length === 1 ? '' : 's'})`);

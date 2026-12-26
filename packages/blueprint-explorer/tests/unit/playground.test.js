@@ -81,12 +81,12 @@ describe("the playground's page for a package's demos", () => {
       try { await build({ contentDir, docs: all }); } finally { console.error = quiet; }
       const page = readFileSync(join(contentDir, 'playground', 'transcription.html'), 'utf8');
       assert.ok(existsSync(join(contentDir, 'playground', 'transcription.js')), 'its demos, bundled');
-      assert.ok(existsSync(join(contentDir, 'playground', 'index.html')), "the section's own page");
+      assert.ok(!existsSync(join(contentDir, 'playground', 'index.html')), 'no page across packages');
       assert.deepEqual([...page.matchAll(/data-demo="([^"]+)"/g)].map((match) => match[1]), ['conversation'], 'a place for each of its demos');
       const settings = JSON.parse(page.match(/<script type="application\/json" id="demo-settings">([^<]*)<\/script>/)[1]);
       assert.equal(settings.playground.sample, `data:audio/mp4;base64,${Buffer.from('audio').toString('base64')}`);
       assert.equal(settings.playground.typed, '7a1e0c2d-0000-4000-8000-0000000000b3');
-      assert.match(page, /<h1>A conversation<\/h1>[\s\S]*See it step by step: <a href="\.\.\/scenarios\/index\.html#tour=/, 'the scenarios about its context, under its title');
+      assert.match(page, /<h1>A conversation<\/h1>[\s\S]*See it step by step: <a href="\.\.\/scenarios\/transcription\.html#tour=/, 'the scenarios about its context, on its Guides page, under its title');
       const menu = page.slice(page.indexOf('id="sidebar'), page.indexOf('id="content"'));
       assert.match(menu, /<a class="nav-link nav-group" href="transcription\.html">Transcription<\/a>\s*<a class="nav-link nav-group-item nav-active" href="transcription\.html">A conversation<\/a>/,
         "its demos under its context's name, its page marked");

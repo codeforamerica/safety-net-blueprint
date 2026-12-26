@@ -121,7 +121,7 @@ export async function build({ contentDir, docs }) {
     // Scenarios shows them as plain text (hidden-sections.js).
     const about = toursAbout(docs, domain);
     const stepByStep = about.length
-      ? `<p class="pg-step-by-step"><span ${POINTER}>See it step by step: ${about.map((tour) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(tour.path)}">${esc(tour.title)}</a>`).join(', ')}.</span></p>`
+      ? `<p class="pg-step-by-step"><span ${POINTER}>See it step by step: ${about.map((tour) => `<a href="../scenarios/${domain}.html#tour=${encodeURIComponent(tour.path)}">${esc(tour.title)}</a>`).join(', ')}.</span></p>`
       : '';
     // Each demo's place: its title and what it is, then where it's drawn.
     const places = demos.map(({ id, title, description }) => `<section class="pg-demo-section">
@@ -157,7 +157,5 @@ await globalThis.BlueprintMock.hostDemos({
     });
     writeFileSync(join(outputDir, demoPage(domain)), page);
   }
-  // The section's own page: the first package's.
-  writeFileSync(join(outputDir, 'index.html'), readFileSync(join(outputDir, demoPage(offered[0].domain)), 'utf8'));
   console.error(`Playground: ${offered.map(({ name }) => name).join(', ')} → ${outputDir}`);
 }

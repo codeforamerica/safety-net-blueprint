@@ -77,10 +77,6 @@ across them all. `sections` names them by the second column.
 | **Playground** | `playground` | In a portal: the demos the set's packages offer ([Playground](explorer-portal.md#playground)) |
 | **Docs** | `docs` | The docs of every package in the set, by section, or only the packages its `packages` names. A domain's own doc is also its Docs page |
 
-A site with more than one domain also lists APIs, Events, Scenarios,
-Playground and Data dictionary across all of them, under All
-domains in the menu. With one domain, its own pages show the same.
-
 Each entry in `sections` holds that section's settings, `hide` and any of its
 own:
 

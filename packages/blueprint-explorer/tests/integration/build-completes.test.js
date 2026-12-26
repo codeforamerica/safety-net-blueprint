@@ -136,10 +136,10 @@ describe('the explorer build', () => {
     assert.match(output, /skipping rules-docs/);
   });
 
-  it('writes an API reference describing the domains it was given', () => {
-    const html = readFileSync(join(contentDir, 'api-reference', 'index.html'), 'utf8');
-
-    assert.match(html, /for 3 domains/);
+  it('writes an API reference for each domain it was given, and no list across them', () => {
+    assert.ok(existsSync(join(contentDir, 'api-reference', 'intake.json')));
+    assert.ok(!existsSync(join(contentDir, 'api-reference', 'index.html')));
+    assert.ok(!existsSync(join(contentDir, 'event-catalog', 'index.html')));
   });
 
   it('leaves no link pointing at a page that was not written', () => {
@@ -170,13 +170,11 @@ describe('the explorer build', () => {
     assert.match(applications, /<details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Appeals</);
   });
 
-  it("gives a domain's page its way back home and its name, and every other page but home breadcrumbs", () => {
+  it("gives a domain's page its way back home and its name, and the home page no breadcrumbs", () => {
     const applications = readFileSync(join(contentDir, 'api-reference/intake-applications.html'), 'utf8');
-    const apisIndex = readFileSync(join(contentDir, 'api-reference/index.html'), 'utf8');
     const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
 
     assert.match(applications, /class="page-crumbs"[^>]*><a href="\.\.\/index\.html">Fixture<\/a>[\s\S]*?>Intake<\/a>[\s\S]*?<span>Resources<\/span>[\s\S]*?<span>Applications<\/span>/);
-    assert.match(apisIndex, /class="page-crumbs"[^>]*><a href="\.\.\/index\.html">Fixture<\/a>/);
     assert.doesNotMatch(home, /class="page-crumbs"/);
   });
 

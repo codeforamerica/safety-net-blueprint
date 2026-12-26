@@ -45,13 +45,13 @@ const SETTINGS = { name: 'Test' };
 const DOMAINS = [{ id: 'intake', label: 'Intake' }, { id: 'platform', label: 'Platform' }, { id: 'appeals', label: 'Appeals' }];
 
 describe('addSiteMenu', () => {
-  it("lists the site's own pages, then the set's domains, the platform last, then the lists across them and Docs", () => {
+  it("lists the site's own pages, then the set's domains, the platform last, then Docs", () => {
     const dir = site({
       'index.html': {},
       'pages/getting-started.html': { heading: 'Getting started' },
       'pages/help/limits.html': { heading: 'Rate limits' },
       'context-map/domain_intake.html': {}, 'context-map/domain_appeals.html': {}, 'context-map/domain_platform.html': {},
-      'api-reference/index.html': {}, 'docs/index.html': {},
+      'docs/index.html': {},
     });
     addSiteMenu(dir, DOMAINS, { ...SETTINGS, pages: 'pages' });
 
@@ -60,7 +60,7 @@ describe('addSiteMenu', () => {
     // Its items, not a domain's pages folded under its name.
     const labels = [...siteMenu.replace(/<\/summary>[\s\S]*?<\/details>/g, '</summary></details>')
       .matchAll(/>([^<>]+)<\/(?:a|div|span)>/g)].map(([, label]) => label);
-    assert.deepEqual(labels, ['Getting started', 'Intake', 'Appeals', 'Platform', 'All domains', 'APIs', 'Docs', 'Help', 'Rate limits']);
+    assert.deepEqual(labels, ['Getting started', 'Intake', 'Appeals', 'Platform', 'Docs', 'Help', 'Rate limits']);
   });
 
   it("lists a domain's pages in the order a reader goes through them, each item one kind of page, its guides, resources and rulesets each in a fold, open, and the domain open only on one of its pages", () => {

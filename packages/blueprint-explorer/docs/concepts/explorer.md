@@ -34,7 +34,7 @@ name:
 
 - **Guides:** the domain's
   [scenarios](../../../blueprint-core/docs/concepts/scenarios.md), each a page
-  that plays it a step at a time (see [Scenarios](#across-domains) below).
+  that plays it a step at a time (see [Scenarios](#the-platform-scenarios-playground-and-docs) below).
 - **Resources:** a page for each of the domain's resources and
   [registries](../../../blueprint-core/docs/getting-started/glossary.md#registry):
   - A resource's page has each request its
@@ -55,13 +55,7 @@ name:
   any notes about it.
 - **Playground** and **Docs**, described below.
 
-## Across domains
-
-With more than one domain, the menu's All domains group lists APIs, Events,
-Scenarios, Playground and Data dictionary across every domain, so
-you can look something up without knowing which domain it belongs to, or see
-every listener for an event in one place. With one domain, its own pages show
-the same.
+## The platform, scenarios, playground and docs
 
 The framework's own domain, the platform, holds the event log, timers and
 registries every domain uses. It isn't one of the system's domains, so its

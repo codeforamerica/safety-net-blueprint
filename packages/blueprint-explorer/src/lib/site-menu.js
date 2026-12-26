@@ -7,11 +7,10 @@
  *   each domain, its name folding its pages open and closed, open on its own
  *   pages, with its Guides (its scenarios), its Resources (each resource's
  *   and registry's page) and its Rules (its rulesets) folding open and
- *   closed in it, the
- *   set's own domains first and the platform, the framework's, last; the
- *   lists across domains, when the set has more than one; Docs; then the
- *   site's own pages in groups, a subfolder of its pages folder each. The
- *   page's own menu, such as an API's operations, goes under its item.
+ *   closed in it, the set's own domains first and the platform, the
+ *   framework's, last; Docs; then the site's own pages in groups, a
+ *   subfolder of its pages folder each. The page's own menu, such as an
+ *   API's operations, goes under its item.
  * - **A line of breadcrumbs** at the top of every page but the home page,
  *   back to it. A domain's pages have a header with its name under it.
  *
@@ -47,14 +46,6 @@ export const DOMAIN_CARDS = '<!-- domain cards --><!-- /domain cards -->';
 /** Where a page's controls go, such as Try it and the environment, at the bar's end. */
 export const PAGE_CONTROLS = 'page-controls';
 
-/** The lists across domains, in the menu when the set has more than one, each with the page it opens. */
-const ACROSS = [
-  { label: 'APIs', page: 'api-reference/index.html' },
-  { label: 'Events', page: 'event-catalog/index.html' },
-  { label: 'Scenarios', page: 'scenarios/index.html' },
-  { label: 'Playground', page: 'playground/index.html' },
-  { label: 'Data dictionary', page: 'data-dictionaries/index.html' },
-];
 const DOCS = { label: 'Docs', page: 'docs/index.html' };
 
 /**
@@ -71,7 +62,6 @@ export function addSiteMenu(contentDir, contexts, settings) {
   // The set's own domains first, then the platform.
   const ordered = [...contexts.filter((c) => c.id !== PLATFORM), ...contexts.filter((c) => c.id === PLATFORM)];
   const domains = ordered.map((context) => ({ context, items: domainPages(contentDir, context) })).filter((d) => d.items.length);
-  const own = domains.filter((d) => d.context.id !== PLATFORM);
   const at = (page) => existsSync(join(contentDir, page));
   const pages = sitePages(contentDir, settings.pages, hiddenMenuPages(settings));
 
@@ -79,7 +69,6 @@ export function addSiteMenu(contentDir, contexts, settings) {
   const menu = [
     ...pages.top,
     ...domains.map(({ context, items }) => ({ label: context.label, page: items.find((item) => item.page).page, items, context })),
-    ...(own.length > 1 ? [{ group: 'All domains', items: ACROSS.filter((item) => at(item.page)) }] : []),
     ...(at(DOCS.page) ? [DOCS] : []),
     ...pages.groups,
   ].filter((item) => !item.group || item.items.length);

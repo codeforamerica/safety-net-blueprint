@@ -2,8 +2,7 @@
 /**
  * Event Catalog build
  *
- * Generates event-catalog/index.html — a card per domain, listing the
- * resources its events are about — and a page per domain, laid out like the
+ * Generates a page per domain, event-catalog/DOMAIN.html, laid out like the
  * API reference: each event is a row that opens to who publishes it and who
  * subscribes to it, linked to the action, endpoint or subscription on its own
  * page, beside its example. The catalog documents; an event is caused where it
@@ -23,14 +22,13 @@ import { join } from 'path';
 import { buildEventIndex } from './contract-nav.js';
 import { eventsOf, stateMachinesOf } from './lib/events.js';
 import { COLORS } from './lib/theme.js';
-import { esc as h, titleCase, groupedMenu, titleBand } from './lib/html.js';
+import { esc as h, titleCase } from './lib/html.js';
 import { eventAnchor, recordPages } from './lib/api-pages.js';
 import { eventSenders, externalSendersOf, pathLabel } from './lib/event-senders.js';
-import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
+import { twoColumnPage } from './lib/layout.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT } from './lib/operation-page.js';
 import { NEEDS_ENVIRONMENTS } from './lib/environment-script.js';
 import { fileNameOf, sourceLink } from './lib/paths.js';
-import { ownDomains } from './context-map/resolve-config.js';
 
 const link = (href, label) => `<a href="${h(href)}">${label}</a>`;
 const labeled = (kind, html) => `<span class="who-kind">${kind}:</span> ${html}`;
@@ -89,53 +87,10 @@ const publishedBy = (type) => {
 const subscribersOf = (type) => (eventIndex.subscribers[type] ?? []).map(subscriberLink(type)).join('<br>')
   || (/^platform\.timer\.(requested|cancelled)$/.test(type) ? 'The timer service' : none);
 
-// ── Index page: every event, one row each, with a menu of the contexts ──────
-
 const domains = [...new Set([...events.values()].map((event) => event.domain))].sort();
 // Grouped by what the event is about: intake.application.created → application.
 const groupOf = (type) => type.split('.').length > 2 ? type.split('.')[1] : 'other';
 const groupLabel = (group) => group.replace(/[_-]/g, ' ');
-const sentBy = (domain) => [...events.values()].filter((event) => event.domain === domain).sort((a, b) => a.type.localeCompare(b.type));
-
-const indexNav = groupedMenu(domains.map((domain) => {
-  const domainEvents = sentBy(domain);
-  const groups = [...new Set(domainEvents.map((event) => groupOf(event.type)))].sort((a, b) => groupLabel(a).localeCompare(groupLabel(b)));
-  return {
-    label: titleCase(domain),
-    href: `${domain}.html`,
-    items: groups.map((group) => ({ label: groupLabel(group), href: `${domain}.html#event-${domainEvents.find((event) => groupOf(event.type) === group).type}` })),
-  };
-}));
-
-// For each context that sends them, a heading row, then its events, which
-// the search filters, the heading going with the last of them.
-const indexRows = domains.map((domain) => `<tbody>${[
-  `<tr><th colspan="2" style="background:${COLORS.paleBlue};"><a href="${h(domain)}.html">${h(titleCase(domain))}</a></th></tr>`,
-  ...sentBy(domain).map((event) => `<tr class="content-item">
-      <td style="white-space:nowrap;"><a href="${h(domain)}.html#event-${h(event.type)}"><code>${h(event.type)}</code></a></td>
-      <td>${h(event.summary)}</td>
-    </tr>`),
-].join('')}</tbody>`).join('');
-
-// A site with one context has no index across contexts: its Events tab is the list.
-if (ownDomains(docs).length > 1) {
-writeFileSync(join(outputDir, 'index.html'), twoColumnPage({
-  title: `${projectName} — Events`,
-  breadcrumbs: [],
-  headerHtml: titleBand({
-    title: 'Events',
-    about: 'Every event, by the domain that sends it. Each opens what it carries, who sends it and who receives it.',
-  }),
-  navHtml: indexNav,
-  mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
-      <thead><tr><th>Event</th><th>What it says</th></tr></thead>
-      ${indexRows}</table></div>`,
-  navWidth: 240,
-  navSearch: true,
-  extraStyle: `${CONTENT_STYLE}\n    #content { font-size: var(--text); line-height: 1.5; }`,
-}), 'utf8');
-console.error('  wrote event-catalog/index.html');
-}
 
 // ── A page per domain: each event, and Try it ─────────────────────────────────
 

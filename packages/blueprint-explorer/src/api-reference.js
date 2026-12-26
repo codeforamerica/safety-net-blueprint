@@ -6,10 +6,10 @@
  * *-openapi.yaml files. Uses @apidevtools/json-schema-ref-parser to
  * fully dereference external $refs before rendering.
  *
- * Output:
- *   tools/api-reference/index.html     — landing page, one card per domain
- *   tools/api-reference/{domain}.html  — full API reference per domain: a
- *     domain's page has all of its APIs: its own, and any declared within it
+ * Output, in api-reference/:
+ *   DOMAIN-RESOURCE.html — a page for each resource and registry of a domain
+ *   DOMAIN.json          — the domain's pages in order, which the site's menu
+ *                          lists under Resources (lib/site-menu.js)
  *
  * Usage: node build.js
  */
@@ -18,7 +18,7 @@ import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { COLORS } from './lib/theme.js';
-import { esc, titleCase, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, groupedMenu, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, titleBand, firstSentence } from './lib/html.js';
+import { esc, titleCase, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, firstSentence } from './lib/html.js';
 import { HTTP_METHODS, apiPageIndex, documented, eventAnchor, eventPages, recordPages, resourceOf, resourcePage, domainOf } from './lib/api-pages.js';
 import { domainName, slugOf, words } from './lib/names.js';
 import { hiddenResources } from './lib/config.js';
@@ -35,7 +35,6 @@ import { dereferenceDoc, nodeAt, MEANINGS } from './lib/dereference.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, renderCodeSamples } from './lib/operation-page.js';
 import { searchExample } from './lib/typescript.js';
 import { byFieldName, listItemOf } from './lib/schemas.js';
-import { ownDomains } from './context-map/resolve-config.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
 
@@ -1340,64 +1339,6 @@ const API_STYLE = `
   .resource-fields .field-more { background: var(--bg); border-radius: 4px; padding: .8rem 1rem; margin: 0 0 .6rem; }
 `;
 
-// ── Index (landing) page ──────────────────────────────────────────────────
-
-function countEndpoints(spec) {
-  return Object.values(spec.paths ?? {}).reduce((n, pathItem) => {
-    if (!pathItem || typeof pathItem !== 'object') return n;
-    return n + HTTP_METHODS.filter(m => pathItem[m]).length;
-  }, 0);
-}
-
-/**
- * The APIs page: every context's APIs, one row each, opening the context's
- * reference, with a menu of the contexts and their APIs on the left.
- */
-function buildIndexPage(entries, firstPage) {
-  // By x-domain, in the order they come.
-  const byDomain = new Map();
-  for (const entry of entries) {
-    const domain = entry.spec.info?.['x-domain'] ?? entry.slug;
-    if (!byDomain.has(domain)) byDomain.set(domain, []);
-    byDomain.get(domain).push(entry);
-  }
-  // In the contexts' order, as every other menu has them.
-  const ordered = new Map([...byDomain].sort(([a], [b]) => a.localeCompare(b)));
-
-  // Each domain opens at the first page of its reference.
-  const href = (domain) => firstPage.get(domain) ?? '#';
-  const navHtml = groupedMenu([...ordered].map(([domain, list]) => ({
-    label: titleCase(domain), href: href(domain), items: list.map(({ slug, spec }) => ({ label: spec.info?.title ?? slug, href: href(domain) })),
-  })));
-
-  const rows = [...ordered].flatMap(([domain, list]) => list.map(({ slug, spec }) => `<tr class="content-item">
-      <td><a href="${esc(href(domain))}">${esc(titleCase(domain))}</a></td>
-      <td><a href="${esc(href(domain))}"><strong>${esc(spec.info?.title ?? slug)}</strong></a></td>
-      <td>${esc(firstSentence(spec.info?.description) ?? '')}</td>
-      <td style="white-space:nowrap;">${countEndpoints(spec)}</td>
-      <td style="white-space:nowrap;"><code>v${esc(spec.info?.version ?? '')}</code> ${statusBadge(spec.info?.['x-status'])}</td>
-    </tr>`)).join('');
-
-  const contexts = byDomain.size;
-  const headerHtml = titleBand({
-    title: 'APIs',
-    about: `Every API, by domain, for ${contexts} domain${contexts !== 1 ? 's' : ''}. Each opens its domain's reference.`,
-  });
-
-  return twoColumnPage({
-    title: `${projectName} \u2014 APIs`,
-    breadcrumbs: [],
-    headerHtml,
-    navHtml,
-    mainHtml: `<div style="background:${COLORS.white};border:1px solid ${COLORS.sandDark};border-radius:8px;overflow:hidden;"><table>
-      <thead><tr><th>Domain</th><th>API</th><th>What it does</th><th>Endpoints</th><th>Version</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>`,
-    navWidth: 240,
-    navSearch: true,
-    extraStyle: `${CONTENT_STYLE}\n    #content { font-size: var(--text); line-height: 1.5; }`,
-  });
-}
-
 // ── Main ──────────────────────────────────────────────────────────────────
 
 // Each domain's APIs page, and a page for each of its resources.
@@ -1411,14 +1352,5 @@ for (const [domain, entries] of byDomainPage) {
     writeFileSync(resolve(outDir, file), html, 'utf8');
     console.error(`  Written: ${file}`);
   }
-}
-// Each domain's first page in its reference, which the index opens it at.
-const firstPage = new Map([...byDomainPage.keys()].map((domain) => [domain,
-  JSON.parse(readFileSync(resolve(outDir, `${domain}.json`), 'utf8'))[0]?.page.replace(/^api-reference\//, '') ?? null]));
-
-// A site with one context has no index across contexts: its Reference tab is the list.
-if (ownDomains(docs).length > 1) {
-  writeFileSync(resolve(outDir, 'index.html'), buildIndexPage(specs, firstPage), 'utf8');
-  console.error(`  Written: index.html`);
 }
 } // end build()
