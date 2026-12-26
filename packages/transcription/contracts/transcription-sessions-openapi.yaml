@@ -270,5 +270,6 @@ components:
         - type: object
           description: |
             Payload to start a session: `transcriptId`, or `profileId`,
-            `client`, `startedAt` and `consentGiven` for a new transcript. id, status,
-            createdAt and updatedAt are set by the server.
+            `client`, `startedAt` and `consentGiven` for a new transcript. The
+            server sets status, createdAt and updatedAt, and the id unless the
+            caller gives one.

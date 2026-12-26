@@ -67,11 +67,10 @@ describe('fillSample', () => {
       'const response = await intake.listMembers();');
   });
 
-  it('writes the body at its spot, escaped for curl, its lines after the first indented as its line is; or a mark there', () => {
+  it('writes the body at its spot, escaped for curl, its lines after the first indented as its line is', () => {
     const sample = { lang: 'curl', source: "curl -X POST 'http://x.test/a' \\\n  -d '{{$request.body}}'" };
     assert.equal(fillSample(sample, { values: {}, required, body: '{\n  "name": "O\'Brien"\n}' }),
       "curl -X POST 'http://x.test/a' \\\n  -d '{\n    \"name\": \"O'\\''Brien\"\n  }'");
-    assert.equal(fillSample(sample, { values: {}, required, bodyMark: '@' }), "curl -X POST 'http://x.test/a' \\\n  -d '@'");
   });
 
   it('puts values in as they are in a language it doesn\'t know', () => {

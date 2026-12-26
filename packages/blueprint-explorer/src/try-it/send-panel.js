@@ -211,7 +211,11 @@ const STYLE = `
   .try-params label { font: 600 var(--code-sm) var(--font-mono); color: #333; }
   .try-params label span { font: 400 var(--text-xs) var(--font-sans); color: #888; margin-left: 4px; }
   .try-params input, .try-body textarea, .try-body select { font: var(--code-sm) var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
-  .try-body textarea { min-height: 9rem; resize: vertical; }
+  .try-body { margin-top: 10px; }
+  .try-body .try-hint { margin: 0 0 6px; font-size: var(--text-xs); color: #555; }
+  /* As tall as the body, within limits. */
+  .try-body textarea { field-sizing: content; min-height: 4rem; max-height: 22rem; resize: vertical; }
+  .try-body textarea.invalid { border-color: #b42318; }
   .try-body .pick { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: var(--text-xs); color: #555; }
   .try-body .pick select { width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; }
   .try-code .foot { display: flex; justify-content: flex-end; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
@@ -235,12 +239,6 @@ export async function mountSendPanels({ contracts, version, scope }) {
   const holders = [...document.querySelectorAll('[data-try-op]')];
   if (!holders.length) return;
   document.head.append(Object.assign(el('style'), { textContent: STYLE + COMBO_STYLE + ADAPTER_STYLE }));
-  // Bodies are edited only once there's somewhere to send them (lib/control-panel.js).
-  const trying = () => document.documentElement.dataset.tryIt === 'on';
-  const followTryIt = () => {
-    for (const body of document.querySelectorAll('.try-code .body-edit')) body.contentEditable = trying() ? 'plaintext-only' : 'false';
-  };
-  new MutationObserver(followTryIt).observe(document.documentElement, { attributes: true, attributeFilter: ['data-try-it'] });
 
   const docs = extract(contracts, 'docs');
   const examples = { records: extract(docs, 'examples'), config: {} };
@@ -471,16 +469,17 @@ export async function mountSendPanels({ contracts, version, scope }) {
       for (const later of pathNames.slice(i + 1)) pickers.get(later)?.();
     }));
 
-    // An editor above the request body's schema.
+    // The request body, under the parameters, starting from an example or the
+    // record the path names; the code samples show it as written here.
     let bodyBox = null;
     let fillFromRecord = async () => {};
     const section = holder.querySelector('.request-body-section');
     const bodies = startingBodies(docs, examples, op);
     if (section && bodies.length > 0) {
       const editor = el('div', '', 'try-body');
-      // The body is edited where the code below shows it; this holds its text.
       bodyBox = el('textarea');
-      bodyBox.hidden = true;
+      bodyBox.spellcheck = false;
+      bodyBox.setAttribute('aria-label', 'Request body');
       if (bodies[0].fromRecord) {
         // The record the path names, refetched when the path changes, unless
         // the body has been edited since it was last filled.
@@ -507,9 +506,15 @@ export async function mountSendPanels({ contracts, version, scope }) {
         pick.onchange = () => { bodyBox.value = JSON.stringify(bodies[Number(pick.value)].value ?? {}, null, 2); };
         row.append(el('span', 'Example'), pick);
       }
+      editor.append(el('h4', 'Body', 'op-h'),
+        el('p', `Starts from ${bodies[0].fromRecord ? 'the record at this path' : 'an example'}; edit it here.`, 'try-hint'));
       if (row.childElementCount) editor.append(row);
       editor.append(bodyBox);
-      if (editor.childElementCount) placeForm(editor);
+      // Marked while it isn't JSON, as Send would refuse it.
+      bodyBox.addEventListener('input', () => {
+        try { JSON.parse(bodyBox.value); bodyBox.classList.remove('invalid'); } catch { bodyBox.classList.add('invalid'); }
+      });
+      placeForm(editor);
     }
 
     // The request the form describes, read the same way for Send and the snippets.
@@ -558,42 +563,10 @@ export async function mountSendPanels({ contracts, version, scope }) {
         ...(routed && schemeFor(op.doc, op.operation, docs) ? ['  -H "Authorization: Bearer $ACCESS_TOKEN"'] : []),
       ];
     };
-    const filledFor = (sample, body) => fillSample(sample, { values: valuesNow(), required, headerLines: credentialLines(sample), ...body });
-    // Tried, the body in a sample is where it's edited: the text around it
-    // follows the form, and the body itself is redrawn only when it isn't
-    // being typed in.
-    const MARK = '\u0000body\u0000';
-    const editors = new Map(); // pre → the body's place in it
-    const indentIn = (text) => text.split('\n').find((line) => line.includes(MARK))?.match(/^\s*/)[0] ?? '';
+    const filledFor = (sample) => fillSample(sample, { values: valuesNow(), required, headerLines: credentialLines(sample), ...(bodyBox ? { body: bodyBox.value } : {}) });
+    // The samples follow the form, and Copy copies what they show.
     const refresh = () => {
-      for (const pre of pres) {
-        const sample = sampleOf(pre);
-        // What Copy copies: the body written in, escaped for the language.
-        pre.dataset.copy = filledFor(sample, bodyBox ? { body: bodyBox.value } : {});
-        const marked = bodyBox ? filledFor(sample, { bodyMark: MARK }) : null;
-        if (!marked?.includes(MARK)) {
-          pre.textContent = pre.dataset.copy;
-          continue;
-        }
-        const [before, after] = marked.split(MARK);
-        const indent = indentIn(marked);
-        let edit = editors.get(pre);
-        if (!edit) {
-          edit = el('span', '', 'body-edit');
-          edit.contentEditable = trying() ? 'plaintext-only' : 'false';
-          edit.spellcheck = false;
-          edit.addEventListener('input', (event) => {
-            event.stopPropagation();
-            bodyBox.value = edit.textContent.split('\n').map((line, i) => (i && line.startsWith(indent) ? line.slice(indent.length) : line)).join('\n');
-            try { JSON.parse(bodyBox.value); edit.classList.remove('invalid'); } catch { edit.classList.add('invalid'); }
-            refresh();
-          });
-          editors.set(pre, edit);
-        }
-        if (document.activeElement !== edit) edit.textContent = bodyBox.value.split('\n').join(`\n${indent}`);
-        if (edit.parentNode !== pre) pre.replaceChildren(document.createTextNode(before), edit, document.createTextNode(after));
-        else { pre.firstChild.textContent = before; pre.lastChild.textContent = after; }
-      }
+      for (const pre of pres) pre.textContent = pre.dataset.copy = filledFor(sampleOf(pre));
     };
     holder.addEventListener('input', refresh);
     holder.addEventListener('change', refresh);

@@ -50,11 +50,10 @@ const TIDIERS = {
  * @param {Object<string, string>} request.values - Each parameter's value by "in:name", empty when not filled in
  * @param {Set<string>} request.required - The "in:name" of each required parameter
  * @param {string} [request.body] - The body, written where its spot is, its lines after the first indented as that line is
- * @param {string} [request.bodyMark] - Written at the body's spot instead, for the page to put the body in its place
  * @param {string[]} [request.headerLines] - Lines to add after the first, such as curl's credentials, with no continuation of their own
  * @returns {string}
  */
-export function fillSample({ lang, source }, { values, required, body, bodyMark, headerLines = [] }) {
+export function fillSample({ lang, source }, { values, required, body, headerLines = [] }) {
   const write = WRITERS[lang] ?? ((where, value) => value);
   const kept = source.split('\n').filter((line) => ![...line.matchAll(SPOT)].some(([, where, name]) => {
     const key = `${where}:${name}`;
@@ -66,9 +65,9 @@ export function fillSample({ lang, source }, { values, required, body, bodyMark,
       return value ? write(where, value, line.slice(0, offset)) : spot;
     });
     const at = withValues.indexOf(BODY);
-    if (at < 0 || (bodyMark === undefined && body === undefined)) return withValues;
+    if (at < 0 || body === undefined) return withValues;
     const indent = withValues.match(/^\s*/)[0];
-    const written = bodyMark ?? write('body', body, withValues.slice(0, at)).split('\n').join(`\n${indent}`);
+    const written = write('body', body, withValues.slice(0, at)).split('\n').join(`\n${indent}`);
     return withValues.slice(0, at) + written + withValues.slice(at + BODY.length);
   });
   return (TIDIERS[lang] ?? ((lines) => lines))([filled[0], ...headerLines, ...filled.slice(1)]).join('\n');

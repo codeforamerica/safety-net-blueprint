@@ -34,7 +34,7 @@ import { extract } from '@codeforamerica/blueprint-core';
 import { dereferenceDoc, nodeAt, MEANINGS } from './lib/dereference.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, renderCodeSamples } from './lib/operation-page.js';
 import { searchExample } from './lib/typescript.js';
-import { listItemOf } from './lib/schemas.js';
+import { byFieldName, listItemOf } from './lib/schemas.js';
 import { ownDomains } from './context-map/resolve-config.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
@@ -351,8 +351,21 @@ function renderOneOfBlock(variants, discriminatorProp, depth, rawSchemas, fileMa
   </div>`;
 }
 
-function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fileMap = null, fieldPath = '', about = {}, alsoRequired = []) {
-  if (depth > 8 || !schema || typeof schema !== 'object') return '';
+/**
+ * A schema's fields, as a list: `id` first, then the rest alphabetically,
+ * across every part of an `allOf`; what isn't a named field, such as a
+ * `oneOf`'s variants, after them.
+ */
+function renderProps(...args) {
+  const rows = fieldRows(...args);
+  const named = rows.filter((row) => row.name !== null).sort((a, b) => byFieldName(a.name, b.name));
+  return [...named, ...rows.filter((row) => row.name === null)].map((row) => row.html).join('');
+}
+
+/** Each of a schema's rows, by its field's name, or null for one that isn't a field's. */
+function fieldRows(schema, depth = 0, rawSchemas = null, rawSchema = null, fileMap = null, fieldPath = '', about = {}, alsoRequired = []) {
+  if (depth > 8 || !schema || typeof schema !== 'object') return [];
+  const unnamed = (html) => (html ? [{ name: null, html }] : []);
 
   // Merge allOf into a single view, propagating the correct raw schema for each entry.
   // A part may only list what's required of fields another part declares —
@@ -371,9 +384,9 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
         } else if (rawEntry && !rawEntry['$ref']) {
           entryRaw = rawEntry;
         }
-        return renderProps(s, depth, rawSchemas, entryRaw, fileMap, fieldPath, about, required);
+        return fieldRows(s, depth, rawSchemas, entryRaw, fileMap, fieldPath, about, required);
       })
-      .join('');
+      .flat();
   }
 
   // Render array schemas as a collapsible "[] items" row showing the item shape
@@ -386,7 +399,7 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     const itemTypeLabel = itemRefName ?? typeStr(items);
     const innerHtml = renderProps(items, depth + 1, rawSchemas, itemRefName ? (rawSchemas?.[itemRefName] ?? null) : rawItems, fileMap, fieldPath, about);
     const typeChip = `<span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:${COLORS.midBlue};background:${COLORS.paleBlue};border:1px solid ${COLORS.lightBlue};border-radius:4px;padding:1px 6px;">${esc(itemTypeLabel)}</span>`;
-    return `<div style="padding:7px 0;">
+    return unnamed(`<div style="padding:7px 0;">
       <details>
         <summary style="list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;">
           <span class="chevron" style="font-size:var(--text-xs);color:#aaa;flex-shrink:0;margin-top:2px;">&#x25B6;</span>
@@ -397,13 +410,13 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
           ? `<div class="nested">${innerHtml}</div>`
           : `<div style="padding:6px 12px 6px ${pad + 20}px;font-size:var(--text-xs);color:#aaa;font-style:italic;">No additional fields</div>`}
       </details>
-    </div>`;
+    </div>`);
   }
 
   // Render oneOf/anyOf as a collapsible "(one of)" row containing per-variant accordions
   if (schema.oneOf || schema.anyOf) {
     const typeName = schema.title ?? schema['x-schema-name'] ?? null;
-    return renderOneOfBlock(schema.oneOf ?? schema.anyOf, schema.discriminator?.propertyName ?? null, depth, rawSchemas, fileMap, typeName, fieldPath, about);
+    return unnamed(renderOneOfBlock(schema.oneOf ?? schema.anyOf, schema.discriminator?.propertyName ?? null, depth, rawSchemas, fileMap, typeName, fieldPath, about));
   }
 
   const props    = schema.properties ?? {};
@@ -450,10 +463,9 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
     </div>`;
   })();
 
-  if (additionalPropsHtml) return additionalPropsHtml;
+  if (additionalPropsHtml) return unnamed(additionalPropsHtml);
 
-  return Object.entries(props).map(([name, prop]) => {
-    if (!prop || typeof prop !== 'object') return '';
+  return Object.entries(props).filter(([, prop]) => prop && typeof prop === 'object').map(([name, prop]) => {
 
     const isReq    = reqs.has(name);
     const desc     = prop.description ?? '';
@@ -511,8 +523,8 @@ function renderProps(schema, depth = 0, rawSchemas = null, rawSchema = null, fil
       annotationsUnder(about.annotations, 'schema', innerPath, about.show),
     ].join('');
     // On a resource's own list of its fields, each row is a place a link can go to.
-    return fieldRow({ head, first, opened, id: about.anchored ? fieldAnchor(innerPath) : '' });
-  }).join('');
+    return { name, html: fieldRow({ head, first, opened, id: about.anchored ? fieldAnchor(innerPath) : '' }) };
+  });
 }
 
 /**

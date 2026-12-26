@@ -22,6 +22,7 @@ import { esc as h, titleCase, titleBand, groupedMenu, annotationRows, ANNOTATION
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { PLATFORM } from '../context-map/resolve-config.js';
 import { parseDataModel } from '../lib/field-inventory.js';
+import { byFieldPath } from '../lib/schemas.js';
 import { generateFromDocs as generateFieldInventory } from './generate-field-inventory.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -296,7 +297,8 @@ function buildDomainPage(domain, sections, resolveAnn, allowedAnnotations, regis
 
   const mainHtml = sections.map(s => {
     const id = `sec-${s.name}`;
-    const cards = s.fields.map(f => renderFieldCard(f.path, f.meta, resolveAnn(f.path), allowedAnnotations, registries)).join('');
+    // In the order every field list has (lib/schemas.js).
+    const cards = [...s.fields].sort((x, y) => byFieldPath(x.path, y.path)).map(f => renderFieldCard(f.path, f.meta, resolveAnn(f.path), allowedAnnotations, registries)).join('');
 
     return `<section class="dict-section" id="${h(id)}">
       <h2 class="section-title">${h(s.name)}</h2>
