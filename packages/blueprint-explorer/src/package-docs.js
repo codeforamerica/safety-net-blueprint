@@ -286,7 +286,8 @@ export function build({ contentDir, docs, config }) {
         current: at,
         root,
         // Every doc is under Docs in the site's menu (site-menu.js), a domain's too, so each has its title.
-        headerHtml: titleBand({ title, label: isSection || isDomain ? 'Docs' : found?.label ?? (ownerOf.has(at) ? `${ownerOf.get(at).label} decision` : ''), about: esc(read.get(at).meta.description ?? '') }),
+        // A label only where it says more than the breadcrumbs' Docs: the section a doc is in, or whose decision it is.
+        headerHtml: titleBand({ title, label: isSection || isDomain ? '' : found?.label ?? (ownerOf.has(at) ? `${ownerOf.get(at).label} decision` : ''), about: esc(read.get(at).meta.description ?? '') }),
         mainHtml: `<div class="prose">${body}${isSection ? listOf(found, at) : ''}</div>`,
       }));
     }
