@@ -158,13 +158,13 @@ describe('the explorer build', () => {
     assert.deepEqual(domains, cards);
   });
 
-  it("opens a domain's pages in the menu only on its own pages, with the page marked and its resources under Reference", () => {
+  it("opens a domain's pages in the menu only on its own pages, with the page marked and its resources under Resources", () => {
     const applications = menuOf(readFileSync(join(contentDir, 'api-reference/intake-applications.html'), 'utf8'));
 
-    // A resource's page is in its domain's Reference, a fold with no page of its own, marked, with no list of its own calls.
-    assert.match(applications, /<details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Reference<\/span><\/summary>[\s\S]*?class="nav-link nav-sub-item nav-current" href="\.\.\/api-reference\/intake-applications\.html"[^>]*>Applications</);
+    // A resource's page is in its domain's Resources, a fold with no page of its own, marked, with no list of its own calls.
+    assert.match(applications, /<details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources<\/span><\/summary>[\s\S]*?class="nav-link nav-sub-item nav-current" href="\.\.\/api-reference\/intake-applications\.html"[^>]*>Applications</);
     assert.doesNotMatch(applications, /href="#op-get-applications"/);
-    assert.ok(!existsSync(join(contentDir, 'api-reference/intake.html')), 'Reference has no page of its own');
+    assert.ok(!existsSync(join(contentDir, 'api-reference/intake.html')), 'Resources has no page of its own');
     assert.match(applications, /href="\.\.\/context-map\/domain_intake\.html">Overview</);
     assert.match(applications, /<details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Intake</);
     assert.match(applications, /<details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Appeals</);
@@ -175,7 +175,7 @@ describe('the explorer build', () => {
     const apisIndex = readFileSync(join(contentDir, 'api-reference/index.html'), 'utf8');
     const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
 
-    assert.match(applications, /class="page-crumbs"[^>]*><a href="\.\.\/index\.html">Fixture<\/a>[\s\S]*?>Intake<\/a>[\s\S]*?<span>Reference<\/span>[\s\S]*?<span>Applications<\/span>/);
+    assert.match(applications, /class="page-crumbs"[^>]*><a href="\.\.\/index\.html">Fixture<\/a>[\s\S]*?>Intake<\/a>[\s\S]*?<span>Resources<\/span>[\s\S]*?<span>Applications<\/span>/);
     assert.match(apisIndex, /class="page-crumbs"[^>]*><a href="\.\.\/index\.html">Fixture<\/a>/);
     assert.doesNotMatch(home, /class="page-crumbs"/);
   });

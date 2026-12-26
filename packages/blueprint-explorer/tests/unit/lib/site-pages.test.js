@@ -18,6 +18,20 @@ function site(config) {
 }
 
 describe('buildSitePages', () => {
+  it('stops when the menu settings name a page the folder has no page for, or two', () => {
+    const dir = site('name: Test\npages: pages\nmenu:\n  pages:\n    sign-in: { hide: true }\n');
+    try {
+      mkdirSync(join(dir, 'pages', 'help'), { recursive: true });
+      assert.throws(() => buildSitePages(dir, settings.get(dir)), /name page sign-in \(menu\.pages\), but pages has no sign-in\.md or sign-in\.html/);
+      writeFileSync(join(dir, 'pages', 'sign-in.html'), '<h1>Sign in</h1>');
+      buildSitePages(dir, settings.get(dir));
+      writeFileSync(join(dir, 'pages', 'sign-in.md'), '# Sign in\n');
+      assert.throws(() => buildSitePages(dir, settings.get(dir)), /both sign-in\.md and sign-in\.html/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it('renders each Markdown page as an HTML page beside it, titled by its first heading', () => {
     const dir = site('name: AI Services\npages: pages\n');
     try {

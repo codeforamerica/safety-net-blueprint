@@ -69,7 +69,7 @@ across them all. `sections` names them by the second column.
 | Section | In `sections` | What it shows |
 |------|------|-------------|
 | **Overview** | `overview` | Each domain's overview, the first of its pages: what it is, from the first paragraph of its doc, and a card for each of its other pages; then the domains it exchanges calls and events with, what it needs and adds, and the files it's made from. The home page has a card for each |
-| **APIs** | `api-reference` | A page for each resource, as its operations' tags group them: its states, its calls, its fields and its events, each a line that opens to the rest. A call that runs a state machine action says what it does, and fields, states and actions show their annotations. Each registry a domain declares has a page too, listed with its resources: its entries and the fields that take their values from it. An adapter's API has no pages, since it's for whoever connects the outside service, not the API's callers. Each operation shows its code samples, a tab for each language. With Try it on, they're filled in from its form, and the call goes to the mock running in the page |
+| **APIs** | `api-reference` | A page for each resource, as its operations' tags group them: its states, its calls, its fields and its events, each a line that opens to the rest. A call that runs a state machine action says what it does, and fields, states and actions show their annotations. Each registry a domain declares has a page too, listed with its resources: its entries and the fields that take their values from it. An adapter's API has no pages, since it's for whoever connects the outside service, not the API's callers. Each operation shows its code samples, a tab for each language. In a portal, they're filled in from the form beside them, and the call goes to the mock running in the page |
 | **Data dictionary** | `data-dictionary` | Each field of the writable schemas: its name, type, policy citations and data classification. Export CSV downloads the fields shown as a spreadsheet. Each domain's fields, with their types, are also in `data-dictionaries/DOMAIN-field-inventory.yaml`, one line per field |
 | **Events** | `events` | Every event a domain sends, with its sender, what it carries, and who listens for it |
 | **Rules** | `rules` | Each ruleset's graph, and a call that evaluates it through the generated TypeScript client, filled in with an example's inputs and showing the outputs they give. It's worked out in the page, with no request to the service. With Try it on, the inputs can be edited in the call |
@@ -211,6 +211,22 @@ The menu lists the folder's pages first, by their titles, in the order of
 their file names. Each folder inside it is a group of its own at the end of
 the menu, named for the folder, such as `pages/help/` for a Help group. Link a
 page from `home.featured` too, to put it under the tagline on the home page.
+
+`menu.pages` leaves a page out of the menu but keeps it in the site, for a page
+something links to but nobody reads, such as a stand-in sign-in page an
+environment sends callers to. Name the page as the folder has it, without
+`.md` or `.html`, and with its subfolder for one in a group:
+
+```yaml
+pages: pages
+menu:
+  pages:
+    fake-sign-in:
+      hide: true
+```
+
+A name with no page in the folder, or with both a `.md` and an `.html` page,
+stops the build.
 
 ### The home page
 

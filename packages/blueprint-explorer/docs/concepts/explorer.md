@@ -35,9 +35,8 @@ name:
 - **Guides:** the domain's
   [scenarios](../../../blueprint-core/docs/concepts/scenarios.md), each a page
   that plays it a step at a time (see [Scenarios](#across-domains) below).
-- **Reference:** a page for each of the domain's resources, its
-  [registries](../../../blueprint-core/docs/getting-started/glossary.md#registry),
-  its data dictionary and its rules:
+- **Resources:** a page for each of the domain's resources and
+  [registries](../../../blueprint-core/docs/getting-started/glossary.md#registry):
   - A resource's page has each request its
     [services](../../../blueprint-core/docs/concepts/contracts.md#contracts-and-services)
     accept, with its parameters, what it returns, and code samples for calling
@@ -49,10 +48,11 @@ name:
     [annotations](../../../blueprint-core/docs/concepts/contract-metadata.md)
     on each.
   - A registry's page lists its entries, what each means, and what uses them.
-  - The data dictionary has each field the domain's data holds, with its type
-    and any notes about it.
-  - A rules page shows how one of the domain's decisions is made, drawn as a
-    graph ([rules](../../../blueprint-core/docs/concepts/rules-contracts.md)).
+- **Rules:** a page for each of the domain's rulesets, showing how one of its
+  decisions is made, drawn as a graph
+  ([rules](../../../blueprint-core/docs/concepts/rules-contracts.md)).
+- **Data dictionary:** each field the domain's data holds, with its type and
+  any notes about it.
 - **Playground** and **Docs**, described below.
 
 ## Across domains

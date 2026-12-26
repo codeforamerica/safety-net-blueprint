@@ -43,6 +43,10 @@ export const hiddenSections = (config) => SECTIONS.filter((section) => sectionSe
 export const hiddenDomains = (config) => Object.entries(config.domains ?? {})
   .filter(([, settings]) => settings?.hide).map(([name]) => name);
 
+/** The site's own pages the menu leaves out, by their names in the pages folder: ['fake-sign-in']. */
+export const hiddenMenuPages = (config) => Object.entries(config.menu?.pages ?? {})
+  .filter(([, settings]) => settings?.hide).map(([name]) => name);
+
 /** The resources the settings hide, as [domain, resource] pairs: [['platform', 'metrics']]. */
 export const hiddenResources = (config) => Object.entries(config.domains ?? {})
   .flatMap(([domain, settings]) => Object.entries(settings?.resources ?? {})

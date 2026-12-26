@@ -31,6 +31,11 @@ packages:
   '@codeforamerica/blueprint-explorer':
     name: Blueprint Harness
     pages: explorer/pages
+    # The stand-in sign-in page is where dev-browser-hybrid sends callers to
+    # sign in, not one to read, so it's left out of the menu.
+    menu:
+      pages:
+        fake-sign-in: { hide: true }
     sections:
       scenarios:
         first: scenarios/framework-features.arazzo.yaml

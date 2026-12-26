@@ -1051,7 +1051,7 @@ function buildDomainPages(domain, entries) {
     const server = api.entry.spec.servers?.map((each) => each.url).find((url) => url && !url.includes('${'));
     return [version && `Version ${esc(version)}`, server && `Base URL <code>${esc(server)}</code>`].filter(Boolean).join(' · ');
   };
-  // Its pages are in the site's menu, under Reference (site-menu.js), so a page has no menu of its own.
+  // Its pages are in the site's menu, under Resources (site-menu.js), so a page has no menu of its own.
   const page = ({ title, main }) => {
     const html = twoColumnPage({
       title: `${projectName} \u2014 ${esc(title)}`,
@@ -1067,7 +1067,7 @@ function buildDomainPages(domain, entries) {
     return html.replace('</body>', () => `<script>${OPERATION_SCRIPT}</script>\n</body>`);
   };
 
-  // Its resources, then its registries, as the site's menu lists them under Reference (site-menu.js).
+  // Its resources, then its registries, as the site's menu lists them under Resources (site-menu.js).
   const pages = [{
     file: `${domain}.json`,
     html: JSON.stringify([...resources, ...registries].map((r) => ({ label: r.name, page: `api-reference/${r.page}.html`, ...(r.registry && { kind: 'registry' }) }))),

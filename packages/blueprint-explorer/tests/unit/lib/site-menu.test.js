@@ -63,10 +63,11 @@ describe('addSiteMenu', () => {
     assert.deepEqual(labels, ['Getting started', 'Intake', 'Appeals', 'Platform', 'All domains', 'APIs', 'Docs', 'Help', 'Rate limits']);
   });
 
-  it("lists a domain's pages in the order a reader goes through them, its guides and its reference each in a fold, open, and the domain open only on one of its pages", () => {
+  it("lists a domain's pages in the order a reader goes through them, each item one kind of page, its guides, resources and rulesets each in a fold, open, and the domain open only on one of its pages", () => {
     const dir = site({
       'index.html': {},
       'context-map/domain_intake.html': {}, 'api-reference/intake-applications.html': {},
+      'rules-docs/intake-screening.html': {}, 'rules-docs/intake-flags.html': {},
       'data-dictionaries/intake.html': {}, 'playground/intake.html': {}, 'context-map/domain_appeals.html': {},
     });
     reference(dir);
@@ -78,8 +79,10 @@ describe('addSiteMenu', () => {
     // Its items, not the page's own menu under the one it's on.
     const items = [...intake.matchAll(/href="([^"#][^"]*)"|nav-group-item">([^<]+)<\/span><\/summary>/g)].map(([, href, fold]) => href ?? fold);
     assert.deepEqual(items, ['../context-map/domain_intake.html', 'Guides', '../scenarios/intake.html#tour=scenarios%2Fapply.arazzo.yaml',
-      'Reference', '../api-reference/intake-applications.html', '../api-reference/intake-offices-registry.html', '../data-dictionaries/intake.html', '../playground/intake.html']);
-    assert.match(intake, /<details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Reference</);
+      'Resources', '../api-reference/intake-applications.html', '../api-reference/intake-offices-registry.html',
+      'Rules', '../rules-docs/intake-flags.html', '../rules-docs/intake-screening.html',
+      '../data-dictionaries/intake.html', '../playground/intake.html']);
+    assert.match(intake, /<details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</);
     assert.match(intake, />Offices <span class="nav-kind">registry<\/span><\/a>/);
     assert.match(menu, /<details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Intake</);
     assert.match(menu, /<details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Appeals</);
@@ -118,7 +121,7 @@ describe('addSiteMenu', () => {
     addSiteMenu(dir, DOMAINS, SETTINGS);
 
     // A page in a fold has the fold's name in the way back, as text: the fold isn't a page.
-    assert.match(read(dir, 'api-reference/intake-applications.html'), /<a href="\.\.\/index\.html">Test<\/a>[\s\S]*?<a href="\.\.\/context-map\/domain_intake\.html">Intake<\/a>[\s\S]*?<span>Reference<\/span>[\s\S]*?<span>Applications<\/span>/);
+    assert.match(read(dir, 'api-reference/intake-applications.html'), /<a href="\.\.\/index\.html">Test<\/a>[\s\S]*?<a href="\.\.\/context-map\/domain_intake\.html">Intake<\/a>[\s\S]*?<span>Resources<\/span>[\s\S]*?<span>Applications<\/span>/);
     // From where the menu has it, when the page gives none.
     assert.match(read(dir, 'docs/index.html'), /class="page-crumbs"[^>]*><a href="\.\.\/index\.html">Test<\/a>[\s\S]*?<span>Docs<\/span>/);
     // Its own, after the site.
@@ -142,9 +145,28 @@ describe('addSiteMenu', () => {
     const cards = [...html.matchAll(/<a class="link-card" href="([^"]+)"><span class="link-card-name">([^<]+)<\/span>(?:<span class="link-card-about">([^<]+)<\/span>)?/g)].map(([, href, name, about]) => [name, href, about ?? '']);
     assert.deepEqual(cards, [
       ['Guides', '../scenarios/intake.html#tour=scenarios%2Fapply.arazzo.yaml', 'Applying.'],
-      ['Reference', '../api-reference/intake-applications.html', 'Applications, Offices.'],
+      ['Resources', '../api-reference/intake-applications.html', 'Applications, Offices.'],
       ['Docs', '../docs/intake/intake.html', ''],
     ]);
+  });
+
+  it('links a domain\'s one ruleset as Rules, with no fold', () => {
+    const dir = site({ 'context-map/domain_intake.html': {}, 'rules-docs/intake-screening.html': {} });
+    addSiteMenu(dir, DOMAINS, SETTINGS);
+
+    const intake = menuOf(read(dir, 'context-map/domain_intake.html')).split('nav-group">Intake')[1];
+    assert.match(intake, /class="nav-link nav-group-item" href="\.\.\/rules-docs\/intake-screening\.html">Rules<\/a>/);
+    assert.doesNotMatch(intake, /nav-group-item">Rules<\/span><\/summary>/);
+  });
+
+  it('leaves out of the menu a page of its own the settings hide there, which stays in the site', () => {
+    const dir = site({ 'index.html': {}, 'pages/guide.html': { heading: 'Guide' }, 'pages/sign-in.html': { heading: 'Sign in' } });
+    addSiteMenu(dir, DOMAINS, { ...SETTINGS, pages: 'pages', menu: { pages: { 'sign-in': { hide: true } } } });
+
+    const menu = menuOf(read(dir, 'index.html'));
+    assert.match(menu, />Guide</);
+    assert.doesNotMatch(menu, />Sign in</);
+    assert.match(menuOf(read(dir, 'pages/sign-in.html')), />Guide</);
   });
 
   it('has a bar across the top with only the site, which goes home, and the place for the page\'s controls', () => {

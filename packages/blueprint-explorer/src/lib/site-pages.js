@@ -100,6 +100,12 @@ export function buildSitePages(contentDir, config) {
   if (!existsSync(folder)) {
     throw new Error(`The Explorer's settings name pages: ${pages}, but ${folder} doesn't exist.`);
   }
+  // Each page the menu settings name is one of the folder's, and only one.
+  for (const name of Object.keys(config.menu?.pages ?? {})) {
+    const found = ['.md', '.html'].filter((extension) => existsSync(join(folder, `${name}${extension}`)));
+    if (!found.length) throw new Error(`The Explorer's settings name page ${name} (menu.pages), but ${pages} has no ${name}.md or ${name}.html.`);
+    if (found.length > 1) throw new Error(`The Explorer's settings name page ${name} (menu.pages), and ${pages} has both ${name}.md and ${name}.html.`);
+  }
   for (const file of filesUnder(folder).filter((path) => path.endsWith('.md'))) {
     const markdown = readFileSync(file, 'utf8');
     const title = titleOf(markdown, file);

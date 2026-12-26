@@ -5,8 +5,9 @@
  *   at its end the repository's link and the page's controls, such as Try it.
  * - **One menu down the left,** the same on every page: the site's own pages;
  *   each domain, its name folding its pages open and closed, open on its own
- *   pages, with its Guides (its scenarios) and its Reference (its resources,
- *   registries, data dictionary and rules) folding open and closed in it, the
+ *   pages, with its Guides (its scenarios), its Resources (each resource's
+ *   and registry's page) and its Rules (its rulesets) folding open and
+ *   closed in it, the
  *   set's own domains first and the platform, the framework's, last; the
  *   lists across domains, when the set has more than one; Docs; then the
  *   site's own pages in groups, a subfolder of its pages folder each. The
@@ -26,6 +27,7 @@ import { CRUMBS_STYLE, esc, rulesetLabel, titleBand } from './html.js';
 import { cardsHtml } from './cards.js';
 import { pagesUnder } from './paths.js';
 import { domainName } from './names.js';
+import { hiddenMenuPages } from './config.js';
 import { PLATFORM } from '../context-map/resolve-config.js';
 
 /** The marked places, filled or not. */
@@ -71,7 +73,7 @@ export function addSiteMenu(contentDir, contexts, settings) {
   const domains = ordered.map((context) => ({ context, items: domainPages(contentDir, context) })).filter((d) => d.items.length);
   const own = domains.filter((d) => d.context.id !== PLATFORM);
   const at = (page) => existsSync(join(contentDir, page));
-  const pages = sitePages(contentDir, settings.pages);
+  const pages = sitePages(contentDir, settings.pages, hiddenMenuPages(settings));
 
   // The menu, as items: { label, page, items? } or { group, items }.
   const menu = [
@@ -127,25 +129,28 @@ export function addSiteMenu(contentDir, contexts, settings) {
 
 /**
  * A domain's items, in the order a reader goes through them: what it is, its
- * Guides, the scenarios that show it working, its Reference, the pages that
- * describe each part of it, its demos and its doc. Guides and Reference are
- * folds with no page of their own: `{ label, children }`, each child a page.
+ * Guides, the scenarios that show it working, its Resources, each resource's
+ * and registry's API reference, its Rules, how its decisions are made, its
+ * data dictionary, its demos and its doc. Each item is one kind of page.
+ * Guides, Resources and Rules are folds with no page of their own:
+ * `{ label, children }`, each child a page; Rules with one ruleset is a link
+ * to it.
  */
 export function domainPages(contentDir, { id }) {
   const domain = domainName(id);
   const item = (label, page) => (existsSync(join(contentDir, page)) ? [{ label, page }] : []);
   const fold = (label, children) => (children.length ? [{ label, children: children.map((child) => ({ ...child, parent: label })) }] : []);
+  // One page needs no fold: the item is a link to it, under the fold's name.
+  const foldOrItem = (label, children) => (children.length === 1 ? [{ label, page: children[0].page }] : fold(label, children));
   const rules = existsSync(join(contentDir, 'rules-docs'))
     ? readdirSync(join(contentDir, 'rules-docs')).filter((f) => f.startsWith(`${domain}-`) && f.endsWith('.html')).sort()
     : [];
   return [
     ...item('Overview', `context-map/domain_${id}.html`),
     ...fold('Guides', guidesOf(contentDir, domain)),
-    ...fold('Reference', [
-      ...referenceOf(contentDir, domain),
-      ...item('Data dictionary', `data-dictionaries/${domain}.html`),
-      ...rules.map((f) => ({ label: rules.length > 1 ? `Rules: ${rulesetLabel(f.slice(domain.length + 1, -'.html'.length))}` : 'Rules', page: `rules-docs/${f}` })),
-    ]),
+    ...fold('Resources', referenceOf(contentDir, domain)),
+    ...foldOrItem('Rules', rules.map((f) => ({ label: rulesetLabel(f.slice(domain.length + 1, -'.html'.length)), page: `rules-docs/${f}` }))),
+    ...item('Data dictionary', `data-dictionaries/${domain}.html`),
     ...item('Playground', `playground/${domain}.html`),
     // The doc its package names for it, its design (package-docs.js).
     ...docOf(contentDir, domain),
@@ -199,14 +204,17 @@ export function docOf(contentDir, domain) {
 /**
  * The site's own pages, from its pages folder: those at its top, and a group
  * for each folder in it, named for the folder. Each titled by its first
- * heading.
+ * heading. Those the settings hide from the menu (menu.pages) are left out.
+ *
+ * @param {string[]} hidden - Pages' names in the folder, without .html: fake-sign-in, help/limits
  */
-function sitePages(contentDir, folder) {
+function sitePages(contentDir, folder, hidden = []) {
   const none = { top: [], groups: [] };
   if (!folder || !existsSync(join(contentDir, folder))) return none;
   const htmlIn = (dir) => readdirSync(join(contentDir, dir), { withFileTypes: true })
     .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
-    .map((entry) => `${dir}/${entry.name}`).sort()
+    .map((entry) => `${dir}/${entry.name}`)
+    .filter((page) => !hidden.includes(page.slice(folder.length + 1, -'.html'.length))).sort()
     .map((page) => ({ label: titleOfPage(join(contentDir, page)), page }));
   const folders = readdirSync(join(contentDir, folder), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
   return {
@@ -255,7 +263,7 @@ function render(menu, here, root, pageMenu) {
     const kind = item.kind ? ` <span class="nav-kind">${esc(item.kind)}</span>` : '';
     return `<a class="nav-link ${className}${current ? ' nav-current' : ''}" href="${root}${item.page}"${current ? ' aria-current="page"' : ''}>${esc(item.label)}${kind}</a>${current && placed ? nested(pageMenu) : ''}`;
   };
-  // A fold in a domain, Guides or Reference: open until it's closed.
+  // A fold in a domain, such as Guides or Resources: open until it's closed.
   const fold = (item) => `<details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">${esc(item.label)}</span></summary>`
     + `${item.children.map((child) => link(child, 'nav-sub-item')).join('')}</details>`;
   // The page's own menu goes under its item, or after the site's when the menu has no item for it.

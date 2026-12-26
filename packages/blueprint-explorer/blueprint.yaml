@@ -248,6 +248,26 @@ settingsSchema:
                     Whether the site leaves the resource out: it has no page or row in the API reference,
                     and links to its calls are plain text. Defaults to false.
                   type: boolean
+    menu:
+      description: What the menu down the left of every page shows.
+      type: object
+      additionalProperties: false
+      properties:
+        pages:
+          description: >-
+            Settings for the site's own pages in the menu, each by its name in the pages folder, without
+            .md or .html: fake-sign-in, or help/limits for one in a subfolder. A name the folder has no
+            page for fails the build.
+          type: object
+          additionalProperties:
+            type: object
+            additionalProperties: false
+            properties:
+              hide:
+                description: >-
+                  Whether the menu leaves the page out. The page is still in the site, for whatever links
+                  to it, such as a stand-in sign-in page an environment sends callers to. Defaults to false.
+                type: boolean
   $defs:
     hide:
       description: Whether the site leaves the section out. It isn't built or in the menu. Defaults to false.
