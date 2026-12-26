@@ -227,12 +227,13 @@ function renderDetailStrip() {
 // ── Below the graph: the ruleset, as a call is laid out ───────────────────────
 
 /**
- * How to evaluate a ruleset with the generated client. Its inputs are the
- * Inputs box above it, so the call names them rather than repeating them.
+ * How to evaluate a ruleset with the generated client: its import and its
+ * call. The page shows the two; its inputs are the Inputs box above them, so
+ * the call names them rather than repeating them, and Copy puts them between.
  */
 const clientEvaluate = (graph) => {
   const namespace = namespaceOf(graph.domain);
-  return `${clientImport(namespace)}\n\nconst result = ${namespace}.Rules.${graph.ruleset}.evaluate(inputs);`;
+  return [clientImport(namespace), `const result = ${namespace}.Rules.${graph.ruleset}.evaluate(inputs);`];
 };
 
 /** A field's name, as the API reference shows it. */
@@ -265,7 +266,7 @@ function renderTry(graph) {
   </div>
   <aside class="op-side">
     <div id="rules-inputs"></div>
-    ${renderCodeSamples([{ lang: 'TypeScript', source: clientEvaluate(graph) }])}
+    ${renderCodeSamples([{ lang: 'TypeScript', source: clientEvaluate(graph).join('\n\n') }])}
     <div class="op-section"><h4 class="op-h">Outputs</h4>
       <div id="eval-errors" style="margin-bottom:6px;font-size:var(--code-sm);color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
       <div id="eval-results-body" style="font-family:var(--font-mono);font-size:var(--code-sm);color:#9ca3af;">Evaluating…</div>
@@ -384,9 +385,11 @@ const RULESET_INPUTS = ${rulesetInputsJson};
 const REGISTRY_FIELDS = new Map(Object.entries(${registryFieldsJson}));
 // Each of their entries' rows on its registry's page.
 const REGISTRY_ENTRY_HREFS = ${entryHrefsJson};
+const CLIENT_CALL = ${JSON.stringify(clientEvaluate(graph))};
 
 // The inputs, in a box like a request's body, starting from an example; the
-// outputs they give are worked out as they change.
+// outputs they give are worked out as they change, and Copy takes the call
+// with them.
 ${exampleBox.toString()}
 const { box: inputsBox, textarea: inputsText } = exampleBox({
   label: 'Inputs',
@@ -395,7 +398,12 @@ const { box: inputsBox, textarea: inputsText } = exampleBox({
 });
 inputsText.id = 'eval-inputs';
 document.getElementById('rules-inputs').replaceWith(inputsBox);
-inputsText.addEventListener('input', runEval);
+function copyWithInputs() {
+  document.querySelector('.code-samples pre').dataset.copy =
+    CLIENT_CALL[0] + '\\n\\nconst inputs = ' + inputsText.value.trim() + ';\\n\\n' + CLIENT_CALL[1];
+}
+inputsText.addEventListener('input', () => { copyWithInputs(); runEval(); });
+copyWithInputs();
 ${CODE_SAMPLES_SCRIPT}
 
 // ── Click-to-highlight (ported from spike's visualize-graph-html.js) ──────────
