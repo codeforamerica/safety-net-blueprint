@@ -84,7 +84,8 @@ describe('the TypeScript samples generator', () => {
     const overlay = yaml.load(run('typescript-samples')[0].content);
     assert.deepEqual(samplesOf(overlay, "$.paths['/applications'].get"), [{
       lang: 'TypeScript',
-      source: `import { intakeReview } from './generated'; // where you generated the client
+      source: `// From where you generated the client
+import { intakeReview } from './generated';
 
 const response = await intakeReview.listApplications({
   query: {

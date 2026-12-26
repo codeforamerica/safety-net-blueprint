@@ -10,8 +10,8 @@ import { listItemOf, propertiesOf } from './schemas.js';
 /** The namespace the generated client exports a domain under, camelCased: intake-review → intakeReview. A domain has one client with all of its APIs. */
 export const namespaceOf = (domain) => (domain ?? '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
 
-/** The line that imports a domain's namespace from the client. */
-export const clientImport = (namespace) => `import { ${namespace} } from './generated'; // where you generated the client`;
+/** The lines that import a domain's namespace from the client: the comment on its own line, so neither runs wide. */
+export const clientImport = (namespace) => `// From where you generated the client\nimport { ${namespace} } from './generated';`;
 
 /** TypeScript to write as it is, not as a value: a variable's name. */
 export class Code { constructor(code) { this.code = code; } }
