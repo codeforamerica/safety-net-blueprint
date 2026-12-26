@@ -106,7 +106,7 @@ describe('addSiteMenu', () => {
     assert.match(menuOf(html), /aria-current="page">Applications<\/a><div class="nav-under"><!-- page menu -->/);
   });
 
-  it("gives a domain's pages a header with the way back and its name, and other pages breadcrumbs from home", () => {
+  it("gives every page but home breadcrumbs from home, through its domain and fold", () => {
     const dir = site({
       'index.html': {},
       'context-map/domain_intake.html': {},
@@ -119,7 +119,6 @@ describe('addSiteMenu', () => {
 
     // A page in a fold has the fold's name in the way back, as text: the fold isn't a page.
     assert.match(read(dir, 'api-reference/intake-applications.html'), /<a href="\.\.\/index\.html">Test<\/a>[\s\S]*?<a href="\.\.\/context-map\/domain_intake\.html">Intake<\/a>[\s\S]*?<span>Reference<\/span>[\s\S]*?<span>Applications<\/span>/);
-    assert.match(read(dir, 'api-reference/intake-applications.html'), />Domain<\/span><span[^>]*>Intake</);
     // From where the menu has it, when the page gives none.
     assert.match(read(dir, 'docs/index.html'), /class="page-crumbs"[^>]*><a href="\.\.\/index\.html">Test<\/a>[\s\S]*?<span>Docs<\/span>/);
     // Its own, after the site.
