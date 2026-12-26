@@ -220,7 +220,7 @@ const STYLE = `
   .try-code .foot { gap: 8px; align-items: center; }
   .try-code .real { font: 600 var(--text-xs) var(--font-sans); color: #fff; background: #b45309; padding: 2px 8px; border-radius: 3px; }
   .sent-answer { margin: 0 0 .6rem; padding: 0 0 .6rem; border-bottom: 1px solid var(--line); }
-  .sent-answer .sent-activity { margin: 2px 0 6px; font-size: var(--text-xs); color: #555; } .sent-answer .sent-activity a { color: var(--color-secondary); }
+  .sent-answer .sent-line { margin: 0 0 4px; } .sent-answer .sent-activity { font-size: var(--text-sm); color: #555; } .sent-answer .sent-activity a { color: var(--color-secondary); }
   .sent-answer .sent-status { font-weight: 700; } .sent-answer .sent-status.ok { color: #15803d; } .sent-answer .sent-status.bad { color: #b42318; }
   .sent-answer .sent-headers { margin: 4px 0 0; font: var(--code-sm) var(--font-mono); color: #555; }
   .sent-answer .sent-headers div { white-space: pre-wrap; word-break: break-all; }
@@ -624,19 +624,23 @@ export async function mountSendPanels({ contracts, version, scope }) {
       answer.replaceChildren(...content);
     };
     // A response, as Send shows it. What the call set off is in the Activity
-    // panel's log, which a link under the response opens at this send.
-    const showResult = ({ status, statusText, ok, ms, headers, shown, streaming, events, since }) => {
+    // panel's log, which a link on the status line opens at this send.
+    const showResult = ({ status, ok, ms, headers, shown, streaming, events, since }) => {
       const headerList = el('div', '', 'sent-headers');
       for (const [name, value] of headers) headerList.append(el('div', `${name}: ${value}`));
       const count = events?.length ?? 0;
-      const activity = el('p', count ? `${count} thing${count === 1 ? '' : 's'} happened behind the scenes · ` : '', 'sent-activity');
+      const activity = el('span', ` · ${count ? `${count} thing${count === 1 ? '' : 's'} happened behind the scenes · ` : ''}`, 'sent-activity');
       const link = Object.assign(el('a', count ? `see ${count === 1 ? 'it' : 'them'}` : 'See it in Activity'), { href: '#' });
       link.onclick = (event) => { event.preventDefault(); showInActivity(since); };
       activity.append(link);
       // Named as yours, so it's told apart from the documented response of the same status.
+      const line = el('div', '', 'sent-line');
+      // The code alone: the documented responses below say what each one means,
+      // and a server's own reason text would push the line onto a second.
+      line.append(el('span', `Sent · ${status} · ${ms} ms`, `sent-status ${ok ? 'ok' : 'bad'}`));
+      if (since) line.append(activity);
       showSent([
-        el('div', `Sent · ${status}${statusText ? ` ${statusText}` : ''} · ${ms} ms`, `sent-status ${ok ? 'ok' : 'bad'}`),
-        ...(since ? [activity] : []),
+        line,
         headerList,
         el('pre', streaming ? `${shown || '(nothing yet)'}\n\n(a stream: shown for its first ${STREAM_MS / 1000} seconds, then closed)` : (shown || '(no body)'), 'sent-body'),
       ]);
@@ -679,7 +683,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
         const returnedEvent = events && returned?.specversion && returned.id ? returned.id : undefined;
         if (returnedEvent && !events.some((event) => event.id === returnedEvent)) events.unshift(returned);
         const result = {
-          status: response.status, statusText: response.statusText, ok: response.ok, ms, headers: [...response.headers], shown, streaming, events,
+          status: response.status, ok: response.ok, ms, headers: [...response.headers], shown, streaming, events,
           since: loggedAt,
           returnedEvent,
         };
