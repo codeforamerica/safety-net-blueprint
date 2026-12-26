@@ -157,7 +157,7 @@ The mock runs the local release, for `dev-localhost`, whose env file gives the m
 
 ## The Explorer
 
-The Explorer makes visual and reference documentation of your contracts: state machine docs, event catalog, API reference, data dictionaries, and more. It's a contract package: list it in your `devDependencies`, and every build has its site:
+The Explorer makes visual and reference documentation of your contracts: an API reference with what each action does and the events it sends, data dictionaries, rules, and more. It's a contract package: list it in your `devDependencies`, and every build has its site:
 
 ```bash
 npm install --save-dev @codeforamerica/blueprint-explorer@^0.4.0

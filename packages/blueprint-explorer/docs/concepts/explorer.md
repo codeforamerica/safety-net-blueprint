@@ -26,34 +26,39 @@ items, such as an API's operations, under it. A line of breadcrumbs at the top
 of each page leads back to the home page.
 
 A domain's overview says what the domain is, from the first paragraph of its
-doc, with a card for each of its other pages. It then names the domains it exchanges calls and
+doc, with a card for each of its other pages. It then names the domains it
+exchanges calls and
 [events](../../../blueprint-core/docs/concepts/inter-domain-communication.md)
-with, and shows how it depends on them. Its other pages show one kind of
-contract each, where the domain has it, in the order a reader goes through
-them: Scenarios, APIs, Events, Playground and Docs, described below, then:
+with, and shows how it depends on them. Its other pages, in the menu under its
+name:
 
-- **APIs:** each request the domain's [services](../../../blueprint-core/docs/concepts/contracts.md#contracts-and-services)
-  accept, with its parameters, what it returns, and code samples for calling
-  it, one using the [generated client](../../../blueprint-cli/docs/api-clients.md).
-  Each API is headed by its name and version.
-- **Data dictionary:** each field the domain's data holds, with its type and
-  any notes about it.
-- **Events:** the messages the domain sends, what each one carries, and which
-  domains listen for it.
-- **State machines:** the steps each of the domain's processes goes through,
-  and what moves it from one to the next
-  ([state machines](../../../blueprint-core/docs/concepts/behavioral-contract-dsl.md)).
-- **Rules:** how each of the domain's decisions is made, drawn as a graph
-  ([rules](../../../blueprint-core/docs/concepts/rules-contracts.md)).
-- **Annotations:** notes attached to the domain's contracts
-  ([annotations](../../../blueprint-core/docs/concepts/contract-metadata.md)).
-- **Registries:** named lists of entries the contracts cite
-  ([registries](../../../blueprint-core/docs/getting-started/glossary.md#registry)).
+- **Guides:** the domain's
+  [scenarios](../../../blueprint-core/docs/concepts/scenarios.md), each a page
+  that plays it a step at a time (see [Scenarios](#across-domains) below).
+- **Reference:** a page for each of the domain's resources, its
+  [registries](../../../blueprint-core/docs/getting-started/glossary.md#registry),
+  its data dictionary and its rules:
+  - A resource's page has each request its
+    [services](../../../blueprint-core/docs/concepts/contracts.md#contracts-and-services)
+    accept, with its parameters, what it returns, and code samples for calling
+    it, one using the
+    [generated client](../../../blueprint-cli/docs/api-clients.md); what each
+    of its actions does, step by step, and the states it moves the record
+    between ([state machines](../../../blueprint-core/docs/concepts/behavioral-contract-dsl.md));
+    the events it sends and receives; its fields; and the
+    [annotations](../../../blueprint-core/docs/concepts/contract-metadata.md)
+    on each.
+  - A registry's page lists its entries, what each means, and what uses them.
+  - The data dictionary has each field the domain's data holds, with its type
+    and any notes about it.
+  - A rules page shows how one of the domain's decisions is made, drawn as a
+    graph ([rules](../../../blueprint-core/docs/concepts/rules-contracts.md)).
+- **Playground** and **Docs**, described below.
 
 ## Across domains
 
 With more than one domain, the menu's All domains group lists APIs, Events,
-Scenarios, Playground, Data dictionary and Registries across every domain, so
+Scenarios, Playground and Data dictionary across every domain, so
 you can look something up without knowing which domain it belongs to, or see
 every listener for an event in one place. With one domain, its own pages show
 the same.
@@ -82,13 +87,14 @@ is listed under a Domains heading and is that domain's Docs page in the menu.
 The site a build makes is documentation alone. A portal is that site put
 together with a [release](../../../blueprint-core/docs/concepts/build-and-release.md#7-release) for each
 [environment](../../../blueprint-core/docs/getting-started/glossary.md#environment), which adds the parts that run the contracts: Scenarios, the
-playground, and a Try it switch. On an API page, Try it turns each request into
-a form you can fill in and send; on a rules page, you can change a decision's
-inputs and see it worked out in the page. In a portal, the
+playground, and Try it. On a resource's page, each request has a form beside
+its docs, ready to fill in and send; on a rules page, a Try it switch lets you
+change a decision's inputs and see it worked out in the page. In a portal, the
 [mock server](../../../blueprint-mock-server/docs/mock-server.md) runs inside
 the page and answers each request as the contracts say, starting from sample
-data. An Activity log shows each request you sent, its response, and the
-events it set off. Reloading the page starts again from the sample data.
+data. When a request sets off events, a link beside its answer opens the
+Activity log at it, with each request sent, its response and the events it set
+off. Reloading the page starts again from the sample data.
 
 This is for development and for trying the contracts out. The mock in the page
 isn't the real system and isn't meant to serve real users.

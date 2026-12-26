@@ -39,21 +39,25 @@ in its manifest. `blueprint-portal --help` lists the options.
 
 ## Trying the contracts
 
-Each API reference page with operations, and each ruleset's page, has a
-**Try it** switch at the top. Off, the page is the reference. On, each
-operation becomes its request, with Send and the response. Its code samples
-are filled in as you fill in the form: an optional parameter left empty drops
-out, the body is edited in the code, and the curl sample includes the caller
-header, or `$ACCESS_TOKEN` where the call goes to a service that needs sign-in.
-On a ruleset's page, which runs no mock, the inputs become editable. The
-records you make carry over from page to page in the browser tab, and a
-reload puts back the sample records. The switch stays on or off for the tab.
+On each API reference page, every operation is ready to send: its docs on the
+left, and beside them a form with its parameters, its headers, such as the
+caller's, its body, its code samples and Send. The code samples are filled in
+as you fill in the form: an optional parameter left empty drops out, the body
+is the one in the form, and the curl sample includes the caller header, or
+`$ACCESS_TOKEN` where the call goes to a service that needs sign-in. What came
+back shows at the top of the operation's responses. The records you make carry
+over from page to page in the browser tab, and a reload puts back the sample
+records.
 
-On an API reference page, turning on Try it docks the **Activity** pane beside
-the page, or along the bottom of a narrow window. Activity logs each request
-Try it sends, with its response and the events it set off. It's read-only, and
-Clear empties it. Under each response, a line says how many events the call
-set off, and opens Activity at that request.
+A ruleset's page, which runs no mock, has a **Try it** switch at the top. On,
+the inputs become editable and the decision is worked out in the page. The
+switch stays on or off for the tab.
+
+Beside a sent request's status, a link opens the **Activity** pane over the
+page, at that request; it says how many events the call set off, when it set
+any. Activity logs each request sent, with its response and the events it set
+off. It's read-only, Clear empties it, and closing it leaves the page as it
+was.
 
 On the API reference, in the site's first environment, every
 [adapter](../../../blueprint-core/docs/concepts/adapters.md) — the operations

@@ -82,7 +82,7 @@ safety-net-blueprint/
 │   │   ├── contracts/schemas/      # portal-settings.yaml
 │   │   ├── generators/site.js      # The site, in the build's dist
 │   │   ├── bin/portal.js           # blueprint-portal: the site with each environment's release
-│   │   ├── src/                    # One folder or file per page type: api-reference, state-machine-docs, try-it, …
+│   │   ├── src/                    # One folder or file per page type: api-reference, context-map, try-it, …
 │   │   └── tests/
 │   │
 │   ├── blueprint-harness/          # Private: sample contract set used to test the tooling
@@ -140,8 +140,8 @@ safety-net-blueprint/
 │   │   │   └── environments/       # Its portal settings for an environment of safety-net-contracts
 │   │   ├── api-reference/
 │   │   ├── data-dictionaries/
-│   │   ├── state-machine-docs/
-│   │   └── …                       # annotations-explorer, authored, context-map, event-catalog, mock
+│   │   ├── context-map/
+│   │   └── …                       # docs, event-catalog, mock, playground, rules-docs, scenarios
 │   │
 │   └── generated/                  # Not a package: generated output (gitignored)
 │       ├── build/                  # npm run build
