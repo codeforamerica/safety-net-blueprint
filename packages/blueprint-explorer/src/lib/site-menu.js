@@ -23,6 +23,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { COLORS, FONT } from './theme.js';
 import { CRUMBS_STYLE, esc, rulesetLabel, titleBand } from './html.js';
+import { cardsHtml } from './cards.js';
 import { pagesUnder } from './paths.js';
 import { domainName } from './names.js';
 import { PLATFORM } from '../context-map/resolve-config.js';
@@ -36,6 +37,12 @@ const PAGE_MENU = /<!-- page menu -->([\s\S]*?)<!-- \/page menu -->/;
 const HOME_CRUMB = /<!-- home crumb -->[\s\S]*?<!-- \/home crumb -->/;
 const CRUMBS = /<!-- crumbs -->[\s\S]*?<!-- \/crumbs -->/;
 const EMPTY_CRUMBS = '<!-- crumbs --><!-- /crumbs -->';
+const CARDS = /<!-- domain cards -->[\s\S]*?<!-- \/domain cards -->/;
+const MORE = /<!-- read more -->[\s\S]*?<!-- \/read more -->/;
+
+/** On a domain's overview, where a card for each of its other pages goes, and the link to its doc. */
+export const DOMAIN_CARDS = '<!-- domain cards --><!-- /domain cards -->';
+export const READ_MORE = '<!-- read more --><!-- /read more -->';
 
 /** Where a page's controls go, such as Try it and the environment, at the bar's end. */
 export const PAGE_CONTROLS = 'page-controls';
@@ -98,6 +105,20 @@ export function addSiteMenu(contentDir, contexts, settings) {
       // A page under a menu item, such as a resource's under APIs, by its own name, from its title.
       const own = here?.item.page !== path ? html.match(/<title>[^<]*\u2014\s*([^<]+?)\s*<\/title>/)?.[1] ?? null : null;
       html = html.replace(HEADER, () => `<!-- context header -->${here?.domain ? contextHeader(here, root, settings, end, own) : ''}<!-- /context header -->`);
+    }
+    // On a domain's overview, its other pages as cards, a fold's opening its
+    // first page and naming them all, and its doc's link.
+    if (here?.domain && CARDS.test(html)) {
+      const others = here.domain.items.filter((item) => item !== here.item);
+      html = html.replace(CARDS, () => `<!-- domain cards -->${cardsHtml(others.map((item) => ({
+        label: item.label,
+        href: `${root}${(item.children?.[0] ?? item).page}`,
+        about: item.children ? `${item.children.map((child) => child.label).join(', ')}.` : '',
+      })))}<!-- /domain cards -->`);
+    }
+    if (here?.domain && MORE.test(html)) {
+      const doc = here.domain.items.find((item) => item.page && item.page.startsWith('docs/'));
+      html = html.replace(MORE, () => `<!-- read more -->${doc ? ` <a class="read-more" href="${root}${doc.page}">Read more</a>` : ''}<!-- /read more -->`);
     }
     if (MENU.test(html)) {
       // The page's own menu, beside the site's on a page just built and in it once it's been filled,

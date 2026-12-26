@@ -1,74 +1,38 @@
 /**
- * What a context's overview says about it: its APIs' descriptions, the
- * records it holds, the scenarios and playground that show it working, what
- * it needs from whoever uses it, what its packages add to the build, and its
- * package's files, which the rest link to. A context is a domain, the `x-domain` its documents declare.
+ * What a context's overview says about it for whoever packages contracts:
+ * what it needs from whoever uses it, what its packages add to the build, and
+ * its package's files, which the rest link to. A context is a domain, the
+ * `x-domain` its documents declare.
  */
 
 import { typeDescription } from '@codeforamerica/blueprint-core';
 import { COLORS } from '../lib/theme.js';
 import { esc, firstSentence, registryPageHref, titleCase } from '../lib/html.js';
-import { renderMarkdown } from '../lib/markdown.js';
-import { existsSync } from 'node:fs';
 import yaml from 'js-yaml';
 import { join, posix } from 'node:path';
-import { fileNameOf, ownFiles, sourceLink } from '../lib/paths.js';
-import { parseDataModel } from '../lib/field-inventory.js';
+import { fileNameOf, sourceLink } from '../lib/paths.js';
 import { loadRegistries } from '../lib/registries.js';
-import { POINTER } from '../lib/hidden-sections.js';
 import { allHidden } from '../lib/api-pages.js';
 import { hiddenResources } from '../lib/config.js';
-import { NEEDS_ENVIRONMENTS } from '../lib/environment-script.js';
-import { toursAbout } from '../try-it/build.js';
-import { demoPackages, demoPage } from '../playground/build.js';
 
 /** A path or URL's file name. */
 
 /**
  * @param {object} opts
- * @param {string} [opts.contentDir] - The site, with its data dictionaries built, which the records link into
  * @param {import('@codeforamerica/blueprint-core').Doc[]} opts.docs - The build
  * @param {object} [opts.config] - The site's settings, which may hide resources (domains.NAME.resources)
  * @param {string} opts.domain - As the documents name it, such as `decision-support`
- * @returns {{ about: string, needs: string, adds: string, files: string }} HTML for the overview's sections; empty when it has none
+ * @returns {{ needs: string, adds: string, files: string }} HTML for the overview's sections; empty when it has none
  */
-export function contextAbout({ contentDir, docs, config = {}, domain }) {
+export function contextAbout({ docs, config = {}, domain }) {
   // Its APIs, but one whose resources the settings all hide.
   const hidden = hiddenResources(config);
   const apis = docs.filter((doc) => doc.type === 'openapi' && (doc.content?.info?.['x-domain'] ?? doc.domain) === domain && !allHidden(doc, hidden));
 
-  // The APIs its packages wrote: not one a generator made from another
-  // contract, such as a rules API, whose description says how it was made,
-  // nor an adapter, which is an outside service's.
-  const own = ownFiles(docs);
-  const written = apis.filter((doc) => own(doc) && !doc.adapter);
-
-  // Each one's description, under its title when there are several.
-  const described = written.filter((doc) => doc.content?.info?.description);
-  const descriptions = described.map((doc) => {
-    const { title, description } = doc.content.info;
-    return described.length === 1
-      ? `<div>${renderMarkdown(description)}</div>`
-      : `<div style="margin-bottom:1rem;"><h3 style="font-size:var(--text);font-weight:800;color:${COLORS.heading};margin-bottom:0.25rem;">${esc(title ?? fileNameOf(doc.relativePath))}</h3>${renderMarkdown(description)}</div>`;
-  }).join('');
-
-  // The scenarios that call its APIs.
-  const scenarios = toursAbout(docs, domain);
-  // And the demos its package offers, to try it live in the playground
-  // (playground/build.js).
-  const tryLive = demoPackages(docs).some((pkg) => pkg.domain === domain)
-    ? ` <a ${POINTER} ${NEEDS_ENVIRONMENTS} href="../playground/${demoPage(domain)}">Try it live in the playground</a>`
-    : '';
-  const seeIt = scenarios.length || tryLive
-    ? `<p style="margin:.5rem 0 0;font-size:var(--text);">${scenarios.length ? `<span ${POINTER} ${NEEDS_ENVIRONMENTS}>See it work: ${scenarios.map(({ path, title }) => `<a href="../scenarios/index.html#tour=${encodeURIComponent(path)}">${esc(title)}</a>`).join(', ')}.</span>` : ''}${tryLive}</p>`
-    : '';
-
-  const held = records(contentDir, domain, written);
   // The packages its APIs are in.
   const owners = new Set(apis.map((doc) => doc.package).filter(Boolean));
 
   return {
-    about: descriptions || held || seeIt ? `${descriptions}${held}${seeIt}` : '',
     needs: needs(docs, domain, owners),
     adds: adds(docs, domain, owners),
     files: [...owners].map((name) => fileTree(packageFiles(docs, name, domain))).join(''),
@@ -278,24 +242,4 @@ function fileTree({ name, root, files }) {
       return [`<tr id="${fileAnchor(name, value)}"><td class="ctx-file" ${indent}>${href ? `<a href="${esc(href)}">${shown}</a>` : shown}</td><td class="ctx-about">${esc(about)}</td></tr>`];
     });
   return `<p style="margin:0 0 .25rem;font-size:var(--text);">The package <code>${esc(name)}</code>${root ? `, in ${esc(root)}` : ''}:</p><table class="ctx-tree">${rows(tree, 0).join('')}</table>`;
-}
-
-/**
- * The records a context holds, its APIs' resources, each linking to its
- * section of the context's data dictionary when it has one.
- *
- * @param {string|undefined} contentDir - The site, with its data dictionaries built
- * @param {string} domain - The context, as the documents name it
- * @param {import('@codeforamerica/blueprint-core').Doc[]} apis - Its APIs
- * @returns {string} HTML, or empty when it holds none
- */
-function records(contentDir, domain, apis) {
-  const names = [...new Set(apis.flatMap((doc) => (doc.model?.resources ?? []).map((resource) => resource.name)).filter(Boolean))];
-  if (!names.length) return '';
-  const inventory = contentDir && join(contentDir, 'data-dictionaries', `${domain}-field-inventory.yaml`);
-  const sections = new Set(inventory && existsSync(inventory) ? parseDataModel(inventory).map((section) => section.name) : []);
-  const link = (name) => sections.has(name)
-    ? `<a href="../data-dictionaries/${esc(domain)}.html#sec-${esc(name)}">${esc(name)}</a>`
-    : esc(name);
-  return `<p style="margin:.5rem 0 0;font-size:var(--text);">Resources: ${names.map(link).join(', ')}.</p>`;
 }

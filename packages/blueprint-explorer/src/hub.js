@@ -11,7 +11,7 @@
 import { existsSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { esc } from './lib/html.js';
-import { COLORS } from './lib/theme.js';
+import { cardsHtml, CARDS_STYLE } from './lib/cards.js';
 import { addColors } from './lib/site-colors.js';
 import { twoColumnPage } from './lib/layout.js';
 import { addControlPanel } from './lib/control-panel.js';
@@ -36,8 +36,7 @@ export function build({ contentDir, docs, config }) {
   const contexts = [...withPage.filter((d) => d.id !== PLATFORM), ...withPage.filter((d) => d.id === PLATFORM)];
 
   // The site's menu lists the domains too (site-menu.js), so the page has no menu of its own.
-  const card = (d) => `<a class="domain-card" href="context-map/domain_${d.id}.html"><span class="domain-name">${esc(d.label)}</span>${d.description ? `<span class="domain-about">${esc(d.description)}</span>` : ''}</a>`;
-  const mainHtml = `${contexts.length ? `<div class="domain-cards">${contexts.map(card).join('')}</div>` : ''}${siteFooter(config)}`;
+  const mainHtml = `${cardsHtml(contexts.map((d) => ({ label: d.label, href: `context-map/domain_${d.id}.html`, about: d.description })))}${siteFooter(config)}`;
 
   writeFileSync(join(contentDir, 'index.html'), twoColumnPage({
     title: esc(siteTitle(config)),
@@ -46,12 +45,7 @@ export function build({ contentDir, docs, config }) {
     navHtml: '',
     mainHtml,
     navWidth: 220,
-    extraStyle: `
-    .domain-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
-    .domain-card { display: block; background: ${COLORS.white}; border: 1px solid ${COLORS.sandDark}; border-radius: 8px; padding: 1rem 1.1rem; text-decoration: none; color: ${COLORS.text}; }
-    .domain-card:hover { border-color: ${COLORS.midBlue}; }
-    .domain-name { display: block; font-weight: 800; font-size: 1rem; color: ${COLORS.heading}; margin-bottom: 0.3rem; }
-    .domain-about { display: block; font-size: var(--text-sm); line-height: 1.5; color: ${COLORS.textLight}; }`,
+    extraStyle: CARDS_STYLE,
   }), 'utf8');
   console.error(`  wrote ${join(contentDir, 'index.html')}`);
   finish(contentDir, config);

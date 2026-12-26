@@ -1,10 +1,11 @@
 /**
- * A context's overview: what it is, its APIs' descriptions and the
- * scenarios that show them working, the domains it exchanges calls and
- * events with or shares a kernel with, and how each relates to it, and the
- * files it's made from. It's the first of the context's pages in the site's
- * menu (lib/site-menu.js), beside its reference, state machines, events, rules and data dictionary,
- * which its side menu lists too, above the other contexts.
+ * A context's overview: what it is, from the first paragraph of its doc, and
+ * a card for each of its other pages, as the site's menu lists them; then, for
+ * whoever packages contracts, the domains it exchanges calls and events with
+ * or shares a kernel with, and how each relates to it, what it needs and
+ * adds, and the files it's made from. It's the first of the context's pages in
+ * the site's menu (lib/site-menu.js), which fills in the cards and the doc's
+ * link once every section is built.
  *
  * A context is a domain, the `x-domain` its documents declare, however the
  * set is split into packages.
@@ -13,6 +14,8 @@
 import { domainName } from '../lib/names.js';
 import { COLORS } from '../lib/theme.js';
 import { esc } from '../lib/html.js';
+import { CARDS_STYLE } from '../lib/cards.js';
+import { DOMAIN_CARDS, READ_MORE } from '../lib/site-menu.js';
 import { sectionSettings } from '../lib/config.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { neighborsSvg, FLOW_COLOR, FLOW_MARK, lineSample } from './render.js';
@@ -28,19 +31,18 @@ import { renderMarkdown } from '../lib/site-pages.js';
  * Each domain's overview, by the snake_case id the context map uses.
  *
  * @param {object} opts
- * @param {string} [opts.contentDir] - The site, with its data dictionaries built, which overviews link into
  * @param {import('@codeforamerica/blueprint-core').Doc[]} opts.docs - The build
  * @param {object} opts.config - The site's settings
  * @param {object} opts.mapConfig - The context map's domains, events and calls (resolveConfig())
  * @returns {Map<string, string>} HTML, by domain id
  */
-export function contextPages({ contentDir, docs, config, mapConfig }) {
+export function contextPages({ docs, config, mapConfig }) {
   const domains = mapConfig.domains ?? [];
   // What a domain's package needs, adds and is made of, for whoever packages
   // contracts, which a site for the services' callers can leave out (sections.overview.package-details).
   const packaging = sectionSettings(config, 'overview')['package-details'] !== false;
   const about = (entry) => {
-    const found = contextAbout({ contentDir, docs, config, domain: domainName(entry.id) });
+    const found = contextAbout({ docs, config, domain: domainName(entry.id) });
     return packaging ? found : { ...found, needs: null, adds: null, files: null };
   };
   return new Map(domains.map((entry) => [entry.id, page({
@@ -58,12 +60,11 @@ export function contextPages({ contentDir, docs, config, mapConfig }) {
 }
 
 /**
- * What a domain's own doc says first, which the docs conventions give every
- * domain doc: its Overview, a paragraph on what the domain owns, and "What
- * happens during …", numbered steps in plain language. Links in them are
- * written for the doc, so they're shown as their text here.
+ * What a domain's own doc says first: the first paragraph of its Overview,
+ * which the docs conventions give every domain doc, on what the domain owns.
+ * Links in it are written for the doc, so they're shown as their text here.
  *
- * @returns {{ overview: string|null, happens: { title: string, html: string }|null }}
+ * @returns {{ overview: string|null }}
  */
 function fromDoc(docs, domain) {
   const names = [`${domain}.md`, `${domain}-architecture.md`];
@@ -76,14 +77,10 @@ function fromDoc(docs, domain) {
       return { title: title.trim(), markdown: rest.join('\n') };
     });
     const html = (markdown) => renderMarkdown(markdown).replace(/<a href="(?!https?:)[^"]*">([\s\S]*?)<\/a>/g, '$1');
-    const overview = sections.find((section) => section.title === 'Overview');
-    const happens = sections.find((section) => section.title.startsWith('What happens'));
-    return {
-      overview: overview ? html(overview.markdown) : null,
-      happens: happens ? { title: happens.title, html: html(happens.markdown) } : null,
-    };
+    const first = sections.find((section) => section.title === 'Overview')?.markdown.trim().split(/\n\s*\n/)[0];
+    return { overview: first ? html(first) : null };
   }
-  return { overview: null, happens: null };
+  return { overview: null };
 }
 
 const STYLE = `
@@ -159,14 +156,14 @@ function relationshipList(entry, partners, domains) {
     : '';
 }
 
-function page({ entry, overview, happens, about, needs, adds, files, neighbors, legend, relationships, others, config }) {
+function page({ entry, overview, needs, adds, files, neighbors, legend, relationships, others, config }) {
   const label = entry.label;
-  // The page's sections, as other pages list what's on them; its header has
-  // the context's other pages.
+  // What it is, from its doc, the rest a link away, or as the home page's card
+  // says without one; and its other pages as cards, both filled in with the
+  // site's menu.
   const mainHtml = `
-    ${overview ? `<section id="overview" class="ctx-panel">${overview}</section>` : ''}
-    ${happens ? `<section id="how" class="ctx-panel"><h2>${esc(happens.title)}</h2>${happens.html}</section>` : ''}
-    ${about ? `<section id="about" class="ctx-panel"><h2>APIs</h2>${about}</section>` : ''}
+    <section id="overview" class="ctx-panel">${overview ? overview.replace(/<\/p>\s*$/, `${READ_MORE}</p>`) : `<p>${esc(entry.description ?? '')}${READ_MORE}</p>`}</section>
+    ${DOMAIN_CARDS}
     ${others.length ? `<section id="relationships" class="ctx-panel">
       <h2>Context map</h2>
       <p class="ctx-intro">How ${esc(label)} relates to other domains.</p>
@@ -187,6 +184,6 @@ function page({ entry, overview, happens, about, needs, adds, files, neighbors, 
     navHtml: '',
     mainHtml,
     navWidth: 200,
-    extraStyle: `${CONTENT_STYLE}${STYLE}`,
+    extraStyle: `${CONTENT_STYLE}${STYLE}${CARDS_STYLE}`,
   });
 }

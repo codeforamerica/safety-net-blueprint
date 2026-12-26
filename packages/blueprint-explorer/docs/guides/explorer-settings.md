@@ -68,7 +68,7 @@ across them all. `sections` names them by the second column.
 
 | Section | In `sections` | What it shows |
 |------|------|-------------|
-| **Overview** | `overview` | Each domain's overview, the first of its pages, with what it is, its APIs, the scenarios that show them working, the domains it exchanges calls and events with, and the files it's made from. The home page has a card for each |
+| **Overview** | `overview` | Each domain's overview, the first of its pages: what it is, from the first paragraph of its doc, and a card for each of its other pages; then the domains it exchanges calls and events with, what it needs and adds, and the files it's made from. The home page has a card for each |
 | **APIs** | `api-reference` | A page for each resource, as its operations' tags group them: its states, its calls, its fields and its events, each a line that opens to the rest. A call that runs a state machine action says what it does, and fields, states and actions show their annotations. Each registry a domain declares has a page too, listed with its resources: its entries and the fields that take their values from it. An adapter's API has no pages, since it's for whoever connects the outside service, not the API's callers. Each operation shows its code samples, a tab for each language. With Try it on, they're filled in from its form, and the call goes to the mock running in the page |
 | **Data dictionary** | `data-dictionary` | Each field of the writable schemas: its name, type, policy citations and data classification. Export CSV downloads the fields shown as a spreadsheet. Each domain's fields, with their types, are also in `data-dictionaries/DOMAIN-field-inventory.yaml`, one line per field |
 | **Events** | `events` | Every event a domain sends, with its sender, what it carries, and who listens for it |
@@ -98,7 +98,7 @@ sections:
 
 - **`hide: true`** leaves a section out. It isn't built or in the menu, and a
   link to it from another section shows as plain text, or is left out when it
-  only points there, such as "See it work: …". Hiding `overview` leaves the
+  only points there, such as the playground's "See it step by step: …". Hiding `overview` leaves the
   home page without cards, since they open the overviews. In a portal, hiding
   `scenarios` keeps the mock that Try it and the playground run on.
 - **`overview.package-details: false`** leaves out what each domain's overview

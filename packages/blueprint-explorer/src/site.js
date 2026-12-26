@@ -134,7 +134,6 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, only
   // A hidden section's pages from an earlier build don't ship.
   for (const section of hide) rmSync(join(outDir, folderOf(section)), { recursive: true, force: true });
   if (wanted('data-dictionary')) await buildDataDictionaries({ contentDir, docs, config });
-  // After the data dictionaries, which a context's overview links into.
   if (wanted('overview')) buildContextMap({ contentDir, docs, config });
   if (wanted('rules')) buildRulesDocs({ contentDir, docs });
   if (wanted('events')) buildEventCatalog({ contentDir, docs, config });

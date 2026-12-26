@@ -1,8 +1,5 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { contextPages } from '../../../src/context-map/context-page.js';
 
 /** The overviews of these domains, which exchange these events, from these documents. */
@@ -12,20 +9,10 @@ const pages = (domains, events = [], docs = []) => contextPages({ docs, config: 
 const openapi = (domain, info, relativePath = `${domain}-openapi.yaml`) => ({ type: 'openapi', domain, relativePath, content: { info: { 'x-domain': domain, ...info } } });
 
 describe('contextPages', () => {
-  it("describes the context with its API's description", () => {
-    const html = pages([{ id: 'intake', label: 'Intake' }], [], [openapi('intake', { title: 'Intake API', description: 'Application intake and screening.' })]).get('intake');
+  it('says what the context is, as its card on the home page does when it has no doc, and leaves places for its doc\'s link and a card for each of its pages', () => {
+    const html = pages([{ id: 'intake', label: 'Intake', description: 'Application intake and screening.' }]).get('intake');
 
-    assert.match(html, /<section id="about"[^>]*>[\s\S]*Application intake and screening\./);
-  });
-
-  it("titles each API's description when the context has several", () => {
-    const docs = [
-      openapi('communication', { title: 'Transcripts', description: 'The written record.' }, 'communication-transcripts-openapi.yaml'),
-      openapi('communication', { title: 'Transcription sessions', description: 'The connection.' }, 'communication-transcription-sessions-openapi.yaml'),
-    ];
-    const html = pages([{ id: 'communication', label: 'Communication' }], [], docs).get('communication');
-
-    assert.match(html, />Transcripts<\/h3>[\s\S]*The written record\.[\s\S]*>Transcription sessions<\/h3>[\s\S]*The connection\./);
+    assert.match(html, /<section id="overview"[^>]*><p>Application intake and screening\.<!-- read more --><!-- \/read more --><\/p><\/section>\s*<!-- domain cards --><!-- \/domain cards -->/);
   });
 
   it("shows its package's files as a tree, each linking to its source, and links what the overview names to them", () => {
@@ -61,25 +48,6 @@ describe('contextPages', () => {
     const html = pages([{ id: 'communication', label: 'Communication' }]).get('communication');
 
     assert.doesNotMatch(html, /Context map/);
-  });
-
-  it("leaves out the APIs a generator made and adapters, and lists the records it holds, linking to the data dictionary's", () => {
-    const contentDir = mkdtempSync(join(tmpdir(), 'overview-'));
-    mkdirSync(join(contentDir, 'data-dictionaries'));
-    writeFileSync(join(contentDir, 'data-dictionaries', 'intake-field-inventory.yaml'), '# ── Application ──────\napplication.id: { type: uuid }\n');
-    const repository = { url: 'https://github.com/example/intake', path: 'intake-openapi.yaml' };
-    const docs = [
-      { type: 'package', package: 'intake', relativePath: 'packages/intake/blueprint.yaml', repository, content: {} },
-      { ...openapi('intake', { title: 'Intake API', description: 'Application intake.' }), package: 'intake', repository,
-        model: { resources: [{ name: 'Application' }, { name: 'Interview' }] } },
-      { ...openapi('intake', { title: 'Intake rules', description: 'Generated from the rules.' }, 'intake-rules-openapi.yaml'), package: 'intake' },
-      { ...openapi('intake', { title: 'Screener adapter', description: 'An outside service.' }, 'intake-screener-adapter-openapi.yaml'), package: 'intake', repository, adapter: true },
-    ];
-    const html = contextPages({ contentDir, docs, config: { name: 'Test' }, mapConfig: { domains: [{ id: 'intake', label: 'Intake' }], events: [], apis: [] } }).get('intake');
-
-    assert.match(html, /Application intake\./);
-    assert.doesNotMatch(html, /Generated from the rules|An outside service|<h3/);
-    assert.match(html, /Resources: <a href="\.\.\/data-dictionaries\/intake\.html#sec-Application">Application<\/a>, Interview\./);
   });
 
   it('says what the context needs: each registry it leaves empty, what it is for, and who added each entry', () => {

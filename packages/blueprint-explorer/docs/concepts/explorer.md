@@ -25,8 +25,8 @@ folds its pages open or closed; the domain you're in starts open, and the page y
 items, such as an API's operations, under it. A line of breadcrumbs at the top
 of each page leads back to the home page.
 
-A domain's overview says what the domain is, lists its APIs and the scenarios
-that show them working, names the domains it exchanges calls and
+A domain's overview says what the domain is, from the first paragraph of its
+doc, with a card for each of its other pages. It then names the domains it exchanges calls and
 [events](../../../blueprint-core/docs/concepts/inter-domain-communication.md)
 with, and shows how it depends on them. Its other pages show one kind of
 contract each, where the domain has it, in the order a reader goes through

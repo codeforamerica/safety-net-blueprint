@@ -151,7 +151,7 @@ describe('the explorer build', () => {
 
   it("has a card on the home page for every domain the contracts declare, and only those, the platform's last, as the menu lists them", () => {
     const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
-    const cards = [...home.matchAll(/class="domain-name">([^<]+)</g)].map(([, name]) => name);
+    const cards = [...home.matchAll(/class="link-card-name">([^<]+)</g)].map(([, name]) => name);
     const domains = [...menuOf(home).matchAll(/class="nav-link nav-group"[^>]*>([^<]+)</g)].map(([, name]) => name);
 
     assert.deepEqual(cards, ['Appeals', 'Intake', 'Platform']);
@@ -208,7 +208,7 @@ describe('the explorer build of a set with one context', () => {
     const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
 
     assert.match(home, />Fixture Explorer</);
-    assert.match(home, /href="context-map\/domain_intake\.html"><span class="domain-name">Intake</);
+    assert.match(home, /href="context-map\/domain_intake\.html"><span class="link-card-name">Intake</);
   });
 
   it('has no lists across contexts, which its own pages cover', () => {

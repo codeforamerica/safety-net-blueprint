@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { breadcrumb } from '../../../src/lib/html.js';
 import { twoColumnPage } from '../../../src/lib/layout.js';
-import { addSiteMenu } from '../../../src/lib/site-menu.js';
+import { addSiteMenu, DOMAIN_CARDS, READ_MORE } from '../../../src/lib/site-menu.js';
 
 /** A built site with these pages, each laid out as the explorer's pages are, with its own menu. */
 function site(pages) {
@@ -124,6 +124,28 @@ describe('addSiteMenu', () => {
     // Its own, after the site.
     assert.match(read(dir, 'docs/guide.html'), /<a href="\.\.\/index\.html">Test<\/a><span[^>]*>\/<\/span><!-- \/home crumb --><a href="index\.html">Docs<\/a>/);
     assert.doesNotMatch(read(dir, 'index.html'), /class="page-crumbs"/);
+  });
+
+  it("gives a domain's overview a card for each of its other pages, a fold's opening its first and naming them all, and its doc's link", () => {
+    const dir = site({
+      'context-map/domain_intake.html': {},
+      'api-reference/intake-applications.html': {},
+      'docs/intake/intake.html': {},
+    });
+    reference(dir);
+    guides(dir);
+    const page = join(dir, 'context-map', 'domain_intake.html');
+    writeFileSync(page, read(dir, 'context-map/domain_intake.html').replace('</body>', `<p>Intake.${READ_MORE}</p>${DOMAIN_CARDS}</body>`));
+    addSiteMenu(dir, DOMAINS, SETTINGS);
+
+    const html = read(dir, 'context-map/domain_intake.html');
+    assert.match(html, /Intake\.<!-- read more --> <a class="read-more" href="\.\.\/docs\/intake\/intake\.html">Read more<\/a>/);
+    const cards = [...html.matchAll(/<a class="link-card" href="([^"]+)"><span class="link-card-name">([^<]+)<\/span>(?:<span class="link-card-about">([^<]+)<\/span>)?/g)].map(([, href, name, about]) => [name, href, about ?? '']);
+    assert.deepEqual(cards, [
+      ['Guides', '../scenarios/intake.html#tour=scenarios%2Fapply.arazzo.yaml', 'Applying.'],
+      ['Reference', '../api-reference/intake-applications.html', 'Applications, Offices.'],
+      ['Docs', '../docs/intake/intake.html', ''],
+    ]);
   });
 
   it('has a bar across the top with only the site, which goes home, and the place for the page\'s controls', () => {
