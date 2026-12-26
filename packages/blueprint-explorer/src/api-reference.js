@@ -35,6 +35,7 @@ import { dereferenceDoc, nodeAt, MEANINGS } from './lib/dereference.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, renderCodeSamples } from './lib/operation-page.js';
 import { searchExample } from './lib/typescript.js';
 import { byFieldName, listItemOf } from './lib/schemas.js';
+import { fieldRow, fieldType, REQUIRED } from './lib/fields.js';
 
 const __dirname  = dirname(fileURLToPath(import.meta.url));
 
@@ -179,30 +180,6 @@ function renderEnumValues(values, meanings = new Map()) {
 /** A field's row on its resource's page, by its path, as the data dictionary names it: session.subjectType. */
 const fieldAnchor = (path) => `field-${path}`;
 
-/**
- * One row of a list in a panel, as fields, states and registry entries are
- * shown: what it is on the left, its first sentence on the right, opening to
- * the rest when there's more.
- *
- * @param {{ head: string, first?: string, line?: string, opened?: string, id?: string }} row - HTML
- *   for what it is and what it opens to; its first sentence, as Markdown, or
- *   the line on the right as HTML; its element id
- */
-function fieldRow({ head, first = '', line: given = '', opened = '', id = '' }) {
-  const said = given || (first ? inlineMd(first) : '');
-  const line = `<span class="field-head">${opened ? '<span class="chevron">&#x25B6;</span>' : ''}${head}</span>${said ? `<span class="fdesc">${said}</span>` : ''}`;
-  const attrs = id ? ` id="${esc(id)}"` : '';
-  return opened
-    ? `<div class="field"${attrs}><details><summary class="field-summary">${line}</summary><div class="field-more">${opened}</div></details></div>`
-    : `<div class="field"${attrs}>${line}</div>`;
-}
-
-/** A field's type as plain text: `string · date`, `enum · TranscriptEntryKind` for one the contract names, or the schema it names. */
-function fieldType(type, format = '') {
-  return `<span class="ftype">${esc(type)}${format ? ` · ${esc(format)}` : ''}</span>`;
-}
-
-const REQUIRED = `<span class="freq">required</span>`;
 
 /** The fields an object has, through allOf and array items, for a preview. */
 function childNames(schema, depth = 0) {
@@ -1305,7 +1282,6 @@ const API_STYLE = `
   .who, .does-line { margin: 0.4rem 0; }
   /* Calls and events: a panel of one-line rows, what it is on the left and
      what it does on the right, each opening in place. */
-  .rows, .resource-fields { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .3rem 1.2rem; font-size: var(--text); line-height: 1.45; }
   .op-card { border-bottom: 1px solid var(--line); }
   .op-card:last-child { border-bottom: none; }
   .op-card > details > summary { list-style: none; }

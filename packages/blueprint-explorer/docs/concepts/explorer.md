@@ -81,9 +81,10 @@ is listed under a Domains heading and is that domain's Docs page in the menu.
 The site a build makes is documentation alone. A portal is that site put
 together with a [release](../../../blueprint-core/docs/concepts/build-and-release.md#7-release) for each
 [environment](../../../blueprint-core/docs/getting-started/glossary.md#environment), which adds the parts that run the contracts: Scenarios, the
-playground, and Try it. On a resource's page, each request has a form beside
-its docs, ready to fill in and send; on a rules page, a Try it switch lets you
-change a decision's inputs and see it worked out in the page. In a portal, the
+playground, and Try it: on a resource's page, each request has a form beside
+its docs, ready to fill in and send. A rules page needs no portal: on any site
+you can change a decision's inputs, or step through its examples, and see it
+worked out in the page. In a portal, the
 [mock server](../../../blueprint-mock-server/docs/mock-server.md) runs inside
 the page and answers each request as the contracts say, starting from sample
 data. When a request sets off events, a link beside its answer opens the

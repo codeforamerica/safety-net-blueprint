@@ -122,15 +122,13 @@ export function addSiteMenu(contentDir, contexts, settings) {
  * and registry's API reference, its Rules, how its decisions are made, its
  * data dictionary, its demos and its doc. Each item is one kind of page.
  * Guides, Resources and Rules are folds with no page of their own:
- * `{ label, children }`, each child a page; Rules with one ruleset is a link
- * to it.
+ * `{ label, children }`, each child a page, named for what it is, such as a
+ * ruleset.
  */
 export function domainPages(contentDir, { id }) {
   const domain = domainName(id);
   const item = (label, page) => (existsSync(join(contentDir, page)) ? [{ label, page }] : []);
   const fold = (label, children) => (children.length ? [{ label, children: children.map((child) => ({ ...child, parent: label })) }] : []);
-  // One page needs no fold: the item is a link to it, under the fold's name.
-  const foldOrItem = (label, children) => (children.length === 1 ? [{ label, page: children[0].page }] : fold(label, children));
   const rules = existsSync(join(contentDir, 'rules-docs'))
     ? readdirSync(join(contentDir, 'rules-docs')).filter((f) => f.startsWith(`${domain}-`) && f.endsWith('.html')).sort()
     : [];
@@ -138,7 +136,7 @@ export function domainPages(contentDir, { id }) {
     ...item('Overview', `context-map/domain_${id}.html`),
     ...fold('Guides', guidesOf(contentDir, domain)),
     ...fold('Resources', referenceOf(contentDir, domain)),
-    ...foldOrItem('Rules', rules.map((f) => ({ label: rulesetLabel(f.slice(domain.length + 1, -'.html'.length)), page: `rules-docs/${f}` }))),
+    ...fold('Rules', rules.map((f) => ({ label: rulesetLabel(f.slice(domain.length + 1, -'.html'.length)), page: `rules-docs/${f}` }))),
     ...item('Data dictionary', `data-dictionaries/${domain}.html`),
     ...item('Playground', `playground/${domain}.html`),
     // The doc its package names for it, its design (package-docs.js).

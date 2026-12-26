@@ -30,6 +30,7 @@ import { signIn, schemeFor, callerHeaderScheme } from './sign-in.js';
 import { followedInto } from './references.js';
 import { shellQuote } from '../lib/curl.js';
 import { fillSample } from '../lib/fill-sample.js';
+import { exampleBox, EXAMPLE_BOX_STYLE } from '../lib/example-box.js';
 
 const MANAGED = new Set(['id', 'createdAt', 'updatedAt', 'status', '_links']);
 
@@ -210,14 +211,7 @@ const STYLE = `
   .try-params .row { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: 8px; align-items: center; padding: 3px 0; }
   .try-params label { font: 600 var(--code-sm) var(--font-mono); color: #333; }
   .try-params label span { font: 400 var(--text-xs) var(--font-sans); color: #888; margin-left: 4px; }
-  .try-params input, .try-body textarea, .try-body select { font: var(--code-sm) var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
-  .try-body { margin-top: 10px; }
-  .try-body .try-hint { margin: 0 0 6px; font-size: var(--text-xs); color: #555; }
-  /* As tall as the body, within limits. */
-  .try-body textarea { field-sizing: content; min-height: 4rem; max-height: 22rem; resize: vertical; }
-  .try-body textarea.invalid { border-color: #b42318; }
-  .try-body .pick { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; font-size: var(--text-xs); color: #555; }
-  .try-body .pick select { width: auto; max-width: 100%; min-width: 0; flex: 0 1 auto; }
+  .try-params input { font: var(--code-sm) var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
   .try-code .foot { display: flex; justify-content: flex-end; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
   .try-code .send { font: 600 var(--text-xs) var(--font-sans); padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
   .try-code .send:disabled { opacity: .5; cursor: default; }
@@ -238,7 +232,7 @@ const STYLE = `
 export async function mountSendPanels({ contracts, version, scope }) {
   const holders = [...document.querySelectorAll('[data-try-op]')];
   if (!holders.length) return;
-  document.head.append(Object.assign(el('style'), { textContent: STYLE + COMBO_STYLE + ADAPTER_STYLE }));
+  document.head.append(Object.assign(el('style'), { textContent: STYLE + EXAMPLE_BOX_STYLE + COMBO_STYLE + ADAPTER_STYLE }));
 
   const docs = extract(contracts, 'docs');
   const examples = { records: extract(docs, 'examples'), config: {} };
@@ -476,14 +470,16 @@ export async function mountSendPanels({ contracts, version, scope }) {
     const section = holder.querySelector('.request-body-section');
     const bodies = startingBodies(docs, examples, op);
     if (section && bodies.length > 0) {
-      const editor = el('div', '', 'try-body');
-      bodyBox = el('textarea');
-      bodyBox.spellcheck = false;
-      bodyBox.setAttribute('aria-label', 'Request body');
+      const { box, textarea } = exampleBox({
+        label: 'Body',
+        hint: `Starts from ${bodies[0].fromRecord ? 'the record at this path' : 'an example'}; edit it here.`,
+        examples: bodies,
+      });
+      bodyBox = textarea;
       if (bodies[0].fromRecord) {
         // The record the path names, refetched when the path changes, unless
         // the body has been edited since it was last filled.
-        let filled = bodyBox.value = '{}';
+        let filled = bodyBox.value;
         fillFromRecord = async () => {
           if (!mock || bodyBox.value !== filled) return;
           if (pathNames.some((name) => !pathBox(name)?.value.trim())) return;
@@ -496,25 +492,8 @@ export async function mountSendPanels({ contracts, version, scope }) {
           } catch { /* left as it is */ }
         };
         for (const name of pathNames) pathBox(name)?.addEventListener('change', fillFromRecord);
-      } else {
-        bodyBox.value = JSON.stringify(bodies[0].value ?? {}, null, 2);
       }
-      const row = el('div', '', 'pick');
-      if (bodies.length > 1) {
-        const pick = el('select');
-        pick.append(...bodies.map((example, i) => Object.assign(el('option', example.name), { value: String(i) })));
-        pick.onchange = () => { bodyBox.value = JSON.stringify(bodies[Number(pick.value)].value ?? {}, null, 2); };
-        row.append(el('span', 'Example'), pick);
-      }
-      editor.append(el('h4', 'Body', 'op-h'),
-        el('p', `Starts from ${bodies[0].fromRecord ? 'the record at this path' : 'an example'}; edit it here.`, 'try-hint'));
-      if (row.childElementCount) editor.append(row);
-      editor.append(bodyBox);
-      // Marked while it isn't JSON, as Send would refuse it.
-      bodyBox.addEventListener('input', () => {
-        try { JSON.parse(bodyBox.value); bodyBox.classList.remove('invalid'); } catch { bodyBox.classList.add('invalid'); }
-      });
-      placeForm(editor);
+      placeForm(box);
     }
 
     // The request the form describes, read the same way for Send and the snippets.

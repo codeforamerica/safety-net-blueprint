@@ -9,21 +9,27 @@
  * visualize-graph-html.js, with a thin adapter that converts the *-graph.yaml
  * structure into the data format those functions expect.
  *
- * Each ruleset page has a panel below the graph: the call that evaluates the
- * ruleset with the generated TypeScript client, its inputs an example's, and
- * the outputs they give. With the site's Try it on, the inputs are edited in
- * the call. Browser-side evaluation uses window.RulesEngine.evaluate exposed
- * by the rules-engine.js IIFE — no mock server required.
+ * Below the graph, the ruleset is laid out as a call is on a resource's page:
+ * its inputs and outputs on the left, as fields; on the right, its inputs to
+ * edit, starting from an example (lib/example-box.js), the call that
+ * evaluates them with the generated TypeScript client, and what they give,
+ * worked out as they change. Browser-side evaluation uses
+ * window.RulesEngine.evaluate exposed by the rules-engine.js IIFE — no mock
+ * server required.
  */
 
 import { writeFileSync } from 'fs';
 import { join, relative } from 'path';
 import { COLORS } from '../lib/theme.js';
-import { esc, rulesetLabel, navGroups, registryEntryHref } from '../lib/html.js';
+import { esc, rulesetLabel, registryEntryHref, splitFirstSentence } from '../lib/html.js';
+import { inlineMd } from '../lib/markdown.js';
+import { fieldRow, fieldType } from '../lib/fields.js';
+import { byFieldPath } from '../lib/schemas.js';
+import { exampleBox, EXAMPLE_BOX_STYLE } from '../lib/example-box.js';
 import { operationHref } from '../lib/api-pages.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { PALETTE, box, rawSvgElement } from '../lib/diagram.js';
-import { renderCodeSamples, CODE_STYLE, CODE_SAMPLES_SCRIPT } from '../lib/operation-page.js';
+import { renderCodeSamples, CODE_STYLE, CODE_SAMPLES_SCRIPT, OPERATION_STYLE } from '../lib/operation-page.js';
 import { namespaceOf, clientImport } from '../lib/typescript.js';
 
 const ZOOM_BUTTON = 'font:inherit;font-size:var(--text-xs);min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;';
@@ -218,13 +224,7 @@ function renderDetailStrip() {
 </div>`;
 }
 
-// ── Two-column panel: Inputs (left) + Outputs (right) ─────────────────────────
-// The inputs are in the call that evaluates them with the generated
-// TypeScript client. With the site's Try it off (control-panel.js), the
-// reference: the call reads as code, and the example nav picks its inputs.
-// With it on, the inputs are edited in the call, starting from the example
-// shown, and the outputs follow as they change; turning it off puts the
-// example back.
+// ── Below the graph: the ruleset, as a call is laid out ───────────────────────
 
 /** The call that evaluates a ruleset with the generated client, split where its inputs go. */
 const clientEvaluate = (graph) => {
@@ -232,65 +232,66 @@ const clientEvaluate = (graph) => {
   return [`${clientImport(namespace)}\n\nconst result = ${namespace}.Rules.${graph.ruleset}.evaluate(`, ');'];
 };
 
-function renderBottomPanel(graph, examples) {
-  const template = buildInputTemplate(graph.inputs);
-  const hasExamples = examples.length > 0;
-  const initialJson = hasExamples
-    ? JSON.stringify(examples[0].inputs, null, 2)
-    : JSON.stringify(template, null, 2);
-  const [before, after] = clientEvaluate(graph);
-  const examplesNav = hasExamples ? `
-  <div id="example-nav" style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;">
-    <button onclick="loadExample(-1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:var(--text-sm);line-height:1;margin-top:1px;">‹</button>
-    <span id="example-label" style="font-size:var(--text-xs);color:#374151;flex:1;">${esc(examples[0].description)}</span>
-    <button onclick="loadExample(1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:var(--text-sm);line-height:1;margin-top:1px;">›</button>
-  </div>` : '';
+/** A field's name, as the API reference shows it. */
+const fieldName = (name) => `<code class="fname">${esc(name)}</code>`;
 
-  // The inputs are edited in the code, between its parentheses; this holds their text.
-  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #e5e7eb;border-radius:6px;margin-top:8px;background:#fafafa;">
-
-  <div style="padding:16px;border-right:1px solid #e5e7eb;">
-    <div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Inputs</div>
-    ${examplesNav}
-    <p style="font-size:var(--text-xs);color:#555;margin:0 0 6px;">The generated client can evaluate this ruleset itself, with no request to the service:</p>
-    ${renderCodeSamples([{ lang: 'TypeScript', source: before + initialJson + after }])}
-    <textarea id="eval-inputs" hidden>${esc(initialJson)}</textarea>
+/**
+ * Its inputs and outputs, as fields, on the left; on the right, a place for
+ * the inputs to edit (filled in in the page), the call, and what it gives.
+ * Each output can show the graph of only what it depends on.
+ */
+function renderTry(graph) {
+  const inputs = Object.entries(graph.inputs ?? {}).map(([path, def]) => [path.replace(/^\$\./, ''), def ?? {}])
+    .sort(([a], [b]) => byFieldPath(a, b))
+    .map(([name, def]) => fieldRow({
+      head: `${fieldName(name)}${fieldType(def.type ?? 'any')}`,
+      first: [splitFirstSentence(def.description ?? '').first, def.default !== undefined ? `Defaults to \`${JSON.stringify(def.default)}\`.` : ''].filter(Boolean).join(' '),
+    }));
+  const outputs = [...(graph.outputs ?? [])].sort(byFieldPath).map((name) => {
+    const fact = graph.facts?.[name] ?? {};
+    const said = splitFirstSentence(fact.description ?? '').first;
+    return fieldRow({
+      head: `${fieldName(name)}${fieldType(fact.type ?? 'any')}`,
+      line: `${said ? inlineMd(said) : ''} <a class="rules-view" href="#output-${encodeURIComponent(name)}">Its graph</a>`,
+    });
+  });
+  return `<div class="rows rules-try"><div class="op-body">
+  <div class="op-docs">
+    <div class="op-section"><h4 class="op-h">Inputs</h4>${inputs.join('')}</div>
+    <div class="op-section"><h4 class="op-h">Outputs</h4>${outputs.join('')}</div>
   </div>
-
-  <div style="padding:16px;">
-    <div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px;">Outputs</div>
-    <div id="eval-errors" style="margin-bottom:6px;font-size:var(--code-sm);color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
-    <div id="eval-results-body" style="font-family:var(--font-mono);font-size:var(--code-sm);color:#9ca3af;">Evaluating…</div>
-  </div>
-
-</div>`;
+  <aside class="op-side">
+    <div id="rules-inputs"></div>
+    ${renderCodeSamples([{ lang: 'TypeScript', source: '' }])}
+    <div class="op-section"><h4 class="op-h">What they give</h4>
+      <div id="eval-errors" style="margin-bottom:6px;font-size:var(--code-sm);color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
+      <div id="eval-results-body" style="font-family:var(--font-mono);font-size:var(--code-sm);color:#9ca3af;">Evaluating…</div>
+    </div>
+  </aside>
+</div></div>`;
 }
 
 // ── Page shell ────────────────────────────────────────────────────────────────
 
 /**
- * A ruleset's page: its graph, and a menu that shows every fact or one
- * output and what it depends on.
+ * A ruleset's page. Like a resource's, it has no menu of its own: the site's
+ * menu lists the ruleset under its domain's Rules.
  */
-function shell(title, body, contextEnd, outputs) {
-  // Outputs grouped by the object they're in, such as flagged and risks.
-  const link = (output, shown) => `<a class="nav-link rules-view" href="#output-${encodeURIComponent(output)}" title="${esc(output)}">${esc(shown)}</a>`;
-  const navHtml = `<div class="nav-section"><div class="nav-section-label">${esc(title)}</div>
-      <a class="nav-link rules-view" href="#all-facts">Every fact</a></div>
-    ${navGroups(outputs, link, 'Outputs')}`;
+function shell(title, body, contextEnd) {
   return twoColumnPage({
     title: `${title} — Rules Docs`,
     breadcrumbs: [],
     headerHtml: '',
     contextEnd,
-    navHtml,
+    navHtml: '',
     mainHtml: `<script src="rules-engine.js"></script>\n<div style="max-width:1100px;">${body}</div>`,
-    navSearch: true,
-    navWidth: 260,
     extraStyle: `${CONTENT_STYLE}
     ${CODE_STYLE}
+    ${OPERATION_STYLE}
+    ${EXAMPLE_BOX_STYLE}
+    .rules-try { margin-top: 8px; }
+    .rules-try .rules-view { margin-left: 4px; font-size: var(--text-xs); }
     #content { font-size: var(--text); line-height: 1.6; }
-    #sidebar a.rules-view { word-break: break-word; }
     .ann-chip { display:inline-block; font-size:var(--text-xs); font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }`,
   });
 }
@@ -310,6 +311,7 @@ function legendHtml() {
     </span>`
   ).join('')}
   <span style="font-size:var(--text-xs);color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
+  <a class="rules-view" href="#all-facts" style="font-size:var(--text-xs);margin-left:auto;">Every fact</a>
 </div>`;
 }
 
@@ -334,13 +336,17 @@ export function generateRulesetHtml(graph, annotations, registries, examples, ru
     widths: nodeWidths(graphData.nodes).widths,
   });
   const detailStripHtml = renderDetailStrip();
-  const bottomHtml = renderBottomPanel(graph, examples);
+  const bottomHtml = renderTry(graph);
+  // The examples to start from, by what each shows; with none, every input empty.
+  const startingInputs = examples.length
+    ? examples.map((example) => ({ name: example.description, value: example.inputs }))
+    : [{ name: '', value: buildInputTemplate(graph.inputs ?? {}) }];
 
   // Serialize graph + annotations + examples + ruleset inputs schema for inline JS
   const graphJson = JSON.stringify(graph);
   const annotJson = JSON.stringify(annotations);
   const registriesJson = JSON.stringify(registries);
-  const examplesJson = JSON.stringify(examples);
+  const examplesJson = JSON.stringify(startingInputs);
   const rulesetInputsJson = JSON.stringify(rulesetInputs);
   const registryFieldsJson = JSON.stringify(Object.fromEntries(registryDomains));
   // Each cited entry's row on its registry's page.
@@ -376,76 +382,22 @@ const REGISTRY_FIELDS = new Map(Object.entries(${registryFieldsJson}));
 // Each of their entries' rows on its registry's page.
 const REGISTRY_ENTRY_HREFS = ${entryHrefsJson};
 const CLIENT_CALL = ${JSON.stringify(clientEvaluate(graph))};
-const STARTING_INPUTS = document.getElementById('eval-inputs').value;
-let exampleIndex = 0;
-let isExperimentMode = false;
 
-// The client's call, with the inputs as they are now between its
-// parentheses, where they're edited; redrawn unless they're what was just typed.
-const inputsEdit = Object.assign(document.createElement('span'), { className: 'body-edit', spellcheck: false });
-inputsEdit.contentEditable = 'false';
-function showCode({ typed = false } = {}) {
-  const pre = document.querySelector('.code-samples pre');
-  const inputs = document.getElementById('eval-inputs').value.trim();
-  pre.dataset.copy = CLIENT_CALL[0] + inputs + CLIENT_CALL[1];
-  if (!typed) inputsEdit.textContent = inputs;
-  if (inputsEdit.parentNode !== pre) pre.replaceChildren(document.createTextNode(CLIENT_CALL[0]), inputsEdit, document.createTextNode(CLIENT_CALL[1]));
-}
-inputsEdit.addEventListener('input', () => {
-  if (!isExperimentMode) return;
-  document.getElementById('eval-inputs').value = inputsEdit.textContent;
-  try { JSON.parse(inputsEdit.textContent); inputsEdit.classList.remove('invalid'); } catch { inputsEdit.classList.add('invalid'); }
-  showCode({ typed: true });
-  runEval();
+// The inputs, in a box like a request's body, starting from an example; the
+// call shows them, and what they give is worked out as they change.
+${exampleBox.toString()}
+const { box: inputsBox, textarea: inputsText } = exampleBox({
+  label: 'Inputs',
+  hint: ${JSON.stringify(examples.length ? 'Starts from an example; edit it here.' : 'Starts with every input empty; edit it here.')},
+  examples: EXAMPLES,
 });
-
-function loadExample(delta) {
-  if (!EXAMPLES.length || isExperimentMode) return;
-  exampleIndex = (exampleIndex + delta + EXAMPLES.length) % EXAMPLES.length;
-  const ex = EXAMPLES[exampleIndex];
-  document.getElementById('eval-inputs').value = JSON.stringify(ex.inputs, null, 2);
-  const label = document.getElementById('example-label');
-  if (label) { label.textContent = ex.description; label.title = ex.description; }
-  showCode();
-  // The examples can start alike, so the code shows it changed.
-  flashHighlight(document.querySelector('.code-samples pre'), '#4b4390');
-  runEval();
+inputsText.id = 'eval-inputs';
+document.getElementById('rules-inputs').replaceWith(inputsBox);
+function showCode() {
+  const pre = document.querySelector('.code-samples pre');
+  pre.textContent = pre.dataset.copy = CLIENT_CALL[0] + inputsText.value.trim() + CLIENT_CALL[1];
 }
-
-function enterExperimentMode() {
-  isExperimentMode = true;
-  inputsEdit.contentEditable = 'plaintext-only';
-  const nav = document.getElementById('example-nav');
-  if (nav) nav.style.display = 'none';
-}
-
-function resetToExample() {
-  isExperimentMode = false;
-  const textarea = document.getElementById('eval-inputs');
-  const nav = document.getElementById('example-nav');
-  inputsEdit.contentEditable = 'false';
-  inputsEdit.classList.remove('invalid');
-  if (EXAMPLES.length) {
-    const ex = EXAMPLES[exampleIndex];
-    textarea.value = JSON.stringify(ex.inputs, null, 2);
-    const label = document.getElementById('example-label');
-    if (label) { label.textContent = ex.description; label.title = ex.description; }
-  } else {
-    textarea.value = STARTING_INPUTS;
-  }
-  if (nav) nav.style.display = '';
-  showCode();
-  runEval();
-}
-
-// The site's Try it switch (control-panel.js): on, the inputs are editable,
-// and the outputs and the code follow them as they change.
-const followTryIt = () => {
-  const on = document.documentElement.dataset.tryIt === 'on';
-  if (on && !isExperimentMode) enterExperimentMode();
-  if (!on && isExperimentMode) resetToExample();
-};
-new MutationObserver(followTryIt).observe(document.documentElement, { attributes: true, attributeFilter: ['data-try-it'] });
+inputsText.addEventListener('input', () => { showCode(); runEval(); });
 showCode();
 ${CODE_SAMPLES_SCRIPT}
 
@@ -885,7 +837,7 @@ runEval();
 (function () {
   const svg = document.querySelector('.graph-viewport svg');
   if (!svg || !window.graphViewport) return;
-  const views = Array.from(document.querySelectorAll('#sidebar a.rules-view'));
+  const views = Array.from(document.querySelectorAll('a.rules-view'));
   const nodes = Array.from(svg.querySelectorAll('.sg-node'));
   const edges = Array.from(svg.querySelectorAll('.sg-edge'));
   const whole = { width: Number(svg.dataset.graphWidth), height: Number(svg.dataset.graphHeight) };
@@ -960,7 +912,7 @@ window.addEventListener('hashchange', activateFactFromHash);
 
   // A context's page: its tabs say where it is, and end with its counts and endpoint.
   const contextEnd = `${graph.facts ? Object.keys(graph.facts).length : 0} facts · ${graph.outputs?.length ?? 0} outputs · ${Object.keys(graph.inputs ?? {}).length} inputs ${apiLinkHtml}`;
-  return shell(rulesetLabel(rulesetName), body, contextEnd, [...(graph.outputs ?? [])].sort());
+  return shell(rulesetLabel(rulesetName), body, contextEnd);
 }
 
 // ── Index page ────────────────────────────────────────────────────────────────

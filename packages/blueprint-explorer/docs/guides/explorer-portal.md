@@ -49,10 +49,6 @@ back shows at the top of the operation's responses. The records you make carry
 over from page to page in the browser tab, and a reload puts back the sample
 records.
 
-A ruleset's page, which runs no mock, has a **Try it** switch at the top. On,
-the inputs become editable and the decision is worked out in the page. The
-switch stays on or off for the tab.
-
 Beside a sent request's status, a link opens the **Activity** pane over the
 page, at that request; it says how many events the call set off, when it set
 any. Activity logs each request sent, with its response and the events it set

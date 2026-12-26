@@ -42,6 +42,8 @@ export const OPERATION_STYLE = `
   .op-name { font-size: var(--text); color: #555; }
   .op-id { font-size: var(--text-xs); color: #999; flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .content-item > details[open] > summary { border-bottom: 1px solid rgba(0,0,0,0.06); }
+  /* The white panel a list of calls or fields sits in. */
+  .rows, .resource-fields { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .3rem 1.2rem; font-size: var(--text); line-height: 1.45; }
   .op-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; padding: 2px 18px 16px; font-size: var(--text); line-height: 1.5; }
   /* The request and the responses beside the docs, where there's room. */
   @media (min-width: 1100px) {

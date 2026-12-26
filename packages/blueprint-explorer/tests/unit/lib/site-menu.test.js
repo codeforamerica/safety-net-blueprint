@@ -150,13 +150,12 @@ describe('addSiteMenu', () => {
     ]);
   });
 
-  it('links a domain\'s one ruleset as Rules, with no fold', () => {
+  it('lists a domain\'s one ruleset by its name under Rules, as it lists one resource under Resources', () => {
     const dir = site({ 'context-map/domain_intake.html': {}, 'rules-docs/intake-screening.html': {} });
     addSiteMenu(dir, DOMAINS, SETTINGS);
 
     const intake = menuOf(read(dir, 'context-map/domain_intake.html')).split('nav-group">Intake')[1];
-    assert.match(intake, /class="nav-link nav-group-item" href="\.\.\/rules-docs\/intake-screening\.html">Rules<\/a>/);
-    assert.doesNotMatch(intake, /nav-group-item">Rules<\/span><\/summary>/);
+    assert.match(intake, /nav-group-item">Rules<\/span><\/summary><a class="nav-link nav-sub-item" href="\.\.\/rules-docs\/intake-screening\.html">Screening<\/a>/);
   });
 
   it('leaves out of the menu a page of its own the settings hide there, which stays in the site', () => {

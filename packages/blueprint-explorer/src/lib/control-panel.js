@@ -1,20 +1,14 @@
 /**
- * The Try it switch, on the pages of a built explorer.
+ * Try it, on the pages of a built explorer that send to the mock: an API
+ * reference page with operations, each ready to send once the site has
+ * somewhere to send to.
  *
  * Added once every page is built, to each one, rather than to each page
- * template: the explorer's pages come from several of them. Turning it on
- * loads the mock, if the page hasn't, and docks the control panel beside the
- * page (try-it/control-panel.js).
- *
- * Pages with something to try get the switch: an API reference page with
- * operations, where you send them, and a ruleset's page, where you edit its
- * inputs. Only a page that sends to the mock gets the control panel; on a
- * ruleset's page, which runs no mock, the switch only makes its inputs
- * editable. The choice holds across pages either way. The Scenarios page runs
- * a mock of its own. Every page
- * starts the mock's records over when it's reloaded, as a page running the
- * mock does (try-it/records.js): a reload anywhere starts again from the
- * sample records.
+ * template: the explorer's pages come from several of them. The Scenarios
+ * page runs a mock of its own, and a ruleset's page works its rules out
+ * itself (rules-docs). Every page starts the mock's records over when it's
+ * reloaded, as a page running the mock does (try-it/records.js): a reload
+ * anywhere starts again from the sample records.
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'fs';
@@ -66,32 +60,15 @@ const resetOnReload = (root) => `
  * A page that sends to the mock has each operation ready to send, its form
  * beside its docs, as Stripe and ReadMe do: Try it is on from the start, with
  * nothing to turn on, once the site has somewhere to send to. The Activity
- * panel opens only from the link under an answer (try-it/control-panel.js).
- * Any other page, such as a ruleset's, has one switch in the top bar, and only
- * marks itself as tried (`data-try-it`), which its own script follows. Whether
- * that's on is stored in sessionStorage, so it holds for every page in the
- * browser tab.
+ * panel opens only from the link beside an answer (try-it/control-panel.js).
  *
  * @param {string} root
- * @param {boolean} panel - Whether the page sends to the mock, so has the control panel
  */
-const launcher = (root, panel) => `
-<style>
-  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 var(--text-xs) var(--font-sans);
-    color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
-  #try-it-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; transition: background .15s; }
-  #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
-  #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
-  #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
-  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: var(--color-primary); }
-</style>
+const launcher = (root) => `
 <script>
 (() => {
   const root = new URL('${root}', location.href);
   const scope = new URL('mock/', root).href;
-  const key = 'blueprint-try-it:' + scope;
-  const stored = () => { try { return sessionStorage.getItem(key) === 'on'; } catch { return false; } };
-  const remember = (on) => { try { if (on) sessionStorage.setItem(key, 'on'); else sessionStorage.removeItem(key); } catch { /* this page only */ } };
   const load = (src) => new Promise((resolve, reject) => document.head.append(
     Object.assign(document.createElement('script'), { src, onload: resolve, onerror: reject })));
   // A page that runs the mock has it loading already; any other loads it now.
@@ -102,42 +79,16 @@ const launcher = (root, panel) => `
     }
     return load(new URL('mock/mock.js', root).href);
   };
-
-  // A page that sends to the mock has no switch: its operations are ready to
-  // send. Any other has one, in the top bar.
-  let toggle = null;
-  if (!${panel}) {
-    toggle = document.createElement('button');
-    toggle.id = 'try-it-switch';
-    toggle.type = 'button';
-    toggle.setAttribute('role', 'switch');
-    toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
-    const controls = document.querySelector('.page-controls');
-    if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
-  }
-
-  const show = (on) => {
-    document.documentElement.dataset.tryIt = on ? 'on' : 'off';
-    if (!toggle) return;
-    toggle.setAttribute('aria-checked', String(on));
-    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to edit the inputs';
-  };
-  const turn = (on) => {
-    // Only the switch's choice is kept for the tab; a page that sends is always on.
-    if (!${panel}) remember(on);
-    show(on);
-    // In the environment the reader picked, as released (try-it/environments.js).
-    // The forms only: the Activity panel opens from the "see it" link under an answer.
-    ${panel ? 'return ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(on, site, { panel: false }));' : '// No mock here: the page follows data-try-it itself.'}
-  };
-  if (toggle) toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
-  show(${panel} ? false : stored());
+  document.documentElement.dataset.tryIt = 'off';
   // Wait until every script on the page has run: environments.js, which lists
   // the environments, comes after this one. A site with none, the
-  // documentation alone, has nothing to try, so Try it goes.
+  // documentation alone, has nothing to try.
   const settle = () => {
-    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle?.remove(); return; }
-    if (${panel} || stored()) turn(true);
+    if (!globalThis.BlueprintExplorer?.environments?.length) return;
+    document.documentElement.dataset.tryIt = 'on';
+    // In the environment the reader picked, as released (try-it/environments.js).
+    // The forms only: the Activity panel opens from the "see it" link beside an answer.
+    ready().then(() => BlueprintMock.inEnvironment({ scope })).then((site) => BlueprintMock.setTryIt(true, site, { panel: false }));
   };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });
   else settle();
@@ -149,9 +100,6 @@ const OPT_OUT = /<meta\s+name="blueprint-try-it"\s+content="off"/;
 
 /** A page that sends to the mock: one with an operation (api-reference.js). */
 const SENDS = /id="op-/;
-
-/** A page with something to try: one that sends, or a ruleset's, with inputs to edit (rules-docs). */
-const TRIES = /id="op-|id="eval-inputs"/;
 
 /** The page the sign-in popup returns to: it hands what it was given to the page that opened it. */
 export const SIGN_IN_RETURN = 'sign-in-return.html';
@@ -170,7 +118,7 @@ window.close();
 `;
 
 /**
- * Put the Try it switch on the pages of a built explorer, and
+ * Put Try it on the pages of a built explorer that send to the mock, and
  * starting over on a reload on every page, where they haven't them yet.
  * Nothing to do when the explorer was built without the mock.
  *
@@ -183,7 +131,7 @@ export function addControlPanel(contentDir) {
     if (html.includes(MARK) || !html.includes('</body>') || OPT_OUT.test(html)) continue;
     const parts = relative(contentDir, page).split(sep);
     const root = '../'.repeat(parts.length - 1);
-    const added = MARK + resetOnReload(root) + (TRIES.test(html) ? launcher(root, SENDS.test(html)) : '');
+    const added = MARK + resetOnReload(root) + (SENDS.test(html) ? launcher(root) : '');
     const at = html.lastIndexOf('</body>');
     writeFileSync(page, `${html.slice(0, at)}${added}\n${html.slice(at)}`);
   }
