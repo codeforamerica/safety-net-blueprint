@@ -12,10 +12,12 @@ sources: []
 
 packages:
   '@codeforamerica/blueprint-explorer':
-    name: "Safety Net Blueprint"
+    brand:
+      name: "Safety Net Blueprint"
 
-    # The Blueprint's own pages for state leadership, linked below. The third,
-    # the Adoption Model, is reached from the Executive Summary.
+    # The Blueprint's own pages for state leadership, linked from the home
+    # page, not the menu. The third, the Adoption Model, is reached from the
+    # Executive Summary.
     pages: authored
     home:
       tagline: "Diagrams, tools, and reference outputs for the Safety Net Blueprint — a shared contract layer for state benefits programs."
@@ -26,3 +28,6 @@ packages:
             href: "authored/executive-summary.html"
           - label: "Architecture Principles"
             href: "authored/architecture-principles.html"
+    menu:
+      - autogenerate: domains
+      - autogenerate: docs

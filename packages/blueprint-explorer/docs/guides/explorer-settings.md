@@ -1,5 +1,5 @@
 ---
-description: "Add the Explorer to a contract set and choose its site's settings: its name, look, pages, sections and annotations."
+description: "Add the Explorer to a contract set and choose its site's settings: its brand, home page, menu and annotations."
 ---
 
 # Explorer Settings
@@ -27,7 +27,11 @@ Give its settings under `packages` in the set's `blueprint.yaml`:
 # blueprint.yaml
 packages:
   '@codeforamerica/blueprint-explorer':
-    name: Orders
+    brand:
+      name: Orders
+    menu:
+      - autogenerate: domains
+      - autogenerate: docs
 ```
 
 Then every build has the site, in `dist/@codeforamerica/blueprint-explorer/`,
@@ -40,8 +44,8 @@ npx blueprint-build --spec=blueprint.yaml --out=build
 Publish it on GitHub Pages or any static host.
 
 Validation checks the settings against the `settingsSchema` in the Explorer's
-[`blueprint.yaml`](../../blueprint.yaml), which says what each one may be. All
-are optional.
+[`blueprint.yaml`](../../blueprint.yaml), which says what each one may be.
+`menu` is required; the rest are optional.
 
 ## What the build adds
 
@@ -60,108 +64,137 @@ value a caller fills in is written as an OpenAPI runtime expression, such as
 tools that show `x-codeSamples` show them too. To add a language, see
 [Adding code samples in a language](../../../blueprint-core/docs/guides/contract-packages.md#adding-code-samples-in-a-language).
 
-## Sections
+## The menu
 
-The site's sections are what the menu down the left of every page lists,
-under each [domain](../../../blueprint-core/docs/concepts/domains.md) and
-across them all. `sections` names them by the second column.
+`menu` is the menu down the left of every page, top to bottom, in the order
+given. Each item is one of three things:
 
-| Section | In `sections` | What it shows |
+```yaml
+menu:
+  - getting-started                 # a page of the site's own
+  - autogenerate: domains           # what the Explorer builds from the contracts
+    hide:
+      - platform/resources/metrics
+  - autogenerate: docs              # and from the packages' docs
+  - label: Help                     # a group of the site's own pages
+    items: [help/access, help/support]
+```
+
+- **A page of the site's own** is named as it is in the [`pages`](#pages)
+  folder, without `.md` or `.html`, with its subfolder for one in a subfolder:
+  `getting-started`, `help/access`. It's labeled by its first heading.
+- **A group** is a `label` over the site's own pages, listed in `items`.
+- **`autogenerate`** is what the Explorer builds: `domains`, a fold for each
+  [domain](../../../blueprint-core/docs/concepts/domains.md) with its pages,
+  the set's own domains first and the platform last; or `docs`, the Docs page
+  of the packages' docs. Its `hide` leaves out parts of what it builds (see
+  [Hiding](#hiding)).
+
+A page in the pages folder the menu doesn't name is still in the site, for
+whatever links to it: a page linked from the home page, or a stand-in sign-in
+page an environment sends callers to. A name with no page in the folder, or
+with both a `.md` and an `.html` page, stops the build.
+
+### A domain's pages
+
+Under `autogenerate: domains`, each domain has these pages, in this order, as
+it has them. The second column is each one's name in a `hide` path.
+
+| Page | In `hide` | What it shows |
 |------|------|-------------|
-| **Overview** | `overview` | Each domain's overview, the first of its pages: what it is, from the first paragraph of its doc, and a card for each of its other pages; then the domains it exchanges calls and events with, what it needs and adds, and the files it's made from. The home page has a card for each |
-| **APIs** | `api-reference` | A page for each resource, as its operations' tags group them: its states, its calls, its fields and its events, each a line that opens to the rest. A call that runs a state machine action says what it does, and fields, states and actions show their annotations. Each registry a domain declares has a page too, listed with its resources: its entries and the fields that take their values from it. An adapter's API has no pages, since it's for whoever connects the outside service, not the API's callers. Each operation shows its code samples, a tab for each language. In a portal, they're filled in from the form beside them, and the call goes to the mock running in the page |
-| **Data dictionary** | `data-dictionary` | Each field of the writable schemas: its name, type, policy citations and data classification. Export CSV downloads the fields shown as a spreadsheet. Each domain's fields, with their types, are also in `data-dictionaries/DOMAIN-field-inventory.yaml`, one line per field |
-| **Events** | `events` | Every event a domain sends, with its sender, what it carries, and who listens for it |
+| **Overview** | `overview` | What the domain is, from the first paragraph of its doc, and a card for each of its other pages; then the domains it exchanges calls and events with, what it needs and adds (`overview/package-details`), and the files it's made from. The home page has a card for each domain |
+| **Guides** | `guides` | In a portal: the Arazzo scenarios that call its APIs, played a step at a time against the mock server running in the browser ([Scenarios](explorer-portal.md#scenarios)) |
+| **Resources** | `resources` | A page for each resource, as its operations' tags group them: its states, its calls, its fields and its events, each a line that opens to the rest. A call that runs a state machine action says what it does, and fields, states and actions show their annotations. Each registry a domain declares has a page too, listed with its resources: its entries and the fields that take their values from it. An adapter's API has no pages, since it's for whoever connects the outside service, not the API's callers. Each operation shows its code samples, a tab for each language. In a portal, they're filled in from the form beside them, and the call goes to the mock running in the page |
 | **Rules** | `rules` | Each ruleset's graph, then, laid out as a call is: its inputs and outputs, and beside them, under Try it, its inputs to edit, starting from an example (‹ and › step through them), the call that evaluates them through the generated TypeScript client, following them as they're edited, Evaluate, and the result. Picking an example works it out at once; after editing, Evaluate does. It's worked out in the page, with no request to the service |
-| **Scenarios** | `scenarios` | In a portal: the Arazzo scenarios, played a step at a time against the mock server running in the browser ([Scenarios](explorer-portal.md#scenarios)) |
-| **Playground** | `playground` | In a portal: the demos the set's packages offer ([Playground](explorer-portal.md#playground)) |
-| **Docs** | `docs` | The docs of every package in the set, by section, or only the packages its `packages` names. A domain's own doc is also its Docs page |
+| **Data dictionary** | `data-dictionary` | Each field of the writable schemas: its name, type, policy citations and data classification. Export CSV downloads the fields shown as a spreadsheet. Each domain's fields, with their types, are also in `data-dictionaries/DOMAIN-field-inventory.yaml`, one line per field |
+| **Playground** | `playground` | In a portal: the demos the domain's package offers ([Playground](explorer-portal.md#playground)) |
+| **Docs** | `docs` | Its doc, the one its package names for it |
 
-Each entry in `sections` holds that section's settings, `hide` and any of its
-own:
+Each domain also has a page of the events it sends, with each one's sender,
+what it carries, and who listens for it. It isn't in the menu; its resources'
+events link to it.
+
+### Hiding
+
+`hide` lists what to leave out of what an `autogenerate` item builds, each by
+its place in the menu, from inside that item: its items' names in lower case,
+words joined by dashes, as a path. Under `domains`, a path starts with a
+domain's name, or `*` for every domain:
 
 ```yaml
-sections:
-  overview:
-    package-details: false     # its package's needs, additions and files left out
-  scenarios:
-    first: scenarios/place-an-order.arazzo.yaml   # the one it opens with; the first when omitted
-  docs:
-    packages: ['@example/orders']                 # the packages whose docs it shows; all when omitted
-  playground:
-    hide: true
+- autogenerate: domains
+  hide:
+    - decision-support               # a whole domain
+    - platform/resources/metrics     # one resource of a domain
+    - intake/rules                   # one page of a domain
+    - '*/playground'                 # a page in every domain
+    - '*/overview/package-details'   # part of every domain's overview
 ```
 
-- **`hide: true`** leaves a section out. It isn't built or in the menu, and a
-  link to it from another section shows as plain text, or is left out when it
-  only points there, such as the playground's "See it step by step: …". Hiding `overview` leaves the
+What's hidden isn't in the site and has no item in the menu, and a link to it
+from another page shows as plain text, or is left out when it only points
+there, such as the playground's "See it step by step: …".
+
+- **A domain** has no pages and no card on the home page. Its package's docs
+  stay, for the Docs page to show.
+- **A resource** is named as its page is: its tag in lower case with dashes,
+  so "Transcription sessions" is `transcription-sessions`. It has no page or
+  row in its domain's Resources, and links to its calls show as plain text. A
+  developer portal for transcription might leave out Platform's Metrics, since
+  transcription declares no metrics, and keep Events and Registries, which
+  its callers use.
+- **A page in every domain** isn't built at all. Hiding `*/overview` leaves the
   home page without cards, since they open the overviews. In a portal, hiding
-  `scenarios` keeps the mock that Try it and the playground run on.
-- **`overview.package-details: false`** leaves out what each domain's overview
-  says about its package: what it needs, what it adds to the build and its
-  files. Those are for people packaging contracts, so a developer portal for
-  the services' callers can leave them out.
-- **`scenarios.first`** is the scenario the Scenarios page opens with, by its
-  path in the contract set. Without it, it's the first.
-- **`docs.packages`** lists the packages whose docs the Docs section shows, by
-  their npm names, such as a developer portal showing only its services' docs
-  and not the framework's. Without it, every package's docs are shown. A name
-  that isn't a package with docs stops the build.
+  `*/guides` keeps the mock that Try it and the playground run on.
+- **`overview/package-details`** is what an overview says about its domain's
+  package: what it needs, what it adds to the build and its files. Those are
+  for people packaging contracts, so a developer portal for the services'
+  callers can leave them out.
 
-A section name that isn't in the table fails validation.
+A path the menu doesn't have, such as a domain or resource the set doesn't
+have, stops the build and lists what there is.
 
-## Domains
+## The site's brand
 
-Every domain the set has is in the site, with all of its resources, unless
-`domains` hides it. Settings go under each domain's name, the same way as
-`sections`. This example hides a whole domain:
+`brand` is what's on every page: the name and logo in its header, the
+publisher in its footer, and its colors.
 
 ```yaml
-domains:
-  decision-support:
-    hide: true
+brand:
+  name: Orders
+  logo: logo.svg                  # in the header, in place of the Blueprint mark
+  colors:                         # Code for America's when omitted
+    primary: '#1d4f91'
+    secondary: '#00718f'
+  organization:                   # in the footer; Code for America when omitted
+    name: Example Co.
+    url: https://example.com
 ```
 
-A hidden domain has no pages in the site, no item in the menu and no card on
-the home page, and links to its pages show as plain text. Its package's docs
-are the Docs section's to show, chosen by `sections.docs.packages`.
-
-`resources` hides one resource of a domain and keeps the rest. A resource is
-what an operation's first tag names, and it has its own page in the API
-reference. A developer portal for transcription might leave out Platform's
-Metrics, since transcription declares no metrics. It would keep Events and
-Registries, which its callers use:
-
-```yaml
-domains:
-  platform:
-    resources:
-      metrics:
-        hide: true
-```
-
-A resource is named as its page is: its tag in lower case with dashes, so
-"Transcription sessions" is `transcription-sessions`. A hidden resource has
-no page or row in the API reference, and links to its calls show as plain
-text.
-
-A domain or resource name the set doesn't have stops the build.
+- **`brand.name`** is the project's name: in the bar across the top of every
+  page, the footer, and the default title. Without it, it's Blueprint.
+- **`brand.logo`** is an image, SVG, PNG, JPEG or WebP, relative to the set's
+  `blueprint.yaml`, shown beside the name in the home page's header in place
+  of the Blueprint mark. The build copies it into the site.
+- **`brand.colors`** are named as the
+  [U.S. Web Design System](https://designsystem.digital.gov/design-tokens/color/theme-tokens/)
+  names a theme's colors: `primary` for the header and headings, `secondary`
+  for links and buttons, `accent-cool` and `accent-warm` beside them, `base`
+  for text and the page, and `info`, `success`, `warning`, `error` and
+  `emergency` for what each says, such as an environment's
+  [`notice`](explorer-portal.md#portalyaml). Each is a hex color. Some have
+  lighter versions, such as `secondary-light`; one not given is worked out
+  from its color. The settings schema lists every name.
+- **`brand.organization`** is who publishes the site, named in the footer,
+  with a link when it has a `url`. Without it, it's Code for America.
 
 ## A site's own content
 
-A site, such as a developer portal, says what it is and who publishes it in
-its settings. Files they name are relative to the set's `blueprint.yaml`, and
-the build copies them into the site:
+A site, such as a developer portal, can have pages of its own and a home page
+that says what it is. Files the settings name are relative to the set's
+`blueprint.yaml`, and the build copies them into the site:
 
 ```yaml
-name: Orders
-logo: logo.svg                    # in the header, in place of the Blueprint mark
-colors:                           # Code for America's when omitted
-  primary: '#1d4f91'
-  secondary: '#00718f'
-organization:                     # in the footer; Code for America when omitted
-  name: Example Co.
-  url: https://example.com
 pages: pages                      # a folder of the site's own pages
 annotations: [reason, policy]     # the annotation fields to show; all when omitted
 script: portal.js
@@ -177,21 +210,6 @@ home:
         href: https://example.com/demo
 ```
 
-- **`name`** is the project's name: in the bar across the top of every page,
-  the footer, and the default title.
-- **`logo`** is an image, SVG, PNG, JPEG or WebP, shown beside the name in the
-  home page's header in place of the Blueprint mark.
-- **`colors`** are named as the
-  [U.S. Web Design System](https://designsystem.digital.gov/design-tokens/color/theme-tokens/)
-  names a theme's colors: `primary` for the header and headings, `secondary`
-  for links and buttons, `accent-cool` and `accent-warm` beside them, `base`
-  for text and the page, and `info`, `success`, `warning`, `error` and
-  `emergency` for what each says, such as an environment's
-  [`notice`](explorer-portal.md#portalyaml). Each is a hex color. Some have
-  lighter versions, such as `secondary-light`; one not given is worked out
-  from its color. The settings schema lists every name.
-- **`organization`** is who publishes the site, named in the footer, with a
-  link when it has a `url`. Without it, it's Code for America.
 - **`annotations`**: see [Annotations](#annotations).
 - **`script`**: see [A site's own script](#a-sites-own-script).
 - **`home`** is the home page: see [The home page](#the-home-page).
@@ -203,26 +221,8 @@ name in the Explorer's layout, titled by its first heading: links, code
 blocks and tables included. Anything else, an HTML page or an image, is used
 as it is.
 
-The menu lists the folder's pages first, by their titles, in the order of
-their file names. Each folder inside it is a group of its own at the end of
-the menu, named for the folder, such as `pages/help/` for a Help group. Link a
-page from `home.featured` too, to put it under the tagline on the home page.
-
-`menu.pages` leaves a page out of the menu but keeps it in the site, for a page
-something links to but nobody reads, such as a stand-in sign-in page an
-environment sends callers to. Name the page as the folder has it, without
-`.md` or `.html`, and with its subfolder for one in a group:
-
-```yaml
-pages: pages
-menu:
-  pages:
-    fake-sign-in:
-      hide: true
-```
-
-A name with no page in the folder, or with both a `.md` and an `.html` page,
-stops the build.
+The [menu](#the-menu) lists the pages it names, in its order. Link a page from
+`home.featured` too, to put it under the tagline on the home page.
 
 ### The home page
 

@@ -26,7 +26,7 @@ import { CRUMBS_STYLE, esc, rulesetLabel, titleBand } from './html.js';
 import { cardsHtml } from './cards.js';
 import { pagesUnder } from './paths.js';
 import { domainName } from './names.js';
-import { hiddenMenuPages } from './config.js';
+import { menuPageNames } from './site-pages.js';
 import { PLATFORM } from '../context-map/resolve-config.js';
 
 /** The marked places, filled or not. */
@@ -54,24 +54,34 @@ const DOCS = { label: 'Docs', page: 'docs/index.html' };
  * @param {string} contentDir - The built site
  * @param {Array<{ id: string, label: string }>} contexts - The domains, as
  *   the context map has them (resolve-config.js, domainsFromContracts)
- * @param {{ name: string, logo?: string, repository?: string|null, pages?: string }} settings - The
- *   site's: its name and logo begin the bar, its repository's link ends it, and its pages folder's
- *   pages are in the menu
+ * @param {{ name: string, logo?: string, repository?: string|null, pages?: string, menu: object[] }} settings - The
+ *   site's: its name and logo begin the bar, its repository's link ends it, and its menu (menu) says
+ *   what's in the menu, in order
+ * @param {string[]} [hiddenLinks] - Places on a page the menu leaves out, such as a guide: their links
  */
-export function addSiteMenu(contentDir, contexts, settings) {
+export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
   // The set's own domains first, then the platform.
   const ordered = [...contexts.filter((c) => c.id !== PLATFORM), ...contexts.filter((c) => c.id === PLATFORM)];
-  const domains = ordered.map((context) => ({ context, items: domainPages(contentDir, context) })).filter((d) => d.items.length);
+  const shown = (item) => !hiddenLinks.includes(item.page);
+  const domains = ordered.map((context) => ({
+    context,
+    items: domainPages(contentDir, context)
+      .map((item) => (item.children ? { ...item, children: item.children.filter(shown) } : item))
+      .filter((item) => (item.children ? item.children.length : shown(item))),
+  })).filter((d) => d.items.length);
   const at = (page) => existsSync(join(contentDir, page));
-  const pages = sitePages(contentDir, settings.pages, hiddenMenuPages(settings));
+  const ownPage = (name) => ({ label: titleOfPage(join(contentDir, settings.pages, `${name}.html`)), page: `${settings.pages}/${name}.html` });
 
-  // The menu, as items: { label, page, items? } or { group, items }.
-  const menu = [
-    ...pages.top,
-    ...domains.map(({ context, items }) => ({ label: context.label, page: items.find((item) => item.page).page, items, context })),
-    ...(at(DOCS.page) ? [DOCS] : []),
-    ...pages.groups,
-  ].filter((item) => !item.group || item.items.length);
+  // The menu, as items: { label, page, items? } or { group, items }, in the order the settings give.
+  const menu = (settings.menu ?? []).flatMap((entry) => {
+    if (typeof entry === 'string') return [ownPage(entry)];
+    if (entry.label) return [{ group: entry.label, items: entry.items.map(ownPage) }];
+    if (entry.autogenerate === 'domains') {
+      return domains.map(({ context, items }) => ({ label: context.label, page: (items[0].children?.[0] ?? items[0]).page, items, context }));
+    }
+    if (entry.autogenerate === 'docs') return at(DOCS.page) ? [DOCS] : [];
+    return [];
+  });
 
   for (const page of pagesUnder(contentDir)) {
     let html = readFileSync(page, 'utf8');
@@ -186,28 +196,6 @@ export function docOf(contentDir, domain) {
     .filter((path) => path.split('/').length === 3 && names.includes(path.split('/').pop()))
     .sort((a, b) => names.indexOf(a.split('/').pop()) - names.indexOf(b.split('/').pop()))[0];
   return page ? [{ label: 'Docs', page }] : [];
-}
-
-/**
- * The site's own pages, from its pages folder: those at its top, and a group
- * for each folder in it, named for the folder. Each titled by its first
- * heading. Those the settings hide from the menu (menu.pages) are left out.
- *
- * @param {string[]} hidden - Pages' names in the folder, without .html: fake-sign-in, help/limits
- */
-function sitePages(contentDir, folder, hidden = []) {
-  const none = { top: [], groups: [] };
-  if (!folder || !existsSync(join(contentDir, folder))) return none;
-  const htmlIn = (dir) => readdirSync(join(contentDir, dir), { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.html'))
-    .map((entry) => `${dir}/${entry.name}`)
-    .filter((page) => !hidden.includes(page.slice(folder.length + 1, -'.html'.length))).sort()
-    .map((page) => ({ label: titleOfPage(join(contentDir, page)), page }));
-  const folders = readdirSync(join(contentDir, folder), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-  return {
-    top: htmlIn(folder),
-    groups: folders.map((name) => ({ group: name.replace(/[-_]/g, ' ').replace(/^./, (c) => c.toUpperCase()), items: htmlIn(`${folder}/${name}`) })),
-  };
 }
 
 /** A built page's title: its first heading, else its file name. */

@@ -32,12 +32,9 @@ const configOf = (html) => JSON.parse(html.match(/<script type="application\/jso
 
 const built = await (async () => {
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
-  const config = {
-    sections: { scenarios: { first: 'scenarios/framework-features.arazzo.yaml' } },
-  };
   // The mock, which a portal's site has for every page that runs it, then the page.
   buildMock({ contentDir });
-  build({ contentDir, docs: discover(specDir).map(load), config });
+  build({ contentDir, docs: discover(specDir).map(load) });
   const dir = join(contentDir, 'scenarios');
   return { dir, mockDir: join(contentDir, 'mock'), html: readFileSync(join(dir, 'index.html'), 'utf8') };
 })();
@@ -76,9 +73,9 @@ test('mock/mock.js defines the BlueprintMock global', () => {
   assert.match(readFileSync(join(built.mockDir, 'mock.js'), 'utf8'), /^var BlueprintMock=/);
 });
 
-test("the page links each contract file to where it is in its package's repository, and opens on its first tour", () => {
+test("the page links each contract file to where it is in its package's repository", () => {
   const { sourceLinks, ...rest } = configOf(built.html);
-  assert.deepEqual(rest, { firstTour: 'scenarios/framework-features.arazzo.yaml', apiPages: {}, eventPages: {}, docsPages: {}, only: null });
+  assert.deepEqual(rest, { firstTour: null, apiPages: {}, eventPages: {}, docsPages: {}, only: null });
   const repository = 'https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD';
   assert.equal(sourceLinks['packages/@codeforamerica/blueprint-harness-intake/intake-state-machine.yaml'],
     `${repository}/packages/blueprint-harness/packages/intake/contracts/intake-state-machine.yaml`, "a package's file, in its own folder");
@@ -99,7 +96,7 @@ test("a context's page offers only the scenarios that call its APIs, opening on 
 test("the page knows each operation's and each event's place in the API reference, when it was built, for steps to link to", () => {
   const contentDir = mkdtempSync(join(tmpdir(), 'try-it-'));
   mkdirSync(join(contentDir, 'api-reference'));
-  build({ contentDir, docs: discover(specDir).map(load), config: {} });
+  build({ contentDir, docs: discover(specDir).map(load) });
   const { apiPages } = configOf(readFileSync(join(contentDir, 'scenarios', 'index.html'), 'utf8'));
   // Its resource's page, named for its domain and its tag.
   assert.equal(apiPages['transcription post /sessions/{sessionId}/start'], 'transcription-transcription-sessions');

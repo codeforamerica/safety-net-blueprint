@@ -20,16 +20,15 @@ import { breadcrumb, SITE_BAR, titleCase } from '../lib/html.js';
 import { apiPageIndex, eventPages } from '../lib/api-pages.js';
 import { eventsOf } from '../lib/events.js';
 import { docOf } from '../lib/site-menu.js';
-import { sectionSettings } from '../lib/config.js';
 import { MENU_STYLE } from '../lib/layout.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 /**
- * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} opts -
- *   docs: the build, which the page releases; config: the site's settings
+ * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[] }} opts -
+ *   docs: the build, which the page releases
  */
-export function build({ contentDir, docs, config }) {
+export function build({ contentDir, docs }) {
   const outputDir = join(contentDir, 'scenarios');
   rmSync(outputDir, { recursive: true, force: true });
 
@@ -64,7 +63,7 @@ export function build({ contentDir, docs, config }) {
   const template = readFileSync(join(__dirname, 'page.html'), 'utf8');
   // The page, offering every scenario or only those named (`only`).
   const page = (only = null) => {
-    const pageConfig = JSON.stringify({ sourceLinks, firstTour: only ? only[0] : sectionSettings(config, 'scenarios').first ?? null, apiPages, eventPages: eventPagesByType, docsPages, only });
+    const pageConfig = JSON.stringify({ sourceLinks, firstTour: only ? only[0] : null, apiPages, eventPages: eventPagesByType, docsPages, only });
     // The bar across the top, and the breadcrumbs at the top of the page's column, as every page has them (layout.js).
     return template.replace('</style>', () => `${MENU_STYLE}\n</style>`).replace('<body>', () => `<body>\n${SITE_BAR}`)
       .replace('<header id="masthead">', () => `<header id="masthead">${crumbs.replace(SITE_BAR, '')}`).replace(

@@ -1,10 +1,10 @@
 /**
- * What a site hides, the sections (sections.NAME.hide in the settings), the
- * domains (domains.NAME.hide) and their resources
- * (domains.NAME.resources.NAME.hide): not in the site, not in the menu, no
- * card on the home page, and links into them shown as plain text, or removed
- * when they only point somewhere, on the pages the build writes and in what a
- * page draws itself.
+ * What a site hides of its domains, by its place in the menu (menu,
+ * autogenerate: domains, hide): a page in every domain (every domain's rules, the rules
+ * section), a domain, a resource, or a page of one domain's: not in the site,
+ * not in the menu, no card on the home page, and links into them shown as
+ * plain text, or removed when they only point somewhere, on the pages the
+ * build writes and in what a page draws itself.
  */
 
 import { describe, it } from 'node:test';
@@ -28,6 +28,9 @@ const quiet = async (fn) => {
 
 /** The harness's settings for the explorer, from its blueprint.yaml. */
 const harnessSettings = () => yaml.load(readFileSync(blueprintFile, 'utf8')).packages['@codeforamerica/blueprint-explorer'];
+
+/** The harness's settings, with its menu hiding these of the domains. */
+const hiding = (...paths) => ({ ...harnessSettings(), menu: [{ autogenerate: 'domains', hide: paths }, { autogenerate: 'docs' }] });
 
 const root = 'file:///site/';
 const page = 'file:///site/api-reference/intake.html';
@@ -66,19 +69,19 @@ describe('a site with sections hidden', () => {
     const dir = mkdtempSync(join(tmpdir(), 'explorer-hide-'));
     const outDir = join(dir, 'site');
     // The harness's settings, its files beside its blueprint.yaml.
-    const config = { ...harnessSettings(), sections: { events: { hide: true }, scenarios: { hide: true } } };
+    const config = hiding('*/rules', '*/guides');
     const site = { docs: discover(buildDir).map(load), config, configDir: harnessDir, outDir };
     await quiet(() => siteFrom(site));
     try {
-      assert.ok(!existsSync(join(outDir, 'event-catalog')), 'it is not built');
+      assert.ok(!existsSync(join(outDir, 'rules-docs')), 'it is not built');
       assert.ok(!existsSync(join(outDir, 'mock')), 'and the documentation runs nothing');
       for (const file of pagesUnder(outDir)) {
         // A link to another site, such as a file's place in its repository, isn't into the site.
-        assert.doesNotMatch(readFileSync(file, 'utf8'), /href="(?![a-z]+:)[^"]*(event-catalog|scenarios)\//, `${file} links into neither`);
+        assert.doesNotMatch(readFileSync(file, 'utf8'), /href="(?![a-z]+:)[^"]*(rules-docs|scenarios)\//, `${file} links into neither`);
       }
       assert.doesNotMatch(readFileSync(join(outDir, 'context-map', 'domain_transcription.html'), 'utf8'), /See it work/, 'a pointer into a hidden section is gone, text and all');
-      await assert.rejects(siteFrom({ ...site, only: 'events' }), /events is hidden in the Explorer's settings \(sections\.events\.hide\)/);
-      await assert.rejects(siteFrom({ ...site, only: 'scenarios' }), /scenarios is hidden in the Explorer's settings/);
+      await assert.rejects(siteFrom({ ...site, only: 'rules' }), /rules is hidden in the Explorer's menu/);
+      await assert.rejects(siteFrom({ ...site, only: 'scenarios' }), /scenarios is hidden in the Explorer's menu/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -91,7 +94,7 @@ describe('a site with sections hidden', () => {
     cpSync(buildDir, build, { recursive: true });
     const blueprint = join(build, 'blueprint.yaml');
     const content = yaml.load(readFileSync(blueprint, 'utf8'));
-    content.packages['@codeforamerica/blueprint-explorer'].sections = { scenarios: { hide: true } };
+    content.packages['@codeforamerica/blueprint-explorer'] = hiding('*/guides');
     writeFileSync(blueprint, yaml.dump(content));
     const out = join(dir, 'portal');
     await quiet(() => buildPortal({ build, releases: [join(releasesDir, 'dev-browser')], out }));
@@ -114,7 +117,7 @@ describe('a site with a domain hidden', () => {
   it('has none of its pages, no menu item or home page card for it, and no link to it', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'explorer-hide-'));
     const outDir = join(dir, 'site');
-    const site = { docs: discover(buildDir).map(load), config: { ...harnessSettings(), domains: { 'decision-support': { hide: true } } }, configDir: harnessDir, outDir };
+    const site = { docs: discover(buildDir).map(load), config: hiding('decision-support'), configDir: harnessDir, outDir };
     await quiet(() => siteFrom(site));
     try {
       // But its package's docs, which the Docs section shows unless its settings say otherwise.
@@ -126,8 +129,8 @@ describe('a site with a domain hidden', () => {
         assert.doesNotMatch(readFileSync(file, 'utf8'), /href="(?![a-z]+:)(?![^"]*contracts-decision-support)[^"]*decision[-_]support[^"]*\.html/, `${file} links to it`);
       }
       assert.ok(existsSync(join(outDir, 'api-reference', 'transcription-transcripts.html')), 'the other domains are there');
-      await assert.rejects(siteFrom({ ...site, config: { ...site.config, domains: { nowhere: { hide: true } } } }),
-        /name domain nowhere \(domains\), but the set has no such domain/);
+      await assert.rejects(siteFrom({ ...site, config: hiding('nowhere') }),
+        /hides nowhere \(autogenerate: domains\), but the set has no domain nowhere/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -138,7 +141,7 @@ describe('a site with a resource hidden', () => {
   it('has no page or row for it, and no link to it, but the rest of its domain', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'explorer-hide-'));
     const outDir = join(dir, 'site');
-    const site = { docs: discover(buildDir).map(load), config: { ...harnessSettings(), domains: { platform: { resources: { metrics: { hide: true } } } } }, configDir: harnessDir, outDir };
+    const site = { docs: discover(buildDir).map(load), config: hiding('platform/resources/metrics'), configDir: harnessDir, outDir };
     await quiet(() => siteFrom(site));
     try {
       assert.ok(!existsSync(join(outDir, 'api-reference', 'platform-metrics.html')), 'no page');
@@ -148,8 +151,29 @@ describe('a site with a resource hidden', () => {
       for (const file of pagesUnder(outDir)) {
         assert.doesNotMatch(readFileSync(file, 'utf8'), /href="[^"]*platform-metrics\.html/, `${file} links to it`);
       }
-      await assert.rejects(siteFrom({ ...site, config: { ...site.config, domains: { platform: { resources: { nothing: { hide: true } } } } } }),
-        /hide resource nothing \(domains\.platform\.resources\), but platform has no such resource\. Its resources: .*metrics/);
+      await assert.rejects(siteFrom({ ...site, config: hiding('platform/resources/nothing') }),
+        /hides platform\/resources\/nothing \(autogenerate: domains\), but platform has no such resource\. Its resources: .*metrics/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("a site with one domain's page hidden", () => {
+  it('has no page or menu item for it in that domain, but has it in the others', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'explorer-hide-'));
+    const outDir = join(dir, 'site');
+    const site = { docs: discover(buildDir).map(load), config: hiding('intake/rules', '*/overview/package-details'), configDir: harnessDir, outDir };
+    await quiet(() => siteFrom(site));
+    try {
+      assert.ok(!existsSync(join(outDir, 'rules-docs', 'intake-interviewFlags.html')), "intake's ruleset has no page");
+      assert.ok(existsSync(join(outDir, 'rules-docs', 'eligibility-expeditedSnap.html')), "eligibility's does");
+      for (const file of pagesUnder(outDir)) {
+        assert.doesNotMatch(readFileSync(file, 'utf8'), /href="[^"]*intake-interviewFlags\.html/, `${file} links to it`);
+      }
+      assert.doesNotMatch(readFileSync(join(outDir, 'context-map', 'domain_intake.html'), 'utf8'), /id="needs"/, "no overview says what its package needs");
+      await assert.rejects(siteFrom({ ...site, config: hiding('intake/nothing') }), /hides intake\/nothing .*, but a domain has no nothing in the menu/);
+      await assert.rejects(siteFrom({ ...site, config: hiding('intake/rules/nothing') }), /hides intake\/rules\/nothing .*, but intake's menu has no rules\/nothing/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -11,7 +11,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { SECTIONS, folderOf, hiddenDomains, hiddenResources, hiddenSections } from './lib/config.js';
+import { DOMAIN_PAGES, SECTIONS, folderOf, hidePaths, hiddenDomains, hiddenSections, menuName, siteSettings } from './lib/config.js';
 import { resourcesOf } from './lib/api-pages.js';
 import { domainName } from './lib/names.js';
 import { pagesUnder, setRepository } from './lib/paths.js';
@@ -31,27 +31,73 @@ import { build as buildPackageDocs } from './package-docs.js';
 export const PORTAL_SECTIONS = ['scenarios', 'playground'];
 
 /**
- * The resource pages the settings hide (domains.NAME.resources.NAME.hide),
- * by their paths in the site.
+ * What the menu hides of the domains (menu, autogenerate: domains, hide), by
+ * their paths in the site: a hidden domain's pages, those the menu lists and
+ * every other page a section names for it, such as its events page; each
+ * page of a domain's the menu names, and what's under it; and each hidden
+ * resource's page. A path with * for its domain is every domain's. The
+ * domains' menu items without them, by domain, and the pages that are
+ * places on a page the rest of which stays, such as one guide, by their
+ * links, for the menu to leave out.
  *
+ * @param {string} outDir - The built site
  * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
  * @param {object} config - The site's settings
- * @returns {string[]}
- * @throws {Error} When the settings name a domain the set doesn't have, or a resource its domain doesn't have
+ * @param {'site'|'portal'|null} check - Whether a path that names nothing
+ *   fails, for the pages just built: the documentation's when the site is
+ *   built, the portal's (Guides, Playground) when a portal adds them
+ * @returns {{ pages: string[], links: string[] }}
+ * @throws {Error} When checking and a path names nothing the menu has
  */
-function hiddenResourcePages(docs, config) {
-  const domains = domainsFromContracts(docs).map((context) => domainName(context.id));
-  const unknown = Object.keys(config.domains ?? {}).filter((name) => !domains.includes(name));
-  if (unknown.length) {
-    throw new Error(`The Explorer's settings name domain ${unknown.join(', ')} (domains), but the set has no such domain. Its domains: ${domains.join(', ')}.`);
-  }
+function hiddenOfDomains(outDir, docs, config, check) {
+  const checking = (page) => check && (check === 'portal') === PORTAL_SECTIONS.includes(DOMAIN_PAGES[page]);
+  const contexts = domainsFromContracts(docs);
+  const names = contexts.map((context) => domainName(context.id));
+  const pages = new Set();
+  const links = new Set();
   const resources = resourcesOf(docs.filter((doc) => doc.type === 'openapi'));
-  return hiddenResources(config).map(([domain, name]) => {
-    const found = resources.find((resource) => resource.domain === domain && resource.name === name);
-    if (found) return `api-reference/${found.page}.html`;
-    const its = resources.filter((resource) => resource.domain === domain).map((resource) => resource.name);
-    throw new Error(`The Explorer's settings hide resource ${name} (domains.${domain}.resources), but ${domain} has no such resource. Its resources: ${its.join(', ') || 'none'}.`);
-  });
+  for (const path of hidePaths(config, 'domains')) {
+    const said = `The Explorer's menu hides ${path.join('/')} (autogenerate: domains)`;
+    const [domain, page, inside] = path;
+    if (domain !== '*' && !names.includes(domain)) throw new Error(`${said}, but the set has no domain ${domain}. Its domains: ${names.join(', ')}.`);
+    const which = contexts.filter((context) => domain === '*' || domainName(context.id) === domain);
+    if (!page) {
+      // A whole domain: its pages, but its package's docs, which the Docs section shows.
+      for (const context of which) {
+        for (const each of [...pagesOfItems(domainPages(outDir, context)), ...namedFor(outDir, domainName(context.id))]) if (!each.startsWith('docs/')) pages.add(each);
+      }
+      continue;
+    }
+    if (!(page in DOMAIN_PAGES)) throw new Error(`${said}, but a domain has no ${page} in the menu. A domain's: ${Object.keys(DOMAIN_PAGES).join(', ')}.`);
+    // A section every domain leaves out isn't built (hiddenSections).
+    if (domain === '*' && !inside && DOMAIN_PAGES[page]) continue;
+    if (page === 'overview' && inside === 'package-details') continue;
+    if (page === 'resources' && inside) {
+      for (const context of which) {
+        const found = resources.find((resource) => resource.domain === domainName(context.id) && resource.page === `${domainName(context.id)}-${inside}`);
+        if (found) pages.add(`api-reference/${found.page}.html`);
+        else if (checking(page) && domain !== '*') {
+          const its = resources.filter((resource) => resource.domain === domain).map((resource) => resource.page.slice(domain.length + 1));
+          throw new Error(`${said}, but ${domain} has no such resource. Its resources: ${its.join(', ') || 'none'}.`);
+        }
+      }
+      continue;
+    }
+    let matched = false;
+    for (const context of which) {
+      const item = domainPages(outDir, context).find((each) => menuName(each.label) === page);
+      if (!item) continue;
+      const under = inside ? (item.children ?? []).filter((child) => menuName(child.label) === inside) : [item, ...(item.children ?? [])];
+      for (const each of under) {
+        if (!each.page) continue;
+        matched = true;
+        // A place on a page leaves the page, and only its link goes.
+        if (each.page.includes('#')) links.add(each.page); else pages.add(each.page);
+      }
+    }
+    if (checking(page) && !matched && domain !== '*') throw new Error(`${said}, but ${domain}'s menu has no ${path.slice(1).join('/')}.`);
+  }
+  return { pages: [...pages], links: [...links] };
 }
 
 /**
@@ -71,23 +117,18 @@ function namedFor(outDir, domain) {
  * page, and links into what's hidden, as plain text. Run again when a portal
  * adds its sections (portal.js).
  *
- * @param {{ outDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object }} site
- * @throws {Error} When the settings name a domain or resource the set doesn't have
+ * @param {{ outDir: string, docs: import('@codeforamerica/blueprint-core').Doc[], config: object, check?: 'site'|'portal'|null }} site -
+ *   check: which pages a hide path that names nothing fails for, those just built (hiddenOfDomains)
+ * @throws {Error} When the settings name a domain the set doesn't have, or, checking, a part of one it doesn't
  */
-export function finishSite({ outDir, docs, config }) {
+export function finishSite({ outDir, docs, config, check = null }) {
   const contexts = domainsFromContracts(docs);
   const hidden = hiddenDomains(config);
   const nameOf = (context) => domainName(context.id);
-  // A hidden domain's pages: those the menu lists and every other page a
-  // section names for it, such as its events page, but its package's docs,
-  // which are the Docs section's to show (sections.docs.packages); and each
-  // hidden resource's page.
-  const hiddenPages = [...new Set([...contexts.filter((context) => hidden.includes(nameOf(context)))
-    .flatMap((context) => [...pagesOfItems(domainPages(outDir, context)), ...namedFor(outDir, nameOf(context))])
-    .filter((page) => !page.startsWith('docs/')), ...hiddenResourcePages(docs, config)])];
+  const { pages: hiddenPages, links } = hiddenOfDomains(outDir, docs, config, check);
   for (const page of hiddenPages) rmSync(join(outDir, page), { force: true });
   buildHub({ contentDir: outDir, docs, config });
-  addSiteMenu(outDir, contexts.filter((context) => !hidden.includes(nameOf(context))), config);
+  addSiteMenu(outDir, contexts.filter((context) => !hidden.includes(nameOf(context))), config, links);
   unlinkHiddenSections(outDir, [...hiddenSections(config).map(folderOf), ...hiddenPages]);
 }
 
@@ -122,10 +163,10 @@ export function unlinkHiddenSections(outDir, hidden) {
  */
 export async function siteFrom({ docs, config: settings, configDir, outDir, only = null }) {
   // With the set's repository, from its package.json, which the site links to.
-  const config = { name: 'Blueprint', ...settings, repository: setRepository(docs) };
+  const config = { ...siteSettings(settings), repository: setRepository(docs) };
   if (only && !SECTIONS.includes(only)) throw new Error(`No section named ${only}. The sections: ${SECTIONS.join(', ')}.`);
   const hide = hiddenSections(config);
-  if (only && hide.includes(only)) throw new Error(`${only} is hidden in the Explorer's settings (sections.${only}.hide), so it isn't built.`);
+  if (only && hide.includes(only)) throw new Error(`${only} is hidden in the Explorer's menu, so it isn't built.`);
   if (configDir !== outDir) copyNamed(config, docs, configDir, outDir);
 
   if (only && PORTAL_SECTIONS.includes(only)) throw new Error(`${only} is a portal's (blueprint-portal), not the documentation's.`);
@@ -140,7 +181,7 @@ export async function siteFrom({ docs, config: settings, configDir, outDir, only
   if (wanted('api-reference')) await buildApiReference({ contentDir, docs, config });
   if (wanted('docs')) buildPackageDocs({ contentDir, docs, config });
   // The home page last, so it can scan every page's output.
-  finishSite({ outDir, docs, config });
+  finishSite({ outDir, docs, config, check: 'site' });
 }
 
 /**

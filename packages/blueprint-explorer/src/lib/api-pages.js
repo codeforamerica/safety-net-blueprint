@@ -11,6 +11,7 @@
 
 import { apiEndpointSlug, objectSlug, titleCase } from './html.js';
 import { domainName, slugOf } from './names.js';
+import { isHiddenResource } from './config.js';
 
 export const HTTP_METHODS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'options'];
 
@@ -114,7 +115,7 @@ export function resourcesOf(apiDocs) {
  */
 export function allHidden(doc, hidden) {
   const resources = resourcesOf([doc]);
-  return resources.length > 0 && resources.every(({ domain, name }) => hidden.some(([d, n]) => d === domain && n === name));
+  return resources.length > 0 && resources.every(({ domain, name }) => isHiddenResource(hidden, domain, name));
 }
 
 /**

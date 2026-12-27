@@ -74,9 +74,7 @@ page that runs it.
 
 The Scenarios page runs a mock of its own, so running a scenario never touches
 what you made with Try it. Picking a scenario, or Start over, starts it on a
-fresh mock with the sample records. Set
-[`sections.scenarios.first`](explorer-settings.md#sections) to choose the
-scenario it opens with.
+fresh mock with the sample records.
 
 ## Environments
 

@@ -14,105 +14,90 @@ url: https://contracts.codeforamerica.org/explorer/
 settingsSchema:
   type: object
   additionalProperties: false
+  required:
+    - menu
   properties:
-    name:
-      description: Display name for the project (used in hub title and footer).
-      type: string
-    logo:
+    brand:
       description: >-
-        An image of the site's own, relative to the set's blueprint.yaml (e.g. logo.svg), shown beside
-        its name in the home page's header in place of the Blueprint mark. The build copies it into
-        the site.
-      type: string
-      pattern: ^(?!/)(?!.*\.\.).+\.(svg|png|jpg|jpeg|webp)$
-    colors:
-      description: >-
-        The site's colors, named as the U.S. Web Design System names a theme's colors
-        (https://designsystem.digital.gov/design-tokens/color/theme-tokens/): primary for the header
-        and headings, secondary for links and buttons, accent-cool and accent-warm beside them, base
-        for text and the page, and info, success, warning, error and emergency for what each says,
-        such as a notice (portal-settings.yaml). Each defaults to Code for America's. A lighter version
-        a set doesn't give is worked out from its color, when the set gives that.
+        What brands every page: the name and logo in its header, the publisher in its footer, and its
+        colors.
       type: object
-      additionalProperties: false
-      properties:
-        primary:
-          $ref: '#/settingsSchema/$defs/color'
-        secondary:
-          $ref: '#/settingsSchema/$defs/color'
-        secondary-light:
-          $ref: '#/settingsSchema/$defs/color'
-        secondary-lighter:
-          $ref: '#/settingsSchema/$defs/color'
-        accent-cool:
-          $ref: '#/settingsSchema/$defs/color'
-        accent-warm:
-          $ref: '#/settingsSchema/$defs/color'
-        accent-warm-lighter:
-          $ref: '#/settingsSchema/$defs/color'
-        base:
-          $ref: '#/settingsSchema/$defs/color'
-        base-light:
-          $ref: '#/settingsSchema/$defs/color'
-        base-lightest:
-          $ref: '#/settingsSchema/$defs/color'
-        info:
-          $ref: '#/settingsSchema/$defs/color'
-        info-lighter:
-          $ref: '#/settingsSchema/$defs/color'
-        success:
-          $ref: '#/settingsSchema/$defs/color'
-        success-lighter:
-          $ref: '#/settingsSchema/$defs/color'
-        warning:
-          $ref: '#/settingsSchema/$defs/color'
-        warning-lighter:
-          $ref: '#/settingsSchema/$defs/color'
-        error:
-          $ref: '#/settingsSchema/$defs/color'
-        error-lighter:
-          $ref: '#/settingsSchema/$defs/color'
-        emergency:
-          $ref: '#/settingsSchema/$defs/color'
-        emergency-lighter:
-          $ref: '#/settingsSchema/$defs/color'
-    organization:
-      description: Who publishes the site, named in the footer. Defaults to Code for America.
-      type: object
-      required:
-        - name
       additionalProperties: false
       properties:
         name:
+          description: Display name for the project (used in hub title and footer).
           type: string
-          minLength: 1
-        url:
+        logo:
+          description: >-
+            An image of the site's own, relative to the set's blueprint.yaml (e.g. logo.svg), shown beside
+            its name in the home page's header in place of the Blueprint mark. The build copies it into
+            the site.
           type: string
-          format: uri
-    annotations:
-      description: >-
-        Allowlist of annotation field types to display across all Explorer views (data dictionary,
-        the annotations pages, etc.). If absent, all annotation fields are shown. Use this to suppress
-        internal or structural annotation types that are not meaningful to your audience.
-      type: array
-      items:
-        type: string
-      minItems: 1
-    script:
-      description: >-
-        A JavaScript file of the site's own, relative to the set's blueprint.yaml (e.g. portal.js).
-        The build copies it into the site and loads it on every page, before the mock starts, for what
-        only code can do, such as setting BlueprintExplorer.routing.
-      type: string
-      pattern: ^(?!/)(?!.*\.\.).+\.js$
-    pages:
-      description: >-
-        A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each
-        Markdown page is rendered in the Explorer's layout as an HTML page of the same name, titled by
-        its first heading; anything else is copied as it is. Link a page from home.featured (e.g.
-        pages/getting-started.html).
-      type: string
-      pattern: ^(?!/)(?!.*\.\.)[^/]+(/[^/]+)*/?$
+          pattern: ^(?!/)(?!.*\.\.).+\.(svg|png|jpg|jpeg|webp)$
+        colors:
+          description: >-
+            The site's colors, named as the U.S. Web Design System names a theme's colors
+            (https://designsystem.digital.gov/design-tokens/color/theme-tokens/): primary for the header
+            and headings, secondary for links and buttons, accent-cool and accent-warm beside them, base
+            for text and the page, and info, success, warning, error and emergency for what each says,
+            such as a notice (portal-settings.yaml). Each defaults to Code for America's. A lighter version
+            a set doesn't give is worked out from its color, when the set gives that.
+          type: object
+          additionalProperties: false
+          properties:
+            primary:
+              $ref: '#/settingsSchema/$defs/color'
+            secondary:
+              $ref: '#/settingsSchema/$defs/color'
+            secondary-light:
+              $ref: '#/settingsSchema/$defs/color'
+            secondary-lighter:
+              $ref: '#/settingsSchema/$defs/color'
+            accent-cool:
+              $ref: '#/settingsSchema/$defs/color'
+            accent-warm:
+              $ref: '#/settingsSchema/$defs/color'
+            accent-warm-lighter:
+              $ref: '#/settingsSchema/$defs/color'
+            base:
+              $ref: '#/settingsSchema/$defs/color'
+            base-light:
+              $ref: '#/settingsSchema/$defs/color'
+            base-lightest:
+              $ref: '#/settingsSchema/$defs/color'
+            info:
+              $ref: '#/settingsSchema/$defs/color'
+            info-lighter:
+              $ref: '#/settingsSchema/$defs/color'
+            success:
+              $ref: '#/settingsSchema/$defs/color'
+            success-lighter:
+              $ref: '#/settingsSchema/$defs/color'
+            warning:
+              $ref: '#/settingsSchema/$defs/color'
+            warning-lighter:
+              $ref: '#/settingsSchema/$defs/color'
+            error:
+              $ref: '#/settingsSchema/$defs/color'
+            error-lighter:
+              $ref: '#/settingsSchema/$defs/color'
+            emergency:
+              $ref: '#/settingsSchema/$defs/color'
+            emergency-lighter:
+              $ref: '#/settingsSchema/$defs/color'
+        organization:
+          description: Who publishes the site, named in the footer. Defaults to Code for America.
+          type: object
+          required:
+            - name
+          additionalProperties: false
+          properties:
+            name:
+              type: string
+              minLength: 1
+            url:
+              type: string
+              format: uri
     home:
       description: The home page.
       type: object
@@ -159,126 +144,90 @@ settingsSchema:
                   href:
                     type: string
                     minLength: 1
-    sections:
+    pages:
       description: >-
-        The site's sections, as the menu names them, each with whether the site leaves it out and its
-        own settings. Every section is built unless it's hidden here.
-      type: object
-      additionalProperties: false
-      properties:
-        overview:
-          description: Each domain's overview, the first of its pages.
-          type: object
-          additionalProperties: false
-          properties:
-            hide:
-              $ref: '#/settingsSchema/$defs/hide'
-            package-details:
-              description: >-
-                Whether a domain's overview says what its package needs, what it adds to the build, and
-                its files, which are for people packaging contracts. A site for the services' callers
-                can leave them out with false. Defaults to true.
-              type: boolean
-        scenarios:
-          description: The scenarios, played a step at a time against the mock, in a portal.
-          type: object
-          additionalProperties: false
-          properties:
-            hide:
-              $ref: '#/settingsSchema/$defs/hide'
-            first:
-              description: >-
-                The scenario the Scenarios page opens with, by its path in the contract set (e.g.
-                scenarios/framework-features.arazzo.yaml). Defaults to the first.
-              type: string
-              minLength: 1
-        api-reference:
-          $ref: '#/settingsSchema/$defs/section'
-        events:
-          $ref: '#/settingsSchema/$defs/section'
-        data-dictionary:
-          $ref: '#/settingsSchema/$defs/section'
-        rules:
-          $ref: '#/settingsSchema/$defs/section'
-        playground:
-          $ref: '#/settingsSchema/$defs/section'
-        docs:
-          description: The docs of the set's packages.
-          type: object
-          additionalProperties: false
-          properties:
-            hide:
-              $ref: '#/settingsSchema/$defs/hide'
-            packages:
-              description: >-
-                The packages whose docs the Docs section shows, by their npm names (e.g.
-                '@codeforamerica/contracts-transcription'). Every package's docs when omitted.
-              type: array
-              items:
-                type: string
-                minLength: 1
-              uniqueItems: true
-    domains:
+        A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each
+        Markdown page is rendered in the Explorer's layout as an HTML page of the same name, titled by
+        its first heading; anything else is copied as it is. Link a page from home.featured (e.g.
+        pages/getting-started.html).
+      type: string
+      pattern: ^(?!/)(?!.*\.\.)[^/]+(/[^/]+)*/?$
+    script:
       description: >-
-        Settings for the set's domains, by their names (e.g. platform). The site shows every domain,
-        and every resource of each, unless it's hidden here. A name the set doesn't have fails the build.
-      type: object
-      additionalProperties:
-        type: object
-        additionalProperties: false
-        properties:
-          hide:
-            description: >-
-              Whether the site leaves the domain out: none of its pages are in the site, and it isn't in
-              the menu or on the home page. Links to it are plain text. Its package's docs are the Docs
-              section's to show (sections.docs.packages). Defaults to false.
-            type: boolean
-          resources:
-            description: >-
-              Settings for the domain's resources, which its operations' first tags name, each by its page's
-              name in the API reference: platform's Metrics is metrics, transcription's "Transcription
-              sessions" is transcription-sessions.
-            type: object
-            additionalProperties:
-              type: object
-              additionalProperties: false
-              properties:
-                hide:
-                  description: >-
-                    Whether the site leaves the resource out: it has no page or row in the API reference,
-                    and links to its calls are plain text. Defaults to false.
-                  type: boolean
+        A JavaScript file of the site's own, relative to the set's blueprint.yaml (e.g. portal.js).
+        The build copies it into the site and loads it on every page, before the mock starts, for what
+        only code can do, such as setting BlueprintExplorer.routing.
+      type: string
+      pattern: ^(?!/)(?!.*\.\.).+\.js$
+    annotations:
+      description: >-
+        Allowlist of annotation field types to display across all Explorer views (data dictionary,
+        the annotations pages, etc.). If absent, all annotation fields are shown. Use this to suppress
+        internal or structural annotation types that are not meaningful to your audience.
+      type: array
+      items:
+        type: string
+      minItems: 1
     menu:
-      description: What the menu down the left of every page shows.
-      type: object
-      additionalProperties: false
-      properties:
-        pages:
-          description: >-
-            Settings for the site's own pages in the menu, each by its name in the pages folder, without
-            .md or .html: fake-sign-in, or help/limits for one in a subfolder. A name the folder has no
-            page for fails the build.
-          type: object
-          additionalProperties:
-            type: object
+      description: >-
+        The menu down the left of every page, top to bottom: the site's own pages, groups of them, and
+        what the Explorer builds from the contracts and the packages' docs, in the order given. A page
+        in the pages folder the menu doesn't name is still in the site, for whatever links to it, such
+        as a stand-in sign-in page or a page linked from the home page.
+      type: array
+      minItems: 1
+      items:
+        oneOf:
+          - $ref: '#/settingsSchema/$defs/page'
+          - type: object
+            description: A group of the site's own pages, under a label (e.g. Help).
+            required:
+              - label
+              - items
             additionalProperties: false
             properties:
+              label:
+                type: string
+                minLength: 1
+              items:
+                type: array
+                minItems: 1
+                items:
+                  $ref: '#/settingsSchema/$defs/page'
+          - type: object
+            description: >-
+              What the Explorer builds: domains, each domain's pages, from the contracts; or docs, the
+              docs of the packages that own no domain, such as the framework's.
+            required:
+              - autogenerate
+            additionalProperties: false
+            properties:
+              autogenerate:
+                type: string
+                enum:
+                  - domains
+                  - docs
               hide:
                 description: >-
-                  Whether the menu leaves the page out. The page is still in the site, for whatever links
-                  to it, such as a stand-in sign-in page an environment sends callers to. Defaults to false.
-                type: boolean
+                  What to leave out of what it builds, each by its place in the menu, from inside this
+                  item: its items' names in lower case, words joined by dashes, as a path. Under domains,
+                  a domain (platform), one of its pages (platform/rules), or what's in one
+                  (platform/resources/metrics); * for every domain (*/rules). Under docs, a section
+                  (conventions) or a doc in one (guides/explorer-settings). What's hidden isn't in the
+                  site, and links to it are plain text. A path the menu doesn't have fails the build.
+                type: array
+                minItems: 1
+                uniqueItems: true
+                items:
+                  type: string
+                  pattern: ^(\*|[a-z0-9-]+)(/[a-z0-9-]+)*$
   $defs:
-    hide:
-      description: Whether the site leaves the section out. It isn't built or in the menu. Defaults to false.
-      type: boolean
-    section:
-      description: A section with no settings of its own but whether it's hidden.
-      type: object
-      additionalProperties: false
-      properties:
-        hide:
-          $ref: '#/settingsSchema/$defs/hide'
+    page:
+      description: >-
+        One of the site's own pages, by its name in the pages folder without .md or .html
+        (getting-started, or help/access for one in a subfolder), titled by its first heading.
+      type: string
+      pattern: ^[a-z0-9_-]+(/[a-z0-9_-]+)*$
     color:
       title: color
       description: A CSS hex color, such as "#1d4f91".

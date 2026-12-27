@@ -128,43 +128,6 @@ describe('numbered docs', () => {
   });
 });
 
-describe('docs.packages', () => {
-  /** Two packages with docs, built with these settings for Docs. */
-  function built(settings) {
-    const dir = mkdtempSync(join(tmpdir(), 'package-docs-only-'));
-    const framework = join(dir, 'framework');
-    const tickets = join(dir, 'tickets');
-    write(join(framework, 'docs', 'guides', 'sets.md'), '# Contract Sets\n');
-    write(join(tickets, 'docs', 'tickets.md'), '# Tickets\n');
-    const docs = [
-      { type: 'package', package: '@example/framework', path: join(framework, 'blueprint.yaml'), relativePath: 'packages/@example/framework/blueprint.yaml' },
-      { type: 'package', package: '@example/tickets', path: join(tickets, 'blueprint.yaml'), relativePath: 'packages/@example/tickets/blueprint.yaml' },
-      { type: 'openapi', package: '@example/tickets', domain: 'tickets', path: join(tickets, 'tickets-openapi.yaml'), relativePath: 'packages/@example/tickets/tickets-openapi.yaml' },
-    ];
-    return { dir, run: () => build({ contentDir: join(dir, 'site'), docs, config: { name: 'Example', ...settings } }) };
-  }
-
-  it('shows only the packages it names', () => {
-    const { dir, run } = built({ sections: { docs: { packages: ['@example/tickets'] } } });
-    try {
-      run();
-      assert.ok(existsSync(join(dir, 'site', 'docs', 'tickets', 'tickets.html')));
-      assert.ok(!existsSync(join(dir, 'site', 'docs', 'framework')));
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  it('refuses a name that is no package with docs, naming those there are', () => {
-    const { dir, run } = built({ sections: { docs: { packages: ['@example/tickts'] } } });
-    try {
-      assert.throws(run, /sections\.docs\.packages @example\/tickts[\s\S]*@example\/framework, @example\/tickets/);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-});
-
 describe('headings', () => {
   it('get the anchor GitHub gives them, a repeated one numbered', () => {
     assert.equal(headingId('Decision 1: OAuth scope granularity'), 'decision-1-oauth-scope-granularity');

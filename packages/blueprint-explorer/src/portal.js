@@ -24,7 +24,7 @@ import { buildMock } from './try-it/build-mock.js';
 import { build as buildScenarios } from './try-it/build.js';
 import { build as buildPlayground } from './playground/build.js';
 import { finishSite } from './site.js';
-import { hiddenSections } from './lib/config.js';
+import { hiddenSections, siteSettings } from './lib/config.js';
 import { setRepository } from './lib/paths.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -93,16 +93,16 @@ export async function buildPortal({ build, releases, out }) {
   // documentation was made from. Files they name are in the site already.
   const docs = discover(build).map(load);
   const set = docs.find((doc) => doc.type === 'package' && doc.relativePath === 'blueprint.yaml');
-  const config = { name: 'Blueprint', ...(set?.content?.packages?.[EXPLORER] ?? {}), repository: setRepository(docs) };
+  const config = { ...siteSettings(set?.content?.packages?.[EXPLORER]), repository: setRepository(docs) };
   const hide = hiddenSections(config);
   buildMock({ contentDir: out });
   addTryIt(out);
-  if (!hide.includes('scenarios')) buildScenarios({ contentDir: out, docs, config });
+  if (!hide.includes('scenarios')) buildScenarios({ contentDir: out, docs });
   if (!hide.includes('playground')) await buildPlayground({ contentDir: out, docs });
   // The home page again, with cards for what's been added and the control
   // panel now that there's a mock, and the menu, with items for the sections
   // just added.
-  finishSite({ outDir: out, docs, config });
+  finishSite({ outDir: out, docs, config, check: 'portal' });
   addEnvironments(out);
   for (const { name, docs, routing, settings } of environments) {
     const file = join(out, environmentFile(name));

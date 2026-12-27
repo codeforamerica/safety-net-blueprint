@@ -52,8 +52,8 @@ function writeContracts(dir, domains) {
 
 /** The set's settings for the explorer. */
 const SETTINGS = {
-  name: 'Fixture',
-  domains: [],
+  brand: { name: 'Fixture' },
+  menu: [{ autogenerate: 'domains' }, { autogenerate: 'docs' }],
 };
 
 /** Every file under a directory, as paths relative to it. */
@@ -245,7 +245,7 @@ describe('the explorer build with sections.overview.package-details: false', () 
   let contentDir;
 
   before(() => {
-    ({ contentDir } = buildSite(ONE_DOMAIN, {}, { sections: { overview: { 'package-details': false } } }));
+    ({ contentDir } = buildSite(ONE_DOMAIN, {}, { menu: [{ autogenerate: 'domains', hide: ['*/overview/package-details'] }] }));
   });
 
   after(() => {

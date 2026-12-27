@@ -21,7 +21,7 @@ import { COLORS } from './lib/theme.js';
 import { esc, titleCase, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, firstSentence } from './lib/html.js';
 import { HTTP_METHODS, apiPageIndex, documented, eventAnchor, eventPages, recordPages, resourceOf, resourcePage, domainOf } from './lib/api-pages.js';
 import { domainName, slugOf, words } from './lib/names.js';
-import { hiddenResources } from './lib/config.js';
+import { hiddenResources, isHiddenResource } from './lib/config.js';
 import { stateMachineIndex } from './lib/state-machines.js';
 import { eventsOf } from './lib/events.js';
 import { externalSendersOf } from './lib/event-senders.js';
@@ -1001,13 +1001,12 @@ function buildDomainPages(domain, entries) {
   // operations alike share its page. Under the API its first operation is in,
   // in the order the operations come.
   const tagAbout = (name) => entries.flatMap((e) => e.spec.tags ?? []).find((t) => t.name === name)?.description ?? '';
-  // But the ones the settings hide (domains.NAME.resources), and an API with none left.
-  const hidden = hiddenResources(config).filter(([name]) => name === domainName(domain))
-    .map(([, resource]) => resourcePage(domain, resource));
+  // But the ones the menu hides (DOMAIN/resources/NAME), and an API with none left.
+  const hidden = hiddenResources(config);
   const resources = [...new Set(allOps.map((op) => op.resource))].map((name) => {
     const ops = allOps.filter((op) => op.resource === name);
     return { name, about: tagAbout(name), page: resourcePage(domain, name), ops, entry: ops[0].entry };
-  }).filter((resource) => !hidden.includes(resource.page));
+  }).filter((resource) => !isHiddenResource(hidden, domainName(domain), resource.page.slice(`${domainName(domain)}-`.length)));
   const apis = entries.map((entry, i) => ({ entry, i, resources: resources.filter((r) => r.entry === entry) }))
     .filter((api) => api.resources.length);
   const apiTitle = (api) => api.entry.spec.info?.title ?? titleCase(domain);

@@ -11,7 +11,7 @@
  */
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
-import { join, sep } from 'path';
+import { join, relative, sep } from 'path';
 import { Marked } from 'marked';
 import { CONTENT_STYLE, twoColumnPage } from './layout.js';
 import { COLORS } from './theme.js';
@@ -37,6 +37,13 @@ export const PROSE_STYLE = `
   .prose img { max-width: 100%; }
   .prose > :first-child { margin-top: 0; }
 `;
+
+/** The mark on a page rendered from Markdown: its body's class. */
+const RENDERED = 'site-page prose';
+
+/** The site's own pages the menu names, by their names in the pages folder: getting-started, help/access. */
+export const menuPageNames = (config) => (config.menu ?? [])
+  .flatMap((entry) => (typeof entry === 'string' ? [entry] : entry.label ? entry.items : []));
 
 /**
  * A heading's anchor, as GitHub makes it: its text in lower case, without
@@ -95,16 +102,27 @@ export function titleOf(markdown, file) {
  */
 export function buildSitePages(contentDir, config) {
   const { pages, name: projectName } = config;
-  if (!pages) return;
+  if (!pages) {
+    const named = menuPageNames(config);
+    if (named.length) throw new Error(`The Explorer's menu names page ${named.join(', ')}, but its settings name no pages folder (pages).`);
+    return;
+  }
   const folder = join(contentDir, pages);
   if (!existsSync(folder)) {
     throw new Error(`The Explorer's settings name pages: ${pages}, but ${folder} doesn't exist.`);
   }
-  // Each page the menu settings name is one of the folder's, and only one.
-  for (const name of Object.keys(config.menu?.pages ?? {})) {
-    const found = ['.md', '.html'].filter((extension) => existsSync(join(folder, `${name}${extension}`)));
-    if (!found.length) throw new Error(`The Explorer's settings name page ${name} (menu.pages), but ${pages} has no ${name}.md or ${name}.html.`);
-    if (found.length > 1) throw new Error(`The Explorer's settings name page ${name} (menu.pages), and ${pages} has both ${name}.md and ${name}.html.`);
+  // Each page the menu names is one of the folder's, and only one.
+  const named = menuPageNames(config);
+  const own = filesUnder(folder).filter((path) => /\.(md|html)$/.test(path))
+    .map((path) => relative(folder, path).split(sep).join('/').replace(/\.(md|html)$/, ''));
+  // An .html page beside an .md is the .md's, rendered when the site was
+  // first built, as a portal builds it again, unless it's a page of its own.
+  const rendered = (name) => existsSync(join(folder, `${name}.md`)) && existsSync(join(folder, `${name}.html`))
+    && readFileSync(join(folder, `${name}.html`), 'utf8').includes(RENDERED);
+  for (const name of named) {
+    const found = ['.md', '.html'].filter((extension) => existsSync(join(folder, `${name}${extension}`)) && !(extension === '.html' && rendered(name)));
+    if (!found.length) throw new Error(`The Explorer's menu names page ${name}, but ${pages} has no ${name}.md or ${name}.html. Its pages: ${[...new Set(own)].sort().join(', ') || 'none'}.`);
+    if (found.length > 1) throw new Error(`The Explorer's menu names page ${name}, and ${pages} has both ${name}.md and ${name}.html.`);
   }
   for (const file of filesUnder(folder).filter((path) => path.endsWith('.md'))) {
     const markdown = readFileSync(file, 'utf8');
@@ -117,7 +135,7 @@ export function buildSitePages(contentDir, config) {
       // Its own menu: its sections, by their headings.
       navHtml: [...body.matchAll(/<h2 id="([^"]+)">([\s\S]*?)<\/h2>/g)]
         .map(([, id, text]) => `<a class="nav-link" href="#${id}">${text}</a>`).join(''),
-      mainHtml: `<div class="site-page prose">${body}</div>`,
+      mainHtml: `<div class="${RENDERED}">${body}</div>`,
       extraStyle: `${CONTENT_STYLE}${PROSE_STYLE}`,
     }));
   }

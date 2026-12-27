@@ -16,7 +16,7 @@ import { COLORS } from '../lib/theme.js';
 import { esc } from '../lib/html.js';
 import { CARDS_STYLE } from '../lib/cards.js';
 import { DOMAIN_CARDS } from '../lib/site-menu.js';
-import { sectionSettings } from '../lib/config.js';
+import { showsPackageDetails } from '../lib/config.js';
 import { twoColumnPage, CONTENT_STYLE, MORE_STYLE } from '../lib/layout.js';
 import { neighborsSvg, FLOW_COLOR, FLOW_MARK, lineSample } from './render.js';
 import { relationshipsOf, dependencies } from './relationships.js';
@@ -39,11 +39,10 @@ import { renderMarkdown } from '../lib/site-pages.js';
 export function contextPages({ docs, config, mapConfig }) {
   const domains = mapConfig.domains ?? [];
   // What a domain's package needs, adds and is made of, for whoever packages
-  // contracts, which a site for the services' callers can leave out (sections.overview.package-details).
-  const packaging = sectionSettings(config, 'overview')['package-details'] !== false;
+  // contracts, which a site for the services' callers can leave out (overview/package-details).
   const about = (entry) => {
     const found = contextAbout({ docs, config, domain: domainName(entry.id) });
-    return packaging ? found : { ...found, needs: null, adds: null, files: null };
+    return showsPackageDetails(config, domainName(entry.id)) ? found : { ...found, needs: null, adds: null, files: null };
   };
   return new Map(domains.map((entry) => [entry.id, page({
     entry,

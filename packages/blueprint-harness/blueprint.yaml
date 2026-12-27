@@ -29,16 +29,15 @@ packages:
   # its routing and portal settings from its folder in environments/. Files
   # named here are relative to this file.
   '@codeforamerica/blueprint-explorer':
-    name: Blueprint Harness
+    brand:
+      name: Blueprint Harness
     pages: explorer/pages
-    # The stand-in sign-in page is where dev-browser-hybrid sends callers to
-    # sign in, not one to read, so it's left out of the menu.
+    # Every domain and the framework's docs. Its one page of its own, the
+    # stand-in sign-in page dev-browser-hybrid sends callers to, isn't one to
+    # read, so the menu doesn't name it.
     menu:
-      pages:
-        fake-sign-in: { hide: true }
-    sections:
-      scenarios:
-        first: scenarios/framework-features.arazzo.yaml
+      - autogenerate: domains
+      - autogenerate: docs
   # Transcription's conversation demo, which the explorer's playground shows
   # in the environment picked in the header. Its spoken profile is whisper,
   # which dev-browser's routing transcribes in the page; its typed one is

@@ -18,15 +18,17 @@ function site(config) {
 }
 
 describe('buildSitePages', () => {
-  it('stops when the menu settings name a page the folder has no page for, or two', () => {
-    const dir = site('name: Test\npages: pages\nmenu:\n  pages:\n    sign-in: { hide: true }\n');
+  it('stops when the menu names a page the folder has no page for, or two, or names one with no folder', () => {
+    const dir = site('name: Test\npages: pages\nmenu:\n  - autogenerate: domains\n  - label: Help\n    items: [help/sign-in]\n');
     try {
       mkdirSync(join(dir, 'pages', 'help'), { recursive: true });
-      assert.throws(() => buildSitePages(dir, settings.get(dir)), /name page sign-in \(menu\.pages\), but pages has no sign-in\.md or sign-in\.html/);
-      writeFileSync(join(dir, 'pages', 'sign-in.html'), '<h1>Sign in</h1>');
+      writeFileSync(join(dir, 'pages', 'help', 'limits.md'), '# Limits\n');
+      assert.throws(() => buildSitePages(dir, settings.get(dir)), /menu names page help\/sign-in, but pages has no help\/sign-in\.md or help\/sign-in\.html\. Its pages: help\/limits\./);
+      assert.throws(() => buildSitePages(dir, { ...settings.get(dir), pages: undefined }), /menu names page help\/sign-in, but its settings name no pages folder/);
+      writeFileSync(join(dir, 'pages', 'help', 'sign-in.html'), '<h1>Sign in</h1>');
       buildSitePages(dir, settings.get(dir));
-      writeFileSync(join(dir, 'pages', 'sign-in.md'), '# Sign in\n');
-      assert.throws(() => buildSitePages(dir, settings.get(dir)), /both sign-in\.md and sign-in\.html/);
+      writeFileSync(join(dir, 'pages', 'help', 'sign-in.md'), '# Sign in\n');
+      assert.throws(() => buildSitePages(dir, settings.get(dir)), /both help\/sign-in\.md and help\/sign-in\.html/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

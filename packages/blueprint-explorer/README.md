@@ -25,7 +25,11 @@ Give its settings under `packages` in the set's `blueprint.yaml`:
 # blueprint.yaml
 packages:
   '@codeforamerica/blueprint-explorer':
-    name: Orders
+    brand:
+      name: Orders
+    menu:
+      - autogenerate: domains
+      - autogenerate: docs
 ```
 
 Then every build has the site, in `dist/@codeforamerica/blueprint-explorer/`:
@@ -37,7 +41,7 @@ npx blueprint-build --spec=blueprint.yaml --out=build
 ## Documentation
 
 - [The Explorer](docs/concepts/explorer.md): what's in the site, and which parts run the contracts in the page
-- [Explorer Settings](docs/guides/explorer-settings.md): every setting of the site: its sections and domains, the home page, annotations, and a site's own pages and script
+- [Explorer Settings](docs/guides/explorer-settings.md): every setting of the site: its brand, home page and menu, what the menu hides, annotations, and a site's own pages and script
 - [Explorer Portal](docs/guides/explorer-portal.md): `blueprint-portal`, environments and `portal.yaml`, sign-in, routing, the playground, and how a package offers demos
 - The [Blueprint documentation](../blueprint-core/docs/getting-started/what-is-the-blueprint.md), for the framework as a whole
 

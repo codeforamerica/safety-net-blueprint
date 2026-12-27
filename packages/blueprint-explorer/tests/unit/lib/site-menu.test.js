@@ -41,11 +41,12 @@ function guides(dir) {
 
 const read = (dir, page) => readFileSync(join(dir, page), 'utf8');
 const menuOf = (html) => html.match(/<div class="site-menu">[\s\S]*?<!-- \/site menu -->/)[0];
-const SETTINGS = { name: 'Test' };
+/** A site's settings, its menu the domains and Docs. */
+const SETTINGS = { name: 'Test', menu: [{ autogenerate: 'domains' }, { autogenerate: 'docs' }] };
 const DOMAINS = [{ id: 'intake', label: 'Intake' }, { id: 'platform', label: 'Platform' }, { id: 'appeals', label: 'Appeals' }];
 
 describe('addSiteMenu', () => {
-  it("lists the site's own pages, then the set's domains, the platform last, then Docs", () => {
+  it("lists what the settings' menu names, in its order: the site's own pages, the set's domains, the platform last, Docs, and a group", () => {
     const dir = site({
       'index.html': {},
       'pages/getting-started.html': { heading: 'Getting started' },
@@ -53,7 +54,7 @@ describe('addSiteMenu', () => {
       'context-map/domain_intake.html': {}, 'context-map/domain_appeals.html': {}, 'context-map/domain_platform.html': {},
       'docs/index.html': {},
     });
-    addSiteMenu(dir, DOMAINS, { ...SETTINGS, pages: 'pages' });
+    addSiteMenu(dir, DOMAINS, { ...SETTINGS, pages: 'pages', menu: ['getting-started', { autogenerate: 'domains' }, { autogenerate: 'docs' }, { label: 'Help', items: ['help/limits'] }] });
 
     // The site's menu, without the page's own after it.
     const siteMenu = menuOf(read(dir, 'index.html')).split('<div class="nav-apart">')[0];
@@ -158,9 +159,9 @@ describe('addSiteMenu', () => {
     assert.match(intake, /nav-group-item">Rules<\/span><\/summary><a class="nav-link nav-sub-item" href="\.\.\/rules-docs\/intake-screening\.html">Screening<\/a>/);
   });
 
-  it('leaves out of the menu a page of its own the settings hide there, which stays in the site', () => {
+  it("leaves out of the menu a page of the site's own the menu doesn't name, which stays in the site", () => {
     const dir = site({ 'index.html': {}, 'pages/guide.html': { heading: 'Guide' }, 'pages/sign-in.html': { heading: 'Sign in' } });
-    addSiteMenu(dir, DOMAINS, { ...SETTINGS, pages: 'pages', menu: { pages: { 'sign-in': { hide: true } } } });
+    addSiteMenu(dir, DOMAINS, { ...SETTINGS, pages: 'pages', menu: ['guide', { autogenerate: 'domains' }] });
 
     const menu = menuOf(read(dir, 'index.html'));
     assert.match(menu, />Guide</);

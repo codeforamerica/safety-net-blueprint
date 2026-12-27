@@ -33,7 +33,6 @@ import { esc, groupedMenu, titleBand, titleCase } from './lib/html.js';
 import { sourceLink } from './lib/paths.js';
 import { PROSE_STYLE, filesUnder, renderMarkdown, titleOf } from './lib/site-pages.js';
 import { COLORS } from './lib/theme.js';
-import { sectionSettings } from './lib/config.js';
 
 /** The folder a package keeps its docs in, beside its blueprint.yaml. */
 const DOCS_FOLDER = 'docs';
@@ -168,19 +167,12 @@ function sectionsOf(packages, docs, read) {
  * @param {object} options
  * @param {string} options.contentDir - The built site
  * @param {import('@codeforamerica/blueprint-core').Doc[]} options.docs - The build
- * @param {{ name: string, docs?: { packages?: string[] } }} options.config - The site's settings
+ * @param {{ name: string }} options.config - The site's settings
  */
 export function build({ contentDir, docs, config }) {
   const outDir = join(contentDir, SECTION);
   rmSync(outDir, { recursive: true, force: true });
-  // Only the packages the settings name, when they name some (sections.docs.packages).
-  const wanted = sectionSettings(config, 'docs').packages;
-  const all = packagesWithDocs(docs);
-  const unknown = (wanted ?? []).filter((name) => !all.some((pkg) => pkg.name === name));
-  if (unknown.length) {
-    throw new Error(`The Explorer's settings name sections.docs.packages ${unknown.join(', ')}, but no package in the set by ${unknown.length === 1 ? 'that name has' : 'those names has'} docs. The packages with docs: ${all.map((pkg) => pkg.name).join(', ')}.`);
-  }
-  const packages = all.filter((pkg) => !wanted || wanted.includes(pkg.name));
+  const packages = packagesWithDocs(docs);
   if (!packages.some((pkg) => pkg.pages.length)) return;
 
   // Every doc, by where it is in the build and in its repository, so a link
