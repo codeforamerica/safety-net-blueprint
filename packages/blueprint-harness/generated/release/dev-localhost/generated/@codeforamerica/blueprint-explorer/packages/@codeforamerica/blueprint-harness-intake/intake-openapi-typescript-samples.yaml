@@ -9,7 +9,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listApplications({
               query: {
@@ -26,7 +26,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createApplication({
               body: {{$request.body}},
@@ -36,7 +36,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplication({
               path: {
@@ -48,7 +48,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateApplication({
               path: {
@@ -61,7 +61,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.deleteApplication({
               path: {
@@ -73,7 +73,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listIncomeVerifications({
               path: {
@@ -90,7 +90,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createIncomeVerification({
               path: {
@@ -103,7 +103,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getIncomeVerification({
               path: {
@@ -116,7 +116,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listApplicationIncomes({
               path: {
@@ -133,7 +133,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createApplicationIncome({
               path: {
@@ -146,7 +146,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationIncome({
               path: {
@@ -159,7 +159,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateApplicationIncome({
               path: {
@@ -173,7 +173,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listApplicationInterviews({
               path: {
@@ -190,7 +190,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createApplicationInterview({
               path: {
@@ -203,7 +203,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationInterview({
               path: {
@@ -216,7 +216,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listApplicationMembers({
               path: {
@@ -234,7 +234,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createApplicationMember({
               path: {
@@ -247,7 +247,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationMember({
               path: {
@@ -260,7 +260,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateApplicationMember({
               path: {
@@ -274,7 +274,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.deleteApplicationMember({
               path: {
@@ -287,7 +287,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.submitApplication({
               path: {
@@ -299,7 +299,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.openApplication({
               path: {
@@ -311,7 +311,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.closeApplication({
               path: {
@@ -324,7 +324,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.withdrawApplication({
               path: {
@@ -336,7 +336,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.startInterview({
               path: {
@@ -349,7 +349,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.processSuggestionsInterview({
               path: {
@@ -362,7 +362,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.completeInterview({
               path: {
@@ -375,7 +375,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationSummary({
               path: {
@@ -387,7 +387,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getInterviewFlagsInputs({
               path: {
@@ -399,7 +399,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationReview({
               path: {
@@ -416,7 +416,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationReviewDemographicsSection({
               path: {
@@ -434,7 +434,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationReviewContactSection({
               path: {
@@ -452,7 +452,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listReviewProgressBySection({
               path: {
@@ -471,7 +471,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.replaceReviewProgressBySection({
               path: {
@@ -485,7 +485,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateReviewProgressBySection({
               path: {
@@ -499,7 +499,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getReviewProgressByItem({
               path: {
@@ -513,7 +513,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.replaceReviewProgressByItem({
               path: {
@@ -528,7 +528,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateReviewProgressByItem({
               path: {
@@ -543,7 +543,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationDetails({
               path: {
@@ -555,7 +555,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateApplicationDetails({
               path: {

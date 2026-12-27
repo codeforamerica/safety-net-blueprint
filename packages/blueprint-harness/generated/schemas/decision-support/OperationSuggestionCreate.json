@@ -56,7 +56,7 @@
         },
         "authorType": {
           "type": "string",
-          "description": "What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.\n",
+          "description": "What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.\n",
           "enum": [
             "assistant_session",
             "interview"
@@ -86,7 +86,7 @@
         "id": {
           "type": "string",
           "format": "uuid",
-          "description": "The new record's id, a UUID (RFC 9562)."
+          "description": "The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one."
         }
       }
     },

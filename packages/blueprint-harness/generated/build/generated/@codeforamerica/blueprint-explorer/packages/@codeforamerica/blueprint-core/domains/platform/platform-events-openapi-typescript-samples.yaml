@@ -9,7 +9,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.listEvents({
               query: {
@@ -31,7 +31,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.publishEvent({
               body: {{$request.body}},
@@ -41,7 +41,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.streamEvents({
               query: {
@@ -58,7 +58,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.getEvent({
               path: {

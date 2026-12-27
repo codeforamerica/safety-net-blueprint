@@ -217,7 +217,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.startStream({
               body: {{$request.body}},
@@ -331,7 +331,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.pauseStream({
               path: {
@@ -449,7 +449,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.stopStream({
               path: {
@@ -789,7 +789,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.requestCredentials({
               body: {{$request.body}},

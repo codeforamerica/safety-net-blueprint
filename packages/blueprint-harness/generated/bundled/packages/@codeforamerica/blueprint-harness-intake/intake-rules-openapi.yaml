@@ -1735,7 +1735,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.evaluateInterviewFlags({
               body: {{$request.body}},

@@ -9,7 +9,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.listTranscripts({
               query: {
@@ -24,7 +24,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.createTranscript({
               body: {{$request.body}},
@@ -34,7 +34,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.getTranscript({
               path: {
@@ -46,7 +46,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.updateTranscript({
               path: {
@@ -59,7 +59,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.deleteTranscript({
               path: {
@@ -71,7 +71,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.listTranscriptEntries({
               path: {
@@ -90,7 +90,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.addTranscriptEntry({
               path: {
@@ -106,7 +106,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.getTranscriptEntry({
               path: {
@@ -119,7 +119,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.updateTranscriptEntry({
               path: {
@@ -133,7 +133,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.listTranscriptionProfiles({
               query: {
@@ -148,7 +148,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.createTranscriptionProfile({
               body: {{$request.body}},
@@ -158,7 +158,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.getTranscriptionProfile({
               path: {
@@ -170,7 +170,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.updateTranscriptionProfile({
               path: {
@@ -183,7 +183,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.pauseTranscript({
               path: {
@@ -196,7 +196,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.resumeTranscript({
               path: {
@@ -209,7 +209,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.closeTranscript({
               path: {

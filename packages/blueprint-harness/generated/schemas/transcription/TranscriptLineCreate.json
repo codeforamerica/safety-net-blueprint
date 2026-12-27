@@ -9,7 +9,7 @@
         "id": {
           "type": "string",
           "format": "uuid",
-          "description": "The new record's id, a UUID (RFC 9562)."
+          "description": "The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one."
         }
       }
     }
@@ -43,12 +43,21 @@
     },
     "speaker": {
       "type": "string",
-      "enum": [
-        "staff",
-        "client",
-        "unknown"
-      ],
-      "description": "Who said a line, as a role. A contract set replaces these by overlay —\nsafety-net-contracts might say `worker` and `applicant`.\n"
+      "description": "Who said a line, as a role. A contract set replaces these by overlay —\nsafety-net-contracts might say `worker` and `applicant`.\n",
+      "oneOf": [
+        {
+          "const": "staff",
+          "description": "The staff member, such as a caseworker."
+        },
+        {
+          "const": "client",
+          "description": "The person the staff member is helping."
+        },
+        {
+          "const": "unknown",
+          "description": "The service couldn't tell who spoke."
+        }
+      ]
     },
     "speakerLabel": {
       "type": "string"

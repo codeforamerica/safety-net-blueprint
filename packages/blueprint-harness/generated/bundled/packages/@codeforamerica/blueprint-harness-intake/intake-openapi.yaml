@@ -1112,7 +1112,7 @@ paths:
               --data-urlencode 'channel={{$request.query.channel}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listApplications({
               query: {
@@ -1258,7 +1258,7 @@ paths:
                     id:
                       type: string
                       format: uuid
-                      description: The new record's id, a UUID (RFC 9562).
+                      description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                 - type: object
                   required:
                     - programsAppliedFor
@@ -2172,7 +2172,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createApplication({
               body: {{$request.body}},
@@ -3046,7 +3046,7 @@ paths:
           source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplication({
               path: {
@@ -4084,7 +4084,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateApplication({
               path: {
@@ -4174,7 +4174,7 @@ paths:
           source: curl -X DELETE '${INTAKE_URL}/applications/{{$request.path.applicationId}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.deleteApplication({
               path: {
@@ -4482,7 +4482,7 @@ paths:
               --data-urlencode 'offset={{$request.query.offset}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listIncomeVerifications({
               path: {
@@ -4543,7 +4543,7 @@ paths:
                     id:
                       type: string
                       format: uuid
-                      description: The new record's id, a UUID (RFC 9562).
+                      description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                 - type: object
                   required:
                     - kind
@@ -4747,7 +4747,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createIncomeVerification({
               path: {
@@ -4902,7 +4902,7 @@ paths:
           source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/income-verifications/{{$request.path.incomeVerificationId}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getIncomeVerification({
               path: {
@@ -5226,7 +5226,7 @@ paths:
               --data-urlencode 'offset={{$request.query.offset}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listApplicationIncomes({
               path: {
@@ -5301,7 +5301,7 @@ paths:
                     id:
                       type: string
                       format: uuid
-                      description: The new record's id, a UUID (RFC 9562).
+                      description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                 - type: object
                   required:
                     - memberId
@@ -5521,7 +5521,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createApplicationIncome({
               path: {
@@ -5691,7 +5691,7 @@ paths:
           source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/incomes/{{$request.path.incomeId}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationIncome({
               path: {
@@ -5946,7 +5946,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateApplicationIncome({
               path: {
@@ -6251,7 +6251,7 @@ paths:
               --data-urlencode 'offset={{$request.query.offset}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listApplicationInterviews({
               path: {
@@ -6288,7 +6288,7 @@ paths:
                     id:
                       type: string
                       format: uuid
-                      description: The new record's id, a UUID (RFC 9562).
+                      description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
       responses:
         "201":
           description: Interview scheduled.
@@ -6482,7 +6482,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createApplicationInterview({
               path: {
@@ -6632,7 +6632,7 @@ paths:
           source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationInterview({
               path: {
@@ -7226,7 +7226,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listApplicationMembers({
               path: {
@@ -7451,7 +7451,7 @@ paths:
                     id:
                       type: string
                       format: uuid
-                      description: The new record's id, a UUID (RFC 9562).
+                      description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                 - type: object
                   required:
                     - firstName
@@ -7870,7 +7870,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.createApplicationMember({
               path: {
@@ -8242,7 +8242,7 @@ paths:
           source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/members/{{$request.path.memberId}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationMember({
               path: {
@@ -8846,7 +8846,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateApplicationMember({
               path: {
@@ -8937,7 +8937,7 @@ paths:
           source: curl -X DELETE '${INTAKE_URL}/applications/{{$request.path.applicationId}}/members/{{$request.path.memberId}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.deleteApplicationMember({
               path: {
@@ -9889,7 +9889,7 @@ paths:
           source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/submit'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.submitApplication({
               path: {
@@ -10840,7 +10840,7 @@ paths:
           source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/open'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.openApplication({
               path: {
@@ -11836,7 +11836,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.closeApplication({
               path: {
@@ -12788,7 +12788,7 @@ paths:
           source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/withdraw'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.withdrawApplication({
               path: {
@@ -13011,7 +13011,7 @@ paths:
           source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}/start'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.startInterview({
               path: {
@@ -13236,7 +13236,7 @@ paths:
           source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}/process-suggestions'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.processSuggestionsInterview({
               path: {
@@ -13460,7 +13460,7 @@ paths:
           source: curl -X POST '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interviews/{{$request.path.interviewId}}/complete'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.completeInterview({
               path: {
@@ -13546,7 +13546,7 @@ paths:
           source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/summary'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationSummary({
               path: {
@@ -13631,7 +13631,7 @@ paths:
           source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/interview-flags-inputs'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getInterviewFlagsInputs({
               path: {
@@ -13854,7 +13854,7 @@ paths:
               --data-urlencode 'offset={{$request.query.offset}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationReview({
               path: {
@@ -14134,7 +14134,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationReviewDemographicsSection({
               path: {
@@ -14415,7 +14415,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationReviewContactSection({
               path: {
@@ -14781,7 +14781,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.listReviewProgressBySection({
               path: {
@@ -14977,7 +14977,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.replaceReviewProgressBySection({
               path: {
@@ -15168,7 +15168,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateReviewProgressBySection({
               path: {
@@ -15321,7 +15321,7 @@ paths:
           source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/review-progress/{{$request.path.section}}/{{$request.path.itemId}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getReviewProgressByItem({
               path: {
@@ -15512,7 +15512,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.replaceReviewProgressByItem({
               path: {
@@ -15704,7 +15704,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateReviewProgressByItem({
               path: {
@@ -16976,7 +16976,7 @@ paths:
           source: curl '${INTAKE_URL}/applications/{{$request.path.applicationId}}/details'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.getApplicationDetails({
               path: {
@@ -18426,7 +18426,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { intake } from './generated'; // where you generated the client
+            import { intake } from 'PATH_TO_CLIENT';
 
             const response = await intake.updateApplicationDetails({
               path: {
@@ -19497,7 +19497,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
         - type: object
           required:
             - programsAppliedFor
@@ -19762,7 +19762,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
         - type: object
           required:
             - kind
@@ -20044,7 +20044,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
         - type: object
           required:
             - memberId
@@ -20294,7 +20294,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
     InterviewList:
       type: object
       required:
@@ -21889,7 +21889,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
         - type: object
           required:
             - firstName

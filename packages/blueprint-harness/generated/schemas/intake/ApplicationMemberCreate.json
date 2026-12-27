@@ -268,7 +268,7 @@
         "id": {
           "type": "string",
           "format": "uuid",
-          "description": "The new record's id, a UUID (RFC 9562)."
+          "description": "The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one."
         }
       }
     },

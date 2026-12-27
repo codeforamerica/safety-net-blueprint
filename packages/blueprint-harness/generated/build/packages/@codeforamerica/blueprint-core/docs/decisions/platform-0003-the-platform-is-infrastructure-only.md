@@ -51,4 +51,4 @@ package it uses, adds entries.
 
 ## More Information
 
-From [platform](../concepts/platform.md).
+From [platform](../platform.md).

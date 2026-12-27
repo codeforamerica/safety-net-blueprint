@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--ink:#1a1a1a;--muted:#555;--faint:#888;--line:#e2e2e2;--bg:#fafafa;--card:#fff;--soft:#f1f4f8;--current:#eef4fb;--accent:#2b6cb0;--ok:#2f7a3f;--bad:#b02b2b;--warm:#8a6d3b;--text:.88rem;--text-sm:.8rem;--text-xs:.7rem;--code:.82rem;--code-sm:.75rem;--text-lg:1.05rem;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blueprint Harness — Transcription sessions</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; width: 100%; max-width: 86rem; margin: 0 auto; padding: 0 1.2rem; }
+    #sidebar {
+      width: 17rem;
+      min-width: 17rem;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      color: var(--ink);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.8rem 0.8rem 1rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 1.4rem 0 5rem 2rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    
+    /* Nav links: muted until hovered; the one for where you are, in the link color */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: .22rem .45rem; font-size: var(--text); line-height: 1.35; border-radius: 4px;
+      color: var(--muted); text-decoration: none;
+    }
+    a.nav-link:hover { background: var(--soft); color: var(--ink); }
+    a.nav-link.nav-active { background: var(--current); color: var(--accent); font-weight: 600; }
+    /* The site's menu (site-menu.js): its items, a domain's pages under it, the page it's on, and that page's own menu under it */
+    .site-menu { padding-bottom: 0.25rem; }
+    .site-menu a.nav-link.nav-current { background: var(--current); color: var(--accent); font-weight: 600; }
+    .nav-under { margin: 0.1rem 0 0.4rem 0.6rem; }
+    .nav-under:not(:has(a)) { display: none; }
+    .nav-apart { margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.25rem; }
+    .page-crumbs a { color: var(--accent); text-decoration: none; }
+    #sidebar a.nav-link code { color: inherit; background: transparent; border: none; font-size: var(--text-sm); }
+    .nav-section-label {
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--faint); padding: 0.7rem 0.45rem 0.1rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    .nav-link.nav-group { font-weight: 700; color: var(--ink); }
+    a.nav-link.nav-group-item { padding-left: 1.1rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 4px; }
+    details.nav-fold > summary:hover { background: var(--soft); }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: var(--faint); font-size: var(--text-sm); width: 1.1rem; text-align: center; }
+    details.nav-fold[open] > summary::before { content: '▾'; }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0; }
+    details.nav-fold > summary > .nav-link:hover { background: none; }
+    /* A fold in a domain, Guides or Reference: its name level with the domain's other items, its pages under it */
+    details.nav-sub > summary { padding-left: 0.6rem; }
+    details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
+    a.nav-link.nav-sub-item { padding-left: 2.2rem; }
+    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
+    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A group inside a section: indented under it, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; }
+
+    .nav-count {
+      font-size: var(--text-xs); font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { background: var(--card); }
+    .content-item > details > summary:hover { background: var(--soft); }
+    details summary:hover { background: var(--soft); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+    .field[id]:target > details > summary, .field[id]:target:not(:has(> details)) { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: var(--text-xs); text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+  /* An operation's sections: plain headings and lists, one box only, the card. */
+  /* Closed, an operation is one line: method, path, name, its method's badge
+     the only color. Open, it's the two columns. */
+  /* The request (method and path) on its own line, the card's full width;
+     the summary, operationId and links on the line below. */
+  .op-line { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .op-meta { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 20px; }
+  /* The path keeps its room and breaks only after a slash; the operationId shrinks first. */
+  .op-path { font: 600 var(--code) var(--font-mono); color: var(--color-base); min-width: 0; overflow-wrap: anywhere; }
+  .op-path > span { white-space: nowrap; }
+  .op-name { font-size: var(--text); color: #555; }
+  .op-id { font-size: var(--text-xs); color: #999; flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .content-item > details[open] > summary { border-bottom: 1px solid rgba(0,0,0,0.06); }
+  /* The white panel a list of calls or fields sits in. */
+  .rows, .resource-fields { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .3rem 1.2rem; font-size: var(--text); line-height: 1.45; }
+  .op-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; padding: 2px 18px 16px; font-size: var(--text); line-height: 1.5; }
+  /* The request and the responses beside the docs, where there's room. */
+  @media (min-width: 1100px) {
+    .op-body:has(.op-side:not(:empty)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .op-side { align-self: start; }
+  }
+  .op-side:empty { display: none; }
+  /* Evenly spaced, whatever is showing: hidden items take no room. */
+  .op-side { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+  .op-side > * { margin-top: 0 !important; flex-shrink: 0; }
+  .op-section { margin-top: 12px; }
+  /* A section's name within a call, as the mockup has it: small, upper case and quiet, so it doesn't compete with what's under it. */
+  .op-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .param, .field { padding: 5px 0; }
+  .field-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .fname { font: 600 var(--code-sm) var(--font-mono); color: var(--color-base); }
+  .ftype { font: var(--code-sm) var(--font-mono); color: #777; }
+  .fpreview { font: var(--code-sm) var(--font-mono); color: #999; }
+  .freq { font-size: var(--text-xs); color: var(--color-error); }
+  .ftag { font-size: var(--text-xs); color: #888; background: #f5f5f5; border: 1px solid #ddd; border-radius: 3px; padding: 0 4px; margin-left: 2px; }
+  .fdesc { display: block; color: #555; margin-top: 1px; }
+  .fdesc p { margin: 0; }
+  .values { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
+  .values-label { font-size: var(--text-xs); color: #888; margin-right: 4px; }
+  .value-chip { font: var(--code-sm) var(--font-mono); border: 1px solid #ddd; border-radius: 4px; padding: 0 6px; background: #fff; }
+  .nested { margin: 0 0 2px 5px; padding-left: 12px; border-left: 2px solid #eeeaf8; }
+  .field-summary { list-style: none; cursor: pointer; display: block; padding: 0; background: none !important; }
+  .field-summary .chevron { font-size: var(--text-xs); color: #aaa; }
+  /* A name keeps its own casing in a section heading, as it's written everywhere else. */
+  .op-h .schema-name, .op-h a, .op-h .pill, .op-h .freq { text-transform: none; letter-spacing: normal; }
+
+  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more[open] > summary { margin-bottom: 4px; }
+  .schema-name { font: 600 var(--code-sm) var(--font-mono); color: var(--color-secondary); }
+  .returns { color: #888; font-weight: 400; }
+  .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }
+  .code-block { margin: 4px 0 0; padding: 6px 10px; background: #f6f5fb; border-radius: 4px; font: var(--code-sm)/1.5 var(--font-mono); overflow-x: auto; white-space: pre; }
+  .pill { font: 400 var(--text-xs) var(--font-sans); color: #666; border: 1px solid #ddd; border-radius: 10px; padding: 0 8px; }
+  /* Responses: a line each, its status colored by kind; what came back from Send above them. */
+  .resp-status { font: 600 var(--code-sm) var(--font-mono); }
+  .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
+  .resp-list > .field + .field { border-top: 1px solid var(--line); }
+  .resp-example { margin: .3rem 0 0; }
+
+  
+  .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
+  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: var(--text-xs); }
+  .try-code .tabs button { font: 600 var(--text-xs) var(--font-sans); padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
+  .try-code .tabs button.on { background: var(--color-primary); color: #fff; }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: var(--code-sm) var(--font-mono); }
+  .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
+  .try-code .tabs.variants { background: #fff; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: var(--color-primary); }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: var(--code-sm)/1.5 var(--font-mono); overflow: auto; max-height: 24rem; white-space: pre; }
+  /* What Try it lets you edit in the code, and when it isn't JSON. */
+  .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
+  .try-code .body-edit.invalid { text-decoration: wavy underline #f87171; }
+  .try-code .foot { display: flex; justify-content: flex-end; gap: 8px; align-items: center; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
+  .try-code .send { font: 600 var(--text-xs) var(--font-sans); padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
+  .try-code .send:disabled { opacity: .5; cursor: default; }
+  /* Try it's heading, over the side where a call is tried. */
+  .try-h { margin: 0 0 4px; font-size: var(--text-lg); font-weight: 700; color: var(--color-base); }
+
+
+  .nav-section-label.nav-resource { font: 600 var(--code-sm) var(--font-mono); letter-spacing: 0; text-transform: none; color: rgba(255,255,255,0.6); }
+  #sidebar a.nav-op { flex-wrap: nowrap; align-items: flex-start; gap: 6px; padding: 4px 0.75rem 4px 1.1rem; line-height: 1.35; }
+  .nav-op-path { flex: 1; min-width: 0; font: var(--code-sm) var(--font-mono); }
+  .nav-op-path > span, .nav-resource > span { white-space: nowrap; }
+  .nav-method { flex-shrink: 0; width: 3.2em; font: 700 var(--code-sm) var(--font-mono); letter-spacing: 0.04em; margin-top: 2px; }
+  .nav-method-get { color: #86efac; } .nav-method-post { color: #a5b4fc; }
+  .nav-method-put, .nav-method-patch { color: #fcd34d; } .nav-method-delete { color: #fca5a5; }
+
+  .api-header { margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--line); }
+  .api-title { font-size: 1.25rem; font-weight: 800; color: var(--ink); margin: 0 0 0.25rem; }
+  .api-meta { font-size: var(--text-xs); color: var(--color-base-light); margin: 0; }
+  .api-meta a { color: var(--accent); text-decoration: none; }
+  .api-meta code { font-size: var(--text-xs); background: var(--soft); padding: 1px 5px; border-radius: 3px; }
+  .api-about { font-size: var(--text-sm); color: var(--color-base-light); margin: 0.35rem 0 0; }
+  /* A resource's page: its states folded into a line, then its calls, fields and events. */
+  .resource-h { font-size: 1rem; font-weight: 800; color: var(--ink); margin: 2rem 0 0.75rem; display: flex; align-items: baseline; gap: 8px; }
+  .states-fold { margin: 0.5rem 0 0; font-size: var(--text-sm); }
+  .states-fold > summary { list-style: none; cursor: pointer; }
+  .states-fold > summary::-webkit-details-marker { display: none; }
+  .states-fold > summary .chevron { font-size: var(--text-xs); color: #aaa; }
+  .states-about { font-size: var(--text-xs); color: var(--color-base-light); margin: 0.5rem 0; }
+  .first-state { font-size: var(--text-xs); color: #888; border: 1px solid #ddd; border-radius: 8px; padding: 0 6px; }
+  .who, .does-line { margin: 0.4rem 0; }
+  /* Calls and events: a panel of one-line rows, what it is on the left and
+     what it does on the right, each opening in place. */
+  .op-card { border-bottom: 1px solid var(--line); }
+  .op-card:last-child { border-bottom: none; }
+  .op-card > details > summary { list-style: none; }
+  .op-card > details > summary::-webkit-details-marker { display: none; }
+  .op-row { display: grid; grid-template-columns: minmax(0, 26rem) minmax(10rem, 1fr); gap: .2rem 1rem; align-items: baseline; padding: .5rem 0; cursor: pointer; user-select: none; }
+  .op-row:hover { background: #f7f9fc; }
+  .op-row .op-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; min-width: 0; }
+  .op-row .chevron { font-size: var(--text-xs); color: var(--faint); width: 1rem; flex-shrink: 0; }
+  .op-row .op-path { font: 400 var(--code) var(--font-mono); color: var(--ink); }
+  .op-row .op-name { font-size: var(--text); color: var(--ink); }
+  .op-card > details[open] > summary { border-bottom: none; }
+  .op-card .op-body { background: var(--bg); border-radius: 4px; padding: .8rem 1rem; margin: .2rem 0 .6rem; }
+  .op-idline { margin: 0 0 .4rem; }
+  .tag { font-size: var(--text-xs); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 0 .4rem; white-space: nowrap; text-decoration: none; }
+  /* Fields and entries: the name and its type on the left, what it is on the right. */
+  .resource-fields > .field + .field { border-top: 1px solid var(--line); }
+  .resource-fields .field-summary, .resource-fields > .field:not(:has(> details)) { display: grid; grid-template-columns: minmax(0, var(--name-col, 13rem)) minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: .5rem 0; }
+  .resource-fields .field-head { display: block; padding-left: 1rem; }
+  .resource-fields .field-head .chevron { display: inline-block; width: 1rem; margin-left: -1rem; }
+  .resource-fields .field-head .ftype { display: block; font-size: var(--code-sm); color: var(--faint); font-family: var(--font-mono); }
+  /* A resource's own description and its API, under its name, as a lede and a line. */
+  .resource > .api-header { border-bottom: none; padding-bottom: 0; }
+  .resource > .api-header .api-about { color: var(--muted); font-size: .95rem; max-width: 46rem; margin: 0 0 .4rem; }
+  .resource > .api-header .api-about p { margin: 0; }
+  .resource a { color: var(--accent); text-decoration: none; }
+  /* A field's values, each with what it means: the value in its own column, as a table has it. */
+  .values-table { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem .8rem; align-items: baseline; margin: .1rem 0 .3rem; }
+  .value-row { display: contents; }
+  .resource a:hover { text-decoration: underline; }
+  .resource > .api-header .api-meta { font-size: var(--text-sm); color: var(--faint); }
+  .resource-fields .field-more { background: var(--bg); border-radius: 4px; padding: .8rem 1rem; margin: 0 0 .6rem; }
+
+.card-ann { display: flex; flex-direction: column; gap: 0.3rem; }
+.ann-reason { font-size: var(--text-sm); color: #333; line-height: 1.5; margin: 0; }
+.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: var(--text-xs); }
+.ann-row--col { align-items: flex-start; }
+.ann-list { margin: 0; padding-left: 1.2rem; }
+.ann-label {
+  display: inline-block; font-size: var(--text-xs); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
+  vertical-align: middle; white-space: nowrap; flex-shrink: 0;
+  background: #F5F0ED; color: #6b4c3b; border: 1px solid var(--line);
+}
+.ann-from { font-size: var(--text-xs); color: #666; }
+.ann-chip { text-decoration: none; background: var(--color-secondary-lighter); color: var(--color-secondary); border: 1px solid var(--color-secondary-light); }
+.ann-chip:hover { background: var(--color-secondary-light); }
+.val-list code { font-size: var(--text-xs); background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+.ann-key { display: grid; grid-template-columns: minmax(12rem, max-content) 1fr; gap: 0.75rem; align-items: baseline; padding: 0.3rem 0; border-top: 1px solid #f0f0f0; }
+.ann-key:first-of-type { border-top: 0; }
+.ann-key > code { font-size: var(--text-xs); color: #555; }
+
+ul.does { margin: .3rem 0 .6rem; padding-left: 1.1rem; font-size: var(--text); }
+ul.does ul.does { margin: .2rem 0; }
+ul.does li { margin: .2rem 0; }
+ul.does li.hgroup { list-style: none; margin-left: -1.1rem; }
+ul.does li.behind { color: var(--muted); }
+ul.does summary.hidden-steps { display: inline-block; margin: .2rem 0; padding: .2rem .5rem; font-size: var(--text-sm); font-weight: 600; color: var(--accent); background: #eef4fb; border: 1px solid #b9d2ef; border-radius: 4px; cursor: pointer; list-style: none; }
+ul.does summary.hidden-steps::-webkit-details-marker { display: none; }
+ul.does summary.hidden-steps::before { content: '+ '; }
+ul.does details[open] > summary.hidden-steps::before { content: '− '; }
+.callpath { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); }
+ul.does a { color: var(--accent); text-decoration: none; }
+ul.does a:hover { text-decoration: underline; }
+
+  </style>
+</head>
+<body>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:1.2rem 0.8rem 0.2rem 0;flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.35rem 0.5rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font-size:var(--text-sm);outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Decision Support</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_decision_support.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestions.html">Suggestions</a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-authors-registry.html">Suggestion authors <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-categories-registry.html">Suggestion categories <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-evidence-sources-registry.html">Suggestion evidence sources <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-subjects-registry.html">Suggestion subjects <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/decision-support.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/contracts-decision-support/decision-support.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/document-management-documents.html">Documents</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/document-management.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/eligibility-determinations.html">Determinations</a><a class="nav-link nav-sub-item" href="../api-reference/eligibility-decisions.html">Decisions</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../rules-docs/eligibility-expeditedSnap.html">Expedited snap</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/eligibility.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../api-reference/intake-household-members.html">Household Members</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review-progress.html">Review Progress</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../rules-docs/intake-interviewFlags.html">Interview flags</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/intake.html">Data dictionary</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Transcription</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_transcription.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcripts.html">Transcripts</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-entries.html">Transcript entries</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-profiles.html">Transcription profiles</a><a class="nav-link nav-sub-item nav-current" href="../api-reference/transcription-transcription-sessions.html" aria-current="page">Transcription sessions</a><div class="nav-under"><!-- page menu --><div class="page-nav"></div><!-- /page menu --></div><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-subjects-registry.html">Transcript subjects <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-services-registry.html">Transcription services <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/transcription.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/contracts-transcription/transcription.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../api-reference/platform-patterns-registry.html">Patterns <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/patterns/README.html">Patterns</a></details></div><!-- /site menu -->
+        
+      </div>
+    </nav>
+    <main id="content">
+      <div class="page-head"><!-- crumbs --><!-- /crumbs --><!-- context header --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../context-map/domain_transcription.html">Transcription</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Resources</span><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Transcription sessions</span></div><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Transcription sessions</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"><!-- end --><!-- /end --></span></div></header><!-- /context header --></div>
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="resource">
+        <header class="api-header">
+          <div class="api-about"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">The transcription software's connection to its transcription service.</p></div></div>
+          <p class="api-meta">Transcription sessions · Version 0.1.0</p>
+        </header>
+        <details id="states" class="states-fold">
+    <summary><span class="chevron">&#x25B6;</span> <strong>States</strong> of its <code>status</code>: created, connecting, connected, disconnected, paused, stopping, closed, failed</summary>
+    <p class="states-about">The calls marked Action move it from one to the next.</p>
+    <div class="resource-fields body-fields" style="--name-col:7.6rem"><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="display:inline-block;font-size:var(--text-xs);font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">created</span> <span class="first-state">first</span></span><span class="fdesc">Started, not yet streaming.</span></summary><div class="field-more"><div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>state-machine['session.created']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Not started</p></div></div></div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="display:inline-block;font-size:var(--text-xs);font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">connecting</span></span><span class="fdesc">The adapter is getting a credential and opening the connection.</span></summary><div class="field-more"><div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>state-machine['session.connecting']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Connecting</p></div></div></div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="display:inline-block;font-size:var(--text-xs);font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">connected</span></span><span class="fdesc">Audio is going to the service and text is coming back.</span></summary><div class="field-more"><div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>state-machine['session.connected']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Connected</p></div></div></div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="display:inline-block;font-size:var(--text-xs);font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">disconnected</span></span><span class="fdesc">The connection dropped, and the adapter is trying again.</span></summary><div class="field-more"><div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>state-machine['session.disconnected']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Reconnecting</p></div></div></div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="display:inline-block;font-size:var(--text-xs);font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">paused</span></span><span class="fdesc">Off the record.</span></summary><div class="field-more"><div class="fdesc">The connection is closed, so no audio goes to the service.</div><div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>state-machine['session.paused']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Paused</p></div></div></div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="display:inline-block;font-size:var(--text-xs);font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">stopping</span></span><span class="fdesc">Stop was asked for; the adapter sends the last audio and the last text is still coming.</span></summary><div class="field-more"><div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>state-machine['session.stopping']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Stopping</p></div></div></div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="display:inline-block;font-size:var(--text-xs);font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--line);background:var(--soft);color:#5a5050;">closed</span></span><span class="fdesc">Done, and the transcript is closed.</span></summary><div class="field-more"><div class="fdesc">It can't be started again.</div><div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>state-machine['session.closed']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Ended</p></div></div></div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="display:inline-block;font-size:var(--text-xs);font-weight:700;letter-spacing:0.04em;padding:2px 8px;border-radius:100px;border:1px solid var(--color-secondary-light);background:var(--color-secondary-lighter);color:var(--color-secondary);">failed</span></span><span class="fdesc">The adapter gave up connecting or reconnecting.</span></summary><div class="field-more"><div class="fdesc">The transcript stays open; a new session can carry on under it. This one can't be started again.</div><div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>state-machine['session.failed']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Failed</p></div></div></div></div></details></div></div>
+  </details>
+        <h2 class="resource-h" id="calls">Calls</h2>
+        <div class="rows"><div id="op-get-sessions" class="content-item op-card op-get" data-try-op="listSessions" data-try-file="packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><span style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-success-lighter);color:var(--color-success);border:1px solid var(--color-accent-cool);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
+        <code class="op-path"><span></span>/<wbr><span>sessions</span></code></span>
+      <span class="op-name">List transcription sessions</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <p class="op-idline"><code class="op-id" title="operationId">listSessions</code></p>
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Retrieve a paginated list of sessions. Filter by <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status</code> to find the ones still running, or by <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">transcriptId</code> to find a transcript's.</p></div></div>
+        <div class="op-returns">Returns a list of <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a></div>
+        <div class="op-section params-section">
+      <h4 class="op-h">Query parameters</h4>
+      <div class="param" data-param="q" data-in="query">
+      <div class="field-head">
+        <code class="fname">q</code>
+        <span class="ftype">string</span>
+        
+      </div>
+      <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Search query using field:value syntax. Multiple conditions separated by spaces are ANDed together.</p></div></div>
+      <div class="fdesc">With the TypeScript client, build it with its helpers:</div><pre class="code-block">q(
+  search.eq('subjectType', 'chat'),
+  search.gte('startedAt', '2024-01-01'),
+)</pre>
+      <details class="more"><summary>More</summary><div style="font-size:var(--text);color:#444;line-height:1.6;"><h3 style="font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">john</code> — exact match for "john" in searchable fields</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*john*</code> — contains "john" in searchable fields</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name:*smith*</code> — name contains "smith" (case-insensitive)</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">email:*@example.com</code> — email ends with "@example.com"</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved</code> — exact match on status field</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved,pending</code> — status is "approved" OR "pending"</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&gt;=1000</code> — total greater than or equal to 1000</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">created:&gt;2024-01-01</code> — created after January 1, 2024</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved total:&gt;=1000</code> — approved AND total &gt;= 1000 (multiple conditions)</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-status:denied</code> — exclude records with status "denied"</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-deletedAt:*</code> — only records where deletedAt does not exist</li></ul><h3 style="font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:var(--text-xs);"><thead><tr><th style="padding:4px 8px;font-size:var(--text-xs);font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:var(--text-xs);font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:var(--text-xs);font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">term</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Full-text exact match</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">john</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*term*</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Full-text contains</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">term*</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Full-text starts with</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">john*</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*term</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Full-text ends with</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">*smith</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:value</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Exact match on field</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:*value*</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Contains (case-insensitive)</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name:*john*</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:value*</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Starts with</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name:john*</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:*value</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Ends with</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">email:*@example.com</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:"value"</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Quoted value (for spaces)</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name:"john doe"</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field.nested:value</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Nested field (dot notation)</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">address.state:CA</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:&gt;value</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Greater than</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&gt;1000</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:&gt;=value</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Greater than or equal</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&gt;=1000</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:&lt;value</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Less than</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&lt;5000</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:&lt;=value</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Less than or equal</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">total:&lt;=5000</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:val1,val2</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Match any value (OR)</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">status:approved,pending</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-field:value</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Exclude / negate</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-status:denied</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field:*</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Field exists (not null)</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">email:*</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-field:*</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Field does not exist</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-deletedAt:*</code></td></tr></tbody></table></div><h3 style="font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;">Lists</h3><p style="margin:0 0 6px;">A condition on a list matches when any item matches. That holds for a list of values (<code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">tags:billing</code>) and for a list of objects anywhere along a dotted path (<code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">items.name:Lamp</code>, any item named Lamp).</p><p style="margin:0 0 6px;">Each condition is checked on its own. <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">items.name:Lamp items.quantity:&gt;5</code> matches when some item is named Lamp and some item, not necessarily the same one, has a quantity over 5. There is no way to require the same item.</p><h3 style="font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples in this documentation show human-readable syntax for clarity. - <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">shippingAddress.state:CA</code> — nested field filter</p><h3 style="font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;">URL Encoding Reference</h3><p style="margin:0 0 6px;">When manually constructing URLs, encode these characters:</p><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:var(--text-xs);"><thead><tr><th style="padding:4px 8px;font-size:var(--text-xs);font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Character</th><th style="padding:4px 8px;font-size:var(--text-xs);font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Encoded</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">(space)</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%20</code> or <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">+</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">"</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%22</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">:</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%3A</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">&gt;</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%3E</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">&lt;</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%3C</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">,</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">%2C</code></td></tr></tbody></table></div><p style="margin:0 0 6px;"><strong>Example:</strong> ``<code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);"> Human-readable: q=status:approved total:&gt;=1000 URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000 </code>``</p></div></details>
+      
+    </div><div class="param" data-param="limit" data-in="query">
+      <div class="field-head">
+        <code class="fname">limit</code>
+        <span class="ftype">integer</span>
+        
+      </div>
+      <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Maximum number of items to return (1-100).</p></div></div>
+      
+      
+      
+    </div><div class="param" data-param="offset" data-in="query">
+      <div class="field-head">
+        <code class="fname">offset</code>
+        <span class="ftype">integer</span>
+        
+      </div>
+      <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Number of items to skip before collecting results.</p></div></div>
+      
+      
+      
+    </div><div class="param" data-param="sort" data-in="query">
+      <div class="field-head">
+        <code class="fname">sort</code>
+        <span class="ftype">string</span>
+        
+      </div>
+      <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Comma-separated list of fields to sort the response by. Prefix a field with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-</code> for descending order. The first field is the primary sort; subsequent fields are tie-breakers in declaration order.</p></div></div>
+      
+      <details class="more"><summary>More</summary><div style="font-size:var(--text);color:#444;line-height:1.6;"><h3 style="font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;">Examples</h3><ul style="margin:6px 0;padding-left:1.25rem;"><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=createdAt</code> — oldest first</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=-createdAt</code> — newest first</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=-priority,dueDate</code> — highest priority first, then oldest due date</li><li><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=name.lastName,name.firstName</code> — alphabetical by surname, then given name</li></ul><h3 style="font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;">Syntax</h3><div style="overflow-x:auto;margin:8px 0;"><table style="border-collapse:collapse;font-size:var(--text-xs);"><thead><tr><th style="padding:4px 8px;font-size:var(--text-xs);font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Pattern</th><th style="padding:4px 8px;font-size:var(--text-xs);font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Description</th><th style="padding:4px 8px;font-size:var(--text-xs);font-weight:700;text-align:left;background:#f5f5f5;border:1px solid #e0e0e0;white-space:nowrap;">Example</th></tr></thead><tbody><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">fieldName</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Ascending</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">-fieldName</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Descending</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=-createdAt</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">field1,field2</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Multi-field</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=status,-priority</code></td></tr><tr><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">nested.field</code></td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;">Nested field via dot notation</td><td style="padding:4px 8px;font-size:var(--text-xs);border:1px solid #e0e0e0;"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort=name.lastName</code></td></tr></tbody></table></div><h3 style="font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;">Allowed fields</h3><p style="margin:0 0 6px;">Which fields a given list endpoint allows is declared in the operation's <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">x-sortable.fields</code> extension. Sending a field name not present in that list returns <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">400 FIELD_NOT_SORTABLE</code>. Sending a field name that doesn't exist on the resource schema returns <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">400 INVALID_SORT_FIELD</code>. When this parameter is omitted, the operation's <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">x-sortable.default</code> (if declared) is applied; otherwise no client-driven sort is applied. A configured tie-breaker (default <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">id</code>) is always appended for stable pagination.</p><p style="margin:0 0 6px;">See <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">packages/blueprint-core/docs/conventions/http.md</code> (sorting) for the full convention and <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">packages/blueprint-core/docs/conventions/extensions.md</code> (x-sortable) for the extension shape.</p><h3 style="font-size:var(--text);font-weight:800;color:#333;margin:14px 0 4px;">URL encoding</h3><p style="margin:0 0 6px;">This parameter must be URL-encoded when sent over HTTP. Most HTTP clients handle this automatically. Examples above show human-readable syntax for clarity.</p></div></details>
+      
+    </div>
+    </div>
+        
+        
+      </div>
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -G '${TRANSCRIPTION_URL}/sessions' \
+  --data-urlencode 'q={{$request.query.q}}' \
+  --data-urlencode 'limit={{$request.query.limit}}' \
+  --data-urlencode 'offset={{$request.query.offset}}' \
+  --data-urlencode 'sort={{$request.query.sort}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { transcription } from 'PATH_TO_CLIENT';
+
+const response = await transcription.listSessions({
+  query: {
+    q: '{{$request.query.q}}',
+    limit: {{$request.query.limit}},
+    offset: {{$request.query.offset}},
+    sort: '{{$request.query.sort}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">A paginated collection of sessions. Returns a list of <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">400</span></span><span class="fdesc">The request is malformed or contains invalid parameters.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+  </div></aside>
+    </div>
+  </details>
+</div><div id="op-post-sessions" class="content-item op-card op-post" data-try-op="createSession" data-try-file="packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><span style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-secondary-lighter);color:var(--color-primary);border:1px solid var(--color-secondary);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <code class="op-path"><span></span>/<wbr><span>sessions</span></code></span>
+      <span class="op-name">Start a transcription session</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <p class="op-idline"><code class="op-id" title="operationId">createSession</code></p>
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Start keeping track of the software's connection, for a transcript. Name an existing transcript with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">transcriptId</code> to carry on after a session failed; otherwise give what a new transcript is started with — <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">profileId</code>, <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">client</code> and <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">startedAt</code>, and <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">model</code> unless the profile's service is <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">none</code> — and it's started when the session starts. The session begins in <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">created</code>.</p></div></div>
+        
+        
+        <div class="op-section request-body-section">
+    <h4 class="op-h">Body
+      <span class="schema-name">SessionCreate</span>
+      <span class="returns">→</span> <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>
+      <span class="pill">application/json</span>
+      <span class="freq">required</span>
+    </h4>
+    <div class="body-fields"><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.id" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a><span class="ftype">string · uuid</span></span><span class="fdesc">The new record's id, a UUID (RFC 9562).</span></summary><div class="field-more"><div class="fdesc">Optional; leave it out and the server sets one.</div></div></details></div><div class="field"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.client" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">client</a><span class="ftype">string</span></span><span class="fdesc">The transcription software, as <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name/version</code>, for a new transcript.</span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.consentGiven" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a><span class="ftype">boolean</span></span><span class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</span></summary><div class="field-more"><div class="values-table"><span class="values-label">Values</span><span></span><div class="value-row"><code class="value-chip">true</code><span></span></div></div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.links" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">links</a><span class="ftype">object</span><span class="fpreview">{ profile, transcript }</span><span class="ftag">read-only</span></span><span class="fdesc">Related resource links.</span></summary><div class="field-more"><div class="nested"><div class="field"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.links.profile" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">profile</a><span class="ftype">string · uri-reference</span></span><span class="fdesc">Link to the related TranscriptionProfile resource.</span></div><div class="field"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.links.transcript" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">transcript</a><span class="ftype">string · uri-reference</span></span><span class="fdesc">Link to the related Transcript resource.</span></div></div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.model" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">model</a><span class="ftype">string</span></span><span class="fdesc">The transcription service's model, for a new transcript.</span></summary><div class="field-more"><div class="fdesc">Required unless the profile's service is <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">none</code>.</div></div></details></div><div class="field"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.profileId" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">profileId</a><span class="ftype">string · uuid</span></span><span class="fdesc">The profile to start a new transcript under.</span></div><div class="field"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.startedAt" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">startedAt</a><span class="ftype">string · date-time</span></span><span class="fdesc">When the conversation began, by the client's clock, for a new transcript.</span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.subjectId" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectId</a><span class="ftype">string · uuid</span></span><span class="fdesc">The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">q=subjectId:{id}</code>.</span></summary><div class="field-more"><div class="fdesc">Optional; <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">subjectType</code> says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.</div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.subjectType" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a><span class="ftype">enum</span></span><span class="fdesc">What kind of record the transcript belongs to, such as an interview or a phone call.</span></summary><div class="field-more"><div class="fdesc">Optional; set it with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">subjectId</code>. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.</div><div class="values-table"><span class="values-label">Values</span><span></span><div class="value-row"><code class="value-chip">chat</code><span>A typed chat, held in a tool outside the contracts.</span></div><div class="value-row"><code class="value-chip">interview</code><span>An intake interview, recorded while it happens.</span></div></div> <a class="values-from" href="./transcription-transcript-subjects-registry.html">The transcript-subjects registry</a></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.transcriptId" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">transcriptId</a><span class="ftype">string · uuid</span></span><span class="fdesc">The transcript the session writes to.</span></summary><div class="field-more"><div class="fdesc">Given to carry on a transcript, after a session failed or in a reopened tab; otherwise set when the session starts a new one. To carry on after a reload, the page keeps this id, in sessionStorage for example, and reads the transcript with getTranscript: one still recording or paused can be carried on. A tab opened again has no id kept, and finds the transcript with listTranscripts, by its subject and status: <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">q=subjectId:{id} status:recording,paused</code>. A transcript with no subject can't be found that way.</div></div></details></div></div>
+  </div>
+        
+      </div>
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X POST '${TRANSCRIPTION_URL}/sessions' \
+  -H 'Content-Type: application/json' \
+  -d '{{$request.body}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { transcription } from 'PATH_TO_CLIENT';
+
+const response = await transcription.createSession({
+  body: {{$request.body}},
+});</pre>
+  </div>
+        <div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">201</span></span><span class="fdesc">Session started. Returns <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">400</span></span><span class="fdesc">The request is malformed or contains invalid parameters.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">409</span></span><span class="fdesc">The session is refused: it names a transcript that doesn't exist, or gives neither a transcript nor what to start one with.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">422</span></span><span class="fdesc">The request was well-formed but contained semantic errors.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+  </div></aside>
+    </div>
+  </details>
+</div><div id="op-get-sessions-sessionId" class="content-item op-card op-get" data-try-op="getSession" data-try-file="packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><span style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-success-lighter);color:var(--color-success);border:1px solid var(--color-accent-cool);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">GET</span>
+        <code class="op-path"><span></span>/<wbr><span>sessions</span>/<wbr><span>{sessionId}</span></code></span>
+      <span class="op-name">Get a transcription session</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <p class="op-idline"><code class="op-id" title="operationId">getSession</code></p>
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Retrieve a session by identifier.</p></div></div>
+        <div class="op-returns">Returns <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a></div>
+        <div class="op-section params-section">
+      <h4 class="op-h">Path parameters</h4>
+      <div class="param" data-param="sessionId" data-in="path" data-required>
+      <div class="field-head">
+        <code class="fname">sessionId</code>
+        <span class="ftype">string · uuid</span>
+        <span class="freq">required</span>
+      </div>
+      <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Unique identifier of the session.</p></div></div>
+      
+      
+      
+    </div>
+    </div>
+        
+        
+      </div>
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { transcription } from 'PATH_TO_CLIENT';
+
+const response = await transcription.getSession({
+  path: {
+    sessionId: '{{$request.path.sessionId}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Session retrieved successfully. Returns <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+  </div></aside>
+    </div>
+  </details>
+</div><div id="op-post-sessions-sessionId-start" class="content-item op-card op-post" data-try-op="startSession" data-try-file="packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><span style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-secondary-lighter);color:var(--color-primary);border:1px solid var(--color-secondary);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <code class="op-path"><span></span>/<wbr><span>sessions</span>/<wbr><span>{sessionId}</span>/<wbr><span>start</span></code><span class="tag" title="Runs the Session state machine's start action: what it does is below.">action</span></span>
+      <span class="op-name">Start</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <p class="op-idline"><code class="op-id" title="operationId">startSession</code></p>
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Start streaming. A new transcript is started, unless the session names one to carry on.</p></div><details class="more"><summary>More</summary><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">details[0]</code> is this record as it now is.</p></div></details></div>
+        <div class="op-returns">Returns <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a></div>
+        <div class="op-section params-section">
+      <h4 class="op-h">Path parameters</h4>
+      <div class="param" data-param="sessionId" data-in="path" data-required>
+      <div class="field-head">
+        <code class="fname">sessionId</code>
+        <span class="ftype">string · uuid</span>
+        <span class="freq">required</span>
+      </div>
+      <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Unique identifier of the session.</p></div></div>
+      
+      
+      
+    </div>
+    </div>
+        
+        <div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">Moves the session from created to <b>connecting</b>.</p><details class="more"><summary>3 steps</summary><ul class="does"><li>Sets <code>startedById</code> to the caller's <code>id</code>.</li><li>If the session names <code>transcriptId</code>:<ul class="does"><li>Calls <a href="../api-reference/transcription-transcripts.html#op-get-transcripts-transcriptId">Get a transcript</a> <span class="callpath">GET /transcripts/{transcriptId}</span>.</li><li>Calls <a href="../api-reference/transcription-transcription-profiles.html#op-get-profiles-profileId">Get a transcription profile</a> <span class="callpath">GET /profiles/{profileId}</span>.</li><li class="hgroup"><details><summary class="hidden-steps" title="Steps the service handles itself. An app calling the API doesn't see them.">1 internal step</summary><ul class="does"><li class="behind">Calls the adapter: Start streaming for a session with <code>sessionId</code> from the session's <code>id</code>, <code>transcriptId</code>, <code>provider</code>, <code>model</code>, <code>languages</code>, <code>lastActivityAt</code>.</li></ul></details></li></ul></li><li>Otherwise:<ul class="does"><li>Calls <a href="../api-reference/transcription-transcripts.html#op-post-transcripts">Start a transcript</a> <span class="callpath">POST /transcripts</span> with <code>profileId</code>, <code>model</code>, <code>client</code>, <code>startedAt</code>, <code>consentGiven</code>, <code>subjectType</code>, <code>subjectId</code>.</li><li>Sets <code>transcriptId</code> to the transcript's <code>id</code>.</li><li>Calls <a href="../api-reference/transcription-transcription-profiles.html#op-get-profiles-profileId">Get a transcription profile</a> <span class="callpath">GET /profiles/{profileId}</span>.</li><li class="hgroup"><details><summary class="hidden-steps" title="Steps the service handles itself. An app calling the API doesn't see them.">1 internal step</summary><ul class="does"><li class="behind">Calls the adapter: Start streaming for a session with <code>sessionId</code> from the session's <code>id</code>, <code>transcriptId</code> from the transcript's <code>id</code>, <code>provider</code>, <code>model</code>, <code>languages</code>.</li></ul></details></li></ul></li><li>Sends <a href="transcription-transcription-sessions.html#event-transcription.session.connecting"><code>transcription.<wbr>session.<wbr>connecting</code></a>.</li></ul></details></div>
+    <div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>operations['session.start']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Start</p></div></div></div>
+      </div>
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X POST '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}/start'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { transcription } from 'PATH_TO_CLIENT';
+
+const response = await transcription.startSession({
+  path: {
+    sessionId: '{{$request.path.sessionId}}',
+  },
+});</pre>
+  </div>
+        <div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Transition applied successfully. Returns <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">400</span></span><span class="fdesc">The request is malformed or contains invalid parameters.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">403</span></span><span class="fdesc">The authenticated user does not have permission to perform this action.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">409</span></span><span class="fdesc">The record is in a state this action can't start from, or one of its guards isn't met.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">422</span></span><span class="fdesc">The request was well-formed but contained semantic errors.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+  </div></aside>
+    </div>
+  </details>
+</div><div id="op-post-sessions-sessionId-pause" class="content-item op-card op-post" data-try-op="pauseSession" data-try-file="packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><span style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-secondary-lighter);color:var(--color-primary);border:1px solid var(--color-secondary);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <code class="op-path"><span></span>/<wbr><span>sessions</span>/<wbr><span>{sessionId}</span>/<wbr><span>pause</span></code><span class="tag" title="Runs the Session state machine's pause action: what it does is below.">action</span></span>
+      <span class="op-name">Pause</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <p class="op-idline"><code class="op-id" title="operationId">pauseSession</code></p>
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.</p></div><details class="more"><summary>More</summary><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">details[0]</code> is this record as it now is.</p></div></details></div>
+        
+        <div class="op-section params-section">
+      <h4 class="op-h">Path parameters</h4>
+      <div class="param" data-param="sessionId" data-in="path" data-required>
+      <div class="field-head">
+        <code class="fname">sessionId</code>
+        <span class="ftype">string · uuid</span>
+        <span class="freq">required</span>
+      </div>
+      <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Unique identifier of the session.</p></div></div>
+      
+      
+      
+    </div>
+    </div>
+        <div class="op-section request-body-section">
+    <h4 class="op-h">Body
+      <span class="schema-name">AtRequest</span>
+      <span class="returns">→</span> <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>
+      <span class="pill">application/json</span>
+      <span class="freq">required</span>
+    </h4>
+    <div class="body-fields"><div class="field"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">at</span><span class="ftype">string · date-time</span><span class="freq">required</span></span><span class="fdesc">When it happened, by the client's clock.</span></div></div>
+  </div>
+        <div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">Moves the session from connected to <b>paused</b>.</p><details class="more"><summary>3 steps</summary><ul class="does"><li class="hgroup"><details><summary class="hidden-steps" title="Steps the service handles itself. An app calling the API doesn't see them.">1 internal step</summary><ul class="does"><li class="behind">Calls the adapter: Pause streaming.</li></ul></details></li><li>Calls <a href="../api-reference/transcription-transcripts.html#op-post-transcripts-transcriptId-pause">Pause</a> <span class="callpath">POST /transcripts/{transcriptId}/pause</span> with <code>at</code>.</li><li>Sends <a href="transcription-transcription-sessions.html#event-transcription.session.paused"><code>transcription.<wbr>session.<wbr>paused</code></a>.</li></ul></details></div>
+    <div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>operations['session.pause']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Pause</p></div></div></div>
+      </div>
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X POST '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}/pause' \
+  -H 'Content-Type: application/json' \
+  -d '{{$request.body}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { transcription } from 'PATH_TO_CLIENT';
+
+const response = await transcription.pauseSession({
+  path: {
+    sessionId: '{{$request.path.sessionId}}',
+  },
+  body: {{$request.body}},
+});</pre>
+  </div>
+        <div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Transition applied successfully. Returns <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">400</span></span><span class="fdesc">The request is malformed or contains invalid parameters.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">403</span></span><span class="fdesc">The authenticated user does not have permission to perform this action.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">409</span></span><span class="fdesc">The record is in a state this action can't start from, or one of its guards isn't met.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">422</span></span><span class="fdesc">The request was well-formed but contained semantic errors.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+  </div></aside>
+    </div>
+  </details>
+</div><div id="op-post-sessions-sessionId-resume" class="content-item op-card op-post" data-try-op="resumeSession" data-try-file="packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><span style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-secondary-lighter);color:var(--color-primary);border:1px solid var(--color-secondary);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <code class="op-path"><span></span>/<wbr><span>sessions</span>/<wbr><span>{sessionId}</span>/<wbr><span>resume</span></code><span class="tag" title="Runs the Session state machine's resume action: what it does is below.">action</span></span>
+      <span class="op-name">Resume</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <p class="op-idline"><code class="op-id" title="operationId">resumeSession</code></p>
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.</p></div><details class="more"><summary>More</summary><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">details[0]</code> is this record as it now is.</p></div></details></div>
+        
+        <div class="op-section params-section">
+      <h4 class="op-h">Path parameters</h4>
+      <div class="param" data-param="sessionId" data-in="path" data-required>
+      <div class="field-head">
+        <code class="fname">sessionId</code>
+        <span class="ftype">string · uuid</span>
+        <span class="freq">required</span>
+      </div>
+      <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Unique identifier of the session.</p></div></div>
+      
+      
+      
+    </div>
+    </div>
+        <div class="op-section request-body-section">
+    <h4 class="op-h">Body
+      <span class="schema-name">ResumeRequest</span>
+      <span class="returns">→</span> <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>
+      <span class="pill">application/json</span>
+      <span class="freq">required</span>
+    </h4>
+    <div class="body-fields"><div class="field"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">at</span><span class="ftype">string · date-time</span><span class="freq">required</span></span><span class="fdesc">When it happened, by the client's clock.</span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">consentGiven</span><span class="ftype">boolean</span><span class="freq">required</span></span><span class="fdesc">Everyone the state requires has consented to recording again.</span></summary><div class="field-more"><div class="values-table"><span class="values-label">Values</span><span></span><div class="value-row"><code class="value-chip">true</code><span></span></div></div></div></details></div></div>
+  </div>
+        <div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">Moves the session from created, paused to <b>connecting</b>.</p><p class="does-line">Refused unless the session has a transcript to carry on.</p><details class="more"><summary>6 steps</summary><ul class="does"><li>Sets <code>startedById</code> to the caller's <code>id</code>.</li><li>Calls <a href="../api-reference/transcription-transcripts.html#op-post-transcripts-transcriptId-resume">Resume</a> <span class="callpath">POST /transcripts/{transcriptId}/resume</span> with <code>at</code>, <code>consentGiven</code>.</li><li>Calls <a href="../api-reference/transcription-transcripts.html#op-get-transcripts-transcriptId">Get a transcript</a> <span class="callpath">GET /transcripts/{transcriptId}</span>.</li><li>Calls <a href="../api-reference/transcription-transcription-profiles.html#op-get-profiles-profileId">Get a transcription profile</a> <span class="callpath">GET /profiles/{profileId}</span>.</li><li class="hgroup"><details><summary class="hidden-steps" title="Steps the service handles itself. An app calling the API doesn't see them.">1 internal step</summary><ul class="does"><li class="behind">Calls the adapter: Start streaming for a session with <code>sessionId</code> from the session's <code>id</code>, <code>transcriptId</code>, <code>provider</code>, <code>model</code>, <code>languages</code>.</li></ul></details></li><li>Sends <a href="transcription-transcription-sessions.html#event-transcription.session.connecting"><code>transcription.<wbr>session.<wbr>connecting</code></a>.</li></ul></details></div>
+    <div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>operations['session.resume']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Resume</p></div></div></div>
+      </div>
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X POST '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}/resume' \
+  -H 'Content-Type: application/json' \
+  -d '{{$request.body}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { transcription } from 'PATH_TO_CLIENT';
+
+const response = await transcription.resumeSession({
+  path: {
+    sessionId: '{{$request.path.sessionId}}',
+  },
+  body: {{$request.body}},
+});</pre>
+  </div>
+        <div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Transition applied successfully. Returns <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">400</span></span><span class="fdesc">The request is malformed or contains invalid parameters.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">403</span></span><span class="fdesc">The authenticated user does not have permission to perform this action.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">409</span></span><span class="fdesc">The record is in a state this action can't start from, or one of its guards isn't met.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">422</span></span><span class="fdesc">The request was well-formed but contained semantic errors.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+  </div></aside>
+    </div>
+  </details>
+</div><div id="op-post-sessions-sessionId-stop" class="content-item op-card op-post" data-try-op="stopSession" data-try-file="packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><span style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.07em;text-transform:uppercase;padding:2px 7px;border-radius:3px;background:var(--color-secondary-lighter);color:var(--color-primary);border:1px solid var(--color-secondary);flex-shrink:0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;">POST</span>
+        <code class="op-path"><span></span>/<wbr><span>sessions</span>/<wbr><span>{sessionId}</span>/<wbr><span>stop</span></code><span class="tag" title="Runs the Session state machine's stop action: what it does is below.">action</span></span>
+      <span class="op-name">Stop</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        <p class="op-idline"><code class="op-id" title="operationId">stopSession</code></p>
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.</p></div><details class="more"><summary>More</summary><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">details[0]</code> is this record as it now is.</p></div></details></div>
+        
+        <div class="op-section params-section">
+      <h4 class="op-h">Path parameters</h4>
+      <div class="param" data-param="sessionId" data-in="path" data-required>
+      <div class="field-head">
+        <code class="fname">sessionId</code>
+        <span class="ftype">string · uuid</span>
+        <span class="freq">required</span>
+      </div>
+      <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Unique identifier of the session.</p></div></div>
+      
+      
+      
+    </div>
+    </div>
+        <div class="op-section request-body-section">
+    <h4 class="op-h">Body
+      <span class="schema-name">AtRequest</span>
+      <span class="returns">→</span> <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>
+      <span class="pill">application/json</span>
+      <span class="freq">required</span>
+    </h4>
+    <div class="body-fields"><div class="field"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">at</span><span class="ftype">string · date-time</span><span class="freq">required</span></span><span class="fdesc">When it happened, by the client's clock.</span></div></div>
+  </div>
+        <div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">Moves the session from connecting, connected, paused, disconnected to <b>stopping</b>.</p><details class="more"><summary>2 steps</summary><ul class="does"><li class="hgroup"><details><summary class="hidden-steps" title="Steps the service handles itself. An app calling the API doesn't see them.">1 internal step</summary><ul class="does"><li class="behind">Calls the adapter: Stop streaming.</li></ul></details></li><li>Sends <a href="transcription-transcription-sessions.html#event-transcription.session.stopping"><code>transcription.<wbr>session.<wbr>stopping</code></a>.</li></ul></details></div>
+    <div class="op-section annotations-section"><h4 class="op-h">Annotations</h4><div class="ann-key"><code>operations['session.stop']</code><div class="card-ann"><p class="ann-reason"><span class="ann-label">Label</span>Stop</p></div></div></div>
+      </div>
+      <aside class="op-side"><div class="try-code code-samples">
+    <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
+    <pre data-lang="curl" data-sample="0">curl -X POST '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}/stop' \
+  -H 'Content-Type: application/json' \
+  -d '{{$request.body}}'</pre><pre data-lang="TypeScript" data-sample="0" hidden>import { transcription } from 'PATH_TO_CLIENT';
+
+const response = await transcription.stopSession({
+  path: {
+    sessionId: '{{$request.path.sessionId}}',
+  },
+  body: {{$request.body}},
+});</pre>
+  </div>
+        <div class="op-section responses-section">
+    <h4 class="op-h">Responses</h4>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Transition applied successfully. Returns <a class="schema-name" href="transcription-transcription-sessions.html#fields">Session</a>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">400</span></span><span class="fdesc">The request is malformed or contains invalid parameters.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">403</span></span><span class="fdesc">The authenticated user does not have permission to perform this action.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">409</span></span><span class="fdesc">The record is in a state this action can't start from, or one of its guards isn't met.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">422</span></span><span class="fdesc">The request was well-formed but contained semantic errors.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+  </div></aside>
+    </div>
+  </details>
+</div></div>
+        <h2 class="resource-h" id="fields">The session</h2><div class="resource-fields body-fields" style="--name-col:11.3rem"><div class="field" id="field-session.id"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.id" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">id</a><span class="ftype">string · uuid</span><span class="ftag">read-only</span></span><span class="fdesc">Unique identifier, given when the record was created or else generated by the server.</span></div><div class="field" id="field-session.client"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.client" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">client</a><span class="ftype">string</span></span><span class="fdesc">The transcription software, as <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name/version</code>, for a new transcript.</span></div><div class="field" id="field-session.consentGiven"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.consentGiven" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">consentGiven</a><span class="ftype">boolean</span></span><span class="fdesc">Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.</span></summary><div class="field-more"><div class="values-table"><span class="values-label">Values</span><span></span><div class="value-row"><code class="value-chip">true</code><span></span></div></div></div></details></div><div class="field" id="field-session.createdAt"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">createdAt</span><span class="ftype">string · date-time</span><span class="ftag">read-only</span></span><span class="fdesc">When the session was started.</span></div><div class="field" id="field-session.links"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.links" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">links</a><span class="ftype">object</span><span class="fpreview">{ profile, transcript }</span><span class="ftag">read-only</span></span><span class="fdesc">Related resource links.</span></summary><div class="field-more"><div class="nested"><div class="field" id="field-session.links.profile"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.links.profile" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">profile</a><span class="ftype">string · uri-reference</span></span><span class="fdesc">Link to the related TranscriptionProfile resource.</span></div><div class="field" id="field-session.links.transcript"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.links.transcript" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">transcript</a><span class="ftype">string · uri-reference</span></span><span class="fdesc">Link to the related Transcript resource.</span></div></div></div></details></div><div class="field" id="field-session.model"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.model" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">model</a><span class="ftype">string</span></span><span class="fdesc">The transcription service's model, for a new transcript.</span></summary><div class="field-more"><div class="fdesc">Required unless the profile's service is <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">none</code>.</div></div></details></div><div class="field" id="field-session.profileId"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.profileId" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">profileId</a><span class="ftype">string · uuid</span></span><span class="fdesc">The profile to start a new transcript under.</span></div><div class="field" id="field-session.startedAt"><span class="field-head"><a href="../data-dictionaries/transcription.html#field-session.startedAt" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">startedAt</a><span class="ftype">string · date-time</span></span><span class="fdesc">When the conversation began, by the client's clock, for a new transcript.</span></div><div class="field" id="field-session.startedById"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.startedById" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">startedById</a><span class="ftype">string</span><span class="ftag">read-only</span></span><span class="fdesc">The id of the caller who last started or resumed the session, set by start and resume.</span></summary><div class="field-more"><div class="fdesc">Its adapter runs for that caller, so the session and the transcript accept the adapter's events only when that caller published them (their <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">authid</code>). Absent when the session was started with no caller identified.</div></div></details></div><div class="field" id="field-session.status"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.status" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">status</a><span class="ftype">enum</span><span class="ftag">read-only</span></span><span class="fdesc">Where the connection is; see the session's state machine.</span></summary><div class="field-more"><div class="values-table"><span class="values-label">Values</span><span></span><div class="value-row"><code class="value-chip">created</code><span>Started, not yet streaming.</span></div><div class="value-row"><code class="value-chip">connecting</code><span>The adapter is getting a credential and opening the connection.</span></div><div class="value-row"><code class="value-chip">connected</code><span>Audio is going to the service and text is coming back.</span></div><div class="value-row"><code class="value-chip">disconnected</code><span>The connection dropped, and the adapter is trying again.</span></div><div class="value-row"><code class="value-chip">paused</code><span>Off the record.</span></div><div class="value-row"><code class="value-chip">stopping</code><span>Stop was asked for; the adapter sends the last audio and the last text is still coming.</span></div><div class="value-row"><code class="value-chip">closed</code><span>Done, and the transcript is closed.</span></div><div class="value-row"><code class="value-chip">failed</code><span>The adapter gave up connecting or reconnecting.</span></div></div> <a class="values-from" href="#states">States</a></div></details></div><div class="field" id="field-session.subjectId"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.subjectId" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectId</a><span class="ftype">string · uuid</span></span><span class="fdesc">The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">q=subjectId:{id}</code>.</span></summary><div class="field-more"><div class="fdesc">Optional; <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">subjectType</code> says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.</div></div></details></div><div class="field" id="field-session.subjectType"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.subjectType" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">subjectType</a><span class="ftype">enum</span></span><span class="fdesc">What kind of record the transcript belongs to, such as an interview or a phone call.</span></summary><div class="field-more"><div class="fdesc">Optional; set it with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">subjectId</code>. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.</div><div class="values-table"><span class="values-label">Values</span><span></span><div class="value-row"><code class="value-chip">chat</code><span>A typed chat, held in a tool outside the contracts.</span></div><div class="value-row"><code class="value-chip">interview</code><span>An intake interview, recorded while it happens.</span></div></div> <a class="values-from" href="./transcription-transcript-subjects-registry.html">The transcript-subjects registry</a></div></details></div><div class="field" id="field-session.transcriptId"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><a href="../data-dictionaries/transcription.html#field-session.transcriptId" style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">transcriptId</a><span class="ftype">string · uuid</span></span><span class="fdesc">The transcript the session writes to.</span></summary><div class="field-more"><div class="fdesc">Given to carry on a transcript, after a session failed or in a reopened tab; otherwise set when the session starts a new one. To carry on after a reload, the page keeps this id, in sessionStorage for example, and reads the transcript with getTranscript: one still recording or paused can be carried on. A tab opened again has no id kept, and finds the transcript with listTranscripts, by its subject and status: <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">q=subjectId:{id} status:recording,paused</code>. A transcript with no subject can't be found that way.</div></div></details></div><div class="field" id="field-session.updatedAt"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">updatedAt</span><span class="ftype">string · date-time</span><span class="ftag">read-only</span></span><span class="fdesc">When the session last changed.</span></div></div>
+        <h2 class="resource-h" id="events">Events</h2><div class="rows"><div id="event-transcription.session.closed" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">closed</code></span>
+      <span class="op-name">The session is done and the transcript closed, whoever closed it.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <p class="who"><strong>Sent by</strong> this resource</p>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.connected" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">connected</code></span>
+      <span class="op-name">The connection to the service is open.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">A stretch with nothing captured before it, after a reconnect or when carrying on a transcript, is its gap; the transcript records it.</p></div></div><p class="who"><strong>Sent by</strong> its adapter · Received by this resource and by <a href="transcription-transcripts.html#event-transcription.session.connected">transcripts</a></p><div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">Follow the adapter connected.</p><p class="does-line">Moves the session from connecting, disconnected to <b>connected</b>.</p><p class="does-line">Refused unless the event was published by the caller who started the session, or the session was started with no caller identified.</p></div>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.connecting" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">connecting</code></span>
+      <span class="op-name">The session started or resumed; its adapter is getting a credential and opening the connection.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <p class="who"><strong>Sent by</strong> this resource</p>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.created" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">created</code></span>
+      <span class="op-name">A Session was created.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Carries the record as created.</p></div></div><p class="who"><strong>Sent by</strong> this resource</p>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.disconnected" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">disconnected</code></span>
+      <span class="op-name">The connection dropped; it's trying again.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <p class="who"><strong>Sent by</strong> its adapter · Received by this resource</p><div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">Follow the adapter's connection dropping.</p><p class="does-line">Moves the session from connected to <b>disconnected</b>.</p><p class="does-line">Refused unless the event was published by the caller who started the session, or the session was started with no caller identified.</p></div>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.ended" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">ended</code></span>
+      <span class="op-name">The session stopped the adapter, and it's done.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">The last line is published and the connection closed.</p></div></div><p class="who"><strong>Sent by</strong> its adapter · Received by this resource</p><div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">The last line is in; close the transcript.</p><p class="does-line">Moves the session from stopping to <b>closed</b>.</p><p class="does-line">Refused unless the event was published by the caller who started the session, or the session was started with no caller identified.</p><details class="more"><summary>2 steps</summary><ul class="does"><li>Calls <a href="../api-reference/transcription-transcripts.html#op-post-transcripts-transcriptId-close">Close</a> <span class="callpath">POST /transcripts/{transcriptId}/close</span> with <code>at</code>.</li><li>Sends <a href="transcription-transcription-sessions.html#event-transcription.session.closed"><code>transcription.<wbr>session.<wbr>closed</code></a>.</li></ul></details></div>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.failed" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">failed</code></span>
+      <span class="op-name">It gave up connecting or reconnecting.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">The transcript is still open.</p></div></div><p class="who"><strong>Sent by</strong> its adapter · Received by this resource</p><div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">Follow the adapter giving up.</p><p class="does-line">Moves the session from connecting, disconnected to <b>failed</b>.</p><p class="does-line">Refused unless the event was published by the caller who started the session, or the session was started with no caller identified.</p></div>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.line_finished" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">line_finished</code></span>
+      <span class="op-name">A finished line.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">The transcript keeps it, once for its key, and its entry's created event names this event as its cause, in causationid, so a consumer can tell which entry a line became; one the transcript refuses, closed say, isn't kept.</p></div></div><p class="who"><strong>Sent by</strong> its adapter · Received by <a href="transcription-transcripts.html#event-transcription.session.line_finished">transcripts</a></p>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.line_updated" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">line_updated</code></span>
+      <span class="op-name">A line in progress, to show.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Not kept.</p></div></div><p class="who"><strong>Sent by</strong> its adapter</p>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.paused" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">paused</code></span>
+      <span class="op-name">Off the record.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">The adapter closes the connection, so no audio goes to the service, whoever paused it — the app, or someone pausing the transcript.</p></div></div><p class="who"><strong>Sent by</strong> this resource</p>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.session.stopping" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">stopping</code></span>
+      <span class="op-name">Stop was asked for.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">The adapter sends the end of the audio and publishes the last text, then ended.</p></div></div><p class="who"><strong>Sent by</strong> this resource</p>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.transcript.closed" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">transcription.<wbr>transcript.<wbr>closed</code></span>
+      <span class="op-name">The transcript has ended.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <p class="who"><strong>Sent by</strong> <a href="../api-reference/transcription-transcripts.html#op-post-transcripts-transcriptId-close">Transcription › Transcript › close</a> · Received by this resource</p><div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">Follow the transcript closed.</p><p class="does-line">Moves the session from connecting, connected, disconnected, paused, stopping to <b>closed</b>.</p><details class="more"><summary>2 steps</summary><ul class="does"><li class="hgroup"><details><summary class="hidden-steps" title="Steps the service handles itself. An app calling the API doesn't see them.">1 internal step</summary><ul class="does"><li class="behind">Calls the adapter: Stop streaming. If that fails:<ul class="does"><li>Sends <a href="transcription-transcription-sessions.html#event-transcription.session.closed"><code>transcription.<wbr>session.<wbr>closed</code></a>.</li></ul></li></ul></details></li><li>Sends <a href="transcription-transcription-sessions.html#event-transcription.session.closed"><code>transcription.<wbr>session.<wbr>closed</code></a>.</li></ul></details></div>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div><div id="event-transcription.transcript.paused" class="content-item op-card">
+  <details>
+    <summary class="op-row">
+      <span class="op-line"><span class="chevron">▶</span><code class="op-path">transcription.<wbr>transcript.<wbr>paused</code></span>
+      <span class="op-name">The conversation went off the record.</span>
+    </summary>
+    <div class="op-body">
+      <div class="op-docs">
+        
+        <div class="op-desc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Anything said until it resumes is not stored.</p></div></div><p class="who"><strong>Sent by</strong> <a href="../api-reference/transcription-transcripts.html#op-post-transcripts-transcriptId-pause">Transcription › Transcript › pause</a> · Received by this resource</p><div class="op-section does-section"><h4 class="op-h">What it does</h4><p class="does-line">Follow the transcript off the record.</p><p class="does-line">Moves the session from connecting, connected, disconnected to <b>paused</b>.</p><details class="more"><summary>2 steps</summary><ul class="does"><li class="hgroup"><details><summary class="hidden-steps" title="Steps the service handles itself. An app calling the API doesn't see them.">1 internal step</summary><ul class="does"><li class="behind">Calls the adapter: Pause streaming. If that fails:<ul class="does"><li>Sends <a href="transcription-transcription-sessions.html#event-transcription.session.paused"><code>transcription.<wbr>session.<wbr>paused</code></a>.</li></ul></li></ul></details></li><li>Sends <a href="transcription-transcription-sessions.html#event-transcription.session.paused"><code>transcription.<wbr>session.<wbr>paused</code></a>.</li></ul></details></div>
+      </div>
+      <aside class="op-side"></aside>
+    </div>
+  </details>
+</div></div>
+      </div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar .page-nav a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .page-nav .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .page-nav .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar .page-nav details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .page-nav .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        // Any link to a place on this page, however its href is written.
+        const link = event.target.closest?.('a[href]');
+        if (content && link?.hash && link.origin === location.origin && link.pathname === location.pathname) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<script>
+
+  const showSample = (block, lang, sample) => {
+    const variants = block.querySelector('.variants[data-lang="' + CSS.escape(lang) + '"]');
+    sample ??= variants?.querySelector('button.on')?.dataset.sample ?? '0';
+    for (const tab of block.querySelectorAll(':scope > .tabs:not(.variants) button[data-lang]')) tab.classList.toggle('on', tab.dataset.lang === lang);
+    for (const row of block.querySelectorAll('.variants')) row.hidden = row !== variants;
+    for (const tab of variants?.querySelectorAll('button') ?? []) tab.classList.toggle('on', tab.dataset.sample === sample);
+    for (const pre of block.querySelectorAll('pre')) pre.hidden = !(pre.dataset.lang === lang && pre.dataset.sample === sample);
+  };
+  document.addEventListener('click', async (event) => {
+    const block = event.target.closest('.code-samples');
+    if (!block) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.classList.contains('copy')) {
+      // As filled in by Try it, where it has (try-it/send-panel.js), else as shown.
+      const shown = block.querySelector('pre:not([hidden])');
+      try { await navigator.clipboard.writeText(shown.dataset.copy ?? shown.textContent); button.textContent = 'Copied'; } catch { button.textContent = 'Select and copy'; }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    } else if (button.closest('.variants')) {
+      showSample(block, button.closest('.variants').dataset.lang, button.dataset.sample);
+    } else if (button.dataset.lang) {
+      for (const other of document.querySelectorAll('.code-samples')) {
+        if (other.querySelector('pre[data-lang="' + CSS.escape(button.dataset.lang) + '"]')) showSample(other, button.dataset.lang);
+      }
+    }
+  });
+
+  // Going to an operation or a field opens it, and whatever it's folded inside.
+  const openTarget = () => {
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    for (let around = target?.parentElement?.closest('details'); around; around = around.parentElement?.closest('details')) around.open = true;
+    const details = target?.matches('.content-item, .field') ? target.querySelector(':scope > details') : null;
+    if (details && !details.open) details.open = true;
+  };
+  addEventListener('hashchange', openTarget);
+  openTarget();
+  // The sidebar goes to an operation without putting it in the address, so a
+  // reload starts from the top; an operation's own # link is the one to share.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('#sidebar a.nav-op');
+    if (!link) return;
+    const target = document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+    if (!target) return;
+    event.preventDefault();
+    const details = target.querySelector(':scope > details');
+    if (details && !details.open) details.open = true;
+    target.scrollIntoView({ block: 'start' });
+  });
+</script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+</body>
+</html>

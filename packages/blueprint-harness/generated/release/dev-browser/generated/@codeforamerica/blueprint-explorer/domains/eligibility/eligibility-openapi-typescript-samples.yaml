@@ -9,7 +9,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.listDeterminations({
               query: {
@@ -26,7 +26,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.createDetermination({
               body: {{$request.body}},
@@ -36,7 +36,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.getDetermination({
               path: {
@@ -48,7 +48,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.updateDetermination({
               path: {
@@ -61,7 +61,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.listDecisions({
               path: {
@@ -78,7 +78,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.getDecision({
               path: {
@@ -91,7 +91,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.completeDetermination({
               path: {

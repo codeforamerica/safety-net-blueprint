@@ -125,7 +125,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -304,7 +304,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -319,7 +319,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -1015,7 +1015,7 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -1114,7 +1114,7 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -1129,7 +1129,7 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';

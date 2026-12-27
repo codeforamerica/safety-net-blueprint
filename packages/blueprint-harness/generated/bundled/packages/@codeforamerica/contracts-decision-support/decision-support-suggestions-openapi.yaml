@@ -321,8 +321,7 @@ paths:
                                 authorType:
                                   type: string
                                   description: |
-                                    What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                  example: interview
+                                    What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                                   enum:
                                     - assistant_session
                                     - interview
@@ -589,8 +588,7 @@ paths:
                                 authorType:
                                   type: string
                                   description: |
-                                    What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                  example: interview
+                                    What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                                   enum:
                                     - assistant_session
                                     - interview
@@ -635,8 +633,7 @@ paths:
                                 subjectType:
                                   type: string
                                   description: |
-                                    What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                                  example: ticket
+                                    What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                                   enum:
                                     - application_income
                                     - application_member
@@ -802,7 +799,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.listSuggestions({
               query: {
@@ -934,8 +931,7 @@ paths:
                         authorType:
                           type: string
                           description: |
-                            What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                          example: interview
+                            What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                           enum:
                             - assistant_session
                             - interview
@@ -972,7 +968,7 @@ paths:
                         id:
                           type: string
                           format: uuid
-                          description: The new record's id, a UUID (RFC 9562).
+                          description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                     - type: object
                       required:
                         - kind
@@ -1113,8 +1109,7 @@ paths:
                         authorType:
                           type: string
                           description: |
-                            What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                          example: interview
+                            What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                           enum:
                             - assistant_session
                             - interview
@@ -1151,7 +1146,7 @@ paths:
                         id:
                           type: string
                           format: uuid
-                          description: The new record's id, a UUID (RFC 9562).
+                          description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                     - type: object
                       required:
                         - kind
@@ -1168,8 +1163,7 @@ paths:
                         subjectType:
                           type: string
                           description: |
-                            What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                          example: ticket
+                            What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                           enum:
                             - application_income
                             - application_member
@@ -1317,8 +1311,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -1585,8 +1578,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -1631,8 +1623,7 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: ticket
+                              What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                             enum:
                               - application_income
                               - application_member
@@ -1826,7 +1817,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.createSuggestion({
               body: {{$request.body}},
@@ -1938,8 +1929,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -2206,8 +2196,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -2252,8 +2241,7 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: ticket
+                              What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                             enum:
                               - application_income
                               - application_member
@@ -2421,7 +2409,7 @@ paths:
           source: curl '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.getSuggestion({
               path: {
@@ -2598,8 +2586,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -2866,8 +2853,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -2912,8 +2898,7 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: ticket
+                              What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                             enum:
                               - application_income
                               - application_member
@@ -3158,7 +3143,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.acceptSuggestion({
               path: {
@@ -3288,8 +3273,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -3556,8 +3540,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -3602,8 +3585,7 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: ticket
+                              What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                             enum:
                               - application_income
                               - application_member
@@ -3848,7 +3830,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.dismissSuggestion({
               path: {
@@ -3963,8 +3945,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -4231,8 +4212,7 @@ paths:
                           authorType:
                             type: string
                             description: |
-                              What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            example: interview
+                              What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                             enum:
                               - assistant_session
                               - interview
@@ -4277,8 +4257,7 @@ paths:
                           subjectType:
                             type: string
                             description: |
-                              What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            example: ticket
+                              What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                             enum:
                               - application_income
                               - application_member
@@ -4497,7 +4476,7 @@ paths:
           source: curl -X POST '${DECISION_SUPPORT_URL}/suggestions/{{$request.path.suggestionId}}/expire'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.expireSuggestion({
               path: {
@@ -4591,8 +4570,7 @@ components:
         authorType:
           type: string
           description: |
-            What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-          example: interview
+            What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
           enum:
             - assistant_session
             - interview
@@ -4711,8 +4689,7 @@ components:
         subjectType:
           type: string
           description: |
-            What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-          example: ticket
+            What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
           enum:
             - application_income
             - application_member
@@ -4923,8 +4900,7 @@ components:
                 authorType:
                   type: string
                   description: |
-                    What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                  example: interview
+                    What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                   enum:
                     - assistant_session
                     - interview
@@ -4961,7 +4937,7 @@ components:
                 id:
                   type: string
                   format: uuid
-                  description: The new record's id, a UUID (RFC 9562).
+                  description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
             - type: object
               required:
                 - kind
@@ -5102,8 +5078,7 @@ components:
                 authorType:
                   type: string
                   description: |
-                    What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                  example: interview
+                    What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                   enum:
                     - assistant_session
                     - interview
@@ -5140,7 +5115,7 @@ components:
                 id:
                   type: string
                   format: uuid
-                  description: The new record's id, a UUID (RFC 9562).
+                  description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
             - type: object
               required:
                 - kind
@@ -5157,8 +5132,7 @@ components:
                 subjectType:
                   type: string
                   description: |
-                    What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                  example: ticket
+                    What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                   enum:
                     - application_income
                     - application_member
@@ -5278,8 +5252,7 @@ components:
             authorType:
               type: string
               description: |
-                What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-              example: interview
+                What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
               enum:
                 - assistant_session
                 - interview
@@ -5316,7 +5289,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
         - type: object
           required:
             - kind
@@ -5458,8 +5431,7 @@ components:
             authorType:
               type: string
               description: |
-                What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-              example: interview
+                What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
               enum:
                 - assistant_session
                 - interview
@@ -5496,7 +5468,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
         - type: object
           required:
             - kind
@@ -5513,8 +5485,7 @@ components:
             subjectType:
               type: string
               description: |
-                What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-              example: ticket
+                What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
               enum:
                 - application_income
                 - application_member
@@ -5646,8 +5617,7 @@ components:
                 authorType:
                   type: string
                   description: |
-                    What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                  example: interview
+                    What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                   enum:
                     - assistant_session
                     - interview
@@ -5914,8 +5884,7 @@ components:
                 authorType:
                   type: string
                   description: |
-                    What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                  example: interview
+                    What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                   enum:
                     - assistant_session
                     - interview
@@ -5960,8 +5929,7 @@ components:
                 subjectType:
                   type: string
                   description: |
-                    What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                  example: ticket
+                    What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                   enum:
                     - application_income
                     - application_member
@@ -6124,8 +6092,7 @@ components:
             authorType:
               type: string
               description: |
-                What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-              example: interview
+                What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
               enum:
                 - assistant_session
                 - interview
@@ -6393,8 +6360,7 @@ components:
             authorType:
               type: string
               description: |
-                What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-              example: interview
+                What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
               enum:
                 - assistant_session
                 - interview
@@ -6439,8 +6405,7 @@ components:
             subjectType:
               type: string
               description: |
-                What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-              example: ticket
+                What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
               enum:
                 - application_income
                 - application_member
@@ -6626,8 +6591,7 @@ components:
                       authorType:
                         type: string
                         description: |
-                          What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                        example: interview
+                          What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                         enum:
                           - assistant_session
                           - interview
@@ -6894,8 +6858,7 @@ components:
                       authorType:
                         type: string
                         description: |
-                          What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                        example: interview
+                          What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
                         enum:
                           - assistant_session
                           - interview
@@ -6940,8 +6903,7 @@ components:
                       subjectType:
                         type: string
                         description: |
-                          What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                        example: ticket
+                          What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
                         enum:
                           - application_income
                           - application_member

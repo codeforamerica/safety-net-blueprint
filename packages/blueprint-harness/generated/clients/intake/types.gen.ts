@@ -685,7 +685,7 @@ export type ApplicationCreate = {
     };
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -880,7 +880,7 @@ export type IncomeVerificationCreate = {
     frequency?: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -1039,7 +1039,7 @@ export type ApplicationIncomeCreate = {
     };
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -1169,7 +1169,7 @@ export type InterviewCreate = {
     scheduledFor?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -2148,7 +2148,7 @@ export type ApplicationMemberCreate = {
     };
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -4660,7 +4660,7 @@ export type ApplicationCreateWritable = {
     countyCode?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -4873,7 +4873,7 @@ export type ApplicationIncomeCreateWritable = {
     amountVaries?: boolean;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -6798,7 +6798,7 @@ export type CreateApplicationData = {
         };
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -8943,7 +8943,7 @@ export type CreateIncomeVerificationData = {
         frequency?: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -9444,7 +9444,7 @@ export type CreateApplicationIncomeData = {
         };
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -10088,7 +10088,7 @@ export type CreateApplicationInterviewData = {
         scheduledFor?: string;
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     };
@@ -10834,7 +10834,7 @@ export type CreateApplicationMemberData = {
         };
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {

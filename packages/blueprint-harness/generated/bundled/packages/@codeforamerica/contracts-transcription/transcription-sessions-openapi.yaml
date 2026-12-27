@@ -292,8 +292,7 @@ paths:
                             subjectType:
                               type: string
                               description: |
-                                What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                              example: interview
+                                What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                               enum:
                                 - chat
                                 - interview
@@ -302,7 +301,8 @@ paths:
                             subjectId:
                               type: string
                               format: uuid
-                              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                              description: |
+                                The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                               x-relationship:
                                 resource: Polymorphic
                                 discriminator:
@@ -440,7 +440,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.listSessions({
               query: {
@@ -517,8 +517,7 @@ paths:
                     subjectType:
                       type: string
                       description: |
-                        What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                      example: interview
+                        What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                       enum:
                         - chat
                         - interview
@@ -527,7 +526,8 @@ paths:
                     subjectId:
                       type: string
                       format: uuid
-                      description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                      description: |
+                        The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                       x-relationship:
                         resource: Polymorphic
                         discriminator:
@@ -559,12 +559,13 @@ paths:
                     id:
                       type: string
                       format: uuid
-                      description: The new record's id, a UUID (RFC 9562).
+                      description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                 - type: object
                   description: |
                     Payload to start a session: `transcriptId`, or `profileId`,
-                    `client`, `startedAt` and `consentGiven` for a new transcript. id, status,
-                    createdAt and updatedAt are set by the server.
+                    `client`, `startedAt` and `consentGiven` for a new transcript. The
+                    server sets status, createdAt and updatedAt, and the id unless the
+                    caller gives one.
             example:
               profileId: 7a1e0c2d-0000-4000-8000-0000000000b1
               model: whisper-tiny.en
@@ -639,8 +640,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -649,7 +649,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -817,7 +818,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.createSession({
               body: {{$request.body}},
@@ -900,8 +901,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -910,7 +910,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -1027,7 +1028,7 @@ paths:
           source: curl '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.getSession({
               path: {
@@ -1115,8 +1116,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -1125,7 +1125,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -1339,7 +1340,7 @@ paths:
           source: curl -X POST '${TRANSCRIPTION_URL}/sessions/{{$request.path.sessionId}}/start'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.startSession({
               path: {
@@ -1444,8 +1445,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -1454,7 +1454,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -1671,7 +1672,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.pauseSession({
               path: {
@@ -1782,8 +1783,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -1792,7 +1792,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -2009,7 +2010,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.resumeSession({
               path: {
@@ -2115,8 +2116,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -2125,7 +2125,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -2342,7 +2343,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.stopSession({
               path: {
@@ -2411,8 +2412,7 @@ components:
         subjectType:
           type: string
           description: |
-            What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-          example: interview
+            What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
           enum:
             - chat
             - interview
@@ -2421,7 +2421,8 @@ components:
         subjectId:
           type: string
           format: uuid
-          description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+          description: |
+            The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
           x-relationship:
             resource: Polymorphic
             discriminator:
@@ -2513,8 +2514,7 @@ components:
                   subjectType:
                     type: string
                     description: |
-                      What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                    example: interview
+                      What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                     enum:
                       - chat
                       - interview
@@ -2523,7 +2523,8 @@ components:
                   subjectId:
                     type: string
                     format: uuid
-                    description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                    description: |
+                      The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                     x-relationship:
                       resource: Polymorphic
                       discriminator:
@@ -2662,8 +2663,7 @@ components:
             subjectType:
               type: string
               description: |
-                What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-              example: interview
+                What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
               enum:
                 - chat
                 - interview
@@ -2672,7 +2672,8 @@ components:
             subjectId:
               type: string
               format: uuid
-              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+              description: |
+                The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
               x-relationship:
                 resource: Polymorphic
                 discriminator:
@@ -2789,8 +2790,7 @@ components:
             subjectType:
               type: string
               description: |
-                What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-              example: interview
+                What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
               enum:
                 - chat
                 - interview
@@ -2799,7 +2799,8 @@ components:
             subjectId:
               type: string
               format: uuid
-              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+              description: |
+                The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
               x-relationship:
                 resource: Polymorphic
                 discriminator:
@@ -2831,12 +2832,13 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
         - type: object
           description: |
             Payload to start a session: `transcriptId`, or `profileId`,
-            `client`, `startedAt` and `consentGiven` for a new transcript. id, status,
-            createdAt and updatedAt are set by the server.
+            `client`, `startedAt` and `consentGiven` for a new transcript. The
+            server sets status, createdAt and updatedAt, and the id unless the
+            caller gives one.
     AtRequest:
       title: AtRequest
       type: object

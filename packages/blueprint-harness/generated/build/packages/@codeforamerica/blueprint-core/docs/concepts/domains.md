@@ -42,7 +42,7 @@ Each domain has its own contracts. The main kinds are:
 A domain can have others, such as [compositions](resource-composition.md),
 which assemble several of its
 [resources](../conventions/resources.md) into one, and
-[registries](platform.md#registry-entry): lists of named entries
+[registries](../platform.md#registry-entry): lists of named entries
 that other contracts cite. A package can add a kind of its own, a
 [contract type](../guides/contract-types.md).
 
@@ -82,7 +82,7 @@ they name, wherever they are.
 
 A [contract set](../guides/contract-sets.md) describes one system. It's made
 of domains: those written for it, and those it takes from packages. The tools
-also bring the framework's own domain, the [platform](platform.md), into
+also bring the framework's own domain, the [platform](../platform.md), into
 every set. To change a
 domain that came from a package, use an [overlay](../guides/overlay-guide.md)
 that names the domain, rather than editing the package's files.

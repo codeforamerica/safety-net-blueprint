@@ -22,7 +22,7 @@ paths:
       summary: List transcripts
       description: |
         Retrieve a paginated list of transcripts. Filter by `subjectId` to find
-        the transcripts of one interview or call.
+        the transcripts of one record, such as an interview.
       operationId: listTranscripts
       tags:
         - Transcripts
@@ -253,8 +253,7 @@ paths:
                             subjectType:
                               type: string
                               description: |
-                                What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                              example: interview
+                                What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                               enum:
                                 - chat
                                 - interview
@@ -263,7 +262,8 @@ paths:
                             subjectId:
                               type: string
                               format: uuid
-                              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                              description: |
+                                The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                               x-relationship:
                                 resource: Polymorphic
                                 discriminator:
@@ -517,7 +517,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.listTranscripts({
               query: {
@@ -551,8 +551,7 @@ paths:
                     subjectType:
                       type: string
                       description: |
-                        What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                      example: interview
+                        What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                       enum:
                         - chat
                         - interview
@@ -561,7 +560,8 @@ paths:
                     subjectId:
                       type: string
                       format: uuid
-                      description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                      description: |
+                        The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                       x-relationship:
                         resource: Polymorphic
                         discriminator:
@@ -595,7 +595,7 @@ paths:
                     id:
                       type: string
                       format: uuid
-                      description: The new record's id, a UUID (RFC 9562).
+                      description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                 - type: object
                   description: |
                     Payload to start a transcript. What produced it is required — the
@@ -656,8 +656,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -666,7 +665,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -951,7 +951,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.createTranscript({
               body: {{$request.body}},
@@ -992,8 +992,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -1002,7 +1001,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -1258,7 +1258,7 @@ paths:
           source: curl '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.getTranscript({
               path: {
@@ -1287,8 +1287,7 @@ paths:
                     subjectType:
                       type: string
                       description: |
-                        What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                      example: interview
+                        What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                       enum:
                         - chat
                         - interview
@@ -1297,7 +1296,8 @@ paths:
                     subjectId:
                       type: string
                       format: uuid
-                      description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                      description: |
+                        The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                       x-relationship:
                         resource: Polymorphic
                         discriminator:
@@ -1348,8 +1348,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -1358,7 +1357,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -1640,7 +1640,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.updateTranscript({
               path: {
@@ -1733,7 +1733,7 @@ paths:
           source: curl -X DELETE '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.deleteTranscript({
               path: {
@@ -1966,14 +1966,14 @@ paths:
           description: Only entries of this kind.
           schema:
             type: string
-            enum:
-              - line
-              - gap
-              - pause
-            description: |
-              `line`: something said or typed. `gap`: a stretch where nothing was
-              captured — a dropped connection, a provider failure. `pause`: the
-              conversation off the record, by choice.
+            description: What the entry is.
+            oneOf:
+              - const: line
+                description: Something said or typed.
+              - const: gap
+                description: A stretch where nothing was captured — a dropped connection, a provider failure.
+              - const: pause
+                description: The conversation off the record, by choice.
       responses:
         "200":
           description: The transcript's entries, in the order things happened.
@@ -2017,14 +2017,14 @@ paths:
                             onDelete: cascade
                         kind:
                           type: string
-                          enum:
-                            - line
-                            - gap
-                            - pause
-                          description: |
-                            `line`: something said or typed. `gap`: a stretch where nothing was
-                            captured — a dropped connection, a provider failure. `pause`: the
-                            conversation off the record, by choice.
+                          description: What the entry is.
+                          oneOf:
+                            - const: line
+                              description: Something said or typed.
+                            - const: gap
+                              description: A stretch where nothing was captured — a dropped connection, a provider failure.
+                            - const: pause
+                              description: The conversation off the record, by choice.
                         startedAt:
                           type: string
                           format: date-time
@@ -2040,13 +2040,16 @@ paths:
                           description: What was said or typed. Lines only.
                         speaker:
                           type: string
-                          enum:
-                            - staff
-                            - client
-                            - unknown
                           description: |
                             Who said a line, as a role. A contract set replaces these by overlay —
                             safety-net-contracts might say `worker` and `applicant`.
+                          oneOf:
+                            - const: staff
+                              description: The staff member, such as a caseworker.
+                            - const: client
+                              description: The person the staff member is helping.
+                            - const: unknown
+                              description: The service couldn't tell who spoke.
                         speakerLabel:
                           type: string
                           description: The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
@@ -2062,12 +2065,16 @@ paths:
                           pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
                         cause:
                           type: string
-                          enum:
-                            - connection
-                            - provider
-                            - client
-                            - unknown
                           description: Why nothing was captured, as far as the client knows.
+                          oneOf:
+                            - const: connection
+                              description: The connection to the transcription service dropped.
+                            - const: provider
+                              description: The transcription service failed.
+                            - const: client
+                              description: The staff member's software stopped sending, such as when the tab closed.
+                            - const: unknown
+                              description: The client can't tell why.
                         createdAt:
                           type: string
                           format: date-time
@@ -2183,7 +2190,7 @@ paths:
               --data-urlencode 'kind={{$request.query.kind}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.listTranscriptEntries({
               path: {
@@ -2246,7 +2253,7 @@ paths:
                         id:
                           type: string
                           format: uuid
-                          description: The new record's id, a UUID (RFC 9562).
+                          description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                   description: A finished line, said or typed.
                   unevaluatedProperties: false
                   required:
@@ -2271,13 +2278,16 @@ paths:
                       minLength: 1
                     speaker:
                       type: string
-                      enum:
-                        - staff
-                        - client
-                        - unknown
                       description: |
                         Who said a line, as a role. A contract set replaces these by overlay —
                         safety-net-contracts might say `worker` and `applicant`.
+                      oneOf:
+                        - const: staff
+                          description: The staff member, such as a caseworker.
+                        - const: client
+                          description: The person the staff member is helping.
+                        - const: unknown
+                          description: The service couldn't tell who spoke.
                     speakerLabel:
                       type: string
                     confidence:
@@ -2299,7 +2309,7 @@ paths:
                         id:
                           type: string
                           format: uuid
-                          description: The new record's id, a UUID (RFC 9562).
+                          description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                   description: A stretch where nothing was captured, recorded once transcription works again or the transcript closes.
                   unevaluatedProperties: false
                   required:
@@ -2317,12 +2327,16 @@ paths:
                       format: date-time
                     cause:
                       type: string
-                      enum:
-                        - connection
-                        - provider
-                        - client
-                        - unknown
                       description: Why nothing was captured, as far as the client knows.
+                      oneOf:
+                        - const: connection
+                          description: The connection to the transcription service dropped.
+                        - const: provider
+                          description: The transcription service failed.
+                        - const: client
+                          description: The staff member's software stopped sending, such as when the tab closed.
+                        - const: unknown
+                          description: The client can't tell why.
               discriminator:
                 propertyName: kind
                 mapping:
@@ -2379,14 +2393,14 @@ paths:
                       onDelete: cascade
                   kind:
                     type: string
-                    enum:
-                      - line
-                      - gap
-                      - pause
-                    description: |
-                      `line`: something said or typed. `gap`: a stretch where nothing was
-                      captured — a dropped connection, a provider failure. `pause`: the
-                      conversation off the record, by choice.
+                    description: What the entry is.
+                    oneOf:
+                      - const: line
+                        description: Something said or typed.
+                      - const: gap
+                        description: A stretch where nothing was captured — a dropped connection, a provider failure.
+                      - const: pause
+                        description: The conversation off the record, by choice.
                   startedAt:
                     type: string
                     format: date-time
@@ -2402,13 +2416,16 @@ paths:
                     description: What was said or typed. Lines only.
                   speaker:
                     type: string
-                    enum:
-                      - staff
-                      - client
-                      - unknown
                     description: |
                       Who said a line, as a role. A contract set replaces these by overlay —
                       safety-net-contracts might say `worker` and `applicant`.
+                    oneOf:
+                      - const: staff
+                        description: The staff member, such as a caseworker.
+                      - const: client
+                        description: The person the staff member is helping.
+                      - const: unknown
+                        description: The service couldn't tell who spoke.
                   speakerLabel:
                     type: string
                     description: The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
@@ -2424,12 +2441,16 @@ paths:
                     pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
                   cause:
                     type: string
-                    enum:
-                      - connection
-                      - provider
-                      - client
-                      - unknown
                     description: Why nothing was captured, as far as the client knows.
+                    oneOf:
+                      - const: connection
+                        description: The connection to the transcription service dropped.
+                      - const: provider
+                        description: The transcription service failed.
+                      - const: client
+                        description: The staff member's software stopped sending, such as when the tab closed.
+                      - const: unknown
+                        description: The client can't tell why.
                   createdAt:
                     type: string
                     format: date-time
@@ -2598,7 +2619,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.addTranscriptEntry({
               path: {
@@ -2665,14 +2686,14 @@ paths:
                       onDelete: cascade
                   kind:
                     type: string
-                    enum:
-                      - line
-                      - gap
-                      - pause
-                    description: |
-                      `line`: something said or typed. `gap`: a stretch where nothing was
-                      captured — a dropped connection, a provider failure. `pause`: the
-                      conversation off the record, by choice.
+                    description: What the entry is.
+                    oneOf:
+                      - const: line
+                        description: Something said or typed.
+                      - const: gap
+                        description: A stretch where nothing was captured — a dropped connection, a provider failure.
+                      - const: pause
+                        description: The conversation off the record, by choice.
                   startedAt:
                     type: string
                     format: date-time
@@ -2688,13 +2709,16 @@ paths:
                     description: What was said or typed. Lines only.
                   speaker:
                     type: string
-                    enum:
-                      - staff
-                      - client
-                      - unknown
                     description: |
                       Who said a line, as a role. A contract set replaces these by overlay —
                       safety-net-contracts might say `worker` and `applicant`.
+                    oneOf:
+                      - const: staff
+                        description: The staff member, such as a caseworker.
+                      - const: client
+                        description: The person the staff member is helping.
+                      - const: unknown
+                        description: The service couldn't tell who spoke.
                   speakerLabel:
                     type: string
                     description: The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
@@ -2710,12 +2734,16 @@ paths:
                     pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
                   cause:
                     type: string
-                    enum:
-                      - connection
-                      - provider
-                      - client
-                      - unknown
                     description: Why nothing was captured, as far as the client knows.
+                    oneOf:
+                      - const: connection
+                        description: The connection to the transcription service dropped.
+                      - const: provider
+                        description: The transcription service failed.
+                      - const: client
+                        description: The staff member's software stopped sending, such as when the tab closed.
+                      - const: unknown
+                        description: The client can't tell why.
                   createdAt:
                     type: string
                     format: date-time
@@ -2786,7 +2814,7 @@ paths:
           source: curl '${TRANSCRIPTION_URL}/transcripts/{{$request.path.transcriptId}}/entries/{{$request.path.entryId}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.getTranscriptEntry({
               path: {
@@ -2849,14 +2877,14 @@ paths:
                       onDelete: cascade
                   kind:
                     type: string
-                    enum:
-                      - line
-                      - gap
-                      - pause
-                    description: |
-                      `line`: something said or typed. `gap`: a stretch where nothing was
-                      captured — a dropped connection, a provider failure. `pause`: the
-                      conversation off the record, by choice.
+                    description: What the entry is.
+                    oneOf:
+                      - const: line
+                        description: Something said or typed.
+                      - const: gap
+                        description: A stretch where nothing was captured — a dropped connection, a provider failure.
+                      - const: pause
+                        description: The conversation off the record, by choice.
                   startedAt:
                     type: string
                     format: date-time
@@ -2872,13 +2900,16 @@ paths:
                     description: What was said or typed. Lines only.
                   speaker:
                     type: string
-                    enum:
-                      - staff
-                      - client
-                      - unknown
                     description: |
                       Who said a line, as a role. A contract set replaces these by overlay —
                       safety-net-contracts might say `worker` and `applicant`.
+                    oneOf:
+                      - const: staff
+                        description: The staff member, such as a caseworker.
+                      - const: client
+                        description: The person the staff member is helping.
+                      - const: unknown
+                        description: The service couldn't tell who spoke.
                   speakerLabel:
                     type: string
                     description: The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
@@ -2894,12 +2925,16 @@ paths:
                     pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
                   cause:
                     type: string
-                    enum:
-                      - connection
-                      - provider
-                      - client
-                      - unknown
                     description: Why nothing was captured, as far as the client knows.
+                    oneOf:
+                      - const: connection
+                        description: The connection to the transcription service dropped.
+                      - const: provider
+                        description: The transcription service failed.
+                      - const: client
+                        description: The staff member's software stopped sending, such as when the tab closed.
+                      - const: unknown
+                        description: The client can't tell why.
                   createdAt:
                     type: string
                     format: date-time
@@ -3019,7 +3054,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.updateTranscriptEntry({
               path: {
@@ -3421,7 +3456,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.listTranscriptionProfiles({
               query: {
@@ -3518,7 +3553,7 @@ paths:
                     id:
                       type: string
                       format: uuid
-                      description: The new record's id, a UUID (RFC 9562).
+                      description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
                 - type: object
                   description: Payload to add a profile.
                   required:
@@ -3736,7 +3771,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.createTranscriptionProfile({
               body: {{$request.body}},
@@ -3928,7 +3963,7 @@ paths:
           source: curl '${TRANSCRIPTION_URL}/profiles/{{$request.path.profileId}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.getTranscriptionProfile({
               path: {
@@ -4225,7 +4260,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.updateTranscriptionProfile({
               path: {
@@ -4287,8 +4322,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -4297,7 +4331,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -4630,7 +4665,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.pauseTranscript({
               path: {
@@ -4699,8 +4734,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -4709,7 +4743,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -5042,7 +5077,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.resumeTranscript({
               path: {
@@ -5104,8 +5139,7 @@ paths:
                       subjectType:
                         type: string
                         description: |
-                          What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                        example: interview
+                          What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                         enum:
                           - chat
                           - interview
@@ -5114,7 +5148,8 @@ paths:
                       subjectId:
                         type: string
                         format: uuid
-                        description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                        description: |
+                          The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                         x-relationship:
                           resource: Polymorphic
                           discriminator:
@@ -5447,7 +5482,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.closeTranscript({
               path: {
@@ -5492,8 +5527,7 @@ components:
         subjectType:
           type: string
           description: |
-            What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-          example: interview
+            What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
           enum:
             - chat
             - interview
@@ -5502,7 +5536,8 @@ components:
         subjectId:
           type: string
           format: uuid
-          description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+          description: |
+            The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
           x-relationship:
             resource: Polymorphic
             discriminator:
@@ -5543,8 +5578,7 @@ components:
             subjectType:
               type: string
               description: |
-                What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-              example: interview
+                What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
               enum:
                 - chat
                 - interview
@@ -5553,7 +5587,8 @@ components:
             subjectId:
               type: string
               format: uuid
-              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+              description: |
+                The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
               x-relationship:
                 resource: Polymorphic
                 discriminator:
@@ -5744,8 +5779,7 @@ components:
             subjectType:
               type: string
               description: |
-                What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-              example: interview
+                What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
               enum:
                 - chat
                 - interview
@@ -5754,7 +5788,8 @@ components:
             subjectId:
               type: string
               format: uuid
-              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+              description: |
+                The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
               x-relationship:
                 resource: Polymorphic
                 discriminator:
@@ -5788,7 +5823,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
         - type: object
           description: |
             Payload to start a transcript. What produced it is required — the
@@ -5827,8 +5862,7 @@ components:
             subjectType:
               type: string
               description: |
-                What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-              example: interview
+                What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
               enum:
                 - chat
                 - interview
@@ -5837,7 +5871,8 @@ components:
             subjectId:
               type: string
               format: uuid
-              description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+              description: |
+                The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
               x-relationship:
                 resource: Polymorphic
                 discriminator:
@@ -5894,8 +5929,7 @@ components:
                   subjectType:
                     type: string
                     description: |
-                      What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
-                    example: interview
+                      What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
                     enum:
                       - chat
                       - interview
@@ -5904,7 +5938,8 @@ components:
                   subjectId:
                     type: string
                     format: uuid
-                    description: The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+                    description: |
+                      The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
                     x-relationship:
                       resource: Polymorphic
                       discriminator:
@@ -6104,31 +6139,38 @@ components:
           description: Whether more transcripts are available beyond this page.
     TranscriptEntryKind:
       type: string
-      enum:
-        - line
-        - gap
-        - pause
-      description: |
-        `line`: something said or typed. `gap`: a stretch where nothing was
-        captured — a dropped connection, a provider failure. `pause`: the
-        conversation off the record, by choice.
+      description: What the entry is.
+      oneOf:
+        - const: line
+          description: Something said or typed.
+        - const: gap
+          description: A stretch where nothing was captured — a dropped connection, a provider failure.
+        - const: pause
+          description: The conversation off the record, by choice.
     Speaker:
       type: string
-      enum:
-        - staff
-        - client
-        - unknown
       description: |
         Who said a line, as a role. A contract set replaces these by overlay —
         safety-net-contracts might say `worker` and `applicant`.
+      oneOf:
+        - const: staff
+          description: The staff member, such as a caseworker.
+        - const: client
+          description: The person the staff member is helping.
+        - const: unknown
+          description: The service couldn't tell who spoke.
     GapCause:
       type: string
-      enum:
-        - connection
-        - provider
-        - client
-        - unknown
       description: Why nothing was captured, as far as the client knows.
+      oneOf:
+        - const: connection
+          description: The connection to the transcription service dropped.
+        - const: provider
+          description: The transcription service failed.
+        - const: client
+          description: The staff member's software stopped sending, such as when the tab closed.
+        - const: unknown
+          description: The client can't tell why.
     TranscriptEntry:
       description: An entry in a transcript's timeline, including server-managed fields.
       type: object
@@ -6156,14 +6198,14 @@ components:
             onDelete: cascade
         kind:
           type: string
-          enum:
-            - line
-            - gap
-            - pause
-          description: |
-            `line`: something said or typed. `gap`: a stretch where nothing was
-            captured — a dropped connection, a provider failure. `pause`: the
-            conversation off the record, by choice.
+          description: What the entry is.
+          oneOf:
+            - const: line
+              description: Something said or typed.
+            - const: gap
+              description: A stretch where nothing was captured — a dropped connection, a provider failure.
+            - const: pause
+              description: The conversation off the record, by choice.
         startedAt:
           type: string
           format: date-time
@@ -6179,13 +6221,16 @@ components:
           description: What was said or typed. Lines only.
         speaker:
           type: string
-          enum:
-            - staff
-            - client
-            - unknown
           description: |
             Who said a line, as a role. A contract set replaces these by overlay —
             safety-net-contracts might say `worker` and `applicant`.
+          oneOf:
+            - const: staff
+              description: The staff member, such as a caseworker.
+            - const: client
+              description: The person the staff member is helping.
+            - const: unknown
+              description: The service couldn't tell who spoke.
         speakerLabel:
           type: string
           description: The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
@@ -6201,12 +6246,16 @@ components:
           pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
         cause:
           type: string
-          enum:
-            - connection
-            - provider
-            - client
-            - unknown
           description: Why nothing was captured, as far as the client knows.
+          oneOf:
+            - const: connection
+              description: The connection to the transcription service dropped.
+            - const: provider
+              description: The transcription service failed.
+            - const: client
+              description: The staff member's software stopped sending, such as when the tab closed.
+            - const: unknown
+              description: The client can't tell why.
         createdAt:
           type: string
           format: date-time
@@ -6238,7 +6287,7 @@ components:
                 id:
                   type: string
                   format: uuid
-                  description: The new record's id, a UUID (RFC 9562).
+                  description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
           description: A finished line, said or typed.
           unevaluatedProperties: false
           required:
@@ -6263,13 +6312,16 @@ components:
               minLength: 1
             speaker:
               type: string
-              enum:
-                - staff
-                - client
-                - unknown
               description: |
                 Who said a line, as a role. A contract set replaces these by overlay —
                 safety-net-contracts might say `worker` and `applicant`.
+              oneOf:
+                - const: staff
+                  description: The staff member, such as a caseworker.
+                - const: client
+                  description: The person the staff member is helping.
+                - const: unknown
+                  description: The service couldn't tell who spoke.
             speakerLabel:
               type: string
             confidence:
@@ -6291,7 +6343,7 @@ components:
                 id:
                   type: string
                   format: uuid
-                  description: The new record's id, a UUID (RFC 9562).
+                  description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
           description: A stretch where nothing was captured, recorded once transcription works again or the transcript closes.
           unevaluatedProperties: false
           required:
@@ -6309,12 +6361,16 @@ components:
               format: date-time
             cause:
               type: string
-              enum:
-                - connection
-                - provider
-                - client
-                - unknown
               description: Why nothing was captured, as far as the client knows.
+              oneOf:
+                - const: connection
+                  description: The connection to the transcription service dropped.
+                - const: provider
+                  description: The transcription service failed.
+                - const: client
+                  description: The staff member's software stopped sending, such as when the tab closed.
+                - const: unknown
+                  description: The client can't tell why.
       discriminator:
         propertyName: kind
         mapping:
@@ -6331,7 +6387,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
       description: A finished line, said or typed.
       unevaluatedProperties: false
       required:
@@ -6356,13 +6412,16 @@ components:
           minLength: 1
         speaker:
           type: string
-          enum:
-            - staff
-            - client
-            - unknown
           description: |
             Who said a line, as a role. A contract set replaces these by overlay —
             safety-net-contracts might say `worker` and `applicant`.
+          oneOf:
+            - const: staff
+              description: The staff member, such as a caseworker.
+            - const: client
+              description: The person the staff member is helping.
+            - const: unknown
+              description: The service couldn't tell who spoke.
         speakerLabel:
           type: string
         confidence:
@@ -6385,7 +6444,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
       description: A stretch where nothing was captured, recorded once transcription works again or the transcript closes.
       unevaluatedProperties: false
       required:
@@ -6403,12 +6462,16 @@ components:
           format: date-time
         cause:
           type: string
-          enum:
-            - connection
-            - provider
-            - client
-            - unknown
           description: Why nothing was captured, as far as the client knows.
+          oneOf:
+            - const: connection
+              description: The connection to the transcription service dropped.
+            - const: provider
+              description: The transcription service failed.
+            - const: client
+              description: The staff member's software stopped sending, such as when the tab closed.
+            - const: unknown
+              description: The client can't tell why.
     TranscriptEntryUpdate:
       type: object
       description: When a pause ended. Written by resuming or closing the transcript.
@@ -6457,14 +6520,14 @@ components:
                   onDelete: cascade
               kind:
                 type: string
-                enum:
-                  - line
-                  - gap
-                  - pause
-                description: |
-                  `line`: something said or typed. `gap`: a stretch where nothing was
-                  captured — a dropped connection, a provider failure. `pause`: the
-                  conversation off the record, by choice.
+                description: What the entry is.
+                oneOf:
+                  - const: line
+                    description: Something said or typed.
+                  - const: gap
+                    description: A stretch where nothing was captured — a dropped connection, a provider failure.
+                  - const: pause
+                    description: The conversation off the record, by choice.
               startedAt:
                 type: string
                 format: date-time
@@ -6480,13 +6543,16 @@ components:
                 description: What was said or typed. Lines only.
               speaker:
                 type: string
-                enum:
-                  - staff
-                  - client
-                  - unknown
                 description: |
                   Who said a line, as a role. A contract set replaces these by overlay —
                   safety-net-contracts might say `worker` and `applicant`.
+                oneOf:
+                  - const: staff
+                    description: The staff member, such as a caseworker.
+                  - const: client
+                    description: The person the staff member is helping.
+                  - const: unknown
+                    description: The service couldn't tell who spoke.
               speakerLabel:
                 type: string
                 description: The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
@@ -6502,12 +6568,16 @@ components:
                 pattern: ^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$
               cause:
                 type: string
-                enum:
-                  - connection
-                  - provider
-                  - client
-                  - unknown
                 description: Why nothing was captured, as far as the client knows.
+                oneOf:
+                  - const: connection
+                    description: The connection to the transcription service dropped.
+                  - const: provider
+                    description: The transcription service failed.
+                  - const: client
+                    description: The staff member's software stopped sending, such as when the tab closed.
+                  - const: unknown
+                    description: The client can't tell why.
               createdAt:
                 type: string
                 format: date-time
@@ -6784,7 +6854,7 @@ components:
             id:
               type: string
               format: uuid
-              description: The new record's id, a UUID (RFC 9562).
+              description: The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
         - type: object
           description: Payload to add a profile.
           required:

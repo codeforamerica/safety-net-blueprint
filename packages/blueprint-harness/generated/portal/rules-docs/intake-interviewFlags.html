@@ -1,75 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--ink:#1a1a1a;--muted:#555;--faint:#888;--line:#e2e2e2;--bg:#fafafa;--card:#fff;--soft:#f1f4f8;--current:#eef4fb;--accent:#2b6cb0;--ok:#2f7a3f;--bad:#b02b2b;--warm:#8a6d3b;--text:.88rem;--text-sm:.8rem;--text-xs:.7rem;--code:.82rem;--code-sm:.75rem;--text-lg:1.05rem;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Interview flags — Rules Docs</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--color-base-lightest); color: var(--color-base); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
     code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
     #page-header { flex-shrink: 0; }
-    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; width: 100%; max-width: 86rem; margin: 0 auto; padding: 0 1.2rem; }
     #sidebar {
-      width: 260px;
-      min-width: 260px;
-      background: var(--color-primary);
-      color: white;
+      width: 17rem;
+      min-width: 17rem;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      color: var(--ink);
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
-    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    #sidebar-nav { padding: 0.8rem 0.8rem 1rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 1.4rem 0 5rem 2rem; overflow-y: auto; }
     mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
     #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
 
-    /* Nav links */
+    
+    /* Nav links: muted until hovered; the one for where you are, in the link color */
     a.nav-link, span.nav-link {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      padding: 4px 0.75rem; font-size: 11px;
-      color: rgba(255,255,255,0.65); text-decoration: none;
-      transition: background 0.1s;
+      padding: .22rem .45rem; font-size: var(--text); line-height: 1.35; border-radius: 4px;
+      color: var(--muted); text-decoration: none;
     }
-    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
-    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
-    /* Make inline code readable on the dark sidebar */
-    #sidebar a.nav-link code {
-      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
-    }
+    a.nav-link:hover { background: var(--soft); color: var(--ink); }
+    a.nav-link.nav-active { background: var(--current); color: var(--accent); font-weight: 600; }
+    /* The site's menu (site-menu.js): its items, a domain's pages under it, the page it's on, and that page's own menu under it */
+    .site-menu { padding-bottom: 0.25rem; }
+    .site-menu a.nav-link.nav-current { background: var(--current); color: var(--accent); font-weight: 600; }
+    .nav-under { margin: 0.1rem 0 0.4rem 0.6rem; }
+    .nav-under:not(:has(a)) { display: none; }
+    .nav-apart { margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.25rem; }
+    .page-crumbs a { color: var(--accent); text-decoration: none; }
+    #sidebar a.nav-link code { color: inherit; background: transparent; border: none; font-size: var(--text-sm); }
     .nav-section-label {
-      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--faint); padding: 0.7rem 0.45rem 0.1rem;
     }
     /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
-    a.nav-link.nav-group { font-weight: 700; color: white; }
-    a.nav-link.nav-group-item { padding-left: 1.5rem; }
+    .nav-link.nav-group { font-weight: 700; color: var(--ink); }
+    a.nav-link.nav-group-item { padding-left: 1.1rem; }
     /* A group that folds: its name, with a mark that turns when it's open */
-    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; }
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 4px; }
+    details.nav-fold > summary:hover { background: var(--soft); }
     details.nav-fold > summary::-webkit-details-marker { display: none; }
-    details.nav-fold > summary::before { content: '▸'; color: rgba(255,255,255,0.5); font-size: 9px; width: 0.75rem; padding-left: 0.5rem; transition: transform 0.1s; }
-    details.nav-fold[open] > summary::before { transform: rotate(90deg); }
-    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0.25rem; }
-    /* A group inside a section: indented under it, in the items' size, so it reads as part of the section */
+    details.nav-fold > summary::before { content: '▸'; color: var(--faint); font-size: var(--text-sm); width: 1.1rem; text-align: center; }
+    details.nav-fold[open] > summary::before { content: '▾'; }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0; }
+    details.nav-fold > summary > .nav-link:hover { background: none; }
+    /* A fold in a domain, Guides or Reference: its name level with the domain's other items, its pages under it */
+    details.nav-sub > summary { padding-left: 0.6rem; }
+    details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
+    a.nav-link.nav-sub-item { padding-left: 2.2rem; }
+    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
+    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A group inside a section: indented under it, so it reads as part of the section */
     details.nav-subsection > summary { padding-left: 0.5rem; }
-    .nav-link.nav-subgroup { font-weight: 600; font-size: 11px; color: rgba(255,255,255,0.8); }
+    .nav-link.nav-subgroup { font-weight: 600; }
+
     .nav-count {
-      font-size: 0.65rem; font-weight: 400;
+      font-size: var(--text-xs); font-weight: 400;
       background: rgba(255,255,255,0.15); border-radius: 8px;
       padding: 0.1rem 0.35rem; margin-left: auto;
     }
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
-    .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: var(--color-secondary); }
-    .content-item > details > summary:hover { background: var(--color-secondary-lighter); }
-    details summary { transition: background 0.1s; }
-    details summary:hover { background: var(--color-accent-warm-lighter); }
+    .content-item { background: var(--card); }
+    .content-item > details > summary:hover { background: var(--soft); }
+    details summary:hover { background: var(--soft); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -79,93 +91,153 @@
     tr[id]:target td { animation: target-fade 4s ease forwards; }
     .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
     .content-item[id]:target { animation: target-fade 4s ease forwards; }
+    .field[id]:target > details > summary, .field[id]:target:not(:has(> details)) { animation: target-fade 4s ease forwards; }
 
     /* Permalink anchors — hidden until parent is hovered */
-    .permalink { opacity: 0; font-size: 10px; text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    .permalink { opacity: 0; font-size: var(--text-xs); text-decoration: none; color: inherit; transition: opacity 0.1s; }
     tr:hover .permalink,
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
-    a { color: var(--color-secondary); text-decoration: none; }
+    a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: var(--font-mono); font-size: 12px; background: rgba(0,0,0,0.05); padding: 1px 4px; border-radius: 3px; color: inherit; }
+    code { font-family: var(--font-mono); font-size: .88em; color: inherit; }
     table { border-collapse: collapse; width: 100%; }
-    th { background: var(--color-accent-warm-lighter); color: var(--color-base); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 2px solid var(--color-accent-warm); }
-    td { padding: 10px 12px; border-bottom: 1px solid var(--color-accent-warm); vertical-align: top; font-size: 13px; word-break: break-word; overflow-wrap: anywhere; }
+    th { color: var(--faint); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: var(--text); word-break: break-word; overflow-wrap: anywhere; }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: var(--color-accent-warm-lighter); }
+    tr:hover td { background: var(--soft); }
     
+  /* An operation's sections: plain headings and lists, one box only, the card. */
+  /* Closed, an operation is one line: method, path, name, its method's badge
+     the only color. Open, it's the two columns. */
+  /* The request (method and path) on its own line, the card's full width;
+     the summary, operationId and links on the line below. */
+  .op-line { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .op-meta { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 20px; }
+  /* The path keeps its room and breaks only after a slash; the operationId shrinks first. */
+  .op-path { font: 600 var(--code) var(--font-mono); color: var(--color-base); min-width: 0; overflow-wrap: anywhere; }
+  .op-path > span { white-space: nowrap; }
+  .op-name { font-size: var(--text); color: #555; }
+  .op-id { font-size: var(--text-xs); color: #999; flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .content-item > details[open] > summary { border-bottom: 1px solid rgba(0,0,0,0.06); }
+  /* The white panel a list of calls or fields sits in. */
+  .rows, .resource-fields { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .3rem 1.2rem; font-size: var(--text); line-height: 1.45; }
+  .op-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; padding: 2px 18px 16px; font-size: var(--text); line-height: 1.5; }
+  /* The request and the responses beside the docs, where there's room. */
+  @media (min-width: 1100px) {
+    .op-body:has(.op-side:not(:empty)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .op-side { align-self: start; }
+  }
+  .op-side:empty { display: none; }
+  /* Evenly spaced, whatever is showing: hidden items take no room. */
+  .op-side { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+  .op-side > * { margin-top: 0 !important; flex-shrink: 0; }
+  .op-section { margin-top: 12px; }
+  /* A section's name within a call, as the mockup has it: small, upper case and quiet, so it doesn't compete with what's under it. */
+  .op-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .param, .field { padding: 5px 0; }
+  .field-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .fname { font: 600 var(--code-sm) var(--font-mono); color: var(--color-base); }
+  .ftype { font: var(--code-sm) var(--font-mono); color: #777; }
+  .fpreview { font: var(--code-sm) var(--font-mono); color: #999; }
+  .freq { font-size: var(--text-xs); color: var(--color-error); }
+  .ftag { font-size: var(--text-xs); color: #888; background: #f5f5f5; border: 1px solid #ddd; border-radius: 3px; padding: 0 4px; margin-left: 2px; }
+  .fdesc { display: block; color: #555; margin-top: 1px; }
+  .fdesc p { margin: 0; }
+  .values { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
+  .values-label { font-size: var(--text-xs); color: #888; margin-right: 4px; }
+  .value-chip { font: var(--code-sm) var(--font-mono); border: 1px solid #ddd; border-radius: 4px; padding: 0 6px; background: #fff; }
+  .nested { margin: 0 0 2px 5px; padding-left: 12px; border-left: 2px solid #eeeaf8; }
+  .field-summary { list-style: none; cursor: pointer; display: block; padding: 0; background: none !important; }
+  .field-summary .chevron { font-size: var(--text-xs); color: #aaa; }
+  /* A name keeps its own casing in a section heading, as it's written everywhere else. */
+  .op-h .schema-name, .op-h a, .op-h .pill, .op-h .freq { text-transform: none; letter-spacing: normal; }
+
+  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more[open] > summary { margin-bottom: 4px; }
+  .schema-name { font: 600 var(--code-sm) var(--font-mono); color: var(--color-secondary); }
+  .returns { color: #888; font-weight: 400; }
+  .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }
+  .code-block { margin: 4px 0 0; padding: 6px 10px; background: #f6f5fb; border-radius: 4px; font: var(--code-sm)/1.5 var(--font-mono); overflow-x: auto; white-space: pre; }
+  .pill { font: 400 var(--text-xs) var(--font-sans); color: #666; border: 1px solid #ddd; border-radius: 10px; padding: 0 8px; }
+  /* Responses: a line each, its status colored by kind; what came back from Send above them. */
+  .resp-status { font: 600 var(--code-sm) var(--font-mono); }
+  .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
+  .resp-list > .field + .field { border-top: 1px solid var(--line); }
+  .resp-example { margin: .3rem 0 0; }
+
+  
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
-  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: 11px; }
-  .try-code .tabs button { font: 600 11px var(--font-sans); padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
+  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: var(--text-xs); }
+  .try-code .tabs button { font: 600 var(--text-xs) var(--font-sans); padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
   .try-code .tabs button.on { background: var(--color-primary); color: #fff; }
-  .try-code .tabs .target { margin-left: auto; color: #777; font: 11px var(--font-mono); }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: var(--code-sm) var(--font-mono); }
   .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
   .try-code .tabs.variants { background: #fff; }
   .try-code .tabs.variants button.on { background: #e3e1f5; color: var(--color-primary); }
-  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: 11.5px/1.5 var(--font-mono); overflow: auto; max-height: 24rem; white-space: pre; }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: var(--code-sm)/1.5 var(--font-mono); overflow: auto; max-height: 24rem; white-space: pre; }
   /* What Try it lets you edit in the code, and when it isn't JSON. */
   .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
   .try-code .body-edit.invalid { text-decoration: wavy underline #f87171; }
+  .try-code .foot { display: flex; justify-content: flex-end; gap: 8px; align-items: center; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
+  .try-code .send { font: 600 var(--text-xs) var(--font-sans); padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
+  .try-code .send:disabled { opacity: .5; cursor: default; }
+  /* Try it's heading, over the side where a call is tried. */
+  .try-h { margin: 0 0 4px; font-size: var(--text-lg); font-weight: 700; color: var(--color-base); }
 
-    #content { font-size: 14px; line-height: 1.6; }
-    #sidebar a.rules-view { word-break: break-word; }
-    .ann-chip { display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
+
+  .nav-section-label.nav-resource { font: 600 var(--code-sm) var(--font-mono); letter-spacing: 0; text-transform: none; color: rgba(255,255,255,0.6); }
+  #sidebar a.nav-op { flex-wrap: nowrap; align-items: flex-start; gap: 6px; padding: 4px 0.75rem 4px 1.1rem; line-height: 1.35; }
+  .nav-op-path { flex: 1; min-width: 0; font: var(--code-sm) var(--font-mono); }
+  .nav-op-path > span, .nav-resource > span { white-space: nowrap; }
+  .nav-method { flex-shrink: 0; width: 3.2em; font: 700 var(--code-sm) var(--font-mono); letter-spacing: 0.04em; margin-top: 2px; }
+  .nav-method-get { color: #86efac; } .nav-method-post { color: #a5b4fc; }
+  .nav-method-put, .nav-method-patch { color: #fcd34d; } .nav-method-delete { color: #fca5a5; }
+
+    
+  .try-body { margin-top: 10px; }
+  .try-body .try-hint { margin: 0 0 6px; font-size: var(--text-xs); color: #555; }
+  .try-body textarea, .try-body select { font: var(--code-sm) var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
+  /* As tall as what's in it, within limits. */
+  .try-body textarea { field-sizing: content; min-height: 4rem; max-height: 22rem; resize: vertical; }
+  .try-body textarea.invalid { border-color: #b42318; }
+  .try-body .pick { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; font-size: var(--text-xs); color: #555; }
+  /* The list takes what room there is, so ‹ and › stay beside it. */
+  .try-body .pick select { width: auto; min-width: 0; flex: 1 1 0; }
+  .try-body .pick .step { flex: none; font: inherit; padding: 2px 8px; border: 1px solid #c7c4ea; border-radius: 4px; background: #fff; cursor: pointer; line-height: 1.2; }
+    .rules-try { margin-top: 8px; }
+    .rules-try .rules-view { margin-left: 4px; font-size: var(--text-xs); }
+    #content { font-size: var(--text); line-height: 1.6; }
+    .ann-chip { display:inline-block; font-size:var(--text-xs); font-weight:600; padding:2px 6px; border-radius:3px; background:var(--color-secondary-lighter); color:var(--color-primary); border:1px solid var(--color-secondary-light); margin-right:4px; margin-bottom:4px; text-decoration:none; } .ann-chip:hover { background:#d4daf5; }
   </style>
 </head>
 <body>
-  <div id="page-header">
-    <!-- site tabs --><nav class="site-tabs" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.4rem 1rem;display:flex;align-items:center;gap:0.25rem;font-size:13px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;margin-right:0.75rem;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><div style="display:flex;gap:0.25rem;overflow-x:auto;"><a href="../index.html" aria-current="page" style="color:#FFFFFF;background:rgba(255,255,255,0.15);font-weight:700;border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Domains</a><a href="../api-reference/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../annotations-explorer/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Registries</a><a href="../scenarios/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Scenarios</a><a href="../playground/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Playground</a><a href="../docs/index.html" style="color:var(--color-secondary-light);border-radius:4px;padding:0.25rem 0.6rem;text-decoration:none;white-space:nowrap;">Docs</a></div><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:12px;">GitHub</a></span></nav><!-- /site tabs --><!-- context tabs --><header class="title-band" style="background:var(--color-secondary-lighter);border-bottom:1px solid var(--color-secondary-light);padding:0.6rem 1.25rem 0;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><span style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-base-light);"><a href="../index.html" style="color:inherit;text-decoration:none;">Domain</a></span><span style="font-size:1.4rem;font-weight:800;color:var(--color-primary);">Intake</span><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--color-base-light);white-space:nowrap;"><!-- end -->21 facts · 18 outputs · 59 inputs <a href="../api-reference/intake.html#op-post-applications-evaluate-interview-flags" style="color:var(--color-secondary);text-decoration:none;">API endpoint →</a><!-- /end --></span></div><nav class="context-tabs" aria-label="Intake" style="display:flex;gap:1.25rem;overflow-x:auto;font-size:13px;margin-top:0.25rem;"><a href="../context-map/domain_intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Overview</a><a href="../api-reference/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">APIs</a><a href="../data-dictionaries/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Data dictionary</a><a href="../event-catalog/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Events</a><a href="../state-machine-docs/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">State machines</a><a href="../rules-docs/intake-interviewFlags.html" aria-current="page" style="color:var(--color-primary);border-bottom-color:var(--color-primary);font-weight:700;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Rules</a><a href="../annotations-explorer/intake.html" style="color:var(--color-base-light);border-bottom-color:transparent;border-bottom-width:3px;border-bottom-style:solid;padding:0.45rem 0.1rem;text-decoration:none;white-space:nowrap;">Annotations</a></nav></header><!-- /context tabs -->
-    
-  </div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
-      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
-        <input id="nav-search" type="search" placeholder="Filter…"
-          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
-          aria-label="Filter navigation" />
-      </div>
       <div id="sidebar-nav">
-        <div class="nav-section"><div class="nav-section-label" style="font-size:12px;letter-spacing:0;text-transform:none;color:white;">Interview flags</div>
-      <a class="nav-link rules-view" href="#all-facts">Every fact</a></div>
-    <div class="nav-section"><div class="nav-section-label">flagged</div>
-      <a class="nav-link rules-view" href="#output-flagged.cashOrSelfEmploymentIncome" title="flagged.cashOrSelfEmploymentIncome">cashOrSelfEmploymentIncome</a>
-      <a class="nav-link rules-view" href="#output-flagged.earnedIncomeVaries" title="flagged.earnedIncomeVaries">earnedIncomeVaries</a>
-      <a class="nav-link rules-view" href="#output-flagged.incomeDiffersFromPayStub" title="flagged.incomeDiffersFromPayStub">incomeDiffersFromPayStub</a></div>
-    <div class="nav-section"><div class="nav-section-label">inconsistencies</div>
-      <a class="nav-link rules-view" href="#output-inconsistencies.earnedIncomeWithoutJob" title="inconsistencies.earnedIncomeWithoutJob">earnedIncomeWithoutJob</a>
-      <a class="nav-link rules-view" href="#output-inconsistencies.householdSizeDiffersFromMembers" title="inconsistencies.householdSizeDiffersFromMembers">householdSizeDiffersFromMembers</a>
-      <a class="nav-link rules-view" href="#output-inconsistencies.incomeBelowExpenses" title="inconsistencies.incomeBelowExpenses">incomeBelowExpenses</a>
-      <a class="nav-link rules-view" href="#output-inconsistencies.incomeDiffersFromPayStub" title="inconsistencies.incomeDiffersFromPayStub">incomeDiffersFromPayStub</a>
-      <a class="nav-link rules-view" href="#output-inconsistencies.jobWithoutEarnedIncome" title="inconsistencies.jobWithoutEarnedIncome">jobWithoutEarnedIncome</a>
-      <a class="nav-link rules-view" href="#output-inconsistencies.utilitiesIncludedButBilled" title="inconsistencies.utilitiesIncludedButBilled">utilitiesIncludedButBilled</a>
-      <a class="nav-link rules-view" href="#output-inconsistencies.wagesDifferFromWageRecords" title="inconsistencies.wagesDifferFromWageRecords">wagesDifferFromWageRecords</a></div>
-    <div class="nav-section"><div class="nav-section-label">risks</div>
-      <a class="nav-link rules-view" href="#output-risks.cashOrSelfEmploymentIncome" title="risks.cashOrSelfEmploymentIncome">cashOrSelfEmploymentIncome</a>
-      <a class="nav-link rules-view" href="#output-risks.childrenAndEarnersWithoutDependentCare" title="risks.childrenAndEarnersWithoutDependentCare">childrenAndEarnersWithoutDependentCare</a>
-      <a class="nav-link rules-view" href="#output-risks.earnedIncomeVaries" title="risks.earnedIncomeVaries">earnedIncomeVaries</a>
-      <a class="nav-link rules-view" href="#output-risks.elderlyOrDisabledWithoutMedicalCosts" title="risks.elderlyOrDisabledWithoutMedicalCosts">elderlyOrDisabledWithoutMedicalCosts</a>
-      <a class="nav-link rules-view" href="#output-risks.householdChangedSincePrevious" title="risks.householdChangedSincePrevious">householdChangedSincePrevious</a>
-      <a class="nav-link rules-view" href="#output-risks.incomeChangedSincePrevious" title="risks.incomeChangedSincePrevious">incomeChangedSincePrevious</a>
-      <a class="nav-link rules-view" href="#output-risks.multipleProgramsApplied" title="risks.multipleProgramsApplied">multipleProgramsApplied</a>
-      <a class="nav-link rules-view" href="#output-risks.shelterCostsCarriedOver" title="risks.shelterCostsCarriedOver">shelterCostsCarriedOver</a></div>
+        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Decision Support</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_decision_support.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Guides</span></summary><a class="nav-link nav-sub-item" href="../scenarios/decision-support.html#tour=scenarios%2Fsuggestion-lifecycle.arazzo.yaml">A suggestion, from proposal to decision</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestions.html">Suggestions</a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-authors-registry.html">Suggestion authors <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-categories-registry.html">Suggestion categories <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-evidence-sources-registry.html">Suggestion evidence sources <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-subjects-registry.html">Suggestion subjects <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/decision-support.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/contracts-decision-support/decision-support.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/document-management-documents.html">Documents</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/document-management.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/eligibility-determinations.html">Determinations</a><a class="nav-link nav-sub-item" href="../api-reference/eligibility-decisions.html">Decisions</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../rules-docs/eligibility-expeditedSnap.html">Expedited snap</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/eligibility.html">Data dictionary</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../api-reference/intake-household-members.html">Household Members</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review-progress.html">Review Progress</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item nav-current" href="../rules-docs/intake-interviewFlags.html" aria-current="page">Interview flags</a><div class="nav-under"><!-- page menu --><div class="page-nav"></div><!-- /page menu --></div></details><a class="nav-link nav-group-item" href="../data-dictionaries/intake.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Transcription</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_transcription.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Guides</span></summary><a class="nav-link nav-sub-item" href="../scenarios/transcription.html#tour=scenarios%2Ftranscription-chat.arazzo.yaml">Transcribing a typed conversation (a chat)</a><a class="nav-link nav-sub-item" href="../scenarios/transcription.html#tour=scenarios%2Ftranscription.arazzo.yaml">Transcribing a spoken conversation</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcripts.html">Transcripts</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-entries.html">Transcript entries</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-profiles.html">Transcription profiles</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-sessions.html">Transcription sessions</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-subjects-registry.html">Transcript subjects <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-services-registry.html">Transcription services <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/transcription.html">Data dictionary</a><a class="nav-link nav-group-item" href="../playground/transcription.html">Playground</a><a class="nav-link nav-group-item" href="../docs/contracts-transcription/transcription.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../api-reference/platform-patterns-registry.html">Patterns <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/patterns/README.html">Patterns</a></details></div><!-- /site menu -->
+        
       </div>
     </nav>
     <main id="content">
-      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="page-head"><!-- crumbs --><!-- /crumbs --><!-- context header --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../context-map/domain_intake.html">Intake</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Rules</span><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Interview flags</span></div><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Interview flags</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"><!-- end -->21 facts · 18 outputs · 59 inputs <a href="../api-reference/intake-applications.html#op-post-applications-evaluate-interview-flags" style="color:var(--color-secondary);text-decoration:none;">API endpoint →</a><!-- /end --></span></div></header><!-- /context header --></div>
+      
       <script src="rules-engine.js"></script>
 <div style="max-width:1100px;">
 
 <div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
-  <span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
+  <span style="display:inline-flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#374151;">
       <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:var(--color-success-lighter);border:1.5px solid var(--color-accent-cool);"></span>Input
-    </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
-      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#FFF8E1;border:1.5px solid #E65100;"></span>Intermediate fact
-    </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#374151;">
+    </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#374151;">
+      <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:#FFF8E1;border:1.5px solid #E65100;"></span>Intermediate
+    </span><span style="display:inline-flex;align-items:center;gap:6px;font-size:var(--text-xs);color:#374151;">
       <span style="display:inline-block;width:12px;height:12px;border-radius:2px;background:color-mix(in srgb, var(--color-primary) 8%, transparent);border:1.5px solid var(--color-primary);"></span>Output
     </span>
-  <span style="font-size:11px;color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
+  <span style="font-size:var(--text-xs);color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
+  <a class="rules-view" href="#all-facts" hidden style="font-size:var(--text-xs);margin-left:auto;">Show all</a>
 </div>
 <div class="graph-viewport" style="position:relative;height:440px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;overflow:hidden;cursor:grab;touch-action:none;">
   <svg width="100%" data-graph-width="1104" height="100%" data-graph-height="984" preserveAspectRatio="xMidYMid meet" style="display:block;" viewBox="0 0 1104 984" xmlns="http://www.w3.org/2000/svg">
@@ -261,11 +333,11 @@
 <text x="751" y="440.75" font-size="13" font-weight="700" fill="#111827" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">flagged.incomeDiffersFromPayStub</text></g>
 </svg>
   <div style="position:absolute;top:8px;right:8px;display:flex;gap:4px;">
-    <button type="button" class="graph-zoom" data-zoom="in" title="Zoom in" style="font:inherit;font-size:12px;min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;">+</button>
-    <button type="button" class="graph-zoom" data-zoom="out" title="Zoom out" style="font:inherit;font-size:12px;min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;">&minus;</button>
-    <button type="button" class="graph-zoom" data-zoom="fit" title="Show the whole graph" style="font:inherit;font-size:12px;min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;">Fit</button>
+    <button type="button" class="graph-zoom" data-zoom="in" title="Zoom in" style="font:inherit;font-size:var(--text-xs);min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;">+</button>
+    <button type="button" class="graph-zoom" data-zoom="out" title="Zoom out" style="font:inherit;font-size:var(--text-xs);min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;">&minus;</button>
+    <button type="button" class="graph-zoom" data-zoom="fit" title="Show the whole graph" style="font:inherit;font-size:var(--text-xs);min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;">Fit</button>
   </div>
-  <div style="position:absolute;bottom:6px;left:10px;font-size:11px;color:#9ca3af;pointer-events:none;">Scroll to zoom, drag to move</div>
+  <div style="position:absolute;bottom:6px;left:10px;font-size:var(--text-xs);color:#9ca3af;pointer-events:none;">Scroll to zoom, drag to move</div>
 </div>
 <div id="detail-strip" style="display:none;border:1px solid #e5e7eb;border-radius:6px;background:#fff;padding:16px;margin-top:8px;">
   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
@@ -273,327 +345,24 @@
     <button onclick="closeDetail()" style="flex-shrink:0;background:none;border:none;color:#9ca3af;cursor:pointer;font-size:16px;line-height:1;padding:0;">✕</button>
   </div>
 </div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #e5e7eb;border-radius:6px;margin-top:8px;background:#fafafa;">
-
-  <div style="padding:16px;border-right:1px solid #e5e7eb;">
-    <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:6px;">Inputs</div>
-    
-  <div id="example-nav" style="display:flex;align-items:flex-start;gap:6px;margin-bottom:8px;">
-    <button onclick="loadExample(-1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">‹</button>
-    <span id="example-label" style="font-size:11px;color:#374151;flex:1;">A renewal where much has changed and the answers don't agree</span>
-    <button onclick="loadExample(1)" style="flex-shrink:0;padding:2px 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;cursor:pointer;font-size:13px;line-height:1;margin-top:1px;">›</button>
+<div class="rows rules-try"><div class="op-body">
+  <div class="op-docs">
+    <div class="op-section"><h4 class="op-h">Inputs</h4><div class="field"><span class="field-head"><code class="fname">asOf</code><span class="ftype">string</span></span><span class="fdesc">The date ages are measured from — the interview date.</span></div><div class="field"><span class="field-head"><code class="fname">current.expenses[]</code><span class="ftype">array</span></span></div><div class="field"><span class="field-head"><code class="fname">current.expenses[].amount</code><span class="ftype">number</span></span></div><div class="field"><span class="field-head"><code class="fname">current.expenses[].frequency</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">current.expenses[].type</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">current.incomes[]</code><span class="ftype">array</span></span></div><div class="field"><span class="field-head"><code class="fname">current.incomes[].id</code><span class="ftype">string</span></span><span class="fdesc">The income's key within the household.</span></div><div class="field"><span class="field-head"><code class="fname">current.incomes[].amount</code><span class="ftype">number</span></span><span class="fdesc">The amount received each time it's paid, in dollars.</span></div><div class="field"><span class="field-head"><code class="fname">current.incomes[].amountVaries</code><span class="ftype">boolean</span></span><span class="fdesc">Whether the amount changes from one payment to the next, as with irregular hours or tips.</span></div><div class="field"><span class="field-head"><code class="fname">current.incomes[].frequency</code><span class="ftype">string</span></span><span class="fdesc">How often it's paid.</span></div><div class="field"><span class="field-head"><code class="fname">current.incomes[].jobId</code><span class="ftype">string</span></span><span class="fdesc">The job it's paid for, when it's earned.</span></div><div class="field"><span class="field-head"><code class="fname">current.incomes[].memberId</code><span class="ftype">string</span></span><span class="fdesc">The member who receives it.</span></div><div class="field"><span class="field-head"><code class="fname">current.incomes[].paidInCash</code><span class="ftype">boolean</span></span></div><div class="field"><span class="field-head"><code class="fname">current.incomes[].source</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">current.jobs[]</code><span class="ftype">array</span></span></div><div class="field"><span class="field-head"><code class="fname">current.jobs[].id</code><span class="ftype">string</span></span><span class="fdesc">The job's key within the household.</span></div><div class="field"><span class="field-head"><code class="fname">current.jobs[].employer</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">current.jobs[].memberId</code><span class="ftype">string</span></span><span class="fdesc">The member who holds the job.</span></div><div class="field"><span class="field-head"><code class="fname">current.members[]</code><span class="ftype">array</span></span></div><div class="field"><span class="field-head"><code class="fname">current.members[].id</code><span class="ftype">string</span></span><span class="fdesc">The member's key within the household.</span></div><div class="field"><span class="field-head"><code class="fname">current.members[].dateOfBirth</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">current.members[].isDisabled</code><span class="ftype">boolean</span></span><span class="fdesc">Whether the member is disabled.</span></div><div class="field"><span class="field-head"><code class="fname">current.monthlyExpenses</code><span class="ftype">number</span></span><span class="fdesc">Total monthly expenses, as the household states them.</span></div><div class="field"><span class="field-head"><code class="fname">current.monthlyIncome</code><span class="ftype">number</span></span><span class="fdesc">Total monthly income, as the household states it.</span></div><div class="field"><span class="field-head"><code class="fname">current.size</code><span class="ftype">integer</span></span><span class="fdesc">The number of people who buy and prepare food together, as the household states it.</span></div><div class="field"><span class="field-head"><code class="fname">current.utilitiesIncludedInRent</code><span class="ftype">boolean</span></span><span class="fdesc">Whether the household says its utilities are included in the rent.</span></div><div class="field"><span class="field-head"><code class="fname">previous.expenses[]</code><span class="ftype">array</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.expenses[].amount</code><span class="ftype">number</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.expenses[].frequency</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.expenses[].type</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.incomes[]</code><span class="ftype">array</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.incomes[].id</code><span class="ftype">string</span></span><span class="fdesc">The income's key within the household.</span></div><div class="field"><span class="field-head"><code class="fname">previous.incomes[].amount</code><span class="ftype">number</span></span><span class="fdesc">The amount received each time it's paid, in dollars.</span></div><div class="field"><span class="field-head"><code class="fname">previous.incomes[].amountVaries</code><span class="ftype">boolean</span></span><span class="fdesc">Whether the amount changes from one payment to the next, as with irregular hours or tips.</span></div><div class="field"><span class="field-head"><code class="fname">previous.incomes[].frequency</code><span class="ftype">string</span></span><span class="fdesc">How often it's paid.</span></div><div class="field"><span class="field-head"><code class="fname">previous.incomes[].jobId</code><span class="ftype">string</span></span><span class="fdesc">The job it's paid for, when it's earned.</span></div><div class="field"><span class="field-head"><code class="fname">previous.incomes[].memberId</code><span class="ftype">string</span></span><span class="fdesc">The member who receives it.</span></div><div class="field"><span class="field-head"><code class="fname">previous.incomes[].paidInCash</code><span class="ftype">boolean</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.incomes[].source</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.jobs[]</code><span class="ftype">array</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.jobs[].id</code><span class="ftype">string</span></span><span class="fdesc">The job's key within the household.</span></div><div class="field"><span class="field-head"><code class="fname">previous.jobs[].employer</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.jobs[].memberId</code><span class="ftype">string</span></span><span class="fdesc">The member who holds the job.</span></div><div class="field"><span class="field-head"><code class="fname">previous.members[]</code><span class="ftype">array</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.members[].id</code><span class="ftype">string</span></span><span class="fdesc">The member's key within the household.</span></div><div class="field"><span class="field-head"><code class="fname">previous.members[].dateOfBirth</code><span class="ftype">string</span></span></div><div class="field"><span class="field-head"><code class="fname">previous.members[].isDisabled</code><span class="ftype">boolean</span></span><span class="fdesc">Whether the member is disabled.</span></div><div class="field"><span class="field-head"><code class="fname">previous.monthlyExpenses</code><span class="ftype">number</span></span><span class="fdesc">Total monthly expenses, as the household states them.</span></div><div class="field"><span class="field-head"><code class="fname">previous.monthlyIncome</code><span class="ftype">number</span></span><span class="fdesc">Total monthly income, as the household states it.</span></div><div class="field"><span class="field-head"><code class="fname">previous.size</code><span class="ftype">integer</span></span><span class="fdesc">The number of people who buy and prepare food together, as the household states it.</span></div><div class="field"><span class="field-head"><code class="fname">previous.utilitiesIncludedInRent</code><span class="ftype">boolean</span></span><span class="fdesc">Whether the household says its utilities are included in the rent.</span></div><div class="field"><span class="field-head"><code class="fname">programsAppliedFor[]</code><span class="ftype">array</span></span><span class="fdesc">The programs the household applied for.</span></div><div class="field"><span class="field-head"><code class="fname">verified[]</code><span class="ftype">array</span></span><span class="fdesc">What outside records show for this application.</span></div><div class="field"><span class="field-head"><code class="fname">verified[].amount</code><span class="ftype">number</span></span><span class="fdesc">Gross wages for the quarter, or gross pay on the stub.</span></div><div class="field"><span class="field-head"><code class="fname">verified[].frequency</code><span class="ftype">string</span></span><span class="fdesc">For a pay stub, how often the pay it shows is paid.</span></div><div class="field"><span class="field-head"><code class="fname">verified[].incomeId</code><span class="ftype">string</span></span><span class="fdesc">For a pay stub, the income it's for, by its key in the household.</span></div><div class="field"><span class="field-head"><code class="fname">verified[].kind</code><span class="ftype">string</span></span><span class="fdesc">Where the figure comes from: state wage records or IEVS, reported by quarter; or a pay stub the household provided and the worker verified.</span></div><div class="field"><span class="field-head"><code class="fname">verified[].memberId</code><span class="ftype">string</span></span><span class="fdesc">The member it's about, by their key in the household.</span></div><div class="field"><span class="field-head"><code class="fname">verified[].period</code><span class="ftype">string</span></span><span class="fdesc">For a wage record, the quarter it covers, as 2026-Q3; for a pay stub, the pay date.</span></div></div>
+    <div class="op-section"><h4 class="op-h">Outputs</h4><div class="field"><span class="field-head"><code class="fname">flagged.cashOrSelfEmploymentIncome</code><span class="ftype">any</span></span><span class="fdesc">The incomes behind risks.cashOrSelfEmploymentIncome. <a class="rules-view" href="#output-flagged.cashOrSelfEmploymentIncome">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">flagged.earnedIncomeVaries</code><span class="ftype">any</span></span><span class="fdesc">The incomes behind risks.earnedIncomeVaries. <a class="rules-view" href="#output-flagged.earnedIncomeVaries">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">flagged.incomeDiffersFromPayStub</code><span class="ftype">any</span></span><span class="fdesc">Each income behind inconsistencies.incomeDiffersFromPayStub, with what its verified pay stub shows — the corrected figure. <a class="rules-view" href="#output-flagged.incomeDiffersFromPayStub">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">inconsistencies.earnedIncomeWithoutJob</code><span class="ftype">boolean</span></span><span class="fdesc">Earned income is reported with no job behind it. <a class="rules-view" href="#output-inconsistencies.earnedIncomeWithoutJob">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">inconsistencies.householdSizeDiffersFromMembers</code><span class="ftype">boolean</span></span><span class="fdesc">The stated household size isn't the number of members reported. <a class="rules-view" href="#output-inconsistencies.householdSizeDiffersFromMembers">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">inconsistencies.incomeBelowExpenses</code><span class="ftype">boolean</span></span><span class="fdesc">The household's stated monthly income doesn't cover its stated monthly expenses. <a class="rules-view" href="#output-inconsistencies.incomeBelowExpenses">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">inconsistencies.incomeDiffersFromPayStub</code><span class="ftype">boolean</span></span><span class="fdesc">A reported income differs by more than the allowed difference, a month at a time, from its verified pay stub. <a class="rules-view" href="#output-inconsistencies.incomeDiffersFromPayStub">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">inconsistencies.jobWithoutEarnedIncome</code><span class="ftype">boolean</span></span><span class="fdesc">A member has a job with no earned income reported for it. <a class="rules-view" href="#output-inconsistencies.jobWithoutEarnedIncome">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">inconsistencies.utilitiesIncludedButBilled</code><span class="ftype">boolean</span></span><span class="fdesc">The household says utilities are included in the rent, but reports a utility bill. <a class="rules-view" href="#output-inconsistencies.utilitiesIncludedButBilled">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">inconsistencies.wagesDifferFromWageRecords</code><span class="ftype">boolean</span></span><span class="fdesc">A member's monthly wages in the wage records differ by more than the allowed difference from the total of their reported regular earned income, or they report none. <a class="rules-view" href="#output-inconsistencies.wagesDifferFromWageRecords">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">risks.cashOrSelfEmploymentIncome</code><span class="ftype">boolean</span></span><span class="fdesc">A member has self-employment income, or is paid in cash. <a class="rules-view" href="#output-risks.cashOrSelfEmploymentIncome">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">risks.childrenAndEarnersWithoutDependentCare</code><span class="ftype">boolean</span></span><span class="fdesc">There's a child young enough to need care and someone earning, and no dependent care is reported. <a class="rules-view" href="#output-risks.childrenAndEarnersWithoutDependentCare">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">risks.earnedIncomeVaries</code><span class="ftype">boolean</span></span><span class="fdesc">A member's wages change from one payment to the next, or come irregularly. <a class="rules-view" href="#output-risks.earnedIncomeVaries">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">risks.elderlyOrDisabledWithoutMedicalCosts</code><span class="ftype">boolean</span></span><span class="fdesc">A member is 60 or older, or disabled, and no medical costs are reported. <a class="rules-view" href="#output-risks.elderlyOrDisabledWithoutMedicalCosts">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">risks.householdChangedSincePrevious</code><span class="ftype">boolean</span></span><span class="fdesc">Someone has joined or left the household since the household on record. <a class="rules-view" href="#output-risks.householdChangedSincePrevious">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">risks.incomeChangedSincePrevious</code><span class="ftype">boolean</span></span><span class="fdesc">An income source is new, ended, or a different amount or frequency from the household on record. <a class="rules-view" href="#output-risks.incomeChangedSincePrevious">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">risks.multipleProgramsApplied</code><span class="ftype">boolean</span></span><span class="fdesc">The household applied for SNAP and another program, whose reporting rules differ. <a class="rules-view" href="#output-risks.multipleProgramsApplied">Show graph</a></span></div><div class="field"><span class="field-head"><code class="fname">risks.shelterCostsCarriedOver</code><span class="ftype">boolean</span></span><span class="fdesc">Rent or mortgage is exactly what the household on record had. <a class="rules-view" href="#output-risks.shelterCostsCarriedOver">Show graph</a></span></div></div>
   </div>
-    <p style="font-size:12px;color:#555;margin:0 0 6px;">The generated client can evaluate this ruleset itself, with no request to the service:</p>
+  <aside class="op-side">
+    <h3 class="try-h">Try it</h3>
+    <div id="rules-inputs"></div>
     <div class="try-code code-samples">
     <div class="tabs"><button type="button" data-lang="TypeScript" class="on">TypeScript</button><button type="button" class="copy">Copy</button></div>
-    <pre data-lang="TypeScript" data-sample="0">import { intake } from './generated'; // where you generated the client
-
-const result = intake.Rules.interviewFlags.evaluate({
-  &quot;asOf&quot;: &quot;2026-10-14&quot;,
-  &quot;programsAppliedFor&quot;: [
-    &quot;snap&quot;
-  ],
-  &quot;previous&quot;: {
-    &quot;size&quot;: 3,
-    &quot;utilitiesIncludedInRent&quot;: true,
-    &quot;monthlyIncome&quot;: 2400,
-    &quot;monthlyExpenses&quot;: 1500,
-    &quot;members&quot;: [
-      {
-        &quot;id&quot;: &quot;client&quot;,
-        &quot;dateOfBirth&quot;: &quot;1985-03-02&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;daughter&quot;,
-        &quot;dateOfBirth&quot;: &quot;2007-06-10&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;son&quot;,
-        &quot;dateOfBirth&quot;: &quot;2018-01-15&quot;,
-        &quot;isDisabled&quot;: false
-      }
-    ],
-    &quot;jobs&quot;: [
-      {
-        &quot;id&quot;: &quot;warehouse&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;employer&quot;: &quot;Northgate Distribution&quot;
-      }
-    ],
-    &quot;incomes&quot;: [
-      {
-        &quot;id&quot;: &quot;wages&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;jobId&quot;: &quot;warehouse&quot;,
-        &quot;source&quot;: &quot;earned&quot;,
-        &quot;amount&quot;: 1110,
-        &quot;frequency&quot;: &quot;biweekly&quot;,
-        &quot;paidInCash&quot;: false,
-        &quot;amountVaries&quot;: false
-      }
-    ],
-    &quot;expenses&quot;: [
-      {
-        &quot;type&quot;: &quot;rent&quot;,
-        &quot;amount&quot;: 1150,
-        &quot;frequency&quot;: &quot;monthly&quot;
-      }
-    ]
-  },
-  &quot;current&quot;: {
-    &quot;size&quot;: 3,
-    &quot;utilitiesIncludedInRent&quot;: true,
-    &quot;monthlyIncome&quot;: 2200,
-    &quot;monthlyExpenses&quot;: 2600,
-    &quot;members&quot;: [
-      {
-        &quot;id&quot;: &quot;client&quot;,
-        &quot;dateOfBirth&quot;: &quot;1985-03-02&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;daughter&quot;,
-        &quot;dateOfBirth&quot;: &quot;2007-06-10&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;son&quot;,
-        &quot;dateOfBirth&quot;: &quot;2018-01-15&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;mother&quot;,
-        &quot;dateOfBirth&quot;: &quot;1958-05-20&quot;,
-        &quot;isDisabled&quot;: false
-      }
-    ],
-    &quot;jobs&quot;: [
-      {
-        &quot;id&quot;: &quot;warehouse&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;employer&quot;: &quot;Northgate Distribution&quot;
-      }
-    ],
-    &quot;incomes&quot;: [
-      {
-        &quot;id&quot;: &quot;wages&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;jobId&quot;: &quot;warehouse&quot;,
-        &quot;source&quot;: &quot;earned&quot;,
-        &quot;amount&quot;: 510,
-        &quot;frequency&quot;: &quot;biweekly&quot;,
-        &quot;paidInCash&quot;: false,
-        &quot;amountVaries&quot;: true
-      },
-      {
-        &quot;id&quot;: &quot;cleaning&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;source&quot;: &quot;self_employment&quot;,
-        &quot;amount&quot;: 200,
-        &quot;frequency&quot;: &quot;irregular&quot;,
-        &quot;paidInCash&quot;: true,
-        &quot;amountVaries&quot;: true
-      },
-      {
-        &quot;id&quot;: &quot;ss&quot;,
-        &quot;memberId&quot;: &quot;mother&quot;,
-        &quot;source&quot;: &quot;unearned&quot;,
-        &quot;amount&quot;: 900,
-        &quot;frequency&quot;: &quot;monthly&quot;,
-        &quot;paidInCash&quot;: false,
-        &quot;amountVaries&quot;: false
-      }
-    ],
-    &quot;expenses&quot;: [
-      {
-        &quot;type&quot;: &quot;rent&quot;,
-        &quot;amount&quot;: 1400,
-        &quot;frequency&quot;: &quot;monthly&quot;
-      },
-      {
-        &quot;type&quot;: &quot;utilities&quot;,
-        &quot;amount&quot;: 128,
-        &quot;frequency&quot;: &quot;monthly&quot;
-      }
-    ]
-  },
-  &quot;verified&quot;: [
-    {
-      &quot;kind&quot;: &quot;wage_record&quot;,
-      &quot;memberId&quot;: &quot;client&quot;,
-      &quot;period&quot;: &quot;2026-Q3&quot;,
-      &quot;amount&quot;: 5400
-    },
-    {
-      &quot;kind&quot;: &quot;pay_stub&quot;,
-      &quot;memberId&quot;: &quot;client&quot;,
-      &quot;incomeId&quot;: &quot;wages&quot;,
-      &quot;period&quot;: &quot;2026-09-26&quot;,
-      &quot;amount&quot;: 840,
-      &quot;frequency&quot;: &quot;biweekly&quot;
-    }
-  ]
-});</pre>
+    <pre data-lang="TypeScript" data-sample="0"></pre>
   </div>
-    <textarea id="eval-inputs" hidden>{
-  &quot;asOf&quot;: &quot;2026-10-14&quot;,
-  &quot;programsAppliedFor&quot;: [
-    &quot;snap&quot;
-  ],
-  &quot;previous&quot;: {
-    &quot;size&quot;: 3,
-    &quot;utilitiesIncludedInRent&quot;: true,
-    &quot;monthlyIncome&quot;: 2400,
-    &quot;monthlyExpenses&quot;: 1500,
-    &quot;members&quot;: [
-      {
-        &quot;id&quot;: &quot;client&quot;,
-        &quot;dateOfBirth&quot;: &quot;1985-03-02&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;daughter&quot;,
-        &quot;dateOfBirth&quot;: &quot;2007-06-10&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;son&quot;,
-        &quot;dateOfBirth&quot;: &quot;2018-01-15&quot;,
-        &quot;isDisabled&quot;: false
-      }
-    ],
-    &quot;jobs&quot;: [
-      {
-        &quot;id&quot;: &quot;warehouse&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;employer&quot;: &quot;Northgate Distribution&quot;
-      }
-    ],
-    &quot;incomes&quot;: [
-      {
-        &quot;id&quot;: &quot;wages&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;jobId&quot;: &quot;warehouse&quot;,
-        &quot;source&quot;: &quot;earned&quot;,
-        &quot;amount&quot;: 1110,
-        &quot;frequency&quot;: &quot;biweekly&quot;,
-        &quot;paidInCash&quot;: false,
-        &quot;amountVaries&quot;: false
-      }
-    ],
-    &quot;expenses&quot;: [
-      {
-        &quot;type&quot;: &quot;rent&quot;,
-        &quot;amount&quot;: 1150,
-        &quot;frequency&quot;: &quot;monthly&quot;
-      }
-    ]
-  },
-  &quot;current&quot;: {
-    &quot;size&quot;: 3,
-    &quot;utilitiesIncludedInRent&quot;: true,
-    &quot;monthlyIncome&quot;: 2200,
-    &quot;monthlyExpenses&quot;: 2600,
-    &quot;members&quot;: [
-      {
-        &quot;id&quot;: &quot;client&quot;,
-        &quot;dateOfBirth&quot;: &quot;1985-03-02&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;daughter&quot;,
-        &quot;dateOfBirth&quot;: &quot;2007-06-10&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;son&quot;,
-        &quot;dateOfBirth&quot;: &quot;2018-01-15&quot;,
-        &quot;isDisabled&quot;: false
-      },
-      {
-        &quot;id&quot;: &quot;mother&quot;,
-        &quot;dateOfBirth&quot;: &quot;1958-05-20&quot;,
-        &quot;isDisabled&quot;: false
-      }
-    ],
-    &quot;jobs&quot;: [
-      {
-        &quot;id&quot;: &quot;warehouse&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;employer&quot;: &quot;Northgate Distribution&quot;
-      }
-    ],
-    &quot;incomes&quot;: [
-      {
-        &quot;id&quot;: &quot;wages&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;jobId&quot;: &quot;warehouse&quot;,
-        &quot;source&quot;: &quot;earned&quot;,
-        &quot;amount&quot;: 510,
-        &quot;frequency&quot;: &quot;biweekly&quot;,
-        &quot;paidInCash&quot;: false,
-        &quot;amountVaries&quot;: true
-      },
-      {
-        &quot;id&quot;: &quot;cleaning&quot;,
-        &quot;memberId&quot;: &quot;client&quot;,
-        &quot;source&quot;: &quot;self_employment&quot;,
-        &quot;amount&quot;: 200,
-        &quot;frequency&quot;: &quot;irregular&quot;,
-        &quot;paidInCash&quot;: true,
-        &quot;amountVaries&quot;: true
-      },
-      {
-        &quot;id&quot;: &quot;ss&quot;,
-        &quot;memberId&quot;: &quot;mother&quot;,
-        &quot;source&quot;: &quot;unearned&quot;,
-        &quot;amount&quot;: 900,
-        &quot;frequency&quot;: &quot;monthly&quot;,
-        &quot;paidInCash&quot;: false,
-        &quot;amountVaries&quot;: false
-      }
-    ],
-    &quot;expenses&quot;: [
-      {
-        &quot;type&quot;: &quot;rent&quot;,
-        &quot;amount&quot;: 1400,
-        &quot;frequency&quot;: &quot;monthly&quot;
-      },
-      {
-        &quot;type&quot;: &quot;utilities&quot;,
-        &quot;amount&quot;: 128,
-        &quot;frequency&quot;: &quot;monthly&quot;
-      }
-    ]
-  },
-  &quot;verified&quot;: [
-    {
-      &quot;kind&quot;: &quot;wage_record&quot;,
-      &quot;memberId&quot;: &quot;client&quot;,
-      &quot;period&quot;: &quot;2026-Q3&quot;,
-      &quot;amount&quot;: 5400
-    },
-    {
-      &quot;kind&quot;: &quot;pay_stub&quot;,
-      &quot;memberId&quot;: &quot;client&quot;,
-      &quot;incomeId&quot;: &quot;wages&quot;,
-      &quot;period&quot;: &quot;2026-09-26&quot;,
-      &quot;amount&quot;: 840,
-      &quot;frequency&quot;: &quot;biweekly&quot;
-    }
-  ]
-}</textarea>
-  </div>
-
-  <div style="padding:16px;">
-    <div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:8px;">Outputs</div>
-    <div id="eval-errors" style="margin-bottom:6px;font-size:10px;color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
-    <div id="eval-results-body" style="font-family:var(--font-mono);font-size:10.5px;color:#9ca3af;">Evaluating…</div>
-  </div>
-
-</div>
+    <div class="op-section"><h4 class="op-h">Result</h4>
+      <div id="eval-errors" style="margin-bottom:6px;font-size:var(--code-sm);color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
+      <div id="eval-results-body" style="font-family:var(--font-mono);font-size:var(--code-sm);color:#9ca3af;">Evaluating…</div>
+    </div>
+  </aside>
+</div></div>
 
 <script>
 const GRAPH = {"$schema":"https://contracts.codeforamerica.org/core/schemas/graph-schema.yaml","formatVersion":"1.0","domain":"intake","ruleset":"interviewFlags","outputs":["flagged.earnedIncomeVaries","flagged.cashOrSelfEmploymentIncome","flagged.incomeDiffersFromPayStub","risks.earnedIncomeVaries","risks.cashOrSelfEmploymentIncome","risks.incomeChangedSincePrevious","risks.householdChangedSincePrevious","risks.shelterCostsCarriedOver","risks.elderlyOrDisabledWithoutMedicalCosts","risks.childrenAndEarnersWithoutDependentCare","risks.multipleProgramsApplied","inconsistencies.incomeBelowExpenses","inconsistencies.wagesDifferFromWageRecords","inconsistencies.incomeDiffersFromPayStub","inconsistencies.householdSizeDiffersFromMembers","inconsistencies.jobWithoutEarnedIncome","inconsistencies.earnedIncomeWithoutJob","inconsistencies.utilitiesIncludedButBilled"],"inputs":{"$.current.size":{"type":"integer","description":"The number of people who buy and prepare food together, as the household states it."},"$.current.utilitiesIncludedInRent":{"type":"boolean","description":"Whether the household says its utilities are included in the rent."},"$.current.monthlyIncome":{"type":"number","description":"Total monthly income, as the household states it."},"$.current.monthlyExpenses":{"type":"number","description":"Total monthly expenses, as the household states them."},"$.current.members[]":{"type":"array"},"$.current.members[].id":{"type":"string","description":"The member's key within the household."},"$.current.members[].dateOfBirth":{"type":"string","format":"date"},"$.current.members[].isDisabled":{"type":"boolean","description":"Whether the member is disabled."},"$.current.jobs[]":{"type":"array"},"$.current.jobs[].id":{"type":"string","description":"The job's key within the household."},"$.current.jobs[].memberId":{"type":"string","description":"The member who holds the job."},"$.current.jobs[].employer":{"type":"string"},"$.current.incomes[]":{"type":"array"},"$.current.incomes[].id":{"type":"string","description":"The income's key within the household."},"$.current.incomes[].memberId":{"type":"string","description":"The member who receives it."},"$.current.incomes[].jobId":{"type":"string","description":"The job it's paid for, when it's earned."},"$.current.incomes[].source":{"type":"string","enum":["earned","self_employment","unearned"]},"$.current.incomes[].amount":{"type":"number","description":"The amount received each time it's paid, in dollars."},"$.current.incomes[].frequency":{"type":"string","description":"How often it's paid.","enum":["weekly","biweekly","semimonthly","monthly","irregular"]},"$.current.incomes[].paidInCash":{"type":"boolean"},"$.current.incomes[].amountVaries":{"type":"boolean","description":"Whether the amount changes from one payment to the next, as with irregular hours or tips."},"$.current.expenses[]":{"type":"array"},"$.current.expenses[].type":{"type":"string","enum":["rent","mortgage","utilities","dependent_care","medical","child_support"]},"$.current.expenses[].amount":{"type":"number"},"$.current.expenses[].frequency":{"type":"string","enum":["weekly","biweekly","semimonthly","monthly"]},"$.previous.size":{"type":"integer","description":"The number of people who buy and prepare food together, as the household states it."},"$.previous.utilitiesIncludedInRent":{"type":"boolean","description":"Whether the household says its utilities are included in the rent."},"$.previous.monthlyIncome":{"type":"number","description":"Total monthly income, as the household states it."},"$.previous.monthlyExpenses":{"type":"number","description":"Total monthly expenses, as the household states them."},"$.previous.members[]":{"type":"array"},"$.previous.members[].id":{"type":"string","description":"The member's key within the household."},"$.previous.members[].dateOfBirth":{"type":"string","format":"date"},"$.previous.members[].isDisabled":{"type":"boolean","description":"Whether the member is disabled."},"$.previous.jobs[]":{"type":"array"},"$.previous.jobs[].id":{"type":"string","description":"The job's key within the household."},"$.previous.jobs[].memberId":{"type":"string","description":"The member who holds the job."},"$.previous.jobs[].employer":{"type":"string"},"$.previous.incomes[]":{"type":"array"},"$.previous.incomes[].id":{"type":"string","description":"The income's key within the household."},"$.previous.incomes[].memberId":{"type":"string","description":"The member who receives it."},"$.previous.incomes[].jobId":{"type":"string","description":"The job it's paid for, when it's earned."},"$.previous.incomes[].source":{"type":"string","enum":["earned","self_employment","unearned"]},"$.previous.incomes[].amount":{"type":"number","description":"The amount received each time it's paid, in dollars."},"$.previous.incomes[].frequency":{"type":"string","description":"How often it's paid.","enum":["weekly","biweekly","semimonthly","monthly","irregular"]},"$.previous.incomes[].paidInCash":{"type":"boolean"},"$.previous.incomes[].amountVaries":{"type":"boolean","description":"Whether the amount changes from one payment to the next, as with irregular hours or tips."},"$.previous.expenses[]":{"type":"array"},"$.previous.expenses[].type":{"type":"string","enum":["rent","mortgage","utilities","dependent_care","medical","child_support"]},"$.previous.expenses[].amount":{"type":"number"},"$.previous.expenses[].frequency":{"type":"string","enum":["weekly","biweekly","semimonthly","monthly"]},"$.verified[]":{"type":"array","description":"What outside records show for this application."},"$.verified[].kind":{"type":"string","description":"Where the figure comes from: state wage records or IEVS, reported by quarter; or a pay stub the household provided and the worker verified.\n","enum":["wage_record","pay_stub"]},"$.verified[].memberId":{"type":"string","description":"The member it's about, by their key in the household."},"$.verified[].incomeId":{"type":"string","description":"For a pay stub, the income it's for, by its key in the household."},"$.verified[].period":{"type":"string","description":"For a wage record, the quarter it covers, as 2026-Q3; for a pay stub, the pay date."},"$.verified[].amount":{"type":"number","description":"Gross wages for the quarter, or gross pay on the stub."},"$.verified[].frequency":{"type":"string","description":"For a pay stub, how often the pay it shows is paid.","enum":["weekly","biweekly","semimonthly","monthly"]},"$.asOf":{"type":"string","description":"The date ages are measured from — the interview date.","format":"date"},"$.programsAppliedFor[]":{"type":"array","description":"The programs the household applied for."}},"constants":{"weeklyToMonthly":{"value":4.3,"description":"What weekly pay is multiplied by for a month. SNAP allows 4.3, or the exact 52 ÷ 12 (7 CFR § 273.10(c)(2))."},"biweeklyToMonthly":{"value":2.15,"description":"What pay every two weeks is multiplied by for a month. SNAP allows 2.15, or the exact 26 ÷ 12 (7 CFR § 273.10(c)(2))."},"differenceAllowed":{"value":0.1,"description":"How far apart two amounts can be, as a fraction, before they count as different."},"childCareAgeUnder":{"value":13,"type":"integer","description":"The age under which a child is taken to need care while the adults work."}},"facts":{"monthlyFactor":{"expression":"{'weekly': constants.weeklyToMonthly, 'biweekly': constants.biweeklyToMonthly,\n 'semimonthly': 2.0, 'monthly': 1.0, 'irregular': 1.0}\n","description":"What one payment is multiplied by for a month's worth, by how often it's paid. Irregular income is taken as the household's monthly figure.\n"},"hasElderlyOrDisabledMember":{"expression":"current.members.exists(m, (has(m.isDisabled) && m.isDisabled)\n  || asOf.getFullYear() - m.dateOfBirth.getFullYear()\n     - ((asOf.getMonth() < m.dateOfBirth.getMonth()\n         || (asOf.getMonth() == m.dateOfBirth.getMonth() && asOf.getDate() < m.dateOfBirth.getDate())) ? 1 : 0)\n     >= 60)\n","type":"boolean","description":"A member is disabled, or 60 or older on the interview date."},"hasChild":{"expression":"current.members.exists(m,\n  asOf.getFullYear() - m.dateOfBirth.getFullYear()\n  - ((asOf.getMonth() < m.dateOfBirth.getMonth()\n      || (asOf.getMonth() == m.dateOfBirth.getMonth() && asOf.getDate() < m.dateOfBirth.getDate())) ? 1 : 0)\n  < constants.childCareAgeUnder)\n","type":"boolean","description":"A member is younger than the age a child is taken to need care, on the interview date."},"risks.earnedIncomeVaries":{"expression":"current.incomes.exists(i, i.source == 'earned' && ((has(i.amountVaries) && i.amountVaries) || i.frequency == 'irregular'))","type":"boolean","description":"A member's wages change from one payment to the next, or come irregularly."},"risks.cashOrSelfEmploymentIncome":{"expression":"current.incomes.exists(i, i.source == 'self_employment' || (has(i.paidInCash) && i.paidInCash))","type":"boolean","description":"A member has self-employment income, or is paid in cash."},"risks.incomeChangedSincePrevious":{"expression":"current.incomes.exists(i, !previous.incomes.exists(p,\n  p.memberId == i.memberId && p.source == i.source && p.amount == i.amount && p.frequency == i.frequency))\n|| previous.incomes.exists(p, !current.incomes.exists(i, i.memberId == p.memberId && i.source == p.source))\n","type":"boolean","description":"An income source is new, ended, or a different amount or frequency from the household on record."},"risks.householdChangedSincePrevious":{"expression":"current.members.exists(m, !previous.members.exists(p, p.id == m.id)) || previous.members.exists(p, !current.members.exists(m, m.id == p.id))\n","type":"boolean","description":"Someone has joined or left the household since the household on record."},"risks.shelterCostsCarriedOver":{"expression":"current.expenses.exists(e, e.type in ['rent', 'mortgage']\n  && previous.expenses.exists(p, p.type == e.type && p.amount == e.amount && p.frequency == e.frequency))\n","type":"boolean","description":"Rent or mortgage is exactly what the household on record had."},"risks.elderlyOrDisabledWithoutMedicalCosts":{"expression":"hasElderlyOrDisabledMember && !current.expenses.exists(e, e.type == 'medical')","type":"boolean","description":"A member is 60 or older, or disabled, and no medical costs are reported."},"risks.childrenAndEarnersWithoutDependentCare":{"expression":"hasChild && current.incomes.exists(i, i.source in ['earned', 'self_employment']) && !current.expenses.exists(e, e.type == 'dependent_care')\n","type":"boolean","description":"There's a child young enough to need care and someone earning, and no dependent care is reported."},"risks.multipleProgramsApplied":{"expression":"'snap' in programsAppliedFor && programsAppliedFor.exists(p, p != 'snap')","type":"boolean","description":"The household applied for SNAP and another program, whose reporting rules differ."},"inconsistencies.incomeBelowExpenses":{"expression":"current.monthlyIncome < current.monthlyExpenses","type":"boolean","description":"The household's stated monthly income doesn't cover its stated monthly expenses."},"inconsistencies.wagesDifferFromWageRecords":{"expression":"verified.exists(v, v.kind == 'wage_record' && !(\n  current.incomes.filter(i, i.memberId == v.memberId && i.source == 'earned' && i.frequency != 'irregular')\n    .map(i, i.amount * monthlyFactor[i.frequency]).sum() >= v.amount / 3.0 * (1.0 - constants.differenceAllowed)\n  && current.incomes.filter(i, i.memberId == v.memberId && i.source == 'earned' && i.frequency != 'irregular')\n    .map(i, i.amount * monthlyFactor[i.frequency]).sum() <= v.amount / 3.0 * (1.0 + constants.differenceAllowed)))\n","type":"boolean","description":"A member's monthly wages in the wage records differ by more than the allowed difference from the total of their reported regular earned income, or they report none.\n"},"inconsistencies.incomeDiffersFromPayStub":{"expression":"verified.exists(v, v.kind == 'pay_stub' && has(v.incomeId) && has(v.frequency)\n  && current.incomes.exists(i, i.id == v.incomeId && i.frequency != 'irregular'\n    && (i.amount * monthlyFactor[i.frequency] < v.amount * monthlyFactor[v.frequency] * (1.0 - constants.differenceAllowed)\n        || i.amount * monthlyFactor[i.frequency] > v.amount * monthlyFactor[v.frequency] * (1.0 + constants.differenceAllowed))))\n","type":"boolean","description":"A reported income differs by more than the allowed difference, a month at a time, from its verified pay stub."},"inconsistencies.householdSizeDiffersFromMembers":{"expression":"current.size != size(current.members)","type":"boolean","description":"The stated household size isn't the number of members reported."},"inconsistencies.jobWithoutEarnedIncome":{"expression":"current.jobs.exists(j, !current.incomes.exists(i, has(i.jobId) && i.jobId == j.id))","type":"boolean","description":"A member has a job with no earned income reported for it."},"inconsistencies.earnedIncomeWithoutJob":{"expression":"current.incomes.exists(i, i.source == 'earned'\n  && !(has(i.jobId) && current.jobs.exists(j, j.id == i.jobId)))\n","type":"boolean","description":"Earned income is reported with no job behind it."},"inconsistencies.utilitiesIncludedButBilled":{"expression":"current.utilitiesIncludedInRent && current.expenses.exists(e, e.type == 'utilities')","type":"boolean","description":"The household says utilities are included in the rent, but reports a utility bill."},"flagged.earnedIncomeVaries":{"expression":"current.incomes.filter(i, i.source == 'earned'\n  && ((has(i.amountVaries) && i.amountVaries) || i.frequency == 'irregular')).map(i, i.id)\n","description":"The incomes behind risks.earnedIncomeVaries."},"flagged.cashOrSelfEmploymentIncome":{"expression":"current.incomes.filter(i, i.source == 'self_employment' || (has(i.paidInCash) && i.paidInCash)).map(i, i.id)\n","description":"The incomes behind risks.cashOrSelfEmploymentIncome."},"flagged.incomeDiffersFromPayStub":{"expression":"verified.filter(v, v.kind == 'pay_stub' && has(v.incomeId) && has(v.frequency)\n  && current.incomes.exists(i, i.id == v.incomeId && i.frequency != 'irregular'\n    && (i.amount * monthlyFactor[i.frequency] < v.amount * monthlyFactor[v.frequency] * (1.0 - constants.differenceAllowed)\n        || i.amount * monthlyFactor[i.frequency] > v.amount * monthlyFactor[v.frequency] * (1.0 + constants.differenceAllowed))))\n.map(v, {'id': v.incomeId, 'amount': v.amount, 'frequency': v.frequency})\n","description":"Each income behind inconsistencies.incomeDiffersFromPayStub, with what its verified pay stub shows — the corrected figure.\n"}},"dependencies":{"hasElderlyOrDisabledMember":["$.current.members[]","$.asOf"],"hasChild":["$.current.members[]","$.asOf"],"risks.earnedIncomeVaries":["$.current.incomes[]"],"risks.cashOrSelfEmploymentIncome":["$.current.incomes[]"],"risks.incomeChangedSincePrevious":["$.current.incomes[]","$.previous.incomes[]"],"risks.householdChangedSincePrevious":["$.current.members[]","$.previous.members[]"],"risks.shelterCostsCarriedOver":["$.current.expenses[]","$.previous.expenses[]"],"risks.elderlyOrDisabledWithoutMedicalCosts":["$.current.expenses[]","hasElderlyOrDisabledMember"],"risks.childrenAndEarnersWithoutDependentCare":["$.current.incomes[]","$.current.expenses[]","hasChild"],"risks.multipleProgramsApplied":["$.programsAppliedFor[]"],"inconsistencies.incomeBelowExpenses":["$.current.monthlyIncome","$.current.monthlyExpenses"],"inconsistencies.wagesDifferFromWageRecords":["$.current.incomes[]","$.verified[]","monthlyFactor"],"inconsistencies.incomeDiffersFromPayStub":["$.current.incomes[]","$.verified[]","monthlyFactor"],"inconsistencies.householdSizeDiffersFromMembers":["$.current.size","$.current.members[]"],"inconsistencies.jobWithoutEarnedIncome":["$.current.jobs[]","$.current.incomes[]"],"inconsistencies.earnedIncomeWithoutJob":["$.current.jobs[]","$.current.incomes[]"],"inconsistencies.utilitiesIncludedButBilled":["$.current.utilitiesIncludedInRent","$.current.expenses[]"],"flagged.earnedIncomeVaries":["$.current.incomes[]"],"flagged.cashOrSelfEmploymentIncome":["$.current.incomes[]"],"flagged.incomeDiffersFromPayStub":["$.current.incomes[]","$.verified[]","monthlyFactor"]}};
@@ -663,81 +432,82 @@ function graphEdgePath(from, to, pos, widths) {
 }
 const ANNOTATIONS = {"risks.earnedIncomeVaries":{"reason":"Earned income is the largest source of payment errors, and wages that change month to month are the hardest to get right: a single pay stub doesn't show what a month of irregular hours or tips comes to.\n","policies":["snap-earned-income","snap-income-verification"],"patterns":["ruleset-output-fact"],"probeQuestions":["How many hours have you worked each week over the last month?","Do you get tips? About how much in a typical week?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"},{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"risks.cashOrSelfEmploymentIncome":{"reason":"Cash, gig and self-employment income often isn't on the application at all, and isn't asked about unless someone asks specifically.\n","policies":["snap-earned-income"],"patterns":["ruleset-output-fact"],"probeQuestions":["Does anyone in the household do any work for cash, side jobs, or gig work?","About how much did that bring in over the last 30 days?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"},{"title":"FRAC: A Backgrounder on SNAP Quality Control, Payment Error Rates, and Cost-Sharing","url":"https://frac.org/blog/a-backgrounder-on-snap-quality-control-payment-error-rates-and-cost-sharing"}]},"risks.incomeChangedSincePrevious":{"reason":"Income that's changed since the household on record — a job gained or lost, a raise, hours cut — is a leading cause of both overpayments and underpayments when it isn't reported. On a new application, that's since the application was filed.\n","policies":["snap-reporting-changes","snap-recertification"],"patterns":["ruleset-output-fact"],"probeQuestions":["Has anyone started or stopped a job since your last renewal?","Has anyone's pay or hours changed?"],"sources":[{"title":"FRAC: A Backgrounder on SNAP Quality Control, Payment Error Rates, and Cost-Sharing","url":"https://frac.org/blog/a-backgrounder-on-snap-quality-control-payment-error-rates-and-cost-sharing"},{"title":"FNS SNAP Recertification Toolkit (June 2018)","url":"https://www.fna.usda.gov/snap/recertification-toolkit"}]},"risks.householdChangedSincePrevious":{"reason":"Who lives in the household and buys food together decides whose income counts. Changes are often unreported, and often not asked about at recertification.\n","policies":["snap-household-composition","snap-reporting-changes"],"patterns":["ruleset-output-fact"],"probeQuestions":["Has anyone moved in or out since your last renewal?","Does everyone who lives with you buy and prepare food together?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"},{"title":"FNS SNAP Recertification Toolkit (June 2018)","url":"https://www.fna.usda.gov/snap/recertification-toolkit"}]},"risks.shelterCostsCarriedOver":{"reason":"Shelter costs carried forward from the last certification without being asked about can be out of date in either direction: a move or a rent increase that's missed.\n","policies":["snap-shelter-utility-deductions","snap-recertification"],"patterns":["ruleset-output-fact"],"probeQuestions":["Is your rent or mortgage still the same amount?","Have you moved since your last renewal?"],"sources":[{"title":"FNS SNAP Recertification Toolkit (June 2018)","url":"https://www.fna.usda.gov/snap/recertification-toolkit"},{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"risks.elderlyOrDisabledWithoutMedicalCosts":{"reason":"A member 60 or older, or disabled, may deduct medical costs. Missed deductions are among the most common fixable errors, and lead to underpayments.\n","policies":["snap-elderly-disabled-deductions"],"patterns":["ruleset-output-fact"],"probeQuestions":["Does [member] pay for any doctor visits, prescriptions, or medical supplies?","About how much a month?"],"sources":[{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"},{"title":"FRAC: A Backgrounder on SNAP Quality Control, Payment Error Rates, and Cost-Sharing","url":"https://frac.org/blog/a-backgrounder-on-snap-quality-control-payment-error-rates-and-cost-sharing"}]},"risks.childrenAndEarnersWithoutDependentCare":{"reason":"Care for a child so a household member can work is deductible. When it's new it often isn't asked about, which leads to an underpayment.\n","policies":["snap-dependent-care-deduction"],"patterns":["ruleset-output-fact"],"probeQuestions":["Does anyone look after the children while you work or go to school?","Do you pay for that care?"],"sources":[{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"risks.multipleProgramsApplied":{"reason":"Households on several programs face reporting rules that differ between them, which makes it harder to keep each program's information right.\n","patterns":["ruleset-output-fact"],"probeQuestions":["Have you reported this change to [other program] as well?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"}]},"inconsistencies.incomeBelowExpenses":{"reason":"When reported income doesn't cover reported expenses, something the application doesn't show is paying the difference: unreported income, or help from outside the household. FNS-1104 makes it a probe.\n","policies":["snap-interview-toolkit"],"patterns":["ruleset-output-fact"],"probeQuestions":["Your expenses are more than your income. How does the household make up the difference?","Does anyone help with bills — family, friends, or community organizations?"],"sources":[{"title":"FNS State SNAP Interview Toolkit (FNS-1104, revised June 2025)","url":"https://www.fna.usda.gov/snap/state/interview-toolkit"}]},"inconsistencies.wagesDifferFromWageRecords":{"reason":"Income an agency's data systems show but nobody confirms is an error the agency could have caught. A difference from the wage records needs explaining before it's resolved either way.\n","policies":["snap-income-verification"],"patterns":["ruleset-output-fact"],"probeQuestions":["The state's records show [amount] in wages for [member]. Does that sound right?","Did [member] have another job, or more hours, during that time?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"},{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"inconsistencies.incomeDiffersFromPayStub":{"reason":"A recorded amount that doesn't match its pay stubs usually means a pay frequency was converted wrongly — weekly, every two weeks, and twice a month are easy to confuse.\n","policies":["snap-income-verification","snap-earned-income"],"patterns":["ruleset-output-fact"],"probeQuestions":["How often is [member] paid — every week, every two weeks, or twice a month?"],"sources":[{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]},"inconsistencies.householdSizeDiffersFromMembers":{"reason":"The household's size decides its benefit. A size that doesn't match the members listed means someone is missing or counted who shouldn't be.\n","policies":["snap-household-composition"],"patterns":["ruleset-output-fact"],"probeQuestions":["Who lives with you and buys and prepares food with you?"],"sources":[{"title":"GAO-05-245: Food Stamp Program — States Have Made Progress Reducing Payment Errors","url":"https://www.gao.gov/assets/a246247.html"}]},"inconsistencies.jobWithoutEarnedIncome":{"reason":"A job with no income recorded is information that arrived but wasn't applied — the most common kind of agency error.\n","policies":["snap-earned-income"],"patterns":["ruleset-output-fact"],"probeQuestions":["Is [member] still working at [job]? How much are they paid?"],"sources":[{"title":"APHSA: Payment Error Rates — Understanding What They Are and How to Support SNAP Agencies in Reducing Them","url":"https://aphsa.org/resources/payment-error-rates-understanding-what-they-are-and-how-to-support-snap-agencies-in-reducing-them/"}]},"inconsistencies.earnedIncomeWithoutJob":{"reason":"Earned income with no job behind it can't be verified or updated when the job changes, and is often a job that ended but wasn't closed out.\n","policies":["snap-earned-income"],"patterns":["ruleset-output-fact"],"probeQuestions":["Where does [member] work? Are they still working there?"],"sources":[{"title":"APHSA: Payment Error Rates — Understanding What They Are and How to Support SNAP Agencies in Reducing Them","url":"https://aphsa.org/resources/payment-error-rates-understanding-what-they-are-and-how-to-support-snap-agencies-in-reducing-them/"}]},"inconsistencies.utilitiesIncludedButBilled":{"reason":"A household that pays a utility bill isn't one whose utilities are all included in the rent, and which it is decides whether a utility allowance applies. What counts as a utility deduction is a common misapplication of policy.\n","policies":["snap-shelter-utility-deductions"],"patterns":["ruleset-output-fact"],"probeQuestions":["Do you pay any utility bills yourself, like electric or gas, or are they all included in the rent?"],"sources":[{"title":"NGA: SNAP Payment Accuracy — Strategies for Reducing Payment Error Rates","url":"https://www.nga.org/updates/snap-payment-accuracy-strategies-for-reducing-payment-error-rate/"}]}};
 const REGISTRIES = {"policies":{"snap-application-acceptance":{"citation":"7 CFR § 273.2(c)","description":"SNAP application acceptance requirements — agencies must accept applications on the day of initial contact and must not discourage or delay submission.\n"},"snap-right-to-apply":{"citation":"7 CFR § 273.2(a)","description":"SNAP right-to-apply — any household wishing to participate must be allowed to file an application, and the filing date establishes the benefit month.\n"},"snap-processing-clock":{"citation":"7 CFR § 273.2(g)","description":"SNAP application processing standards — 30-day processing clock from date of filing; expedited service within 7 days for qualifying households.\n"},"medicaid-processing-clock":{"citation":"42 CFR § 435.912","description":"Medicaid application processing standards — 45-day processing clock for most applicants; 90 days for disability-based applicants.\n"},"snap-notice-of-action":{"citation":"7 CFR § 273.13","description":"SNAP notice of adverse action — agencies must provide timely and adequate written notice before reducing, suspending, or terminating benefits.\n"},"snap-notice-of-eligibility":{"citation":"7 CFR § 273.10(g)","description":"SNAP notice of eligibility determination — written notice of approval or denial with reason, rights, and certification period.\n"},"medicaid-notice-of-eligibility":{"citation":"42 CFR § 435.917","description":"Medicaid notice of eligibility determination — written notice of approval or denial with reason, appeal rights, and effective date.\n"},"snap-fair-hearing-rights":{"citation":"7 CFR § 273.15","description":"SNAP fair hearing rights — households have the right to request a fair hearing within 90 days of any adverse action notice.\n"},"snap-interview-toolkit":{"citation":"FNS-1104 (March 2023, revised June 2025)","description":"FNS SNAP Interview Toolkit — six essential interview functions, probe triggers for inconsistency flags, verification requirements, and interview conclusion standards.\n"},"snap-general-work-requirement":{"citation":"7 CFR § 273.7","description":"SNAP general work requirements — able-bodied adults aged 16–59 must register for work, accept suitable employment, and participate in assigned employment and training programs. Exemptions include physical/mental incapacity, caregiving, school enrollment, and participation in other programs.\n"},"snap-abawd-work-requirement":{"citation":"7 CFR § 273.24","description":"SNAP able-bodied adults without dependents (ABAWD) work requirement — individuals aged 18–54 without dependents are limited to 3 months of benefits in any 36-month period unless they meet work, exemption, or waiver criteria.\n"},"snap-student-eligibility":{"citation":"7 CFR § 273.5","description":"SNAP eligibility rules for students enrolled at least half-time in higher education — generally ineligible unless they meet one of the statutory exceptions (employment, work-study, dependent care, TANF participation, etc.).\n"},"snap-expedited-processing":{"citation":"7 CFR § 273.2(i)","description":"SNAP expedited service — households with gross monthly income below $150 and liquid resources below $100 (or migrant/seasonal farmworkers) must receive benefits within 7 days of application.\n"},"snap-expedited-screening":{"citation":"7 CFR § 273.2(i)(1)","description":"SNAP expedited screening criteria — agencies must screen all applications on the day of receipt and identify households entitled to expedited service.\n"},"qualified-alien-eligibility":{"citation":"7 CFR § 273.4","description":"SNAP eligibility for non-citizens — only qualified aliens are eligible; status categories include LPRs, refugees, asylees, and other federally defined categories with varying waiting periods.\n"},"prwora-sponsor-deeming":{"citation":"8 U.S.C. § 1631","description":"PRWORA sponsor income deeming — income and resources of a sponsor who signed an I-864 Affidavit of Support on or after December 19, 1997 are deemed available to the sponsored non-citizen for SNAP purposes.\n"},"snap-household-composition":{"citation":"7 CFR § 273.1","description":"SNAP household composition rules — defines who must be included in a SNAP household, including mandatory household members, separate household rules, and treatment of boarders, roommates, and institutionalized individuals.\n"},"snap-income-verification":{"citation":"7 CFR § 273.2(f)","description":"SNAP income verification requirements — agencies must verify earned and unearned income at application and recertification, including acceptable documentary evidence and collateral contact standards.\n"},"snap-elderly-disabled-deductions":{"citation":"7 CFR § 273.9(d)","description":"SNAP deductions for elderly and disabled households — households with an elderly or disabled member may claim excess medical expense deductions and are exempt from the gross income test.\n"},"snap-earned-income":{"citation":"7 CFR § 273.9(b)(1)","description":"SNAP earned income — wages, salaries and self-employment income are counted in determining eligibility and benefits.\n"},"snap-dependent-care-deduction":{"citation":"7 CFR § 273.9(d)(4)","description":"SNAP dependent care deduction — care for a child or other dependent, needed so a household member can work, look for work, or attend training or school.\n"},"snap-shelter-utility-deductions":{"citation":"7 CFR § 273.9(d)(6)","description":"SNAP shelter and utility deductions — the excess shelter deduction, and the standard utility allowances for households that pay utility costs separately from rent.\n"},"snap-reporting-changes":{"citation":"7 CFR § 273.12","description":"SNAP reporting requirements — the changes a household must report between certifications, and how the agency acts on them.\n"},"snap-recertification":{"citation":"7 CFR § 273.14","description":"SNAP recertification — the interview, verification and determination a household goes through before its certification period ends.\n"},"snap-benefit-calculation":{"citation":"7 CFR § 273.10","description":"SNAP benefit calculation — net monthly income is used to determine benefit allotment; benefit equals 30% of net income subtracted from the maximum allotment for household size.\n"},"chip-age-eligibility":{"citation":"42 CFR § 457.310","description":"CHIP age eligibility — states must define an upper age limit for CHIP eligibility (up to age 19), and may extend coverage to unborn children and former foster youth up to age 26 under state plan options.\n"},"medicaid-caretaker-relative":{"citation":"42 CFR § 435.110","description":"Medicaid caretaker relative eligibility — states must provide Medicaid to caretaker relatives of dependent children who meet income and resource standards, including parents and other adults who are the primary caregiver.\n"},"medicaid-cost-sharing":{"citation":"42 CFR § 447.50","description":"Medicaid cost sharing — limits on premiums, copayments, and other cost sharing for Medicaid enrollees, including aggregate limits by income level and prohibition on cost sharing for certain populations and services.\n"},"medicaid-determination-documentation":{"citation":"42 CFR § 435.940","description":"Medicaid eligibility verification — agencies must verify eligibility factors through electronic data sources before requesting documentation from applicants; paper documentation may be requested only when electronic verification is unavailable.\n"}},"patterns":{"oneof-discriminator":{"description":"Inline oneOf with a discriminator property, where all variants are defined within the same file (not via external $ref). Exercises discriminated union rendering, discriminator label resolution, and variant expansion in the explorer.\n"},"anyof":{"description":"anyOf composition — a field that may satisfy more than one schema simultaneously (e.g., a record with both electronic and manual verification on file). Exercises anyOf rendering and the semantic distinction from oneOf.\n"},"additional-properties-map":{"description":"Map type using additionalProperties to allow arbitrary key-value pairs (e.g., labels or metadata). Exercises additionalProperties rendering in the explorer and map validation in the schema validator.\n"},"read-only-field":{"description":"Field marked readOnly: true — server-generated and never accepted in write operations. Common for IDs, computed values, and lifecycle timestamps. Exercises readOnly rendering in the explorer and write-operation filtering.\n"},"deprecated-field":{"description":"Field marked deprecated: true with a migration note pointing to its replacement. Exercises deprecated field rendering in the explorer and tooling warnings.\n"},"string-format":{"description":"String field with a format constraint (uuid, date-time, date, email, etc.). Exercises format rendering in the explorer and format validation.\n"},"polymorphic-base":{"description":"Base schema extended via allOf in Create and Update variants. The Create variant adds required fields; the Update variant applies minProperties: 1 for partial updates. Exercises allOf merging and the Create/Update schema pattern.\n"},"array-of-enum":{"description":"Array of enum values. Exercises array-of-enum rendering in the explorer and array item validation in the schema validator.\n"},"x-enum-source":{"description":"Enum values resolved at build time from an external source (e.g., a state machine's state IDs) via the x-enum-source extension, rather than hardcoded in the OpenAPI spec. Exercises the resolver's x-enum-source injection.\n"},"nullable-state-gated-field":{"description":"Nullable field that is only present after a lifecycle transition (e.g., a timestamp set when an application is submitted). Exercises nullable field rendering and the pattern of state-gated fields.\n"},"nullable-conditional-field":{"description":"Nullable field whose presence depends on another field's value (e.g., a benefit amount present only when eligible is true). Exercises nullable field handling and conditional presence patterns.\n"},"external-ref-shared-defs":{"description":"External $ref to a shared $defs schema in a separate file. Exercises the resolver's cross-file $ref resolution and the explorer's external schema name rendering.\n"},"external-ref-defs-oneof":{"description":"External $ref to a $defs schema that is itself a oneOf with a discriminator. Exercises: (1) cross-file $ref resolution, (2) discriminated union rendering with labeled variants, (3) field inventory handling of oneOf inside an external $defs ref.\n"},"allof-inline-required":{"description":"allOf composition that adds inline required fields without duplicating properties (e.g., a Create variant that adds a required field to a base schema). Exercises the resolver's allOf merging and the explorer's allOf rendering.\n"},"paginated-list":{"description":"Collection endpoint returning items/total/limit/offset/hasNext. The standard blueprint pagination envelope. Exercises paginated list rendering and parameter validation (limit, offset, sort, search).\n"},"sub-resource":{"description":"Resource nested under a parent at a path like /parents/{id}/children. Full CRUD scoped to the parent. Exercises nested routing, parent FK validation, and sub-resource list/detail rendering in the explorer.\n"},"singleton-sub-resource":{"description":"Single resource nested under a parent at a path like /parents/{id}/summary, with no item-level ID. Accessed only through the parent. Exercises singleton sub-resource routing and composition rendering.\n"},"intra-domain-fk":{"description":"Intra-domain x-relationship foreign key linking a sub-resource back to its parent resource within the same domain. Exercises cross-reference rendering in the explorer and FK validation.\n"},"cross-domain-fk":{"description":"Cross-domain x-relationship foreign key linking a resource in one domain to a resource in another. Exercises cross-domain reference rendering and FK validation across domain boundaries.\n"},"rpc-state-machine-action":{"description":"RPC-style state machine action with a generated POST endpoint. Exercises the RPC overlay generator, x-relationship tagging, and state machine → API cross-linking in the explorer.\n"},"state-machine-guard":{"description":"Named boolean condition (CEL expression) attached to a state machine action. The action can only be triggered when all guard conditions pass. Exercises guard evaluation, actor role checking, and guard composition (any/all).\n"},"state-machine-timer":{"description":"Timer declaration on a state machine. The scheduling service emits a callback event ({domain}.{resource}.{id}) when the timer fires; the machine subscribes to react. Exercises timer declaration rendering and the timer → event subscription link.\n"},"state-machine-subscription":{"description":"State machine subscribing to a domain event emitted by a different domain. The handler runs steps (create, emit, call) automatically when the event arrives. Exercises cross-domain event subscription and handler rendering.\n"},"state-machine-event":{"description":"Domain event emitted on a state machine transition. Exercises AsyncAPI event catalog generation and event → state machine cross-linking.\n"},"cross-domain-event":{"description":"Domain event consumed by downstream domains outside the emitting domain. Exercises event catalog cross-domain consumer rendering.\n"},"composition":{"description":"Read-only singleton resource assembled from fields across multiple resources, generated from a compositions contract. Produces a GET endpoint nested under the parent resource (e.g. /applications/{id}/summary). Exercises the composition generator, x-relationship injection, and singleton rendering in the explorer.\n"},"overlay":{"description":"Field or element added or modified by an adopter overlay. Overlays add state-required fields and tighten enums; settings that apply to the whole set, such as relationships' style, are in its blueprint.yaml. Exercises the overlay resolver and adopter-level customization patterns.\n"},"ruleset-output-fact":{"description":"Output fact from a ruleset — a fact declared in the outputs list and returned by the REST endpoint. Exercises the rules engine → API endpoint link in the explorer (Rules badge).\n"},"ruleset-intermediate-fact":{"description":"Intermediate fact used internally by other facts but not returned by the REST endpoint. Exercises fact graph dependency rendering in the rules-docs visualizer.\n"},"array-of-oneof":{"description":"Array whose items are a oneOf discriminated union. Exercises array-of-oneOf rendering, discriminator label resolution, and schema variant expansion.\n"}}};
-const EXAMPLES = [{"description":"A renewal where much has changed and the answers don't agree","inputs":{"asOf":"2026-10-14","programsAppliedFor":["snap"],"previous":{"size":3,"utilitiesIncludedInRent":true,"monthlyIncome":2400,"monthlyExpenses":1500,"members":[{"id":"client","dateOfBirth":"1985-03-02","isDisabled":false},{"id":"daughter","dateOfBirth":"2007-06-10","isDisabled":false},{"id":"son","dateOfBirth":"2018-01-15","isDisabled":false}],"jobs":[{"id":"warehouse","memberId":"client","employer":"Northgate Distribution"}],"incomes":[{"id":"wages","memberId":"client","jobId":"warehouse","source":"earned","amount":1110,"frequency":"biweekly","paidInCash":false,"amountVaries":false}],"expenses":[{"type":"rent","amount":1150,"frequency":"monthly"}]},"current":{"size":3,"utilitiesIncludedInRent":true,"monthlyIncome":2200,"monthlyExpenses":2600,"members":[{"id":"client","dateOfBirth":"1985-03-02","isDisabled":false},{"id":"daughter","dateOfBirth":"2007-06-10","isDisabled":false},{"id":"son","dateOfBirth":"2018-01-15","isDisabled":false},{"id":"mother","dateOfBirth":"1958-05-20","isDisabled":false}],"jobs":[{"id":"warehouse","memberId":"client","employer":"Northgate Distribution"}],"incomes":[{"id":"wages","memberId":"client","jobId":"warehouse","source":"earned","amount":510,"frequency":"biweekly","paidInCash":false,"amountVaries":true},{"id":"cleaning","memberId":"client","source":"self_employment","amount":200,"frequency":"irregular","paidInCash":true,"amountVaries":true},{"id":"ss","memberId":"mother","source":"unearned","amount":900,"frequency":"monthly","paidInCash":false,"amountVaries":false}],"expenses":[{"type":"rent","amount":1400,"frequency":"monthly"},{"type":"utilities","amount":128,"frequency":"monthly"}]},"verified":[{"kind":"wage_record","memberId":"client","period":"2026-Q3","amount":5400},{"kind":"pay_stub","memberId":"client","incomeId":"wages","period":"2026-09-26","amount":840,"frequency":"biweekly"}]}},{"description":"Nothing changed, nothing error-prone, and everything agrees — no flags raised","inputs":{"asOf":"2026-10-14","programsAppliedFor":["snap"],"previous":{"size":2,"utilitiesIncludedInRent":true,"monthlyIncome":1900,"monthlyExpenses":1300,"members":[{"id":"client","dateOfBirth":"1990-04-01","isDisabled":false},{"id":"partner","dateOfBirth":"1988-08-12","isDisabled":false}],"jobs":[{"id":"clinic","memberId":"partner","employer":"Eastside Clinic"}],"incomes":[{"id":"salary","memberId":"partner","jobId":"clinic","source":"earned","amount":950,"frequency":"semimonthly","paidInCash":false,"amountVaries":false}],"expenses":[{"type":"rent","amount":900,"frequency":"monthly"}]},"current":{"size":2,"utilitiesIncludedInRent":true,"monthlyIncome":1900,"monthlyExpenses":1350,"members":[{"id":"client","dateOfBirth":"1990-04-01","isDisabled":false},{"id":"partner","dateOfBirth":"1988-08-12","isDisabled":false}],"jobs":[{"id":"clinic","memberId":"partner","employer":"Eastside Clinic"}],"incomes":[{"id":"salary","memberId":"partner","jobId":"clinic","source":"earned","amount":950,"frequency":"semimonthly","paidInCash":false,"amountVaries":false}],"expenses":[{"type":"rent","amount":950,"frequency":"monthly"}]},"verified":[{"kind":"wage_record","memberId":"partner","period":"2026-Q3","amount":5700},{"kind":"pay_stub","memberId":"partner","incomeId":"salary","period":"2026-09-30","amount":950,"frequency":"semimonthly"}]}}];
+const EXAMPLES = [{"name":"A renewal where much has changed and the answers don't agree","value":{"asOf":"2026-10-14","programsAppliedFor":["snap"],"previous":{"size":3,"utilitiesIncludedInRent":true,"monthlyIncome":2400,"monthlyExpenses":1500,"members":[{"id":"client","dateOfBirth":"1985-03-02","isDisabled":false},{"id":"daughter","dateOfBirth":"2007-06-10","isDisabled":false},{"id":"son","dateOfBirth":"2018-01-15","isDisabled":false}],"jobs":[{"id":"warehouse","memberId":"client","employer":"Northgate Distribution"}],"incomes":[{"id":"wages","memberId":"client","jobId":"warehouse","source":"earned","amount":1110,"frequency":"biweekly","paidInCash":false,"amountVaries":false}],"expenses":[{"type":"rent","amount":1150,"frequency":"monthly"}]},"current":{"size":3,"utilitiesIncludedInRent":true,"monthlyIncome":2200,"monthlyExpenses":2600,"members":[{"id":"client","dateOfBirth":"1985-03-02","isDisabled":false},{"id":"daughter","dateOfBirth":"2007-06-10","isDisabled":false},{"id":"son","dateOfBirth":"2018-01-15","isDisabled":false},{"id":"mother","dateOfBirth":"1958-05-20","isDisabled":false}],"jobs":[{"id":"warehouse","memberId":"client","employer":"Northgate Distribution"}],"incomes":[{"id":"wages","memberId":"client","jobId":"warehouse","source":"earned","amount":510,"frequency":"biweekly","paidInCash":false,"amountVaries":true},{"id":"cleaning","memberId":"client","source":"self_employment","amount":200,"frequency":"irregular","paidInCash":true,"amountVaries":true},{"id":"ss","memberId":"mother","source":"unearned","amount":900,"frequency":"monthly","paidInCash":false,"amountVaries":false}],"expenses":[{"type":"rent","amount":1400,"frequency":"monthly"},{"type":"utilities","amount":128,"frequency":"monthly"}]},"verified":[{"kind":"wage_record","memberId":"client","period":"2026-Q3","amount":5400},{"kind":"pay_stub","memberId":"client","incomeId":"wages","period":"2026-09-26","amount":840,"frequency":"biweekly"}]}},{"name":"Nothing changed, nothing error-prone, and everything agrees — no flags raised","value":{"asOf":"2026-10-14","programsAppliedFor":["snap"],"previous":{"size":2,"utilitiesIncludedInRent":true,"monthlyIncome":1900,"monthlyExpenses":1300,"members":[{"id":"client","dateOfBirth":"1990-04-01","isDisabled":false},{"id":"partner","dateOfBirth":"1988-08-12","isDisabled":false}],"jobs":[{"id":"clinic","memberId":"partner","employer":"Eastside Clinic"}],"incomes":[{"id":"salary","memberId":"partner","jobId":"clinic","source":"earned","amount":950,"frequency":"semimonthly","paidInCash":false,"amountVaries":false}],"expenses":[{"type":"rent","amount":900,"frequency":"monthly"}]},"current":{"size":2,"utilitiesIncludedInRent":true,"monthlyIncome":1900,"monthlyExpenses":1350,"members":[{"id":"client","dateOfBirth":"1990-04-01","isDisabled":false},{"id":"partner","dateOfBirth":"1988-08-12","isDisabled":false}],"jobs":[{"id":"clinic","memberId":"partner","employer":"Eastside Clinic"}],"incomes":[{"id":"salary","memberId":"partner","jobId":"clinic","source":"earned","amount":950,"frequency":"semimonthly","paidInCash":false,"amountVaries":false}],"expenses":[{"type":"rent","amount":950,"frequency":"monthly"}]},"verified":[{"kind":"wage_record","memberId":"partner","period":"2026-Q3","amount":5700},{"kind":"pay_stub","memberId":"partner","incomeId":"salary","period":"2026-09-30","amount":950,"frequency":"semimonthly"}]}}];
 const RULESET_INPUTS = {"current":{"$ref":"./schemas/household.yaml#/$defs/Household"},"previous":{"$ref":"./schemas/household.yaml#/$defs/Household"},"verified":{"type":"array","description":"What outside records show for this application.","items":{"$ref":"./intake-openapi.yaml#/components/schemas/IncomeVerificationWritable"}},"asOf":{"type":"string","format":"date","description":"The date ages are measured from — the interview date."},"programsAppliedFor":{"type":"array","items":{"type":"string"},"description":"The programs the household applied for."}};
 // Each annotation field backed by a registry, with the domain whose registry it is.
 const REGISTRY_FIELDS = new Map(Object.entries({"policies":"platform","patterns":"platform"}));
-const CLIENT_CALL = ["import { intake } from './generated'; // where you generated the client\n\nconst result = intake.Rules.interviewFlags.evaluate(",");"];
-const STARTING_INPUTS = document.getElementById('eval-inputs').value;
-let exampleIndex = 0;
-let isExperimentMode = false;
+// Each of their entries' rows on its registry's page.
+const REGISTRY_ENTRY_HREFS = {"policies":{"snap-application-acceptance":"../api-reference/platform-policies-registry.html#entry-snap-application-acceptance","snap-right-to-apply":"../api-reference/platform-policies-registry.html#entry-snap-right-to-apply","snap-processing-clock":"../api-reference/platform-policies-registry.html#entry-snap-processing-clock","medicaid-processing-clock":"../api-reference/platform-policies-registry.html#entry-medicaid-processing-clock","snap-notice-of-action":"../api-reference/platform-policies-registry.html#entry-snap-notice-of-action","snap-notice-of-eligibility":"../api-reference/platform-policies-registry.html#entry-snap-notice-of-eligibility","medicaid-notice-of-eligibility":"../api-reference/platform-policies-registry.html#entry-medicaid-notice-of-eligibility","snap-fair-hearing-rights":"../api-reference/platform-policies-registry.html#entry-snap-fair-hearing-rights","snap-interview-toolkit":"../api-reference/platform-policies-registry.html#entry-snap-interview-toolkit","snap-general-work-requirement":"../api-reference/platform-policies-registry.html#entry-snap-general-work-requirement","snap-abawd-work-requirement":"../api-reference/platform-policies-registry.html#entry-snap-abawd-work-requirement","snap-student-eligibility":"../api-reference/platform-policies-registry.html#entry-snap-student-eligibility","snap-expedited-processing":"../api-reference/platform-policies-registry.html#entry-snap-expedited-processing","snap-expedited-screening":"../api-reference/platform-policies-registry.html#entry-snap-expedited-screening","qualified-alien-eligibility":"../api-reference/platform-policies-registry.html#entry-qualified-alien-eligibility","prwora-sponsor-deeming":"../api-reference/platform-policies-registry.html#entry-prwora-sponsor-deeming","snap-household-composition":"../api-reference/platform-policies-registry.html#entry-snap-household-composition","snap-income-verification":"../api-reference/platform-policies-registry.html#entry-snap-income-verification","snap-elderly-disabled-deductions":"../api-reference/platform-policies-registry.html#entry-snap-elderly-disabled-deductions","snap-earned-income":"../api-reference/platform-policies-registry.html#entry-snap-earned-income","snap-dependent-care-deduction":"../api-reference/platform-policies-registry.html#entry-snap-dependent-care-deduction","snap-shelter-utility-deductions":"../api-reference/platform-policies-registry.html#entry-snap-shelter-utility-deductions","snap-reporting-changes":"../api-reference/platform-policies-registry.html#entry-snap-reporting-changes","snap-recertification":"../api-reference/platform-policies-registry.html#entry-snap-recertification","snap-benefit-calculation":"../api-reference/platform-policies-registry.html#entry-snap-benefit-calculation","chip-age-eligibility":"../api-reference/platform-policies-registry.html#entry-chip-age-eligibility","medicaid-caretaker-relative":"../api-reference/platform-policies-registry.html#entry-medicaid-caretaker-relative","medicaid-cost-sharing":"../api-reference/platform-policies-registry.html#entry-medicaid-cost-sharing","medicaid-determination-documentation":"../api-reference/platform-policies-registry.html#entry-medicaid-determination-documentation"},"patterns":{"oneof-discriminator":"../api-reference/platform-patterns-registry.html#entry-oneof-discriminator","anyof":"../api-reference/platform-patterns-registry.html#entry-anyof","additional-properties-map":"../api-reference/platform-patterns-registry.html#entry-additional-properties-map","read-only-field":"../api-reference/platform-patterns-registry.html#entry-read-only-field","deprecated-field":"../api-reference/platform-patterns-registry.html#entry-deprecated-field","string-format":"../api-reference/platform-patterns-registry.html#entry-string-format","polymorphic-base":"../api-reference/platform-patterns-registry.html#entry-polymorphic-base","array-of-enum":"../api-reference/platform-patterns-registry.html#entry-array-of-enum","x-enum-source":"../api-reference/platform-patterns-registry.html#entry-x-enum-source","nullable-state-gated-field":"../api-reference/platform-patterns-registry.html#entry-nullable-state-gated-field","nullable-conditional-field":"../api-reference/platform-patterns-registry.html#entry-nullable-conditional-field","external-ref-shared-defs":"../api-reference/platform-patterns-registry.html#entry-external-ref-shared-defs","external-ref-defs-oneof":"../api-reference/platform-patterns-registry.html#entry-external-ref-defs-oneof","allof-inline-required":"../api-reference/platform-patterns-registry.html#entry-allof-inline-required","paginated-list":"../api-reference/platform-patterns-registry.html#entry-paginated-list","sub-resource":"../api-reference/platform-patterns-registry.html#entry-sub-resource","singleton-sub-resource":"../api-reference/platform-patterns-registry.html#entry-singleton-sub-resource","intra-domain-fk":"../api-reference/platform-patterns-registry.html#entry-intra-domain-fk","cross-domain-fk":"../api-reference/platform-patterns-registry.html#entry-cross-domain-fk","rpc-state-machine-action":"../api-reference/platform-patterns-registry.html#entry-rpc-state-machine-action","state-machine-guard":"../api-reference/platform-patterns-registry.html#entry-state-machine-guard","state-machine-timer":"../api-reference/platform-patterns-registry.html#entry-state-machine-timer","state-machine-subscription":"../api-reference/platform-patterns-registry.html#entry-state-machine-subscription","state-machine-event":"../api-reference/platform-patterns-registry.html#entry-state-machine-event","cross-domain-event":"../api-reference/platform-patterns-registry.html#entry-cross-domain-event","composition":"../api-reference/platform-patterns-registry.html#entry-composition","overlay":"../api-reference/platform-patterns-registry.html#entry-overlay","ruleset-output-fact":"../api-reference/platform-patterns-registry.html#entry-ruleset-output-fact","ruleset-intermediate-fact":"../api-reference/platform-patterns-registry.html#entry-ruleset-intermediate-fact","array-of-oneof":"../api-reference/platform-patterns-registry.html#entry-array-of-oneof"}};
+const CLIENT_CALL = {"before":"import { intake } from 'PATH_TO_CLIENT';\n\nconst inputs = ","call":"const result = intake.Rules.interviewFlags.evaluate(inputs);"};
 
-// The client's call, with the inputs as they are now between its
-// parentheses, where they're edited; redrawn unless they're what was just typed.
-const inputsEdit = Object.assign(document.createElement('span'), { className: 'body-edit', spellcheck: false });
-inputsEdit.contentEditable = 'false';
-function showCode({ typed = false } = {}) {
-  const pre = document.querySelector('.code-samples pre');
-  const inputs = document.getElementById('eval-inputs').value.trim();
-  pre.dataset.copy = CLIENT_CALL[0] + inputs + CLIENT_CALL[1];
-  if (!typed) inputsEdit.textContent = inputs;
-  if (inputsEdit.parentNode !== pre) pre.replaceChildren(document.createTextNode(CLIENT_CALL[0]), inputsEdit, document.createTextNode(CLIENT_CALL[1]));
-}
-inputsEdit.addEventListener('input', () => {
-  if (!isExperimentMode) return;
-  document.getElementById('eval-inputs').value = inputsEdit.textContent;
-  try { JSON.parse(inputsEdit.textContent); inputsEdit.classList.remove('invalid'); } catch { inputsEdit.classList.add('invalid'); }
-  showCode({ typed: true });
-  runEval();
-});
-
-function loadExample(delta) {
-  if (!EXAMPLES.length || isExperimentMode) return;
-  exampleIndex = (exampleIndex + delta + EXAMPLES.length) % EXAMPLES.length;
-  const ex = EXAMPLES[exampleIndex];
-  document.getElementById('eval-inputs').value = JSON.stringify(ex.inputs, null, 2);
-  const label = document.getElementById('example-label');
-  if (label) { label.textContent = ex.description; label.title = ex.description; }
-  showCode();
-  // The examples can start alike, so the code shows it changed.
-  flashHighlight(document.querySelector('.code-samples pre'), '#4b4390');
-  runEval();
-}
-
-function enterExperimentMode() {
-  isExperimentMode = true;
-  inputsEdit.contentEditable = 'plaintext-only';
-  const nav = document.getElementById('example-nav');
-  if (nav) nav.style.display = 'none';
-}
-
-function resetToExample() {
-  isExperimentMode = false;
-  const textarea = document.getElementById('eval-inputs');
-  const nav = document.getElementById('example-nav');
-  inputsEdit.contentEditable = 'false';
-  inputsEdit.classList.remove('invalid');
-  if (EXAMPLES.length) {
-    const ex = EXAMPLES[exampleIndex];
-    textarea.value = JSON.stringify(ex.inputs, null, 2);
-    const label = document.getElementById('example-label');
-    if (label) { label.textContent = ex.description; label.title = ex.description; }
-  } else {
-    textarea.value = STARTING_INPUTS;
+// The inputs, in a box like a request's body, starting from an example, under
+// Try it's heading. Picking an example works it out at once; typing clears the
+// result until Evaluate, under the code as Send is. The code shows the call
+// with the inputs.
+function exampleBox({ label, hint, examples }) {
+  const make = (tag, text, className) => Object.assign(document.createElement(tag), text ? { textContent: text } : {}, className ? { className } : {});
+  const box = make('div', '', 'try-body');
+  const textarea = make('textarea');
+  textarea.spellcheck = false;
+  if (label) textarea.setAttribute('aria-label', label);
+  const changed = () => {
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    textarea.dispatchEvent(new Event('example', { bubbles: true }));
+  };
+  const show = (i) => { textarea.value = JSON.stringify(examples[i]?.value ?? {}, null, 2); };
+  if (label) box.append(make('h4', label, 'op-h'));
+  box.append(make('p', hint, 'try-hint'));
+  if (examples.length > 1) {
+    const row = make('div', '', 'pick');
+    const pick = make('select');
+    pick.setAttribute('aria-label', 'Example');
+    pick.append(...examples.map((example, i) => Object.assign(make('option', example.name), { value: String(i) })));
+    const step = (by) => {
+      pick.value = String((Number(pick.value) + by + examples.length) % examples.length);
+      show(Number(pick.value));
+      changed();
+    };
+    const previous = Object.assign(make('button', '‹', 'step'), { type: 'button', title: 'Previous example' });
+    const next = Object.assign(make('button', '›', 'step'), { type: 'button', title: 'Next example' });
+    previous.onclick = () => step(-1);
+    next.onclick = () => step(1);
+    pick.onchange = () => { show(Number(pick.value)); changed(); };
+    row.append(make('span', 'Example'), previous, pick, next);
+    box.append(row);
   }
-  if (nav) nav.style.display = '';
-  showCode();
-  runEval();
+  show(0);
+  box.append(textarea);
+  textarea.addEventListener('input', () => {
+    try { JSON.parse(textarea.value); textarea.classList.remove('invalid'); } catch { textarea.classList.add('invalid'); }
+  });
+  return { box, textarea };
 }
-
-// The site's Try it switch (control-panel.js): on, the inputs are editable,
-// and the outputs and the code follow them as they change.
-const followTryIt = () => {
-  const on = document.documentElement.dataset.tryIt === 'on';
-  if (on && !isExperimentMode) enterExperimentMode();
-  if (!on && isExperimentMode) resetToExample();
-};
-new MutationObserver(followTryIt).observe(document.documentElement, { attributes: true, attributeFilter: ['data-try-it'] });
+const { box: inputsBox, textarea: inputsText } = exampleBox({
+  hint: "Pick an example, or edit the inputs and press Evaluate.",
+  examples: EXAMPLES,
+});
+inputsText.id = 'eval-inputs';
+inputsText.setAttribute('aria-label', 'Inputs');
+document.getElementById('rules-inputs').replaceWith(inputsBox);
+const evaluateButton = Object.assign(document.createElement('button'), { type: 'button', className: 'send', textContent: 'Evaluate' });
+const codeFoot = Object.assign(document.createElement('div'), { className: 'foot' });
+codeFoot.append(evaluateButton);
+document.querySelector('.rules-try .code-samples').append(codeFoot);
+evaluateButton.addEventListener('click', () => runEval());
+// The code follows the box, and Copy copies what it shows.
+function showCode() {
+  const pre = document.querySelector('.code-samples pre');
+  pre.textContent = pre.dataset.copy = CLIENT_CALL.before + inputsText.value.trim() + ';\n' + CLIENT_CALL.call;
+}
+inputsText.addEventListener('input', () => {
+  showCode();
+  document.getElementById('eval-errors').style.display = 'none';
+  const results = document.getElementById('eval-results-body');
+  results.textContent = 'Press Evaluate to see the result.';
+  results.style.color = '#9ca3af';
+  lastNodes = null;
+});
+inputsText.addEventListener('example', () => runEval());
 showCode();
 
   const showSample = (block, lang, sample) => {
@@ -854,8 +624,7 @@ function closeDetail() {
 }
 
 // ── Annotation field rendering ────────────────────────────────────────────────
-const ANN_EXPLORER = '../annotations-explorer';
-const ANN_LABEL_STYLE = 'font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;';
+const ANN_LABEL_STYLE = 'font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;';
 
 // A registry entry declares only description; everything else it carries is
 // type-specific. Showing the description plus whatever else is there keeps the
@@ -874,11 +643,8 @@ function renderAnnotFields(annot) {
     const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, s => s.toUpperCase());
     html += '<div style="' + ANN_LABEL_STYLE + '">' + escHtml(label) + '</div>';
     if (REGISTRY_FIELDS.has(key) && Array.isArray(val)) {
-      // A registry's page is its domain's and type's.
-      const typeSlug = (REGISTRY_FIELDS.get(key) + '-' + key).replace(/[^a-z0-9]/gi, '-').toLowerCase();
       html += '<div style="margin-bottom:10px;">' + val.map(id => {
-        const entrySlug = String(id).replace(/[^a-z0-9]/gi, '-').toLowerCase();
-        const href = ANN_EXPLORER + '/' + typeSlug + '.html#entry--' + entrySlug;
+        const href = REGISTRY_ENTRY_HREFS[key]?.[id] ?? '';
         // Registry entries render the same way whatever their type: the ID is
         // the name, and the tooltip is the description followed by whatever
         // other fields the entry happens to carry. Naming a type or a field
@@ -887,13 +653,13 @@ function renderAnnotFields(annot) {
                '" class="ann-chip">' + escHtml(id) + '</a>';
       }).join('') + '</div>';
     } else if (Array.isArray(val) && val.length === 1) {
-      html += '<div style="font-size:11px;color:#374151;margin-bottom:10px;">' + escHtml(String(val[0]).trim()) + '</div>';
+      html += '<div style="font-size:var(--text-xs);color:#374151;margin-bottom:10px;">' + escHtml(String(val[0]).trim()) + '</div>';
     } else if (Array.isArray(val)) {
       html += '<ol style="margin:0 0 10px;padding-left:16px;">' + val.map(item =>
-        '<li style="font-size:11px;color:#374151;margin-bottom:6px;line-height:1.5;">' + escHtml(String(item).trim()) + '</li>'
+        '<li style="font-size:var(--text-xs);color:#374151;margin-bottom:6px;line-height:1.5;">' + escHtml(String(item).trim()) + '</li>'
       ).join('') + '</ol>';
     } else if (typeof val === 'string') {
-      html += '<div style="font-size:11px;color:#374151;margin-bottom:10px;">' + escHtml(val.trim()) + '</div>';
+      html += '<div style="font-size:var(--text-xs);color:#374151;margin-bottom:10px;">' + escHtml(val.trim()) + '</div>';
     }
   }
   return html;
@@ -915,44 +681,44 @@ function showDetail(nodeName) {
   const isInput = !fact;
   const isOutput = outputSet.has(nodeName);
   const isIntermediate = !isInput && !isOutput;
-  const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate fact';
+  const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate';
   const roleColor = isInput ? 'var(--color-accent-cool)' : isOutput ? 'var(--color-primary)' : '#E65100';
 
-  let html = '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:3px;font-family:var(--font-mono)">' + escHtml(nodeName) + '</div>';
-  html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';
+  let html = '<div style="font-size:var(--code);font-weight:700;color:#111827;margin-bottom:3px;font-family:var(--font-mono)">' + escHtml(nodeName) + '</div>';
+  html += '<div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:' + roleColor + ';margin-bottom:10px;">' + role + '</div>';
 
   // Current value — only for intermediate facts (outputs shown in panel, inputs have no computed value)
   if (isIntermediate && lastNodes) {
     const node = lastNodes[nodeName];
     if (node && (node.state === 'complete' || node.state === 'placeholder')) {
-      const stateLabel = node.state === 'placeholder' ? ' <span style="font-size:9px;font-weight:600;color:#92400e;background:#fef3c7;padding:1px 4px;border-radius:2px;margin-left:4px;">placeholder</span>' : '';
-      html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Current value' + stateLabel + '</div>';
-      html += '<code style="display:block;font-size:11px;padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
+      const stateLabel = node.state === 'placeholder' ? ' <span style="font-size:var(--text-xs);font-weight:600;color:#92400e;background:#fef3c7;padding:1px 4px;border-radius:2px;margin-left:4px;">placeholder</span>' : '';
+      html += '<div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Current value' + stateLabel + '</div>';
+      html += '<code style="display:block;font-size:var(--code-sm);padding:6px 8px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);color:#166534;">' + escHtml(JSON.stringify(node.value)) + '</code>';
     } else if (node?.state === 'error') {
-      html += '<div style="font-size:10px;color:#991b1b;margin-bottom:10px;font-style:italic;">Error: ' + escHtml(node.message) + '</div>';
+      html += '<div style="font-size:var(--text-xs);color:#991b1b;margin-bottom:10px;font-style:italic;">Error: ' + escHtml(node.message) + '</div>';
     } else if (node?.state === 'missing') {
-      html += '<div style="font-size:10px;color:#9ca3af;margin-bottom:10px;font-style:italic;">Missing inputs: ' + escHtml((node.missing ?? []).join(', ')) + '</div>';
+      html += '<div style="font-size:var(--text-xs);color:#9ca3af;margin-bottom:10px;font-style:italic;">Missing inputs: ' + escHtml((node.missing ?? []).join(', ')) + '</div>';
     }
   }
 
   if (isInput) {
     const paths = Object.entries(GRAPH.inputs).filter(([p]) => p.slice(2).split('.')[0] === nodeName);
-    html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Paths</div>';
+    html += '<div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Paths</div>';
     html += '<ul style="margin:0 0 10px;padding-left:14px;">' + paths.map(([p, def]) =>
-      '<li style="font-size:10.5px;font-family:var(--font-mono);color:#374151;margin-bottom:3px;">' + escHtml(p) +
+      '<li style="font-size:var(--code-sm);font-family:var(--font-mono);color:#374151;margin-bottom:3px;">' + escHtml(p) +
       (def?.type ? ' <span style="color:#9ca3af;">(' + escHtml(def.type) + ')</span>' : '') +
-      (def?.description ? '<br><span style="font-size:10px;color:#9ca3af;">' + escHtml(def.description) + '</span>' : '') +
+      (def?.description ? '<br><span style="font-size:var(--text-xs);color:#9ca3af;">' + escHtml(def.description) + '</span>' : '') +
       '</li>'
     ).join('') + '</ul>';
   }
 
   if (fact?.description) {
-    html += '<div style="font-size:11px;color:#374151;margin-bottom:10px;">' + escHtml(fact.description.trim()) + '</div>';
+    html += '<div style="font-size:var(--text-xs);color:#374151;margin-bottom:10px;">' + escHtml(fact.description.trim()) + '</div>';
   }
 
   if (fact?.expression) {
-    html += '<div style="font-size:9px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Expression</div>';
-    html += '<code style="display:block;font-size:10.5px;padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);">' + escHtml(fact.expression) + '</code>';
+    html += '<div style="font-size:var(--text-xs);font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#9ca3af;margin-bottom:4px;">Expression</div>';
+    html += '<code style="display:block;font-size:var(--code-sm);padding:6px 8px;background:#f3f4f6;border-radius:3px;word-break:break-all;margin-bottom:10px;font-family:var(--font-mono);">' + escHtml(fact.expression) + '</code>';
   }
 
   if (annot) {
@@ -1203,12 +969,13 @@ runEval();
 // own graph — the output and everything it transitively reads — stays small. The
 // picker lays that subset out with the same function the build used, moves the
 // nodes there and hides the rest, so clicking, highlighting and the detail panel
-// work as they do on the whole graph. The menu's links pick it: #all-facts, or
-// #output-{name}.
+// work as they do on the whole graph. Each output's Show graph link picks it,
+// #output-{name}; while one is shown, Show all (#all-facts) brings the whole
+// graph back.
 (function () {
   const svg = document.querySelector('.graph-viewport svg');
   if (!svg || !window.graphViewport) return;
-  const views = Array.from(document.querySelectorAll('#sidebar a.rules-view'));
+  const views = Array.from(document.querySelectorAll('a.rules-view'));
   const nodes = Array.from(svg.querySelectorAll('.sg-node'));
   const edges = Array.from(svg.querySelectorAll('.sg-edge'));
   const whole = { width: Number(svg.dataset.graphWidth), height: Number(svg.dataset.graphHeight) };
@@ -1251,7 +1018,10 @@ runEval();
     if (output && !GRAPH.outputs.includes(output)) return;
     if (output || hash === '#all-facts') show(output);
     const current = output ? '#output-' + encodeURIComponent(output) : '#all-facts';
-    views.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === current));
+    views.forEach(a => {
+      a.classList.toggle('nav-active', a.getAttribute('href') === current);
+      if (a.getAttribute('href') === '#all-facts') a.hidden = !output;
+    });
   }
   window.addEventListener('hashchange', fromHash);
   fromHash();
@@ -1306,7 +1076,7 @@ window.addEventListener('hashchange', activateFactFromHash);
     });
     // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
     (function () {
-      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      const links = Array.from(document.querySelectorAll('#sidebar .page-nav a.nav-link[href^="#"]'));
       if (!links.length) return;
       function setActive(id) {
         links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
@@ -1347,124 +1117,6 @@ window.addEventListener('hashchange', activateFactFromHash);
       setActive(sections[0].id);
     })();
     
-    (function () {
-      // Returns only text that is currently visible — skips content inside closed <details>
-      function visibleText(node) {
-        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
-        if (node.tagName === 'DETAILS' && !node.open) {
-          const summary = node.querySelector('summary');
-          return summary ? summary.textContent : '';
-        }
-        return [...node.childNodes].map(visibleText).join('');
-      }
-      function clearHighlights() {
-        document.querySelectorAll('#content mark.search-hl').forEach(el => {
-          const parent = el.parentNode;
-          el.replaceWith(document.createTextNode(el.textContent));
-          parent?.normalize();
-        });
-      }
-      // What isn't text to read on the page: code that runs, drawings, and
-      // form controls, where a mark would break them.
-      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
-      // Only highlight text in visible nodes: not in what the filter hid, nor
-      // in closed <details> bodies
-      function highlightInElement(root, q) {
-        function walk(node) {
-          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
-          if (node.tagName === 'DETAILS' && !node.open) {
-            // Only walk the summary
-            const summary = node.querySelector('summary');
-            if (summary) walk(summary);
-            return;
-          }
-          if (node.nodeType === Node.TEXT_NODE) {
-            const text = node.textContent;
-            const lower = text.toLowerCase();
-            if (!lower.includes(q)) return;
-            const frag = document.createDocumentFragment();
-            let last = 0, idx = lower.indexOf(q);
-            while (idx !== -1) {
-              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
-              const mark = document.createElement('mark');
-              mark.className = 'search-hl';
-              mark.textContent = text.slice(idx, idx + q.length);
-              frag.appendChild(mark);
-              last = idx + q.length;
-              idx = lower.indexOf(q, last);
-            }
-            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
-            node.parentNode.replaceChild(frag, node);
-            return;
-          }
-          for (const child of [...node.childNodes]) walk(child);
-        }
-        walk(root);
-      }
-      document.getElementById('nav-search')?.addEventListener('input', function () {
-        const q = this.value.trim().toLowerCase();
-        clearHighlights();
-        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
-        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
-          const id = a.getAttribute('href').slice(1);
-          const el = document.getElementById(id);
-          const items = el ? [...el.querySelectorAll('.content-item')] : [];
-          const navMatches = !q || a.textContent.toLowerCase().includes(q);
-          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
-          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
-          const sectionMatches = !q || navMatches || anyItemMatches ||
-            (el && !items.length && visibleText(el).toLowerCase().includes(q));
-          a.style.display = sectionMatches ? '' : 'none';
-          if (el) {
-            el.style.display = sectionMatches ? '' : 'none';
-            if (items.length > 0) {
-              items.forEach(item => {
-                // Show all items when nav label matched; otherwise filter by visible text only
-                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
-              });
-            }
-          }
-        });
-        // Items no link in the menu leads to, such as an index's rows, by
-        // their own text.
-        const led = [...document.querySelectorAll('#sidebar .nav-link[href^="#"]')]
-          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
-        document.querySelectorAll('#content .content-item').forEach(item => {
-          if (led.some(el => el.contains(item))) return;
-          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
-        });
-        // A link in the menu to another page shows while its label matches,
-        // or while an item shown leads where it does.
-        const shownLinks = [...document.querySelectorAll('#content .content-item')]
-          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
-        document.querySelectorAll('#sidebar .nav-link:not([href^="#"])').forEach(a => {
-          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
-          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
-        });
-        // A section or group of rows of items, when the nav links to the
-        // items themselves, hides with the last of them.
-        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
-          const items = [...sec.querySelectorAll('.content-item')];
-          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
-        });
-        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
-          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
-          sec.style.display = any ? '' : 'none';
-        });
-        // Groups that fold open while a search shows what's in them, and go
-        // back as they were when it's cleared.
-        document.querySelectorAll('#sidebar details.nav-fold').forEach(d => {
-          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
-          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
-        });
-        if (q) highlightInElement(document.getElementById('content'), q);
-        // Say so when nothing matches, rather than leave the page blank.
-        const none = document.getElementById('nav-search-none');
-        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
-          || [...document.querySelectorAll('#sidebar .nav-link')].some(a => a.style.display !== 'none');
-        none.textContent = 'No matches for “' + this.value.trim() + '”.';
-      });
-    })();
     // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
     // anchors natively. Read the hash and scroll #content to the target element instead.
     // Back and Forward return #content to where it was, as a browser does for
@@ -1474,7 +1126,9 @@ window.addEventListener('hashchange', activateFactFromHash);
       let restored = false;
       document.addEventListener('click', (event) => {
         const content = document.getElementById('content');
-        if (content && event.target.closest?.('a[href^="#"]')) {
+        // Any link to a place on this page, however its href is written.
+        const link = event.target.closest?.('a[href]');
+        if (content && link?.hash && link.origin === location.origin && link.pathname === location.pathname) {
           history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
         }
       }, true);
@@ -1532,87 +1186,6 @@ window.addEventListener('hashchange', activateFactFromHash);
         || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
     }
   } catch { /* nothing saved */ }
-})();
-</script>
-<style>
-  #try-it-switch { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 600 12px var(--font-sans);
-    color: #fff; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.3); border-radius: 100px; padding: 2px 4px 2px 10px; cursor: pointer; }
-  #try-it-switch .knob { width: 28px; height: 16px; border-radius: 8px; background: rgba(255,255,255,.3); position: relative; transition: background .15s; }
-  #try-it-switch .knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left .15s; }
-  #try-it-switch[aria-checked="true"] .knob { background: #22c55e; }
-  #try-it-switch[aria-checked="true"] .knob::after { left: 14px; }
-  #try-it-switch.floating { position: fixed; top: 8px; right: 16px; z-index: 1001; background: var(--color-primary); }
-  .op-try { display: block; margin: 0 0 .6rem auto; font: 600 12px var(--font-sans); color: #fff; background: var(--color-secondary);
-    border: 0; border-radius: 4px; padding: 5px 12px; cursor: pointer; }
-  html[data-try-it="on"] .op-try { display: none; }
-
-</style>
-<script>
-(() => {
-  const root = new URL('../', location.href);
-  const scope = new URL('mock/', root).href;
-  const key = 'blueprint-try-it:' + scope;
-  const stored = () => { try { return sessionStorage.getItem(key) === 'on'; } catch { return false; } };
-  const remember = (on) => { try { if (on) sessionStorage.setItem(key, 'on'); else sessionStorage.removeItem(key); } catch { /* this page only */ } };
-  const load = (src) => new Promise((resolve, reject) => document.head.append(
-    Object.assign(document.createElement('script'), { src, onload: resolve, onerror: reject })));
-  // A page that runs the mock has it loading already; any other loads it now.
-  const ready = () => {
-    if (globalThis.BlueprintMock) return Promise.resolve();
-    if (document.querySelector('script[src$="mock/mock.js"]')) {
-      return new Promise((resolve) => (document.readyState === 'complete' ? resolve() : addEventListener('load', resolve)));
-    }
-    return load(new URL('mock/mock.js', root).href);
-  };
-
-  // A page that sends to the mock has Try it on each operation, as Swagger UI
-  // and Redocly do, where its form is; any other, one switch in the top bar.
-  let toggle = null;
-  const tryButtons = [];
-  if (false) {
-    for (const side of document.querySelectorAll('[data-try-op] .op-side')) {
-      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'op-try', textContent: 'Try it' });
-      button.title = 'Send this request to the mock running in this page';
-      button.setAttribute('aria-controls', 'mock-panel');
-      button.onclick = () => turn(true);
-      side.prepend(button);
-      tryButtons.push(button);
-    }
-  } else {
-    toggle = document.createElement('button');
-    toggle.id = 'try-it-switch';
-    toggle.type = 'button';
-    toggle.setAttribute('role', 'switch');
-    toggle.append('Try it', Object.assign(document.createElement('span'), { className: 'knob' }));
-    const controls = document.querySelector('.page-controls');
-    if (controls) controls.append(toggle); else { toggle.classList.add('floating'); document.body.append(toggle); }
-  }
-
-  const show = (on) => {
-    document.documentElement.dataset.tryIt = on ? 'on' : 'off';
-    if (!toggle) return;
-    toggle.setAttribute('aria-checked', String(on));
-    toggle.title = on ? 'Turn off Try it and show the reference only' : 'Turn on Try it to edit the inputs';
-  };
-  const turn = (on) => {
-    remember(on);
-    show(on);
-    // In the environment the reader picked, as released (try-it/environments.js).
-    // No mock here: the page follows data-try-it itself.
-  };
-  if (toggle) toggle.onclick = () => turn(toggle.getAttribute('aria-checked') !== 'true');
-  // The panel's own Close turns it off.
-  addEventListener('try-it', (event) => { remember(event.detail.on); show(event.detail.on); });
-  show(stored());
-  // Wait until every script on the page has run: environments.js, which lists
-  // the environments, comes after this one. A site with none, the
-  // documentation alone, has nothing to try, so Try it goes.
-  const settle = () => {
-    if (!globalThis.BlueprintExplorer?.environments?.length) { toggle?.remove(); for (const button of tryButtons) button.remove(); return; }
-    if (stored()) turn(true);
-  };
-  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', settle, { once: true });
-  else settle();
 })();
 </script>
 </body>

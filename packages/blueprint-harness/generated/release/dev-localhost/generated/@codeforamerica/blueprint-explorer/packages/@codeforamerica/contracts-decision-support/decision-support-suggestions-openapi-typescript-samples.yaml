@@ -9,7 +9,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.listSuggestions({
               query: {
@@ -24,7 +24,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.createSuggestion({
               body: {{$request.body}},
@@ -34,7 +34,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.getSuggestion({
               path: {
@@ -46,7 +46,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.acceptSuggestion({
               path: {
@@ -59,7 +59,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.dismissSuggestion({
               path: {
@@ -72,7 +72,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.expireSuggestion({
               path: {

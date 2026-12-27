@@ -9,7 +9,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.startStream({
               body: {{$request.body}},
@@ -19,7 +19,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.pauseStream({
               path: {
@@ -32,7 +32,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.stopStream({
               path: {
@@ -45,7 +45,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.requestCredentials({
               body: {{$request.body}},

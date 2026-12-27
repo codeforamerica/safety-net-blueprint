@@ -65,7 +65,10 @@ A package can also take settings of its own, which the set gives under `packages
 # the set's blueprint.yaml
 packages:
   '@codeforamerica/blueprint-explorer':
-    name: Permits
+    brand:
+      name: Permits
+    menu:
+      - autogenerate: domains
 ```
 
 Validation checks each section against the schema in the package's `blueprint.yaml` (see [Taking settings](#taking-settings)), or `{}` when the set gives none, so a schema that requires something fails a set that leaves it out. It reports:

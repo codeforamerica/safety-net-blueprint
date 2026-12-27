@@ -88,12 +88,13 @@ export type TranscriptionTranscriptCreatedEvent = {
      */
     data: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -515,10 +516,7 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
          */
         readonly transcriptId: string;
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind: 'line' | 'gap' | 'pause';
         /**
@@ -1440,12 +1438,13 @@ export type TranscriptionSessionCreatedEvent = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -2538,12 +2537,13 @@ export type TranscriptionTranscriptCreatedEventWritable = {
      */
     data: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -2691,10 +2691,7 @@ export type TranscriptionTranscriptEntryCreatedEventWritable = {
      */
     data: {
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind: 'line' | 'gap' | 'pause';
         /**
@@ -2975,12 +2972,13 @@ export type TranscriptionSessionCreatedEventWritable = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
     };

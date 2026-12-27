@@ -26,7 +26,7 @@
             "properties": {
               "subjectType": {
                 "type": "string",
-                "description": "What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.\n",
+                "description": "What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.\n",
                 "enum": [
                   "chat",
                   "interview"
@@ -35,7 +35,7 @@
               "subjectId": {
                 "type": "string",
                 "format": "uuid",
-                "description": "The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind."
+                "description": "The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.\n"
               },
               "model": {
                 "type": "string",

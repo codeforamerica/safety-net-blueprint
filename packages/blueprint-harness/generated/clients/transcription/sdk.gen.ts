@@ -257,7 +257,7 @@ export const stopSession = <ThrowOnError extends boolean = false>(options: Optio
  * List transcripts
  *
  * Retrieve a paginated list of transcripts. Filter by `subjectId` to find
- * the transcripts of one interview or call.
+ * the transcripts of one record, such as an interview.
  *
  */
 export const listTranscripts = <ThrowOnError extends boolean = false>(options?: Options<ListTranscriptsData, ThrowOnError>) => (options?.client ?? client).get<ListTranscriptsResponses, ListTranscriptsErrors, ThrowOnError>({

@@ -76,7 +76,7 @@ export type DeterminationCreate = {
     };
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -358,7 +358,7 @@ export type DeterminationCreateWritable = {
     applicationId?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -703,7 +703,7 @@ export type CreateDeterminationData = {
         };
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {

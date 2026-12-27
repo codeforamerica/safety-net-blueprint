@@ -151,7 +151,7 @@ PLATFORM_URL=http://localhost:1080/platform
 ```
 
 `TICKETS_URL` is your domain's address. `PLATFORM_URL` is the address of the
-[platform](../concepts/platform.md), the part of the framework every system
+[platform](../platform.md), the part of the framework every system
 has, such as the log of [events](../concepts/inter-domain-communication.md). Then release:
 
 ```bash

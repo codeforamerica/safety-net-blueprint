@@ -326,7 +326,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { documentManagement } from './generated'; // where you generated the client
+            import { documentManagement } from 'PATH_TO_CLIENT';
 
             const response = await documentManagement.listDocuments({
               query: {
@@ -490,7 +490,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { documentManagement } from './generated'; // where you generated the client
+            import { documentManagement } from 'PATH_TO_CLIENT';
 
             const response = await documentManagement.uploadDocument({
               body: {{$request.body}},
@@ -622,7 +622,7 @@ paths:
           source: curl '${DOCUMENT_MANAGEMENT_URL}/documents/{{$request.path.documentId}}'
         - lang: TypeScript
           source: |-
-            import { documentManagement } from './generated'; // where you generated the client
+            import { documentManagement } from 'PATH_TO_CLIENT';
 
             const response = await documentManagement.getDocument({
               path: {

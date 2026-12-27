@@ -164,7 +164,7 @@ write [contracts](#contract), a pattern says how to design the parts they descri
 The [domain](#domain) the framework gives every [contract set](#contract-set):
 the log of every [event](#event), the [registries](#registry) and the
 [metrics](#metric). It has no business process of its own. See
-[Platform](../concepts/platform.md).
+[Platform](../platform.md).
 
 ## Playground
 

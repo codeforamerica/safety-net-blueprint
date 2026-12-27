@@ -451,10 +451,7 @@ export const zTranscriptList = z.object({
 });
 
 /**
- * `line`: something said or typed. `gap`: a stretch where nothing was
- * captured — a dropped connection, a provider failure. `pause`: the
- * conversation off the record, by choice.
- *
+ * What the entry is.
  */
 export const zTranscriptEntryKind = z.enum([
     'line',

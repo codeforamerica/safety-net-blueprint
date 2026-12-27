@@ -281,6 +281,38 @@ var BlueprintDemo = (() => {
     return Array.isArray(value.items) && ["total", "limit", "offset"].every((field) => field in value);
   }
 
+  // packages/blueprint-core/src/schema-values.js
+  var DESCRIBING = /* @__PURE__ */ new Set(["const", "title", "description"]);
+  function valuesOf(schema) {
+    if (!schema || typeof schema !== "object") return null;
+    if (Array.isArray(schema.enum)) return schema.enum.map((value) => ({ value }));
+    const { oneOf } = schema;
+    if (!Array.isArray(oneOf) || oneOf.length === 0) return null;
+    const one = (item) => item && typeof item === "object" && "const" in item && Object.keys(item).every((key) => DESCRIBING.has(key));
+    if (!oneOf.every(one)) return null;
+    return oneOf.map((item) => ({ value: item.const, ...item.description ? { description: String(item.description).trim() } : {} }));
+  }
+  var valueList = (schema) => valuesOf(schema)?.map(({ value }) => value) ?? null;
+  var escape = (segment) => String(segment).replace(/~/g, "~0").replace(/\//g, "~1");
+  function schemaValues(content) {
+    const schemas = {};
+    const walk = (node, pointer2) => {
+      if (Array.isArray(node)) {
+        node.forEach((item, i) => walk(item, `${pointer2}/${i}`));
+        return;
+      }
+      if (!node || typeof node !== "object") return;
+      const values = valuesOf(node);
+      if (values) {
+        schemas[pointer2] = { values };
+        return;
+      }
+      for (const [key, value] of Object.entries(node)) walk(value, `${pointer2}/${escape(key)}`);
+    };
+    walk(content, "#");
+    return schemas;
+  }
+
   // packages/blueprint-core/src/rules.js
   function expandInputs(inputsMap, resolve = () => null) {
     const result = {};
@@ -336,7 +368,8 @@ var BlueprintDemo = (() => {
     if (schema.type) node.type = schema.type;
     if (schema.description) node.description = schema.description;
     if (schema.default !== void 0) node.default = schema.default;
-    if (schema.enum) node.enum = schema.enum;
+    const values = valueList(schema);
+    if (values) node.enum = values;
     if (schema.format) node.format = schema.format;
     result[prefix] = node;
   }
@@ -935,6 +968,7 @@ var BlueprintDemo = (() => {
   }
 
   // packages/blueprint-core/src/doc.js
+  var SCHEMA_TYPES = /* @__PURE__ */ new Set(["asyncapi", "schema", "components"]);
   function toDoc({ path, relativePath = null, url = null, package: packageName = null, repository = null, domain = null, type, content }) {
     return Object.freeze({
       path: path ?? relativePath,
@@ -1025,7 +1059,8 @@ var BlueprintDemo = (() => {
     return null;
   }
   function buildModel(type, content) {
-    if (type === "openapi") return content && typeof content === "object" ? buildApiModel(content) : null;
+    if (type === "openapi") return content && typeof content === "object" ? { ...buildApiModel(content), schemas: schemaValues(content) } : null;
+    if (SCHEMA_TYPES.has(type)) return content && typeof content === "object" ? { schemas: schemaValues(content) } : null;
     if (type !== "state-machine") return null;
     if (!content || typeof content !== "object") return null;
     return {
@@ -1911,7 +1946,8 @@ ${CALL_FAILURE}` : described,
     if (schema.example !== void 0) return schema.example;
     if (Array.isArray(schema.examples) && schema.examples.length) return schema.examples[0];
     if (schema.default !== void 0) return schema.default;
-    if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
+    const values = valueList(schema);
+    if (values?.length) return values[0];
     const type = typeOf(schema);
     if (type === "object" || schema.properties) return sampleData(schema, null);
     if (type === "array") return [];
@@ -1935,10 +1971,10 @@ ${CALL_FAILURE}` : described,
   }
   function sampleChange(record, properties) {
     const fields = Object.entries(properties).filter(([name, schema]) => !MANAGED_FIELDS.has(name) && !schema?.readOnly && name in record);
-    const listed = fields.find(([name, schema]) => Array.isArray(schema?.enum) && schema.enum.some((v) => v !== record[name]));
+    const listed = fields.find(([name, schema]) => valueList(schema)?.some((v) => v !== record[name]));
     if (listed) {
       const [name, schema] = listed;
-      return { field: name, before: record[name], after: schema.enum.find((v) => v !== record[name]) };
+      return { field: name, before: record[name], after: valueList(schema).find((v) => v !== record[name]) };
     }
     const text = fields.find(([name]) => typeof record[name] === "string");
     return text ? { field: text[0], before: record[text[0]], after: "example" } : null;

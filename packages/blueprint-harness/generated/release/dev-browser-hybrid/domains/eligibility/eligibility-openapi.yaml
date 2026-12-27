@@ -60,7 +60,7 @@ paths:
               --data-urlencode 'applicationId={{$request.query.applicationId}}'
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.listDeterminations({
               query: {
@@ -112,7 +112,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.createDetermination({
               body: {{$request.body}},
@@ -141,7 +141,7 @@ paths:
           source: curl '/eligibility/determinations/{{$request.path.determinationId}}'
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.getDetermination({
               path: {
@@ -182,7 +182,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.updateDetermination({
               path: {
@@ -222,7 +222,7 @@ paths:
               --data-urlencode 'offset={{$request.query.offset}}'
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.listDecisions({
               path: {
@@ -259,7 +259,7 @@ paths:
           source: curl '/eligibility/determinations/{{$request.path.determinationId}}/decisions/{{$request.path.decisionId}}'
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.getDecision({
               path: {
@@ -307,7 +307,7 @@ paths:
           source: curl -X POST '/eligibility/determinations/{{$request.path.determinationId}}/complete'
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.completeDetermination({
               path: {

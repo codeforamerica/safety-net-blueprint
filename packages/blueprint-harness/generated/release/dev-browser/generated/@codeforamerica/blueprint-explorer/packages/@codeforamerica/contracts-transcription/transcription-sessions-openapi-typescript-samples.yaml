@@ -9,7 +9,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.listSessions({
               query: {
@@ -24,7 +24,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.createSession({
               body: {{$request.body}},
@@ -34,7 +34,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.getSession({
               path: {
@@ -46,7 +46,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.startSession({
               path: {
@@ -58,7 +58,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.pauseSession({
               path: {
@@ -71,7 +71,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.resumeSession({
               path: {
@@ -84,7 +84,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.stopSession({
               path: {

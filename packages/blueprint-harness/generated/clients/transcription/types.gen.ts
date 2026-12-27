@@ -319,12 +319,13 @@ export type SessionWritable = {
      */
     consentGiven?: true;
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
     /**
@@ -381,12 +382,13 @@ export type SessionList = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -485,12 +487,13 @@ export type Session = {
      */
     consentGiven?: true;
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
     /**
@@ -569,12 +572,13 @@ export type SessionCreate = {
      */
     consentGiven?: true;
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
     /**
@@ -592,7 +596,7 @@ export type SessionCreate = {
     };
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -626,12 +630,13 @@ export type ResumeRequest = {
  */
 export type TranscriptWritable = {
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
     /**
@@ -655,12 +660,13 @@ export type TranscriptWritable = {
  */
 export type Transcript = {
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
     /**
@@ -775,12 +781,13 @@ export type Transcript = {
 
 export type TranscriptCreate = {
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
     /**
@@ -799,7 +806,7 @@ export type TranscriptCreate = {
     client?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -815,12 +822,13 @@ export type TranscriptCreate = {
 
 export type TranscriptUpdate = {
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
     /**
@@ -847,12 +855,13 @@ export type TranscriptList = {
      */
     items: Array<{
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -983,22 +992,25 @@ export type TranscriptList = {
 };
 
 /**
- * `line`: something said or typed. `gap`: a stretch where nothing was
- * captured — a dropped connection, a provider failure. `pause`: the
- * conversation off the record, by choice.
- *
+ * What the entry is.
  */
 export const TranscriptEntryKind = {
+    /**
+     * Something said or typed.
+     */
     LINE: 'line',
+    /**
+     * A stretch where nothing was captured — a dropped connection, a provider failure.
+     */
     GAP: 'gap',
+    /**
+     * The conversation off the record, by choice.
+     */
     PAUSE: 'pause'
 } as const;
 
 /**
- * `line`: something said or typed. `gap`: a stretch where nothing was
- * captured — a dropped connection, a provider failure. `pause`: the
- * conversation off the record, by choice.
- *
+ * What the entry is.
  */
 export type TranscriptEntryKind = typeof TranscriptEntryKind[keyof typeof TranscriptEntryKind];
 
@@ -1008,8 +1020,17 @@ export type TranscriptEntryKind = typeof TranscriptEntryKind[keyof typeof Transc
  *
  */
 export const Speaker = {
+    /**
+     * The staff member, such as a caseworker.
+     */
     STAFF: 'staff',
+    /**
+     * The person the staff member is helping.
+     */
     CLIENT: 'client',
+    /**
+     * The service couldn't tell who spoke.
+     */
     UNKNOWN: 'unknown'
 } as const;
 
@@ -1024,9 +1045,21 @@ export type Speaker = typeof Speaker[keyof typeof Speaker];
  * Why nothing was captured, as far as the client knows.
  */
 export const GapCause = {
+    /**
+     * The connection to the transcription service dropped.
+     */
     CONNECTION: 'connection',
+    /**
+     * The transcription service failed.
+     */
     PROVIDER: 'provider',
+    /**
+     * The staff member's software stopped sending, such as when the tab closed.
+     */
     CLIENT: 'client',
+    /**
+     * The client can't tell why.
+     */
     UNKNOWN: 'unknown'
 } as const;
 
@@ -1048,10 +1081,7 @@ export type TranscriptEntry = {
      */
     readonly transcriptId: string;
     /**
-     * `line`: something said or typed. `gap`: a stretch where nothing was
-     * captured — a dropped connection, a provider failure. `pause`: the
-     * conversation off the record, by choice.
-     *
+     * What the entry is.
      */
     kind: 'line' | 'gap' | 'pause';
     /**
@@ -1111,7 +1141,7 @@ export type TranscriptEntry = {
 
 export type TranscriptEntryCreate = ({
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -1141,7 +1171,7 @@ export type TranscriptEntryCreate = ({
     language?: string;
 }) | ({
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -1159,7 +1189,7 @@ export type TranscriptEntryCreate = ({
  */
 export type TranscriptLineCreate = {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -1194,7 +1224,7 @@ export type TranscriptLineCreate = {
  */
 export type TranscriptGapCreate = {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -1225,10 +1255,7 @@ export type TranscriptEntryList = {
          */
         readonly transcriptId: string;
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind: 'line' | 'gap' | 'pause';
         /**
@@ -1437,7 +1464,7 @@ export type TranscriptionProfileCreate = {
     idleTimeout?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -1643,12 +1670,13 @@ export type SessionWritableWritable = {
      */
     consentGiven?: true;
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
 };
@@ -1689,12 +1717,13 @@ export type SessionListWritable = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
     }>;
@@ -1757,12 +1786,13 @@ export type SessionWritable2 = {
      */
     consentGiven?: true;
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
 };
@@ -1802,17 +1832,18 @@ export type SessionCreateWritable = {
      */
     consentGiven?: true;
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -1822,12 +1853,13 @@ export type SessionCreateWritable = {
  */
 export type TranscriptWritable2 = {
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
     /**
@@ -1892,12 +1924,13 @@ export type TranscriptWritable2 = {
 
 export type TranscriptCreateWritable = {
     /**
-     * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     *
      */
     subjectId?: string;
     /**
@@ -1916,7 +1949,7 @@ export type TranscriptCreateWritable = {
     client?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -1941,12 +1974,13 @@ export type TranscriptListWritable = {
      */
     items: Array<{
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -2031,10 +2065,7 @@ export type TranscriptListWritable = {
  */
 export type TranscriptEntryWritable = {
     /**
-     * `line`: something said or typed. `gap`: a stretch where nothing was
-     * captured — a dropped connection, a provider failure. `pause`: the
-     * conversation off the record, by choice.
-     *
+     * What the entry is.
      */
     kind: 'line' | 'gap' | 'pause';
     /**
@@ -2078,10 +2109,7 @@ export type TranscriptEntryWritable = {
 export type TranscriptEntryListWritable = {
     items: Array<{
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind: 'line' | 'gap' | 'pause';
         /**
@@ -2979,12 +3007,13 @@ export type ListSessionsResponses = {
              */
             consentGiven?: true;
             /**
-             * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+             * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
              *
              */
             subjectType?: 'chat' | 'interview';
             /**
-             * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+             * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+             *
              */
             subjectId?: string;
             /**
@@ -3084,12 +3113,13 @@ export type CreateSessionData = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -3107,7 +3137,7 @@ export type CreateSessionData = {
         };
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -3240,12 +3270,13 @@ export type CreateSessionResponses = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -3386,12 +3417,13 @@ export type GetSessionResponses = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -3608,12 +3640,13 @@ export type StartSessionResponses = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -3838,12 +3871,13 @@ export type PauseSessionResponses = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -4072,12 +4106,13 @@ export type ResumeSessionResponses = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -4302,12 +4337,13 @@ export type StopSessionResponses = {
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -4544,12 +4580,13 @@ export type ListTranscriptsResponses = {
          */
         items: Array<{
             /**
-             * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+             * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
              *
              */
             subjectType?: 'chat' | 'interview';
             /**
-             * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+             * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+             *
              */
             subjectId?: string;
             /**
@@ -4685,12 +4722,13 @@ export type ListTranscriptsResponse = ListTranscriptsResponses[keyof ListTranscr
 export type CreateTranscriptData = {
     body: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -4709,7 +4747,7 @@ export type CreateTranscriptData = {
         client?: string;
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -4822,12 +4860,13 @@ export type CreateTranscriptResponses = {
      */
     201: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -5087,12 +5126,13 @@ export type GetTranscriptResponses = {
      */
     200: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -5211,12 +5251,13 @@ export type GetTranscriptResponse = GetTranscriptResponses[keyof GetTranscriptRe
 export type UpdateTranscriptData = {
     body: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -5333,12 +5374,13 @@ export type UpdateTranscriptResponses = {
      */
     200: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -5593,10 +5635,7 @@ export type ListTranscriptEntriesData = {
          */
         sort?: string;
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind?: 'line' | 'gap' | 'pause';
     };
@@ -5680,10 +5719,7 @@ export type ListTranscriptEntriesResponses = {
              */
             readonly transcriptId: string;
             /**
-             * `line`: something said or typed. `gap`: a stretch where nothing was
-             * captured — a dropped connection, a provider failure. `pause`: the
-             * conversation off the record, by choice.
-             *
+             * What the entry is.
              */
             kind: 'line' | 'gap' | 'pause';
             /**
@@ -5764,7 +5800,7 @@ export type ListTranscriptEntriesResponse = ListTranscriptEntriesResponses[keyof
 export type AddTranscriptEntryData = {
     body: ({
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -5794,7 +5830,7 @@ export type AddTranscriptEntryData = {
         language?: string;
     }) | ({
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -5967,10 +6003,7 @@ export type AddTranscriptEntryResponses = {
          */
         readonly transcriptId: string;
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind: 'line' | 'gap' | 'pause';
         /**
@@ -6104,10 +6137,7 @@ export type GetTranscriptEntryResponses = {
          */
         readonly transcriptId: string;
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind: 'line' | 'gap' | 'pause';
         /**
@@ -6284,10 +6314,7 @@ export type UpdateTranscriptEntryResponses = {
          */
         readonly transcriptId: string;
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind: 'line' | 'gap' | 'pause';
         /**
@@ -6649,7 +6676,7 @@ export type CreateTranscriptionProfileData = {
         idleTimeout?: string;
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -7259,12 +7286,13 @@ export type PauseTranscriptResponses = {
      */
     200: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -7529,12 +7557,13 @@ export type ResumeTranscriptResponses = {
      */
     200: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**
@@ -7795,12 +7824,13 @@ export type CloseTranscriptResponses = {
      */
     200: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         *
          */
         subjectId?: string;
         /**

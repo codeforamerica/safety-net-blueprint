@@ -308,7 +308,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.listRegistryTypes({
               query: {
@@ -645,7 +645,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.listRegistryEntries({
               path: {
@@ -758,7 +758,7 @@ paths:
           source: curl '${PLATFORM_URL}/registry/{{$request.path.domain}}/{{$request.path.type}}/{{$request.path.entryId}}'
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.getRegistryEntry({
               path: {

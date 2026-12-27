@@ -54,7 +54,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.listSuggestions({
               query: {
@@ -147,7 +147,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.createSuggestion({
               body: {{$request.body}},
@@ -180,7 +180,7 @@ paths:
           source: curl 'http://localhost:1080/decision-support/suggestions/{{$request.path.suggestionId}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.getSuggestion({
               path: {
@@ -240,7 +240,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.acceptSuggestion({
               path: {
@@ -299,7 +299,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.dismissSuggestion({
               path: {
@@ -347,7 +347,7 @@ paths:
           source: curl -X POST 'http://localhost:1080/decision-support/suggestions/{{$request.path.suggestionId}}/expire'
         - lang: TypeScript
           source: |-
-            import { decisionSupport } from './generated'; // where you generated the client
+            import { decisionSupport } from 'PATH_TO_CLIENT';
 
             const response = await decisionSupport.expireSuggestion({
               path: {
@@ -392,8 +392,7 @@ components:
         authorType:
           type: string
           description: |
-            What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-          example: interview
+            What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
           enum:
             - assistant_session
             - interview
@@ -462,8 +461,7 @@ components:
         subjectType:
           type: string
           description: |
-            What kind of record it is about, e.g. `ticket`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-          example: ticket
+            What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
           enum:
             - application_income
             - application_member

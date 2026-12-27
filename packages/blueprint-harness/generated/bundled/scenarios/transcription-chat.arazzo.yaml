@@ -82,7 +82,7 @@ workflows:
       transcriptId: $steps.start.outputs.id
   - workflowId: eachMessage
     summary: Each message
-    description: Each message is added to the transcript as it's sent. Sending one again saves it once.
+    description: Each message is added to the transcript as it's sent.
     x-branch: main
     dependsOn:
       - starting
@@ -115,35 +115,6 @@ workflows:
           - condition: $statusCode == 201
         outputs:
           id: $response.body#/id
-      - stepId: sendAgain
-        x-actors:
-          - client
-          - transcript
-        description: |
-          The same message again: saved once
-
-          - Same key, same message, as when the network fails and the client tries again. The transcript answers with the message it already saved, with the same `id` and `Idempotent-Replayed: true`. Nothing new is saved.
-          - The same key with a different message would be rejected with `422`.
-        operationId: $sourceDescriptions.transcripts.addTranscriptEntry
-        parameters:
-          - reference: $components.parameters.caller
-          - name: transcriptId
-            in: path
-            value: $workflows.starting.outputs.transcriptId
-          - name: Idempotency-Key
-            in: header
-            value: message-1
-        requestBody:
-          payload:
-            kind: line
-            startedAt: "2026-10-12T16:00:05Z"
-            endedAt: "2026-10-12T16:00:05Z"
-            text: Can you tell me who lives with you?
-            speaker: staff
-        successCriteria:
-          - condition: $statusCode == 201
-          - condition: $response.body#/id == $steps.addMessage.outputs.id
-          - condition: $response.header.Idempotent-Replayed == 'true'
   - workflowId: closing
     summary: Closing
     description: The chat ends, and the staff member closes the transcript.
@@ -189,7 +160,7 @@ workflows:
         description: |
           Get the timeline
 
-          - One message: sending it again saved nothing new.
+          - The one message, kept.
         operationId: $sourceDescriptions.transcripts.listTranscriptEntries
         parameters:
           - reference: $components.parameters.caller
@@ -355,7 +326,7 @@ workflows:
           - condition: $response.body#/items/1/endedAt == '2026-10-12T16:00:20Z'
   - workflowId: rejected
     summary: What a transcript rejects
-    description: A transcript needs a profile that exists, never changes a saved message, and saves nothing sent after it closes.
+    description: A transcript needs a profile that exists, saves a message sent twice once, never changes a saved message, and saves nothing sent after it closes.
     x-branch: other
     steps:
       - stepId: startUnderAMissingProfile
@@ -411,6 +382,35 @@ workflows:
           - condition: $statusCode == 201
         outputs:
           id: $response.body#/id
+      - stepId: sendAgain
+        x-actors:
+          - client
+          - transcript
+        description: |
+          The same message again: saved once
+
+          - Same key, same message, as when the network fails and the client tries again. The transcript answers with the message it already saved, with the same `id` and `Idempotent-Replayed: true`. Nothing new is saved.
+          - The same key with a different message would be rejected with `422`.
+        operationId: $sourceDescriptions.transcripts.addTranscriptEntry
+        parameters:
+          - reference: $components.parameters.caller
+          - name: transcriptId
+            in: path
+            value: $steps.started.outputs.transcriptId
+          - name: Idempotency-Key
+            in: header
+            value: message-5
+        requestBody:
+          payload:
+            kind: line
+            startedAt: "2026-10-12T16:00:05Z"
+            endedAt: "2026-10-12T16:00:05Z"
+            text: Can you tell me who lives with you?
+            speaker: staff
+        successCriteria:
+          - condition: $statusCode == 201
+          - condition: $response.body#/id == $steps.addMessage.outputs.id
+          - condition: $response.header.Idempotent-Replayed == 'true'
       - stepId: changeAMessage
         x-actors:
           - client

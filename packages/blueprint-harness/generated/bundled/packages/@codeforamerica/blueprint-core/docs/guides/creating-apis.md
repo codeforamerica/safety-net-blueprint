@@ -45,7 +45,7 @@ Add `--states open,resolved` to give the resource a
 You don't write the API's server address, the events it sends when a record
 is created, updated or deleted, or an event log: the build adds the address
 and an events [AsyncAPI](https://www.asyncapi.com/) document beside each API,
-and every contract set has the [platform](../concepts/platform.md), which
+and every contract set has the [platform](../platform.md), which
 keeps the log.
 
 ## Add a resource

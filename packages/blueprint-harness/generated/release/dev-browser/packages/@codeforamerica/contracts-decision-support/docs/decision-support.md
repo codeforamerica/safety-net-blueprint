@@ -291,5 +291,5 @@ arrives after the suggestion was decided does nothing.
 ## References
 
 - [HL7 CDS Hooks](https://cds-hooks.hl7.org/)
-- [Platform](../../blueprint-core/docs/concepts/platform.md)
+- [Platform](../../blueprint-core/docs/platform.md)
 - [Transcription](../../transcription/docs/transcription.md) — transcripts, which suggestions can cite as evidence

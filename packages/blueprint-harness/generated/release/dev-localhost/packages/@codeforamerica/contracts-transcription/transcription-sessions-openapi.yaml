@@ -54,7 +54,7 @@ paths:
               --data-urlencode 'sort={{$request.query.sort}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.listSessions({
               query: {
@@ -120,7 +120,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.createSession({
               body: {{$request.body}},
@@ -150,7 +150,7 @@ paths:
           source: curl 'http://localhost:1080/transcription/sessions/{{$request.path.sessionId}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.getSession({
               path: {
@@ -202,7 +202,7 @@ paths:
           source: curl -X POST 'http://localhost:1080/transcription/sessions/{{$request.path.sessionId}}/start'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.startSession({
               path: {
@@ -263,7 +263,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.pauseSession({
               path: {
@@ -325,7 +325,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.resumeSession({
               path: {
@@ -387,7 +387,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { transcription } from './generated'; // where you generated the client
+            import { transcription } from 'PATH_TO_CLIENT';
 
             const response = await transcription.stopSession({
               path: {
@@ -559,8 +559,9 @@ components:
         - type: object
           description: |
             Payload to start a session: `transcriptId`, or `profileId`,
-            `client`, `startedAt` and `consentGiven` for a new transcript. id, status,
-            createdAt and updatedAt are set by the server.
+            `client`, `startedAt` and `consentGiven` for a new transcript. The
+            server sets status, createdAt and updatedAt, and the id unless the
+            caller gives one.
     AtRequest:
       title: AtRequest
       type: object

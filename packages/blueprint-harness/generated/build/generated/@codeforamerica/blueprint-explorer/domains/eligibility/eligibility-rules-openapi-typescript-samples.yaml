@@ -9,7 +9,7 @@ actions:
       x-codeSamples:
         - lang: TypeScript
           source: |-
-            import { eligibility } from './generated'; // where you generated the client
+            import { eligibility } from 'PATH_TO_CLIENT';
 
             const response = await eligibility.evaluateExpeditedSnap({
               body: {{$request.body}},

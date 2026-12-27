@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--ink:#1a1a1a;--muted:#555;--faint:#888;--line:#e2e2e2;--bg:#fafafa;--card:#fff;--soft:#f1f4f8;--current:#eef4fb;--accent:#2b6cb0;--ok:#2f7a3f;--bad:#b02b2b;--warm:#8a6d3b;--text:.88rem;--text-sm:.8rem;--text-xs:.7rem;--code:.82rem;--code-sm:.75rem;--text-lg:1.05rem;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blueprint Harness — Patterns</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; width: 100%; max-width: 86rem; margin: 0 auto; padding: 0 1.2rem; }
+    #sidebar {
+      width: 17rem;
+      min-width: 17rem;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      color: var(--ink);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.8rem 0.8rem 1rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 1.4rem 0 5rem 2rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    
+    /* Nav links: muted until hovered; the one for where you are, in the link color */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: .22rem .45rem; font-size: var(--text); line-height: 1.35; border-radius: 4px;
+      color: var(--muted); text-decoration: none;
+    }
+    a.nav-link:hover { background: var(--soft); color: var(--ink); }
+    a.nav-link.nav-active { background: var(--current); color: var(--accent); font-weight: 600; }
+    /* The site's menu (site-menu.js): its items, a domain's pages under it, the page it's on, and that page's own menu under it */
+    .site-menu { padding-bottom: 0.25rem; }
+    .site-menu a.nav-link.nav-current { background: var(--current); color: var(--accent); font-weight: 600; }
+    .nav-under { margin: 0.1rem 0 0.4rem 0.6rem; }
+    .nav-under:not(:has(a)) { display: none; }
+    .nav-apart { margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.25rem; }
+    .page-crumbs a { color: var(--accent); text-decoration: none; }
+    #sidebar a.nav-link code { color: inherit; background: transparent; border: none; font-size: var(--text-sm); }
+    .nav-section-label {
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--faint); padding: 0.7rem 0.45rem 0.1rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    .nav-link.nav-group { font-weight: 700; color: var(--ink); }
+    a.nav-link.nav-group-item { padding-left: 1.1rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 4px; }
+    details.nav-fold > summary:hover { background: var(--soft); }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: var(--faint); font-size: var(--text-sm); width: 1.1rem; text-align: center; }
+    details.nav-fold[open] > summary::before { content: '▾'; }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0; }
+    details.nav-fold > summary > .nav-link:hover { background: none; }
+    /* A fold in a domain, Guides or Reference: its name level with the domain's other items, its pages under it */
+    details.nav-sub > summary { padding-left: 0.6rem; }
+    details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
+    a.nav-link.nav-sub-item { padding-left: 2.2rem; }
+    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
+    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A group inside a section: indented under it, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; }
+
+    .nav-count {
+      font-size: var(--text-xs); font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { background: var(--card); }
+    .content-item > details > summary:hover { background: var(--soft); }
+    details summary:hover { background: var(--soft); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+    .field[id]:target > details > summary, .field[id]:target:not(:has(> details)) { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: var(--text-xs); text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+  /* An operation's sections: plain headings and lists, one box only, the card. */
+  /* Closed, an operation is one line: method, path, name, its method's badge
+     the only color. Open, it's the two columns. */
+  /* The request (method and path) on its own line, the card's full width;
+     the summary, operationId and links on the line below. */
+  .op-line { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .op-meta { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 20px; }
+  /* The path keeps its room and breaks only after a slash; the operationId shrinks first. */
+  .op-path { font: 600 var(--code) var(--font-mono); color: var(--color-base); min-width: 0; overflow-wrap: anywhere; }
+  .op-path > span { white-space: nowrap; }
+  .op-name { font-size: var(--text); color: #555; }
+  .op-id { font-size: var(--text-xs); color: #999; flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .content-item > details[open] > summary { border-bottom: 1px solid rgba(0,0,0,0.06); }
+  /* The white panel a list of calls or fields sits in. */
+  .rows, .resource-fields { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .3rem 1.2rem; font-size: var(--text); line-height: 1.45; }
+  .op-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 28px; padding: 2px 18px 16px; font-size: var(--text); line-height: 1.5; }
+  /* The request and the responses beside the docs, where there's room. */
+  @media (min-width: 1100px) {
+    .op-body:has(.op-side:not(:empty)) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .op-side { align-self: start; }
+  }
+  .op-side:empty { display: none; }
+  /* Evenly spaced, whatever is showing: hidden items take no room. */
+  .op-side { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+  .op-side > * { margin-top: 0 !important; flex-shrink: 0; }
+  .op-section { margin-top: 12px; }
+  /* A section's name within a call, as the mockup has it: small, upper case and quiet, so it doesn't compete with what's under it. */
+  .op-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .param, .field { padding: 5px 0; }
+  .field-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .fname { font: 600 var(--code-sm) var(--font-mono); color: var(--color-base); }
+  .ftype { font: var(--code-sm) var(--font-mono); color: #777; }
+  .fpreview { font: var(--code-sm) var(--font-mono); color: #999; }
+  .freq { font-size: var(--text-xs); color: var(--color-error); }
+  .ftag { font-size: var(--text-xs); color: #888; background: #f5f5f5; border: 1px solid #ddd; border-radius: 3px; padding: 0 4px; margin-left: 2px; }
+  .fdesc { display: block; color: #555; margin-top: 1px; }
+  .fdesc p { margin: 0; }
+  .values { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 3px; }
+  .values-label { font-size: var(--text-xs); color: #888; margin-right: 4px; }
+  .value-chip { font: var(--code-sm) var(--font-mono); border: 1px solid #ddd; border-radius: 4px; padding: 0 6px; background: #fff; }
+  .nested { margin: 0 0 2px 5px; padding-left: 12px; border-left: 2px solid #eeeaf8; }
+  .field-summary { list-style: none; cursor: pointer; display: block; padding: 0; background: none !important; }
+  .field-summary .chevron { font-size: var(--text-xs); color: #aaa; }
+  /* A name keeps its own casing in a section heading, as it's written everywhere else. */
+  .op-h .schema-name, .op-h a, .op-h .pill, .op-h .freq { text-transform: none; letter-spacing: normal; }
+
+  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more[open] > summary { margin-bottom: 4px; }
+  .schema-name { font: 600 var(--code-sm) var(--font-mono); color: var(--color-secondary); }
+  .returns { color: #888; font-weight: 400; }
+  .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }
+  .code-block { margin: 4px 0 0; padding: 6px 10px; background: #f6f5fb; border-radius: 4px; font: var(--code-sm)/1.5 var(--font-mono); overflow-x: auto; white-space: pre; }
+  .pill { font: 400 var(--text-xs) var(--font-sans); color: #666; border: 1px solid #ddd; border-radius: 10px; padding: 0 8px; }
+  /* Responses: a line each, its status colored by kind; what came back from Send above them. */
+  .resp-status { font: 600 var(--code-sm) var(--font-mono); }
+  .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
+  .resp-list > .field + .field { border-top: 1px solid var(--line); }
+  .resp-example { margin: .3rem 0 0; }
+
+  
+  .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
+  .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: var(--text-xs); }
+  .try-code .tabs button { font: 600 var(--text-xs) var(--font-sans); padding: 3px 10px; border: 0; border-radius: 3px; background: transparent; color: #555; cursor: pointer; }
+  .try-code .tabs button.on { background: var(--color-primary); color: #fff; }
+  .try-code .tabs .target { margin-left: auto; color: #777; font: var(--code-sm) var(--font-mono); }
+  .try-code .tabs button.copy { margin-left: 8px; border: 1px solid #c7c4ea; background: #fff; }
+  .try-code .tabs.variants { background: #fff; }
+  .try-code .tabs.variants button.on { background: #e3e1f5; color: var(--color-primary); }
+  .try-code pre { margin: 0; padding: 10px 12px; background: #1e1b3a; color: #e6e4f5; font: var(--code-sm)/1.5 var(--font-mono); overflow: auto; max-height: 24rem; white-space: pre; }
+  /* What Try it lets you edit in the code, and when it isn't JSON. */
+  .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
+  .try-code .body-edit.invalid { text-decoration: wavy underline #f87171; }
+  .try-code .foot { display: flex; justify-content: flex-end; gap: 8px; align-items: center; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
+  .try-code .send { font: 600 var(--text-xs) var(--font-sans); padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
+  .try-code .send:disabled { opacity: .5; cursor: default; }
+  /* Try it's heading, over the side where a call is tried. */
+  .try-h { margin: 0 0 4px; font-size: var(--text-lg); font-weight: 700; color: var(--color-base); }
+
+
+  .nav-section-label.nav-resource { font: 600 var(--code-sm) var(--font-mono); letter-spacing: 0; text-transform: none; color: rgba(255,255,255,0.6); }
+  #sidebar a.nav-op { flex-wrap: nowrap; align-items: flex-start; gap: 6px; padding: 4px 0.75rem 4px 1.1rem; line-height: 1.35; }
+  .nav-op-path { flex: 1; min-width: 0; font: var(--code-sm) var(--font-mono); }
+  .nav-op-path > span, .nav-resource > span { white-space: nowrap; }
+  .nav-method { flex-shrink: 0; width: 3.2em; font: 700 var(--code-sm) var(--font-mono); letter-spacing: 0.04em; margin-top: 2px; }
+  .nav-method-get { color: #86efac; } .nav-method-post { color: #a5b4fc; }
+  .nav-method-put, .nav-method-patch { color: #fcd34d; } .nav-method-delete { color: #fca5a5; }
+
+  .api-header { margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--line); }
+  .api-title { font-size: 1.25rem; font-weight: 800; color: var(--ink); margin: 0 0 0.25rem; }
+  .api-meta { font-size: var(--text-xs); color: var(--color-base-light); margin: 0; }
+  .api-meta a { color: var(--accent); text-decoration: none; }
+  .api-meta code { font-size: var(--text-xs); background: var(--soft); padding: 1px 5px; border-radius: 3px; }
+  .api-about { font-size: var(--text-sm); color: var(--color-base-light); margin: 0.35rem 0 0; }
+  /* A resource's page: its states folded into a line, then its calls, fields and events. */
+  .resource-h { font-size: 1rem; font-weight: 800; color: var(--ink); margin: 2rem 0 0.75rem; display: flex; align-items: baseline; gap: 8px; }
+  .states-fold { margin: 0.5rem 0 0; font-size: var(--text-sm); }
+  .states-fold > summary { list-style: none; cursor: pointer; }
+  .states-fold > summary::-webkit-details-marker { display: none; }
+  .states-fold > summary .chevron { font-size: var(--text-xs); color: #aaa; }
+  .states-about { font-size: var(--text-xs); color: var(--color-base-light); margin: 0.5rem 0; }
+  .first-state { font-size: var(--text-xs); color: #888; border: 1px solid #ddd; border-radius: 8px; padding: 0 6px; }
+  .who, .does-line { margin: 0.4rem 0; }
+  /* Calls and events: a panel of one-line rows, what it is on the left and
+     what it does on the right, each opening in place. */
+  .op-card { border-bottom: 1px solid var(--line); }
+  .op-card:last-child { border-bottom: none; }
+  .op-card > details > summary { list-style: none; }
+  .op-card > details > summary::-webkit-details-marker { display: none; }
+  .op-row { display: grid; grid-template-columns: minmax(0, 26rem) minmax(10rem, 1fr); gap: .2rem 1rem; align-items: baseline; padding: .5rem 0; cursor: pointer; user-select: none; }
+  .op-row:hover { background: #f7f9fc; }
+  .op-row .op-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; min-width: 0; }
+  .op-row .chevron { font-size: var(--text-xs); color: var(--faint); width: 1rem; flex-shrink: 0; }
+  .op-row .op-path { font: 400 var(--code) var(--font-mono); color: var(--ink); }
+  .op-row .op-name { font-size: var(--text); color: var(--ink); }
+  .op-card > details[open] > summary { border-bottom: none; }
+  .op-card .op-body { background: var(--bg); border-radius: 4px; padding: .8rem 1rem; margin: .2rem 0 .6rem; }
+  .op-idline { margin: 0 0 .4rem; }
+  .tag { font-size: var(--text-xs); color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 0 .4rem; white-space: nowrap; text-decoration: none; }
+  /* Fields and entries: the name and its type on the left, what it is on the right. */
+  .resource-fields > .field + .field { border-top: 1px solid var(--line); }
+  .resource-fields .field-summary, .resource-fields > .field:not(:has(> details)) { display: grid; grid-template-columns: minmax(0, var(--name-col, 13rem)) minmax(0, 1fr); gap: 0 1rem; align-items: baseline; padding: .5rem 0; }
+  .resource-fields .field-head { display: block; padding-left: 1rem; }
+  .resource-fields .field-head .chevron { display: inline-block; width: 1rem; margin-left: -1rem; }
+  .resource-fields .field-head .ftype { display: block; font-size: var(--code-sm); color: var(--faint); font-family: var(--font-mono); }
+  /* A resource's own description and its API, under its name, as a lede and a line. */
+  .resource > .api-header { border-bottom: none; padding-bottom: 0; }
+  .resource > .api-header .api-about { color: var(--muted); font-size: .95rem; max-width: 46rem; margin: 0 0 .4rem; }
+  .resource > .api-header .api-about p { margin: 0; }
+  .resource a { color: var(--accent); text-decoration: none; }
+  /* A field's values, each with what it means: the value in its own column, as a table has it. */
+  .values-table { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .3rem .8rem; align-items: baseline; margin: .1rem 0 .3rem; }
+  .value-row { display: contents; }
+  .resource a:hover { text-decoration: underline; }
+  .resource > .api-header .api-meta { font-size: var(--text-sm); color: var(--faint); }
+  .resource-fields .field-more { background: var(--bg); border-radius: 4px; padding: .8rem 1rem; margin: 0 0 .6rem; }
+
+.card-ann { display: flex; flex-direction: column; gap: 0.3rem; }
+.ann-reason { font-size: var(--text-sm); color: #333; line-height: 1.5; margin: 0; }
+.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: var(--text-xs); }
+.ann-row--col { align-items: flex-start; }
+.ann-list { margin: 0; padding-left: 1.2rem; }
+.ann-label {
+  display: inline-block; font-size: var(--text-xs); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
+  vertical-align: middle; white-space: nowrap; flex-shrink: 0;
+  background: #F5F0ED; color: #6b4c3b; border: 1px solid var(--line);
+}
+.ann-from { font-size: var(--text-xs); color: #666; }
+.ann-chip { text-decoration: none; background: var(--color-secondary-lighter); color: var(--color-secondary); border: 1px solid var(--color-secondary-light); }
+.ann-chip:hover { background: var(--color-secondary-light); }
+.val-list code { font-size: var(--text-xs); background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+.ann-key { display: grid; grid-template-columns: minmax(12rem, max-content) 1fr; gap: 0.75rem; align-items: baseline; padding: 0.3rem 0; border-top: 1px solid #f0f0f0; }
+.ann-key:first-of-type { border-top: 0; }
+.ann-key > code { font-size: var(--text-xs); color: #555; }
+
+ul.does { margin: .3rem 0 .6rem; padding-left: 1.1rem; font-size: var(--text); }
+ul.does ul.does { margin: .2rem 0; }
+ul.does li { margin: .2rem 0; }
+ul.does li.hgroup { list-style: none; margin-left: -1.1rem; }
+ul.does li.behind { color: var(--muted); }
+ul.does summary.hidden-steps { display: inline-block; margin: .2rem 0; padding: .2rem .5rem; font-size: var(--text-sm); font-weight: 600; color: var(--accent); background: #eef4fb; border: 1px solid #b9d2ef; border-radius: 4px; cursor: pointer; list-style: none; }
+ul.does summary.hidden-steps::-webkit-details-marker { display: none; }
+ul.does summary.hidden-steps::before { content: '+ '; }
+ul.does details[open] > summary.hidden-steps::before { content: '− '; }
+.callpath { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); }
+ul.does a { color: var(--accent); text-decoration: none; }
+ul.does a:hover { text-decoration: underline; }
+
+  </style>
+</head>
+<body>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:1.2rem 0.8rem 0.2rem 0;flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.35rem 0.5rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font-size:var(--text-sm);outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Decision Support</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_decision_support.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestions.html">Suggestions</a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-authors-registry.html">Suggestion authors <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-categories-registry.html">Suggestion categories <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-evidence-sources-registry.html">Suggestion evidence sources <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-subjects-registry.html">Suggestion subjects <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/decision-support.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/contracts-decision-support/decision-support.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/document-management-documents.html">Documents</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/document-management.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/eligibility-determinations.html">Determinations</a><a class="nav-link nav-sub-item" href="../api-reference/eligibility-decisions.html">Decisions</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../rules-docs/eligibility-expeditedSnap.html">Expedited snap</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/eligibility.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../api-reference/intake-household-members.html">Household Members</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review-progress.html">Review Progress</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../rules-docs/intake-interviewFlags.html">Interview flags</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/intake.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Transcription</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_transcription.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcripts.html">Transcripts</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-entries.html">Transcript entries</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-profiles.html">Transcription profiles</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-sessions.html">Transcription sessions</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-subjects-registry.html">Transcript subjects <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-services-registry.html">Transcription services <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/transcription.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/contracts-transcription/transcription.html">Docs</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item nav-current" href="../api-reference/platform-patterns-registry.html" aria-current="page">Patterns <span class="nav-kind">registry</span></a><div class="nav-under"><!-- page menu --><div class="page-nav"></div><!-- /page menu --></div><a class="nav-link nav-sub-item" href="../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/patterns/README.html">Patterns</a></details></div><!-- /site menu -->
+        
+      </div>
+    </nav>
+    <main id="content">
+      <div class="page-head"><!-- crumbs --><!-- /crumbs --><!-- context header --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../context-map/domain_platform.html">Platform</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Resources</span><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Patterns</span></div><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Patterns</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"><!-- end --><!-- /end --></span></div></header><!-- /context header --></div>
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="resource">
+    <header class="api-header"></header>
+    <h2 class="resource-h" id="entries">Entries</h2>
+    <div class="resource-fields body-fields" style="--name-col:14.9rem"><div class="field" id="entry-oneof-discriminator"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">oneof-discriminator</code></span><span class="fdesc">Inline oneOf with a discriminator property, where all variants are defined within the same file (not via external $ref).</span></summary><div class="field-more"><div class="fdesc">Exercises discriminated union rendering, discriminator label resolution, and variant expansion in the explorer.</div></div></details></div><div class="field" id="entry-anyof"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">anyof</code></span><span class="fdesc">anyOf composition — a field that may satisfy more than one schema simultaneously (e.g., a record with both electronic and manual verification on file).</span></summary><div class="field-more"><div class="fdesc">Exercises anyOf rendering and the semantic distinction from oneOf.</div></div></details></div><div class="field" id="entry-additional-properties-map"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">additional-properties-map</code></span><span class="fdesc">Map type using additionalProperties to allow arbitrary key-value pairs (e.g., labels or metadata).</span></summary><div class="field-more"><div class="fdesc">Exercises additionalProperties rendering in the explorer and map validation in the schema validator.</div></div></details></div><div class="field" id="entry-read-only-field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">read-only-field</code></span><span class="fdesc">Field marked readOnly: true — server-generated and never accepted in write operations.</span></summary><div class="field-more"><div class="fdesc">Common for IDs, computed values, and lifecycle timestamps. Exercises readOnly rendering in the explorer and write-operation filtering.</div></div></details></div><div class="field" id="entry-deprecated-field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">deprecated-field</code></span><span class="fdesc">Field marked deprecated: true with a migration note pointing to its replacement.</span></summary><div class="field-more"><div class="fdesc">Exercises deprecated field rendering in the explorer and tooling warnings.</div></div></details></div><div class="field" id="entry-string-format"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">string-format</code></span><span class="fdesc">String field with a format constraint (uuid, date-time, date, email, etc.).</span></summary><div class="field-more"><div class="fdesc">Exercises format rendering in the explorer and format validation.</div></div></details></div><div class="field" id="entry-polymorphic-base"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">polymorphic-base</code></span><span class="fdesc">Base schema extended via allOf in Create and Update variants.</span></summary><div class="field-more"><div class="fdesc">The Create variant adds required fields; the Update variant applies minProperties: 1 for partial updates. Exercises allOf merging and the Create/Update schema pattern.</div></div></details></div><div class="field" id="entry-array-of-enum"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">array-of-enum</code></span><span class="fdesc">Array of enum values.</span></summary><div class="field-more"><div class="fdesc">Exercises array-of-enum rendering in the explorer and array item validation in the schema validator.</div></div></details></div><div class="field" id="entry-x-enum-source"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">x-enum-source</code></span><span class="fdesc">Enum values resolved at build time from an external source (e.g., a state machine's state IDs) via the x-enum-source extension, rather than hardcoded in the OpenAPI spec.</span></summary><div class="field-more"><div class="fdesc">Exercises the resolver's x-enum-source injection.</div></div></details></div><div class="field" id="entry-nullable-state-gated-field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">nullable-state-gated-field</code></span><span class="fdesc">Nullable field that is only present after a lifecycle transition (e.g., a timestamp set when an application is submitted).</span></summary><div class="field-more"><div class="fdesc">Exercises nullable field rendering and the pattern of state-gated fields.</div></div></details></div><div class="field" id="entry-nullable-conditional-field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">nullable-conditional-field</code></span><span class="fdesc">Nullable field whose presence depends on another field's value (e.g., a benefit amount present only when eligible is true).</span></summary><div class="field-more"><div class="fdesc">Exercises nullable field handling and conditional presence patterns.</div></div></details></div><div class="field" id="entry-external-ref-shared-defs"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">external-ref-shared-defs</code></span><span class="fdesc">External $ref to a shared $defs schema in a separate file.</span></summary><div class="field-more"><div class="fdesc">Exercises the resolver's cross-file $ref resolution and the explorer's external schema name rendering.</div></div></details></div><div class="field" id="entry-external-ref-defs-oneof"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">external-ref-defs-oneof</code></span><span class="fdesc">External $ref to a $defs schema that is itself a oneOf with a discriminator.</span></summary><div class="field-more"><div class="fdesc">Exercises: (1) cross-file $ref resolution, (2) discriminated union rendering with labeled variants, (3) field inventory handling of oneOf inside an external $defs ref.</div></div></details></div><div class="field" id="entry-allof-inline-required"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">allof-inline-required</code></span><span class="fdesc">allOf composition that adds inline required fields without duplicating properties (e.g., a Create variant that adds a required field to a base schema).</span></summary><div class="field-more"><div class="fdesc">Exercises the resolver's allOf merging and the explorer's allOf rendering.</div></div></details></div><div class="field" id="entry-paginated-list"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">paginated-list</code></span><span class="fdesc">Collection endpoint returning items/total/limit/offset/hasNext.</span></summary><div class="field-more"><div class="fdesc">The standard blueprint pagination envelope. Exercises paginated list rendering and parameter validation (limit, offset, sort, search).</div></div></details></div><div class="field" id="entry-sub-resource"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">sub-resource</code></span><span class="fdesc">Resource nested under a parent at a path like /parents/{id}/children.</span></summary><div class="field-more"><div class="fdesc">Full CRUD scoped to the parent. Exercises nested routing, parent FK validation, and sub-resource list/detail rendering in the explorer.</div></div></details></div><div class="field" id="entry-singleton-sub-resource"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">singleton-sub-resource</code></span><span class="fdesc">Single resource nested under a parent at a path like /parents/{id}/summary, with no item-level ID.</span></summary><div class="field-more"><div class="fdesc">Accessed only through the parent. Exercises singleton sub-resource routing and composition rendering.</div></div></details></div><div class="field" id="entry-intra-domain-fk"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">intra-domain-fk</code></span><span class="fdesc">Intra-domain x-relationship foreign key linking a sub-resource back to its parent resource within the same domain.</span></summary><div class="field-more"><div class="fdesc">Exercises cross-reference rendering in the explorer and FK validation.</div></div></details></div><div class="field" id="entry-cross-domain-fk"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">cross-domain-fk</code></span><span class="fdesc">Cross-domain x-relationship foreign key linking a resource in one domain to a resource in another.</span></summary><div class="field-more"><div class="fdesc">Exercises cross-domain reference rendering and FK validation across domain boundaries.</div></div></details></div><div class="field" id="entry-rpc-state-machine-action"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">rpc-state-machine-action</code></span><span class="fdesc">RPC-style state machine action with a generated POST endpoint.</span></summary><div class="field-more"><div class="fdesc">Exercises the RPC overlay generator, x-relationship tagging, and state machine → API cross-linking in the explorer.</div></div></details></div><div class="field" id="entry-state-machine-guard"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">state-machine-guard</code></span><span class="fdesc">Named boolean condition (CEL expression) attached to a state machine action.</span></summary><div class="field-more"><div class="fdesc">The action can only be triggered when all guard conditions pass. Exercises guard evaluation, actor role checking, and guard composition (any/all).</div></div></details></div><div class="field" id="entry-state-machine-timer"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">state-machine-timer</code></span><span class="fdesc">Timer declaration on a state machine.</span></summary><div class="field-more"><div class="fdesc">The scheduling service emits a callback event ({domain}.{resource}.{id}) when the timer fires; the machine subscribes to react. Exercises timer declaration rendering and the timer → event subscription link.</div></div></details></div><div class="field" id="entry-state-machine-subscription"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">state-machine-subscription</code></span><span class="fdesc">State machine subscribing to a domain event emitted by a different domain.</span></summary><div class="field-more"><div class="fdesc">The handler runs steps (create, emit, call) automatically when the event arrives. Exercises cross-domain event subscription and handler rendering.</div></div></details></div><div class="field" id="entry-state-machine-event"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">state-machine-event</code></span><span class="fdesc">Domain event emitted on a state machine transition.</span></summary><div class="field-more"><div class="fdesc">Exercises AsyncAPI event catalog generation and event → state machine cross-linking.</div></div></details></div><div class="field" id="entry-cross-domain-event"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">cross-domain-event</code></span><span class="fdesc">Domain event consumed by downstream domains outside the emitting domain.</span></summary><div class="field-more"><div class="fdesc">Exercises event catalog cross-domain consumer rendering.</div></div></details></div><div class="field" id="entry-composition"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">composition</code></span><span class="fdesc">Read-only singleton resource assembled from fields across multiple resources, generated from a compositions contract.</span></summary><div class="field-more"><div class="fdesc">Produces a GET endpoint nested under the parent resource (e.g. /applications/{id}/summary). Exercises the composition generator, x-relationship injection, and singleton rendering in the explorer.</div></div></details></div><div class="field" id="entry-overlay"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">overlay</code></span><span class="fdesc">Field or element added or modified by an adopter overlay.</span></summary><div class="field-more"><div class="fdesc">Overlays add state-required fields and tighten enums; settings that apply to the whole set, such as relationships' style, are in its blueprint.yaml. Exercises the overlay resolver and adopter-level customization patterns.</div></div></details></div><div class="field" id="entry-ruleset-output-fact"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">ruleset-output-fact</code></span><span class="fdesc">Output fact from a ruleset — a fact declared in the outputs list and returned by the REST endpoint.</span></summary><div class="field-more"><div class="fdesc">Exercises the rules engine → API endpoint link in the explorer (Rules badge).</div></div></details></div><div class="field" id="entry-ruleset-intermediate-fact"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">ruleset-intermediate-fact</code></span><span class="fdesc">Intermediate fact used internally by other facts but not returned by the REST endpoint.</span></summary><div class="field-more"><div class="fdesc">Exercises fact graph dependency rendering in the rules-docs visualizer.</div></div></details></div><div class="field" id="entry-array-of-oneof"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><code class="field-name">array-of-oneof</code></span><span class="fdesc">Array whose items are a oneOf discriminated union.</span></summary><div class="field-more"><div class="fdesc">Exercises array-of-oneOf rendering, discriminator label resolution, and schema variant expansion.</div></div></details></div></div>
+  </div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar .page-nav a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .page-nav .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .page-nav .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar .page-nav details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .page-nav .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        // Any link to a place on this page, however its href is written.
+        const link = event.target.closest?.('a[href]');
+        if (content && link?.hash && link.origin === location.origin && link.pathname === location.pathname) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<script>
+
+  const showSample = (block, lang, sample) => {
+    const variants = block.querySelector('.variants[data-lang="' + CSS.escape(lang) + '"]');
+    sample ??= variants?.querySelector('button.on')?.dataset.sample ?? '0';
+    for (const tab of block.querySelectorAll(':scope > .tabs:not(.variants) button[data-lang]')) tab.classList.toggle('on', tab.dataset.lang === lang);
+    for (const row of block.querySelectorAll('.variants')) row.hidden = row !== variants;
+    for (const tab of variants?.querySelectorAll('button') ?? []) tab.classList.toggle('on', tab.dataset.sample === sample);
+    for (const pre of block.querySelectorAll('pre')) pre.hidden = !(pre.dataset.lang === lang && pre.dataset.sample === sample);
+  };
+  document.addEventListener('click', async (event) => {
+    const block = event.target.closest('.code-samples');
+    if (!block) return;
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.classList.contains('copy')) {
+      // As filled in by Try it, where it has (try-it/send-panel.js), else as shown.
+      const shown = block.querySelector('pre:not([hidden])');
+      try { await navigator.clipboard.writeText(shown.dataset.copy ?? shown.textContent); button.textContent = 'Copied'; } catch { button.textContent = 'Select and copy'; }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+    } else if (button.closest('.variants')) {
+      showSample(block, button.closest('.variants').dataset.lang, button.dataset.sample);
+    } else if (button.dataset.lang) {
+      for (const other of document.querySelectorAll('.code-samples')) {
+        if (other.querySelector('pre[data-lang="' + CSS.escape(button.dataset.lang) + '"]')) showSample(other, button.dataset.lang);
+      }
+    }
+  });
+
+  // Going to an operation or a field opens it, and whatever it's folded inside.
+  const openTarget = () => {
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    for (let around = target?.parentElement?.closest('details'); around; around = around.parentElement?.closest('details')) around.open = true;
+    const details = target?.matches('.content-item, .field') ? target.querySelector(':scope > details') : null;
+    if (details && !details.open) details.open = true;
+  };
+  addEventListener('hashchange', openTarget);
+  openTarget();
+  // The sidebar goes to an operation without putting it in the address, so a
+  // reload starts from the top; an operation's own # link is the one to share.
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('#sidebar a.nav-op');
+    if (!link) return;
+    const target = document.getElementById(decodeURIComponent(link.getAttribute('href').slice(1)));
+    if (!target) return;
+    event.preventDefault();
+    const details = target.querySelector(':scope > details');
+    if (details && !details.open) details.open = true;
+    target.scrollIntoView({ block: 'start' });
+  });
+</script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+</body>
+</html>

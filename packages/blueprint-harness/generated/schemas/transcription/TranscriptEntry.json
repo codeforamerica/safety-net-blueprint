@@ -25,12 +25,21 @@
     },
     "kind": {
       "type": "string",
-      "enum": [
-        "line",
-        "gap",
-        "pause"
-      ],
-      "description": "`line`: something said or typed. `gap`: a stretch where nothing was\ncaptured — a dropped connection, a provider failure. `pause`: the\nconversation off the record, by choice.\n"
+      "description": "What the entry is.",
+      "oneOf": [
+        {
+          "const": "line",
+          "description": "Something said or typed."
+        },
+        {
+          "const": "gap",
+          "description": "A stretch where nothing was captured — a dropped connection, a provider failure."
+        },
+        {
+          "const": "pause",
+          "description": "The conversation off the record, by choice."
+        }
+      ]
     },
     "startedAt": {
       "type": "string",
@@ -51,12 +60,21 @@
     },
     "speaker": {
       "type": "string",
-      "enum": [
-        "staff",
-        "client",
-        "unknown"
-      ],
-      "description": "Who said a line, as a role. A contract set replaces these by overlay —\nsafety-net-contracts might say `worker` and `applicant`.\n"
+      "description": "Who said a line, as a role. A contract set replaces these by overlay —\nsafety-net-contracts might say `worker` and `applicant`.\n",
+      "oneOf": [
+        {
+          "const": "staff",
+          "description": "The staff member, such as a caseworker."
+        },
+        {
+          "const": "client",
+          "description": "The person the staff member is helping."
+        },
+        {
+          "const": "unknown",
+          "description": "The service couldn't tell who spoke."
+        }
+      ]
     },
     "speakerLabel": {
       "type": "string",
@@ -76,13 +94,25 @@
     },
     "cause": {
       "type": "string",
-      "enum": [
-        "connection",
-        "provider",
-        "client",
-        "unknown"
-      ],
-      "description": "Why nothing was captured, as far as the client knows."
+      "description": "Why nothing was captured, as far as the client knows.",
+      "oneOf": [
+        {
+          "const": "connection",
+          "description": "The connection to the transcription service dropped."
+        },
+        {
+          "const": "provider",
+          "description": "The transcription service failed."
+        },
+        {
+          "const": "client",
+          "description": "The staff member's software stopped sending, such as when the tab closed."
+        },
+        {
+          "const": "unknown",
+          "description": "The client can't tell why."
+        }
+      ]
     },
     "createdAt": {
       "type": "string",

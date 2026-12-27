@@ -14,7 +14,7 @@ describes the events and what the timer service does with them.
 
 The timer service takes timer requests and sends a callback event when each
 timer is due. The events it answers belong to the
-[platform](platform.md), and every contract set gets them from the framework.
+[platform](../platform.md), and every contract set gets them from the framework.
 The service that answers them doesn't: you build it on whatever scheduling
 infrastructure you use. A state machine sends a timer request with an id it
 can work out again, a time to fire, and the callback event to send; the

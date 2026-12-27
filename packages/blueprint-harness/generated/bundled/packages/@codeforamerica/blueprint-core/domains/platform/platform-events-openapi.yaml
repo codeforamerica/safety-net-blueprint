@@ -479,7 +479,7 @@ paths:
               --data-urlencode 'offset={{$request.query.offset}}'
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.listEvents({
               query: {
@@ -810,7 +810,7 @@ paths:
               -d '{{$request.body}}'
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.publishEvent({
               body: {{$request.body}},
@@ -1038,7 +1038,7 @@ paths:
               -H 'Last-Event-ID: {{$request.header.Last-Event-ID}}'
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.streamEvents({
               query: {
@@ -1228,7 +1228,7 @@ paths:
           source: curl '${PLATFORM_URL}/events/{{$request.path.eventId}}'
         - lang: TypeScript
           source: |-
-            import { platform } from './generated'; // where you generated the client
+            import { platform } from 'PATH_TO_CLIENT';
 
             const response = await platform.getEvent({
               path: {

@@ -181,7 +181,7 @@ actions:
 The build gives the event its full type, here `tickets.ticket.resolved`.
 
 Every event, however it's sent, goes into the
-[platform](platform.md)'s event log, where it can be read and followed as it
+[platform](../platform.md)'s event log, where it can be read and followed as it
 happens. Reading a record (`GET`) never sends an event.
 
 **3. Published by a running adapter**
@@ -257,7 +257,7 @@ run the same resource on a server.
 
 ## The event log
 
-The [platform](platform.md) serves one log of every event at `/events`
+The [platform](../platform.md) serves one log of every event at `/events`
 (`listEvents`, `getEvent`, `publishEvent`), and a stream of new ones at
 `/events/stream` (`streamEvents`, server-sent events). Like every platform
 path, these are relative to the platform's address, `${PLATFORM_URL}`, such as
@@ -457,7 +457,7 @@ nothing, so events can be added as they're needed.
 
 The history of who changed what is kept once, from the events every domain
 sends, rather than by each domain for its own records. The
-[platform](platform.md)'s event log holds every event, so a record's history
+[platform](../platform.md)'s event log holds every event, so a record's history
 across domains is `GET /platform/events?subject={id}`, narrowed by `type`,
 `source`, `traceid`, `start` and `end`. It works because the framework's
 events are enough to rebuild a record: a create carries the whole record, and

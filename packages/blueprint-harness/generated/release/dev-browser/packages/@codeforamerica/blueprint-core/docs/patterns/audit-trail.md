@@ -6,7 +6,7 @@ description: "Keep the history of who changed what once, from the events every d
 
 ## Summary
 
-The history of who changed what, and when, is kept once, from the [events](../concepts/inter-domain-communication.md) every domain sends, rather than by each domain for its own records. The [platform](../concepts/platform.md)'s event log, which every contract set gets, holds every event and can be queried across domains. A deployment that needs more, such as longer retention or its own reports, runs an audit service that follows every domain's events, and the same rules apply.
+The history of who changed what, and when, is kept once, from the [events](../concepts/inter-domain-communication.md) every domain sends, rather than by each domain for its own records. The [platform](../platform.md)'s event log, which every contract set gets, holds every event and can be queried across domains. A deployment that needs more, such as longer retention or its own reports, runs an audit service that follows every domain's events, and the same rules apply.
 
 ## Use when
 
