@@ -99,9 +99,8 @@ The portal holds `environments.js`, the list of environments, and
 `environments/NAME.js` for each: its contracts as released, its routing and
 its settings. Every page loads the list, as a single-page app loads its
 configuration for the deployment it's in, and the page loads the picked
-environment's script. With more than one, turning on Try it puts an
-environment menu in the page's header, beside sign-in; picking one reloads
-the page in it. Each environment keeps its own records and sign-in for the
+environment's script. With more than one, the page's header has an
+environment menu, beside sign-in; picking one reloads the page in it. Each environment keeps its own records and sign-in for the
 browser tab. Scenarios always run against the first; the playground runs in
 the one picked.
 

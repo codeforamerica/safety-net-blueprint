@@ -397,6 +397,8 @@ export async function mountSendPanels({ contracts, version, scope }) {
       if (samples) samples.before(node); else place(node);
     };
     if (!op || !body) continue;
+    // Try it's heading over the side, as on a ruleset's page.
+    if (!side.querySelector(':scope > .try-h')) side.prepend(el('h3', 'Try it', 'try-h'));
 
 
     // The parameters whose values the client exports as a constant.
