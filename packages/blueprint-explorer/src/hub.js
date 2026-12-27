@@ -11,14 +11,14 @@
 import { existsSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { esc } from './lib/html.js';
-import { cardsHtml, CARDS_STYLE } from './lib/cards.js';
+import { cardsHeading, cardsHtml, CARDS_STYLE } from './lib/cards.js';
 import { addColors } from './lib/site-colors.js';
 import { twoColumnPage } from './lib/layout.js';
 import { addControlPanel } from './lib/control-panel.js';
 import { addSiteScript } from './lib/site-script.js';
 import { addEnvironmentsHook } from './lib/environment-script.js';
 import { buildSitePages } from './lib/site-pages.js';
-import { siteTitle, siteHeader, siteFooter } from './lib/site-header.js';
+import { featuredCards, siteTitle, siteHeader, siteFooter } from './lib/site-header.js';
 import { resolveConfig, PLATFORM } from './context-map/resolve-config.js';
 
 /**
@@ -36,7 +36,10 @@ export function build({ contentDir, docs, config }) {
   const contexts = [...withPage.filter((d) => d.id !== PLATFORM), ...withPage.filter((d) => d.id === PLATFORM)];
 
   // The site's menu lists the domains too (site-menu.js), so the page has no menu of its own.
-  const mainHtml = `${cardsHtml(contexts.map((d) => ({ label: d.label, href: `context-map/domain_${d.id}.html`, about: d.description })))}${siteFooter(config)}`;
+  // The links the site features first, then the domains, headed apart when there are both.
+  const featured = featuredCards(config);
+  const domains = cardsHtml(contexts.map((d) => ({ label: d.label, href: `context-map/domain_${d.id}.html`, about: d.description })));
+  const mainHtml = `${featured}${featured && domains ? cardsHeading('Domains') : ''}${domains}${siteFooter(config)}`;
 
   writeFileSync(join(contentDir, 'index.html'), twoColumnPage({
     title: esc(siteTitle(config)),

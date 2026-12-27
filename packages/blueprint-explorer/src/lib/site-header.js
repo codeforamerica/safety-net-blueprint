@@ -1,13 +1,14 @@
 /**
- * The site's own header and footer, from its settings: its title, tagline
- * and featured links above the home page, and who makes and publishes it
- * below. The home page has them, which is the context map, or with one
+ * The site's own header and footer, from its settings: its title and
+ * tagline above the home page, its featured links as cards at the top of the
+ * page, and who makes and publishes it below. The home page has them, which is the context map, or with one
  * context, that context's overview.
  */
 
 import { esc, titleBand } from './html.js';
 import { COLORS } from './theme.js';
 import { inlineMd } from './markdown.js';
+import { cardsHeading, cardsHtml } from './cards.js';
 
 /** A link the settings give, from a page `root` away from the site's root. */
 const fromPage = (href, root) => (/^([a-z]+:|\/|#)/i.test(href) ? href : `${root}${href}`);
@@ -22,14 +23,24 @@ export const siteTitle = (config) => config.home?.title ?? `${config.name} Explo
 export function siteHeader(config, root = '') {
   // What the site is, under its title; a sentence or two of Markdown.
   const tagline = config.home?.tagline ?? `Reference and tools for the ${config.name} contracts.`;
-  // The links the home page features, with a label before them (home.featured).
-  const featured = config.home?.featured ?? {};
-  const links = (featured.links ?? []).map((l) => `<a href="${esc(fromPage(l.href, root))}" style="color:${COLORS.darkBlue};text-decoration:none;background:${COLORS.white};border:1px solid ${COLORS.lightBlue};padding:0.15rem 0.7rem;border-radius:100px;font-size:var(--text-xs);font-weight:600;">${esc(l.label)}</a>`);
   return titleBand({
     title: siteTitle(config),
     about: inlineMd(tagline).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${fromPage(href, root)}" style="color:inherit;text-decoration:underline;">${text}</a>`),
-    end: links.length ? `${featured.heading ? `<span style="font-size:var(--text-xs);text-transform:uppercase;letter-spacing:0.04em;">${esc(featured.heading)}</span>` : ''}${links.join('')}` : '',
   });
+}
+
+/**
+ * The links the home page features (home.featured), as cards, the same as
+ * the domains', under their heading.
+ *
+ * @param {object} config - The site's settings
+ * @param {string} [root] - The site's root, from the page: '' or '../'
+ * @returns {string} HTML, empty with none
+ */
+export function featuredCards(config, root = '') {
+  const featured = config.home?.featured ?? {};
+  const cards = cardsHtml((featured.links ?? []).map((link) => ({ label: link.label, href: fromPage(link.href, root) })));
+  return cards ? `${featured.heading ? cardsHeading(featured.heading) : ''}${cards}` : '';
 }
 
 /** @param {object} config - The site's settings */

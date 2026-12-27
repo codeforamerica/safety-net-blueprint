@@ -117,8 +117,8 @@ settingsSchema:
           minLength: 1
         featured:
           description: >-
-            Links under the tagline on the home page: the site's own pages, or anything else, such as a
-            live demo.
+            Cards at the top of the home page, above the domains': the site's own pages, or anything
+            else, such as a live demo.
           type: object
           required:
             - links

@@ -217,7 +217,7 @@ script: portal.js
 home:
   title: Orders Developer Portal  # "NAME Explorer" when omitted
   tagline: APIs for placing and tracking orders. **Try them in your browser.**
-  featured:                       # under the tagline
+  featured:                       # cards above the domains'
     heading: Start here
     links:
       - label: Getting started
@@ -238,7 +238,7 @@ blocks and tables included. Anything else, an HTML page or an image, is used
 as it is.
 
 The [menu](#the-menu) lists the pages it names, in its order. Link a page from
-`home.featured` too, to put it under the tagline on the home page.
+`home.featured` too, to put it on the home page as a card.
 
 ### The home page
 
@@ -246,10 +246,11 @@ The [menu](#the-menu) lists the pages it names, in its order. Link a page from
   Explorer".
 - **`home.tagline`** is a sentence or two of Markdown under the title. Without
   one, it's "Reference and tools for the *name* contracts."
-- **`home.featured.links`** are links under the tagline, each with a `label`
-  and an `href`: the site's own pages, such as `pages/getting-started.html`,
-  or anything else, such as a live demo. `home.featured.heading` puts a label
-  before them. There's none by default.
+- **`home.featured.links`** are cards at the top of the home page, above the
+  domains' cards, each with a `label` and an `href`: the site's own pages,
+  such as `pages/getting-started.html`, or anything else, such as a live
+  demo. `home.featured.heading` is their heading, such as Start here, and the
+  domains' cards are then headed Domains. There's none by default.
 
 ## Annotations
 

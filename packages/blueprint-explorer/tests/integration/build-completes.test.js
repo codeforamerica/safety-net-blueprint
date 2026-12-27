@@ -241,7 +241,7 @@ describe('the explorer build of a set with one context', () => {
   });
 });
 
-describe('the explorer build with sections.overview.package-details: false', () => {
+describe('the explorer build hiding overview/package-details', () => {
   let contentDir;
 
   before(() => {
@@ -257,5 +257,22 @@ describe('the explorer build with sections.overview.package-details: false', () 
 
     assert.doesNotMatch(overview, /What it needs|What it contributes|id="files"/);
     assert.match(overview, /<title>Fixture — Intake<\/title>/);
+  });
+});
+
+describe('the explorer build with featured links', () => {
+  let contentDir;
+
+  before(() => {
+    ({ contentDir } = buildSite(ONE_DOMAIN, {}, { home: { featured: { heading: 'Start here', links: [{ label: 'Live demo', href: 'https://example.com/demo' }] } } }));
+  });
+
+  after(() => {
+    if (contentDir) rmSync(resolve(contentDir, '..'), { recursive: true, force: true });
+  });
+
+  it('shows them as cards under their heading, then the domains under theirs', () => {
+    const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
+    assert.match(home, /<h2 class="cards-h">Start here<\/h2><div class="link-cards"><a class="link-card" href="https:\/\/example\.com\/demo"><span class="link-card-name">Live demo<\/span><\/a><\/div><h2 class="cards-h">Domains<\/h2><div class="link-cards"><a class="link-card" href="context-map\/domain_intake\.html">/);
   });
 });
