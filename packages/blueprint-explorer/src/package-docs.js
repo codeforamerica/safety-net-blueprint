@@ -103,8 +103,9 @@ function sectionsOf(packages, docs, read) {
       const page = pageOf(pkg, file);
       const { meta, title } = read.get(page);
       const folder = file.includes('/') ? file.split('/')[0] : null;
-      const name = file.split('/').pop().replace(/\.md$/, '');
-      const domain = domains.find((d) => name === d || name === `${d}-architecture`);
+      // A domain's own doc, named for it at the top of its package's docs.
+      const name = file.replace(/\.md$/, '');
+      const domain = !folder && domains.find((d) => name === d || name === `${d}-architecture`);
       if (domain) {
         section('domains', 'Domains', [0, 0]).pages.push({ page, label: titleCase(domain), domain });
         continue;

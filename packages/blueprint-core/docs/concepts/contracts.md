@@ -56,9 +56,9 @@ domain's contracts say what it does, without saying how it's built.
   requests, events and states, such as why a field is needed, kept in files of their
   own.
 
-There are others, such as [registries](platform.md#registry-entry),
+There are others, such as [registries](../platform.md#registry-entry),
 named lists of entries that other contracts cite, and
-[metrics](platform.md#metric), measures worked out from a
+[metrics](../platform.md#metric), measures worked out from a
 domain's data. A package can add a kind of its own, a contract type: see
 [Contract types](../guides/contract-types.md).
 

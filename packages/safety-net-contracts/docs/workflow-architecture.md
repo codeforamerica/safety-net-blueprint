@@ -92,7 +92,7 @@ The two warning rules are separate: an SLA entry's status turns to `warning` onc
 
 ### Metrics
 
-Operational metrics give supervisors visibility into queue health, team performance, and compliance risk. Each metric is defined declaratively as a YAML contract artifact — specifying what data to query, how to aggregate it, what performance target to evaluate against, and which fields it can be filtered and grouped by. Two of them, Tasks in Queue (`tasks_in_queue`) and SLA Breach Rate (`sla_breach_rate`), list a task's `queueId` and `programType` as their dimensions, so a supervisor can read one queue's or one program's. The platform's metrics API serves them at `/metrics/workflow/{metricId}` on the platform API (`PLATFORM_URL`). See [Decision 16](decisions/workflow-0016-metrics-as-yaml-contract-artifacts.md) and [Platform](../../blueprint-core/docs/concepts/platform.md#metric).
+Operational metrics give supervisors visibility into queue health, team performance, and compliance risk. Each metric is defined declaratively as a YAML contract artifact — specifying what data to query, how to aggregate it, what performance target to evaluate against, and which fields it can be filtered and grouped by. Two of them, Tasks in Queue (`tasks_in_queue`) and SLA Breach Rate (`sla_breach_rate`), list a task's `queueId` and `programType` as their dimensions, so a supervisor can read one queue's or one program's. The platform's metrics API serves them at `/metrics/workflow/{metricId}` on the platform API (`PLATFORM_URL`). See [Decision 16](decisions/workflow-0016-metrics-as-yaml-contract-artifacts.md) and [Platform](../../blueprint-core/docs/platform.md#metric).
 
 ## Task lifecycle
 

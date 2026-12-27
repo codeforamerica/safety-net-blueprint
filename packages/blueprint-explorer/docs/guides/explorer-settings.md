@@ -109,7 +109,7 @@ it has them. The second column is each one's name in a `hide` path.
 | **Rules** | `rules` | Each ruleset's graph, then, laid out as a call is: its inputs and outputs, and beside them, under Try it, its inputs to edit, starting from an example (‹ and › step through them), the call that evaluates them through the generated TypeScript client, following them as they're edited, Evaluate, and the result. Picking an example works it out at once; after editing, Evaluate does. It's worked out in the page, with no request to the service |
 | **Data dictionary** | `data-dictionary` | Each field of the writable schemas: its name, type, policy citations and data classification. Export CSV downloads the fields shown as a spreadsheet. Each domain's fields, with their types, are also in `data-dictionaries/DOMAIN-field-inventory.yaml`, one line per field |
 | **Playground** | `playground` | In a portal: the demos the domain's package offers ([Playground](explorer-portal.md#playground)) |
-| **Docs** | `docs` | Its doc, named for it in its package's docs (`transcription.md`; the platform's is the framework's `concepts/platform.md`), and the decision records numbered under its name (`decisions`) |
+| **Docs** | `docs` | Its doc, named for it at the top of its package's docs (`transcription.md`, or the framework's `platform.md`), and the decision records numbered under its name (`decisions`) |
 
 Each domain also has a page of the events it sends, with each one's sender,
 what it carries, and who listens for it. It isn't in the menu; its resources'

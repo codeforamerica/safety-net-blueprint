@@ -31,4 +31,4 @@ Chosen option: B.
 
 ## More Information
 
-From [platform](../concepts/platform.md).
+From [platform](../platform.md).
