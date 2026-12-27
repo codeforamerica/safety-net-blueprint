@@ -40,6 +40,34 @@ const STYLE = `
     background: #fff; border-left: 1px solid #d9d6ee; overflow: auto; font: var(--text)/1.5 var(--font-sans); color: #1a1a1a; display: none;
     box-shadow: -8px 0 24px rgba(0, 0, 0, .12); }
   #mock-panel.open { display: block; }
+  /* Drag handle on the panel's edge, like the sash between VS Code's panes. Fixed, so scrolling the panel doesn't move it. */
+  #mock-panel-resize { position: fixed; top: 0; bottom: 0; right: calc(var(--mock-panel-width, 30rem) - 4px); width: 8px;
+    cursor: col-resize; z-index: 1001; display: none; }
+  #mock-panel-resize.open { display: block; }
+  #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
+    border-radius: 2px; background: #b9b3e3; }
+  #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
+  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: var(--color-primary); }
+  @media (max-width: 1200px) {
+    #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
+    #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
+  }
+  /* A tab on the same edge, halfway along, that puts the drawer away: close to where you're reading, as a side panel's collapse tab is. */
+  #mock-panel-hide { position: fixed; top: 50%; right: calc(var(--mock-panel-width, 30rem) + 4px); z-index: 1001; display: none;
+    width: 20px; height: 48px; margin-top: -24px; padding: 0; border: 1px solid #d9d6ee; border-right: 0; border-radius: 6px 0 0 6px;
+    background: #fff; color: var(--color-primary); font: 700 16px/1 var(--font-sans); cursor: pointer; box-shadow: -4px 0 10px rgba(0, 0, 0, .08); }
+  #mock-panel-hide.open { display: block; }
+  #mock-panel-hide:hover { background: var(--color-primary); color: #fff; }
+  #mock-panel-hide span { display: inline-block; }
+  @media (max-width: 1200px) {
+    #mock-panel-hide { top: auto; right: auto; left: 50%; bottom: calc(var(--mock-panel-height, 40vh) + 4px); width: 48px; height: 20px;
+      margin: 0 0 0 -24px; border: 1px solid #d9d6ee; border-bottom: 0; border-radius: 6px 6px 0 0; box-shadow: 0 -4px 10px rgba(0, 0, 0, .08); }
+    #mock-panel-hide span { transform: rotate(90deg); }
+  }
+  #mock-panel .mp-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--color-primary); color: #fff; font-weight: 700; }
+  #mock-panel .mp-close { background: none; border: 0; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
+  #mock-panel .mp-body { padding: 16px; }
   /* Narrow, docked along the bottom, the page above it its full width. */
   @media (max-width: 1200px) {
     #mock-panel { top: auto; left: 0; width: 100vw; height: var(--mock-panel-height, 40vh); border-left: 0; border-top: 1px solid #d9d6ee;
@@ -49,70 +77,6 @@ const STYLE = `
     /* Side by side, each scrolling on its own. */
     #mock-panel .mp-body { flex: 1; min-height: 0; overflow: auto; }
   }
-  /* Drag handle on the panel's edge, like the sash between VS Code's panes. Fixed, so scrolling the panel doesn't move it. */
-  #mock-panel-resize { position: fixed; top: 0; bottom: 0; right: calc(var(--mock-panel-width, 30rem) - 4px); width: 8px;
-    cursor: col-resize; z-index: 1001; display: none; }
-  #mock-panel-resize.open { display: block; }
-  #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
-    border-radius: 2px; background: #b9b3e3; }
-  #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
-  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: var(--color-primary); }
-  @media (max-width: 1200px) {
-    #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
-    #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
-  }
-  #mock-panel .mp-head { position: static; flex: none; }
-    /* Side by side, each scrolling on its own. */
-    #mock-panel .mp-body { flex: 1; min-height: 0; overflow: auto; }
-  }
-  /* Drag handle on the panel's edge, like the sash between VS Code's panes. Fixed, so scrolling the panel doesn't move it. */
-  #mock-panel-resize { position: fixed; top: 0; bottom: 0; right: calc(var(--mock-panel-width, 30rem) - 4px); width: 8px;
-    cursor: col-resize; z-index: 1001; display: none; }
-  #mock-panel-resize.open { display: block; }
-  #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
-    border-radius: 2px; background: #b9b3e3; }
-  #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
-  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: var(--color-primary); }
-  @media (max-width: 1200px) {
-    #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
-    #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
-  }
-  #mock-panel .mp-head { position: static; flex: none; }
-    /* Side by side, each scrolling on its own. */
-    #mock-panel .mp-body { flex: 1; min-height: 0; overflow: auto; }
-  }
-  /* Drag handle on the panel's edge, like the sash between VS Code's panes. Fixed, so scrolling the panel doesn't move it. */
-  #mock-panel-resize { position: fixed; top: 0; bottom: 0; right: calc(var(--mock-panel-width, 30rem) - 4px); width: 8px;
-    cursor: col-resize; z-index: 1001; display: none; }
-  #mock-panel-resize.open { display: block; }
-  #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
-    border-radius: 2px; background: #b9b3e3; }
-  #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
-  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: var(--color-primary); }
-  @media (max-width: 1200px) {
-    #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
-    #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
-  }
-  #mock-panel .mp-head { position: static; flex: none; }
-    /* Side by side, each scrolling on its own. */
-    #mock-panel .mp-body { flex: 1; min-height: 0; overflow: auto; }
-  }
-  /* Drag handle on the panel's edge, like the sash between VS Code's panes. Fixed, so scrolling the panel doesn't move it. */
-  #mock-panel-resize { position: fixed; top: 0; bottom: 0; right: calc(var(--mock-panel-width, 30rem) - 4px); width: 8px;
-    cursor: col-resize; z-index: 1001; display: none; }
-  #mock-panel-resize.open { display: block; }
-  #mock-panel-resize::after { content: ''; position: absolute; top: 50%; left: 2px; width: 4px; height: 36px; margin-top: -18px;
-    border-radius: 2px; background: #b9b3e3; }
-  #mock-panel-resize:hover, #mock-panel-resize.dragging { background: rgba(43,26,120,.18); }
-  #mock-panel-resize:hover::after, #mock-panel-resize.dragging::after { background: var(--color-primary); }
-  @media (max-width: 1200px) {
-    #mock-panel-resize { top: auto; left: 0; right: 0; bottom: calc(var(--mock-panel-height, 40vh) - 4px); width: auto; height: 8px; cursor: row-resize; }
-    #mock-panel-resize::after { top: 2px; left: 50%; width: 36px; height: 4px; margin-top: 0; margin-left: -18px; }
-  }
-  #mock-panel .mp-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 16px; background: var(--color-primary); color: #fff; font-weight: 700; }
-  #mock-panel .mp-close { background: none; border: 0; color: #fff; font-size: 20px; line-height: 1; cursor: pointer; padding: 0 4px; }
-  #mock-panel .mp-body { padding: 16px; }
   #mock-panel .mp-about { margin: 0 0 1rem; padding-bottom: .75rem; border-bottom: 1px solid #e2e2e2; }
   #mock-panel .mp-about > summary { cursor: pointer; font-weight: 700; font-size: .95rem; }
   #mock-panel .mp-about > .mp-lede { margin-top: .5rem; }
@@ -478,17 +442,29 @@ export async function setTryIt(on, given, { panel: showPanel = true } = {}) {
     panel.id = 'mock-panel';
     panel.setAttribute('aria-label', 'Mock server');
     const head = el('div', '', 'mp-head');
-    const close = el('button', '×', 'mp-close');
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close Activity');
     // Closing the panel leaves Try it as it is; the Activity switch hears it.
-    close.onclick = () => {
+    // The X, the tab on its edge and Escape all close it.
+    const closePanel = () => {
       openPanel(false);
       dispatchEvent(new CustomEvent('activity', { detail: { on: false } }));
     };
+    const close = el('button', '×', 'mp-close');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close Activity');
+    close.onclick = closePanel;
+    const hide = el('button', '', '');
+    hide.id = 'mock-panel-hide';
+    hide.type = 'button';
+    hide.title = 'Close Activity';
+    hide.setAttribute('aria-label', 'Close Activity');
+    hide.append(el('span', '›'));
+    hide.onclick = closePanel;
+    addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && panel.classList.contains('open')) closePanel();
+    });
     head.append(el('span', 'Mock server · Activity'), close);
     panel.append(head, el('div', '', 'mp-body'));
-    document.body.append(panel, resizeHandle());
+    document.body.append(panel, resizeHandle(), hide);
   }
   if (!on || showPanel) openPanel(on);
   if (!on) return;
@@ -500,5 +476,5 @@ export async function setTryIt(on, given, { panel: showPanel = true } = {}) {
 function openPanel(on) {
   // It slides over the page, as a drawer does, so the page keeps its shape.
   panel.classList.toggle('open', on);
-  document.getElementById('mock-panel-resize')?.classList.toggle('open', on);
+  for (const id of ['mock-panel-resize', 'mock-panel-hide']) document.getElementById(id)?.classList.toggle('open', on);
 }
