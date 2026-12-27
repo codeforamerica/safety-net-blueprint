@@ -33,6 +33,8 @@ export function answeredFromExamples(routing, docs) {
   for (const doc of adapterDocs(docs)) {
     const handler = exampleHandlers(doc, docs);
     const ids = Object.keys(handler);
+    // An adapter with no operations, only schemas, has nothing to answer.
+    if (!ids.length) continue;
     const ofAdapter = (entry) => entry.operation !== undefined && [entry.operation].flat().some((id) => ids.includes(id));
     result = [...result.filter((entry) => !ofAdapter(entry)), { operation: ids, handler }];
   }

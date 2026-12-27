@@ -1204,15 +1204,23 @@ function statesHtml({ machine }, record, about) {
 /**
  * The resource's events, in one list: those its domain's AsyncAPI documents
  * name a record it serves in — its own and those under it, such as an
- * application's interviews — and those its state machine receives. Each is a line that opens
- * to the rest of its description, who sends it and who receives it, and what
- * the record does when it receives it.
+ * application's interviews — and those the state machines of the records it
+ * serves receive, its own and any other whose page it is, such as a
+ * determination's decisions. Each is a line that opens to the rest of its
+ * description, who sends it and who receives it, and what the record does
+ * when it receives it.
  */
 function eventsHtml(domain, resource, record, found) {
   const own = [...allEvents.values()]
     .filter((event) => event.domain === domain && recordPageOf(domain, event.type.split('.').slice(-2, -1)[0] ?? '') === resource.page)
     .map((event) => event.type).sort();
-  const handlers = new Map((found?.machine.on ?? []).map((sub) => [sub.type, sub]));
+  // Each event a record on this page receives, with that record's machine, for what it does.
+  const view = smIndex.domains.find((each) => each.domain === domain);
+  const machines = [...(found ? [found.machine] : []), ...(view?.machines ?? [])
+    .filter((machine) => machine !== found?.machine && recordPageOf(domain, machine.object) === resource.page)];
+  const handlerOf = new Map(machines.flatMap((machine) => (machine.on ?? [])
+    .map((sub) => [sub.type, { sub, found: { machine, view: found?.view ?? view } }])).reverse());
+  const handlers = new Map([...handlerOf].map(([type, { sub }]) => [type, sub]));
   const types = [...own, ...[...handlers.keys()].filter((type) => !own.includes(type)).sort()];
   if (!types.length) return { html: '', count: 0 };
   const html = types.map((type) => {
@@ -1230,7 +1238,7 @@ function eventsHtml(domain, resource, record, found) {
     const sender = sentBy(type, resource, domain);
     const who = [sender && `<strong>Sent by</strong> ${sender}`, received].filter(Boolean).join(' · ');
     const does = handler
-      ? `<div class="op-section does-section"><h4 class="op-h">What it does</h4>${handler.description ? `<p class="does-line">${inlineMd(handler.description)}</p>` : ''}${doesHtml(handler, found, domain)}</div>`
+      ? `<div class="op-section does-section"><h4 class="op-h">What it does</h4>${handler.description ? `<p class="does-line">${inlineMd(handler.description)}</p>` : ''}${doesHtml(handler, handlerOf.get(type).found, domain)}</div>`
       : '';
     return operationCard({
       id: eventAnchor(type),

@@ -18,4 +18,9 @@ describe('answering an adapter from its contract', () => {
     const started = await answering[0].handler.startStream();
     assert.equal(started.status, 202);
   });
+
+  it('adds no routing for an adapter with no operations, only schemas, so the routing stays valid', () => {
+    const bare = { type: 'openapi', adapter: true, content: { openapi: '3.1.0', paths: {}, components: { schemas: { Result: { type: 'object' } } } } };
+    assert.deepEqual(answeredFromExamples([transcribe], [bare]), [transcribe]);
+  });
 });
