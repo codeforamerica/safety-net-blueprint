@@ -50,18 +50,19 @@ describe('the Docs section', () => {
 
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  it("lists the sections by their README weight, each folding, the current one open, and no domain's docs", () => {
-    const menu = page('framework/guides/sets.html');
-    const groups = [...menu.matchAll(/<summary><span class="nav-link nav-group">([^<]*)</g)].map((m) => m[1]);
-    assert.deepEqual(groups, ['Getting started', 'Guides']);
-    // A section's name folds it; its own page is first under it.
-    assert.match(menu, /<details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Guides<\/span><\/summary><a class="nav-link nav-group-item" href="[^"]*guides\/README\.html"[^>]*>Overview</);
-    assert.match(menu, /<details class="nav-section nav-fold"><summary><span class="nav-link nav-group">Getting started/);
+  it("lists the sections by their README weight, with their pages, for the site's menu, and no domain's docs", () => {
+    assert.deepEqual(JSON.parse(page('sections.json')), [
+      { label: 'Getting started', page: 'framework/getting-started/README.html', pages: ['framework/getting-started/README.html', 'framework/getting-started/overview.html', 'framework/getting-started/another.html'] },
+      { label: 'Guides', page: 'framework/guides/README.html', pages: ['framework/guides/README.html', 'framework/guides/sets.html'] },
+    ]);
   });
 
-  it("orders a section's docs by weight, then title", () => {
-    const items = [...page('index.html').matchAll(/class="nav-link nav-group-item[^"]*" href="[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1]);
-    assert.deepEqual(items, ['Overview', 'Overview', 'Another', 'Overview', 'Contract Sets']);
+  it("gives a doc its section's docs as its own menu, its section's page first, then by weight, then title", () => {
+    const menu = page('framework/getting-started/another.html');
+    const groups = [...menu.matchAll(/<summary><span class="nav-link nav-group">([^<]*)</g)].map((m) => m[1]);
+    assert.deepEqual(groups, ['Getting started'], 'only its own section');
+    const items = [...menu.matchAll(/class="nav-link nav-group-item[^"]*" href="[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    assert.deepEqual(items, ['Overview', 'Overview', 'Another']);
   });
 
   it("makes a domain's doc and its decisions its own, the decisions its doc's menu, in number order", () => {

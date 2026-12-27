@@ -169,6 +169,9 @@ function sectionsOf(packages, docs, read) {
 /** Where each domain's docs are listed in the site, beside its docs. */
 export const DOMAIN_DOCS = 'domains.json';
 
+/** Where the sections of the Docs at the menu's end are listed, beside its docs. */
+export const DOCS_SECTIONS = 'sections.json';
+
 /**
  * What the site shows of the docs, by its menu: each domain's doc and its
  * decisions, under the domain's Docs, but what its hide paths leave out
@@ -275,7 +278,8 @@ export function build({ contentDir, docs, config }) {
     }
     return items;
   };
-  const menu = (current, root) => groupedMenu(sections.map((found) => ({
+  // A doc's own menu is its section's docs; the sections are the site's menu's (site-menu.js).
+  const menu = (current, root) => groupedMenu(sections.filter((found) => found === (sectionOf.get(current) ?? sectionOf.get(ownerOf.get(current)?.page))).map((found) => ({
     label: found.label,
     href: `${root}${found.page ?? found.pages[0].page}`,
     // A section's own page, its README, first under its name.
@@ -348,6 +352,11 @@ export function build({ contentDir, docs, config }) {
   writeFileSync(join(outDir, DOMAIN_DOCS), JSON.stringify(Object.fromEntries(domainDocs.map((item) => [item.domain,
     { page: item.page, pages: [item.page, ...(item.children ?? []).map((child) => child.page)] }]))));
   if (!sections.length) return;
+  writeFileSync(join(outDir, DOCS_SECTIONS), JSON.stringify(sections.map((found) => ({
+    label: found.label,
+    page: found.page ?? found.pages[0].page,
+    pages: [found.page, ...found.pages.flatMap((item) => [item.page, ...(item.children ?? []).map((child) => child.page)])].filter(Boolean),
+  }))));
   const index = sections.map((found) => {
     const about = found.page ? bodyOf(found.page, 'index.html') : '';
     const heading = found.page ? `<a href="${esc(found.page)}">${esc(found.label)}</a>` : esc(found.label);

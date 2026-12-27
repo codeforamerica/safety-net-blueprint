@@ -28,6 +28,7 @@ packages:
     brand:
       name: Orders
     menu:
+      - autogenerate: home
       - autogenerate: domains
       - autogenerate: docs
 ```

@@ -30,6 +30,7 @@ packages:
     brand:
       name: Orders
     menu:
+      - autogenerate: home
       - autogenerate: domains
       - autogenerate: docs
 ```
@@ -71,6 +72,7 @@ given. Each item is one of three things:
 
 ```yaml
 menu:
+  - autogenerate: home              # the home page
   - getting-started                 # a page of the site's own
   - autogenerate: domains           # what the Explorer builds from the contracts
     hide:
@@ -84,11 +86,13 @@ menu:
   folder, without `.md` or `.html`, with its subfolder for one in a subfolder:
   `getting-started`, `help/access`. It's labeled by its first heading.
 - **A group** is a `label` over the site's own pages, listed in `items`.
-- **`autogenerate`** is what the Explorer builds: `domains`, a fold for each
+- **`autogenerate`** is what the Explorer builds: `home`, the home page;
+  `domains`, a fold for each
   [domain](../../../blueprint-core/docs/concepts/domains.md) with its pages,
-  the set's own domains first and the platform last; or `docs`, the Docs at
-  the menu's end: every doc of the set's packages that isn't a domain's, such
-  as the framework's guides and concepts, grouped by section. Its `hide`
+  the set's own domains first and the platform last; or `docs`, a Docs fold:
+  every doc of the set's packages that isn't a domain's, such as the
+  framework's guides and concepts, its page first, then an item for each
+  section. Its `hide`
   leaves out parts of what it builds (see [Hiding](#hiding)).
 
 A page in the pages folder the menu doesn't name is still in the site, for

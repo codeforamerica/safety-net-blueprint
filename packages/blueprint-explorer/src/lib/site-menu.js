@@ -27,7 +27,7 @@ import { cardsHtml } from './cards.js';
 import { pagesUnder } from './paths.js';
 import { domainName } from './names.js';
 import { menuPageNames } from './site-pages.js';
-import { DOMAIN_DOCS } from '../package-docs.js';
+import { DOCS_SECTIONS, DOMAIN_DOCS } from '../package-docs.js';
 import { PLATFORM } from '../context-map/resolve-config.js';
 
 /** The marked places, filled or not. */
@@ -48,6 +48,22 @@ export const DOMAIN_CARDS = '<!-- domain cards --><!-- /domain cards -->';
 export const PAGE_CONTROLS = 'page-controls';
 
 const DOCS = { label: 'Docs', page: 'docs/index.html' };
+
+/** The home page, as the menu lists it. */
+const HOME = { label: 'Home', page: 'index.html' };
+
+/**
+ * The Docs at the menu's end, as a fold, as a domain is: its page first, as
+ * Overview, then its sections, as the Docs section lists them beside its docs
+ * (package-docs.js), each with every page in it.
+ */
+function docsFold(contentDir) {
+  const list = join(contentDir, 'docs', DOCS_SECTIONS);
+  if (!existsSync(list)) return [];
+  const sections = JSON.parse(readFileSync(list, 'utf8'))
+    .map(({ label, page, pages }) => ({ label, page: `docs/${page}`, pages: pages.map((each) => `docs/${each}`), parent: DOCS.label }));
+  return [{ ...DOCS, items: [{ label: 'Overview', page: DOCS.page, parent: DOCS.label }, ...sections] }];
+}
 
 /**
  * Fill the bar, the menu and the breadcrumbs on every page of a built site.
@@ -70,7 +86,6 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
       .map((item) => (item.children ? { ...item, children: item.children.filter(shown) } : item))
       .filter((item) => (item.children ? item.children.length : shown(item))),
   })).filter((d) => d.items.length);
-  const at = (page) => existsSync(join(contentDir, page));
   const ownPage = (name) => ({ label: titleOfPage(join(contentDir, settings.pages, `${name}.html`)), page: `${settings.pages}/${name}.html` });
 
   // The menu, as items: { label, page, items? } or { group, items }, in the order the settings give.
@@ -80,7 +95,8 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
     if (entry.autogenerate === 'domains') {
       return domains.map(({ context, items }) => ({ label: context.label, page: (items[0].children?.[0] ?? items[0]).page, items, context }));
     }
-    if (entry.autogenerate === 'docs') return at(DOCS.page) ? [DOCS] : [];
+    if (entry.autogenerate === 'docs') return docsFold(contentDir);
+    if (entry.autogenerate === 'home') return [HOME];
     return [];
   });
 
@@ -97,14 +113,20 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
     // Where the page leaves an empty place for them, as the layout does at the top of its column (layout.js), they go there; else after the bar.
     if (here?.domain) html = html.replace(CRUMBS, '<!-- crumbs --><!-- /crumbs -->');
     else if (path !== 'index.html' && here && BAR.test(html) && !/<!-- crumbs -->(?!<!-- \/crumbs -->)/.test(html)) {
-      const crumbs = `<!-- crumbs --><div class="page-crumbs" style="${CRUMBS_STYLE}">${homeCrumb(root, settings)}<span>${esc(here.item.label)}</span></div><!-- /crumbs -->`;
+      // A page in a fold, such as a section of the Docs, under the fold, which goes to the fold's page.
+      const fold = here.top && here.top.page !== here.item.page
+        ? `<a href="${root}${here.top.page}">${esc(here.top.label)}</a>${SEPARATOR}<span>${esc(here.item.label)}</span>`
+        : `<span>${esc((here.top ?? here.item).label)}</span>`;
+      const crumbs = `<!-- crumbs --><div class="page-crumbs" style="${CRUMBS_STYLE}">${homeCrumb(root, settings)}${fold}</div><!-- /crumbs -->`;
       html = html.includes(EMPTY_CRUMBS) ? html.replace(EMPTY_CRUMBS, () => crumbs) : html.replace(BAR, (filled) => `${filled}${crumbs}`);
     }
     if (HEADER.test(html)) {
       const end = html.match(HEADER)[0].match(END)?.[1] ?? '';
       // A page under a menu item, such as a resource's under APIs, by its own name, from its title.
       const own = here?.item.page !== path ? html.match(/<title>[^<]*\u2014\s*([^<]+?)\s*<\/title>/)?.[1] ?? null : null;
-      html = html.replace(HEADER, () => `<!-- context header -->${here?.domain ? contextHeader(here, root, settings, end, own) : ''}<!-- /context header -->`);
+      // A page with a title of its own, such as a doc, has only the way back above it.
+      const titled = html.replace(HEADER, '').includes('class="title-band"');
+      html = html.replace(HEADER, () => `<!-- context header -->${here?.domain ? contextHeader(here, root, settings, end, own, titled) : ''}<!-- /context header -->`);
     }
     // On a domain's overview, its other pages as cards, a fold's opening its
     // first page and naming them all.
@@ -211,14 +233,12 @@ function whereIs(path, menu) {
   const under = (item) => pageOf(item.page) === path || Boolean(item.pages?.includes(path));
   const flat = menu.flatMap((item) => (item.group ? item.items : [item]));
   for (const top of flat) {
-    if (top.context) {
+    if (top.items) {
+      // A fold: a domain, or the Docs.
       const item = top.items.flatMap((each) => each.children ?? [each]).find(under);
-      if (item) return { item, domain: top };
+      if (item) return top.context ? { item, domain: top, top } : { item, top };
     } else if (under(top)) return { item: top };
   }
-  // Any other doc is under the Docs at the menu's end, its menu around it.
-  const docs = flat.find((top) => top.page === DOCS.page);
-  if (docs && path.startsWith('docs/')) return { item: docs };
   // A page in a section's folder, such as one of the docs, is under the section's item.
   const folder = path.includes('/') ? path.split('/')[0] : null;
   const section = folder && flat.find((top) => !top.context && top.page.startsWith(`${folder}/`) && top.page.endsWith('/index.html'));
@@ -243,8 +263,8 @@ function render(menu, here, root, pageMenu) {
   const placed = Boolean(here);
   const html = menu.map((item) => {
     if (item.group) return `<div class="nav-section-label">${esc(item.group)}</div>${item.items.map((each) => link(each, 'nav-top')).join('')}`;
-    if (!item.context) return link(item, 'nav-top');
-    const open = here?.domain === item;
+    if (!item.items) return link(item, 'nav-top');
+    const open = here?.top === item;
     return `<details class="nav-fold nav-domain"${open ? ' open' : ''}><summary><span class="nav-link nav-group">${esc(item.label)}</span></summary>`
       + `${item.items.map((each) => (each.children ? fold(each) : link(each, 'nav-group-item'))).join('')}</details>`;
   }).join('');
@@ -258,8 +278,9 @@ function render(menu, here, root, pageMenu) {
  * name.
  *
  * @param {string|null} own - A page under an item: its own name
+ * @param {boolean} [titled] - Whether the page has its own title, so the header is the way back only
  */
-function contextHeader(here, root, settings, end, own = null) {
+function contextHeader(here, root, settings, end, own = null, titled = false) {
   const { domain, item } = here;
   const steps = [
     `<a href="${root}index.html">${esc(settings.name)}</a>`,
@@ -270,7 +291,9 @@ function contextHeader(here, root, settings, end, own = null) {
     ...(own ? [`<span>${esc(own)}</span>`] : []),
   ];
   const overview = item === domain.items[0] && !own;
-  return `<div class="page-crumbs" style="${CRUMBS_STYLE}">${steps.join(SEPARATOR)}</div>`
+  const crumbs = `<div class="page-crumbs" style="${CRUMBS_STYLE}">${steps.join(SEPARATOR)}</div>`;
+  if (titled) return crumbs;
+  return crumbs
     + titleBand({ title: own ?? (overview ? domain.label : item.label), label: overview && domain.context.id === PLATFORM ? 'Framework' : '', end: `<!-- end -->${end}<!-- /end -->` });
 }
 

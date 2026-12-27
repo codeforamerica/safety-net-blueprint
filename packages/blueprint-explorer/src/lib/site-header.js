@@ -45,8 +45,8 @@ export function featuredCards(config, root = '') {
 
 /** @param {object} config - The site's settings */
 export function siteFooter(config) {
-  // Who publishes it.
+  // The site, and who publishes it. Its repository is the bar's GitHub link (site-menu.js).
   const organization = config.organization ?? { name: 'Code for America', url: 'https://codeforamerica.org' };
   const link = (text, url) => (url ? `<a href="${esc(url)}" style="color:${COLORS.midBlue};">${esc(text)}</a>` : esc(text));
-  return `<p style="margin-top:2rem;font-size:var(--text-xs);color:${COLORS.textLight};">${link(config.name, config.repository)} · ${link(organization.name, organization.url)}</p>`;
+  return `<p style="margin-top:2rem;font-size:var(--text-xs);color:${COLORS.textLight};">${esc(config.name)} · ${link(organization.name, organization.url)}</p>`;
 }

@@ -196,8 +196,9 @@ settingsSchema:
                   $ref: '#/settingsSchema/$defs/page'
           - type: object
             description: >-
-              What the Explorer builds: domains, each domain's pages, from the contracts, its docs among
-              them; or docs, every other doc of the set's packages, such as the framework's, by section.
+              What the Explorer builds: home, the home page; domains, each domain's pages, from the
+              contracts, its docs among them; or docs, every other doc of the set's packages, such as the
+              framework's, by section.
             required:
               - autogenerate
             additionalProperties: false
@@ -205,6 +206,7 @@ settingsSchema:
               autogenerate:
                 type: string
                 enum:
+                  - home
                   - domains
                   - docs
               hide:

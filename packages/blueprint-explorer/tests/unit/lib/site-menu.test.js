@@ -39,6 +39,11 @@ function guides(dir) {
   writeFileSync(join(dir, 'scenarios', 'intake.html'), `<script type="application/json" id="page-config">${JSON.stringify({ only: ['scenarios/apply.arazzo.yaml'] })}</script>`);
 }
 
+/** The Docs' sections, as package-docs.js lists them beside its docs: Guides, with one guide. */
+function docsSections(dir) {
+  writeFileSync(join(dir, 'docs', 'sections.json'), JSON.stringify([{ label: 'Guides', page: 'guide.html', pages: ['guide.html'] }]));
+}
+
 const read = (dir, page) => readFileSync(join(dir, page), 'utf8');
 const menuOf = (html) => html.match(/<div class="site-menu">[\s\S]*?<!-- \/site menu -->/)[0];
 /** A site's settings, its menu the domains and Docs. */
@@ -54,6 +59,7 @@ describe('addSiteMenu', () => {
       'context-map/domain_intake.html': {}, 'context-map/domain_appeals.html': {}, 'context-map/domain_platform.html': {},
       'docs/index.html': {},
     });
+    docsSections(dir);
     addSiteMenu(dir, DOMAINS, { ...SETTINGS, pages: 'pages', menu: ['getting-started', { autogenerate: 'domains' }, { autogenerate: 'docs' }, { label: 'Help', items: ['help/limits'] }] });
 
     // The site's menu, without the page's own after it.
@@ -117,8 +123,10 @@ describe('addSiteMenu', () => {
       'api-reference/intake-applications.html': {},
       'docs/index.html': {},
       'docs/guide.html': { crumbs: [{ label: 'Docs', href: 'index.html' }, { label: 'Guide' }] },
+      'docs/other.html': {},
     });
     reference(dir);
+    docsSections(dir);
     addSiteMenu(dir, DOMAINS, SETTINGS);
 
     // A page in a fold has the fold's name in the way back, as text: the fold isn't a page.
@@ -128,6 +136,17 @@ describe('addSiteMenu', () => {
     // Its own, after the site.
     assert.match(read(dir, 'docs/guide.html'), /<a href="\.\.\/index\.html">Test<\/a><span[^>]*>\/<\/span><!-- \/home crumb --><a href="index\.html">Docs<\/a>/);
     assert.doesNotMatch(read(dir, 'index.html'), /class="page-crumbs"/);
+  });
+
+  it('lists Home, and the Docs as a fold: its page as Overview, then its sections, open on one of its pages', () => {
+    const dir = site({ 'index.html': {}, 'docs/index.html': {}, 'docs/guide.html': {} });
+    docsSections(dir);
+    addSiteMenu(dir, DOMAINS, { ...SETTINGS, menu: [{ autogenerate: 'home' }, { autogenerate: 'docs' }] });
+    const home = menuOf(read(dir, 'index.html'));
+    assert.match(home, /<a class="nav-link nav-top nav-current" href="index\.html"[^>]*>Home<\/a>[\s\S]*?<\/div><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs<\/span><\/summary><a [^>]*href="docs\/index\.html"[^>]*>Overview<\/a><a [^>]*href="docs\/guide\.html"[^>]*>Guides<\/a><\/details>/);
+    const guide = read(dir, 'docs/guide.html');
+    assert.match(menuOf(guide), /<details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Docs<\/span><\/summary>[\s\S]*nav-current" href="\.\.\/docs\/guide\.html"[^>]*>Guides</);
+    assert.match(guide, /<a href="\.\.\/index\.html">Test<\/a>[\s\S]*?<a href="\.\.\/docs\/index\.html">Docs<\/a><span[^>]*>\/<\/span><span>Guides<\/span>/, 'its way back through the Docs');
   });
 
   it("gives a domain's overview a card for each of its other pages, a fold's opening its first and naming them all", () => {
