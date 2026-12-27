@@ -95,7 +95,7 @@ function load(name, scope) {
  */
 export async function inEnvironment({ scope }, { first = false } = {}) {
   const picked = first ? environments()[0] : chosenEnvironment(scope);
-  if (!picked) throw new Error('This site lists no environments, so nothing runs the contracts.');
+  if (!picked) throw new Error("No environments are set up, so calls can't be sent.");
   const environment = await load(picked.name, scope);
   applied = environment;
   return {

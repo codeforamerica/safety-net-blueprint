@@ -84,7 +84,7 @@ function needs(docs, domain, owners) {
     .map(([, registry]) => {
       const description = registry.files.find((file) => owners.has(file.package) && file.content.description)?.content.description;
       const added = [...registry.entries.keys()].map((id) => `<code>${esc(id)}</code> from ${who(registry.addedBy.get(id))}`);
-      return `<li><a href="${esc(registryPageHref(registry.type, registry.domain))}">${esc(registry.type)}</a>${description ? `: ${esc(description.trim())}` : ''}<br>Added: ${added.length ? added.join(', ') : 'nothing yet'}</li>`;
+      return `<li><a href="${esc(registryPageHref(registry.type, registry.domain))}">${esc(registry.type)}</a>${description ? `: ${esc(description.trim())}` : ''}<br>${added.length ? `Added: ${added.join(', ')}` : 'No entries yet'}</li>`;
     });
 
   return [

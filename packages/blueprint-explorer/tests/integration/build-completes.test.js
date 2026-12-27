@@ -255,7 +255,7 @@ describe('the explorer build with sections.overview.package-details: false', () 
   it("leaves what a domain's package needs, adds and is made of out of its overview", () => {
     const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
 
-    assert.doesNotMatch(overview, /What it needs|What it adds to the build|id="files"/);
+    assert.doesNotMatch(overview, /What it needs|What it contributes|id="files"/);
     assert.match(overview, /<title>Fixture — Intake<\/title>/);
   });
 });

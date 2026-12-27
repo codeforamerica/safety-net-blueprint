@@ -256,7 +256,7 @@ function renderTry(graph) {
     const said = splitFirstSentence(fact.description ?? '').first;
     return fieldRow({
       head: `${fieldName(name)}${fieldType(fact.type ?? 'any')}`,
-      line: `${said ? inlineMd(said) : ''} <a class="rules-view" href="#output-${encodeURIComponent(name)}">Its graph</a>`,
+      line: `${said ? inlineMd(said) : ''} <a class="rules-view" href="#output-${encodeURIComponent(name)}">Show graph</a>`,
     });
   });
   return `<div class="rows rules-try"><div class="op-body">
@@ -305,7 +305,7 @@ function shell(title, body, contextEnd) {
 function legendHtml() {
   const items = [
     { style: PALETTE.teal,  label: 'Input' },
-    { style: PALETTE.amber, label: 'Intermediate fact' },
+    { style: PALETTE.amber, label: 'Intermediate' },
     { style: PALETTE.navy,  label: 'Output' },
   ];
   return `<div style="display:flex;gap:16px;margin-bottom:12px;align-items:center;">
@@ -315,7 +315,7 @@ function legendHtml() {
     </span>`
   ).join('')}
   <span style="font-size:var(--text-xs);color:#9ca3af;margin-left:8px;">Click a node to see its expression and annotations</span>
-  <a class="rules-view" href="#all-facts" hidden style="font-size:var(--text-xs);margin-left:auto;">Every fact</a>
+  <a class="rules-view" href="#all-facts" hidden style="font-size:var(--text-xs);margin-left:auto;">Show all</a>
 </div>`;
 }
 
@@ -393,7 +393,7 @@ const CLIENT_CALL = ${JSON.stringify(clientEvaluate(graph))};
 ${exampleBox.toString()}
 const { box: inputsBox, textarea: inputsText } = exampleBox({
   label: 'Inputs',
-  hint: ${JSON.stringify(examples.length ? 'Starts from an example; edit it here.' : 'Starts with every input empty; edit it here.')},
+  hint: ${JSON.stringify(examples.length ? 'Starts from an example. Edit as needed.' : 'Starts with every input empty. Edit as needed.')},
   examples: EXAMPLES,
 });
 inputsText.id = 'eval-inputs';
@@ -549,7 +549,7 @@ function showDetail(nodeName) {
   const isInput = !fact;
   const isOutput = outputSet.has(nodeName);
   const isIntermediate = !isInput && !isOutput;
-  const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate fact';
+  const role = isInput ? 'Input' : isOutput ? 'Output' : 'Intermediate';
   const roleColor = isInput ? 'var(--color-accent-cool)' : isOutput ? 'var(--color-primary)' : '#E65100';
 
   let html = '<div style="font-size:var(--code);font-weight:700;color:#111827;margin-bottom:3px;font-family:var(--font-mono)">' + escHtml(nodeName) + '</div>';
@@ -837,8 +837,8 @@ runEval();
 // own graph — the output and everything it transitively reads — stays small. The
 // picker lays that subset out with the same function the build used, moves the
 // nodes there and hides the rest, so clicking, highlighting and the detail panel
-// work as they do on the whole graph. Each output's Its graph link picks it,
-// #output-{name}; while one is shown, Every fact (#all-facts) brings the whole
+// work as they do on the whole graph. Each output's Show graph link picks it,
+// #output-{name}; while one is shown, Show all (#all-facts) brings the whole
 // graph back.
 (function () {
   const svg = document.querySelector('.graph-viewport svg');

@@ -30,7 +30,7 @@ function picked() {
 
 /** The picker: picking one reloads the page in it, each keeping its own records. */
 function picker(listed, chosen) {
-  const select = el('select', '', { id: 'environment-picker', title: 'Where calls go. Switching reloads the page in the one you pick; each keeps its own records.' });
+  const select = el('select', '', { id: 'environment-picker', title: 'Where calls are sent. Each environment keeps its own records.' });
   select.setAttribute('aria-label', 'Environment');
   for (const { name } of listed) select.append(new Option(name, name));
   select.value = chosen.name;

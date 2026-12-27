@@ -177,7 +177,7 @@ function page({ entry, overview, needs, adds, files, neighbors, legend, relation
         : `<p class="ctx-none">${esc(label)} doesn't depend on another domain, no other domain depends on it, and it shares no definitions with one.</p>`}
     </section>` : ''}
     ${needs ? `<section id="needs" class="ctx-panel"><h2>What it needs</h2>${needs}</section>` : ''}
-    ${adds ? `<section id="adds" class="ctx-panel"><h2>What it adds to the build</h2>${adds}</section>` : ''}
+    ${adds ? `<section id="adds" class="ctx-panel"><h2>What it contributes</h2>${adds}</section>` : ''}
     ${files ? `<section id="files" class="ctx-panel"><h2>Files</h2>${files}</section>` : ''}
 `;
 

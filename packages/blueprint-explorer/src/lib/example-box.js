@@ -36,8 +36,8 @@ export function exampleBox({ label, hint, examples }) {
       show(Number(pick.value));
       changed();
     };
-    const previous = Object.assign(make('button', '‹', 'step'), { type: 'button', title: 'The example before' });
-    const next = Object.assign(make('button', '›', 'step'), { type: 'button', title: 'The next example' });
+    const previous = Object.assign(make('button', '‹', 'step'), { type: 'button', title: 'Previous example' });
+    const next = Object.assign(make('button', '›', 'step'), { type: 'button', title: 'Next example' });
     previous.onclick = () => step(-1);
     next.onclick = () => step(1);
     pick.onchange = () => { show(Number(pick.value)); changed(); };

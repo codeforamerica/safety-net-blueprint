@@ -795,7 +795,7 @@ function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map()
     }
     if (rel.type === 'ruleset') return `<a class="tag" href="${esc(rulesDocsHref(rel.domain, rel.id))}">rules: ${esc(rel.id)}</a>`;
     if (rel.type === 'external') {
-      return '<span class="tag" title="Answered outside the contracts: the mock in the page answers it only with a stub, or sends it where the site routes it.">external</span>';
+      return '<span class="tag" title="Handled by an outside service. The mock returns a stub unless the site routes it elsewhere.">external</span>';
     }
     if (rel.type === 'composition') return `<span class="tag" title="Composition: ${esc(rel.id)}">composition</span>`;
     return '';
@@ -858,7 +858,7 @@ function doesHtml(item, { machine, view }, domain) {
       noun,
       domain,
     })}</details>`
-    : '<p class="does-line muted">Nothing else.</p>';
+    : '';
   return `${lines}${steps}`;
 }
 
@@ -1226,8 +1226,8 @@ function eventsHtml(domain, resource, record, found) {
     const others = receivers.filter((page) => page !== resource.page)
       .map((page) => `<a href="${page}.html#${esc(eventAnchor(type))}">${esc((resourceNames.get(page) ?? page).toLowerCase())}</a>`);
     const received = handler
-      ? `received here${others.length ? ` and by ${others.join(', ')}` : ''}`
-      : others.length ? `received by ${others.join(', ')}` : '';
+      ? `Received by this resource${others.length ? ` and by ${others.join(', ')}` : ''}`
+      : others.length ? `Received by ${others.join(', ')}` : '';
     const sender = sentBy(type, resource, domain);
     const who = [sender && `<strong>Sent by</strong> ${sender}`, received].filter(Boolean).join(' · ');
     const does = handler

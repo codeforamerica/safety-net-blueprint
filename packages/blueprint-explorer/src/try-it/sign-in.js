@@ -212,6 +212,6 @@ export function canSignIn(site) {
  */
 export function signInFromHeader(site) {
   const scheme = canSignIn(site);
-  if (!scheme) return Promise.reject(new Error('the contracts say no way to sign in'));
+  if (!scheme) return Promise.reject(new Error("the contracts don't define a sign-in method"));
   return signIn(scheme, { scope: site.scope });
 }

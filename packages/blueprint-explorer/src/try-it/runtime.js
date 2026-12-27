@@ -23,3 +23,4 @@ export { loggedFetch } from './activity.js';
 export { inEnvironment, chooseEnvironment, environments } from './environments.js';
 export { signInFromHeader, canSignIn } from './sign-in.js';
 export { hostDemos } from '../playground/host.js';
+export { INTERNAL_STEPS } from '../state-machine-docs/steps-html.js';

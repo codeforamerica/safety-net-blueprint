@@ -1,6 +1,6 @@
 /**
- * A context's pages, as the harness's portal has them: the side menu of its
- * rules, no pages across every context for rules, and no state machine or
+ * A context's pages, as the harness's portal has them: a ruleset page's graph links,
+ * no pages across every context for rules, and no state machine or
  * annotation pages, which the API reference's resource pages replace.
  */
 import { describe, it } from 'node:test';
@@ -9,15 +9,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { explorerDir } from '@codeforamerica/blueprint-harness/paths.js';
 
-/** A page's side menu. */
-const menuOf = (page) => readFileSync(join(explorerDir, page), 'utf8').match(/<nav id="sidebar">([\s\S]*?)<\/nav>/)[1];
 
 describe('a ruleset’s page', () => {
-  const menu = menuOf('rules-docs/intake-interviewFlags.html');
+  const page = readFileSync(join(explorerDir, 'rules-docs/intake-interviewFlags.html'), 'utf8');
 
-  it('shows every fact, or one output, grouped by the object it is in', () => {
-    assert.match(menu, /href="#all-facts">Every fact</);
-    assert.match(menu, /<div class="nav-section-label">flagged<\/div>[\s\S]*?href="#output-flagged\.earnedIncomeVaries"[^>]*>earnedIncomeVaries</);
+  it('shows one output’s graph from its row, and the whole graph again from Show all, hidden until then', () => {
+    assert.match(page, /href="#output-flagged\.earnedIncomeVaries">Show graph</);
+    assert.match(page, /href="#all-facts" hidden[^>]*>Show all</);
   });
 });
 

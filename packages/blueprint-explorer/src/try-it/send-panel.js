@@ -472,7 +472,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
     if (section && bodies.length > 0) {
       const { box, textarea } = exampleBox({
         label: 'Body',
-        hint: `Starts from ${bodies[0].fromRecord ? 'the record at this path' : 'an example'}; edit it here.`,
+        hint: `Starts from ${bodies[0].fromRecord ? 'the current record' : 'an example'}. Edit as needed.`,
         examples: bodies,
       });
       bodyBox = textarea;
@@ -581,8 +581,8 @@ export async function mountSendPanels({ contracts, version, scope }) {
       const headerList = el('div', '', 'sent-headers');
       for (const [name, value] of headers) headerList.append(el('div', `${name}: ${value}`));
       const count = events?.length ?? 0;
-      const activity = el('span', ` · ${count ? `${count} thing${count === 1 ? '' : 's'} happened behind the scenes · ` : ''}`, 'sent-activity');
-      const link = Object.assign(el('a', count ? `see ${count === 1 ? 'it' : 'them'}` : 'See it in Activity'), { href: '#' });
+      const activity = el('span', ` · ${count ? `${count} event${count === 1 ? '' : 's'} · ` : ''}`, 'sent-activity');
+      const link = Object.assign(el('a', count ? `See ${count === 1 ? 'it' : 'them'} in Activity` : 'See it in Activity'), { href: '#' });
       link.onclick = (event) => { event.preventDefault(); showInActivity(since); };
       activity.append(link);
       // Named as yours, so it's told apart from the documented response of the same status.
@@ -594,7 +594,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
       showSent([
         line,
         headerList,
-        el('pre', streaming ? `${shown || '(nothing yet)'}\n\n(a stream: shown for its first ${STREAM_MS / 1000} seconds, then closed)` : (shown || '(no body)'), 'sent-body'),
+        el('pre', streaming ? `${shown || '(nothing yet)'}\n\n(stream: first ${STREAM_MS / 1000} seconds shown)` : (shown || '(no body)'), 'sent-body'),
       ]);
     };
     button.onclick = async () => {

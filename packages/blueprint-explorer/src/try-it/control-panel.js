@@ -325,10 +325,8 @@ async function render() {
   // What it is and what went into it, folded, at the top.
   const about = el('details', '', 'mp-about');
   about.open = Boolean(body.querySelector('details.mp-about[open]'));
-  about.append(el('summary', 'Not your average Mock Server'), Object.assign(el('p', '', 'mp-lede'), {
-    innerHTML: 'An entire server, generated from a set of contracts, running in this tab. <b>No custom code.</b> '
-      + 'Everything is derived on the fly when the server boots, so what you see here is what these contracts say, and nothing else.',
-  }));
+  about.append(el('summary', 'About the mock server'),
+    el('p', 'Generated from the contracts when the page loads, with no custom code.', 'mp-lede'));
   const docs = extract(options.contracts, 'docs');
   const kinds = new Map();
   for (const doc of docs) kinds.set(doc.type, (kinds.get(doc.type) ?? 0) + 1);

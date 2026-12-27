@@ -85,7 +85,7 @@
   .actor-3 { --actor-bg: #f1e8f6; --actor-ink: #5d2f7a; --actor-line: #d7c2e4; }
   .actor-4 { --actor-bg: #fbe9e9; --actor-ink: #8a2a2a; --actor-line: #efc4c4; }
   .actor-5 { --actor-bg: #e9f3f4; --actor-ink: #205a60; --actor-line: #bddadd; }
-  /* Steps behind the scenes: folded together where they come, opened one group at a time or all at once. */
+  /* Internal steps: folded together where they come, opened one group at a time or all at once. */
   .hsteps { display: none; }
   .hgroup.open .hsteps { display: block; }
   .panel.behind { opacity: .9; }
@@ -180,14 +180,14 @@
 <script type="module">
 // Classic scripts beside the page define both, so it works opened from disk.
 const { startMock, extract, generate, startScenario, operationIndex, controlOperations, awayFrom, inEnvironment, asYaml,
-  essential } = globalThis.BlueprintMock;
+  essential, INTERNAL_STEPS } = globalThis.BlueprintMock;
 
 // The site as the picked environment has it (environments.js), and where this
 // explorer keeps the mock's records between its pages: under the mock's own
 // folder, which every page that runs it shares, apart for each environment.
 // Scenarios run against the mock, so always in the site's first environment, the sandbox.
 const site = await inEnvironment({ scope: new URL('../mock/', location.href).href }, { first: true });
-// What happened behind the scenes shows in each step's card, so it keeps no Activity log.
+// What each step set off shows in each step's card, so it keeps no Activity log.
 const records = { scope: site.scope, version: site.version };
 
 const $ = (id) => document.getElementById(id);
@@ -878,7 +878,7 @@ const runStep = async (doc, workflow, step) => {
 // time, each step a card that runs it; the other situations folded under it.
 // A step an app does or hears — a call to the service's own API, an event,
 // another workflow it starts from — shows; the rest, an adapter's calls and
-// a stand-in's stubs, fold into "steps behind the scenes" until asked for.
+// a stand-in's stubs, fold into "internal steps" until asked for.
 
 /**
  * Key points as a list, where each backticked name the page can find in the
@@ -920,7 +920,7 @@ const headersWorthShowing = (headers) => Object.entries(headers ?? {})
 /** How a step travels, as its card names it. */
 const KIND_LABELS = { http: 'HTTP', event: 'Event', workflow: 'Starts from', stub: 'Stand-in' };
 
-/** Whether a step is one an app does or hears, rather than behind the scenes. */
+/** Whether a step is one an app does or hears, rather than an internal one. */
 const isAppStep = (doc, step) => {
   if (isStub(doc, step)) return false;
   if (transportOf(step) !== 'http') return true;
@@ -1042,7 +1042,7 @@ const stepCard = (doc, workflow, step, n, total) => {
   if (!result?.passed) {
     const runs = el('div', '', 'runs');
     const run = el('button', result ? 'Try again' : 'Run this step', 'primary');
-    run.title = 'Runs the steps before it first, and what this part starts from';
+    run.title = 'Runs the earlier steps first';
     run.onclick = async () => {
       run.disabled = true;
       run.textContent = 'Working…';
@@ -1067,8 +1067,9 @@ const stepCards = (doc, workflow) => {
     if (held.length === 0) return;
     const id = held[0].id;
     const group = el('div', '', `hgroup${showBehind || openGroups.has(id) ? ' open' : ''}`);
-    const toggle = el('button', `${held.length} step${held.length > 1 ? 's' : ''} behind the scenes here`, 'hidden-steps');
+    const toggle = el('button', INTERNAL_STEPS.label(held.length), 'hidden-steps');
     toggle.type = 'button';
+    toggle.title = INTERNAL_STEPS.title;
     toggle.onclick = () => {
       group.classList.toggle('open');
       if (group.classList.contains('open')) openGroups.add(id); else openGroups.delete(id);
@@ -1087,7 +1088,7 @@ const stepCards = (doc, workflow) => {
   return out;
 };
 
-/** How many steps a workflow has, and how many of them are behind the scenes. */
+/** How many steps a workflow has, and how many of them are internal. */
 const stepsCount = (doc, workflow) => {
   const steps = workflow.steps ?? [];
   const hidden = steps.filter((step) => !isAppStep(doc, step)).length;
@@ -1105,7 +1106,7 @@ const workflowSection = (doc, workflow, { folded = false } = {}) => {
   const deps = workflow.dependsOn ?? [];
   if (folded && deps.length > 0) {
     const names = deps.map((id) => sectionOf((doc.content.workflows ?? []).find((other) => other.workflowId === id) ?? { workflowId: id }));
-    body.append(el('p', `Starts from ${names.join(', ')}, which runs for you first.`, 'small muted'));
+    body.append(el('p', `Runs ${names.join(', ')} first.`, 'small muted'));
   }
   body.append(...stepCards(doc, workflow));
   if (!folded) return body;
@@ -1141,7 +1142,7 @@ const whoFold = (doc) => {
   return box;
 };
 
-/** The bar that stays at the top: run it all, start over, show what happens behind the scenes. */
+/** The bar that stays at the top: run it all, start over, show internal steps. */
 const toolbar = (doc) => {
   const bar = el('div', '', 'toolbar');
   const all = el('button', 'Run all', 'primary');
@@ -1162,7 +1163,7 @@ const toolbar = (doc) => {
     showBehind = box.checked;
     for (const group of document.querySelectorAll('#stage .hgroup')) group.classList.toggle('open', showBehind);
   };
-  every.append(box, ' Show what happens behind the scenes');
+  every.append(box, ' Show internal steps');
   bar.append(all, over, every);
   return bar;
 };
@@ -1188,7 +1189,7 @@ const renderStage = () => {
   if (points.length > 0) { const list = noticeList(points, null); list.className = 'lede'; stage.append(list); }
   const docsPage = (pageConfig.docsPages ?? {})[doc.content.info?.['x-domain']];
   if (docsPage) {
-    const how = el('p', 'How it works, and why: ', 'small');
+    const how = el('p', 'Learn more: ', 'small');
     const link = el('a', docsPage.label);
     link.href = docsPage.href;
     how.append(link);

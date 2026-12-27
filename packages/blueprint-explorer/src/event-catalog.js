@@ -62,7 +62,7 @@ const subscriberLink = (type) => (sub) => {
 const senderOf = eventSenders(eventIndex, docs.filter((doc) => doc.type === 'openapi'));
 
 // Only where calls can be sent: removed without environments (lib/environment-script.js).
-const tryThere = `<p class="how" ${NEEDS_ENVIRONMENTS}>To see it sent, try that call: what happened lists this event.</p>`;
+const tryThere = `<p class="how" ${NEEDS_ENVIRONMENTS}>Send that call to see this event.</p>`;
 
 /** A file, by its path in the set, as a link to where it is in its package's repository, or its name alone when it has none. */
 const fileLink = (path, shown = fileNameOf(path)) => {
@@ -75,12 +75,12 @@ const fileLink = (path, shown = fileNameOf(path)) => {
 const publishedBy = (type) => {
   const external = externalSenders.get(type);
   if (external) {
-    return `${h(external.title)}, which sends it to report what it did (${fileLink(external.file)}).`;
+    return `Sent by ${h(external.title)} when it finishes (${fileLink(external.file)}).`;
   }
   const sender = senderOf(type);
   if (sender?.kind === 'timer') return sender.label;
   if (sender) return labeled(sender.kind, link(sender.href, sender.label)) + tryThere;
-  if (type.startsWith('platform.timer.')) return 'A state machine asking for, or cancelling, a timer';
+  if (type.startsWith('platform.timer.')) return 'A state machine, to start or cancel a timer';
   return null;
 };
 /** The machines subscribed to an event; a timer request or cancellation, the timer service. */

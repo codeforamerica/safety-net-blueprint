@@ -90,12 +90,22 @@ export function conditionHtml(expr, noun = 'record') {
 export const eventChip = (type, href = eventCatalogHref(type)) => `<a href="${esc(href)}"><code>${esc(type).replaceAll('.', '.<wbr>')}</code></a>`;
 
 /**
+ * The words for steps the service handles itself, which an app calling the
+ * API neither does nor sees: folded together where they come, here and on the
+ * Scenarios page.
+ */
+export const INTERNAL_STEPS = {
+  label: (count) => `${count} internal step${count === 1 ? '' : 's'}`,
+  title: "Steps the service handles itself. An app calling the API doesn't see them.",
+};
+
+/**
  * The steps, as a list of sentences, as the mockup says them: "Sets `field`
  * to the caller's `id`.", "Calls Create a transcript `POST /transcripts` with
  * `profileId`.", "Sends `transcription.session.connecting`.". A step behind
  * the scenes — a call to the adapter or a procedure, or an event another
  * domain hears, such as the scheduler's — folds with those next to it into
- * "N steps behind the scenes here".
+ * "N internal steps" (INTERNAL_STEPS).
  *
  * @param {object[]} steps - Normalized steps
  * @param {{ procedures?: object[], eventHref?: (type: string) => string,
@@ -119,7 +129,7 @@ export function stepsHtml(steps, { procedures = [], eventHref = eventCatalogHref
     const fields = Object.entries(body);
     return fields.length ? ` with ${fields.map(one).join(', ')}` : '';
   };
-  /** One step: its sentence, and whether it's behind the scenes. */
+  /** One step: its sentence, and whether it's internal. */
   const line = (step) => {
     switch (step.kind) {
       case 'set':
@@ -151,7 +161,7 @@ export function stepsHtml(steps, { procedures = [], eventHref = eventCatalogHref
     let held = [];
     const fold = () => {
       if (!held.length) return;
-      out.push(`<li class="hgroup"><details><summary class="hidden-steps">${held.length} step${held.length > 1 ? 's' : ''} behind the scenes here</summary><ul class="does">${held.join('')}</ul></details></li>`);
+      out.push(`<li class="hgroup"><details><summary class="hidden-steps" title="${esc(INTERNAL_STEPS.title)}">${esc(INTERNAL_STEPS.label(held.length))}</summary><ul class="does">${held.join('')}</ul></details></li>`);
       held = [];
     };
     for (const step of items ?? []) {
@@ -174,7 +184,7 @@ export function stepsHtml(steps, { procedures = [], eventHref = eventCatalogHref
       }
       let [sentence, behind] = line(step);
       const caught = (step.children ?? []).find((child) => child.kind === 'catch');
-      if (caught) sentence += ` If that fails, it does only this instead${caught.to ? `, ending in <b>${esc(caught.to)}</b>` : ''}:${list(caught.children)}`;
+      if (caught) sentence += ` If that fails${caught.to ? ` (ends in <b>${esc(caught.to)}</b>)` : ''}:${list(caught.children)}`;
       if (behind) held.push(`<li class="behind">${sentence}</li>`);
       else { fold(); out.push(`<li>${sentence}</li>`); }
     }

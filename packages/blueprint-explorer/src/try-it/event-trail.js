@@ -112,7 +112,7 @@ export const eventLines = (events, { trail, shown, newestFirst = false }) => {
     const summary = el(above ? 'span' : 'summary');
     // Shown above, it doesn't open, so it isn't colored as though it would.
     summary.append(el('span', depth ? '└ ' : '', 'happened-branch'), el('span', event.type, above ? '' : 'happened-type'),
-      el('span', above ? '  the event sent, shown above' : event.subject ? `  ${event.subject}` : '', 'happened-subject'));
+      el('span', above ? '  the event above' : event.subject ? `  ${event.subject}` : '', 'happened-subject'));
     row.append(summary);
     if (!above) row.append(el('pre', JSON.stringify(event, null, 2), 'happened-body'));
     const subscribers = trail.subscribersOf(event.type);
