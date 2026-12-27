@@ -27,7 +27,7 @@ import { routingInUse, entryFor, destinationOf } from './routing.js';
 import { inSandbox } from './environments.js';
 import { signInPrompt, ADAPTER_STYLE } from './adapter-panel.js';
 import { signIn, schemeFor, callerHeaderScheme } from './sign-in.js';
-import { followedInto } from './references.js';
+import { followedInto, followedTo } from './references.js';
 import { shellQuote } from '../lib/curl.js';
 import { fillSample } from '../lib/fill-sample.js';
 import { exampleBox, EXAMPLE_BOX_STYLE } from '../lib/example-box.js';
@@ -126,17 +126,22 @@ const operationFor = (docs, file, operationId, at = null) => {
 
 /**
  * The fields a request schema accepts, through `allOf`, `oneOf`, `anyOf`
- * and same-document `$ref`s, leaving out read-only ones. A reference to
- * another document is passed over; null when no field is named.
+ * and `$ref`s, into other documents of the set too, such as a shared schema,
+ * leaving out read-only ones; null when no field is named.
  */
-const fieldsOf = (doc, schema, seen = new Set()) => {
+const fieldsOf = (doc, schema, docs, seen = new Set()) => {
+  // A schema in another document of the set, such as a shared one, is read there.
+  if (typeof schema?.$ref === 'string' && !schema.$ref.startsWith('#/')) {
+    const { doc: there, node } = followedTo(doc, schema.$ref, docs);
+    return there ? fieldsOf(there, node, docs, seen) : null;
+  }
   const node = local(doc, schema);
   if (!node || typeof node !== 'object' || seen.has(node)) return null;
   seen.add(node);
   const names = new Set(Object.entries(node.properties ?? {})
     .filter(([, property]) => !local(doc, property)?.readOnly).map(([name]) => name));
   for (const part of [...(node.allOf ?? []), ...(node.oneOf ?? []), ...(node.anyOf ?? [])]) {
-    for (const name of fieldsOf(doc, part, seen) ?? []) names.add(name);
+    for (const name of fieldsOf(doc, part, docs, seen) ?? []) names.add(name);
   }
   return names.size ? names : null;
 };
@@ -183,7 +188,7 @@ const startingBodies = (docs, examples, op) => {
     const listed = declared.filter((example) => example?.inputs).map((example, i) => ({ name: example.description ?? `Example ${i + 1}`, value: example.inputs }));
     if (listed.length) return [...listed, { name: 'Empty', value: {} }];
   }
-  const fields = fieldsOf(op.doc, json.schema);
+  const fields = fieldsOf(op.doc, json.schema, docs);
   if (op.method === 'PATCH' || op.method === 'PUT') return [{ name: 'The record', fromRecord: true, fields }];
   const resource = resourceOf(op);
   // A resource name is unique only within its context.
