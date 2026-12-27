@@ -36,7 +36,6 @@ packages:
     # stand-in sign-in page dev-browser-hybrid sends callers to, isn't one to
     # read, so the menu doesn't name it.
     menu:
-      - autogenerate: home
       - autogenerate: domains
       - autogenerate: docs
   # Transcription's conversation demo, which the explorer's playground shows

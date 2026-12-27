@@ -16,7 +16,6 @@ import { COLORS } from '../lib/theme.js';
 import { esc } from '../lib/html.js';
 import { CARDS_STYLE } from '../lib/cards.js';
 import { DOMAIN_CARDS } from '../lib/site-menu.js';
-import { showsPackageDetails } from '../lib/config.js';
 import { twoColumnPage, CONTENT_STYLE, MORE_STYLE } from '../lib/layout.js';
 import { neighborsSvg, FLOW_COLOR, FLOW_MARK, lineSample } from './render.js';
 import { relationshipsOf, dependencies } from './relationships.js';
@@ -38,15 +37,9 @@ import { renderMarkdown } from '../lib/site-pages.js';
  */
 export function contextPages({ docs, config, mapConfig }) {
   const domains = mapConfig.domains ?? [];
-  // What a domain's package needs, adds and is made of, for whoever packages
-  // contracts, which a site for the services' callers can leave out (overview/package-details).
-  const about = (entry) => {
-    const found = contextAbout({ docs, config, domain: domainName(entry.id) });
-    return showsPackageDetails(config, domainName(entry.id)) ? found : { ...found, needs: null, adds: null, files: null };
-  };
   return new Map(domains.map((entry) => [entry.id, page({
     entry,
-    ...about(entry),
+    ...contextAbout({ docs, config, domain: domainName(entry.id) }),
     ...fromDoc(docs, domainName(entry.id)),
     config,
     neighbors: neighborsSvg(mapConfig, entry.id),
@@ -175,9 +168,12 @@ function page({ entry, overview, needs, adds, files, neighbors, legend, relation
         ? `${legend}${neighbors}${relationships}`
         : `<p class="ctx-none">${esc(label)} doesn't depend on another domain, no other domain depends on it, and it shares no definitions with one.</p>`}
     </section>` : ''}
-    ${needs ? `<section id="needs" class="ctx-panel"><h2>What it needs</h2>${needs}</section>` : ''}
-    ${adds ? `<section id="adds" class="ctx-panel"><h2>What it contributes</h2>${adds}</section>` : ''}
-    ${files ? `<section id="files" class="ctx-panel"><h2>Files</h2>${files}</section>` : ''}
+    ${needs || adds || files ? `<details id="package-details" class="more">
+      <summary>Package details</summary>
+      ${needs ? `<section id="needs" class="ctx-panel"><h2>What it needs</h2>${needs}</section>` : ''}
+      ${adds ? `<section id="adds" class="ctx-panel"><h2>What it contributes</h2>${adds}</section>` : ''}
+      ${files ? `<section id="files" class="ctx-panel"><h2>Files</h2>${files}</section>` : ''}
+    </details>` : ''}
 `;
 
   return twoColumnPage({

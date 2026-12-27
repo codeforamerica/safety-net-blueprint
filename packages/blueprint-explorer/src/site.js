@@ -60,6 +60,9 @@ function hiddenOfDomains(outDir, docs, config, check) {
     const said = `The Explorer's menu hides ${path.join('/')} (autogenerate: domains)`;
     const [domain, page, inside] = path;
     if (domain !== '*' && !names.includes(domain)) throw new Error(`${said}, but the set has no domain ${domain}. Its domains: ${names.join(', ')}.`);
+    if (path.length > 3) throw new Error(`${said}, but the menu goes only as deep as a domain's page and what's in it, such as platform/resources/metrics.`);
+    // Where the menu has none of it: in that domain, or, with *, in any.
+    const nowhere = `${said}, but ${domain === '*' ? "no domain's menu has" : `${domain}'s menu has no`} ${path.slice(1).join('/')}`;
     const which = contexts.filter((context) => domain === '*' || domainName(context.id) === domain);
     if (!page) {
       // A whole domain: its pages. Its docs aren't built (package-docs.js).
@@ -71,20 +74,17 @@ function hiddenOfDomains(outDir, docs, config, check) {
     if (!(page in DOMAIN_PAGES)) throw new Error(`${said}, but a domain has no ${page} in the menu. A domain's: ${Object.keys(DOMAIN_PAGES).join(', ')}.`);
     // A section every domain leaves out isn't built (hiddenSections).
     if (domain === '*' && !inside && DOMAIN_PAGES[page]) continue;
-    if (page === 'overview' && inside === 'package-details') continue;
     // A domain's docs, or its decisions, aren't built (package-docs.js).
     if (page === 'docs') {
       if (inside && inside !== 'decisions') throw new Error(`${said}, but a domain's Docs has only its doc and its decisions.`);
       continue;
     }
     if (page === 'resources' && inside) {
-      for (const context of which) {
-        const found = resources.find((resource) => resource.domain === domainName(context.id) && resource.page === `${domainName(context.id)}-${inside}`);
-        if (found) pages.add(`api-reference/${found.page}.html`);
-        else if (checking(page) && domain !== '*') {
-          const its = resources.filter((resource) => resource.domain === domain).map((resource) => resource.page.slice(domain.length + 1));
-          throw new Error(`${said}, but ${domain} has no such resource. Its resources: ${its.join(', ') || 'none'}.`);
-        }
+      const found = which.map((context) => resources.find((resource) => resource.domain === domainName(context.id) && resource.page === `${domainName(context.id)}-${inside}`)).filter(Boolean);
+      for (const each of found) pages.add(`api-reference/${each.page}.html`);
+      if (checking(page) && !found.length) {
+        const its = resources.filter((resource) => domain === '*' || resource.domain === domain).map((resource) => resource.page.slice(resource.domain.length + 1));
+        throw new Error(`${said}, but ${domain === '*' ? 'no domain has' : `${domain} has no`} such resource. ${domain === '*' ? 'The' : 'Its'} resources: ${[...new Set(its)].join(', ') || 'none'}.`);
       }
       continue;
     }
@@ -100,7 +100,7 @@ function hiddenOfDomains(outDir, docs, config, check) {
         if (each.page.includes('#')) links.add(each.page); else pages.add(each.page);
       }
     }
-    if (checking(page) && !matched && domain !== '*') throw new Error(`${said}, but ${domain}'s menu has no ${path.slice(1).join('/')}.`);
+    if (checking(page) && !matched) throw new Error(`${nowhere}.`);
   }
   return { pages: [...pages], links: [...links] };
 }

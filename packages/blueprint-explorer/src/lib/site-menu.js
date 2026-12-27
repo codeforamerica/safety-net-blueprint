@@ -49,7 +49,7 @@ export const PAGE_CONTROLS = 'page-controls';
 
 const DOCS = { label: 'Docs', page: 'docs/index.html' };
 
-/** The home page, as the menu lists it. */
+/** The home page, always first in the menu. */
 const HOME = { label: 'Home', page: 'index.html' };
 
 /**
@@ -88,17 +88,16 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
   })).filter((d) => d.items.length);
   const ownPage = (name) => ({ label: titleOfPage(join(contentDir, settings.pages, `${name}.html`)), page: `${settings.pages}/${name}.html` });
 
-  // The menu, as items: { label, page, items? } or { group, items }, in the order the settings give.
-  const menu = (settings.menu ?? []).flatMap((entry) => {
+  // The menu, as items: { label, page, items? } or { group, items }: Home, then what the settings give, in their order.
+  const menu = [HOME, ...(settings.menu ?? []).flatMap((entry) => {
     if (typeof entry === 'string') return [ownPage(entry)];
     if (entry.label) return [{ group: entry.label, items: entry.items.map(ownPage) }];
     if (entry.autogenerate === 'domains') {
       return domains.map(({ context, items }) => ({ label: context.label, page: (items[0].children?.[0] ?? items[0]).page, items, context }));
     }
     if (entry.autogenerate === 'docs') return docsFold(contentDir);
-    if (entry.autogenerate === 'home') return [HOME];
     return [];
-  });
+  })];
 
   for (const page of pagesUnder(contentDir)) {
     let html = readFileSync(page, 'utf8');

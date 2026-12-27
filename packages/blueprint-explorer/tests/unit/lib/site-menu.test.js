@@ -62,12 +62,12 @@ describe('addSiteMenu', () => {
     docsSections(dir);
     addSiteMenu(dir, DOMAINS, { ...SETTINGS, pages: 'pages', menu: ['getting-started', { autogenerate: 'domains' }, { autogenerate: 'docs' }, { label: 'Help', items: ['help/limits'] }] });
 
-    // The site's menu, without the page's own after it.
-    const siteMenu = menuOf(read(dir, 'index.html')).split('<div class="nav-apart">')[0];
+    // The site's menu, from a page with no item of its own, without the page's own menu after it.
+    const siteMenu = menuOf(read(dir, 'docs/index.html')).split('<div class="nav-apart">')[0];
     // Its items, not a domain's pages folded under its name.
     const labels = [...siteMenu.replace(/<\/summary>[\s\S]*?<\/details>/g, '</summary></details>')
       .matchAll(/>([^<>]+)<\/(?:a|div|span)>/g)].map(([, label]) => label);
-    assert.deepEqual(labels, ['Getting started', 'Intake', 'Appeals', 'Platform', 'Docs', 'Help', 'Rate limits']);
+    assert.deepEqual(labels, ['Home', 'Getting started', 'Intake', 'Appeals', 'Platform', 'Docs', 'Help', 'Rate limits']);
   });
 
   it("lists a domain's pages in the order a reader goes through them, each item one kind of page, its guides, resources and rulesets each in a fold, open, and the domain open only on one of its pages", () => {
@@ -138,10 +138,10 @@ describe('addSiteMenu', () => {
     assert.doesNotMatch(read(dir, 'index.html'), /class="page-crumbs"/);
   });
 
-  it('lists Home, and the Docs as a fold: its page as Overview, then its sections, open on one of its pages', () => {
+  it('lists Home first, always, and the Docs as a fold: its page as Overview, then its sections, open on one of its pages', () => {
     const dir = site({ 'index.html': {}, 'docs/index.html': {}, 'docs/guide.html': {} });
     docsSections(dir);
-    addSiteMenu(dir, DOMAINS, { ...SETTINGS, menu: [{ autogenerate: 'home' }, { autogenerate: 'docs' }] });
+    addSiteMenu(dir, DOMAINS, { ...SETTINGS, menu: [{ autogenerate: 'docs' }] });
     const home = menuOf(read(dir, 'index.html'));
     assert.match(home, /<a class="nav-link nav-top nav-current" href="index\.html"[^>]*>Home<\/a>[\s\S]*?<\/div><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs<\/span><\/summary><a [^>]*href="docs\/index\.html"[^>]*>Overview<\/a><a [^>]*href="docs\/guide\.html"[^>]*>Guides<\/a><\/details>/);
     const guide = read(dir, 'docs/guide.html');

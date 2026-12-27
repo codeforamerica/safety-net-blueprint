@@ -241,21 +241,21 @@ describe('the explorer build of a set with one context', () => {
   });
 });
 
-describe('the explorer build hiding overview/package-details', () => {
+describe("a domain's overview", () => {
   let contentDir;
 
   before(() => {
-    ({ contentDir } = buildSite(ONE_DOMAIN, {}, { menu: [{ autogenerate: 'domains', hide: ['*/overview/package-details'] }] }));
+    ({ contentDir } = buildSite(ONE_DOMAIN));
   });
 
   after(() => {
     if (contentDir) rmSync(resolve(contentDir, '..'), { recursive: true, force: true });
   });
 
-  it("leaves what a domain's package needs, adds and is made of out of its overview", () => {
+  it('has no Package details for a domain of the set\'s own, which is in no package', () => {
     const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
 
-    assert.doesNotMatch(overview, /What it needs|What it contributes|id="files"/);
+    assert.doesNotMatch(overview, /id="package-details"|What it needs|id="files"/);
     assert.match(overview, /<title>Fixture — Intake<\/title>/);
   });
 });

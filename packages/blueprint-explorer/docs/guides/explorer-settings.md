@@ -30,7 +30,6 @@ packages:
     brand:
       name: Orders
     menu:
-      - autogenerate: home
       - autogenerate: domains
       - autogenerate: docs
 ```
@@ -68,11 +67,10 @@ tools that show `x-codeSamples` show them too. To add a language, see
 ## The menu
 
 `menu` is the menu down the left of every page, top to bottom, in the order
-given. Each item is one of three things:
+given, under Home, which is always first. Each item is one of three things:
 
 ```yaml
 menu:
-  - autogenerate: home              # the home page
   - getting-started                 # a page of the site's own
   - autogenerate: domains           # what the Explorer builds from the contracts
     hide:
@@ -86,8 +84,7 @@ menu:
   folder, without `.md` or `.html`, with its subfolder for one in a subfolder:
   `getting-started`, `help/access`. It's labeled by its first heading.
 - **A group** is a `label` over the site's own pages, listed in `items`.
-- **`autogenerate`** is what the Explorer builds: `home`, the home page;
-  `domains`, a fold for each
+- **`autogenerate`** is what the Explorer builds: `domains`, a fold for each
   [domain](../../../blueprint-core/docs/concepts/domains.md) with its pages,
   the set's own domains first and the platform last; or `docs`, a Docs fold:
   every doc of the set's packages that isn't a domain's, such as the
@@ -107,7 +104,7 @@ it has them. The second column is each one's name in a `hide` path.
 
 | Page | In `hide` | What it shows |
 |------|------|-------------|
-| **Overview** | `overview` | What the domain is, from the first paragraph of its doc, and a card for each of its other pages; then the domains it exchanges calls and events with, what it needs and adds (`overview/package-details`), and the files it's made from. The home page has a card for each domain |
+| **Overview** | `overview` | What the domain is, from the first paragraph of its doc, and a card for each of its other pages; then the domains it exchanges calls and events with; and, folded closed under Package details, what its package needs and adds and the files it's made from, which are for people packaging contracts. The home page has a card for each domain |
 | **Guides** | `guides` | In a portal: the Arazzo scenarios that call its APIs, played a step at a time against the mock server running in the browser ([Scenarios](explorer-portal.md#scenarios)) |
 | **Resources** | `resources` | A page for each resource, as its operations' tags group them: its states, its calls, its fields and its events, each a line that opens to the rest. A call that runs a state machine action says what it does, and fields, states and actions show their annotations. Each registry a domain declares has a page too, listed with its resources: its entries and the fields that take their values from it. An adapter's API has no pages, since it's for whoever connects the outside service, not the API's callers. Each operation shows its code samples, a tab for each language. In a portal, they're filled in from the form beside them, and the call goes to the mock running in the page |
 | **Rules** | `rules` | Each ruleset's graph, then, laid out as a call is: its inputs and outputs, and beside them, under Try it, its inputs to edit, starting from an example (‹ and › step through them), the call that evaluates them through the generated TypeScript client, following them as they're edited, Evaluate, and the result. Picking an example works it out at once; after editing, Evaluate does. It's worked out in the page, with no request to the service |
@@ -133,7 +130,6 @@ domain's name, or `*` for every domain:
     - platform/resources/metrics     # one resource of a domain
     - intake/rules                   # one page of a domain
     - '*/playground'                 # a page in every domain
-    - '*/overview/package-details'   # part of every domain's overview
     - '*/docs/decisions'             # every domain's decision records
 ```
 
@@ -166,10 +162,6 @@ a doc the site doesn't have goes to it in its package's repository.
 - **`docs/decisions`** are a domain's decision records: why its contracts
   were designed as they are. They're for people writing or changing them, so
   a developer portal for the services' callers can leave them out.
-- **`overview/package-details`** is what an overview says about its domain's
-  package: what it needs, what it adds to the build and its files. Those are
-  for people packaging contracts, so a developer portal for the services'
-  callers can leave them out.
 
 A path the menu doesn't have, such as a domain or resource the set doesn't
 have, stops the build and lists what there is.

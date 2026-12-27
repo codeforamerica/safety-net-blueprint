@@ -170,8 +170,9 @@ settingsSchema:
       minItems: 1
     menu:
       description: >-
-        The menu down the left of every page, top to bottom: the site's own pages, groups of them, and
-        what the Explorer builds from the contracts and the packages' docs, in the order given. A page
+        The menu down the left of every page, under Home, which is always first, top to bottom: the
+        site's own pages, groups of them, and what the Explorer builds from the contracts and the
+        packages' docs, in the order given. A page
         in the pages folder the menu doesn't name is still in the site, for whatever links to it, such
         as a stand-in sign-in page or a page linked from the home page.
       type: array
@@ -196,9 +197,8 @@ settingsSchema:
                   $ref: '#/settingsSchema/$defs/page'
           - type: object
             description: >-
-              What the Explorer builds: home, the home page; domains, each domain's pages, from the
-              contracts, its docs among them; or docs, every other doc of the set's packages, such as the
-              framework's, by section.
+              What the Explorer builds: domains, each domain's pages, from the contracts, its docs among
+              them; or docs, every other doc of the set's packages, such as the framework's, by section.
             required:
               - autogenerate
             additionalProperties: false
@@ -206,7 +206,6 @@ settingsSchema:
               autogenerate:
                 type: string
                 enum:
-                  - home
                   - domains
                   - docs
               hide:

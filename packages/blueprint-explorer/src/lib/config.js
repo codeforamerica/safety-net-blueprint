@@ -81,11 +81,3 @@ export const hiddenResources = (config) => hidePaths(config, 'domains')
 
 /** Whether one of a domain's resources is among the hidden pairs, * standing for every domain. */
 export const isHiddenResource = (hidden, domain, name) => hidden.some(([d, n]) => (d === '*' || d === domain) && n === name);
-
-/**
- * Whether a domain's overview says what its package needs, adds to the build
- * and is made of, which is for people packaging contracts: unless the menu
- * leaves it out: overview/package-details, in that domain or every one (*).
- */
-export const showsPackageDetails = (config, domain) => !hidePaths(config, 'domains')
-  .some((path) => path.length === 3 && (path[0] === '*' || path[0] === domain) && path[1] === 'overview' && path[2] === 'package-details');

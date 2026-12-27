@@ -29,6 +29,5 @@ packages:
           - label: "Architecture Principles"
             href: "authored/architecture-principles.html"
     menu:
-      - autogenerate: home
       - autogenerate: domains
       - autogenerate: docs

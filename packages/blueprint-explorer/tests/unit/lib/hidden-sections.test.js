@@ -163,17 +163,21 @@ describe("a site with one domain's page hidden", () => {
   it('has no page or menu item for it in that domain, but has it in the others', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'explorer-hide-'));
     const outDir = join(dir, 'site');
-    const site = { docs: discover(buildDir).map(load), config: hiding('intake/rules', '*/overview/package-details'), configDir: harnessDir, outDir };
+    const site = { docs: discover(buildDir).map(load), config: hiding('intake/rules'), configDir: harnessDir, outDir };
     await quiet(() => siteFrom(site));
     try {
       assert.ok(!existsSync(join(outDir, 'rules-docs', 'intake-interviewFlags.html')), "intake's ruleset has no page");
       assert.ok(existsSync(join(outDir, 'rules-docs', 'eligibility-expeditedSnap.html')), "eligibility's does");
+      // Nothing hides a package's details; they're folded closed on its domain's overview.
+      assert.match(readFileSync(join(outDir, 'context-map', 'domain_transcription.html'), 'utf8'),
+        /<details id="package-details" class="more">\s*<summary>Package details<\/summary>[\s\S]*id="needs"[\s\S]*id="files"[\s\S]*<\/details>/);
       for (const file of pagesUnder(outDir)) {
         assert.doesNotMatch(readFileSync(file, 'utf8'), /href="[^"]*intake-interviewFlags\.html/, `${file} links to it`);
       }
-      assert.doesNotMatch(readFileSync(join(outDir, 'context-map', 'domain_intake.html'), 'utf8'), /id="needs"/, "no overview says what its package needs");
       await assert.rejects(siteFrom({ ...site, config: hiding('intake/nothing') }), /hides intake\/nothing .*, but a domain has no nothing in the menu/);
       await assert.rejects(siteFrom({ ...site, config: hiding('intake/rules/nothing') }), /hides intake\/rules\/nothing .*, but intake's menu has no rules\/nothing/);
+      await assert.rejects(siteFrom({ ...site, config: hiding('*/overview/package-details') }), /hides \*\/overview\/package-details .*, but no domain's menu has overview\/package-details/, 'with * too');
+      await assert.rejects(siteFrom({ ...site, config: hiding('intake/rules/a/b') }), /goes only as deep as a domain's page and what's in it/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
