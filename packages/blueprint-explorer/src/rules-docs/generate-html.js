@@ -227,13 +227,17 @@ function renderDetailStrip() {
 // ── Below the graph: the ruleset, as a call is laid out ───────────────────────
 
 /**
- * How to evaluate a ruleset with the generated client: its import and its
- * call. The page shows the two; its inputs are the Inputs box above them, so
- * the call names them rather than repeating them, and Copy puts them between.
+ * How to evaluate a ruleset with the generated client, in two parts: what
+ * comes before its inputs, then, after them, the call. The page shows the
+ * inputs as a pointer to the Inputs box above, rather than repeating them;
+ * Copy puts them in.
  */
 const clientEvaluate = (graph) => {
   const namespace = namespaceOf(graph.domain);
-  return [clientImport(namespace), `const result = ${namespace}.Rules.${graph.ruleset}.evaluate(inputs);`];
+  return {
+    before: `${clientImport(namespace)}\n\nconst inputs = `,
+    call: `const result = ${namespace}.Rules.${graph.ruleset}.evaluate(inputs);`,
+  };
 };
 
 /** A field's name, as the API reference shows it. */
@@ -245,6 +249,7 @@ const fieldName = (name) => `<code class="fname">${esc(name)}</code>`;
  * Each output can show the graph of only what it depends on.
  */
 function renderTry(graph) {
+  const call = clientEvaluate(graph);
   const inputs = Object.entries(graph.inputs ?? {}).map(([path, def]) => [path.replace(/^\$\./, ''), def ?? {}])
     .sort(([a], [b]) => byFieldPath(a, b))
     .map(([name, def]) => fieldRow({
@@ -267,7 +272,7 @@ function renderTry(graph) {
   <aside class="op-side">
     <h3 class="try-h">Try it</h3>
     <div id="rules-inputs"></div>
-    ${renderCodeSamples([{ lang: 'TypeScript', source: clientEvaluate(graph).join('\n\n') }])}
+    ${renderCodeSamples([{ lang: 'TypeScript', source: `${call.before}{ … }; // the JSON in the box above\n${call.call}` }])}
     <div class="op-section"><h4 class="op-h">Result</h4>
       <div id="eval-errors" style="margin-bottom:6px;font-size:var(--code-sm);color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
       <div id="eval-results-body" style="font-family:var(--font-mono);font-size:var(--code-sm);color:#9ca3af;">Evaluating…</div>
@@ -406,7 +411,7 @@ document.querySelector('.rules-try .code-samples').append(codeFoot);
 evaluateButton.addEventListener('click', () => runEval());
 function copyWithInputs() {
   document.querySelector('.code-samples pre').dataset.copy =
-    CLIENT_CALL[0] + '\\n\\nconst inputs = ' + inputsText.value.trim() + ';\\n\\n' + CLIENT_CALL[1];
+    CLIENT_CALL.before + inputsText.value.trim() + ';\\n' + CLIENT_CALL.call;
 }
 inputsText.addEventListener('input', () => {
   copyWithInputs();
