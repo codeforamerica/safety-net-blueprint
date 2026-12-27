@@ -196,8 +196,8 @@ settingsSchema:
                   $ref: '#/settingsSchema/$defs/page'
           - type: object
             description: >-
-              What the Explorer builds: domains, each domain's pages, from the contracts; or docs, the
-              docs of the packages that own no domain, such as the framework's.
+              What the Explorer builds: domains, each domain's pages, from the contracts, its docs among
+              them; or docs, every other doc of the set's packages, such as the framework's, by section.
             required:
               - autogenerate
             additionalProperties: false
@@ -212,7 +212,7 @@ settingsSchema:
                   What to leave out of what it builds, each by its place in the menu, from inside this
                   item: its items' names in lower case, words joined by dashes, as a path. Under domains,
                   a domain (platform), one of its pages (platform/rules), or what's in one
-                  (platform/resources/metrics); * for every domain (*/rules). Under docs, a section
+                  (platform/resources/metrics, platform/docs/decisions); * for every domain (*/rules). Under docs, a section
                   (conventions) or a doc in one (guides/explorer-settings). What's hidden isn't in the
                   site, and links to it are plain text. A path the menu doesn't have fails the build.
                 type: array

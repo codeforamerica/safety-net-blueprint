@@ -33,6 +33,7 @@ import { esc, groupedMenu, titleBand, titleCase } from './lib/html.js';
 import { sourceLink } from './lib/paths.js';
 import { PROSE_STYLE, filesUnder, renderMarkdown, titleOf } from './lib/site-pages.js';
 import { COLORS } from './lib/theme.js';
+import { generated, hidePaths, menuName } from './lib/config.js';
 
 /** The folder a package keeps its docs in, beside its blueprint.yaml. */
 const DOCS_FOLDER = 'docs';
@@ -102,6 +103,12 @@ function sectionsOf(packages, docs, read) {
       const page = pageOf(pkg, file);
       const { meta, title } = read.get(page);
       const folder = file.includes('/') ? file.split('/')[0] : null;
+      const name = file.split('/').pop().replace(/\.md$/, '');
+      const domain = domains.find((d) => name === d || name === `${d}-architecture`);
+      if (domain) {
+        section('domains', 'Domains', [0, 0]).pages.push({ page, label: titleCase(domain), domain });
+        continue;
+      }
       if (folder) {
         const found = section(`folder:${folder}`, folder.charAt(0).toUpperCase() + folder.slice(1), [1, Infinity]);
         if (file === `${folder}/${SECTION_PAGE}`) {
@@ -118,10 +125,7 @@ function sectionsOf(packages, docs, read) {
         }
         continue;
       }
-      const name = file.replace(/\.md$/, '');
-      const domain = domains.find((d) => name === d || name === `${d}-architecture`);
-      if (domain) section('domains', 'Domains', [0, 0]).pages.push({ page, label: titleCase(domain), domain });
-      else section(`package:${pkg.slug}`, titleCase(pkg.slug), [2, 0]).pages.push({ page, label: title, weight: meta.weight });
+      section(`package:${pkg.slug}`, titleCase(pkg.slug), [2, 0]).pages.push({ page, label: title, weight: meta.weight });
     }
   }
   const byOrder = (a, b) => a.order[0] - b.order[0] || a.order[1] - b.order[1] || a.label.localeCompare(b.label);
@@ -161,6 +165,46 @@ function sectionsOf(packages, docs, read) {
       || (a.group ?? '').localeCompare(b.group ?? '') || (a.number ?? 0) - (b.number ?? 0) || a.label.localeCompare(b.label)) }));
 }
 
+/** Where each domain's docs are listed in the site, beside its docs. */
+export const DOMAIN_DOCS = 'domains.json';
+
+/**
+ * What the site shows of the docs, by its menu: each domain's doc and its
+ * decisions, under the domain's Docs, but what its hide paths leave out
+ * (DOMAIN, DOMAIN/docs, DOMAIN/docs/decisions, * for every domain); and the
+ * rest, the blueprint's own docs, by section, when the menu has the Explorer
+ * build them (autogenerate: docs), but the sections and docs its hide paths
+ * leave out (conventions, guides/explorer-settings). A site with no menu
+ * shows them all.
+ *
+ * @throws {Error} When a docs hide path names no section or doc
+ */
+function shownOf(all, config) {
+  const matches = (path, domain) => path[0] === '*' || path[0] === domain;
+  const domainHides = hidePaths(config, 'domains');
+  const docHidden = (domain) => domainHides.some((path) => matches(path, domain)
+    && ((path.length === 1 && path[0] !== '*') || (path.length === 2 && path[1] === 'docs')));
+  const decisionsHidden = (domain) => docHidden(domain) || domainHides.some((path) => matches(path, domain)
+    && path.length === 3 && path[1] === 'docs' && path[2] === 'decisions');
+  const domainDocs = all.flatMap((found) => found.pages).filter((item) => item.domain && !docHidden(item.domain))
+    .map((item) => (decisionsHidden(item.domain) ? { ...item, children: undefined } : item));
+  if (config.menu && !generated(config, 'docs')) return { domainDocs, sections: [] };
+  let sections = all.map((found) => ({ ...found, pages: found.pages.filter((item) => !item.domain) }))
+    .filter((found) => found.page || found.pages.length);
+  for (const path of hidePaths(config, 'docs')) {
+    const said = `The Explorer's menu hides ${path.join('/')} (autogenerate: docs)`;
+    const found = sections.find((each) => menuName(each.label) === path[0]);
+    if (!found) throw new Error(`${said}, but Docs has no section ${path[0]}. Its sections: ${sections.map((each) => menuName(each.label)).join(', ')}.`);
+    if (path.length === 1) { sections = sections.filter((each) => each !== found); continue; }
+    const kept = found.pages.filter((item) => menuName(item.label) !== path[1]);
+    if (kept.length === found.pages.length || path.length > 2) {
+      throw new Error(`${said}, but ${path[0]} has no doc ${path.slice(1).join('/')}. Its docs: ${found.pages.map((item) => menuName(item.label)).join(', ')}.`);
+    }
+    found.pages = kept;
+  }
+  return { domainDocs, sections: sections.filter((found) => found.page || found.pages.length) };
+}
+
 /**
  * Write the section.
  *
@@ -188,10 +232,18 @@ export function build({ contentDir, docs, config }) {
       read.set(page, { pkg, file, meta, markdown, title: meta.title ? String(meta.title) : titleOf(markdown, file) });
     }
   }
-  const sections = sectionsOf(packages, docs, read);
+  const all = sectionsOf(packages, docs, read);
+  const { domainDocs, sections } = shownOf(all, config);
+  const shown = new Set([...domainDocs, ...sections.flatMap((found) => [found.page, ...found.pages])].filter(Boolean)
+    .flatMap((item) => (typeof item === 'string' ? [item] : [item.page, ...(item.children ?? []).map((child) => child.page)])).filter(Boolean));
+  // A link to a doc that isn't shown goes to it in its repository.
+  for (const [path, at] of byPath) if (!shown.has(at)) byPath.delete(path);
   const sectionOf = new Map(sections.flatMap((found) => [found.page, ...found.pages.map((item) => item.page)].filter(Boolean).map((page) => [page, found])));
   // A doc under another, such as a decision, is labeled with the doc it's under.
-  const ownerOf = new Map(sections.flatMap((found) => found.pages.flatMap((item) => (item.children ?? []).map((child) => [child.page, item]))));
+  const ownerOf = new Map([...domainDocs, ...sections.flatMap((found) => found.pages)].flatMap((item) => (item.children ?? []).map((child) => [child.page, item])));
+  // A domain's doc and its decisions are under the domain's Docs in the site's
+  // menu, so their page's own menu is the doc's decisions.
+  const domainOf = new Map(domainDocs.flatMap((item) => [item.page, ...(item.children ?? []).map((child) => child.page)].map((page) => [page, item])));
 
   // Each section folds, the one the page is in open, as a docs site's sidebar is.
   // A group of numbered docs is named for what it's about: a domain by its
@@ -231,11 +283,16 @@ export function build({ contentDir, docs, config }) {
     open: found.page === current || found.pages.some((item) => item.page === current || item.children?.some((child) => child.page === current)),
     items: itemsOf(found.pages, current, root),
   })));
+  const decisionsMenu = (doc, current, root) => (doc.children?.length ? groupedMenu([{
+    label: 'Decisions',
+    open: doc.children.some((child) => child.page === current),
+    items: doc.children.map((child) => ({ label: child.label, href: `${root}${child.page}`, current: child.page === current })),
+  }]) : '');
   const page = ({ title, current, root, headerHtml, mainHtml }) => twoColumnPage({
     title: `${config.name} — ${title}`,
     breadcrumbs: [],
     headerHtml,
-    navHtml: menu(current, root),
+    navHtml: domainOf.has(current) ? decisionsMenu(domainOf.get(current), current, root) : menu(current, root),
     mainHtml,
     navWidth: 260,
     navSearch: true,
@@ -267,17 +324,18 @@ export function build({ contentDir, docs, config }) {
         continue;
       }
       const at = pageOf(pkg, file);
+      if (!shown.has(at)) continue;
       const root = '../'.repeat(at.split('/').length - 1);
       const { markdown, title } = read.get(at);
       const found = sectionOf.get(at);
       const isSection = found?.page === at;
-      const isDomain = found?.pages.some((item) => item.page === at && item.domain);
+      const isDomain = domainDocs.some((item) => item.page === at);
       const body = bodyOf(at, at);
       writeFileSync(join(outDir, at), page({
         title,
         current: at,
         root,
-        // Every doc is under Docs in the site's menu (site-menu.js), a domain's too, so each has its title.
+        // A doc is under Docs in the site's menu (site-menu.js), the Docs at its end or a domain's, so each has its title.
         // A label only where it says more than the breadcrumbs' Docs: the section a doc is in, or whose decision it is.
         headerHtml: titleBand({ title, label: isSection || isDomain ? '' : found?.label ?? (ownerOf.has(at) ? `${ownerOf.get(at).label} decision` : ''), about: esc(read.get(at).meta.description ?? '') }),
         mainHtml: `<div class="prose">${body}${isSection ? listOf(found, at) : ''}</div>`,
@@ -285,6 +343,10 @@ export function build({ contentDir, docs, config }) {
     }
   }
 
+  // Each domain's docs, for its Docs in the site's menu (lib/site-menu.js, docOf).
+  writeFileSync(join(outDir, DOMAIN_DOCS), JSON.stringify(Object.fromEntries(domainDocs.map((item) => [item.domain,
+    { page: item.page, pages: [item.page, ...(item.children ?? []).map((child) => child.page)] }]))));
+  if (!sections.length) return;
   const index = sections.map((found) => {
     const about = found.page ? bodyOf(found.page, 'index.html') : '';
     const heading = found.page ? `<a href="${esc(found.page)}">${esc(found.label)}</a>` : esc(found.label);
@@ -294,7 +356,7 @@ export function build({ contentDir, docs, config }) {
     title: 'Docs',
     current: null,
     root: '',
-    headerHtml: titleBand({ title: 'Docs', about: 'Every package\'s docs, by section, and each domain\'s own.' }),
+    headerHtml: titleBand({ title: 'Docs', about: 'The docs on the blueprint itself, by section. Each domain\'s are under its own Docs.' }),
     mainHtml: `<div class="prose">${index}</div>`,
   }));
 }
@@ -302,8 +364,9 @@ export function build({ contentDir, docs, config }) {
 /**
  * Where a link in a doc goes in the site: another doc's page, relative to
  * this one; a file of the docs that isn't a page, such as an image, beside
- * it; a file that isn't a doc, in its repository; an address or an anchor,
- * as written. Null for a relative link to nothing it can find.
+ * it; a file that isn't a doc, or a doc the site doesn't show, in its
+ * repository; an address or an anchor, as written. Null for a relative link
+ * to nothing it can find.
  */
 function linkFor(href, { pkg, file, page, byPath }) {
   if (/^([a-z][a-z0-9+.-]*:|#|\/)/i.test(href)) return href;
@@ -316,7 +379,8 @@ function linkFor(href, { pkg, file, page, byPath }) {
   const within = relative(pkg.dir, fromBuild);
   // A link inside the docs can be checked: to nothing there, it's left as text.
   if (!within.startsWith('..') && !existsSync(fromBuild)) return null;
-  if (!within.startsWith('..')) return `${posix.relative(posix.dirname(page), posix.join(pkg.slug, within.split('\\').join('/')))}${hash}`;
+  // A file of the docs, such as an image, is beside it; a doc the site doesn't show is in its repository.
+  if (!within.startsWith('..') && !path.endsWith('.md')) return `${posix.relative(posix.dirname(page), posix.join(pkg.slug, within.split('\\').join('/')))}${hash}`;
   if (pkg.repository) {
     const source = sourceLink({ repository: { url: pkg.repository.url, path: posix.normalize(posix.join(pkg.repository.dir, posix.dirname(file), decodeURI(path))) } });
     if (source) return `${source}${hash}`;

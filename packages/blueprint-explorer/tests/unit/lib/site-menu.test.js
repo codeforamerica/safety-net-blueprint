@@ -138,6 +138,8 @@ describe('addSiteMenu', () => {
     });
     reference(dir);
     guides(dir);
+    // Its doc, as the Docs section lists each domain's beside its docs.
+    writeFileSync(join(dir, 'docs', 'domains.json'), JSON.stringify({ intake: { page: 'intake/intake.html', pages: ['intake/intake.html'] } }));
     const page = join(dir, 'context-map', 'domain_intake.html');
     writeFileSync(page, read(dir, 'context-map/domain_intake.html').replace('</body>', `${DOMAIN_CARDS}</body>`));
     addSiteMenu(dir, DOMAINS, SETTINGS);

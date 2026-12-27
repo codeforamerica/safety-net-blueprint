@@ -27,6 +27,7 @@ import { cardsHtml } from './cards.js';
 import { pagesUnder } from './paths.js';
 import { domainName } from './names.js';
 import { menuPageNames } from './site-pages.js';
+import { DOMAIN_DOCS } from '../package-docs.js';
 import { PLATFORM } from '../context-map/resolve-config.js';
 
 /** The marked places, filled or not. */
@@ -184,18 +185,14 @@ function referenceOf(contentDir, domain) {
 }
 
 /**
- * A domain's doc: the page named for it at the top of its package's docs, as
- * intake-architecture.md or transcription.md, which the Docs section lists
- * under Domains (package-docs.js).
+ * A domain's Docs: the doc named for it in its package's docs, as
+ * intake-architecture.md, transcription.md or platform.md, with its decisions
+ * under it, as the Docs section lists them beside its docs (package-docs.js).
  */
 export function docOf(contentDir, domain) {
-  const docs = join(contentDir, 'docs');
-  if (!existsSync(docs)) return [];
-  const names = [`${domain}-architecture.html`, `${domain}.html`];
-  const page = pagesUnder(docs).map((path) => relative(contentDir, path).split(sep).join('/'))
-    .filter((path) => path.split('/').length === 3 && names.includes(path.split('/').pop()))
-    .sort((a, b) => names.indexOf(a.split('/').pop()) - names.indexOf(b.split('/').pop()))[0];
-  return page ? [{ label: 'Docs', page }] : [];
+  const list = join(contentDir, 'docs', DOMAIN_DOCS);
+  const found = existsSync(list) ? JSON.parse(readFileSync(list, 'utf8'))[domain] : null;
+  return found ? [{ label: 'Docs', page: `docs/${found.page}`, pages: found.pages.map((page) => `docs/${page}`) }] : [];
 }
 
 /** A built page's title: its first heading, else its file name. */
@@ -210,17 +207,18 @@ function titleOfPage(file) {
  * item when it's one of a domain's pages.
  */
 function whereIs(path, menu) {
-  const under = (item) => pageOf(item.page) === path;
+  // An item's page, or one under it, as a domain's decisions are under its Docs.
+  const under = (item) => pageOf(item.page) === path || Boolean(item.pages?.includes(path));
   const flat = menu.flatMap((item) => (item.group ? item.items : [item]));
-  // A doc is under Docs, its menu around it, though it's a domain's Docs page too.
-  const docs = flat.find((top) => top.page === DOCS.page);
-  if (docs && path.startsWith('docs/')) return { item: docs };
   for (const top of flat) {
     if (top.context) {
       const item = top.items.flatMap((each) => each.children ?? [each]).find(under);
       if (item) return { item, domain: top };
     } else if (under(top)) return { item: top };
   }
+  // Any other doc is under the Docs at the menu's end, its menu around it.
+  const docs = flat.find((top) => top.page === DOCS.page);
+  if (docs && path.startsWith('docs/')) return { item: docs };
   // A page in a section's folder, such as one of the docs, is under the section's item.
   const folder = path.includes('/') ? path.split('/')[0] : null;
   const section = folder && flat.find((top) => !top.context && top.page.startsWith(`${folder}/`) && top.page.endsWith('/index.html'));

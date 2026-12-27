@@ -62,7 +62,7 @@ function hiddenOfDomains(outDir, docs, config, check) {
     if (domain !== '*' && !names.includes(domain)) throw new Error(`${said}, but the set has no domain ${domain}. Its domains: ${names.join(', ')}.`);
     const which = contexts.filter((context) => domain === '*' || domainName(context.id) === domain);
     if (!page) {
-      // A whole domain: its pages, but its package's docs, which the Docs section shows.
+      // A whole domain: its pages. Its docs aren't built (package-docs.js).
       for (const context of which) {
         for (const each of [...pagesOfItems(domainPages(outDir, context)), ...namedFor(outDir, domainName(context.id))]) if (!each.startsWith('docs/')) pages.add(each);
       }
@@ -72,6 +72,11 @@ function hiddenOfDomains(outDir, docs, config, check) {
     // A section every domain leaves out isn't built (hiddenSections).
     if (domain === '*' && !inside && DOMAIN_PAGES[page]) continue;
     if (page === 'overview' && inside === 'package-details') continue;
+    // A domain's docs, or its decisions, aren't built (package-docs.js).
+    if (page === 'docs') {
+      if (inside && inside !== 'decisions') throw new Error(`${said}, but a domain's Docs has only its doc and its decisions.`);
+      continue;
+    }
     if (page === 'resources' && inside) {
       for (const context of which) {
         const found = resources.find((resource) => resource.domain === domainName(context.id) && resource.page === `${domainName(context.id)}-${inside}`);

@@ -1,6 +1,8 @@
 /**
- * The Docs section: every package's docs/ folder, by section, each doc
- * rendered in the explorer's styles with its links rewritten.
+ * The Docs section: every package's docs/ folder, each doc rendered in the
+ * explorer's styles with its links rewritten. A domain's doc and its
+ * decisions are its own, under its Docs; the rest are by section, under the
+ * Docs at the menu's end, when the menu has them built.
  */
 
 import { describe, it, before, after } from 'node:test';
@@ -48,25 +50,26 @@ describe('the Docs section', () => {
 
   after(() => rmSync(dir, { recursive: true, force: true }));
 
-  it('lists the sections by their README weight, then the domains, each folding, the current one open', () => {
+  it("lists the sections by their README weight, each folding, the current one open, and no domain's docs", () => {
     const menu = page('framework/guides/sets.html');
     const groups = [...menu.matchAll(/<summary><span class="nav-link nav-group">([^<]*)</g)].map((m) => m[1]);
-    assert.deepEqual(groups, ['Getting started', 'Guides', 'Domains']);
+    assert.deepEqual(groups, ['Getting started', 'Guides']);
     // A section's name folds it; its own page is first under it.
     assert.match(menu, /<details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Guides<\/span><\/summary><a class="nav-link nav-group-item" href="[^"]*guides\/README\.html"[^>]*>Overview</);
     assert.match(menu, /<details class="nav-section nav-fold"><summary><span class="nav-link nav-group">Getting started/);
   });
 
-  it("orders a section's docs by weight, then title, and names a domain's doc for its domain", () => {
+  it("orders a section's docs by weight, then title", () => {
     const items = [...page('index.html').matchAll(/class="nav-link nav-group-item[^"]*" href="[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1]);
-    assert.deepEqual(items, ['Overview', 'Overview', 'Another', 'Overview', 'Contract Sets', 'Tickets', 'Z first', 'B second']);
+    assert.deepEqual(items, ['Overview', 'Overview', 'Another', 'Overview', 'Contract Sets']);
   });
 
-  it('puts a decision under the doc it comes from, in a Decisions group that folds, in number order', () => {
+  it("makes a domain's doc and its decisions its own, the decisions its doc's menu, in number order", () => {
     const decision = page('tickets/decisions/tickets-0002-second.html');
-    assert.match(decision, /<a [^>]*href="[^"]*tickets\.html"[^>]*>Tickets<\/a><details class="nav-subsection nav-fold" open><summary[^>]*><span class="nav-link nav-subgroup"[^>]*>Decisions<\/span><\/summary><a [^>]*>Z first<\/a><a [^>]*nav-active[^>]*>B second<\/a>/);
+    assert.match(decision, /<details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Decisions<\/span><\/summary><a [^>]*>Z first<\/a><a [^>]*nav-active[^>]*>B second<\/a>/);
     assert.match(decision, /Tickets decision/);
-    assert.match(decision, /<details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Domains/);
+    assert.doesNotMatch(decision, /nav-group">Guides/, 'not the blueprint\'s docs');
+    assert.deepEqual(JSON.parse(page('domains.json')), { tickets: { page: 'tickets/tickets.html', pages: ['tickets/tickets.html', 'tickets/decisions/tickets-0001-first.html', 'tickets/decisions/tickets-0002-second.html'] } });
   });
 
   it("shows a doc's description under its title, not its front matter", () => {
@@ -106,6 +109,66 @@ describe('the Docs section', () => {
       }
     }
     assert.deepEqual(broken, []);
+  });
+});
+
+describe('the docs a menu shows', () => {
+  /** A framework's docs and a domain's, built with this menu. */
+  function built(menu) {
+    const dir = mkdtempSync(join(tmpdir(), 'package-docs-menu-'));
+    const framework = join(dir, 'framework');
+    const tickets = join(dir, 'tickets');
+    write(join(framework, 'docs', 'guides', 'sets.md'), '# Contract Sets\n');
+    write(join(framework, 'docs', 'guides', 'types.md'), '# Contract Types\n');
+    write(join(framework, 'docs', 'patterns', 'adapter.md'), '# Adapter\n');
+    write(join(tickets, 'docs', 'tickets.md'), '# Tickets\n\nSee [sets](../../framework/docs/guides/sets.md) and [the first](decisions/tickets-0001-first.md).\n');
+    write(join(tickets, 'docs', 'decisions', 'tickets-0001-first.md'), '# First\n');
+    const repository = (folder) => ({ url: 'https://github.com/example/repo', path: `packages/${folder}/blueprint.yaml` });
+    const docs = [
+      { type: 'package', package: '@example/framework', path: join(framework, 'blueprint.yaml'), relativePath: 'packages/@example/framework/blueprint.yaml', repository: repository('framework') },
+      { type: 'package', package: '@example/tickets', path: join(tickets, 'blueprint.yaml'), relativePath: 'packages/@example/tickets/blueprint.yaml', repository: repository('tickets') },
+      { type: 'openapi', package: '@example/tickets', domain: 'tickets', path: join(tickets, 'tickets-openapi.yaml'), relativePath: 'packages/@example/tickets/tickets-openapi.yaml' },
+    ];
+    const site = join(dir, 'site', 'docs');
+    return { dir, site, run: () => build({ contentDir: join(dir, 'site'), docs, config: { name: 'Example', menu } }) };
+  }
+
+  it("without docs in the menu, has each domain's and no others, a link to one it doesn't have going to its repository", () => {
+    const { dir, site, run } = built([{ autogenerate: 'domains' }]);
+    try {
+      run();
+      assert.ok(existsSync(join(site, 'tickets', 'tickets.html')));
+      assert.ok(existsSync(join(site, 'tickets', 'decisions', 'tickets-0001-first.html')));
+      assert.ok(!existsSync(join(site, 'framework')) || !pagesUnder(join(site, 'framework')).length, 'no docs of the framework');
+      assert.ok(!existsSync(join(site, 'index.html')), 'and no Docs page');
+      assert.match(readFileSync(join(site, 'tickets', 'tickets.html'), 'utf8'), /href="https:\/\/github\.com\/example\/repo\/blob\/HEAD\/packages\/framework\/docs\/guides\/sets\.md"/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("leaves out what its hide paths name: every domain's decisions, a section, a doc in one", () => {
+    const { dir, site, run } = built([{ autogenerate: 'domains', hide: ['*/docs/decisions'] }, { autogenerate: 'docs', hide: ['patterns', 'guides/contract-types'] }]);
+    try {
+      run();
+      assert.ok(existsSync(join(site, 'tickets', 'tickets.html')));
+      assert.ok(!existsSync(join(site, 'tickets', 'decisions', 'tickets-0001-first.html')), 'no decisions');
+      assert.match(readFileSync(join(site, 'tickets', 'tickets.html'), 'utf8'), /href="https:\/\/github\.com\/example\/repo\/blob\/HEAD\/packages\/tickets\/docs\/decisions\/tickets-0001-first\.md"/, 'a link to one goes to its repository');
+      assert.ok(existsSync(join(site, 'framework', 'guides', 'sets.html')));
+      assert.ok(!existsSync(join(site, 'framework', 'guides', 'types.html')), 'not the doc it names');
+      assert.ok(!existsSync(join(site, 'framework', 'patterns', 'adapter.html')), 'nor the section');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('stops at a docs hide path that names nothing, naming what there is', () => {
+    const { dir, run } = built([{ autogenerate: 'docs', hide: ['guide'] }]);
+    try {
+      assert.throws(run, /hides guide \(autogenerate: docs\), but Docs has no section guide\. Its sections: guides, patterns/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

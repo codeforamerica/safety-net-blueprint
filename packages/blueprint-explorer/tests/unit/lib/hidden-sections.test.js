@@ -120,13 +120,13 @@ describe('a site with a domain hidden', () => {
     const site = { docs: discover(buildDir).map(load), config: hiding('decision-support'), configDir: harnessDir, outDir };
     await quiet(() => siteFrom(site));
     try {
-      // But its package's docs, which the Docs section shows unless its settings say otherwise.
-      const left = pagesUnder(outDir).filter((file) => /decision[-_]support/.test(file) && !file.includes('/docs/'));
+      // Its docs too: its doc and its decisions. Its package's other docs, such
+      // as a pattern, are the blueprint's, under the Docs at the menu's end.
+      const left = pagesUnder(outDir).filter((file) => /decision[-_]support/.test(file) && !file.includes('/docs/contracts-decision-support/patterns/'));
       assert.deepEqual(left, [], 'none of its pages');
       assert.doesNotMatch(readFileSync(join(outDir, 'index.html'), 'utf8'), /domain_decision_support/, 'no card on the home page');
-      // Its package's docs, in docs/contracts-decision-support/, stay, and link to one another.
-      for (const file of pagesUnder(outDir).filter((path) => !path.includes('/docs/contracts-decision-support/'))) {
-        assert.doesNotMatch(readFileSync(file, 'utf8'), /href="(?![a-z]+:)(?![^"]*contracts-decision-support)[^"]*decision[-_]support[^"]*\.html/, `${file} links to it`);
+      for (const file of pagesUnder(outDir)) {
+        assert.doesNotMatch(readFileSync(file, 'utf8'), /href="(?![a-z]+:)(?![^"]*\/patterns\/)[^"]*decision[-_]support[^"]*\.html/, `${file} links to it`);
       }
       assert.ok(existsSync(join(outDir, 'api-reference', 'transcription-transcripts.html')), 'the other domains are there');
       await assert.rejects(siteFrom({ ...site, config: hiding('nowhere') }),

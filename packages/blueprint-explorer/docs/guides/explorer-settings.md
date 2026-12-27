@@ -86,9 +86,10 @@ menu:
 - **A group** is a `label` over the site's own pages, listed in `items`.
 - **`autogenerate`** is what the Explorer builds: `domains`, a fold for each
   [domain](../../../blueprint-core/docs/concepts/domains.md) with its pages,
-  the set's own domains first and the platform last; or `docs`, the Docs page
-  of the packages' docs. Its `hide` leaves out parts of what it builds (see
-  [Hiding](#hiding)).
+  the set's own domains first and the platform last; or `docs`, the Docs at
+  the menu's end: every doc of the set's packages that isn't a domain's, such
+  as the framework's guides and concepts, grouped by section. Its `hide`
+  leaves out parts of what it builds (see [Hiding](#hiding)).
 
 A page in the pages folder the menu doesn't name is still in the site, for
 whatever links to it: a page linked from the home page, or a stand-in sign-in
@@ -108,7 +109,7 @@ it has them. The second column is each one's name in a `hide` path.
 | **Rules** | `rules` | Each ruleset's graph, then, laid out as a call is: its inputs and outputs, and beside them, under Try it, its inputs to edit, starting from an example (‹ and › step through them), the call that evaluates them through the generated TypeScript client, following them as they're edited, Evaluate, and the result. Picking an example works it out at once; after editing, Evaluate does. It's worked out in the page, with no request to the service |
 | **Data dictionary** | `data-dictionary` | Each field of the writable schemas: its name, type, policy citations and data classification. Export CSV downloads the fields shown as a spreadsheet. Each domain's fields, with their types, are also in `data-dictionaries/DOMAIN-field-inventory.yaml`, one line per field |
 | **Playground** | `playground` | In a portal: the demos the domain's package offers ([Playground](explorer-portal.md#playground)) |
-| **Docs** | `docs` | Its doc, the one its package names for it |
+| **Docs** | `docs` | Its doc, named for it in its package's docs (`transcription.md`; the platform's is the framework's `concepts/platform.md`), and the decision records numbered under its name (`decisions`) |
 
 Each domain also has a page of the events it sends, with each one's sender,
 what it carries, and who listens for it. It isn't in the menu; its resources'
@@ -129,14 +130,26 @@ domain's name, or `*` for every domain:
     - intake/rules                   # one page of a domain
     - '*/playground'                 # a page in every domain
     - '*/overview/package-details'   # part of every domain's overview
+    - '*/docs/decisions'             # every domain's decision records
+```
+
+Under `docs`, a path is a section of the Docs at the menu's end, or a doc in
+one:
+
+```yaml
+- autogenerate: docs
+  hide:
+    - conventions                    # a section
+    - guides/explorer-settings       # one doc
 ```
 
 What's hidden isn't in the site and has no item in the menu, and a link to it
 from another page shows as plain text, or is left out when it only points
-there, such as the playground's "See it step by step: …".
+there, such as the playground's "See it step by step: …". A link in a doc to
+a doc the site doesn't have goes to it in its package's repository.
 
-- **A domain** has no pages and no card on the home page. Its package's docs
-  stay, for the Docs page to show.
+- **A domain** has no pages, its docs included, and no card on the home
+  page.
 - **A resource** is named as its page is: its tag in lower case with dashes,
   so "Transcription sessions" is `transcription-sessions`. It has no page or
   row in its domain's Resources, and links to its calls show as plain text. A
@@ -146,6 +159,9 @@ there, such as the playground's "See it step by step: …".
 - **A page in every domain** isn't built at all. Hiding `*/overview` leaves the
   home page without cards, since they open the overviews. In a portal, hiding
   `*/guides` keeps the mock that Try it and the playground run on.
+- **`docs/decisions`** are a domain's decision records: why its contracts
+  were designed as they are. They're for people writing or changing them, so
+  a developer portal for the services' callers can leave them out.
 - **`overview/package-details`** is what an overview says about its domain's
   package: what it needs, what it adds to the build and its files. Those are
   for people packaging contracts, so a developer portal for the services'

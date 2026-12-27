@@ -71,10 +71,12 @@ just what each request does alone.
 [packages](../../../blueprint-core/docs/guides/contract-packages.md) offer:
 small apps that show what a package's domains do as someone would use them.
 
-**Docs** collects the docs of every package in the set, grouped by section.
-A domain's own doc, the one its package
+**Docs** is in two places. A domain's Docs is its own doc, the one its
+package
 [names for it](../../../blueprint-core/docs/guides/contract-packages.md#a-domains-design-docs),
-is listed under a Domains heading and is that domain's Docs page in the menu.
+with the decision records numbered under its name. The Docs at the end of the
+menu collects every other doc of the set's packages, such as the framework's
+guides and concepts, grouped by section.
 
 ## Running the contracts in the page
 
