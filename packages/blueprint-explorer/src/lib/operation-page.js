@@ -11,7 +11,7 @@ import { COLORS } from './theme.js';
 import { esc } from './html.js';
 import { MORE_STYLE } from './layout.js';
 
-/** A block of code samples (renderCodeSamples): its tabs, the code, and Copy. */
+/** A block of code samples (renderCodeSamples): its tabs, the code, and Copy; under it, where Try it puts the button that runs the call (Send, or a ruleset's Evaluate). */
 export const CODE_STYLE = `
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
   .try-code .tabs { display: flex; align-items: center; gap: 2px; padding: 4px 6px; background: #f6f5fd; border-bottom: 1px solid #e3e1f5; font-size: var(--text-xs); }
@@ -25,6 +25,11 @@ export const CODE_STYLE = `
   /* What Try it lets you edit in the code, and when it isn't JSON. */
   .try-code .body-edit[contenteditable="plaintext-only"] { background: #2a2650; outline: 1px dashed #6d64c7; outline-offset: 2px; border-radius: 2px; }
   .try-code .body-edit.invalid { text-decoration: wavy underline #f87171; }
+  .try-code .foot { display: flex; justify-content: flex-end; gap: 8px; align-items: center; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
+  .try-code .send { font: 600 var(--text-xs) var(--font-sans); padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
+  .try-code .send:disabled { opacity: .5; cursor: default; }
+  /* Try it's heading, over the side where a call is tried. */
+  .try-h { margin: 0 0 4px; font-size: var(--text-lg); font-weight: 700; color: ${COLORS.text}; }
 `;
 
 /** How an operation looks, closed and open, and the sidebar that lists them. */

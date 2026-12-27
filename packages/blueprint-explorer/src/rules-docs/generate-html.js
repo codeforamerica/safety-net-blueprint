@@ -12,8 +12,8 @@
  * Below the graph, the ruleset is laid out as a call is on a resource's page:
  * its inputs and outputs on the left, as fields; on the right, its inputs to
  * edit, starting from an example (lib/example-box.js), how to evaluate them
- * with the generated TypeScript client, and the outputs they give, worked out
- * as they change. Browser-side evaluation uses
+ * with the generated TypeScript client, Evaluate, and the result. Picking an
+ * example works it out at once; after typing, Evaluate does. Browser-side evaluation uses
  * window.RulesEngine.evaluate exposed by the rules-engine.js IIFE — no mock
  * server required.
  */
@@ -29,7 +29,7 @@ import { exampleBox, EXAMPLE_BOX_STYLE } from '../lib/example-box.js';
 import { operationHref } from '../lib/api-pages.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { PALETTE, box, rawSvgElement } from '../lib/diagram.js';
-import { renderCodeSamples, CODE_STYLE, CODE_SAMPLES_SCRIPT, OPERATION_STYLE } from '../lib/operation-page.js';
+import { renderCodeSamples, CODE_SAMPLES_SCRIPT, OPERATION_STYLE } from '../lib/operation-page.js';
 import { namespaceOf, clientImport } from '../lib/typescript.js';
 
 const ZOOM_BUTTON = 'font:inherit;font-size:var(--text-xs);min-width:28px;height:26px;padding:0 8px;border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#374151;cursor:pointer;';
@@ -265,9 +265,10 @@ function renderTry(graph) {
     <div class="op-section"><h4 class="op-h">Outputs</h4>${outputs.join('')}</div>
   </div>
   <aside class="op-side">
+    <h3 class="try-h">Try it</h3>
     <div id="rules-inputs"></div>
     ${renderCodeSamples([{ lang: 'TypeScript', source: clientEvaluate(graph).join('\n\n') }])}
-    <div class="op-section"><h4 class="op-h">Outputs</h4>
+    <div class="op-section"><h4 class="op-h">Result</h4>
       <div id="eval-errors" style="margin-bottom:6px;font-size:var(--code-sm);color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
       <div id="eval-results-body" style="font-family:var(--font-mono);font-size:var(--code-sm);color:#9ca3af;">Evaluating…</div>
     </div>
@@ -290,7 +291,6 @@ function shell(title, body, contextEnd) {
     navHtml: '',
     mainHtml: `<script src="rules-engine.js"></script>\n<div style="max-width:1100px;">${body}</div>`,
     extraStyle: `${CONTENT_STYLE}
-    ${CODE_STYLE}
     ${OPERATION_STYLE}
     ${EXAMPLE_BOX_STYLE}
     .rules-try { margin-top: 8px; }
@@ -387,22 +387,36 @@ const REGISTRY_FIELDS = new Map(Object.entries(${registryFieldsJson}));
 const REGISTRY_ENTRY_HREFS = ${entryHrefsJson};
 const CLIENT_CALL = ${JSON.stringify(clientEvaluate(graph))};
 
-// The inputs, in a box like a request's body, starting from an example; the
-// outputs they give are worked out as they change, and Copy takes the call
-// with them.
+// The inputs, in a box like a request's body, starting from an example, under
+// Try it's heading. Picking an example works it out at once; typing clears the
+// result until Evaluate, under the code as Send is. Copy takes the call with
+// the inputs.
 ${exampleBox.toString()}
 const { box: inputsBox, textarea: inputsText } = exampleBox({
-  label: 'Inputs',
-  hint: ${JSON.stringify(examples.length ? 'Starts from an example. Edit as needed.' : 'Starts with every input empty. Edit as needed.')},
+  hint: ${JSON.stringify(examples.length > 1 ? 'Pick an example, or edit the inputs and press Evaluate.' : 'Edit the inputs and press Evaluate.')},
   examples: EXAMPLES,
 });
 inputsText.id = 'eval-inputs';
+inputsText.setAttribute('aria-label', 'Inputs');
 document.getElementById('rules-inputs').replaceWith(inputsBox);
+const evaluateButton = Object.assign(document.createElement('button'), { type: 'button', className: 'send', textContent: 'Evaluate' });
+const codeFoot = Object.assign(document.createElement('div'), { className: 'foot' });
+codeFoot.append(evaluateButton);
+document.querySelector('.rules-try .code-samples').append(codeFoot);
+evaluateButton.addEventListener('click', () => runEval());
 function copyWithInputs() {
   document.querySelector('.code-samples pre').dataset.copy =
     CLIENT_CALL[0] + '\\n\\nconst inputs = ' + inputsText.value.trim() + ';\\n\\n' + CLIENT_CALL[1];
 }
-inputsText.addEventListener('input', () => { copyWithInputs(); runEval(); });
+inputsText.addEventListener('input', () => {
+  copyWithInputs();
+  document.getElementById('eval-errors').style.display = 'none';
+  const results = document.getElementById('eval-results-body');
+  results.textContent = 'Press Evaluate to see the result.';
+  results.style.color = '#9ca3af';
+  lastNodes = null;
+});
+inputsText.addEventListener('example', () => runEval());
 copyWithInputs();
 ${CODE_SAMPLES_SCRIPT}
 

@@ -212,10 +212,6 @@ const STYLE = `
   .try-params label { font: 600 var(--code-sm) var(--font-mono); color: #333; }
   .try-params label span { font: 400 var(--text-xs) var(--font-sans); color: #888; margin-left: 4px; }
   .try-params input { font: var(--code-sm) var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
-  .try-code .foot { display: flex; justify-content: flex-end; padding: 6px 8px; background: #1e1b3a; border-top: 1px solid #2f2a5c; }
-  .try-code .send { font: 600 var(--text-xs) var(--font-sans); padding: 4px 16px; border-radius: 4px; border: 0; background: #fff; color: var(--color-primary); cursor: pointer; }
-  .try-code .send:disabled { opacity: .5; cursor: default; }
-  .try-code .foot { gap: 8px; align-items: center; }
   .try-code .real { font: 600 var(--text-xs) var(--font-sans); color: #fff; background: #b45309; padding: 2px 8px; border-radius: 3px; }
   .sent-answer { margin: 0 0 .6rem; padding: 0 0 .6rem; border-bottom: 1px solid var(--line); }
   .sent-answer .sent-line { margin: 0 0 4px; } .sent-answer .sent-activity { font-size: var(--text-sm); color: #555; } .sent-answer .sent-activity a { color: var(--color-secondary); }

@@ -3,7 +3,9 @@
  * contract's examples when it has more than one: a request's body in Try it
  * (try-it/send-panel.js) and a ruleset's inputs (rules-docs/generate-html.js).
  * Picking an example, from the list or with ‹ and › to step through them,
- * puts it in the box; the box is marked while what's in it isn't JSON.
+ * puts it in the box and sends an `example` event after the input event, so
+ * a page can tell a picked example from typing; the box is marked while
+ * what's in it isn't JSON.
  *
  * exampleBox runs in the page. It uses nothing outside itself, so a page
  * without the explorer's bundle has it as its source (exampleBox.toString()).
@@ -11,21 +13,26 @@
 
 /**
  * @param {object} options
- * @param {string} options.label - Its heading, such as Body or Inputs
+ * @param {string} [options.label] - Its heading, such as Body; none where a heading above names it
  * @param {string} options.hint - A line under it, such as where it starts from
  * @param {Array<{ name: string, value: unknown }>} options.examples - In the order they're offered
  * @returns {{ box: HTMLElement, textarea: HTMLTextAreaElement }} The box, and where its text is.
- *   Every change to the text, typed or picked, is an input event on the textarea.
+ *   Every change to the text, typed or picked, is an input event on the textarea;
+ *   a picked example is an `example` event too.
  */
 export function exampleBox({ label, hint, examples }) {
   const make = (tag, text, className) => Object.assign(document.createElement(tag), text ? { textContent: text } : {}, className ? { className } : {});
   const box = make('div', '', 'try-body');
   const textarea = make('textarea');
   textarea.spellcheck = false;
-  textarea.setAttribute('aria-label', label);
-  const changed = () => textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  if (label) textarea.setAttribute('aria-label', label);
+  const changed = () => {
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    textarea.dispatchEvent(new Event('example', { bubbles: true }));
+  };
   const show = (i) => { textarea.value = JSON.stringify(examples[i]?.value ?? {}, null, 2); };
-  box.append(make('h4', label, 'op-h'), make('p', hint, 'try-hint'));
+  if (label) box.append(make('h4', label, 'op-h'));
+  box.append(make('p', hint, 'try-hint'));
   if (examples.length > 1) {
     const row = make('div', '', 'pick');
     const pick = make('select');
