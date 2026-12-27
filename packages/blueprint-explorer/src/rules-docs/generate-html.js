@@ -228,9 +228,9 @@ function renderDetailStrip() {
 
 /**
  * How to evaluate a ruleset with the generated client, in two parts: what
- * comes before its inputs, then, after them, the call. The page shows the
- * inputs as a pointer to the Inputs box above, rather than repeating them;
- * Copy puts them in.
+ * comes before its inputs, then, after them, the call. The page puts the
+ * Inputs box's JSON between them and keeps it there as it's edited, as a
+ * request's code follows its Body box.
  */
 const clientEvaluate = (graph) => {
   const namespace = namespaceOf(graph.domain);
@@ -249,7 +249,6 @@ const fieldName = (name) => `<code class="fname">${esc(name)}</code>`;
  * Each output can show the graph of only what it depends on.
  */
 function renderTry(graph) {
-  const call = clientEvaluate(graph);
   const inputs = Object.entries(graph.inputs ?? {}).map(([path, def]) => [path.replace(/^\$\./, ''), def ?? {}])
     .sort(([a], [b]) => byFieldPath(a, b))
     .map(([name, def]) => fieldRow({
@@ -272,7 +271,7 @@ function renderTry(graph) {
   <aside class="op-side">
     <h3 class="try-h">Try it</h3>
     <div id="rules-inputs"></div>
-    ${renderCodeSamples([{ lang: 'TypeScript', source: `${call.before}{ … }; // the JSON in the box above\n${call.call}` }])}
+    ${renderCodeSamples([{ lang: 'TypeScript', source: '' }])}
     <div class="op-section"><h4 class="op-h">Result</h4>
       <div id="eval-errors" style="margin-bottom:6px;font-size:var(--code-sm);color:#991b1b;font-family:var(--font-mono);display:none;white-space:pre-wrap;"></div>
       <div id="eval-results-body" style="font-family:var(--font-mono);font-size:var(--code-sm);color:#9ca3af;">Evaluating…</div>
@@ -394,8 +393,8 @@ const CLIENT_CALL = ${JSON.stringify(clientEvaluate(graph))};
 
 // The inputs, in a box like a request's body, starting from an example, under
 // Try it's heading. Picking an example works it out at once; typing clears the
-// result until Evaluate, under the code as Send is. Copy takes the call with
-// the inputs.
+// result until Evaluate, under the code as Send is. The code shows the call
+// with the inputs.
 ${exampleBox.toString()}
 const { box: inputsBox, textarea: inputsText } = exampleBox({
   hint: ${JSON.stringify(examples.length > 1 ? 'Pick an example, or edit the inputs and press Evaluate.' : 'Edit the inputs and press Evaluate.')},
@@ -409,12 +408,13 @@ const codeFoot = Object.assign(document.createElement('div'), { className: 'foot
 codeFoot.append(evaluateButton);
 document.querySelector('.rules-try .code-samples').append(codeFoot);
 evaluateButton.addEventListener('click', () => runEval());
-function copyWithInputs() {
-  document.querySelector('.code-samples pre').dataset.copy =
-    CLIENT_CALL.before + inputsText.value.trim() + ';\\n' + CLIENT_CALL.call;
+// The code follows the box, and Copy copies what it shows.
+function showCode() {
+  const pre = document.querySelector('.code-samples pre');
+  pre.textContent = pre.dataset.copy = CLIENT_CALL.before + inputsText.value.trim() + ';\\n' + CLIENT_CALL.call;
 }
 inputsText.addEventListener('input', () => {
-  copyWithInputs();
+  showCode();
   document.getElementById('eval-errors').style.display = 'none';
   const results = document.getElementById('eval-results-body');
   results.textContent = 'Press Evaluate to see the result.';
@@ -422,7 +422,7 @@ inputsText.addEventListener('input', () => {
   lastNodes = null;
 });
 inputsText.addEventListener('example', () => runEval());
-copyWithInputs();
+showCode();
 ${CODE_SAMPLES_SCRIPT}
 
 // ── Click-to-highlight (ported from spike's visualize-graph-html.js) ──────────
