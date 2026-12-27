@@ -216,9 +216,11 @@ const STYLE = `
   .sent-answer { margin: 0 0 .6rem; padding: 0 0 .6rem; border-bottom: 1px solid var(--line); }
   .sent-answer .sent-line { margin: 0 0 4px; } .sent-answer .sent-activity { font-size: var(--text-sm); color: #555; } .sent-answer .sent-activity a { color: var(--color-secondary); }
   .sent-answer .sent-status { font-weight: 700; } .sent-answer .sent-status.ok { color: #15803d; } .sent-answer .sent-status.bad { color: #b42318; }
-  .sent-answer .sent-headers { margin: 4px 0 0; font: var(--code-sm) var(--font-mono); color: #555; }
-  .sent-answer .sent-headers div { white-space: pre-wrap; word-break: break-all; }
-  .sent-answer pre.sent-body { margin: 6px 0 0; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 22rem; overflow: auto; white-space: pre-wrap; font-size: var(--text-xs); }
+  /* The response in one box: its headers, a line, its body. Long lines scroll, as in the code above, rather than breaking mid-value. */
+  .sent-answer .sent-response { margin: 6px 0 0; background: #fff; border: 1px solid #eee; border-radius: 4px; overflow: hidden; }
+  .sent-answer .sent-headers, .sent-answer pre.sent-body { margin: 0; padding: 8px 10px; font: var(--code-sm)/1.5 var(--font-mono); white-space: pre; overflow-x: auto; }
+  .sent-answer .sent-headers { color: #555; border-bottom: 1px solid #eee; }
+  .sent-answer pre.sent-body { max-height: 22rem; overflow-y: auto; font-size: var(--text-xs); }
   .try-params .caller select { width: auto; font: var(--code-sm) var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; background: #fff; }
 `;
 
@@ -576,8 +578,7 @@ export async function mountSendPanels({ contracts, version, scope }) {
     // A response, as Send shows it. What the call set off is in the Activity
     // panel's log, which a link on the status line opens at this send.
     const showResult = ({ status, ok, ms, headers, shown, streaming, events, since }) => {
-      const headerList = el('div', '', 'sent-headers');
-      for (const [name, value] of headers) headerList.append(el('div', `${name}: ${value}`));
+      const headerList = el('div', [...headers].map(([name, value]) => `${name}: ${value}`).join('\n'), 'sent-headers');
       const count = events?.length ?? 0;
       const activity = el('span', ` · ${count ? `${count} event${count === 1 ? '' : 's'} · ` : ''}`, 'sent-activity');
       const link = Object.assign(el('a', count ? `See ${count === 1 ? 'it' : 'them'} in Activity` : 'See it in Activity'), { href: '#' });
@@ -589,11 +590,10 @@ export async function mountSendPanels({ contracts, version, scope }) {
       // and a server's own reason text would push the line onto a second.
       line.append(el('span', `Sent · ${status} · ${ms} ms`, `sent-status ${ok ? 'ok' : 'bad'}`));
       if (since) line.append(activity);
-      showSent([
-        line,
-        headerList,
-        el('pre', streaming ? `${shown || '(nothing yet)'}\n\n(stream: first ${STREAM_MS / 1000} seconds shown)` : (shown || '(no body)'), 'sent-body'),
-      ]);
+      const response = el('div', '', 'sent-response');
+      if (headerList.textContent) response.append(headerList);
+      response.append(el('pre', streaming ? `${shown || '(nothing yet)'}\n\n(stream: first ${STREAM_MS / 1000} seconds shown)` : (shown || '(no body)'), 'sent-body'));
+      showSent([line, response]);
     };
     button.onclick = async () => {
       if (!mock) return;
