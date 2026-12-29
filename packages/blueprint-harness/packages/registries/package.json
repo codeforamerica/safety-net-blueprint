@@ -5,7 +5,8 @@
   "private": true,
   "files": [
     "blueprint.yaml",
-    "contracts/"
+    "contracts/",
+    "docs/"
   ],
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {

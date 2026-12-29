@@ -19,7 +19,8 @@
     "pretest": "node scripts/build-browser.js",
     "test": "node --test",
     "test:unit": "node --test \"tests/unit/**/*.test.js\"",
-    "test:integration": "node --test \"tests/integration/**/*.test.js\""
+    "test:integration": "node --test \"tests/integration/**/*.test.js\"",
+    "test:browser": "node --test \"tests/browser/**/*.test.js\""
   },
   "engines": {
     "node": ">=22.11.0"
@@ -45,7 +46,8 @@
   },
   "devDependencies": {
     "@codeforamerica/blueprint-harness": "*",
-    "@codeforamerica/blueprint-mock-server": "^0.5.0"
+    "@codeforamerica/blueprint-mock-server": "^0.5.0",
+    "playwright-core": "^1.66.1"
   },
   "bin": {
     "blueprint-portal": "./bin/portal.js"

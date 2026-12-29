@@ -37,7 +37,10 @@ packages:
     # read, so the menu doesn't name it.
     menu:
       - autogenerate: domains
+      # Registries' blank doc is here only to be hidden, so the Explorer's
+      # tests can check that a hidden doc is left out.
       - autogenerate: docs
+        hide: [guides/hidden-doc]
   # Transcription's conversation demo, which the explorer's playground shows
   # in the environment picked in the header. Its spoken profile is whisper,
   # which dev-browser's routing transcribes in the page; its typed one is

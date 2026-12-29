@@ -10,14 +10,17 @@
  * the hub's card to link to each with `index.html#tour=<path>`; and a page
  * for each context with scenarios about it (toursAbout), `CONTEXT.html`, the
  * same page offering only those, for the context's Scenarios tab.
+ *
+ * And on the API reference, each call a guide's steps make gets "In the
+ * guides", linking to the sections that make it (inTheGuides).
  */
 
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { fileNameOf, sourceLink } from '../lib/paths.js';
-import { breadcrumb, SITE_BAR, titleCase } from '../lib/html.js';
-import { apiPageIndex, eventPages } from '../lib/api-pages.js';
+import { breadcrumb, esc, SITE_BAR, titleCase } from '../lib/html.js';
+import { apiPageIndex, eventPages, GUIDES_MARKER } from '../lib/api-pages.js';
 import { eventsOf } from '../lib/events.js';
 import { docOf } from '../lib/site-menu.js';
 import { MENU_STYLE } from '../lib/layout.js';
@@ -78,6 +81,7 @@ export function build({ contentDir, docs }) {
     const about = toursAbout(docs, domain);
     if (about.length) writeFileSync(join(outputDir, `${domain}.html`), page(about.map((tour) => tour.path)));
   }
+  inTheGuides(contentDir, docs);
 
   console.error(`Scenarios: ${tours.length} → ${outputDir}`);
 }
@@ -97,6 +101,78 @@ export function toursIn(docs) {
   return arazzo
     .filter((doc) => !runIn.has(fileNameOf(doc.relativePath)))
     .map((doc) => ({ path: doc.relativePath, title: doc.content.info?.title ?? fileNameOf(doc.relativePath) }));
+}
+
+/**
+ * Where a guide's steps call each operation, by its operationId, as the
+ * Scenarios page finds a step's call: the guide and the section of it the
+ * step shows in. A workflow another step runs shows inside that step, so its
+ * calls are that step's section's.
+ *
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
+ * @returns {Map<string, { tour: string, title: string, section: string, name: string }[]>}
+ */
+export function guideCalls(docs) {
+  const calls = new Map();
+  for (const tour of toursIn(docs)) {
+    const workflows = docs.find((doc) => doc.relativePath === tour.path)?.content?.workflows ?? [];
+    // The sections that show a workflow: its own, or those of the steps that run it.
+    const shownIn = (workflow, seen = new Set()) => {
+      if (seen.has(workflow.workflowId)) return [];
+      seen.add(workflow.workflowId);
+      const runBy = workflows.filter((other) => (other.steps ?? []).some((step) => step.workflowId === workflow.workflowId));
+      return runBy.length ? runBy.flatMap((other) => shownIn(other, seen)) : [workflow];
+    };
+    for (const workflow of workflows) {
+      for (const step of workflow.steps ?? []) {
+        if (!step.operationId) continue;
+        const id = String(step.operationId).replace(/^\$sourceDescriptions\.[^.]+\./, '');
+        for (const section of shownIn(workflow)) {
+          const found = calls.get(id) ?? [];
+          if (!found.some((each) => each.tour === tour.path && each.section === section.workflowId)) {
+            found.push({ tour: tour.path, title: tour.title, section: section.workflowId, name: section.summary ?? section.workflowId });
+          }
+          calls.set(id, found);
+        }
+      }
+    }
+  }
+  return calls;
+}
+
+/**
+ * Fill in "In the guides" on each API reference page's calls: a link to each
+ * section of the domain's guides whose steps make the call, opening its
+ * guide there. A call no guide makes has none.
+ *
+ * @param {string} contentDir
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
+ */
+function inTheGuides(contentDir, docs) {
+  const dir = join(contentDir, 'api-reference');
+  if (!existsSync(dir)) return;
+  const calls = guideCalls(docs);
+  // Each page's domain, and the guides its domain's Scenarios page offers.
+  const domainOfPage = new Map([...apiPageIndex(docs.filter((doc) => doc.type === 'openapi'))]
+    .map(([key, page]) => [`${page}.html`, key.split(' ')[0]]));
+  const offered = new Map();
+  const marker = new RegExp(`${GUIDES_MARKER.open('([^ ]+)')}${GUIDES_MARKER.close}`, 'g');
+  for (const file of readdirSync(dir).filter((name) => name.endsWith('.html'))) {
+    const domain = domainOfPage.get(file);
+    if (!domain) continue;
+    if (!offered.has(domain)) offered.set(domain, new Set(toursAbout(docs, domain).map((tour) => tour.path)));
+    const html = readFileSync(join(dir, file), 'utf8');
+    const filled = html.replace(marker, (whole, id) => {
+      const used = (calls.get(id) ?? []).filter((call) => offered.get(domain).has(call.tour));
+      if (!used.length) return whole;
+      const links = used.map((call) => {
+        const href = `../scenarios/${domain}.html#tour=${encodeURIComponent(call.tour)}&section=${encodeURIComponent(call.section)}`;
+        return `<li><a href="${esc(href)}">${esc(call.title)}: ${esc(call.name)}</a></li>`;
+      }).join('');
+      return `${GUIDES_MARKER.open(id)}<div class="op-section guides-section"><h4 class="op-h">In the guides</h4><ul class="guide-links">${links}</ul></div>${GUIDES_MARKER.close}`;
+    });
+    if (filled !== html) writeFileSync(join(dir, file), filled);
+  }
 }
 
 /**

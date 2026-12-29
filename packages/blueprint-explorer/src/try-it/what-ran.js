@@ -6,8 +6,8 @@
  * subscription to it. Each shows what the contract says in words (its
  * description, the states it moves between and what it's allowed on), then
  * what it does as the contract has it: the declaration, the guards it names
- * and the procedures it calls. A link opens where the API reference documents
- * it in a new tab, so the page stays as it was.
+ * and the procedures it calls. A link goes to where the API reference
+ * documents it.
  *
  * What ran is found from the contracts and the mock's routes, not from a
  * record the mock keeps: the request's endpoint names its action, and an
@@ -38,7 +38,6 @@ export const WHAT_RAN_STYLE = `
   .ran .not-met { color: #b42318; }
   .ran-yaml { margin: 0; padding: 8px 10px; background: #fff; border: 1px solid #eee; border-radius: 4px; max-height: 24rem; overflow: auto;
     font: var(--code-sm)/1.45 var(--font-mono); white-space: pre; overflow-wrap: normal; }
-  .ran a[target="_blank"]::after { content: ' ↗'; }
   .ran-whole { display: inline-block; margin-top: 6px; color: var(--color-secondary); }
 `;
 
@@ -165,8 +164,7 @@ export function whatRanFor(docs, { routes, scope }) {
       body.append(el('pre', yaml.trim(), 'ran-yaml'));
 
       if (href) {
-        const where = Object.assign(el('a', 'In the API reference', 'ran-whole'), { href, target: '_blank', rel: 'noopener' });
-        where.title = 'Opens in a new tab';
+        const where = Object.assign(el('a', 'In the API reference', 'ran-whole'), { href });
         where.setAttribute(POINTER, '');
         body.append(where);
       }

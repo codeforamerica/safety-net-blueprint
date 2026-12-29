@@ -50,6 +50,14 @@ export const eventAnchor = (type) => `event-${type}`;
 /** An OpenAPI document's domain. */
 export const domainOf = (doc) => doc.domain ?? doc.content?.info?.['x-domain'];
 
+/**
+ * Where a call's "In the guides" goes on its page: empty in the API
+ * reference, since guides are a portal's, and filled by the portal once it
+ * has built them (try-it/build.js).
+ */
+export const GUIDES_MARKER = { open: (operationId) => `<!-- guides ${operationId} -->`, close: '<!-- /guides -->' };
+export const guidesMarker = (operationId) => `${GUIDES_MARKER.open(operationId)}${GUIDES_MARKER.close}`;
+
 
 /**
  * Each operation's page, from the OpenAPI documents.

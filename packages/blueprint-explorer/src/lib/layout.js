@@ -430,10 +430,22 @@ const FONTS_STYLE = 'code, pre, kbd, samp { font-family: var(--font-mono); } but
  * How a single-column page styles its content: links, code and tables. A
  * two-column page of the same kind of content passes it as extraStyle.
  */
-/** "More", which opens the rest of a description in place, wherever one is cut short. */
+/**
+ * "More", which opens the rest of a description in place, wherever one is cut
+ * short. Once open, More goes, so the description reads straight through.
+ * Other small folds that close again, such as a call's steps, share the look.
+ */
 export const MORE_STYLE = `
   details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: ${COLORS.midBlue}; background: none !important; }
-  details.more[open] > summary { margin-bottom: 4px; }`;
+  details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }`;
+
+/**
+ * The rest of a description, behind More (MORE_STYLE).
+ *
+ * @param {string} html - What follows the first paragraph, as HTML
+ */
+export const moreHtml = (html) => `<details class="more rest"><summary>More</summary>${html}</details>`;
 
 export const CONTENT_STYLE = `
     a { color: var(--accent); text-decoration: none; }

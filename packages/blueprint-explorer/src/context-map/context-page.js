@@ -16,7 +16,7 @@ import { COLORS } from '../lib/theme.js';
 import { esc } from '../lib/html.js';
 import { CARDS_STYLE } from '../lib/cards.js';
 import { DOMAIN_CARDS } from '../lib/site-menu.js';
-import { twoColumnPage, CONTENT_STYLE, MORE_STYLE } from '../lib/layout.js';
+import { twoColumnPage, CONTENT_STYLE, MORE_STYLE, moreHtml } from '../lib/layout.js';
 import { neighborsSvg, FLOW_COLOR, FLOW_MARK, lineSample } from './render.js';
 import { relationshipsOf, dependencies } from './relationships.js';
 import { contextAbout } from './context-about.js';
@@ -75,7 +75,7 @@ function fromDoc(docs, domain) {
     const happens = sections.find((section) => section.title.startsWith('What happens'));
     const more = [...rest, ...(happens ? [`### ${happens.title}`, happens.markdown.trim()] : [])].join('\n\n');
     return {
-      overview: first ? `${html(first)}${more ? `<details class="more"><summary>More</summary>${html(more)}</details>` : ''}` : null,
+      overview: first ? `${html(first)}${more ? moreHtml(html(more)) : ''}` : null,
     };
   }
   return { overview: null };

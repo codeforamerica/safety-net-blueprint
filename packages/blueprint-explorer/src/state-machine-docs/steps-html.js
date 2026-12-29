@@ -96,6 +96,10 @@ export const eventChip = (type, href = eventCatalogHref(type)) => `<a href="${es
  */
 export const INTERNAL_STEPS = {
   label: (count) => `${count} internal step${count === 1 ? '' : 's'}`,
+  /** What the marker says while its steps show: what clicking it does. */
+  hide: (count) => (count === 1 ? 'Hide this step' : `Hide these ${count} steps`),
+  /** The marker's words for both states; the page's CSS shows the one for its state. */
+  html: (count) => `<span class="when-shut">${INTERNAL_STEPS.label(count)}</span><span class="when-open">${INTERNAL_STEPS.hide(count)}</span>`,
   title: "Steps the service handles itself. An app calling the API doesn't see them.",
 };
 
@@ -161,7 +165,7 @@ export function stepsHtml(steps, { procedures = [], eventHref = eventCatalogHref
     let held = [];
     const fold = () => {
       if (!held.length) return;
-      out.push(`<li class="hgroup"><details><summary class="hidden-steps" title="${esc(INTERNAL_STEPS.title)}">${esc(INTERNAL_STEPS.label(held.length))}</summary><ul class="does">${held.join('')}</ul></details></li>`);
+      out.push(`<li class="hgroup"><details><summary class="hidden-steps" title="${esc(INTERNAL_STEPS.title)}">${INTERNAL_STEPS.html(held.length)}</summary><ul class="does">${held.join('')}</ul></details></li>`);
       held = [];
     };
     for (const step of items ?? []) {
@@ -205,6 +209,8 @@ ul.does summary.hidden-steps { display: inline-block; margin: .2rem 0; padding: 
 ul.does summary.hidden-steps::-webkit-details-marker { display: none; }
 ul.does summary.hidden-steps::before { content: '+ '; }
 ul.does details[open] > summary.hidden-steps::before { content: '− '; }
+ul.does details:not([open]) > summary.hidden-steps .when-open,
+ul.does details[open] > summary.hidden-steps .when-shut { display: none; }
 .callpath { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); }
 ul.does a { color: var(--accent); text-decoration: none; }
 ul.does a:hover { text-decoration: underline; }

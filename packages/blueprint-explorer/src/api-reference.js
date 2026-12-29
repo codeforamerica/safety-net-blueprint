@@ -19,7 +19,7 @@ import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { COLORS } from './lib/theme.js';
 import { esc, titleCase, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, firstSentence } from './lib/html.js';
-import { HTTP_METHODS, apiPageIndex, documented, eventAnchor, eventPages, recordPages, resourceOf, resourcePage, domainOf } from './lib/api-pages.js';
+import { HTTP_METHODS, apiPageIndex, documented, eventAnchor, eventPages, recordPages, resourceOf, resourcePage, domainOf, guidesMarker } from './lib/api-pages.js';
 import { domainName, slugOf, words } from './lib/names.js';
 import { hiddenResources, isHiddenResource } from './lib/config.js';
 import { stateMachineIndex } from './lib/state-machines.js';
@@ -29,7 +29,7 @@ import { loadAnnotations } from './annotations.js';
 import { loadRegistries, registryEntryAnchor, registryPage } from './lib/registries.js';
 import { stepsHtml, stateBadge, STEPS_CSS } from './state-machine-docs/steps-html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
-import { twoColumnPage, CONTENT_STYLE } from './lib/layout.js';
+import { twoColumnPage, CONTENT_STYLE, moreHtml } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
 import { dereferenceDoc, nodeAt, MEANINGS } from './lib/dereference.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, renderCodeSamples } from './lib/operation-page.js';
@@ -617,7 +617,7 @@ function firstThenMore(description) {
   const [first, ...rest] = (description ?? '').trim().split(/\n\s*\n/);
   return {
     first: first ? renderMarkdown(first) : '',
-    more: rest.length ? `<details class="more"><summary>More</summary>${renderMarkdown(rest.join('\n\n'))}</details>` : '',
+    more: rest.length ? moreHtml(renderMarkdown(rest.join('\n\n'))) : '',
   };
 }
 
@@ -775,10 +775,9 @@ function endpointId(method, path) {
 function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map(), rawSchemas = null, fileMap = null, about = {}, domainSlug = '', prefixOf = () => null, tryFile = null) {
   const id       = endpointId(method, path);
   const params   = op.parameters ?? [];
-  // Its first paragraph, the rest behind More, as a parameter's is.
-  const desc     = firstThenMore(op.description);
+  // All of it: the call is opened to read it.
   const descHtml = op.description
-    ? `<div class="op-desc">${desc.first}${desc.more}</div>`
+    ? `<div class="op-desc">${renderMarkdown(op.description)}</div>`
     : '';
 
   // What a success answers with: beside the body's name when there's a
@@ -819,7 +818,8 @@ function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map()
     q: `<div class="fdesc">With the TypeScript client, build it with its helpers:</div><pre class="code-block">${esc(searchExample(op.responses?.['200']?.content?.['application/json']?.schema))}</pre>`,
   })}
         ${renderRequestBody(op.requestBody, rawOp?.requestBody, rawSchemas, fileMap, about, domainSlug, prefixOf, returns)}
-        ${actionDoes(rel, about)}`,
+        ${actionDoes(rel, about)}
+        ${op.operationId ? guidesMarker(op.operationId) : ''}`,
     sideHtml: `${renderCodeSamples(op['x-codeSamples'])}
         ${renderResponses(op.responses, rawOp?.responses ?? {}, about, rawSchemas)}`,
   });

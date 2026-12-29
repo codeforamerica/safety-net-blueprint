@@ -423,6 +423,8 @@ export async function mountSendPanels({ contracts, version, scope }) {
     for (const param of holder.querySelectorAll('.param[data-param]')) {
       // Not refilled by the browser on a reload, which starts fresh.
       const box = Object.assign(el('input'), { type: 'text', autocomplete: 'off' });
+      // Named for its parameter, as a caller header's box is, since the label beside it holds more than the name.
+      box.setAttribute('aria-label', param.dataset.param);
       const label = el('label', param.dataset.param);
       label.append(el('span', param.dataset.in));
       // Its description, from the docs, on hovering over its name.
