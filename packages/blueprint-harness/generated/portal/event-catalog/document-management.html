@@ -147,6 +147,7 @@
 
   details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
   .schema-name { font: 600 var(--code-sm) var(--font-mono); color: var(--color-secondary); }
   .returns { color: #888; font-weight: 400; }
   .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }

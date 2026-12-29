@@ -147,6 +147,7 @@
 
   details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
   .schema-name { font: 600 var(--code-sm) var(--font-mono); color: var(--color-secondary); }
   .returns { color: #888; font-weight: 400; }
   .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }
@@ -264,6 +265,8 @@ ul.does summary.hidden-steps { display: inline-block; margin: .2rem 0; padding: 
 ul.does summary.hidden-steps::-webkit-details-marker { display: none; }
 ul.does summary.hidden-steps::before { content: '+ '; }
 ul.does details[open] > summary.hidden-steps::before { content: '− '; }
+ul.does details:not([open]) > summary.hidden-steps .when-open,
+ul.does details[open] > summary.hidden-steps .when-shut { display: none; }
 .callpath { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); }
 ul.does a { color: var(--accent); text-decoration: none; }
 ul.does a:hover { text-decoration: underline; }

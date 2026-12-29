@@ -72,6 +72,7 @@
   table.who td.k { white-space: nowrap; width: 1%; }
   .toolbar { position: sticky; top: 0; z-index: 3; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; background: var(--bg); padding: .6rem 0; margin: .6rem 0 .4rem; border-bottom: 1px solid var(--line); }
   label.every { font-size: var(--text); color: var(--muted); display: flex; align-items: center; gap: .35rem; margin-left: .4rem; cursor: pointer; }
+  label.every[hidden] { display: none; }
   .step-n { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); margin-right: .4rem; }
   .panel.step h3 { font-size: 1.05rem; margin: 0 0 .2rem; }
   .panel.step.passed .kindline::after { content: ' ✓'; color: var(--ok); }
@@ -93,6 +94,8 @@
   button.hidden-steps::before { content: '+ '; }
   button.hidden-steps:hover { border-color: var(--accent); }
   .hgroup.open > button.hidden-steps::before { content: '− '; }
+  .hgroup:not(.open) > button.hidden-steps .when-open,
+  .hgroup.open > button.hidden-steps .when-shut { display: none; }
   .via { font-family: var(--font-mono); font-size: var(--code-sm); font-weight: 600; padding: 0 .3rem; border-radius: 3px; border: 1px solid; line-height: 1.5; margin-left: .4rem; letter-spacing: 0; text-transform: none; }
   .via-gap { color: #8a5a00; background: #fdf3dc; border-color: #ecd49a; }
   .panel .watch {
@@ -254,6 +257,7 @@ const pageConfig = (() => {
 
 let docs;          // every document in the set
 let mock;          // the server derived from them
+let callable;      // every operation a scenario can call, the contracts' and the mock's own, by operationId
 // What the page is showing: the application walk-through, or one of the
 // contract set's Arazzo scenarios by path — which step of it, and what its
 // last run answered, by workflow and step.
@@ -574,6 +578,8 @@ const derive = async ({ seed = true } = {}) => {
   // pages' mock comes in, and nothing this one does goes back to them.
   const started = await startMock({ contracts: set, ...records, seed, basePath, shared: false });
   ({ mock } = started);
+  // Once here, not per step: drawing a guide looks up every step's.
+  callable = new Map([...operationIndex(docs), ...controlOperations(mock)]);
 
   // The system is new, so nothing the walk did to the old one still holds:
   // the records it made are gone with the store that held them.
@@ -736,9 +742,6 @@ const isStub = (doc, step) => {
   return Boolean(source && /\/mock\/mock-openapi\.yaml$/.test(String(source.url)));
 };
 
-/** Every operation a scenario can call: the contracts', and the mock's own. */
-const scenarioOperations = () => new Map([...operationIndex(docs), ...controlOperations(mock)]);
-
 /** The page's own reading of the operation a step calls, for its group, schemas and links. */
 /**
  * Where an operation is on the API reference: its resource's page, at the
@@ -754,7 +757,7 @@ const apiReferenceHref = (op) => {
 };
 
 const operationFor = (step) => {
-  const ref = scenarioOperations().get(String(step.operationId).replace(/^\$sourceDescriptions\.[^.]+\./, ''));
+  const ref = callable.get(String(step.operationId).replace(/^\$sourceDescriptions\.[^.]+\./, ''));
   if (!ref) return { ref: null, op: null };
   const op = operations().find((candidate) => candidate.method === ref.method && candidate.path === ref.path);
   return { ref, op: op ? { ...op, ...classify(op) } : null };
@@ -794,7 +797,7 @@ const runnerFor = (doc) => {
     // A branched scenario runs one branch's workflows, from where the run
     // started; another runs every workflow no step runs.
     const workflows = isBranched(doc) ? (tourScope ?? workflowsOf(doc).map((workflow) => workflow.workflowId)) : undefined;
-    tourRunner = startScenario(doc, { fetch: fetchHere, operations: scenarioOperations(), documents: arazzoDocs(), workflows });
+    tourRunner = startScenario(doc, { fetch: fetchHere, operations: callable, documents: arazzoDocs(), workflows });
     tourLast = null;
   }
   return tourRunner;
@@ -1112,12 +1115,16 @@ const stepCards = (doc, workflow) => {
     if (held.length === 0) return;
     const id = held[0].id;
     const group = el('div', '', `hgroup${showBehind || openGroups.has(id) ? ' open' : ''}`);
-    const toggle = el('button', INTERNAL_STEPS.label(held.length), 'hidden-steps');
+    group.dataset.steps = String(held.length);
+    group.dataset.id = id;
+    const toggle = el('button', '', 'hidden-steps');
+    toggle.innerHTML = INTERNAL_STEPS.html(held.length);
     toggle.type = 'button';
     toggle.title = INTERNAL_STEPS.title;
     toggle.onclick = () => {
       group.classList.toggle('open');
       if (group.classList.contains('open')) openGroups.add(id); else openGroups.delete(id);
+      showInternal();
     };
     const inner = el('div', '', 'hsteps');
     inner.append(...held);
@@ -1133,11 +1140,38 @@ const stepCards = (doc, workflow) => {
   return out;
 };
 
-/** How many steps a workflow has, and how many of them are internal. */
-const stepsCount = (doc, workflow) => {
-  const steps = workflow.steps ?? [];
-  const hidden = steps.filter((step) => !isAppStep(doc, step)).length;
-  return `${steps.length} step${steps.length === 1 ? '' : 's'}${hidden ? ` (${hidden} hidden)` : ''}`;
+/** A workflow's step count, filled in by showInternal. */
+const stepsCount = (workflow) => {
+  const count = el('span', '', 'count');
+  count.dataset.steps = String((workflow.steps ?? []).length);
+  return count;
+};
+
+/**
+ * Bring what tells of the internal steps up to date with which groups are
+ * open. Run again whenever a group opens or closes.
+ *
+ * Each section's step count says how many of its internal steps are folded
+ * away: "6 steps (2 internal hidden)". The Show internal steps box is ticked
+ * when every group is open, partly ticked when some are, and not there when
+ * the page has none.
+ */
+const showInternal = () => {
+  const groups = [...document.querySelectorAll('#stage .hgroup')];
+  const open = groups.filter((group) => group.classList.contains('open')).length;
+  const box = document.querySelector('#stage .toolbar label.every input');
+  if (box) {
+    box.closest('label').hidden = groups.length === 0;
+    box.checked = groups.length > 0 && open === groups.length;
+    box.indeterminate = open > 0 && open < groups.length;
+    showBehind = box.checked;
+  }
+  for (const count of document.querySelectorAll('#stage .count[data-steps]')) {
+    const total = Number(count.dataset.steps);
+    const section = count.closest('.wfsec, details.flow-fold');
+    const hidden = [...section.querySelectorAll('.hgroup:not(.open)')].reduce((sum, group) => sum + Number(group.dataset.steps), 0);
+    count.textContent = `${total} step${total === 1 ? '' : 's'}${hidden ? ` (${hidden} internal hidden)` : ''}`;
+  }
 };
 
 /** A workflow's section: its name, what happens in it, and its steps. Folded, for another situation. */
@@ -1145,7 +1179,7 @@ const workflowSection = (doc, workflow, { folded = false } = {}) => {
   const body = el('div', '', 'wfsec');
   const heading = el('h2', sectionOf(workflow));
   heading.id = `wf-${workflow.workflowId}`;
-  heading.append(el('span', stepsCount(doc, workflow), 'count'));
+  heading.append(stepsCount(workflow));
   body.append(heading);
   for (const part of sectionIntroOf(workflow)) { part.classList.add('lede'); body.append(part); }
   const deps = workflow.dependsOn ?? [];
@@ -1160,7 +1194,7 @@ const workflowSection = (doc, workflow, { folded = false } = {}) => {
   box.ontoggle = () => { if (box.open) openFolds.add(workflow.workflowId); else openFolds.delete(workflow.workflowId); };
   const summary = el('summary', sectionOf(workflow));
   summary.id = `fold-${workflow.workflowId}`;
-  summary.append(el('span', stepsCount(doc, workflow), 'count'));
+  summary.append(stepsCount(workflow));
   box.append(summary, body);
   return box;
 };
@@ -1205,8 +1239,11 @@ const toolbar = (doc) => {
   box.type = 'checkbox';
   box.checked = showBehind;
   box.onchange = () => {
-    showBehind = box.checked;
-    for (const group of document.querySelectorAll('#stage .hgroup')) group.classList.toggle('open', showBehind);
+    for (const group of document.querySelectorAll('#stage .hgroup')) {
+      group.classList.toggle('open', box.checked);
+      if (box.checked) openGroups.add(group.dataset.id); else openGroups.delete(group.dataset.id);
+    }
+    showInternal();
   };
   every.append(box, ' Show internal steps');
   bar.append(all, over, every);
@@ -1252,6 +1289,7 @@ const renderStage = () => {
       for (const workflow of others) stage.append(workflowSection(doc, workflow, { folded: true }));
     }
   }
+  showInternal();
 };
 
 /**
@@ -1297,17 +1335,33 @@ const render = () => {
   renderNav();
 };
 
+/**
+ * Go to the section a link into the page names, `#tour=<path>&section=<workflowId>`,
+ * as "In the guides" on a call's page does: an other situation's fold is
+ * opened first.
+ */
+const goToSection = () => {
+  const section = new URLSearchParams(location.hash.slice(1)).get('section');
+  if (!section) return false;
+  const fold = document.getElementById(`fold-${section}`);
+  if (fold) { fold.parentElement.open = true; openFolds.add(section); }
+  const to = fold ?? document.getElementById(`wf-${section}`);
+  to?.scrollIntoView();
+  return Boolean(to);
+};
+
 // Another scenario, picked in the menu, starts on fresh data, so nothing the
 // last one made is in its way.
 window.addEventListener('hashchange', async () => {
   const picked = new URLSearchParams(location.hash.slice(1)).get('tour');
-  if (!picked || picked === currentScenario()?.relativePath) return;
+  if (!picked) return;
+  if (picked === currentScenario()?.relativePath) { goToSection(); return; }
   tour = picked;
   tourBranch = 'main';
   openFolds.clear();
   openGroups.clear();
   await derive({ seed: true });
-  window.scrollTo(0, 0);
+  if (!goToSection()) window.scrollTo(0, 0);
 });
 
 // ── Showing a contract ──────────────────────────────────────────────────────
@@ -1723,6 +1777,7 @@ const boot = async () => {
   // After the first derive, never before: this renders, and there is
   // nothing to render until the server exists.
   render();
+  goToSection();
   window.mock = mock;
 };
 

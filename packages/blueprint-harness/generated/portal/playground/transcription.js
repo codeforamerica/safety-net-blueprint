@@ -2690,7 +2690,7 @@ An endpoint generated from another contract comes from that contract; remove it 
   .pg-audio { display: grid; grid-template-columns: max-content max-content 1fr; gap: .35rem .75rem; align-items: center; margin-bottom: .75rem; }
   .pg-audio-legend { font-weight: 600; }
   .pg-uses { color: var(--muted); font-size: 14px; display: inline-flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
-  .pg-uses a { color: var(--accent); }
+  .pg-uses .pg-switch { font: inherit; padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; cursor: pointer; }
   .pg-option { display: inline-flex; align-items: center; gap: .35rem; white-space: nowrap; }
   .pg-choose { font: inherit; font-weight: 600; font-size: 12px; padding: 2px 10px; border-radius: 4px; border: 1px solid var(--accent); background: #fff; color: var(--accent); cursor: pointer; margin-left: .25rem; }
   .pg-chosen { font-size: 13px; color: var(--muted); max-width: 14rem; overflow: hidden; text-overflow: ellipsis; }
@@ -2901,10 +2901,7 @@ An endpoint generated from another contract comes from that contract; remove it 
         }
         drawSetup();
       };
-      const link = (text, onclick) => Object.assign(el("a", text), { href: "#", onclick: (event) => {
-        event.preventDefault();
-        onclick();
-      } });
+      const link = (text, onclick) => Object.assign(el("button", text, "pg-switch"), { type: "button", onclick });
       const choose = (text) => Object.assign(el("button", text, "pg-choose"), { type: "button", onclick: () => picker.click() });
       const recording = el("span", "", "pg-uses");
       if (ownFile && file) recording.append(el("span", file.name, "pg-chosen"), choose("Change"));
