@@ -715,7 +715,7 @@ paths:
     post:
       summary: Resume
       description: |-
-        Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
+        Put the conversation back on the record, at the time the client says, once everyone whose consent is required has consented again. Already recording, nothing changes.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
       operationId: resumeTranscript
@@ -1057,12 +1057,10 @@ components:
           description: The conversation off the record, by choice.
     Speaker:
       type: string
-      description: |
-        Who said a line, as a role. A contract set replaces these by overlay —
-        safety-net-contracts might say `worker` and `applicant`.
+      description: Who said a line, as a role.
       oneOf:
         - const: staff
-          description: The staff member, such as a caseworker.
+          description: The staff member.
         - const: client
           description: The person the staff member is helping.
         - const: unknown
@@ -1429,7 +1427,7 @@ components:
           description: When it happened, by the client's clock.
         consentGiven:
           const: true
-          description: Everyone the state requires has consented to recording again.
+          description: Everyone whose consent is required has consented to recording again.
   examples:
     TranscriptExample1:
       summary: A transcript, recording

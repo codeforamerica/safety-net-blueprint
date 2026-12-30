@@ -60,11 +60,11 @@
     },
     "speaker": {
       "type": "string",
-      "description": "Who said a line, as a role. A contract set replaces these by overlay —\nsafety-net-contracts might say `worker` and `applicant`.\n",
+      "description": "Who said a line, as a role.",
       "oneOf": [
         {
           "const": "staff",
-          "description": "The staff member, such as a caseworker."
+          "description": "The staff member."
         },
         {
           "const": "client",

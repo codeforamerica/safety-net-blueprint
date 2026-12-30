@@ -246,6 +246,17 @@ together.</p>
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
     });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
+    });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
     document.querySelectorAll('[data-expand-id]').forEach(btn => {

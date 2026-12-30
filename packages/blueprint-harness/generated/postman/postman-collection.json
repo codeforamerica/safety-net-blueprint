@@ -969,7 +969,7 @@
                     {
                       "key": "subject",
                       "value": "example",
-                      "description": "Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.\n"
+                      "description": "Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.\n"
                     }
                   ]
                 }

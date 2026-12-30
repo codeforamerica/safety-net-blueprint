@@ -308,7 +308,7 @@ machines:
               event: paused
               type: transcription.session.paused
       - id: resume
-        description: Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+        description: Put the conversation back on the record, once everyone whose consent is required has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
         transition:
           from:
             - created
@@ -527,4 +527,4 @@ $defs:
         description: When it happened, by the client's clock.
       consentGiven:
         const: true
-        description: Everyone the state requires has consented to recording again.
+        description: Everyone whose consent is required has consented to recording again.

@@ -28,7 +28,7 @@
     },
     "consentGiven": {
       "const": true,
-      "description": "Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript."
+      "description": "Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript."
     },
     "subjectType": {
       "type": "string",

@@ -298,7 +298,7 @@ export const zTypeFilter = z.string();
 export const zSourceFilter = z.string();
 
 /**
- * Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.
+ * Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
  *
  */
 export const zSubjectFilter = z.uuid();

@@ -218,7 +218,7 @@ export const pauseSession = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Resume
  *
- * Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+ * Put the conversation back on the record, once everyone whose consent is required has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
  *
  * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
  */
@@ -503,7 +503,7 @@ export const pauseTranscript = <ThrowOnError extends boolean = false>(options: O
 /**
  * Resume
  *
- * Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
+ * Put the conversation back on the record, at the time the client says, once everyone whose consent is required has consented again. Already recording, nothing changes.
  *
  * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
  */

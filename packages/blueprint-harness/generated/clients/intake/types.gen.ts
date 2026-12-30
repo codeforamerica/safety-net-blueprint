@@ -6117,9 +6117,6 @@ export type ListApplicationsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
-         *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
@@ -10454,9 +10451,6 @@ export type ListApplicationMembersData = {
          * parameter is omitted, the operation's `x-sortable.default` (if declared)
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -15176,9 +15170,6 @@ export type GetApplicationReviewDemographicsSectionData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
-         *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
@@ -15371,9 +15362,6 @@ export type GetApplicationReviewContactSectionData = {
          * parameter is omitted, the operation's `x-sortable.default` (if declared)
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -15571,9 +15559,6 @@ export type ListReviewProgressBySectionData = {
          * parameter is omitted, the operation's `x-sortable.default` (if declared)
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *

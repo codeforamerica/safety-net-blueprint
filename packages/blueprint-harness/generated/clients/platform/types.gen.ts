@@ -545,7 +545,7 @@ export type TypeFilter = string;
 export type SourceFilter = string;
 
 /**
- * Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.
+ * Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
  *
  */
 export type SubjectFilter = string;
@@ -711,9 +711,6 @@ export type ListEventsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
-         *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
@@ -732,7 +729,7 @@ export type ListEventsData = {
          */
         source?: string;
         /**
-         * Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.
+         * Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
          *
          */
         subject?: string;
@@ -1192,7 +1189,7 @@ export type StreamEventsData = {
          */
         source?: string;
         /**
-         * Filter by CloudEvents subject — the id of the record the event is about. An event's subject is the id of the record that sent it unless its emit step names another, so this returns what happened to that record in every domain whose events name it.
+         * Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
          *
          */
         subject?: string;
@@ -1615,9 +1612,6 @@ export type ListMetricsData = {
          * parameter is omitted, the operation's `x-sortable.default` (if declared)
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -2067,9 +2061,6 @@ export type ListRegistryTypesData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
-         *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
@@ -2277,9 +2268,6 @@ export type ListRegistryEntriesData = {
          * parameter is omitted, the operation's `x-sortable.default` (if declared)
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *

@@ -4,16 +4,16 @@ info:
   version: 1.0.0
   x-domain: transcription
   description: |
-    A staff member and the person they're helping type messages to each other. There's no audio, no session and no transcription service: the client adds each message to the transcript itself.
+    A staff member and the person they're helping type messages to each other. There's no audio, no session and no transcription service: the chat app adds each message to the transcript itself.
 
     The main path starts a transcript, adds messages and closes it. The other situations each start their own transcript. The transcript's rules shown here apply to a spoken conversation's transcript too.
   x-actors:
     - id: staff
       name: Staff member
       description: Pauses, resumes and closes the transcript, from their browser.
-    - id: client
-      name: Client
-      description: The chat app in the staff member's browser. It adds each message to the transcript. This scenario plays its part.
+    - id: chat-app
+      name: Chat app
+      description: The chat app in the staff member's browser. It adds each message to the transcript. This guide plays its part.
     - id: transcript
       name: Transcript
       description: Keeps the transcript and its rules, on the server. In this demo, the mock runs it.
@@ -40,18 +40,18 @@ components:
 workflows:
   - workflowId: starting
     summary: Starting
-    description: The client starts a transcript for the chat.
+    description: The chat app starts a transcript for the chat.
     x-branch: main
     steps:
       - stepId: start
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Start, under the typed profile
 
           - `typed` is one of the transcription package's own profiles, for a conversation with no service, so no model is needed. A transcript under it closes after 30 minutes with nothing added.
-          - `status` is `recording`. `startedAt` is by the client's clock, and every time on the transcript's entries is compared on that same clock.
+          - `status` is `recording`. `startedAt` is by the chat app's clock, and every time on the transcript's entries is compared on that same clock.
         operationId: $sourceDescriptions.transcripts.createTranscript
         parameters:
           - reference: $components.parameters.caller
@@ -69,7 +69,7 @@ workflows:
       - stepId: created
         x-actors:
           - transcript
-          - client
+          - chat-app
         description: |
           Created
 
@@ -89,12 +89,12 @@ workflows:
     steps:
       - stepId: addMessage
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Add a message
 
-          - The client gives each message a key in `Idempotency-Key`. The transcript remembers the key with its answer.
+          - The chat app gives each message a key in `Idempotency-Key`. The transcript remembers the key with its answer.
         operationId: $sourceDescriptions.transcripts.addTranscriptEntry
         parameters:
           - reference: $components.parameters.caller
@@ -147,7 +147,7 @@ workflows:
       - stepId: closed
         x-actors:
           - transcript
-          - client
+          - chat-app
         description: "Status: closed"
         operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptClosed
         action: receive
@@ -155,7 +155,7 @@ workflows:
           - condition: $message.payload#/subject == $workflows.starting.outputs.transcriptId
       - stepId: timeline
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Get the timeline
@@ -177,12 +177,12 @@ workflows:
     steps:
       - stepId: started
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Start, as in the main path
 
-          - Runs the main path's first workflow, on a new transcript.
+          - Runs the main path's first section, on a new transcript.
         workflowId: starting
         outputs:
           transcriptId: $outputs.transcriptId
@@ -208,7 +208,7 @@ workflows:
           - condition: $response.body#/status == 'paused'
       - stepId: messageBeforeThePause
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Add a message sent just before the pause: saved
@@ -234,12 +234,12 @@ workflows:
           - condition: $statusCode == 201
       - stepId: messageDuringThePause
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Try to add a message sent during the pause: rejected (409)
 
-          - The transcript rejects it, not the client: nothing said off the record is saved, even if a client keeps sending.
+          - The transcript rejects it, not the chat app: nothing said off the record is saved, even if an app keeps sending.
         operationId: $sourceDescriptions.transcripts.addTranscriptEntry
         parameters:
           - reference: $components.parameters.caller
@@ -281,7 +281,7 @@ workflows:
           - condition: $response.body#/status == 'recording'
       - stepId: lateMessageFromThePause
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Try to add a message sent during the pause, arriving late: rejected (409)
@@ -307,7 +307,7 @@ workflows:
           - condition: $statusCode == 409
       - stepId: timeline
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Get the timeline
@@ -331,7 +331,7 @@ workflows:
     steps:
       - stepId: startUnderAMissingProfile
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Try to start, under a profile that doesn't exist: rejected (409)
@@ -348,18 +348,18 @@ workflows:
           - condition: $statusCode == 409
       - stepId: started
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Start, as in the main path
 
-          - Runs the main path's first workflow, on a new transcript.
+          - Runs the main path's first section, on a new transcript.
         workflowId: starting
         outputs:
           transcriptId: $outputs.transcriptId
       - stepId: addMessage
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: Add a message
         operationId: $sourceDescriptions.transcripts.addTranscriptEntry
@@ -384,12 +384,12 @@ workflows:
           id: $response.body#/id
       - stepId: sendAgain
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           The same message again: saved once
 
-          - Same key, same message, as when the network fails and the client tries again. The transcript answers with the message it already saved, with the same `id` and `Idempotent-Replayed: true`. Nothing new is saved.
+          - Same key, same message, as when the network fails and the chat app tries again. The transcript answers with the message it already saved, with the same `id` and `Idempotent-Replayed: true`. Nothing new is saved.
           - The same key with a different message would be rejected with `422`.
         operationId: $sourceDescriptions.transcripts.addTranscriptEntry
         parameters:
@@ -413,7 +413,7 @@ workflows:
           - condition: $response.header.Idempotent-Replayed == 'true'
       - stepId: changeAMessage
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Try to change a saved message: rejected (403)
@@ -452,7 +452,7 @@ workflows:
           - condition: $response.body#/status == 'closed'
       - stepId: messageAfterClosing
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Try to add a message after closing: rejected (409)
@@ -483,7 +483,7 @@ workflows:
     steps:
       - stepId: start
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Start, then add nothing
@@ -532,7 +532,7 @@ workflows:
       - stepId: closed
         x-actors:
           - transcript
-          - client
+          - chat-app
         description: |
           Status: closed
 
@@ -544,7 +544,7 @@ workflows:
           - condition: $message.payload#/authtype == 'system'
       - stepId: whenItClosed
         x-actors:
-          - client
+          - chat-app
           - transcript
         description: |
           Get the transcript: closed as of when it started

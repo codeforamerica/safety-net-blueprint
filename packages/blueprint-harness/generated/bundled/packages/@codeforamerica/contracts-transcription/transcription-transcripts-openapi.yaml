@@ -201,9 +201,6 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
-
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
@@ -1940,9 +1937,6 @@ paths:
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
 
-            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
-
             ## URL encoding
 
             This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
@@ -2040,12 +2034,10 @@ paths:
                           description: What was said or typed. Lines only.
                         speaker:
                           type: string
-                          description: |
-                            Who said a line, as a role. A contract set replaces these by overlay —
-                            safety-net-contracts might say `worker` and `applicant`.
+                          description: Who said a line, as a role.
                           oneOf:
                             - const: staff
-                              description: The staff member, such as a caseworker.
+                              description: The staff member.
                             - const: client
                               description: The person the staff member is helping.
                             - const: unknown
@@ -2278,12 +2270,10 @@ paths:
                       minLength: 1
                     speaker:
                       type: string
-                      description: |
-                        Who said a line, as a role. A contract set replaces these by overlay —
-                        safety-net-contracts might say `worker` and `applicant`.
+                      description: Who said a line, as a role.
                       oneOf:
                         - const: staff
-                          description: The staff member, such as a caseworker.
+                          description: The staff member.
                         - const: client
                           description: The person the staff member is helping.
                         - const: unknown
@@ -2357,8 +2347,7 @@ paths:
                 `Idempotency-Key` the caller already used for the same request, so the
                 first response was sent back and nothing was carried out again; `false`
                 when the request was carried out. Sent by every operation that lists the
-                shared IdempotencyKeyParam. Named as Stripe names it; the IETF
-                `Idempotency-Key` header draft doesn't name one.
+                shared IdempotencyKeyParam.
               schema:
                 type: string
                 enum:
@@ -2416,12 +2405,10 @@ paths:
                     description: What was said or typed. Lines only.
                   speaker:
                     type: string
-                    description: |
-                      Who said a line, as a role. A contract set replaces these by overlay —
-                      safety-net-contracts might say `worker` and `applicant`.
+                    description: Who said a line, as a role.
                     oneOf:
                       - const: staff
-                        description: The staff member, such as a caseworker.
+                        description: The staff member.
                       - const: client
                         description: The person the staff member is helping.
                       - const: unknown
@@ -2709,12 +2696,10 @@ paths:
                     description: What was said or typed. Lines only.
                   speaker:
                     type: string
-                    description: |
-                      Who said a line, as a role. A contract set replaces these by overlay —
-                      safety-net-contracts might say `worker` and `applicant`.
+                    description: Who said a line, as a role.
                     oneOf:
                       - const: staff
-                        description: The staff member, such as a caseworker.
+                        description: The staff member.
                       - const: client
                         description: The person the staff member is helping.
                       - const: unknown
@@ -2900,12 +2885,10 @@ paths:
                     description: What was said or typed. Lines only.
                   speaker:
                     type: string
-                    description: |
-                      Who said a line, as a role. A contract set replaces these by overlay —
-                      safety-net-contracts might say `worker` and `applicant`.
+                    description: Who said a line, as a role.
                     oneOf:
                       - const: staff
-                        description: The staff member, such as a caseworker.
+                        description: The staff member.
                       - const: client
                         description: The person the staff member is helping.
                       - const: unknown
@@ -3245,9 +3228,6 @@ paths:
             parameter is omitted, the operation's `x-sortable.default` (if declared)
             is applied; otherwise no client-driven sort is applied. A configured
             tie-breaker (default `id`) is always appended for stable pagination.
-
-            See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-            `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
 
             ## URL encoding
 
@@ -4686,7 +4666,7 @@ paths:
     post:
       summary: Resume
       description: |-
-        Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
+        Put the conversation back on the record, at the time the client says, once everyone whose consent is required has consented again. Already recording, nothing changes.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
       operationId: resumeTranscript
@@ -4713,7 +4693,7 @@ paths:
                   description: When it happened, by the client's clock.
                 consentGiven:
                   const: true
-                  description: Everyone the state requires has consented to recording again.
+                  description: Everyone whose consent is required has consented to recording again.
       responses:
         "200":
           description: Transition applied successfully.
@@ -6149,12 +6129,10 @@ components:
           description: The conversation off the record, by choice.
     Speaker:
       type: string
-      description: |
-        Who said a line, as a role. A contract set replaces these by overlay —
-        safety-net-contracts might say `worker` and `applicant`.
+      description: Who said a line, as a role.
       oneOf:
         - const: staff
-          description: The staff member, such as a caseworker.
+          description: The staff member.
         - const: client
           description: The person the staff member is helping.
         - const: unknown
@@ -6221,12 +6199,10 @@ components:
           description: What was said or typed. Lines only.
         speaker:
           type: string
-          description: |
-            Who said a line, as a role. A contract set replaces these by overlay —
-            safety-net-contracts might say `worker` and `applicant`.
+          description: Who said a line, as a role.
           oneOf:
             - const: staff
-              description: The staff member, such as a caseworker.
+              description: The staff member.
             - const: client
               description: The person the staff member is helping.
             - const: unknown
@@ -6312,12 +6288,10 @@ components:
               minLength: 1
             speaker:
               type: string
-              description: |
-                Who said a line, as a role. A contract set replaces these by overlay —
-                safety-net-contracts might say `worker` and `applicant`.
+              description: Who said a line, as a role.
               oneOf:
                 - const: staff
-                  description: The staff member, such as a caseworker.
+                  description: The staff member.
                 - const: client
                   description: The person the staff member is helping.
                 - const: unknown
@@ -6412,12 +6386,10 @@ components:
           minLength: 1
         speaker:
           type: string
-          description: |
-            Who said a line, as a role. A contract set replaces these by overlay —
-            safety-net-contracts might say `worker` and `applicant`.
+          description: Who said a line, as a role.
           oneOf:
             - const: staff
-              description: The staff member, such as a caseworker.
+              description: The staff member.
             - const: client
               description: The person the staff member is helping.
             - const: unknown
@@ -6543,12 +6515,10 @@ components:
                 description: What was said or typed. Lines only.
               speaker:
                 type: string
-                description: |
-                  Who said a line, as a role. A contract set replaces these by overlay —
-                  safety-net-contracts might say `worker` and `applicant`.
+                description: Who said a line, as a role.
                 oneOf:
                   - const: staff
-                    description: The staff member, such as a caseworker.
+                    description: The staff member.
                   - const: client
                     description: The person the staff member is helping.
                   - const: unknown
@@ -7086,7 +7056,7 @@ components:
           description: When it happened, by the client's clock.
         consentGiven:
           const: true
-          description: Everyone the state requires has consented to recording again.
+          description: Everyone whose consent is required has consented to recording again.
   examples:
     TranscriptExample1:
       summary: A transcript, recording

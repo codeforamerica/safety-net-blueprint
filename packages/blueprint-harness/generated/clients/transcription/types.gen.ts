@@ -315,7 +315,7 @@ export type SessionWritable = {
      */
     startedAt?: string;
     /**
-     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
      */
     consentGiven?: true;
     /**
@@ -378,7 +378,7 @@ export type SessionList = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -483,7 +483,7 @@ export type Session = {
      */
     startedAt?: string;
     /**
-     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
      */
     consentGiven?: true;
     /**
@@ -568,7 +568,7 @@ export type SessionCreate = {
      */
     startedAt?: string;
     /**
-     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
      */
     consentGiven?: true;
     /**
@@ -620,7 +620,7 @@ export type ResumeRequest = {
      */
     at: string;
     /**
-     * Everyone the state requires has consented to recording again.
+     * Everyone whose consent is required has consented to recording again.
      */
     consentGiven: true;
 };
@@ -1015,13 +1015,11 @@ export const TranscriptEntryKind = {
 export type TranscriptEntryKind = typeof TranscriptEntryKind[keyof typeof TranscriptEntryKind];
 
 /**
- * Who said a line, as a role. A contract set replaces these by overlay —
- * safety-net-contracts might say `worker` and `applicant`.
- *
+ * Who said a line, as a role.
  */
 export const Speaker = {
     /**
-     * The staff member, such as a caseworker.
+     * The staff member.
      */
     STAFF: 'staff',
     /**
@@ -1035,9 +1033,7 @@ export const Speaker = {
 } as const;
 
 /**
- * Who said a line, as a role. A contract set replaces these by overlay —
- * safety-net-contracts might say `worker` and `applicant`.
- *
+ * Who said a line, as a role.
  */
 export type Speaker = typeof Speaker[keyof typeof Speaker];
 
@@ -1097,9 +1093,7 @@ export type TranscriptEntry = {
      */
     text?: string;
     /**
-     * Who said a line, as a role. A contract set replaces these by overlay —
-     * safety-net-contracts might say `worker` and `applicant`.
-     *
+     * Who said a line, as a role.
      */
     speaker?: 'staff' | 'client' | 'unknown';
     /**
@@ -1156,9 +1150,7 @@ export type TranscriptEntryCreate = ({
     endedAt: string;
     text: string;
     /**
-     * Who said a line, as a role. A contract set replaces these by overlay —
-     * safety-net-contracts might say `worker` and `applicant`.
-     *
+     * Who said a line, as a role.
      */
     speaker: 'staff' | 'client' | 'unknown';
     speakerLabel?: string;
@@ -1204,9 +1196,7 @@ export type TranscriptLineCreate = {
     endedAt: string;
     text: string;
     /**
-     * Who said a line, as a role. A contract set replaces these by overlay —
-     * safety-net-contracts might say `worker` and `applicant`.
-     *
+     * Who said a line, as a role.
      */
     speaker: 'staff' | 'client' | 'unknown';
     speakerLabel?: string;
@@ -1271,9 +1261,7 @@ export type TranscriptEntryList = {
          */
         text?: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, as a role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
@@ -1666,7 +1654,7 @@ export type SessionWritableWritable = {
      */
     startedAt?: string;
     /**
-     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
      */
     consentGiven?: true;
     /**
@@ -1713,7 +1701,7 @@ export type SessionListWritable = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -1782,7 +1770,7 @@ export type SessionWritable2 = {
      */
     startedAt?: string;
     /**
-     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
      */
     consentGiven?: true;
     /**
@@ -1828,7 +1816,7 @@ export type SessionCreateWritable = {
      */
     startedAt?: string;
     /**
-     * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
      */
     consentGiven?: true;
     /**
@@ -2081,9 +2069,7 @@ export type TranscriptEntryWritable = {
      */
     text?: string;
     /**
-     * Who said a line, as a role. A contract set replaces these by overlay —
-     * safety-net-contracts might say `worker` and `applicant`.
-     *
+     * Who said a line, as a role.
      */
     speaker?: 'staff' | 'client' | 'unknown';
     /**
@@ -2125,9 +2111,7 @@ export type TranscriptEntryListWritable = {
          */
         text?: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, as a role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
@@ -2906,9 +2890,6 @@ export type ListSessionsData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
-         *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
@@ -3003,7 +2984,7 @@ export type ListSessionsResponses = {
              */
             startedAt?: string;
             /**
-             * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+             * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
              */
             consentGiven?: true;
             /**
@@ -3109,7 +3090,7 @@ export type CreateSessionData = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -3266,7 +3247,7 @@ export type CreateSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -3413,7 +3394,7 @@ export type GetSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -3636,7 +3617,7 @@ export type StartSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -3867,7 +3848,7 @@ export type PauseSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -3934,7 +3915,7 @@ export type ResumeSessionData = {
          */
         at: string;
         /**
-         * Everyone the state requires has consented to recording again.
+         * Everyone whose consent is required has consented to recording again.
          */
         consentGiven: true;
     };
@@ -4102,7 +4083,7 @@ export type ResumeSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -4333,7 +4314,7 @@ export type StopSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -4511,9 +4492,6 @@ export type ListTranscriptsData = {
          * parameter is omitted, the operation's `x-sortable.default` (if declared)
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -5623,9 +5601,6 @@ export type ListTranscriptEntriesData = {
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
          *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
-         *
          * ## URL encoding
          *
          * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
@@ -5735,9 +5710,7 @@ export type ListTranscriptEntriesResponses = {
              */
             text?: string;
             /**
-             * Who said a line, as a role. A contract set replaces these by overlay —
-             * safety-net-contracts might say `worker` and `applicant`.
-             *
+             * Who said a line, as a role.
              */
             speaker?: 'staff' | 'client' | 'unknown';
             /**
@@ -5815,9 +5788,7 @@ export type AddTranscriptEntryData = {
         endedAt: string;
         text: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, as a role.
          */
         speaker: 'staff' | 'client' | 'unknown';
         speakerLabel?: string;
@@ -6019,9 +5990,7 @@ export type AddTranscriptEntryResponses = {
          */
         text?: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, as a role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
@@ -6153,9 +6122,7 @@ export type GetTranscriptEntryResponses = {
          */
         text?: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, as a role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
@@ -6330,9 +6297,7 @@ export type UpdateTranscriptEntryResponses = {
          */
         text?: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, as a role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
@@ -6496,9 +6461,6 @@ export type ListTranscriptionProfilesData = {
          * parameter is omitted, the operation's `x-sortable.default` (if declared)
          * is applied; otherwise no client-driven sort is applied. A configured
          * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `packages/blueprint-core/docs/conventions/http.md` (sorting) for the full convention and
-         * `packages/blueprint-core/docs/conventions/extensions.md` (x-sortable) for the extension shape.
          *
          * ## URL encoding
          *
@@ -7418,7 +7380,7 @@ export type ResumeTranscriptData = {
          */
         at: string;
         /**
-         * Everyone the state requires has consented to recording again.
+         * Everyone whose consent is required has consented to recording again.
          */
         consentGiven: true;
     };

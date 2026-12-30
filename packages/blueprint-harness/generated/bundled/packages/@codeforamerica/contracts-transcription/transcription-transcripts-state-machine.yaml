@@ -82,7 +82,7 @@ machines:
               event: paused
               type: transcription.transcript.paused
       - id: resume
-        description: Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
+        description: Put the conversation back on the record, at the time the client says, once everyone whose consent is required has consented again. Already recording, nothing changes.
         transition:
           from:
             - paused
@@ -106,7 +106,7 @@ machines:
                 description: When it happened, by the client's clock.
               consentGiven:
                 const: true
-                description: Everyone the state requires has consented to recording again.
+                description: Everyone whose consent is required has consented to recording again.
         context:
           - openPause:
               from: transcription/transcripts/entries
@@ -356,4 +356,4 @@ $defs:
         description: When it happened, by the client's clock.
       consentGiven:
         const: true
-        description: Everyone the state requires has consented to recording again.
+        description: Everyone whose consent is required has consented to recording again.

@@ -858,12 +858,10 @@ channels:
                           description: What was said or typed. Lines only.
                         speaker:
                           type: string
-                          description: |
-                            Who said a line, as a role. A contract set replaces these by overlay —
-                            safety-net-contracts might say `worker` and `applicant`.
+                          description: Who said a line, as a role.
                           oneOf:
                             - const: staff
-                              description: The staff member, such as a caseworker.
+                              description: The staff member.
                             - const: client
                               description: The person the staff member is helping.
                             - const: unknown
@@ -3976,12 +3974,10 @@ operations:
                             description: What was said or typed. Lines only.
                           speaker:
                             type: string
-                            description: |
-                              Who said a line, as a role. A contract set replaces these by overlay —
-                              safety-net-contracts might say `worker` and `applicant`.
+                            description: Who said a line, as a role.
                             oneOf:
                               - const: staff
-                                description: The staff member, such as a caseworker.
+                                description: The staff member.
                               - const: client
                                 description: The person the staff member is helping.
                               - const: unknown
@@ -4226,12 +4222,10 @@ operations:
                           description: What was said or typed. Lines only.
                         speaker:
                           type: string
-                          description: |
-                            Who said a line, as a role. A contract set replaces these by overlay —
-                            safety-net-contracts might say `worker` and `applicant`.
+                          description: Who said a line, as a role.
                           oneOf:
                             - const: staff
-                              description: The staff member, such as a caseworker.
+                              description: The staff member.
                             - const: client
                               description: The person the staff member is helping.
                             - const: unknown
@@ -7176,12 +7170,10 @@ operations:
                             description: What was said or typed. Lines only.
                           speaker:
                             type: string
-                            description: |
-                              Who said a line, as a role. A contract set replaces these by overlay —
-                              safety-net-contracts might say `worker` and `applicant`.
+                            description: Who said a line, as a role.
                             oneOf:
                               - const: staff
-                                description: The staff member, such as a caseworker.
+                                description: The staff member.
                               - const: client
                                 description: The person the staff member is helping.
                               - const: unknown
@@ -7426,12 +7418,10 @@ operations:
                           description: What was said or typed. Lines only.
                         speaker:
                           type: string
-                          description: |
-                            Who said a line, as a role. A contract set replaces these by overlay —
-                            safety-net-contracts might say `worker` and `applicant`.
+                          description: Who said a line, as a role.
                           oneOf:
                             - const: staff
-                              description: The staff member, such as a caseworker.
+                              description: The staff member.
                             - const: client
                               description: The person the staff member is helping.
                             - const: unknown
@@ -9373,12 +9363,10 @@ components:
                         description: What was said or typed. Lines only.
                       speaker:
                         type: string
-                        description: |
-                          Who said a line, as a role. A contract set replaces these by overlay —
-                          safety-net-contracts might say `worker` and `applicant`.
+                        description: Who said a line, as a role.
                         oneOf:
                           - const: staff
-                            description: The staff member, such as a caseworker.
+                            description: The staff member.
                           - const: client
                             description: The person the staff member is helping.
                           - const: unknown
@@ -11358,12 +11346,10 @@ components:
                     description: What was said or typed. Lines only.
                   speaker:
                     type: string
-                    description: |
-                      Who said a line, as a role. A contract set replaces these by overlay —
-                      safety-net-contracts might say `worker` and `applicant`.
+                    description: Who said a line, as a role.
                     oneOf:
                       - const: staff
-                        description: The staff member, such as a caseworker.
+                        description: The staff member.
                       - const: client
                         description: The person the staff member is helping.
                       - const: unknown

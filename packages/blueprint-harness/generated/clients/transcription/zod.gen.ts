@@ -460,9 +460,7 @@ export const zTranscriptEntryKind = z.enum([
 ]);
 
 /**
- * Who said a line, as a role. A contract set replaces these by overlay —
- * safety-net-contracts might say `worker` and `applicant`.
- *
+ * Who said a line, as a role.
  */
 export const zSpeaker = z.enum([
     'staff',

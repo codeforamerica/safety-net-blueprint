@@ -532,9 +532,7 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
          */
         text?: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, as a role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
@@ -1434,7 +1432,7 @@ export type TranscriptionSessionCreatedEvent = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**
@@ -2707,9 +2705,7 @@ export type TranscriptionTranscriptEntryCreatedEventWritable = {
          */
         text?: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, as a role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
@@ -2968,7 +2964,7 @@ export type TranscriptionSessionCreatedEventWritable = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
          */
         consentGiven?: true;
         /**

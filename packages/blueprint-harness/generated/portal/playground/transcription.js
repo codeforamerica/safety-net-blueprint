@@ -2569,8 +2569,9 @@ An endpoint generated from another contract comes from that contract; remove it 
     }
     return [];
   }
+  var labelOf = (docs, section, key) => docs.filter((doc) => doc.type === "annotations").map((doc) => doc.content?.[section]?.[key]?.label).find(Boolean);
   function transcriptionServices(docs) {
-    return docs.filter((doc) => doc.type === "registry" && doc.content?.type === "transcription-services").flatMap((registry) => Object.entries(registry.content?.entries ?? {})).map(([name, entry]) => ({ name, description: String(entry?.description ?? "").trim() }));
+    return docs.filter((doc) => doc.type === "registry" && doc.content?.type === "transcription-services").flatMap((registry) => Object.entries(registry.content?.entries ?? {})).map(([name]) => ({ name, label: labelOf(docs, "registry", `transcription-services.${name}`) }));
   }
   var profilesIn = (docs) => docs.find((doc) => Array.isArray(doc.content?.profiles?.entries))?.content.profiles.entries ?? [];
   function profileChoices(docs) {
@@ -2588,13 +2589,11 @@ An endpoint generated from another contract comes from that contract; remove it 
     };
   }
   function conversationLabels(docs) {
-    const annotations = docs.filter((doc) => doc.type === "annotations");
-    const label = (section, key) => annotations.map((doc) => doc.content?.[section]?.[key]?.label).find(Boolean);
-    const actions = (object) => Object.fromEntries((machineOf(docs, object)?.actions ?? []).map(({ id }) => [id, label("operations", `${object.toLowerCase()}.${id}`)]).filter(([, said]) => said));
+    const actions = (object) => Object.fromEntries((machineOf(docs, object)?.actions ?? []).map(({ id }) => [id, labelOf(docs, "operations", `${object.toLowerCase()}.${id}`)]).filter(([, said]) => said));
     return {
       session: actions("Session"),
       transcript: actions("Transcript"),
-      speakers: Object.fromEntries(speakersOf(docs).map((value) => [value, label("schema", `transcriptEntry.speaker.${value}`)]).filter(([, said]) => said))
+      speakers: Object.fromEntries(speakersOf(docs).map((value) => [value, labelOf(docs, "schema", `transcriptEntry.speaker.${value}`)]).filter(([, said]) => said))
     };
   }
   function fromContracts(docs) {
@@ -2627,8 +2626,8 @@ An endpoint generated from another contract comes from that contract; remove it 
       },
       {
         what: "A line can change while it's still being heard",
-        when: "While someone is talking, the newest line is grey: the service is still working out what was said, and its words can change until the line is finished.",
-        how: "Say a long sentence slowly, and watch the grey line as you go."
+        when: "While someone is talking, the newest line is gray: the service is still working out what was said, and its words can change until the line is finished.",
+        how: "Say a long sentence slowly, and watch the gray line as you go."
       },
       {
         what: "Off the record, nothing is heard or kept",
@@ -2832,10 +2831,7 @@ An endpoint generated from another contract comes from that contract; remove it 
         tabs.append(tab);
       }
     };
-    const serviceName = (name) => {
-      const description = services.find((service) => service.name === name)?.description ?? "";
-      return description.split(/[,.](?:\s|$)/)[0].trim() || stateName(name);
-    };
+    const serviceName = (name) => services.find((service) => service.name === name)?.label ?? stateName(name);
     const drawProfile = async () => {
       const id = mode === "spoken" ? spoken : typed;
       profile.replaceChildren();
