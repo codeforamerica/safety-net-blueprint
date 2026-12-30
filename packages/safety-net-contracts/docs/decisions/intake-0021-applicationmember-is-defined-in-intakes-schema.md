@@ -11,19 +11,19 @@ Where an application member's fields are defined.
 [Decision 15](intake-0015-applicationmember-composes-from-memberyaml.md) chose
 a shared `member.yaml` that `ApplicationMember` and the eligibility adapter's
 `MemberContext` would both build on with `allOf`, so the two couldn't drift
-apart. `member.yaml` was built, then removed when intake's schemas were
-rewritten to the blueprint's application data model, field for field.
+apart. Intake's schemas follow the blueprint's application data model, field
+for field.
 
 ## Decision Drivers
 
 - The data model describes a member as an applicant answers about them:
   personal information, contact, residency, citizenship, disability,
   pregnancy and the rest, each its own object. `member.yaml`'s flat list of
-  demographic fields didn't match it.
+  demographic fields doesn't match it.
 - The eligibility adapter's `MemberContext` doesn't repeat a member's
   demographics. It carries the member's income, expenses, assets, employment
   and health coverage, and is open to more.
-- Those records, and identity and contact fields, are already shared: intake
+- Those records, and identity and contact fields, are shared: intake
   and the adapter both point at `src/common/schemas/`.
 
 ## Considered Options

@@ -26,6 +26,6 @@ Chosen option: B.
 
 ## More Information
 
-**Deferred:** Full implementation requires the Communications domain design (not yet designed) and an intake rule set that creates a notice resource at close. Tracked in #248.
+**Deferred:** Full implementation requires a design for the Communications domain and an intake rule set that creates a notice resource at close.
 
 From [eligibility-architecture](../eligibility-architecture.md).

@@ -1,5 +1,5 @@
 ---
-description: "Renamed from `requiredForPrograms`; map form with per-program strength; shorthand defaults to `required`"
+description: "`programs` names the programs an element matters to; map form with per-program strength; shorthand defaults to `required`"
 status: superseded by contract-metadata-0012
 ---
 
@@ -49,6 +49,6 @@ recommendation), `optional` (relevant to the program but not required). Default 
 reference entries in a future programs registry, following the same resolution pattern as policy
 IDs referencing the policies registry. Adding the programs registry is additive — it does not
 change annotation file structure. The cross-reference validator should be extended at that point
-to validate program IDs against the registry, the same way it validates policy IDs today.
+to validate program IDs against the registry, the same way it validates policy IDs.
 
 From [contract-metadata](../concepts/contract-metadata.md).

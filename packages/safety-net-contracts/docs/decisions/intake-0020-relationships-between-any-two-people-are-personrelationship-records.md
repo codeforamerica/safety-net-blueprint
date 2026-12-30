@@ -15,8 +15,8 @@ the primary applicant. [Decision 6](intake-0006-member-to-member-relationship-ma
 chose that field over recording the relationship between every two members,
 and accepted that it misses one MAGI case: a child no one claims as a tax
 dependent counts in the household of a parent who isn't the primary applicant.
-The contracts were later rewritten to the blueprint's application data model,
-field for field, and that model records relationships between any two people.
+The contracts follow the blueprint's application data model, field for field,
+and that model records relationships between any two people.
 
 ## Decision Drivers
 

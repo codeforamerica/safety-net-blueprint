@@ -1,6 +1,6 @@
 /**
  * What deleting a record does to the records that name it: x-relationship's
- * onDelete, OData's OnDelete. With cascade they go with it; without one, the
+ * onDelete, SQL's ON DELETE. With cascade they go with it; without one, the
  * delete is refused while any names it. Against the harness's seeded
  * application, whose members, incomes and interviews cascade and whose
  * determination doesn't.

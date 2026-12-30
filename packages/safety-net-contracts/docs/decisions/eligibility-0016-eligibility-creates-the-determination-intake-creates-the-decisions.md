@@ -11,7 +11,7 @@ Which domain creates the Determination for a submitted application, and which
 creates its Decisions, one per member per program applied for.
 [Decision 12](eligibility-0012-who-creates-determination-and-decision-records.md)
 chose to have Intake create both in its submission handler, each with a copy
-of the application's data. The contracts kept the two steps they already had.
+of the application's data. The alternative is two steps, one in each domain.
 
 ## Decision Drivers
 
@@ -24,8 +24,8 @@ of the application's data. The contracts kept the two steps they already had.
 - Eligibility's API has no operation to create a Determination, so only
   Eligibility's own state machine creates one. It does have one to create a
   Decision, `createDecision`, which Intake calls.
-- The copy of the application's data that Decision 12 had Intake write onto
-  each record isn't built
+- The records carry no copy of the application's data for Intake to write,
+  the copy Decision 12 relied on
   ([Decision 13](eligibility-0013-application-data-snapshot.md)), so nothing
   needs Intake to create the Determination.
 

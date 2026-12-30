@@ -10,9 +10,9 @@ status: accepted
 How the audit trail tells a task the system resumed from one a caseworker
 resumed. [Decision 6](workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.md)
 chose a separate `auto-resume` action, guarded by a `callerIsSystem` condition,
-that sent its own event, `workflow.task.system_resumed`, carrying the
-verification's source and result. When the events got their AsyncAPI
-contracts, `auto-resume` kept its own action but began sending
+that sends its own event, `workflow.task.system_resumed`, carrying the
+verification's source and result. With the events defined in AsyncAPI
+contracts, `auto-resume` could instead keep its own action but send
 `workflow.task.resumed`, the event `resume` sends.
 
 ## Decision Drivers
@@ -51,9 +51,8 @@ own, still holds.
 
 To tell an automated resume from a caseworker's, read the event's `authtype`
 and `causationid`, not its type. The event doesn't carry the verification's
-result; follow `causationid` to the event that has it. Resuming when a
-verification result arrives isn't built yet: only the timeout calls
-`auto-resume`.
+result; follow `causationid` to the event that has it. Only the timeout calls
+`auto-resume`; a verification result arriving doesn't resume the task.
 
 ## More Information
 

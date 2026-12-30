@@ -203,8 +203,8 @@ function otherParent(record, resource, follow, { parents = {}, resources = [], s
  * names: which resource holds the field, where its records are kept, the path
  * to the field — through nested objects and lists, such as a suggestion's
  * evidence[].sourceId — and what deleting the named record does to them:
- * x-relationship's onDelete, OData's OnDelete. Without one, a delete is
- * refused while any record names it (OData's None); with `cascade`, the
+ * x-relationship's onDelete, SQL's ON DELETE. Without one, a delete is
+ * refused while any record names it (SQL's RESTRICT); with `cascade`, the
  * records naming it are deleted with it.
  *
  * A polymorphic reference names a resource per value of its type field, so

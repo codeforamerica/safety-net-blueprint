@@ -9,7 +9,7 @@ status: accepted
 
 Whether state resources that track composition-level progress should be declared within the composition config and generated alongside the composite endpoints, or defined as independent resources in the OpenAPI spec.
 
-Review workflows require per-section state tracking — which sections are complete, notes, flags. The original approach was a standalone CRUD resource with hand-authored paths, schema, and handlers. Its relationship to the composition's section structure was enforced by convention only: a client could write a state record for a section that did not exist in the composite.
+Review workflows require per-section state tracking — which sections are complete, notes, flags. The alternative is a standalone CRUD resource with hand-authored paths, schema, and handlers. Its relationship to the composition's section structure is enforced by convention only: a client can write a state record for a section that does not exist in the composite.
 
 ## Decision Drivers
 

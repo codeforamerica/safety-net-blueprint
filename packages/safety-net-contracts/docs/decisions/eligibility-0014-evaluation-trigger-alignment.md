@@ -13,7 +13,7 @@ With Intake creating the Determination and all Decisions in a single submission 
 
 ## Decision Drivers
 
-- Expedited SNAP screening (`ExpeditedScreeningRequest`) requires only `household` data, which is on the Determination snapshot. It does not need any Decisions to exist. Triggering on the first SNAP Decision would work today but is fragile.
+- Expedited SNAP screening (`ExpeditedScreeningRequest`) requires only `household` data, which is on the Determination snapshot. It does not need any Decisions to exist. Triggering on the first SNAP Decision works but is fragile.
 - Medicaid ex parte evaluation is inherently per-member: it uses only that Decision's `memberSnapshot` and the electronic check results for that member. No coordination with other Decisions is required.
 - Final determination needs all Decisions and all post-review data. `intake.application.review_completed` is the explicit signal from Intake that review is complete and all data is ready.
 
@@ -24,7 +24,7 @@ With Intake creating the Determination and all Decisions in a single submission 
 
 ## Decision Outcome
 
-Option B avoids the coordination problem entirely by aligning each trigger with its actual data dependency. No separate "seal" or "all Decisions ready" event is needed. The `eligibility.decision.created` event continues to trigger Medicaid data exchange initiation — the only submission-time evaluation that requires individual Decision existence.
+Option B avoids the coordination problem entirely by aligning each trigger with its actual data dependency. No separate "seal" or "all Decisions ready" event is needed. The `eligibility.decision.created` event triggers Medicaid data exchange initiation — the only submission-time evaluation that requires individual Decision existence.
 
 ## More Information
 

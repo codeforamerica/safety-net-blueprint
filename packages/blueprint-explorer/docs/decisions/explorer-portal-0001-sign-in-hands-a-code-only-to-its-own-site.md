@@ -7,7 +7,7 @@ status: accepted
 
 ## Context and Problem Statement
 
-Any website can open a portal's sign-in return page, so the page has to decide which pages it hands a sign-in code to. This record decides that. The first half, handing a code only to the portal's own site, is built; showing the code to anything else isn't yet.
+Any website can open a portal's sign-in return page, so the page has to decide which pages it hands a sign-in code to. This record decides that.
 
 Signing in opens the provider's page in a popup, which returns to the portal's `sign-in-return.html` with a code (or, in OAuth's implicit flow, a token). The return page passes it to the page that opened the popup, which exchanges the code for a token.
 
@@ -19,7 +19,7 @@ A copy of the portal opened from disk is also a page on another origin. Its orig
 
 - [RFC 10017, OAuth 2.0 for Browser-Based Applications](https://www.rfc-editor.org/rfc/rfc10017), section 6.3.3.3: when an OAuth response passes between windows with `postMessage`, "both the initiator origin and receiver origin of a postMessage MUST be verified". [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700), section 4.17, covers these attacks. [PKCE (RFC 7636)](https://www.rfc-editor.org/rfc/rfc7636) doesn't: it protects a code someone intercepts, not one issued to a page that started the sign-in itself.
 - A page can read another window's location only when that window is on its own origin, and no other site can fake that. It's how the return page can tell its own site from any other opener.
-- Downloading a portal to open from disk is planned, and a copy on disk should be able to sign in.
+- A portal downloaded to open from disk should be able to sign in.
 
 ## Considered Options
 
@@ -35,13 +35,13 @@ Chosen option: C. It stops the attack for every portal, keeps signing in on the 
 
 - Showing a code to paste is OAuth's "out-of-band" pattern, which Google [deprecated in 2022](https://developers.googleblog.com/2022/02/making-oauth-flows-safer.html) because it "poses a remote phishing risk": people can be talked into pasting a code into the wrong page. The return page says plainly where the code goes.
 - A copy on disk exchanges the code from origin `null`, so it can sign in only with providers whose token endpoint allows that origin. Cognito's did when tested in December 2026. Which other providers allow it, such as Okta, Auth0 and Entra ID, is unverified: check the provider's CORS rules for its token endpoint.
-- A copy on disk will return through the hosted site's `sign-in-return.html`, set by a return address setting, so once that's built the hosted page has to stay where it is and keep showing codes, for older copies too.
+- A copy on disk returns through the hosted site's `sign-in-return.html`, set by a return address setting, so the hosted page has to stay where it is and keep showing codes, for older copies too.
 - A copy served on `localhost` instead, with `localhost`'s return address registered with the provider, has an origin of its own, so signing in takes one click, as on the hosted portal.
 
 ## More Information
 
-Built: the return page calls `postMessage` with target origin `'/'`, which means its own origin only (`src/lib/control-panel.js`), and the opener checks the sender's origin (`src/try-it/sign-in.js`). The browser delivers the code only to a page of the same site, and any other opener gets nothing.
+The return page calls `postMessage` with target origin `'/'`, which means its own origin only (`src/lib/control-panel.js`), and the opener checks the sender's origin (`src/try-it/sign-in.js`). The browser delivers the code only to a page of the same site, and any other opener gets nothing.
 
-Not built: showing the code to any other opener, the return address setting for a copy on disk, and the box to paste the code into. They come with downloading a portal to use from disk.
+Showing the code to any other opener, the return address setting for a copy on disk, and the box to paste the code into go with downloading a portal to use from disk.
 
 From [Explorer Portal](../guides/explorer-portal.md#signing-in).

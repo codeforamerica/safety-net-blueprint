@@ -152,6 +152,7 @@ framework's.
 | 1 | [Event-based contract boundary](../decisions/timers-0001-event-based-contract-boundary.md) | Timer requests and cancellations are events, so the timer service doesn't depend on the runtime, as with the rest of the event-driven model. |
 | 2 | [Predictable timer IDs](../decisions/timers-0002-predictable-timer-ids.md) | Timer ids take the form `domain.timerType.objectId`, so canceling needs no lookup, asking twice keeps one timer, and timers can be tested without reading event logs. |
 | 3 | [Timer types as named domain events](../decisions/timers-0003-timer-types-as-named-domain-events.md) | Each timer type is a named event. The timer service sends the callback event the caller named, unchanged; it doesn't work out timer types itself. |
+| 4 | [Every state machine has the framework's procedures](../decisions/timers-0004-every-state-machine-has-the-framework-procedures.md) | Every state machine has `requestTimer` and `cancelTimer` without naming them, as every Smithy model includes its prelude, and inherits from no other file. |
 
 ## Implementation guidance
 

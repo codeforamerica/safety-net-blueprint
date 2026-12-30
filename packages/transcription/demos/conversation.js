@@ -202,7 +202,6 @@ const el = (tag, text = '', className = '') => {
  *   set's contracts, as core's artifact (extract); settings: the set's
  *   settings for the transcription package (settingsSchema in its blueprint.yaml),
  *   a sample a `data:` URL
- * @returns {() => void} Takes it down again
  */
 export function mountConversation(root, { fetch, apis, contracts, settings = {} }) {
   root.classList.add('pg-demo');
@@ -572,10 +571,4 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
       : 'Start, then type a message.');
   };
   draw();
-  return () => {
-    clearInterval(polling);
-    polling = null;
-    removeEventListener('beforeunload', leaving);
-    root.replaceChildren();
-  };
 }

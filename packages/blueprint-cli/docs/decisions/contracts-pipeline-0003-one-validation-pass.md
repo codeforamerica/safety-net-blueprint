@@ -7,12 +7,12 @@ status: accepted
 
 ## Context and Problem Statement
 
-Checking a contract set took separate tools, a JSON Schema validator, an OpenAPI linter and the blueprint's own checks, each reading and resolving the whole set again, and several checks need more than one contract at a time: a state machine's events against the event documents, an annotation against the schema it names. This record chooses where the checks run.
+Checking a contract set can take separate tools, a JSON Schema validator, an OpenAPI linter and the blueprint's own checks, each reading and resolving the whole set again. Several checks need more than one contract at a time: a state machine's events against the event documents, an annotation against the schema it names. This record chooses where the checks run.
 
 ## Decision Drivers
 
 - A check across contracts needs every contract loaded and its references resolved. A linter that reads one file at a time can't make it.
-- Each tool reading the set again meant resolving `$ref`s again, in its own way, and reporting in its own format.
+- Each tool reading the set again means resolving `$ref`s again, in its own way, and reporting in its own format.
 - The build and the release must validate too, before they write, so the checks have to be callable from code, not only as commands.
 
 ## Considered Options
@@ -26,7 +26,7 @@ Chosen option: B. `blueprint-validate`, `blueprint-build` and `blueprint-release
 
 ### Consequences
 
-A rule that a general OpenAPI linter has, and `validate()` doesn't, isn't checked. Add it as a package's validator; see [Contract Types](../../../blueprint-core/docs/guides/contract-types.md#checks-across-contracts). The rule that request and response bodies are JSON wasn't kept, since uploads, event streams, JSON Patch and downloads each need another media type.
+A rule that a general OpenAPI linter has, and `validate()` doesn't, isn't checked. Add it as a package's validator; see [Contract Types](../../../blueprint-core/docs/guides/contract-types.md#checks-across-contracts). There is no rule that request and response bodies are JSON, since uploads, event streams, JSON Patch and downloads each need another media type.
 
 ## More Information
 

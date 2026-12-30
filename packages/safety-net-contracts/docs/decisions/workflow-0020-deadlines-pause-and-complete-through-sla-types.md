@@ -9,29 +9,29 @@ status: accepted
 
 Where a deadline's pausing and completion are declared: on each state of the
 state machine, as a clock setting of running, paused or stopped, or on each SLA
-type, as conditions over the task. Both existed. Pausing already came from each
-SLA type's `pauseWhen` ([Decision 14](workflow-0014-pausewhen-resumewhen-per-sla-type.md)),
-and a state's setting decided only one thing: that an SLA type with no
-`completedWhen` completed when the task entered a stopped state.
+type, as conditions over the task. Each SLA type's `pauseWhen` says when it
+pauses ([Decision 14](workflow-0014-pausewhen-resumewhen-per-sla-type.md)).
+Beside that, a state's setting would decide only one thing: that an SLA type
+with no `completedWhen` completes when the task enters a stopped state.
 
 ## Decision Drivers
 
-- Two places for one fact can disagree, and nothing checked that they agreed.
+- Two places for one fact can disagree, and nothing checks that they agree.
 - Different deadlines on one task can pause and complete for different
   reasons ([Decision 14](workflow-0014-pausewhen-resumewhen-per-sla-type.md));
   one setting per state can't say that.
 - State machines describe systems with no deadlines at all. A clock setting
-  required on every state made each of them answer a question about deadlines.
+  required on every state makes each of them answer a question about deadlines.
 - Waiting must still pause the deadline rather than restart it, as federal SNAP
   regulations treat client-caused delays as excluded time (7 CFR § 273.2(f)).
   `pauseWhen` keeps the time already counted.
 
 ## Considered Options
 
-- **(A)** Keep the clock setting on every state, required.
-- **(B)** Keep it, but optional.
-- **(C) ✓** Remove it. Each SLA type declares `pauseWhen`, `resumeWhen` and
-  `completedWhen`.
+- **(A)** A clock setting on every state, required.
+- **(B)** A clock setting on states, optional.
+- **(C) ✓** No clock setting on states. Each SLA type declares `pauseWhen`,
+  `resumeWhen` and `completedWhen`.
 
 ## Decision Outcome
 

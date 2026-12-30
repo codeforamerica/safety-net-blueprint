@@ -165,8 +165,8 @@ export function validateForeignKeys(spec, errors, sameDomainSchemas = new Set())
       }
 
       // onDelete says what deleting the named record does to this one, as
-      // OData's OnDelete does. Only cascade is declared; leaving it out means
-      // the delete is refused while this record names it (OData's None).
+      // SQL's ON DELETE does. Only cascade is declared; leaving it out means
+      // the delete is refused while this record names it (SQL's RESTRICT).
       if (rel.onDelete !== undefined) {
         if (rel.onDelete !== 'cascade') {
           errors.push({
