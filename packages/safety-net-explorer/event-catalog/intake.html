@@ -145,8 +145,10 @@
   /* A name keeps its own casing in a section heading, as it's written everywhere else. */
   .op-h .schema-name, .op-h a, .op-h .pill, .op-h .freq { text-transform: none; letter-spacing: normal; }
 
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }
   .schema-name { font: 600 var(--code-sm) var(--font-mono); color: var(--color-secondary); }
   .returns { color: #888; font-weight: 400; }
   .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }
@@ -2412,6 +2414,17 @@
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)

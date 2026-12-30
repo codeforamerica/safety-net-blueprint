@@ -134,8 +134,10 @@
     .link-card-name { display: block; font-weight: 800; font-size: 1rem; color: var(--ink); margin-bottom: 0.3rem; }
     .link-card-about { display: block; font-size: var(--text-sm); line-height: 1.5; color: var(--color-base-light); }
     .cards-h { margin: 0 0 0.6rem; font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-base-light); }
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }
   </style>
 </head>
 <body>
@@ -153,7 +155,7 @@
       
       
     <section id="overview" class="ctx-panel"><p>The Workflow domain owns task creation, assignment, state transitions, SLA tracking, and the domain events that drive cross-domain coordination. It does not determine eligibility, manage case data, or send notices — those belong to other domains, which can subscribe to workflow events.</p>
-<details class="more"><summary>More</summary><p>The primary object is the <strong>Task</strong> — a unit of work assigned to a caseworker, supervisor, or automated process. Tasks move through an explicit lifecycle governed by a state machine, carry deadline tracking via SLA types, and route to <strong>Queues</strong> that control caseworker visibility and workload distribution. All major platforms have equivalent concepts: task/work item, queue/team, and SLA/deadline tracking.</p>
+<details class="more rest"><summary>Show more</summary><p>The primary object is the <strong>Task</strong> — a unit of work assigned to a caseworker, supervisor, or automated process. Tasks move through an explicit lifecycle governed by a state machine, carry deadline tracking via SLA types, and route to <strong>Queues</strong> that control caseworker visibility and workload distribution. All major platforms have equivalent concepts: task/work item, queue/team, and SLA/deadline tracking.</p>
 <h3 id="what-happens-during-case-processing">What happens during case processing</h3>
 <ol>
 <li>When an application is submitted (<code>intake.application.submitted</code>), workflow creates an <code>application_review</code> task for it. A task tracks a regulatory deadline through the SLA types it&#39;s created with; see SLA types. Not built yet: the review task is created with none, so it has no SLA deadline, and the SLA warning and breach timers aren&#39;t scheduled for it.</li>
@@ -166,7 +168,7 @@
 <li>When a determination needs supervisor sign-off (<code>intake.application.approval_needed</code>), the review task moves to <code>pending_review</code> and workflow creates a <code>determination_approval</code> task for a supervisor. The approval task is routed like any other, to <code>snap-intake</code> or <code>general-intake</code>, and a caseworker as well as a supervisor can claim it. If the supervisor rejects the determination, the review task returns to the caseworker.</li>
 <li>When intake closes the application, workflow approves the review task if it&#39;s <code>pending_review</code>, completes it if it&#39;s <code>in_progress</code>, or cancels it if it&#39;s still <code>pending</code>, and completes any <code>determination_approval</code> task. Completing a task emits <code>workflow.task.completed</code>. Not built yet: a domain that reacts to it, and completing an approval task no one has claimed: <code>complete</code> works only from <code>in_progress</code>, so the call is refused and the task stays <code>pending</code>.</li>
 </ol>
-</details></section>
+<button type="button" class="show-less">Show less</button></details></section>
     <!-- domain cards --><div class="link-cards"><a class="link-card" href="../api-reference/workflow-queues.html"><span class="link-card-name">Resources</span><span class="link-card-about">Queues, Tasks.</span></a><a class="link-card" href="../data-dictionaries/workflow.html"><span class="link-card-name">Data dictionary</span></a><a class="link-card" href="../docs/blueprint-safety-net-contracts/workflow-architecture.html"><span class="link-card-name">Docs</span></a></div><!-- /domain cards -->
     <section id="relationships" class="ctx-panel">
       <h2>Context map</h2>
@@ -233,6 +235,17 @@
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)

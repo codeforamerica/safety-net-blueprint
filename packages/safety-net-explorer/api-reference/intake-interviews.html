@@ -145,8 +145,10 @@
   /* A name keeps its own casing in a section heading, as it's written everywhere else. */
   .op-h .schema-name, .op-h a, .op-h .pill, .op-h .freq { text-transform: none; letter-spacing: normal; }
 
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }
   .schema-name { font: 600 var(--code-sm) var(--font-mono); color: var(--color-secondary); }
   .returns { color: #888; font-weight: 400; }
   .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }
@@ -264,6 +266,8 @@ ul.does summary.hidden-steps { display: inline-block; margin: .2rem 0; padding: 
 ul.does summary.hidden-steps::-webkit-details-marker { display: none; }
 ul.does summary.hidden-steps::before { content: '+ '; }
 ul.does details[open] > summary.hidden-steps::before { content: '− '; }
+ul.does details:not([open]) > summary.hidden-steps .when-open,
+ul.does details[open] > summary.hidden-steps .when-shut { display: none; }
 .callpath { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); }
 ul.does a { color: var(--accent); text-decoration: none; }
 ul.does a:hover { text-decoration: underline; }
@@ -323,6 +327,7 @@ ul.does a:hover { text-decoration: underline; }
     </div>
         
         
+        <!-- guides getInterview --><!-- /guides -->
       </div>
       <aside class="op-side"><div class="try-code code-samples">
     <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
@@ -376,6 +381,7 @@ const response = await intake.getInterview({
     <div class="body-fields"><div class="field"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">applicationId</span><span class="ftype">string · uuid</span><span class="ftag">read-only</span></span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">appointments</span><span class="ftype">array[string]</span><span class="ftag">read-only</span></span><span class="fdesc">Appointment IDs from the scheduling domain accumulated for this interview obligation.</span></summary><div class="field-more"><div class="fdesc">Populated by the rules engine when scheduling.appointment.created fires.</div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">completedAt</span><span class="ftype">string · date-time</span></span><span class="fdesc">When the caseworker attested the interview obligation was satisfied.</span></summary><div class="field-more"><div class="fdesc">Absent until completed.</div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">waiverReason</span><span class="ftype">string</span></span><span class="fdesc">Reason the interview was waived.</span></summary><div class="field-more"><div class="fdesc">Required when waiverStatus is granted; used for audit and supervisory review.</div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">waiverStatus</span><span class="ftype">enum</span></span><span class="fdesc">Status of the interview waiver for this applicant.</span></summary><div class="field-more"><div class="values-table"><span class="values-label">Values</span><span></span><div class="value-row"><code class="value-chip">pending</code><span></span></div><div class="value-row"><code class="value-chip">granted</code><span></span></div><div class="value-row"><code class="value-chip">denied</code><span></span></div></div></div></details></div></div>
   </div>
         
+        <!-- guides updateInterview --><!-- /guides -->
       </div>
       <aside class="op-side"><div class="try-code code-samples">
     <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
@@ -411,6 +417,17 @@ const response = await intake.updateInterview({
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)

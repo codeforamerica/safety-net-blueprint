@@ -145,8 +145,10 @@
   /* A name keeps its own casing in a section heading, as it's written everywhere else. */
   .op-h .schema-name, .op-h a, .op-h .pill, .op-h .freq { text-transform: none; letter-spacing: normal; }
 
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }
   .schema-name { font: 600 var(--code-sm) var(--font-mono); color: var(--color-secondary); }
   .returns { color: #888; font-weight: 400; }
   .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }
@@ -230,20 +232,20 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div>A state machine, to start or cancel a timer</div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>A service, to start or cancel a timer</div></div>
         <div class="op-section"><h4 class="op-h">Received by</h4><div>The timer service</div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-timers-asyncapi.yaml">packages/@codeforamerica/blueprint-core/domains/platform/platform-timers-asyncapi.yaml</a></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
   &quot;specversion&quot;: &quot;1.0&quot;,
   &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000002&quot;,
-  &quot;source&quot;: &quot;/decision-support&quot;,
+  &quot;source&quot;: &quot;/tickets&quot;,
   &quot;type&quot;: &quot;platform.timer.cancelled&quot;,
   &quot;subject&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
   &quot;time&quot;: &quot;2024-01-01T00:00:00Z&quot;,
   &quot;datacontenttype&quot;: &quot;application/json&quot;,
   &quot;data&quot;: {
-    &quot;timerId&quot;: &quot;decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001&quot;
+    &quot;timerId&quot;: &quot;tickets.response_due.00000000-0000-4000-8000-000000000001&quot;
   }
 }</pre></aside>
     </div>
@@ -260,23 +262,23 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div>A state machine, to start or cancel a timer</div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>A service, to start or cancel a timer</div></div>
         <div class="op-section"><h4 class="op-h">Received by</h4><div>The timer service</div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-timers-asyncapi.yaml">packages/@codeforamerica/blueprint-core/domains/platform/platform-timers-asyncapi.yaml</a></div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
   &quot;specversion&quot;: &quot;1.0&quot;,
   &quot;id&quot;: &quot;00000000-0000-4000-8000-000000000000&quot;,
-  &quot;source&quot;: &quot;/decision-support&quot;,
+  &quot;source&quot;: &quot;/tickets&quot;,
   &quot;type&quot;: &quot;platform.timer.requested&quot;,
   &quot;subject&quot;: &quot;00000000-0000-4000-8000-000000000001&quot;,
   &quot;time&quot;: &quot;2024-01-01T00:00:00Z&quot;,
   &quot;datacontenttype&quot;: &quot;application/json&quot;,
   &quot;data&quot;: {
-    &quot;timerId&quot;: &quot;decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001&quot;,
+    &quot;timerId&quot;: &quot;tickets.response_due.00000000-0000-4000-8000-000000000001&quot;,
     &quot;fireAt&quot;: &quot;2024-01-02T00:00:00Z&quot;,
     &quot;callback&quot;: {
-      &quot;event&quot;: &quot;decision-support.suggestion.suggestion_expiry&quot;,
+      &quot;event&quot;: &quot;tickets.ticket.response_due&quot;,
       &quot;data&quot;: {}
     }
   }
@@ -295,6 +297,17 @@
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)

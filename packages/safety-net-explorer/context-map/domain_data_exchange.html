@@ -134,8 +134,10 @@
     .link-card-name { display: block; font-weight: 800; font-size: 1rem; color: var(--ink); margin-bottom: 0.3rem; }
     .link-card-about { display: block; font-size: var(--text-sm); line-height: 1.5; color: var(--color-base-light); }
     .cards-h { margin: 0 0 0.6rem; font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-base-light); }
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }
   </style>
 </head>
 <body>
@@ -153,7 +155,7 @@
       
       
     <section id="overview" class="ctx-panel"><p>The Data Exchange domain acts as a facade for all external service interactions: one front door that other domains call, which in turn calls the outside services. Calling domains — Intake and Eligibility today — submit service calls from their state machines when a relevant event occurs. Data Exchange records the call, and the result comes back as an event that calling domains subscribe to in order to resume. It owns the catalog of available external services and the record of every external call made. It does not own the policy decisions that determine whether external data is needed, when to request it, or what to do with the result — those stay in the calling domain.</p>
-<details class="more"><summary>More</summary><p><strong>What is built:</strong> the service catalog (<code>GET /services</code>), submitting and reading service calls (<code>/service-calls</code>), metadata on a call (<code>PUT</code>/<code>DELETE /service-calls/{serviceCallId}/metadata/{domain}</code>), the result payload schemas adapters return, and the calling domains&#39; handling of <code>data-exchange.call.completed</code>.</p>
+<details class="more rest"><summary>Show more</summary><p><strong>What is built:</strong> the service catalog (<code>GET /services</code>), submitting and reading service calls (<code>/service-calls</code>), metadata on a call (<code>PUT</code>/<code>DELETE /service-calls/{serviceCallId}/metadata/{domain}</code>), the result payload schemas adapters return, and the calling domains&#39; handling of <code>data-exchange.call.completed</code>.</p>
 <p><strong>Not built yet:</strong> the call lifecycle. There is no state machine on ExternalServiceCall, so nothing in the contracts moves a call out of <code>pending</code>, and the four <code>data-exchange.call.*</code> channels are placeholders that a state&#39;s adapter is expected to send. See ExternalServiceCall lifecycle.</p>
 <h3 id="how-the-pattern-works">How the pattern works</h3>
 <p>Three actors collaborate on every external service call:</p>
@@ -178,7 +180,7 @@
 <li>Every call transition emits a domain event in the platform&#39;s CloudEvents format. These events are meant to serve as the record of each data match, which helps a state document the matching that federal rules require (7 CFR § 272.8 for SNAP, 42 CFR § 435.940–435.965 for Medicaid).</li>
 </ol>
 <p>Steps 3–6 describe the planned call lifecycle; today only the submission and the <code>call.completed</code> result event are defined.</p>
-</details></section>
+<button type="button" class="show-less">Show less</button></details></section>
     <!-- domain cards --><div class="link-cards"><a class="link-card" href="../api-reference/data-exchange-services.html"><span class="link-card-name">Resources</span><span class="link-card-about">Services, ServiceCalls.</span></a><a class="link-card" href="../data-dictionaries/data-exchange.html"><span class="link-card-name">Data dictionary</span></a><a class="link-card" href="../docs/blueprint-safety-net-contracts/data-exchange-architecture.html"><span class="link-card-name">Docs</span></a></div><!-- /domain cards -->
     <section id="relationships" class="ctx-panel">
       <h2>Context map</h2>
@@ -235,6 +237,17 @@
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)

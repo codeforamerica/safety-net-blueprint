@@ -134,8 +134,10 @@
     .link-card-name { display: block; font-weight: 800; font-size: 1rem; color: var(--ink); margin-bottom: 0.3rem; }
     .link-card-about { display: block; font-size: var(--text-sm); line-height: 1.5; color: var(--color-base-light); }
     .cards-h { margin: 0 0 0.6rem; font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-base-light); }
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }
   </style>
 </head>
 <body>
@@ -153,7 +155,7 @@
       
       
     <section id="overview" class="ctx-panel"><p>The document management domain is the central store for uploaded files and their metadata across all safety net programs. It manages the receipt, versioning, storage, and records lifecycle of documents submitted as evidence — pay stubs, citizenship certificates, utility bills, lease agreements, and similar verification materials. It is meant to produce events that other parts of the system use to track whether a required document has been received, but it does not determine whether a document is sufficient, accurate, or satisfies any program requirement — those determinations belong to the domains that manage those assessments.</p>
-<details class="more"><summary>More</summary><p><strong>What is built:</strong> uploading a document with its first version, uploading further versions, reading a version&#39;s content, editing a document&#39;s title and date, per-domain metadata, document types (config-seeded and added through the API), and links between documents and subjects. Like every REST resource, these send lifecycle events: <code>document.created</code>, <code>document.updated</code>, <code>document_type.created</code>, <code>document_type.deleted</code> and <code>document_link.created</code>. The <code>document_version.created</code> event is declared, but the reference mock doesn&#39;t send it (see Event catalog).</p>
+<details class="more rest"><summary>Show more</summary><p><strong>What is built:</strong> uploading a document with its first version, uploading further versions, reading a version&#39;s content, editing a document&#39;s title and date, per-domain metadata, document types (config-seeded and added through the API), and links between documents and subjects. Like every REST resource, these send lifecycle events: <code>document.created</code>, <code>document.updated</code>, <code>document_type.created</code>, <code>document_type.deleted</code> and <code>document_link.created</code>. The <code>document_version.created</code> event is declared, but the reference mock doesn&#39;t send it (see Event catalog).</p>
 <p><strong>Not built yet:</strong> the records management lifecycle. There is no <code>document-management-state-machine.yaml</code> (a state machine contract), so nothing moves a document out of <code>active</code>, sets <code>legalHold</code>, computes <code>retentionDeadline</code>, or approves disposition. The other domain events in the event catalog are planned.</p>
 <h3 id="what-happens-during-document-management">What happens during document management</h3>
 <ol>
@@ -166,7 +168,7 @@
 <li>Eligible documents are destroyed according to the disposition decision.</li>
 </ol>
 <p>Steps 1–3 are built. Steps 4–7 are planned.</p>
-</details></section>
+<button type="button" class="show-less">Show less</button></details></section>
     <!-- domain cards --><div class="link-cards"><a class="link-card" href="../api-reference/document-management-documents.html"><span class="link-card-name">Resources</span><span class="link-card-about">Documents, DocumentVersions, DocumentTypes, DocumentLinks.</span></a><a class="link-card" href="../data-dictionaries/document-management.html"><span class="link-card-name">Data dictionary</span></a><a class="link-card" href="../docs/blueprint-safety-net-contracts/document-management-architecture.html"><span class="link-card-name">Docs</span></a></div><!-- /domain cards -->
     <section id="relationships" class="ctx-panel">
       <h2>Context map</h2>
@@ -223,6 +225,17 @@
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)

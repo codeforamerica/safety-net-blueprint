@@ -134,8 +134,10 @@
     .link-card-name { display: block; font-weight: 800; font-size: 1rem; color: var(--ink); margin-bottom: 0.3rem; }
     .link-card-about { display: block; font-size: var(--text-sm); line-height: 1.5; color: var(--color-base-light); }
     .cards-h { margin: 0 0 0.6rem; font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-base-light); }
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }
   </style>
 </head>
 <body>
@@ -155,13 +157,13 @@
     <section id="overview" class="ctx-panel"><p>The Communication domain covers messages an organization sends to the people
 it serves, by email, text message, mail or a portal. Any domain can cause one;
 Communication would react to that domain&#39;s events and handle delivery.</p>
-<details class="more"><summary>More</summary><p>It does not hold the record of conversations: a transcript of who said what,
+<details class="more rest"><summary>Show more</summary><p>It does not hold the record of conversations: a transcript of who said what,
 and when, is in its own separate set of contracts,
 Transcription.</p>
 <p><strong>Not built yet:</strong> the domain has no REST paths, no state machine and no event
 subscriptions. Its one event, <code>communication.notice.sent</code>, is declared as a
 placeholder. Intake&#39;s handling of that event is built.</p>
-</details></section>
+<button type="button" class="show-less">Show less</button></details></section>
     <!-- domain cards --><div class="link-cards"><a class="link-card" href="../docs/blueprint-safety-net-contracts/communication-architecture.html"><span class="link-card-name">Docs</span></a></div><!-- /domain cards -->
     <section id="relationships" class="ctx-panel">
       <h2>Context map</h2>
@@ -204,6 +206,17 @@ placeholder. Intake&#39;s handling of that event is built.</p>
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)

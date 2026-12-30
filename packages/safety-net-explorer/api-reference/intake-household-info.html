@@ -145,8 +145,10 @@
   /* A name keeps its own casing in a section heading, as it's written everywhere else. */
   .op-h .schema-name, .op-h a, .op-h .pill, .op-h .freq { text-transform: none; letter-spacing: normal; }
 
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }
   .schema-name { font: 600 var(--code-sm) var(--font-mono); color: var(--color-secondary); }
   .returns { color: #888; font-weight: 400; }
   .op-returns { font-size: var(--text-sm); color: #555; margin: 0 0 12px; }
@@ -264,6 +266,8 @@ ul.does summary.hidden-steps { display: inline-block; margin: .2rem 0; padding: 
 ul.does summary.hidden-steps::-webkit-details-marker { display: none; }
 ul.does summary.hidden-steps::before { content: '+ '; }
 ul.does details[open] > summary.hidden-steps::before { content: '− '; }
+ul.does details:not([open]) > summary.hidden-steps .when-open,
+ul.does details[open] > summary.hidden-steps .when-shut { display: none; }
 .callpath { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); }
 ul.does a { color: var(--accent); text-decoration: none; }
 ul.does a:hover { text-decoration: underline; }
@@ -323,6 +327,7 @@ ul.does a:hover { text-decoration: underline; }
     </div>
         
         
+        <!-- guides getHousehold --><!-- /guides -->
       </div>
       <aside class="op-side"><div class="try-code code-samples">
     <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
@@ -376,6 +381,7 @@ const response = await intake.getHousehold({
     <div class="body-fields"><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">isSubsidizedHousing</span><span class="ftype">boolean</span></span><span class="fdesc">Whether the household lives in subsidized or public housing.</span></summary><div class="field-more"><div class="fdesc">Affects the SNAP utility standard deduction.</div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">receivedTanfInAnotherState</span><span class="ftype">boolean</span></span><span class="fdesc">Whether the household has received TANF benefits in another state.</span></summary><div class="field-more"><div class="fdesc">Required for multi-state TANF coordination.</div></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">roomers</span><span class="ftype">array[Roomer]</span><span class="fpreview">{ amountPaidForRent, id, mealsIncludedWithRent, +1 }</span></span><span class="fdesc">Non-household members who share the living space and pay rent separately.</span></summary><div class="field-more"><div class="nested"><div class="field"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">id</span><span class="ftype">string · uuid</span><span class="freq">required</span></span><span class="fdesc">Identifier of the member or contact record.</span></div><div class="field"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">amountPaidForRent</span><span class="ftype">number · float</span></span><span class="fdesc">Amount the roomer pays for rent.</span></div><div class="field"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">mealsIncludedWithRent</span><span class="ftype">boolean</span></span><span class="fdesc">Whether meals are included with the roomer's rent payment.</span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">type</span><span class="ftype">enum</span><span class="freq">required</span></span><span class="fdesc">Whether the roomer is a household member counted in another capacity or a non-member contact.</span></summary><div class="field-more"><div class="values-table"><span class="values-label">Values</span><span></span><div class="value-row"><code class="value-chip">member</code><span></span></div><div class="value-row"><code class="value-chip">contact</code><span></span></div></div></div></details></div></div></div></details></div><div class="field"><span class="field-head"><span style="font-family:var(--font-mono);font-size:var(--code-sm);font-weight:600;color:var(--color-base);">utilitiesIncludedInRent</span><span class="ftype">boolean</span></span><span class="fdesc">Whether utility costs are included in the rent payment.</span></div></div>
   </div>
         
+        <!-- guides updateHousehold --><!-- /guides -->
       </div>
       <aside class="op-side"><div class="try-code code-samples">
     <div class="tabs"><button type="button" data-lang="curl" class="on">curl</button><button type="button" data-lang="TypeScript">TypeScript</button><button type="button" class="copy">Copy</button></div>
@@ -411,6 +417,17 @@ const response = await intake.updateHousehold({
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)

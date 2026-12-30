@@ -134,8 +134,10 @@
     .link-card-name { display: block; font-weight: 800; font-size: 1rem; color: var(--ink); margin-bottom: 0.3rem; }
     .link-card-about { display: block; font-size: var(--text-sm); line-height: 1.5; color: var(--color-base-light); }
     .cards-h { margin: 0 0 0.6rem; font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-base-light); }
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: var(--color-secondary); background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }
   </style>
 </head>
 <body>
@@ -153,7 +155,7 @@
       
       
     <section id="overview" class="ctx-panel"><p>The Eligibility domain determines whether each member of a household qualifies for each program they applied for. It evaluates applications at submission and again when caseworker review is complete, calls a state-provided adapter — a component outside the contracts that answers the calls they define — that applies program-specific eligibility rules, and publishes outcomes — expedited flags and Decisions — as events for downstream domains to act on. The domain does not collect application data, manage cases, or issue benefits; Intake collects application data and Case Management manages cases. Issuing benefits is planned for a benefits domain that doesn&#39;t exist yet.</p>
-<details class="more"><summary>More</summary><p>The primary object the domain manages is the <strong>Determination</strong> — a per-application record that tracks the outcome of evaluating each eligible household member for each program applied for. A Determination contains one <strong>Decision</strong> per person-program combination; together, the Decisions represent the complete eligibility picture for the household.</p>
+<details class="more rest"><summary>Show more</summary><p>The primary object the domain manages is the <strong>Determination</strong> — a per-application record that tracks the outcome of evaluating each eligible household member for each program applied for. A Determination contains one <strong>Decision</strong> per person-program combination; together, the Decisions represent the complete eligibility picture for the household.</p>
 <p>Eligibility creates the Determination when an application is submitted (<code>intake.application.submitted</code>). Intake then creates the Decisions, one per member per program in the member&#39;s <code>programsAppliedFor</code>, when it receives <code>eligibility.determination.created</code> — Intake holds who applies for what. Eligibility owns both records and evaluates them, in its state machine. See Decision 16.</p>
 <h3 id="what-happens-during-eligibility-determination">What happens during eligibility determination</h3>
 <p>Eligibility evaluates in response to two triggers: application submission and caseworker review completion. When the Decisions are created, it runs expedited screening for SNAP and, for Medicaid, electronic eligibility checks against federal data sources. For any Decisions that can be reached from that data alone, it is meant to record them right away (not built yet: see step 2 below). The remaining Decisions are evaluated when caseworker review is signaled as complete. When all Decisions are resolved, the Determination is complete.</p>
@@ -172,7 +174,7 @@
 <li>Acting on the adapter&#39;s answers. The state machine doesn&#39;t read what an adapter call returns, and an adapter can&#39;t call back in, so nothing calls <code>flag-expedited</code>, <code>approve</code>, <code>deny</code> or <code>mark-ineligible</code> from an evaluation.</li>
 <li>Sending the adapter what it needs. Eligibility sends only ids (<code>decisionId</code>, <code>determinationId</code>, <code>applicationId</code>, and for final determination the <code>program</code>), while the adapter&#39;s requests require household or member data, electronic check results, or a <code>verificationSummary</code>.</li>
 </ul>
-</details></section>
+<button type="button" class="show-less">Show less</button></details></section>
     <!-- domain cards --><div class="link-cards"><a class="link-card" href="../api-reference/eligibility-determinations.html"><span class="link-card-name">Resources</span><span class="link-card-about">Determinations.</span></a><a class="link-card" href="../data-dictionaries/eligibility.html"><span class="link-card-name">Data dictionary</span></a><a class="link-card" href="../docs/blueprint-safety-net-contracts/eligibility-architecture.html"><span class="link-card-name">Docs</span></a></div><!-- /domain cards -->
     <section id="relationships" class="ctx-panel">
       <h2>Context map</h2>
@@ -239,6 +241,17 @@
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
