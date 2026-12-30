@@ -99,12 +99,20 @@ function speakersOf(docs) {
   return [];
 }
 
-/** The transcription services the contracts' registry lists, by name, with what each is. */
+/** The `label` the set's annotations give a key in one of their sections, if any does. */
+const labelOf = (docs, section, key) => docs.filter((doc) => doc.type === 'annotations')
+  .map((doc) => doc.content?.[section]?.[key]?.label).find(Boolean);
+
+/**
+ * The transcription services the contracts' registry lists, by name, with
+ * what people call each: its annotation's `label` (registry:
+ * `transcription-services.{name}`), when there is one.
+ */
 function transcriptionServices(docs) {
   // The package's registry and any a set adds, which combine.
   return docs.filter((doc) => doc.type === 'registry' && doc.content?.type === 'transcription-services')
     .flatMap((registry) => Object.entries(registry.content?.entries ?? {}))
-    .map(([name, entry]) => ({ name, description: String(entry?.description ?? '').trim() }));
+    .map(([name]) => ({ name, label: labelOf(docs, 'registry', `transcription-services.${name}`) }));
 }
 
 /** The profiles the set's profile catalog lists. */
@@ -140,14 +148,12 @@ function defaultProfiles(docs) {
  * demo.
  */
 function conversationLabels(docs) {
-  const annotations = docs.filter((doc) => doc.type === 'annotations');
-  const label = (section, key) => annotations.map((doc) => doc.content?.[section]?.[key]?.label).find(Boolean);
   const actions = (object) => Object.fromEntries((machineOf(docs, object)?.actions ?? [])
-    .map(({ id }) => [id, label('operations', `${object.toLowerCase()}.${id}`)]).filter(([, said]) => said));
+    .map(({ id }) => [id, labelOf(docs, 'operations', `${object.toLowerCase()}.${id}`)]).filter(([, said]) => said));
   return {
     session: actions('Session'),
     transcript: actions('Transcript'),
-    speakers: Object.fromEntries(speakersOf(docs).map((value) => [value, label('schema', `transcriptEntry.speaker.${value}`)]).filter(([, said]) => said)),
+    speakers: Object.fromEntries(speakersOf(docs).map((value) => [value, labelOf(docs, 'schema', `transcriptEntry.speaker.${value}`)]).filter(([, said]) => said)),
   };
 }
 

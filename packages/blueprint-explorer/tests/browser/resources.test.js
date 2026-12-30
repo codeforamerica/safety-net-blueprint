@@ -368,7 +368,7 @@ test("a registry's entries are a row each, with the first sentence of what it is
   await page.close();
 });
 
-test('an opened call shows all of its description, with no More', async () => {
+test('an opened call shows all of its description, with no Show more', async () => {
   let checked = 0;
   for (const path of [SESSIONS, TRANSCRIPTS]) {
     const page = await openPage(path);
@@ -376,7 +376,7 @@ test('an opened call shows all of its description, with no More', async () => {
     for (let i = 0; i < await cards.count(); i++) {
       const card = cards.nth(i);
       await card.locator(':scope > details > summary').click();
-      assert.equal(await card.locator('.op-desc details.more').count(), 0, `${path}: call ${i + 1} has no More`);
+      assert.equal(await card.locator('.op-desc details.more').count(), 0, `${path}: call ${i + 1} has no Show more`);
     }
     // A description of more than one paragraph shows its last paragraph too, once the call is open.
     for (const op of operations.values()) {

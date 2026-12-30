@@ -19,13 +19,13 @@ info:
       description: Keeps track of the connection, and calls its adapter to start, pause and stop. It runs in the browser; in this demo, the mock runs it.
     - id: adapter
       name: Adapter
-      description: The session's adapter for the transcription service, in the staff member's browser. It sends the audio to the service and publishes what happens as the session's events. This scenario plays its part; a stub takes the session's calls to it.
+      description: The session's adapter for the transcription service, in the staff member's browser. It sends the audio to the service and publishes what happens as the session's events. This guide plays its part; a stub takes the session's calls to it.
     - id: transcript
       name: Transcript
       description: Keeps the transcript and its rules, on the server. In this demo, the mock runs it.
     - id: credentialService
       name: Credential service
-      description: The credential service, on the state's server, which holds the service's secret and gives the adapter a short-lived credential. In this demo, the mock stands in for it with stubs.
+      description: The credential service, on your server, which holds the service's secret and gives the adapter a short-lived credential. In this demo, the mock stands in for it with stubs.
     - id: supervisor
       name: Supervisor
       description: Someone else with access to the transcript.
@@ -75,10 +75,10 @@ workflows:
         description: |
           Create a session
 
-          - It says what to start a transcript with: the profile, the model, the client and when the conversation began. No transcript exists yet.
+          - It says what to start a transcript with: the profile, the model, the app making the call (`client`) and when the conversation began. No transcript exists yet.
           - The profile, `whisper`, is the framework's: Whisper, which a state runs itself. A transcript under it closes after 30 minutes with nothing added; here nothing waits that long.
           - The session begins in `created`.
-          - The staff member is already signed in. Signing in is outside this scenario.
+          - The staff member is already signed in. This guide doesn't cover signing in.
         operationId: $sourceDescriptions.sessions.createSession
         parameters:
           - reference: $components.parameters.caller
@@ -101,7 +101,7 @@ workflows:
         description: |
           Takes the session's call to start streaming
 
-          - The session calls its adapter to start. This scenario plays the adapter, so a stub takes the call, and the adapter's work follows in the steps below.
+          - The session calls its adapter to start. This guide plays the adapter, so a stub takes the call, and the adapter's work follows in the steps below.
         operationId: $sourceDescriptions.mock.registerHttpStub
         requestBody:
           payload:
@@ -468,7 +468,7 @@ workflows:
         description: |
           Start and connect, as in the main path
 
-          - Runs the main path's first workflow, on a new session.
+          - Runs the main path's first section, on a new session.
         workflowId: startAndConnect
         outputs:
           sessionId: $outputs.sessionId
@@ -601,7 +601,7 @@ workflows:
         description: |
           Start and connect, as in the main path
 
-          - Runs the main path's first workflow, on a new session.
+          - Runs the main path's first section, on a new session.
         workflowId: startAndConnect
         outputs:
           sessionId: $outputs.sessionId
@@ -665,7 +665,7 @@ workflows:
         description: |
           Start and connect, as in the main path
 
-          - Runs the main path's first workflow, on a new session.
+          - Runs the main path's first section, on a new session.
         workflowId: startAndConnect
         outputs:
           sessionId: $outputs.sessionId
@@ -773,7 +773,7 @@ workflows:
         description: |
           Start and connect, as in the main path
 
-          - Runs the main path's first workflow, on a new session.
+          - Runs the main path's first section, on a new session.
         workflowId: startAndConnect
         outputs:
           sessionId: $outputs.sessionId
@@ -866,7 +866,7 @@ workflows:
         description: |
           Start and connect, as in the main path
 
-          - Runs the main path's first workflow, on a new session.
+          - Runs the main path's first section, on a new session.
         workflowId: startAndConnect
         outputs:
           sessionId: $outputs.sessionId

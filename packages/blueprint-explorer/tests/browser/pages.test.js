@@ -73,7 +73,7 @@ test('a site with no featured links shows only the domain cards, with no heading
   assert.equal(await home.locator('main .link-card').count(), domains.length, 'only the domain cards');
 });
 
-test("an overview shows its first paragraph, and More opens the rest in place", async () => {
+test("an overview shows its first paragraph, Show more opens the rest in place, and Show less folds it again", async () => {
   let checked = 0;
   for (const domain of domains) {
     const page = await site.open(domain.overview);
@@ -84,10 +84,18 @@ test("an overview shows its first paragraph, and More opens the rest in place", 
     assert.equal(await more.evaluate((details) => details.open), false, `${domain.name}: the rest starts folded`);
     const rest = more.locator(':scope > :not(summary)').first();
     assert.equal(await rest.isVisible(), false, `${domain.name}: the rest doesn't show`);
-    await more.locator(':scope > summary').click();
-    assert.equal(await rest.isVisible(), true, `${domain.name}: More shows the rest`);
-    assert.equal(await more.locator(':scope > summary').isVisible(), false, `${domain.name}: and More goes, so it reads straight through`);
+    const summary = more.locator(':scope > summary');
+    assert.equal((await summary.innerText()).trim(), 'Show more', `${domain.name}: it says Show more`);
+    await summary.click();
+    assert.equal(await rest.isVisible(), true, `${domain.name}: Show more shows the rest`);
+    assert.equal(await summary.isVisible(), false, `${domain.name}: and Show more goes, so it reads straight through`);
     assert.equal(page.url(), domain.overview, `${domain.name}: on the same page, not Docs`);
+    const less = more.getByRole('button', { name: 'Show less', exact: true });
+    assert.equal(await less.isVisible(), true, `${domain.name}: Show less is at the end`);
+    await less.click();
+    assert.equal(await rest.isVisible(), false, `${domain.name}: Show less folds the rest again`);
+    assert.equal(await summary.isVisible(), true, `${domain.name}: and Show more is back`);
+    assert.equal(await summary.evaluate((node) => node === document.activeElement), true, `${domain.name}: with the reader on it`);
     await page.close();
   }
   assert.ok(checked > 0, 'some overview has more to read');

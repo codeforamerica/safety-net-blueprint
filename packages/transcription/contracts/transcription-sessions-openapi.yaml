@@ -183,7 +183,7 @@ components:
           description: When the conversation began, by the client's clock, for a new transcript.
         consentGiven:
           const: true
-          description: Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+          description: Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
         # What a new transcript records: the transcript's own fields, so a
         # contract set's subject types, overlaid there, apply here too.
         subjectType:

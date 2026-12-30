@@ -1347,10 +1347,13 @@ const flattened = (schema, doc) => {
   return { schema: merged, folded };
 };
 
-/** A link to the whole file, where it's in a repository. */
+/**
+ * A link to the whole file, where it's in a repository, by its file name: the
+ * path the set keys it by is the build's, not the repository's.
+ */
 const openLink = (path) => {
-  if (!pageConfig.sourceLinks[path]) return el('span', path, 'whole');
-  const link = el('a', `open ${path}`, 'whole');
+  if (!pageConfig.sourceLinks[path]) return el('span', fileNameOf(path), 'whole');
+  const link = el('a', `open ${fileNameOf(path)}`, 'whole');
   link.href = pageConfig.sourceLinks[path];
   link.target = '_blank';
   link.rel = 'noopener noreferrer';

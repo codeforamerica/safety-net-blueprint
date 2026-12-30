@@ -39,13 +39,13 @@ components:
           payload:
             specversion: '1.0'
             id: 00000000-0000-4000-8000-000000000002
-            source: /decision-support
+            source: /tickets
             type: platform.timer.cancelled
             subject: 00000000-0000-4000-8000-000000000001
             time: '2024-01-01T00:00:00Z'
             datacontenttype: application/json
             data:
-              timerId: decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001
+              timerId: tickets.response_due.00000000-0000-4000-8000-000000000001
     TimerRequestedMessage:
       name: platform.timer.requested
       summary: >-
@@ -54,20 +54,20 @@ components:
         $ref: '#/components/schemas/TimerRequestedEvent'
       examples:
         - name: Example
-          summary: Asks for decision-support.suggestion.suggestion_expiry to be sent about a suggestion when it expires.
+          summary: Asks for tickets.ticket.response_due to be sent about a ticket when its response is due.
           payload:
             specversion: '1.0'
             id: 00000000-0000-4000-8000-000000000000
-            source: /decision-support
+            source: /tickets
             type: platform.timer.requested
             subject: 00000000-0000-4000-8000-000000000001
             time: '2024-01-01T00:00:00Z'
             datacontenttype: application/json
             data:
-              timerId: decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001
+              timerId: tickets.response_due.00000000-0000-4000-8000-000000000001
               fireAt: '2024-01-02T00:00:00Z'
               callback:
-                event: decision-support.suggestion.suggestion_expiry
+                event: tickets.ticket.response_due
                 data: {}
   schemas:
     TimerCancelledEvent:

@@ -59,8 +59,8 @@ export const NOTICES = {
     },
     {
       what: 'A line can change while it\'s still being heard',
-      when: 'While someone is talking, the newest line is grey: the service is still working out what was said, and its words can change until the line is finished.',
-      how: 'Say a long sentence slowly, and watch the grey line as you go.',
+      when: 'While someone is talking, the newest line is gray: the service is still working out what was said, and its words can change until the line is finished.',
+      how: 'Say a long sentence slowly, and watch the gray line as you go.',
     },
     {
       what: 'Off the record, nothing is heard or kept',
@@ -328,11 +328,8 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
     }
   };
 
-  /** A service's name, from its registry description up to the first comma or full stop: Amazon Transcribe streaming. */
-  const serviceName = (name) => {
-    const description = services.find((service) => service.name === name)?.description ?? '';
-    return description.split(/[,.](?:\s|$)/)[0].trim() || stateName(name);
-  };
+  /** What people call a service, from the set's annotations, or its id in words. */
+  const serviceName = (name) => services.find((service) => service.name === name)?.label ?? stateName(name);
 
   /**
    * The profile the conversation runs under: its service, its languages and

@@ -790,7 +790,7 @@ function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map()
   const relBadge = (() => {
     if (!rel) return '';
     if (rel.type === 'state-machine-action' && rel.resource) {
-      return `<span class="tag" title="Runs the ${esc(rel.resource)} state machine's ${esc(rel.id)} action: what it does is below.">action</span>`;
+      return `<span class="tag" title="One of the record's actions: what it does is below.">action</span>`;
     }
     if (rel.type === 'ruleset') return `<a class="tag" href="${esc(rulesDocsHref(rel.domain, rel.id))}">rules: ${esc(rel.id)}</a>`;
     if (rel.type === 'external') {

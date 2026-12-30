@@ -80,7 +80,7 @@ const publishedBy = (type) => {
   const sender = senderOf(type);
   if (sender?.kind === 'timer') return sender.label;
   if (sender) return labeled(sender.kind, link(sender.href, sender.label)) + tryThere;
-  if (type.startsWith('platform.timer.')) return 'A state machine, to start or cancel a timer';
+  if (type.startsWith('platform.timer.')) return 'A service, to start or cancel a timer';
   return null;
 };
 /** The machines subscribed to an event; a timer request or cancellation, the timer service. */

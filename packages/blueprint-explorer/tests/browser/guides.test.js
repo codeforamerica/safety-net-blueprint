@@ -287,11 +287,11 @@ test("a guide's title shows once, and it has no menu of its own", async () => {
   }
 });
 
-test('a section says all of what happens in it, with no More to open', async () => {
+test('a section says all of what happens in it, with no Show more to open', async () => {
   for (const href of guides) {
     const page = await openGuide(href);
     assert.equal(await page.locator('#stage .wfsec > .lede details, #stage .wfsec > details.more').count(), 0, `${href}: no folded description`);
-    assert.equal(await page.locator('#stage .wfsec').getByText('More', { exact: true }).count(), 0, `${href}: no More`);
+    assert.equal(await page.locator('#stage .wfsec').getByText('Show more', { exact: true }).count(), 0, `${href}: no Show more`);
     await page.close();
   }
 });

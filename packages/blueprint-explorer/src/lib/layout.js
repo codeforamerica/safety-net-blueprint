@@ -266,6 +266,17 @@ export function twoColumnPage({
         if (ch) ch.textContent = d.open ? '\u25BC' : '\u25B6';
       });
     });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
+    });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
     document.querySelectorAll('[data-expand-id]').forEach(btn => {
@@ -431,21 +442,24 @@ const FONTS_STYLE = 'code, pre, kbd, samp { font-family: var(--font-mono); } but
  * two-column page of the same kind of content passes it as extraStyle.
  */
 /**
- * "More", which opens the rest of a description in place, wherever one is cut
- * short. Once open, More goes, so the description reads straight through.
+ * "Show more", which opens the rest of a description in place, wherever one
+ * is cut short. Once open, Show more goes, so the description reads straight
+ * through, and Show less at its end folds it again (the page's script).
  * Other small folds that close again, such as a call's steps, share the look.
  */
 export const MORE_STYLE = `
-  details.more > summary { list-style: none; cursor: pointer; font-size: var(--text-xs); color: ${COLORS.midBlue}; background: none !important; }
+  details.more > summary, details.more button.show-less { list-style: none; cursor: pointer; font-size: var(--text-xs); color: ${COLORS.midBlue}; background: none !important; }
   details.more[open] > summary { margin-bottom: 4px; }
-  details.more.rest[open] > summary { display: none; }`;
+  details.more.rest[open] > summary { display: none; }
+  details.more button.show-less { display: block; padding: 0; border: 0; font-family: inherit; }`;
 
 /**
- * The rest of a description, behind More (MORE_STYLE).
+ * The rest of a description, behind Show more, with Show less at its end
+ * (MORE_STYLE).
  *
  * @param {string} html - What follows the first paragraph, as HTML
  */
-export const moreHtml = (html) => `<details class="more rest"><summary>More</summary>${html}</details>`;
+export const moreHtml = (html) => `<details class="more rest"><summary>Show more</summary>${html}<button type="button" class="show-less">Show less</button></details>`;
 
 export const CONTENT_STYLE = `
     a { color: var(--accent); text-decoration: none; }
