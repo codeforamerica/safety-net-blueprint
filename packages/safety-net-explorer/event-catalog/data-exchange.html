@@ -159,6 +159,8 @@
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
@@ -196,7 +198,7 @@
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -219,9 +221,9 @@
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">external service call</div>
-    <a href="#event-data-exchange.external_service_call.created" class="nav-link nav-op" title="A ExternalServiceCall was created. Carries the record as created.">
+    <a href="#event-data-exchange.external_service_call.created" class="nav-link nav-op" title="External service call created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-data-exchange.external_service_call.deleted" class="nav-link nav-op" title="A ExternalServiceCall was deleted. The subject is the record's id.">
+    </a><a href="#event-data-exchange.external_service_call.deleted" class="nav-link nav-op" title="External service call deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
     </a>
   </div></div><!-- /page menu --></div><!-- /site menu -->
@@ -244,7 +246,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span style="color:#999;font-size:var(--text-xs);">none</span></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/eligibility-determinations.html#event-data-exchange.call.completed">Eligibility › Decision</a><br><span class="who-kind">Received by:</span> <a href="../api-reference/intake-applications.html#event-data-exchange.call.completed">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/eligibility-determinations.html#event-data-exchange.call.completed">Eligibility › Decision</a><br><a href="../api-reference/intake-applications.html#event-data-exchange.call.completed">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/safety-net-contracts/src/domains/data-exchange/data-exchange-asyncapi.yaml">packages/@codeforamerica/blueprint-safety-net-contracts/domains/data-exchange/data-exchange-asyncapi.yaml</a></div>
       </div>
       <aside class="op-side"></aside>
@@ -313,7 +315,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">data-exchange.external_service_call.created</code>
-        <span class="op-name">A ExternalServiceCall was created. Carries the record as created.</span>
+        <span class="op-name">External service call created. Carries the record as created.</span>
       </span>
       <a href="#event-data-exchange.external_service_call.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -341,7 +343,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">data-exchange.external_service_call.deleted</code>
-        <span class="op-name">A ExternalServiceCall was deleted. The subject is the record's id.</span>
+        <span class="op-name">External service call deleted. The subject is its id.</span>
       </span>
       <a href="#event-data-exchange.external_service_call.deleted" class="permalink" title="Link to this event">#</a>
     </summary>

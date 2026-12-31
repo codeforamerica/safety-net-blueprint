@@ -119,13 +119,22 @@
   .prose pre code { background: none; padding: 0; }
   .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
   .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
   .prose img { max-width: 100%; }
   .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
 
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -159,7 +168,7 @@ every CFR section (<code>https://www.ecfr.gov/current/title-7/section-273.2</cod
 </ul>
 <h2 id="considered-options">Considered Options</h2>
 <ul>
-<li><strong>(A)</strong> Display string only (original approach) — simple; tooling must parse the string to link.</li>
+<li><strong>(A)</strong> Display string only — simple; tooling must parse the string to link.</li>
 <li><strong>(B)</strong> ✓ Add optional <code>citationUrl</code> alongside the <code>citation</code> display string — additive, zero
 breaking change, enables tooling to link directly to eCFR without parsing.</li>
 <li><strong>(C)</strong> Replace <code>citation</code> with a structured object <code>{ display, url }</code> — cleaner structurally

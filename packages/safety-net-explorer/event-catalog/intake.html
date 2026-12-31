@@ -159,6 +159,8 @@
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
@@ -196,7 +198,7 @@
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -208,11 +210,11 @@
       <div id="sidebar-nav">
         <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Case Management</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_case_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/case-management-cases.html">Cases</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/case-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/case-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Client Management</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_client_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/client-management-persons.html">Persons</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/client-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/client-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Communication</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_communication.html">Overview</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/communication-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Data Exchange</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_data_exchange.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/data-exchange-services.html">Services</a><a class="nav-link nav-sub-item" href="../api-reference/data-exchange-servicecalls.html">ServiceCalls</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/data-exchange.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/data-exchange-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/document-management-documents.html">Documents</a><a class="nav-link nav-sub-item" href="../api-reference/document-management-documentversions.html">DocumentVersions</a><a class="nav-link nav-sub-item" href="../api-reference/document-management-documenttypes.html">DocumentTypes</a><a class="nav-link nav-sub-item" href="../api-reference/document-management-documentlinks.html">DocumentLinks</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/document-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/document-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/eligibility-determinations.html">Determinations</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/eligibility.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/eligibility-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Identity Access</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_identity_access.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/identity-access-users.html">Users</a><a class="nav-link nav-sub-item" href="../api-reference/identity-access-token.html">Token</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/identity-access.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/identity-access-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../api-reference/intake-members.html">Members</a><a class="nav-link nav-sub-item" href="../api-reference/intake-household-info.html">Household Info</a><a class="nav-link nav-sub-item" href="../api-reference/intake-tax-filers.html">Tax Filers</a><a class="nav-link nav-sub-item" href="../api-reference/intake-health-plans.html">Health Plans</a><a class="nav-link nav-sub-item" href="../api-reference/intake-health-enrollments.html">Health Enrollments</a><a class="nav-link nav-sub-item" href="../api-reference/intake-child-support.html">Child Support</a><a class="nav-link nav-sub-item" href="../api-reference/intake-contacts.html">Contacts</a><a class="nav-link nav-sub-item" href="../api-reference/intake-organizations.html">Organizations</a><a class="nav-link nav-sub-item" href="../api-reference/intake-person-relationships.html">Person Relationships</a><a class="nav-link nav-sub-item" href="../api-reference/intake-authorized-representatives.html">Authorized Representatives</a><a class="nav-link nav-sub-item" href="../api-reference/intake-signatures.html">Signatures</a><a class="nav-link nav-sub-item" href="../api-reference/intake-sponsors.html">Sponsors</a><a class="nav-link nav-sub-item" href="../api-reference/intake-jobs.html">Jobs</a><a class="nav-link nav-sub-item" href="../api-reference/intake-income.html">Income</a><a class="nav-link nav-sub-item" href="../api-reference/intake-assets.html">Assets</a><a class="nav-link nav-sub-item" href="../api-reference/intake-asset-disposals.html">Asset Disposals</a><a class="nav-link nav-sub-item" href="../api-reference/intake-expenses.html">Expenses</a><a class="nav-link nav-sub-item" href="../api-reference/intake-disability-benefits.html">Disability Benefits</a><a class="nav-link nav-sub-item" href="../api-reference/intake-deductions.html">Deductions</a><a class="nav-link nav-sub-item" href="../api-reference/intake-verifications.html">Verifications</a><a class="nav-link nav-sub-item" href="../api-reference/intake-interviews.html">Interviews</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review-progress.html">Review Progress</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/intake.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/intake-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Scheduling</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_scheduling.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/scheduling-appointments.html">Appointments</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/scheduling.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/scheduling-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Workflow</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_workflow.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/workflow-queues.html">Queues</a><a class="nav-link nav-sub-item" href="../api-reference/workflow-tasks.html">Tasks</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/workflow.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/workflow-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../api-reference/platform-search.html">Search</a><a class="nav-link nav-sub-item" href="../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/patterns/README.html">Patterns</a><a class="nav-link nav-group-item" href="../docs/blueprint-safety-net-contracts/search-architecture.html">Blueprint Safety Net Contracts</a></details></div><div class="nav-apart"><!-- page menu --><div class="page-nav"><div class="nav-section">
     <div class="nav-section-label">application member</div>
-    <a href="#event-intake.application_member.created" class="nav-link nav-op" title="A ApplicationMember was created. Carries the record as created.">
+    <a href="#event-intake.application_member.created" class="nav-link nav-op" title="Application member created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.application_member.deleted" class="nav-link nav-op" title="A ApplicationMember was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.application_member.deleted" class="nav-link nav-op" title="Application member deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.application_member.updated" class="nav-link nav-op" title="A ApplicationMember was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.application_member.updated" class="nav-link nav-op" title="Application member changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
@@ -221,9 +223,9 @@
       <span class="nav-op-path">approval_needed</span>
     </a><a href="#event-intake.application.closed" class="nav-link nav-op" title="Signals intake is complete; triggers case creation.">
       <span class="nav-op-path">closed</span>
-    </a><a href="#event-intake.application.created" class="nav-link nav-op" title="A Application was created. Carries the record as created.">
+    </a><a href="#event-intake.application.created" class="nav-link nav-op" title="Application created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.application.deleted" class="nav-link nav-op" title="A Application was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.application.deleted" class="nav-link nav-op" title="Application deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
     </a><a href="#event-intake.application.determination_rejected" class="nav-link nav-op" title="Signals the determination was rejected; workflow returns the caseworker task to in_progress.">
       <span class="nav-op-path">determination_rejected</span>
@@ -233,153 +235,153 @@
       <span class="nav-op-path">review_completed</span>
     </a><a href="#event-intake.application.submitted" class="nav-link nav-op" title="Starts the regulatory clock; triggers caseworker task creation, confirmation notice, and person matching.">
       <span class="nav-op-path">submitted</span>
-    </a><a href="#event-intake.application.updated" class="nav-link nav-op" title="A Application was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.application.updated" class="nav-link nav-op" title="Application changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a><a href="#event-intake.application.withdrawn" class="nav-link nav-op" title="Triggers open task cancellation and withdrawal notice.">
       <span class="nav-op-path">withdrawn</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">asset disposal</div>
-    <a href="#event-intake.asset_disposal.created" class="nav-link nav-op" title="A AssetDisposal was created. Carries the record as created.">
+    <a href="#event-intake.asset_disposal.created" class="nav-link nav-op" title="Asset disposal created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.asset_disposal.deleted" class="nav-link nav-op" title="A AssetDisposal was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.asset_disposal.deleted" class="nav-link nav-op" title="Asset disposal deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.asset_disposal.updated" class="nav-link nav-op" title="A AssetDisposal was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.asset_disposal.updated" class="nav-link nav-op" title="Asset disposal changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">asset</div>
-    <a href="#event-intake.asset.created" class="nav-link nav-op" title="A Asset was created. Carries the record as created.">
+    <a href="#event-intake.asset.created" class="nav-link nav-op" title="Asset created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.asset.deleted" class="nav-link nav-op" title="A Asset was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.asset.deleted" class="nav-link nav-op" title="Asset deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.asset.updated" class="nav-link nav-op" title="A Asset was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.asset.updated" class="nav-link nav-op" title="Asset changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">authorized representative</div>
-    <a href="#event-intake.authorized_representative.created" class="nav-link nav-op" title="A AuthorizedRepresentative was created. Carries the record as created.">
+    <a href="#event-intake.authorized_representative.created" class="nav-link nav-op" title="Authorized representative created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.authorized_representative.deleted" class="nav-link nav-op" title="A AuthorizedRepresentative was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.authorized_representative.deleted" class="nav-link nav-op" title="Authorized representative deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.authorized_representative.updated" class="nav-link nav-op" title="A AuthorizedRepresentative was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.authorized_representative.updated" class="nav-link nav-op" title="Authorized representative changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">contact</div>
-    <a href="#event-intake.contact.created" class="nav-link nav-op" title="A Contact was created. Carries the record as created.">
+    <a href="#event-intake.contact.created" class="nav-link nav-op" title="Contact created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.contact.deleted" class="nav-link nav-op" title="A Contact was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.contact.deleted" class="nav-link nav-op" title="Contact deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.contact.updated" class="nav-link nav-op" title="A Contact was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.contact.updated" class="nav-link nav-op" title="Contact changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">deduction</div>
-    <a href="#event-intake.deduction.created" class="nav-link nav-op" title="A Deduction was created. Carries the record as created.">
+    <a href="#event-intake.deduction.created" class="nav-link nav-op" title="Deduction created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.deduction.deleted" class="nav-link nav-op" title="A Deduction was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.deduction.deleted" class="nav-link nav-op" title="Deduction deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.deduction.updated" class="nav-link nav-op" title="A Deduction was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.deduction.updated" class="nav-link nav-op" title="Deduction changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">disability benefit</div>
-    <a href="#event-intake.disability_benefit.created" class="nav-link nav-op" title="A DisabilityBenefit was created. Carries the record as created.">
+    <a href="#event-intake.disability_benefit.created" class="nav-link nav-op" title="Disability benefit created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.disability_benefit.deleted" class="nav-link nav-op" title="A DisabilityBenefit was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.disability_benefit.deleted" class="nav-link nav-op" title="Disability benefit deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.disability_benefit.updated" class="nav-link nav-op" title="A DisabilityBenefit was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.disability_benefit.updated" class="nav-link nav-op" title="Disability benefit changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">expense</div>
-    <a href="#event-intake.expense.created" class="nav-link nav-op" title="A Expense was created. Carries the record as created.">
+    <a href="#event-intake.expense.created" class="nav-link nav-op" title="Expense created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.expense.deleted" class="nav-link nav-op" title="A Expense was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.expense.deleted" class="nav-link nav-op" title="Expense deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.expense.updated" class="nav-link nav-op" title="A Expense was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.expense.updated" class="nav-link nav-op" title="Expense changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">health enrollment</div>
-    <a href="#event-intake.health_enrollment.created" class="nav-link nav-op" title="A HealthEnrollment was created. Carries the record as created.">
+    <a href="#event-intake.health_enrollment.created" class="nav-link nav-op" title="Health enrollment created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.health_enrollment.deleted" class="nav-link nav-op" title="A HealthEnrollment was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.health_enrollment.deleted" class="nav-link nav-op" title="Health enrollment deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.health_enrollment.updated" class="nav-link nav-op" title="A HealthEnrollment was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.health_enrollment.updated" class="nav-link nav-op" title="Health enrollment changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">health plan</div>
-    <a href="#event-intake.health_plan.created" class="nav-link nav-op" title="A HealthPlan was created. Carries the record as created.">
+    <a href="#event-intake.health_plan.created" class="nav-link nav-op" title="Health plan created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.health_plan.deleted" class="nav-link nav-op" title="A HealthPlan was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.health_plan.deleted" class="nav-link nav-op" title="Health plan deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.health_plan.updated" class="nav-link nav-op" title="A HealthPlan was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.health_plan.updated" class="nav-link nav-op" title="Health plan changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">income</div>
-    <a href="#event-intake.income.created" class="nav-link nav-op" title="A Income was created. Carries the record as created.">
+    <a href="#event-intake.income.created" class="nav-link nav-op" title="Income created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.income.deleted" class="nav-link nav-op" title="A Income was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.income.deleted" class="nav-link nav-op" title="Income deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.income.updated" class="nav-link nav-op" title="A Income was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.income.updated" class="nav-link nav-op" title="Income changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">job</div>
-    <a href="#event-intake.job.created" class="nav-link nav-op" title="A Job was created. Carries the record as created.">
+    <a href="#event-intake.job.created" class="nav-link nav-op" title="Job created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.job.deleted" class="nav-link nav-op" title="A Job was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.job.deleted" class="nav-link nav-op" title="Job deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.job.updated" class="nav-link nav-op" title="A Job was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.job.updated" class="nav-link nav-op" title="Job changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">organization</div>
-    <a href="#event-intake.organization.created" class="nav-link nav-op" title="A Organization was created. Carries the record as created.">
+    <a href="#event-intake.organization.created" class="nav-link nav-op" title="Organization created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.organization.deleted" class="nav-link nav-op" title="A Organization was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.organization.deleted" class="nav-link nav-op" title="Organization deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.organization.updated" class="nav-link nav-op" title="A Organization was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.organization.updated" class="nav-link nav-op" title="Organization changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">person relationship</div>
-    <a href="#event-intake.person_relationship.created" class="nav-link nav-op" title="A PersonRelationship was created. Carries the record as created.">
+    <a href="#event-intake.person_relationship.created" class="nav-link nav-op" title="Person relationship created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.person_relationship.deleted" class="nav-link nav-op" title="A PersonRelationship was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.person_relationship.deleted" class="nav-link nav-op" title="Person relationship deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.person_relationship.updated" class="nav-link nav-op" title="A PersonRelationship was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.person_relationship.updated" class="nav-link nav-op" title="Person relationship changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">signature</div>
-    <a href="#event-intake.signature.created" class="nav-link nav-op" title="A Signature was created. Carries the record as created.">
+    <a href="#event-intake.signature.created" class="nav-link nav-op" title="Signature created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.signature.deleted" class="nav-link nav-op" title="A Signature was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.signature.deleted" class="nav-link nav-op" title="Signature deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.signature.updated" class="nav-link nav-op" title="A Signature was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.signature.updated" class="nav-link nav-op" title="Signature changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">sponsor</div>
-    <a href="#event-intake.sponsor.created" class="nav-link nav-op" title="A Sponsor was created. Carries the record as created.">
+    <a href="#event-intake.sponsor.created" class="nav-link nav-op" title="Sponsor created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.sponsor.deleted" class="nav-link nav-op" title="A Sponsor was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.sponsor.deleted" class="nav-link nav-op" title="Sponsor deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.sponsor.updated" class="nav-link nav-op" title="A Sponsor was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.sponsor.updated" class="nav-link nav-op" title="Sponsor changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">tax filer</div>
-    <a href="#event-intake.tax_filer.created" class="nav-link nav-op" title="A TaxFiler was created. Carries the record as created.">
+    <a href="#event-intake.tax_filer.created" class="nav-link nav-op" title="Tax filer created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.tax_filer.deleted" class="nav-link nav-op" title="A TaxFiler was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.tax_filer.deleted" class="nav-link nav-op" title="Tax filer deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
-    </a><a href="#event-intake.tax_filer.updated" class="nav-link nav-op" title="A TaxFiler was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.tax_filer.updated" class="nav-link nav-op" title="Tax filer changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
@@ -388,15 +390,15 @@
       <span class="nav-op-path">accepted</span>
     </a><a href="#event-intake.verification.cannot_verify" class="nav-link nav-op" title="Signals all available verification methods are exhausted.">
       <span class="nav-op-path">cannot_verify</span>
-    </a><a href="#event-intake.verification.created" class="nav-link nav-op" title="A Verification was created. Carries the record as created.">
+    </a><a href="#event-intake.verification.created" class="nav-link nav-op" title="Verification created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-intake.verification.deleted" class="nav-link nav-op" title="A Verification was deleted. The subject is the record's id.">
+    </a><a href="#event-intake.verification.deleted" class="nav-link nav-op" title="Verification deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
     </a><a href="#event-intake.verification.inconclusive" class="nav-link nav-op" title="Triggers document fallback creation via intake rule subscription.">
       <span class="nav-op-path">inconclusive</span>
     </a><a href="#event-intake.verification.satisfied" class="nav-link nav-op" title="Signals the obligation is fulfilled.">
       <span class="nav-op-path">satisfied</span>
-    </a><a href="#event-intake.verification.updated" class="nav-link nav-op" title="A Verification was changed. Carries each changed field, before and after.">
+    </a><a href="#event-intake.verification.updated" class="nav-link nav-op" title="Verification changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a><a href="#event-intake.verification.waived" class="nav-link nav-op" title="Signals the obligation is resolved without evidence.">
       <span class="nav-op-path">waived</span>
@@ -414,14 +416,14 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.application_member.created</code>
-        <span class="op-name">A ApplicationMember was created. Carries the record as created.</span>
+        <span class="op-name">Application member created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.application_member.created" class="permalink" title="Link to this event">#</a>
     </summary>
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake-members.html#op-post-applications-applicationId-members">Intake › POST /applications/{applicationId}/members</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/intake-applications.html#event-intake.application_member.created">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/intake-applications.html#event-intake.application_member.created">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -450,7 +452,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.application_member.deleted</code>
-        <span class="op-name">A ApplicationMember was deleted. The subject is the record's id.</span>
+        <span class="op-name">Application member deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.application_member.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -478,7 +480,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.application_member.updated</code>
-        <span class="op-name">A ApplicationMember was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Application member changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.application_member.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -515,7 +517,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/intake-applications.html#op-post-applications-applicationId-submit-for-approval">Intake › Application › submit-for-approval</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/workflow-tasks.html#event-intake.application.approval_needed">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/workflow-tasks.html#event-intake.application.approval_needed">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -542,7 +544,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/intake-applications.html#op-post-applications-applicationId-approve-determination">Intake › Application › approve-determination</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/workflow-tasks.html#event-intake.application.closed">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/workflow-tasks.html#event-intake.application.closed">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -562,7 +564,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.application.created</code>
-        <span class="op-name">A Application was created. Carries the record as created.</span>
+        <span class="op-name">Application created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.application.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -603,7 +605,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.application.deleted</code>
-        <span class="op-name">A Application was deleted. The subject is the record's id.</span>
+        <span class="op-name">Application deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.application.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -638,7 +640,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/intake-applications.html#op-post-applications-applicationId-reject-determination">Intake › Application › reject-determination</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/workflow-tasks.html#event-intake.application.determination_rejected">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/workflow-tasks.html#event-intake.application.determination_rejected">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -695,7 +697,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/intake-applications.html#op-post-applications-applicationId-complete-review">Intake › Application › complete-review</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/eligibility-determinations.html#event-intake.application.review_completed">Eligibility › Determination</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/eligibility-determinations.html#event-intake.application.review_completed">Eligibility › Determination</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -722,7 +724,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/intake-applications.html#op-post-applications-applicationId-submit">Intake › Application › submit</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/eligibility-determinations.html#event-intake.application.submitted">Eligibility › Determination</a><br><span class="who-kind">Received by:</span> <a href="../api-reference/intake-applications.html#event-intake.application.submitted">Intake › Application</a><br><span class="who-kind">Received by:</span> <a href="../api-reference/workflow-tasks.html#event-intake.application.submitted">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/eligibility-determinations.html#event-intake.application.submitted">Eligibility › Determination</a><br><a href="../api-reference/intake-applications.html#event-intake.application.submitted">Intake › Application</a><br><a href="../api-reference/workflow-tasks.html#event-intake.application.submitted">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -745,7 +747,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.application.updated</code>
-        <span class="op-name">A Application was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Application changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.application.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -782,7 +784,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/intake-applications.html#op-post-applications-applicationId-withdraw">Intake › Application › withdraw</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/eligibility-determinations.html#event-intake.application.withdrawn">Eligibility › Determination</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/eligibility-determinations.html#event-intake.application.withdrawn">Eligibility › Determination</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -805,7 +807,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.asset_disposal.created</code>
-        <span class="op-name">A AssetDisposal was created. Carries the record as created.</span>
+        <span class="op-name">Asset disposal created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.asset_disposal.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -833,7 +835,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.asset_disposal.deleted</code>
-        <span class="op-name">A AssetDisposal was deleted. The subject is the record's id.</span>
+        <span class="op-name">Asset disposal deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.asset_disposal.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -861,7 +863,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.asset_disposal.updated</code>
-        <span class="op-name">A AssetDisposal was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Asset disposal changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.asset_disposal.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -891,7 +893,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.asset.created</code>
-        <span class="op-name">A Asset was created. Carries the record as created.</span>
+        <span class="op-name">Asset created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.asset.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -919,7 +921,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.asset.deleted</code>
-        <span class="op-name">A Asset was deleted. The subject is the record's id.</span>
+        <span class="op-name">Asset deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.asset.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -947,7 +949,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.asset.updated</code>
-        <span class="op-name">A Asset was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Asset changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.asset.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -977,7 +979,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.authorized_representative.created</code>
-        <span class="op-name">A AuthorizedRepresentative was created. Carries the record as created.</span>
+        <span class="op-name">Authorized representative created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.authorized_representative.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1005,7 +1007,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.authorized_representative.deleted</code>
-        <span class="op-name">A AuthorizedRepresentative was deleted. The subject is the record's id.</span>
+        <span class="op-name">Authorized representative deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.authorized_representative.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1033,7 +1035,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.authorized_representative.updated</code>
-        <span class="op-name">A AuthorizedRepresentative was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Authorized representative changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.authorized_representative.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1063,7 +1065,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.contact.created</code>
-        <span class="op-name">A Contact was created. Carries the record as created.</span>
+        <span class="op-name">Contact created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.contact.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1091,7 +1093,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.contact.deleted</code>
-        <span class="op-name">A Contact was deleted. The subject is the record's id.</span>
+        <span class="op-name">Contact deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.contact.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1119,7 +1121,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.contact.updated</code>
-        <span class="op-name">A Contact was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Contact changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.contact.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1149,7 +1151,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.deduction.created</code>
-        <span class="op-name">A Deduction was created. Carries the record as created.</span>
+        <span class="op-name">Deduction created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.deduction.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1177,7 +1179,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.deduction.deleted</code>
-        <span class="op-name">A Deduction was deleted. The subject is the record's id.</span>
+        <span class="op-name">Deduction deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.deduction.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1205,7 +1207,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.deduction.updated</code>
-        <span class="op-name">A Deduction was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Deduction changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.deduction.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1235,7 +1237,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.disability_benefit.created</code>
-        <span class="op-name">A DisabilityBenefit was created. Carries the record as created.</span>
+        <span class="op-name">Disability benefit created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.disability_benefit.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1263,7 +1265,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.disability_benefit.deleted</code>
-        <span class="op-name">A DisabilityBenefit was deleted. The subject is the record's id.</span>
+        <span class="op-name">Disability benefit deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.disability_benefit.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1291,7 +1293,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.disability_benefit.updated</code>
-        <span class="op-name">A DisabilityBenefit was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Disability benefit changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.disability_benefit.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1321,7 +1323,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.expense.created</code>
-        <span class="op-name">A Expense was created. Carries the record as created.</span>
+        <span class="op-name">Expense created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.expense.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1349,7 +1351,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.expense.deleted</code>
-        <span class="op-name">A Expense was deleted. The subject is the record's id.</span>
+        <span class="op-name">Expense deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.expense.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1377,7 +1379,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.expense.updated</code>
-        <span class="op-name">A Expense was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Expense changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.expense.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1407,7 +1409,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.health_enrollment.created</code>
-        <span class="op-name">A HealthEnrollment was created. Carries the record as created.</span>
+        <span class="op-name">Health enrollment created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.health_enrollment.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1435,7 +1437,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.health_enrollment.deleted</code>
-        <span class="op-name">A HealthEnrollment was deleted. The subject is the record's id.</span>
+        <span class="op-name">Health enrollment deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.health_enrollment.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1463,7 +1465,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.health_enrollment.updated</code>
-        <span class="op-name">A HealthEnrollment was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Health enrollment changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.health_enrollment.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1493,7 +1495,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.health_plan.created</code>
-        <span class="op-name">A HealthPlan was created. Carries the record as created.</span>
+        <span class="op-name">Health plan created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.health_plan.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1521,7 +1523,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.health_plan.deleted</code>
-        <span class="op-name">A HealthPlan was deleted. The subject is the record's id.</span>
+        <span class="op-name">Health plan deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.health_plan.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1549,7 +1551,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.health_plan.updated</code>
-        <span class="op-name">A HealthPlan was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Health plan changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.health_plan.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1579,14 +1581,14 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.income.created</code>
-        <span class="op-name">A Income was created. Carries the record as created.</span>
+        <span class="op-name">Income created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.income.created" class="permalink" title="Link to this event">#</a>
     </summary>
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake-income.html#op-post-applications-applicationId-incomes">Intake › POST /applications/{applicationId}/incomes</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/intake-applications.html#event-intake.income.created">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/intake-applications.html#event-intake.income.created">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -1607,7 +1609,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.income.deleted</code>
-        <span class="op-name">A Income was deleted. The subject is the record's id.</span>
+        <span class="op-name">Income deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.income.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1635,7 +1637,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.income.updated</code>
-        <span class="op-name">A Income was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Income changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.income.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1665,7 +1667,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.job.created</code>
-        <span class="op-name">A Job was created. Carries the record as created.</span>
+        <span class="op-name">Job created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.job.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1693,7 +1695,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.job.deleted</code>
-        <span class="op-name">A Job was deleted. The subject is the record's id.</span>
+        <span class="op-name">Job deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.job.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1721,7 +1723,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.job.updated</code>
-        <span class="op-name">A Job was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Job changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.job.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1751,7 +1753,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.organization.created</code>
-        <span class="op-name">A Organization was created. Carries the record as created.</span>
+        <span class="op-name">Organization created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.organization.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1779,7 +1781,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.organization.deleted</code>
-        <span class="op-name">A Organization was deleted. The subject is the record's id.</span>
+        <span class="op-name">Organization deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.organization.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1807,7 +1809,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.organization.updated</code>
-        <span class="op-name">A Organization was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Organization changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.organization.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1837,7 +1839,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.person_relationship.created</code>
-        <span class="op-name">A PersonRelationship was created. Carries the record as created.</span>
+        <span class="op-name">Person relationship created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.person_relationship.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1865,7 +1867,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.person_relationship.deleted</code>
-        <span class="op-name">A PersonRelationship was deleted. The subject is the record's id.</span>
+        <span class="op-name">Person relationship deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.person_relationship.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1893,7 +1895,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.person_relationship.updated</code>
-        <span class="op-name">A PersonRelationship was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Person relationship changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.person_relationship.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1923,7 +1925,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.signature.created</code>
-        <span class="op-name">A Signature was created. Carries the record as created.</span>
+        <span class="op-name">Signature created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.signature.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1951,7 +1953,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.signature.deleted</code>
-        <span class="op-name">A Signature was deleted. The subject is the record's id.</span>
+        <span class="op-name">Signature deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.signature.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -1979,7 +1981,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.signature.updated</code>
-        <span class="op-name">A Signature was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Signature changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.signature.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -2009,7 +2011,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.sponsor.created</code>
-        <span class="op-name">A Sponsor was created. Carries the record as created.</span>
+        <span class="op-name">Sponsor created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.sponsor.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -2037,7 +2039,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.sponsor.deleted</code>
-        <span class="op-name">A Sponsor was deleted. The subject is the record's id.</span>
+        <span class="op-name">Sponsor deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.sponsor.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -2065,7 +2067,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.sponsor.updated</code>
-        <span class="op-name">A Sponsor was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Sponsor changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.sponsor.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -2095,7 +2097,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.tax_filer.created</code>
-        <span class="op-name">A TaxFiler was created. Carries the record as created.</span>
+        <span class="op-name">Tax filer created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.tax_filer.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -2123,7 +2125,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.tax_filer.deleted</code>
-        <span class="op-name">A TaxFiler was deleted. The subject is the record's id.</span>
+        <span class="op-name">Tax filer deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.tax_filer.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -2151,7 +2153,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.tax_filer.updated</code>
-        <span class="op-name">A TaxFiler was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Tax filer changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.tax_filer.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -2238,14 +2240,14 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.verification.created</code>
-        <span class="op-name">A Verification was created. Carries the record as created.</span>
+        <span class="op-name">Verification created. Carries the record as created.</span>
       </span>
       <a href="#event-intake.verification.created" class="permalink" title="Link to this event">#</a>
     </summary>
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/intake-verifications.html#op-post-applications-applicationId-verifications">Intake › POST /applications/{applicationId}/verifications</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/intake-verifications.html#event-intake.verification.created">Intake › Verification</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/intake-verifications.html#event-intake.verification.created">Intake › Verification</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/intake/intake-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -2266,7 +2268,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.verification.deleted</code>
-        <span class="op-name">A Verification was deleted. The subject is the record's id.</span>
+        <span class="op-name">Verification deleted. The subject is its id.</span>
       </span>
       <a href="#event-intake.verification.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -2348,7 +2350,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">intake.verification.updated</code>
-        <span class="op-name">A Verification was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Verification changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-intake.verification.updated" class="permalink" title="Link to this event">#</a>
     </summary>

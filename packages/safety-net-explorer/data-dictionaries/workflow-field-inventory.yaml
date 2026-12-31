@@ -3,35 +3,35 @@
 
 # ── Queue ───────────────────────────────────────────────────────────────────────
 
-queue.id: { type: uuid }
-queue.name: { type: string }
-queue.description: { type: string }
-queue.source: { type: enum, values: [system, user] }
+queue.id: { type: uuid, description: Unique identifier for the queue. }
+queue.name: { type: string, description: 'Machine-readable name for the queue (e.g., snap-intake).' }
+queue.description: { type: string, description: Human-readable description of the queue's purpose. }
+queue.source: { type: enum, values: [system, user], description: 'Where a record of a config-seeded resource came from. `system`: the deployment''s config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.' }
 
 # ── Task ────────────────────────────────────────────────────────────────────────
 
-task.subjectId: { type: uuid, relationship: Polymorphic }
-task.queueId: { type: uuid, relationship: Queue }
-task.assignedToId: { type: uuid, relationship: User }
-task.id: { type: uuid }
-task.name: { type: string }
-task.description: { type: string }
-task.status: { type: enum, values: [pending, in_progress, completed, escalated, cancelled, awaiting_client, awaiting_verification, pending_review] }
-task.taskType: { type: string }
-task.subjectType: { type: enum, values: [application, case, document, appointment] }
-task.programType: { type: enum, values: [snap, medicaid, chip, tanf, aca] }
-task.isExpedited: { type: boolean }
-task.priority: { type: integer }
-task.startedAt: { type: datetime }
-task.completedAt: { type: datetime }
-task.escalatedAt: { type: datetime }
-task.cancelledAt: { type: datetime }
-task.blockedAt: { type: datetime }
-task.outcome: { type: string }
-task.completionNotes: { type: [string, 'null'] }
-task.slaInfo[]: { type: list }
+task.subjectId: { type: uuid, relationship: Polymorphic, description: Reference to the entity this task is associated with. The target entity type is determined by subjectType. Resolution is conditional on subjectType — consumers must resolve by type; no automatic expansion is performed. }
+task.queueId: { type: uuid, relationship: Queue, description: Reference to the Queue this task is routed to. }
+task.assignedToId: { type: uuid, relationship: User, description: Reference to the User assigned to this task. }
+task.id: { type: uuid, description: Unique identifier for the task. }
+task.name: { type: string, description: Human-readable label for the task. }
+task.description: { type: string, description: Detailed information about the task. }
+task.status: { type: enum, values: [pending, in_progress, completed, escalated, cancelled, awaiting_client, awaiting_verification, pending_review], description: Current lifecycle state. Valid values are injected at build time from workflow-state-machine.yaml. }
+task.taskType: { type: string, description: 'The type of work this task represents (e.g., application_review, interview, document_review). Used by state machine guards to enable type-specific lifecycle branches and by routing rules for type-aware assignment. Open string — states extend via overlay without schema changes.' }
+task.subjectType: { type: enum, values: [application, case, document, appointment], description: The type of entity this task is associated with. Used together with subjectId to form a polymorphic association. States extend the enum via overlay. Resolution of subjectId is conditional on subjectType — no automatic expansion is performed. }
+task.programType: { type: enum, values: [snap, medicaid, chip, tanf, aca], description: The benefits program this task is associated with. Program-specific field used for routing and SLA assignment on application review tasks. Candidate for removal once context enrichment provides a generic alternative. }
+task.isExpedited: { type: boolean, description: Whether this task requires expedited processing. SNAP-specific concept tied to the 7-day regulatory deadline. Candidate for removal once context enrichment provides a generic alternative. }
+task.priority: { type: integer, description: 'Task processing priority (1=expedited, 2=high, 3=normal, 4=low). Lower number = higher urgency. Numeric representation enables correct ascending sort: expedited tasks surface first.' }
+task.startedAt: { type: datetime, description: When work began (status transitioned to in_progress). }
+task.completedAt: { type: datetime, description: When work finished. }
+task.escalatedAt: { type: datetime, description: When the task was escalated. }
+task.cancelledAt: { type: datetime, description: When the task was cancelled. }
+task.blockedAt: { type: datetime, description: When the task entered a waiting state (awaiting_client or awaiting_verification). }
+task.outcome: { type: string, description: 'Completion outcome recorded when the task was completed (e.g., approved, denied).' }
+task.completionNotes: { type: [string, 'null'], description: Optional notes recorded when the task was completed. }
+task.slaInfo[]: { type: list, description: Engine-managed SLA tracking entries. Populated on create and updated on every transition. Read-only — use slaInfo on TaskCreate to specify which SLA types to track. }
 task.slaInfo[].slaTypeCode: { type: enum, values: [snap_expedited, snap_standard, medicaid_standard, medicaid_disability] }
-task.slaInfo[].status: { type: enum, values: [active, warning, paused, breached, completed] }
-task.slaInfo[].clockStartedAt: { type: datetime }
-task.slaInfo[].deadline: { type: datetime }
-task.slaDeadline: { type: datetime }
+task.slaInfo[].status: { type: enum, values: [active, warning, paused, breached, completed], description: 'Engine-managed SLA clock status. active — clock is running. warning — clock is running but warningThresholdPercent has elapsed. paused — clock is paused (e.g., awaiting client response). breached — deadline has passed without completion. completed — SLA was satisfied before the deadline.' }
+task.slaInfo[].clockStartedAt: { type: datetime, description: When the SLA clock started. Engine-managed. }
+task.slaInfo[].deadline: { type: datetime, description: Computed deadline. Recalculated after a resume to exclude accumulated paused duration. Engine-managed. }
+task.slaDeadline: { type: datetime, description: Engine-managed. The earliest deadline among the record's slaInfo entries that are active or in warning; null when none is. Recalculated whenever slaInfo changes. A record with slaInfo may declare it as slaDeadline. }

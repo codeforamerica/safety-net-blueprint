@@ -44,7 +44,6 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser"},{"name":"dev
   }
   function picker(listed, chosen) {
     const select = el("select", "", { id: "environment-picker", title: "Where calls are sent. Each environment keeps its own records." });
-    select.setAttribute("aria-label", "Environment");
     for (const { name } of listed) select.append(new Option(name, name));
     select.value = chosen.name;
     select.onchange = () => {
@@ -55,7 +54,9 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser"},{"name":"dev
       }
       location.reload();
     };
-    return select;
+    const label = el("label", "Environment ", { id: "environment-label" });
+    label.append(select);
+    return label;
   }
   var runtime = () => globalThis.BlueprintMock ? Promise.resolve() : new Promise((resolve, reject) => document.head.append(
     el("script", "", { src: new URL("mock/mock.js", root).href, onload: resolve, onerror: reject })
@@ -96,6 +97,7 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser"},{"name":"dev
   var STYLE = `
   #environment-picker, #environment-sign-in button { font: 600 var(--text-xs) var(--font-sans); color: #fff; background: var(--color-primary);
     border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 2px 6px; cursor: pointer; }
+  #environment-label { display: inline-flex; align-items: center; gap: 6px; font: var(--text-xs) var(--font-sans); color: var(--color-secondary-light); }
   #environment-sign-in { display: inline-flex; align-items: center; gap: 8px; font: var(--text-xs) var(--font-sans); }
   #environment-sign-in .who { color: var(--color-secondary-light); }
   #environment-sign-in button:disabled { opacity: .5; cursor: default; }
@@ -114,7 +116,7 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser"},{"name":"dev
     if (!chosen) return;
     const controls = document.querySelector(".page-controls");
     if (controls) {
-      for (const old of controls.querySelectorAll("#environment-picker, #environment-sign-in")) old.remove();
+      for (const old of controls.querySelectorAll("#environment-label, #environment-sign-in")) old.remove();
       if (chosen.signIn) controls.prepend(signIn(chosen, draw));
       if (listed.length > 1) controls.prepend(picker(listed, chosen));
     }

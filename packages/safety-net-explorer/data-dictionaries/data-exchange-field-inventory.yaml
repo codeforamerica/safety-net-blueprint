@@ -3,21 +3,21 @@
 
 # ── ExternalService ─────────────────────────────────────────────────────────────
 
-service.id: { type: uuid }
-service.name: { type: string }
-service.serviceType: { type: enum, values: [fdsh_ssa, fdsh_vlp, fdsh_fti, fdsh_medicare, fdsh_vci, ssa_ievs, irs_ievs, swica, uib, save, enrollment_check, incarceration_check] }
-service.defaultCallMode: { type: enum, values: [async, sync] }
-service.programs[]: { type: enum, values: [snap, medicaid, chip, tanf, aca] }
-service.source: { type: enum, values: [system, user] }
+service.id: { type: uuid, description: Stable identifier. Referenced by ExternalServiceCall submissions. }
+service.name: { type: string, description: 'Human-readable name (e.g., "SSA Composite via FDSH").' }
+service.serviceType: { type: enum, values: [fdsh_ssa, fdsh_vlp, fdsh_fti, fdsh_medicare, fdsh_vci, ssa_ievs, irs_ievs, swica, uib, save, enrollment_check, incarceration_check], description: 'The specific federal service interface being called. Each type has a distinct adapter interface, input schema, and result schema. FDSH services are prefixed fdsh_ — they route through the CMS Federal Data Services Hub. IEVS sources are separate systems with distinct interfaces. See the Data Exchange architecture doc for the full reference.' }
+service.defaultCallMode: { type: enum, values: [async, sync], description: Default call mode for submissions against this service. Can be overridden per call. }
+service.programs[]: { type: enum, values: [snap, medicaid, chip, tanf, aca], description: Programs that use this service. }
+service.source: { type: enum, values: [system, user], description: 'Where a record of a config-seeded resource came from. `system`: the deployment''s config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.' }
 
 # ── ExternalServiceCall ─────────────────────────────────────────────────────────
 
-serviceCall.id: { type: uuid }
-serviceCall.serviceId: { type: uuid, relationship: ExternalService }
-serviceCall.requestingResourceId: { type: uuid, relationship: Polymorphic }
-serviceCall.serviceType: { type: enum, values: [fdsh_ssa, fdsh_vlp, fdsh_fti, fdsh_medicare, fdsh_vci, ssa_ievs, irs_ievs, swica, uib, save, enrollment_check, incarceration_check] }
-serviceCall.requestingResourceType: { type: enum, values: [member, income] }
-serviceCall.callMode: { type: enum, values: [async, sync] }
-serviceCall.status: { type: enum, values: [pending, completed, failed, timed_out] }
-serviceCall.data: { type: [object, 'null'] }
-serviceCall.metadata: { type: [object, 'null'] }
+serviceCall.id: { type: uuid, description: Unique identifier. }
+serviceCall.serviceId: { type: uuid, relationship: ExternalService, description: ID of the ExternalService catalog entry being called. }
+serviceCall.requestingResourceId: { type: uuid, relationship: Polymorphic, description: 'ID of the resource that triggered the call (e.g., an ApplicationMember ID). Combined with `serviceId`, forms the idempotency key.' }
+serviceCall.serviceType: { type: enum, values: [fdsh_ssa, fdsh_vlp, fdsh_fti, fdsh_medicare, fdsh_vci, ssa_ievs, irs_ievs, swica, uib, save, enrollment_check, incarceration_check], description: 'The specific federal service interface being called. Each type has a distinct adapter interface, input schema, and result schema. FDSH services are prefixed fdsh_ — they route through the CMS Federal Data Services Hub. IEVS sources are separate systems with distinct interfaces. See the Data Exchange architecture doc for the full reference.' }
+serviceCall.requestingResourceType: { type: enum, values: [member, income], description: 'The kind of record requestingResourceId names, which an adapter fetches its input from: a member, or an income. The caller sends it with the id.' }
+serviceCall.callMode: { type: enum, values: [async, sync], description: Whether this call is synchronous or asynchronous. }
+serviceCall.status: { type: enum, values: [pending, completed, failed, timed_out], description: Lifecycle state of an external service call. }
+serviceCall.data: { type: [object, 'null'], description: 'Optional per-call non-PII context (e.g., which FDSH sub-components to request). Polymorphic on `serviceType`.' }
+serviceCall.metadata: { type: [object, 'null'], description: Namespace-keyed metadata attached by calling domains for context passthrough. Keys are domain names; values are arbitrary objects. }

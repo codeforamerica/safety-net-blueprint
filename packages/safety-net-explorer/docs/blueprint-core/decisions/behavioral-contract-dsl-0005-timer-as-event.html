@@ -119,13 +119,22 @@
   .prose pre code { background: none; padding: 0; }
   .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
   .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
   .prose img { max-width: 100%; }
   .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
 
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -144,7 +153,7 @@
       <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
       <div class="prose"><h2 id="context-and-problem-statement">Context and Problem Statement</h2>
 <p>How to handle time-based triggers without a special-cased <code>onTimer:</code> trigger type — keeping the event model internally consistent. This is a direct consequence of <a href="behavioral-contract-dsl-0004-fully-event-driven-model.html">Decision 4</a>.</p>
-<p>Time-based triggers appear in SLA enforcement (SNAP 30-day processing deadline, Medicaid 45-day deadline, interview scheduling reminders). The previous <code>onTimer:</code> trigger type broke the event-driven model.</p>
+<p>Time-based triggers appear in SLA enforcement (SNAP 30-day processing deadline, Medicaid 45-day deadline, interview scheduling reminders). A special-cased <code>onTimer:</code> trigger type would break the event-driven model.</p>
 <h2 id="decision-drivers">Decision Drivers</h2>
 <ul>
 <li>The timer-as-event pattern — emit a scheduling request, receive a callback event when it fires — is used by Temporal, AWS Step Functions (wait states), and Azure Durable Functions. It is a well-established pattern in event-driven systems.</li>
@@ -153,7 +162,7 @@
 </ul>
 <h2 id="considered-options">Considered Options</h2>
 <ul>
-<li><strong>(A)</strong> Keep <code>onTimer:</code> — simpler to read for common cases, but breaks event-driven consistency and is not cancellable without additional special-casing</li>
+<li><strong>(A)</strong> An <code>onTimer:</code> trigger type — simpler to read for common cases, but breaks event-driven consistency and is not cancellable without additional special-casing</li>
 <li><strong>(B) ✓</strong> Timer-as-event — <code>platform.timer.requested</code> and a named callback event per timer type; timer service is a state-implemented contract boundary and pure relay</li>
 </ul>
 <h2 id="decision-outcome">Decision Outcome</h2>

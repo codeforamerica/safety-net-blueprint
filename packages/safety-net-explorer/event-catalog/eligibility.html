@@ -159,6 +159,8 @@
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
@@ -196,7 +198,7 @@
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -210,7 +212,7 @@
     <div class="nav-section-label">decision</div>
     <a href="#event-eligibility.decision.completed" class="nav-link nav-op" title="Intake records the outcome per member; Determination checks if all Decisions are resolved.">
       <span class="nav-op-path">completed</span>
-    </a><a href="#event-eligibility.decision.created" class="nav-link nav-op" title="A Decision was created. Carries the record as created.">
+    </a><a href="#event-eligibility.decision.created" class="nav-link nav-op" title="Decision created. Carries the record as created.">
       <span class="nav-op-path">created</span>
     </a>
   </div><div class="nav-section">
@@ -244,7 +246,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/eligibility-determinations.html#op-post-determinations-determinationId-decisions-decisionId-approve">Eligibility › Decision › approve</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/eligibility-determinations.html#event-eligibility.decision.completed">Eligibility › Determination</a><br><span class="who-kind">Received by:</span> <a href="../api-reference/intake-applications.html#event-eligibility.decision.completed">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/eligibility-determinations.html#event-eligibility.decision.completed">Eligibility › Determination</a><br><a href="../api-reference/intake-applications.html#event-eligibility.decision.completed">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/eligibility/eligibility-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -271,14 +273,14 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">eligibility.decision.created</code>
-        <span class="op-name">A Decision was created. Carries the record as created.</span>
+        <span class="op-name">Decision created. Carries the record as created.</span>
       </span>
       <a href="#event-eligibility.decision.created" class="permalink" title="Link to this event">#</a>
     </summary>
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/eligibility-determinations.html#op-post-determinations-determinationId-decisions">Eligibility › POST /determinations/{determinationId}/decisions</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/eligibility-determinations.html#event-eligibility.decision.created">Eligibility › Decision</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/eligibility-determinations.html#event-eligibility.decision.created">Eligibility › Decision</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/eligibility/eligibility-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -306,7 +308,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/eligibility-determinations.html#op-post-determinations-determinationId-complete">Eligibility › Determination › complete</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/intake-applications.html#event-eligibility.determination.completed">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/intake-applications.html#event-eligibility.determination.completed">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/eligibility/eligibility-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -333,7 +335,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span style="color:#999;font-size:var(--text-xs);">none</span></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/intake-applications.html#event-eligibility.determination.created">Intake › Application</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/intake-applications.html#event-eligibility.determination.created">Intake › Application</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/safety-net-contracts/src/domains/eligibility/eligibility-asyncapi.yaml">packages/@codeforamerica/blueprint-safety-net-contracts/domains/eligibility/eligibility-asyncapi.yaml</a></div>
       </div>
       <aside class="op-side"></aside>
@@ -352,7 +354,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/eligibility-determinations.html#op-post-determinations-determinationId-flag-expedited">Eligibility › Determination › flag-expedited</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/intake-applications.html#event-eligibility.determination.expedited">Intake › Application</a><br><span class="who-kind">Received by:</span> <a href="../api-reference/workflow-tasks.html#event-eligibility.determination.expedited">Workflow › Task</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/intake-applications.html#event-eligibility.determination.expedited">Intake › Application</a><br><a href="../api-reference/workflow-tasks.html#event-eligibility.determination.expedited">Workflow › Task</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/blueprint-safety-net-contracts/domains/eligibility/eligibility-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{

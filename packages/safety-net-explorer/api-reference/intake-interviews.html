@@ -159,6 +159,8 @@
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
@@ -275,7 +277,7 @@ ul.does a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -322,7 +324,6 @@ ul.does a:hover { text-decoration: underline; }
       <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Unique identifier of the application.</p></div></div>
       
       
-      
     </div>
     </div>
         
@@ -341,7 +342,7 @@ const response = await intake.getInterview({
   </div>
         <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
-    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Interview retrieved successfully. Returns <span class="schema-name">Interview</span>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Interview retrieved successfully. Returns <span class="schema-name">Interview</span>.</span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>NOT_FOUND</code></dt><dd>The record or address doesn't exist.</dd></dl></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>INTERNAL_ERROR</code></dt><dd>Something failed on the server.</dd></dl></div></details></div></div>
   </div></aside>
     </div>
   </details>
@@ -366,7 +367,6 @@ const response = await intake.getInterview({
         <span class="freq">required</span>
       </div>
       <div class="fdesc"><div style="font-size:var(--text);color:#444;line-height:1.6;"><p style="margin:0 0 6px;">Unique identifier of the application.</p></div></div>
-      
       
       
     </div>
@@ -398,7 +398,7 @@ const response = await intake.updateInterview({
   </div>
         <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
-    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Interview updated successfully. Returns <span class="schema-name">Interview</span>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">400</span></span><span class="fdesc">The request is malformed or contains invalid parameters.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">422</span></span><span class="fdesc">The request was well-formed but contained semantic errors.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Interview updated successfully. Returns <span class="schema-name">Interview</span>.</span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">400</span></span><span class="fdesc">The request is malformed or has invalid parameters.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>BAD_REQUEST</code></dt><dd>The request can't be read, such as a body that isn't valid JSON.</dd><dt><code>INVALID_SORT_FIELD</code></dt><dd><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort</code> is malformed, repeats a field or names too many, or the list can't be sorted.</dd><dt><code>FIELD_NOT_SORTABLE</code></dt><dd><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">sort</code> names a field this list can't be sorted by.</dd><dt><code>IDEMPOTENCY_KEY_MISSING</code></dt><dd>The operation requires an <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">Idempotency-Key</code> header and none was sent.</dd></dl></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>NOT_FOUND</code></dt><dd>The record or address doesn't exist.</dd></dl></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">422</span></span><span class="fdesc">The request is well-formed, but its content isn't valid.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>VALIDATION_ERROR</code></dt><dd>The body doesn't match the schema, such as a missing required field. <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">details</code> lists each problem.</dd></dl></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>INTERNAL_ERROR</code></dt><dd>Something failed on the server.</dd></dl></div></details></div></div>
   </div></aside>
     </div>
   </details>

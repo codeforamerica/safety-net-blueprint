@@ -119,13 +119,22 @@
   .prose pre code { background: none; padding: 0; }
   .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
   .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
   .prose img { max-width: 100%; }
   .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
 
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -135,26 +144,27 @@
           aria-label="Filter navigation" />
       </div>
       <div id="sidebar-nav">
-        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../../../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Case Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_case_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/case-management-cases.html">Cases</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/case-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/case-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Client Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_client_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/client-management-persons.html">Persons</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/client-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/client-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Communication</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_communication.html">Overview</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/communication-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Data Exchange</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_data_exchange.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/data-exchange-services.html">Services</a><a class="nav-link nav-sub-item" href="../../../api-reference/data-exchange-servicecalls.html">ServiceCalls</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/data-exchange.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/data-exchange-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documents.html">Documents</a><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documentversions.html">DocumentVersions</a><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documenttypes.html">DocumentTypes</a><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documentlinks.html">DocumentLinks</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/document-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/document-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/eligibility-determinations.html">Determinations</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/eligibility.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/eligibility-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Identity Access</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_identity_access.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/identity-access-users.html">Users</a><a class="nav-link nav-sub-item" href="../../../api-reference/identity-access-token.html">Token</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/identity-access.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/identity-access-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-members.html">Members</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-household-info.html">Household Info</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-tax-filers.html">Tax Filers</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-health-plans.html">Health Plans</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-health-enrollments.html">Health Enrollments</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-child-support.html">Child Support</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-contacts.html">Contacts</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-organizations.html">Organizations</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-person-relationships.html">Person Relationships</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-authorized-representatives.html">Authorized Representatives</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-signatures.html">Signatures</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-sponsors.html">Sponsors</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-jobs.html">Jobs</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-income.html">Income</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-assets.html">Assets</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-asset-disposals.html">Asset Disposals</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-expenses.html">Expenses</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-disability-benefits.html">Disability Benefits</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-deductions.html">Deductions</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-verifications.html">Verifications</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-interviews.html">Interviews</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-review-progress.html">Review Progress</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/intake.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/intake-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Scheduling</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_scheduling.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/scheduling-appointments.html">Appointments</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/scheduling.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/scheduling-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Workflow</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_workflow.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/workflow-queues.html">Queues</a><a class="nav-link nav-sub-item" href="../../../api-reference/workflow-tasks.html">Tasks</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/workflow.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/workflow-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-search.html">Search</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../../../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item nav-current" href="../../../docs/blueprint-core/guides/README.html" aria-current="page">Guides</a><div class="nav-under"><!-- page menu --><div class="page-nav"><details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Guides</span></summary><a class="nav-link nav-group-item" href="../../blueprint-core/guides/README.html">Overview</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/guides/adopting.html">Adopting the Safety Net Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-packages.html">Contract Packages</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-sets.html">Contract Sets</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-types.html">Contract Types</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/creating-apis.html">Creating APIs</a><div class="nav-subsection"><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-portal.html">Explorer Portal</a><details class="nav-subsection nav-fold"><summary style="padding-left:0.7999999999999999rem;"><span class="nav-link nav-subgroup">Decisions</span></summary><a class="nav-link nav-group-item" href="../../blueprint-explorer/decisions/explorer-portal-0001-sign-in-hands-a-code-only-to-its-own-site.html" style="padding-left:2.4999999999999996rem;">Sign-in hands a code only to its own site</a></details></div><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-settings.html">Explorer Settings</a><a class="nav-link nav-group-item nav-active" href="../../blueprint-core/guides/javascript-api.html">JavaScript API</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/overlay-guide.html">Overlay Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/releasing.html">Releasing to an Environment</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/rules-guide.html">Rules Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/testing-contracts.html">Testing Your Contracts</a></details></div><!-- /page menu --></div><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/patterns/README.html">Patterns</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/search-architecture.html">Blueprint Safety Net Contracts</a></details></div><!-- /site menu -->
+        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../../../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Case Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_case_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/case-management-cases.html">Cases</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/case-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/case-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Client Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_client_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/client-management-persons.html">Persons</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/client-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/client-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Communication</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_communication.html">Overview</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/communication-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Data Exchange</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_data_exchange.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/data-exchange-services.html">Services</a><a class="nav-link nav-sub-item" href="../../../api-reference/data-exchange-servicecalls.html">ServiceCalls</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/data-exchange.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/data-exchange-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documents.html">Documents</a><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documentversions.html">DocumentVersions</a><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documenttypes.html">DocumentTypes</a><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documentlinks.html">DocumentLinks</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/document-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/document-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/eligibility-determinations.html">Determinations</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/eligibility.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/eligibility-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Identity Access</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_identity_access.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/identity-access-users.html">Users</a><a class="nav-link nav-sub-item" href="../../../api-reference/identity-access-token.html">Token</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/identity-access.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/identity-access-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-members.html">Members</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-household-info.html">Household Info</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-tax-filers.html">Tax Filers</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-health-plans.html">Health Plans</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-health-enrollments.html">Health Enrollments</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-child-support.html">Child Support</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-contacts.html">Contacts</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-organizations.html">Organizations</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-person-relationships.html">Person Relationships</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-authorized-representatives.html">Authorized Representatives</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-signatures.html">Signatures</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-sponsors.html">Sponsors</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-jobs.html">Jobs</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-income.html">Income</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-assets.html">Assets</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-asset-disposals.html">Asset Disposals</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-expenses.html">Expenses</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-disability-benefits.html">Disability Benefits</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-deductions.html">Deductions</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-verifications.html">Verifications</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-interviews.html">Interviews</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-review-progress.html">Review Progress</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/intake.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/intake-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Scheduling</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_scheduling.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/scheduling-appointments.html">Appointments</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/scheduling.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/scheduling-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Workflow</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_workflow.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/workflow-queues.html">Queues</a><a class="nav-link nav-sub-item" href="../../../api-reference/workflow-tasks.html">Tasks</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/workflow.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/workflow-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-search.html">Search</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../../../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item nav-current" href="../../../docs/blueprint-core/guides/README.html" aria-current="page">Guides</a><div class="nav-under"><!-- page menu --><div class="page-nav"><details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Guides</span></summary><a class="nav-link nav-group-item" href="../../blueprint-core/guides/README.html">Overview</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/guides/adopting.html">Adopting the Safety Net Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-packages.html">Contract Packages</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-sets.html">Contract Sets</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/contract-types.html">Contract Types</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/creating-apis.html">Creating APIs</a><div class="nav-subsection"><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-portal.html">Explorer Portal</a><details class="nav-subsection nav-fold"><summary style="padding-left:0.7999999999999999rem;"><span class="nav-link nav-subgroup">Decisions</span></summary><a class="nav-link nav-group-item" href="../../blueprint-explorer/decisions/explorer-portal-0001-sign-in-hands-a-code-only-to-its-own-site.html" style="padding-left:2.4999999999999996rem;">Sign-in hands a code only to its own site</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/decisions/explorer-portal-0002-a-package-brings-its-own-demos.html" style="padding-left:2.4999999999999996rem;">A package brings its own demos</a><a class="nav-link nav-group-item" href="../../blueprint-explorer/decisions/explorer-portal-0003-the-portal-is-organized-by-domain.html" style="padding-left:2.4999999999999996rem;">The portal is organized by domain</a></details></div><a class="nav-link nav-group-item" href="../../blueprint-explorer/guides/explorer-settings.html">Explorer Settings</a><a class="nav-link nav-group-item nav-active" href="../../blueprint-core/guides/javascript-api.html">JavaScript API</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/overlay-guide.html">Overlay Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/releasing.html">Releasing to an Environment</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/rules-guide.html">Rules Guide</a><a class="nav-link nav-group-item" href="../../blueprint-core/guides/testing-contracts.html">Testing Your Contracts</a></details></div><!-- /page menu --></div><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/patterns/README.html">Patterns</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/search-architecture.html">Blueprint Safety Net Contracts</a></details></div><!-- /site menu -->
         
       </div>
     </nav>
     <main id="content">
       <div class="page-head"><!-- crumbs --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../../index.html">Safety Net Blueprint</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../docs/index.html">Docs</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Guides</span></div><!-- /crumbs --><!-- context header --><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">Guides</span><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">JavaScript API</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Use blueprint-core from JavaScript: find, load, build, validate and release a contract set, in Node or in a page.</p></header></div>
       <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
-      <div class="prose"><p><code>blueprint-core</code> is the library under the blueprint&#39;s tools. Most people use
-<code>blueprint-cli</code> and <code>blueprint-mock-server</code> rather than importing it; use it
-directly to build, check or read a contract set from your own code. It has
-three exports:</p>
-<ul>
-<li><code>@codeforamerica/blueprint-core</code>, the main entry, for Node.</li>
-<li><code>@codeforamerica/blueprint-core/browser</code>, the functions that need no
-filesystem, for a page. See <a href="#in-a-browser">In a browser</a>.</li>
-<li><code>@codeforamerica/blueprint-core/cel</code>, for evaluating the CEL expressions
-contracts use. See <a href="#cel">CEL</a>.</li>
-</ul>
+      <div class="prose"><p><code>blueprint-core</code> is the JavaScript library the blueprint&#39;s
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/commands.md">commands</a> and mock server are built
+on: <code>blueprint-build</code> calls its <code>build</code>, and <code>blueprint-validate</code> its
+<code>validate</code>. Import it when your own code needs a contract set in memory, such
+as a test that checks your contracts or a page that reads them. Otherwise use
+the commands, which do the same and write the results to files.</p>
+<pre><code class="language-js">import { discover, load, build, release, validate } from &#39;@codeforamerica/blueprint-core&#39;; // Node
+import { extract, generate } from &#39;@codeforamerica/blueprint-core/browser&#39;;                 // a page: see In a browser
+import { evaluateCEL } from &#39;@codeforamerica/blueprint-core/cel&#39;;                           // CEL: see CEL
+</code></pre>
 <h2 id="the-pipeline">The pipeline</h2>
-<p>Each function on the main entry is one stage of the contract pipeline:</p>
+<p>Each function on the main entry is one stage of the contract pipeline. Only
+<code>discover</code> and <code>load</code> read your files, and none writes them: the caller writes what they
+return.</p>
 <pre><code class="language-js">import { readFileSync } from &#39;node:fs&#39;;
 import { discover, load, build, release } from &#39;@codeforamerica/blueprint-core&#39;;
 
@@ -162,175 +172,193 @@ const docs = discover(&#39;./blueprint.yaml&#39;).map(load);
 // build takes overlays as their content, not as Docs.
 const overlays = discover(&#39;./overlays&#39;, &#39;overlay&#39;).map((doc) =&gt; load(doc).content);
 
-// The build, once, for every environment: put together, validated, and what
-// installed packages&#39; generators add (built.validation, built.files).
+// The build, once, for every environment. built.validation is its check;
+// built.files, what installed packages&#39; generators add.
 const built = build(docs, { overlays });
 
-// Its release for one environment, without building again: how its callers
-// sign in, where that differs, and its values for the ${VAR}s; validated, and
-// what installed packages&#39; release generators add (released.validation,
-// released.files).
+// Its release for one environment, without building again.
 const released = release(built.docs, {
   overlays: discover(&#39;./environments/production&#39;, &#39;overlay&#39;).map((doc) =&gt; load(doc).content),
   envFile: readFileSync(&#39;environments/production/.env&#39;, &#39;utf8&#39;),
   env: process.env,
 });
 </code></pre>
-<table>
-<thead>
-<tr>
-<th>Function</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>discover(path, type?)</code></td>
-<td>Find contract files on disk, each with its type, domain and URL. Optionally filtered to one type. For a set&#39;s <code>blueprint.yaml</code>, that&#39;s the files in its <code>sources</code>, the framework&#39;s, and those of the contract packages its <code>package.json</code> says it uses, with each package&#39;s <code>blueprint.yaml</code> as type <code>package</code>; for any other folder that isn&#39;t built, its own files and the framework&#39;s; for a build (a folder with <code>.blueprint/manifest.yaml</code>), only the build&#39;s files</td>
-</tr>
-<tr>
-<td><code>load(file)</code></td>
-<td>Parse what <code>discover</code> returned into a <code>Doc</code></td>
-</tr>
-<tr>
-<td><code>generate(docs, type, opts?)</code></td>
-<td>Derive an artifact: <code>graph</code>, <code>postman</code>, or <code>artifact</code></td>
-</tr>
-<tr>
-<td><code>extract(docs, type, opts?)</code></td>
-<td>Read out a fact the documents already state: <code>relationships</code>, <code>state-machines</code>, <code>compositions</code>, <code>rules</code>, <code>sla-types</code>, <code>metrics</code>, <code>config</code>, <code>registries</code>, <code>examples</code>, <code>operations</code>, <code>references</code>; or, from an artifact, <code>docs</code></td>
-</tr>
-<tr>
-<td><code>build(docs, opts)</code></td>
-<td>The build: apply the passes below, with installed packages&#39; <code>build:load</code>, <code>build:overlay</code> and <code>build:core</code> <a href="contract-packages.html#adding-to-the-build">generators</a> at the points they&#39;re named for, validate the result, and, when it passes, run their <code>build:validate</code> generators. Its options are <code>overlays</code>, the set&#39;s own overlays; <code>settings</code>, by default the set&#39;s <code>blueprint.yaml</code>&#39;s; and <code>domains</code>, to keep only those domains</td>
-</tr>
-<tr>
-<td><code>release(docs, environment)</code></td>
-<td>A build&#39;s release for one environment, validated, and, when it passes, with what installed packages&#39; <code>release</code> generators add. In Node only, since generators are commands</td>
-</tr>
-<tr>
-<td><code>validate(docs)</code></td>
-<td>Check the set against its schemas, and check that its contracts agree with each other, such as a state machine naming fields its resource has</td>
-</tr>
-</tbody></table>
-<p>Only <code>discover</code> reads the filesystem for input, and only the caller writes output. Everything between operates on documents already in memory.</p>
-<p>A <code>Doc</code> is plain data: <code>path</code>, <code>relativePath</code>, <code>url</code> (the URL its package gives it, or null), <code>package</code> (the npm name of the package it comes from), <code>repository</code> (where it is in its package&#39;s repository, from the package.json&#39;s <code>repository</code>, or null), <code>type</code>, <code>domain</code>, <code>api</code> (the API within its domain an OpenAPI or AsyncAPI document belongs to, from <code>info.x-api</code>, or null for the domain&#39;s own), <code>protocols</code> (what its API is reached over, such as <code>[&#39;http&#39;]</code>), <code>adapter</code> (whether it describes an outside service&#39;s API, through an <a href="../concepts/adapters.html">adapter</a>), the parsed <code>content</code>, <code>refs</code> (every <code>$ref</code> in it) and <code>model</code> (its normalized view, or null). The same data is what a validator or generator in any language reads as JSON. <code>refs</code> and <code>model</code> are worked out from the content when the <code>Doc</code> is made, so to change a document&#39;s content, make it again with <code>load({ ...doc, content })</code>, which reads no file; a copy with new content keeps the old <code>refs</code> and <code>model</code>. A <code>Doc</code> is frozen, so assigning one of its fields throws. Following a <code>$ref</code> into another document needs the set: <code>extract(docs, &#39;references&#39;)</code>.</p>
+<h2 id="functions">Functions</h2>
+<ul>
+<li><code>discover(path, type?)</code>: finds contract files on disk, each with its type,
+domain and URL; <code>type</code> keeps only that type.</li>
+<li><code>load(file)</code>: reads and parses a file <code>discover</code> returned into a <a href="#doc"><code>Doc</code></a>.</li>
+<li><code>build(docs, options?)</code>: the <a href="#build">build</a>.</li>
+<li><code>release(docs, environment?)</code>: a build&#39;s <a href="#release">release</a> for one
+environment.</li>
+<li><code>validate(docs)</code>: the set&#39;s <a href="#validation">validation</a>.</li>
+<li><code>generate(docs, type, options?)</code>: derives an artifact: <code>graph</code>, <code>postman</code>,
+or <a href="#a-contract-set-as-one-file"><code>artifact</code></a>.</li>
+<li><code>extract(docs, type, options?)</code>: reads out a fact the documents already
+state: <code>relationships</code>, <code>state-machines</code>, <code>compositions</code>, <code>rules</code>,
+<code>sla-types</code>, <code>metrics</code>, <code>config</code>, <code>registries</code>, <code>examples</code>, <code>operations</code>,
+<code>references</code>; or, from an artifact, <code>docs</code>.</li>
+</ul>
+<pre><code class="language-js">discover(&#39;./blueprint.yaml&#39;);
+// a set&#39;s blueprint.yaml: the files in its sources, the framework&#39;s, and those of the
+// contract packages its package.json uses, each package&#39;s blueprint.yaml as type package
+discover(&#39;./build&#39;);                 // a build (it has .blueprint/manifest.yaml): only its files
+discover(&#39;./overlays&#39;, &#39;overlay&#39;);   // any other folder: its own files and the framework&#39;s
+
+extract(docs, &#39;operations&#39;);         // { all, repeated, byId }
+generate(built.docs, &#39;graph&#39;);       // each ruleset compiled into the graph an evaluator runs
+generate(built.docs, &#39;postman&#39;);     // a Postman collection exercising every endpoint
+</code></pre>
+<h2 id="doc">Doc</h2>
+<p>A <code>Doc</code> is plain data, the same that a validator or generator in any language
+reads as JSON:</p>
+<pre><code class="language-js">const [doc] = discover(&#39;./blueprint.yaml&#39;).map(load);
+// path, relativePath
+// url          the URL its package gives it, or null
+// package      the npm name of the package it comes from
+// repository   where it is in its package&#39;s repository, from package.json&#39;s repository, or null
+// type, domain
+// api          the API within its domain an OpenAPI or AsyncAPI document belongs to,
+//              from info.x-api, or null for the domain&#39;s own
+// protocols    what its API is reached over, such as [&#39;http&#39;]
+// adapter      whether it describes an outside service&#39;s API, through an adapter
+// content      the parsed file
+// refs         every $ref in it
+// model        its normalized view, or null
+
+doc.content = {};                                        // throws: a Doc is frozen
+const changed = load({ ...doc, content: newContent });   // reads no file; works out refs and model again
+// A copy made without load, { ...doc, content }, keeps the old refs and model.
+// Following a $ref into another document needs the set: extract(docs, &#39;references&#39;).
+</code></pre>
+<p>See <a href="../concepts/adapters.html">adapters</a>.</p>
 <h2 id="build">Build</h2>
-<p><code>build</code> runs these passes in order, each taking the whole set and returning it:</p>
-<table>
-<thead>
-<tr>
-<th>Pass</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><strong>Overlays</strong></td>
-<td>Applies the overlays to the contracts: adding, updating, or removing fields</td>
-</tr>
-<tr>
-<td><strong><code>build:overlay</code> generators</strong></td>
-<td>Runs installed packages&#39; generators of that phase</td>
-</tr>
-<tr>
-<td><strong>Generated documents</strong></td>
-<td>Adds the API document beside each rules file, the events AsyncAPI document beside each OpenAPI document, and the endpoints compositions, rulesets and state machine actions imply</td>
-</tr>
-<tr>
-<td><strong>Addresses</strong></td>
-<td>Gives every API one server, a placeholder named for its domain (<code>${TICKETS_URL}</code>), or for its API on an adapter, which release fills in from the environment&#39;s env file; servers a contract declares are replaced, with a warning</td>
-</tr>
-<tr>
-<td><strong>Enum sources</strong></td>
-<td>Fills enums declared with <code>x-enum-source</code> from the contract that owns the values, such as a state machine&#39;s states</td>
-</tr>
-<tr>
-<td><strong>Polymorphic references</strong></td>
-<td>Writes the resources a <code>Polymorphic</code> id field can name, from the registry its type field names</td>
-</tr>
-<tr>
-<td><strong>Emit types</strong></td>
-<td>Gives each event a state machine emits by name alone its full type, <code>{domain}.{resource}.{event}</code></td>
-</tr>
-<tr>
-<td><strong>Relationships</strong></td>
-<td>Adds links to, or copies of, the records id fields name, on response schemas, as each field&#39;s <code>x-relationship</code> and the set&#39;s <code>relationships.style</code> say</td>
-</tr>
-<tr>
-<td><strong>Domains</strong></td>
-<td>Keeps only the domains <code>domains</code> names, with what they need, when it&#39;s given</td>
-</tr>
-<tr>
-<td><strong>Graphs</strong></td>
-<td>Compiles each ruleset into the graph an evaluator runs</td>
-</tr>
-<tr>
-<td><strong><code>build:core</code> generators</strong></td>
-<td>Runs installed packages&#39; generators of that phase</td>
-</tr>
-</tbody></table>
-<p>Before these, the set is loaded and <code>build:load</code> generators run. After them, the set is validated, and, when it passes, <code>build:validate</code> generators run.</p>
-<p><code>build</code> is the build, the same for every environment. It leaves every <code>${VAR}</code> as written, and carries it into what it generates, and requires no sign-in on any API. <code>release(docs, { overlays, envFile, env })</code> releases it for one environment without building again, as <code>blueprint-release</code> does: the environment&#39;s overlay, which may change only how callers sign in (the framework&#39;s <code>components/security-schemes.yaml</code>), and throws if it changes anything else; then its values for every <code>${VAR}</code>, read from <code>envFile</code>, the text of its env file of <code>NAME=value</code> lines, with <code>env</code> overriding a name the file declares; a whole-value placeholder takes its value&#39;s type, and one with no value throws; then every domain API requires the release&#39;s sign-in. It reads no file: the caller passes the text.</p>
-<p>After the set&#39;s overlays and the <code>build:overlay</code> generators, <code>build</code> adds what the contracts generate: the API document beside each rules file, the events AsyncAPI beside each OpenAPI document, and the endpoints compositions, rulesets and state machine actions imply. Built from the contracts as the overlays leave them, they follow whatever the overlays changed. Pass only the set&#39;s own overlays.</p>
+<p><code>build(docs, { overlays, settings, domains })</code> puts the set together, the same
+for every environment:</p>
+<pre><code class="language-js">const built = build(docs, {
+  overlays,                  // the set&#39;s own overlays, as content; only those
+  settings,                  // default: the settings in the set&#39;s blueprint.yaml
+  domains: [&#39;tickets&#39;],      // keep only these domains, with what they need
+});
+// built: { docs, warnings, applied, manifest, files, validation }
+</code></pre>
+<p>It loads the set, runs installed packages&#39; <code>build:load</code>
+<a href="contract-packages.html#adding-to-the-build">generators</a>, then these passes in
+order, each taking the whole set and returning it:</p>
+<ol>
+<li><strong>Overlays</strong>: applies the overlays, adding, updating, or removing fields.</li>
+<li><strong><code>build:overlay</code> generators</strong>.</li>
+<li><strong>Generated documents</strong>: adds the API document beside each rules file, the
+events AsyncAPI document beside each OpenAPI document, and the endpoints
+compositions, rulesets and state machine actions imply. Built from the
+contracts as the overlays leave them, they follow whatever the overlays
+changed.</li>
+<li><strong>Addresses</strong>: gives every API one server, a placeholder named for its
+domain (<code>${TICKETS_URL}</code>), or for its API on an adapter, which release fills
+in; servers a contract declares are replaced, with a warning.</li>
+<li><strong>Enum sources</strong>: fills enums declared with <code>x-enum-source</code> from the
+contract that owns the values, such as a state machine&#39;s states.</li>
+<li><strong>Polymorphic references</strong>: writes the resources a <code>Polymorphic</code> id field
+can name, from the registry its type field names.</li>
+<li><strong>Emit types</strong>: gives each event a state machine emits by name alone its
+full type, <code>{domain}.{resource}.{event}</code>.</li>
+<li><strong>Relationships</strong>: adds links to, or copies of, the records id fields name,
+on response schemas, as each field&#39;s <code>x-relationship</code> and the set&#39;s
+<code>relationships.style</code> say.</li>
+<li><strong>Domains</strong>: keeps only the domains <code>domains</code> names, with what they need.</li>
+<li><strong>Graphs</strong>: compiles each ruleset into the graph an evaluator runs.</li>
+<li><strong><code>build:core</code> generators</strong>.</li>
+</ol>
+<p>Then it validates the result and, when it passes, runs <code>build:validate</code>
+generators. It leaves every <code>${VAR}</code> as written, carries it into what it
+generates, and requires no sign-in on any API.</p>
+<h2 id="release">Release</h2>
+<p><code>release(docs, { overlays, envFile, env })</code> releases a build for one
+environment without building again, as <code>blueprint-release</code> does. It runs in
+Node only, since generators are commands:</p>
+<pre><code class="language-js">const released = release(built.docs, {
+  overlays,   // the environment&#39;s: may change only how callers sign in
+              // (the framework&#39;s components/security-schemes.yaml); throws on anything else
+  envFile,    // the text of its env file, NAME=value lines; it reads no file
+  env,        // overrides a name the env file declares, such as process.env
+});
+// A whole-value placeholder takes its value&#39;s type; one with no value throws.
+// Every domain API then requires the release&#39;s sign-in.
+// released: { docs, warnings, applied, validation, files }, files from installed
+// packages&#39; release generators, run only when validation passes.
+</code></pre>
+<h2 id="validation">Validation</h2>
+<p><code>validate(docs)</code> checks the set against its schemas, and that its contracts
+agree with each other, such as a state machine naming fields its resource has:</p>
+<pre><code class="language-js">const { ok, results, report } = validate(docs);
+// ok        false when any document has an error
+// results   for each document: path, type, ok, errors, warnings;
+//           each finding: rule, message, path
+// report    the text blueprint-validate prints
+</code></pre>
+<p>Every rule is in <a href="../concepts/validation.html">Validation</a>. The mock server checks
+each request against its schema as it serves it.</p>
 <h2 id="a-contract-set-as-one-file">A contract set as one file</h2>
 <p>An artifact is a whole contract set as one JSON value, which a page can load
-without a filesystem. <code>generate(docs, &#39;artifact&#39;)</code> makes one, and
-<code>extract(artifact, &#39;docs&#39;)</code> reads it back:</p>
+without a filesystem.
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/commands.md#blueprint-bundle-contracts"><code>blueprint-bundle-contracts</code></a>
+is this with validation and a command line around it:</p>
 <pre><code class="language-js">import { readFileSync, writeFileSync } from &#39;node:fs&#39;;
 import { discover, load, generate, extract } from &#39;@codeforamerica/blueprint-core&#39;;
 
 const artifact = generate(discover(&#39;./build&#39;).map(load), &#39;artifact&#39;);
+// { domains: [&#39;tickets&#39;] } as a third argument keeps the named domains, platform,
+// and every document their $refs reach, directly or through others.
 writeFileSync(&#39;contracts.json&#39;, JSON.stringify(artifact));
 
 // Elsewhere, in Node or in a browser, with the file&#39;s text however it got there:
-const contracts = readFileSync(&#39;contracts.json&#39;, &#39;utf8&#39;);
-const docs = extract(JSON.parse(contracts), &#39;docs&#39;);
+const docs = extract(JSON.parse(readFileSync(&#39;contracts.json&#39;, &#39;utf8&#39;)), &#39;docs&#39;);
+// Docs again, with refs and model worked out again, so the set behaves like one
+// read from disk. Each path equals its relativePath: the artifact records each
+// document&#39;s place in the set, nothing about the machine that wrote it, so take
+// the last segment for a filename. Its manifest, each package&#39;s folder and URL
+// prefix, gives each document its url back. $refs stay as written: they name
+// documents in the same set, and inlining them would make the file several
+// times larger.
 </code></pre>
-<p>The documents come back with their methods rebuilt, which JSON cannot carry,
-so a set read from a file behaves like one walked off disk. An artifact records
-each document&#39;s place in the set and nothing about the machine that wrote it, so
-<code>path</code> is the same as <code>relativePath</code> on the way back — readers that want a
-filename take the last segment either way. It also carries the set&#39;s
-<code>manifest</code>, the folder and URL prefix of each package in it, so each document
-gets its <code>url</code> back. <code>$ref</code>s are left as they are: they name other documents in the same set, so
-the set is already complete, and inlining them would make the file several
-times larger.</p>
-<p>For one domain and what it refers to, pass <code>{ domains: [&#39;tickets&#39;] }</code>: the
-named domains, <code>platform</code>, and every document their <code>$ref</code>s reach, directly
-or through others, so the result stands on its own.</p>
-<p><code>blueprint-cli</code>&#39;s <code>blueprint-bundle-contracts</code> is this with validation and a
-command line around it.</p>
 <h2 id="in-a-browser">In a browser</h2>
 <p>The <code>./browser</code> export is the functions that need no filesystem: <code>extract</code>,
-<code>generate</code>, <code>load</code>, <code>validateRouting</code> and <code>typeDescription</code>. Its <code>load</code> only
-makes a <code>Doc</code> from content in hand, <code>load({ ...doc, content })</code>, and reads no
-file.</p>
-<pre><code class="language-js">import { extract, generate } from &#39;@codeforamerica/blueprint-core/browser&#39;;
+<code>generate</code>, <code>load</code>, <code>validateRouting</code> and <code>typeDescription</code>. In a page, import
+them from there, not from the main entry: a bundler follows every import of a
+module before dropping unused ones, so the main entry&#39;s <code>discover</code> fails a
+page&#39;s build even when the page imports only <code>extract</code>.</p>
+<pre><code class="language-js">import { extract, generate, load, validateRouting, typeDescription } from &#39;@codeforamerica/blueprint-core/browser&#39;;
+
+load({ ...doc, content });   // makes a Doc from content in hand; reads no file
+
+// Checks a routing file against the contract set: { errors, warnings, entries }.
+validateRouting({ routing: [{ domain: &#39;tickets&#39;, to: &#39;https://tickets.example.org&#39; }] }, docs);
+
+typeDescription(&#39;state-machine&#39;);
+// &quot;A resource&#39;s states, and what it does when acted on or when an event arrives.&quot;
 </code></pre>
-<p>Import them from <code>./browser</code>, not from the main entry, in a page: a bundler
-follows every import of a module before dropping unused ones, so the main
-entry&#39;s <code>discover</code> fails a page&#39;s build even when the page imports only
-<code>extract</code>. The main entry re-exports <code>./browser</code>, so the two have the same
-functions. <code>build</code>, <code>release</code> and <code>validate</code> aren&#39;t in it, since they read
-files this package ships, such as the schemas to validate against.</p>
-<p><code>validateRouting(document, contracts)</code> checks a <a href="../concepts/routing.html">routing</a>
-file against the contract set, and <code>typeDescription(type)</code> says in a sentence
-what a contract type is.</p>
+<p>The main entry re-exports <code>./browser</code>, so the two have the same functions.
+<code>build</code>, <code>release</code> and <code>validate</code> aren&#39;t in it, since they read files this
+package ships, such as the schemas to validate against. See
+<a href="../concepts/routing.html">Routing</a>.</p>
 <h2 id="cel">CEL</h2>
 <p>The <code>./cel</code> export evaluates the <a href="https://cel.dev/">CEL</a> expressions contracts
-use, in guards, filters, conditions and rules, with the same implementation
-validation and the mock server use: <code>evaluateCEL(expr, context)</code>;
-<code>celSyntaxError(expr)</code>, which returns why an expression isn&#39;t CEL, or null; and
-<code>inputOf(graph, factPath)</code>, which says which input a list fact&#39;s items come
-from in a compiled ruleset graph, such as <code>$.order.parcels[]</code>, or null when
-the expression makes new items.</p>
-<h2 id="validation">Validation</h2>
-<p><code>validate(docs)</code> checks the set against its schemas, and checks that its
-contracts agree with each other. It returns <code>{ ok, results, report }</code>: <code>ok</code> is
-false when any document has an error; <code>results</code> has, for each document, its
-<code>path</code>, <code>type</code>, <code>ok</code>, <code>errors</code> and <code>warnings</code>, each finding with its <code>rule</code>,
-<code>message</code> and <code>path</code>; and <code>report</code> is the text <code>blueprint-validate</code> prints.
-What it checks, and every rule, is in <a href="../concepts/validation.html">Validation</a>.</p>
-<p>The mock server checks each request against its schema as it serves it.</p>
+use in guards, filters, conditions and rules, with the same implementation
+validation and the mock server use:</p>
+<pre><code class="language-js">import { evaluateCEL, celSyntaxError, inputOf } from &#39;@codeforamerica/blueprint-core/cel&#39;;
+
+evaluateCEL(&#39;item.status == &quot;open&quot;&#39;, { item: { status: &#39;open&#39; } });   // true
+celSyntaxError(&#39;item.status ==&#39;);   // why it isn&#39;t CEL: &quot;&lt;input&gt;:1:13: found = but expecting end of input&quot;
+celSyntaxError(&#39;1 + 1&#39;);            // null
+
+// Which input a list fact&#39;s items come from, in a compiled ruleset graph;
+// null when the expression makes new items.
+const graph = {
+  inputs: { &#39;$.months[]&#39;: {} },
+  facts: { reviewMonths: { as: &#39;month&#39;, expression: &#39;months.filter(m, m.monthsBefore &lt;= 1)&#39; } },
+};
+inputOf(graph, &#39;reviewMonths&#39;);   // &#39;$.months[]&#39;
+</code></pre>
 </div>
     </main>
   </div>
