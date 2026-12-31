@@ -19,6 +19,7 @@ import { loadAnnotations } from '../annotations.js';
 import { findSpecRelativePaths } from '../contract-nav.js';
 import { COLORS } from '../lib/theme.js';
 import { esc as h, titleCase, annotationRows, ANNOTATION_CSS } from '../lib/html.js';
+import { inlineMd } from '../lib/markdown.js';
 import { twoColumnPage } from '../lib/layout.js';
 import { parseDataModel } from '../lib/field-inventory.js';
 import { byFieldPath } from '../lib/schemas.js';
@@ -152,11 +153,14 @@ function renderFieldCard(path, meta, ann, allowedAnnotations, registries = new M
     appliesHtml = `<div class="ann-row"><span class="ann-label">Applies when</span><code class="applies-expr">${h(String(meta.appliesWhen))}</code></div>`;
   }
 
-  const bodyHtml = (annHtml || valHtml || appliesHtml)
-    ? `<div class="card-body">${appliesHtml}${valHtml}${annHtml}</div>`
+  // What the field is, from its schema's description.
+  const descHtml = meta?.description ? `<div class="field-desc">${inlineMd(String(meta.description))}</div>` : '';
+
+  const bodyHtml = (descHtml || annHtml || valHtml || appliesHtml)
+    ? `<div class="card-body">${descHtml}${appliesHtml}${valHtml}${annHtml}</div>`
     : '';
 
-  // What Export CSV writes for the field: its type, and the values of the
+  // What Export CSV writes for the field: its type, its description, and the values of the
   // annotation fields it exports where the card shows them, separated by
   // semicolons. A titled link, such as a source, is written as its title.
   const csvValue = (field) => {
@@ -166,7 +170,7 @@ function renderFieldCard(path, meta, ann, allowedAnnotations, registries = new M
   };
 
   return `<div class="card content-item" id="field-${h(path)}" data-path="${h(path)}" data-type="${h(type ?? '')}"` +
-    ` data-policies="${h(csvValue('policies'))}" data-classification="${h(csvValue('dataClassification'))}">` +
+    ` data-description="${h(String(meta?.description ?? ''))}" data-policies="${h(csvValue('policies'))}" data-classification="${h(csvValue('dataClassification'))}">` +
     `<div class="card-header"><code class="field-path">${h(path)}</code>${typeBadge}${relBadge}</div>` +
     bodyHtml +
     `</div>`;
@@ -222,6 +226,7 @@ const FIELD_CSS = `
 }
 .applies-expr { font-size: var(--text-xs); background: var(--yellow-light); border-radius: 3px; padding: 0.05rem 0.4rem; color: #5a4000; }
 .card-body { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.field-desc { font-size: var(--text-sm); line-height: 1.5; }
 .ann-modeling { font-size: var(--text-xs); color: #555; line-height: 1.5; margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
 .ann-modeling .ann-label { flex-shrink: 0; }
 .badge { font-size: var(--text-xs); font-weight: 600; border-radius: 3px; padding: 0.1rem 0.35rem; letter-spacing: 0.03em; background: #e8e8e8; color: #444; }
@@ -251,11 +256,11 @@ const DOMAIN_JS = `
 // the rest, and sections with none, with style.display), each from the
 // values its card carries (renderFieldCard).
 function exportCsv() {
-  const rows = [['path', 'type', 'policies', 'dataClassification']];
+  const rows = [['path', 'type', 'description', 'policies', 'dataClassification']];
   document.querySelectorAll('.card').forEach(card => {
     if (card.style.display === 'none' || card.closest('.dict-section')?.style.display === 'none') return;
     const d = card.dataset;
-    rows.push([d.path ?? '', d.type ?? '', d.policies ?? '', d.classification ?? '']);
+    rows.push([d.path ?? '', d.type ?? '', d.description ?? '', d.policies ?? '', d.classification ?? '']);
   });
   const csv = rows.map(r => r.map(v => JSON.stringify(v)).join(',')).join('\\n');
   const a = document.createElement('a');

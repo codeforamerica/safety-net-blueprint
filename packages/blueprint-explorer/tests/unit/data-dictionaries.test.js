@@ -18,14 +18,15 @@ test("writes a page for each context's records, and none across them, which the 
     const quiet = console.error; console.error = () => {};
     try { await build({ contentDir, docs: discover(buildDir).map(load), config: { name: 'Harness' } }); } finally { console.error = quiet; }
     assert.match(readFileSync(join(contentDir, 'data-dictionaries', 'intake.html'), 'utf8'), /id="sec-Application"/);
-    assert.ok(existsSync(join(contentDir, 'data-dictionaries', 'transcription.html')));
+    const transcription = readFileSync(join(contentDir, 'data-dictionaries', 'transcription.html'), 'utf8');
+    assert.match(transcription, /id="field-session\.consentGiven"[^>]*>(?:(?!<div class="card content-item")[\s\S])*<div class="field-desc">Must be <code[^>]*>true<\/code>, confirming/, "each field says what it is, from its schema's description");
     assert.ok(!existsSync(join(contentDir, 'data-dictionaries', 'index.html')));
   } finally {
     rmSync(contentDir, { recursive: true, force: true });
   }
 });
 
-test("Export CSV writes each shown field's type, policies and data classification", async () => {
+test("Export CSV writes each shown field's type, description, policies and data classification", async () => {
   const contentDir = mkdtempSync(join(tmpdir(), 'data-dictionaries-'));
   try {
     const docs = discover(buildDir).map(load);
@@ -55,11 +56,12 @@ test("Export CSV writes each shown field's type, policies and data classificatio
     runInNewContext(`${exportCsv}\nexportCsv();`, { document });
 
     const rows = decodeURIComponent(href.replace(/^data:text\/csv;charset=utf-8,/, '')).split('\n').map((line) => JSON.parse(`[${line}]`));
-    assert.deepEqual(rows[0], ['path', 'type', 'policies', 'dataClassification']);
+    assert.deepEqual(rows[0], ['path', 'type', 'description', 'policies', 'dataClassification']);
     const row = rows.find(([path]) => path === 'application.submittedAt');
     assert.equal(row[1], 'datetime');
-    assert.match(row[2], /^snap-processing-clock;medicaid-processing-clock/, 'the policies, from the chips the card shows');
-    assert.equal(row[3], 'pii;sensitive');
+    assert.ok(row[2], 'its description');
+    assert.match(row[3], /^snap-processing-clock;medicaid-processing-clock/, 'the policies, from the chips the card shows');
+    assert.equal(row[4], 'pii;sensitive');
     assert.equal(rows.length, cards.length, 'every field shown, and not the one the search hid');
     assert.ok(!rows.some(([path]) => path === hidden.dataset.path));
   } finally {

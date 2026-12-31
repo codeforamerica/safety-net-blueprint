@@ -264,11 +264,8 @@ function hoistIds(entries) {
   return out;
 }
 
-/** Strip description from an entry, returning [modelEntry, description]. */
-function splitEntry(entry) {
-  const { description, ...rest } = entry;
-  return [rest, description];
-}
+/** An entry as the inventory writes it: its description on one line. */
+const oneLine = (entry) => (entry.description ? { ...entry, description: String(entry.description).replace(/\s+/g, ' ').trim() } : entry);
 
 /** Serialize an entry to compact inline YAML matching the hand-written format: { key: value } */
 function serializeEntry(entry) {
@@ -536,7 +533,7 @@ async function processSpec(specPath, outputPath, ctx = {}) {
     if (currentTitle !== null) existingSections.set(currentTitle, currentLines);
   }
 
-  // ── Write field inventory (no descriptions) ───────────────────────────────
+  // ── Write field inventory ─────────────────────────────────────────────────
   const header = existingSections.size === 0 ? [
     `# ${xDomain} field inventory`,
     `# Do not edit — regenerate with: node generate-field-inventory.mjs --domain=${xDomain}`,
@@ -549,8 +546,7 @@ async function processSpec(specPath, outputPath, ctx = {}) {
     newSectionLines.push(section(title));
     newSectionLines.push('');
     for (const [path, entry] of entries) {
-      const [modelEntry] = splitEntry(entry);
-      newSectionLines.push(`${path}: ${serializeEntry(modelEntry)}`);
+      newSectionLines.push(`${path}: ${serializeEntry(oneLine(entry))}`);
     }
     newSectionLines.push('');
   }
