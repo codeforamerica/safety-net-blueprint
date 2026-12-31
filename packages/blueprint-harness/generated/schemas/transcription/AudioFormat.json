@@ -1,6 +1,6 @@
 {
   "type": "object",
-  "description": "The audio the software will send. Some services fix it into the credential — Amazon Transcribe signs the sample rate into its URL — so the software says it before connecting, in a format its service takes.\n",
+  "description": "The audio the adapter will send, in a format its service accepts. Give it before connecting, since some services build it into the credential: Amazon Transcribe signs the sample rate into its URL.\n",
   "additionalProperties": false,
   "required": [
     "encoding",
@@ -10,7 +10,7 @@
   "properties": {
     "encoding": {
       "type": "string",
-      "description": "How the audio is encoded, by Google Cloud Speech-to-Text's encoding names in the blueprint's casing, which fix the bit depth: linear16 is 16-bit signed little-endian PCM.\n",
+      "description": "How the audio is encoded, using Google Cloud Speech-to-Text's encoding names in lowercase. Each name sets the bit depth: `linear16` is 16-bit signed little-endian PCM.\n",
       "enum": [
         "linear16",
         "flac",
@@ -32,7 +32,7 @@
     "channelCount": {
       "type": "integer",
       "minimum": 1,
-      "description": "Channels in the audio. One means the service tells speakers apart by voice; more, that each speaker is on a channel of their own, as a phone call recorded with each side on its own channel is.\n"
+      "description": "Number of audio channels. Use 1 when the service tells speakers apart by voice. Use more when each speaker is on a separate channel, as in a phone call recorded with each side on its own channel.\n"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

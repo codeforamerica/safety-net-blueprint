@@ -1,5 +1,5 @@
 ---
-description: "CEL replaces JSON Logic across the full behavioral contract surface. Supersedes Decision 26 in the Workflow Design Reference."
+description: "CEL is the expression language across the full behavioral contract surface, not JSON Logic. Supersedes Decision 26 in the Workflow Design Reference."
 status: accepted
 ---
 
@@ -7,9 +7,9 @@ status: accepted
 
 ## Context and Problem Statement
 
-Which expression language replaces JSON Logic across the full behavioral contract surface — guards, procedure conditions, step conditions, SLA conditions, and metric filters — now that the DSL spans multiple domains and includes procedure and step conditions that benefit from a more readable syntax.
+Which expression language to use across the full behavioral contract surface — guards, procedure conditions, step conditions, SLA conditions, and metric filters — given that the DSL spans multiple domains and includes procedure and step conditions that benefit from a readable syntax.
 
-JSON Logic was chosen in Decision 26 in the Workflow Design Reference for consistency across guards, SLA conditions, and metric filters. That decision did not evaluate CEL. As the blueprint grew to multiple domains and the state machine DSL expanded to include procedure and step conditions, the verbose object syntax of JSON Logic (`{"==": [{"var": "object.status"}, "submitted"]}`) became a readability and authoring concern — particularly for the human-readable condition strings that caseworkers and policy staff write when extending the DSL via overlay.
+Decision 26 in the Workflow Design Reference chose JSON Logic for consistency across guards, SLA conditions, and metric filters. That decision did not evaluate CEL. With multiple domains, and procedure and step conditions in the state machine DSL, the verbose object syntax of JSON Logic (`{"==": [{"var": "object.status"}, "submitted"]}`) is a readability and authoring concern — particularly for the human-readable condition strings that caseworkers and policy staff write when extending the DSL via overlay.
 
 ## Decision Drivers
 
@@ -20,16 +20,16 @@ JSON Logic was chosen in Decision 26 in the Workflow Design Reference for consis
 
 ## Considered Options
 
-- **(A)** Keep JSON Logic — consistent with prior decision, but verbose for human authoring; the original rationale (consistency across the contract surface) applies equally to any alternative adopted uniformly
+- **(A)** JSON Logic — consistent with Decision 26, but verbose for human authoring; its rationale (consistency across the contract surface) applies equally to any alternative adopted uniformly
 - **(B)** FEEL — DMN standard, excellent date arithmetic, but `=`/`==` footgun and Java ecosystem dependency
 - **(C)** JSONata — popular and AWS-backed, but same `=`/`==` footgun, poor date arithmetic, transformation power adds no value for condition use cases
-- **(D) ✓** CEL — familiar developer syntax, widely used in cloud-native tooling, no footguns, YAML-native, not evaluated in the original decision
+- **(D) ✓** CEL — familiar developer syntax, widely used in cloud-native tooling, no footguns, YAML-native, not evaluated in Decision 26
 
 ## Decision Outcome
 
 Chosen option: D.
 
-CEL (D). The original argument for JSON Logic — consistency across the contract surface — applies equally to any language adopted uniformly. Among the evaluated alternatives, CEL is the only one with familiar `==` syntax, no ecosystem lock-in, and a YAML-native string format readable without tooling. FEEL's date arithmetic is the strongest argument against CEL, but ISO 8601 duration strings cover the SLA use cases without FEEL's syntax, and the `=`/`==` footgun is too significant for a surface authored by developers.
+CEL (D). Decision 26's argument for JSON Logic — consistency across the contract surface — applies equally to any language adopted uniformly. Among the evaluated alternatives, CEL is the only one with familiar `==` syntax, no ecosystem lock-in, and a YAML-native string format readable without tooling. FEEL's date arithmetic is the strongest argument against CEL, but ISO 8601 duration strings cover the SLA use cases without FEEL's syntax, and the `=`/`==` footgun is too significant for a surface authored by developers.
 
 ## More Information
 

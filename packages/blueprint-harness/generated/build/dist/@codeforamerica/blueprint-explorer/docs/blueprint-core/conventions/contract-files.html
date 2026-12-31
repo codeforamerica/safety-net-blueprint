@@ -119,13 +119,22 @@
   .prose pre code { background: none; padding: 0; }
   .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
   .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
   .prose img { max-width: 100%; }
   .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
 
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -435,12 +444,13 @@ should change separately. See <a href="../guides/contract-packages.html">Contrac
 <h2 id="package-docs">Package docs</h2>
 <p>These rules are for a package&#39;s docs, not its contracts. Write a package&#39;s docs in a <code>docs/</code> folder at its root, as Markdown, and list <code>docs/</code> in its <code>package.json</code> <code>files</code> so they ship with it. Write only Markdown there: the build copies the folder into the build as it is.</p>
 <ul>
-<li>Sort docs into folders by kind: <code>getting-started/</code> for walkthroughs, <code>guides/</code> for one task each, <code>concepts/</code> for how something works and why, <code>conventions/</code> for rules for writing contracts, <code>patterns/</code> for designs to reuse, <code>decisions/</code> for decision records, one file per decision in the MADR format, named for the doc it comes from and numbered within it (<code>tickets-0003-short-title.md</code> for <code>tickets-architecture.md</code>). The Explorer shows each record under that doc. The same folder in several packages is one section in the Explorer&#39;s Docs.</li>
+<li>Sort docs that aren&#39;t a domain&#39;s, such as the framework&#39;s, into folders by kind: <code>getting-started/</code> for walkthroughs, <code>guides/</code> for one task each, <code>concepts/</code> for how something works and why, <code>conventions/</code> for rules for writing contracts, <code>patterns/</code> for designs to reuse, <code>decisions/</code> for decision records, one file per decision in the MADR format, named for the doc it comes from and numbered within it (<code>tickets-0003-short-title.md</code> for <code>tickets.md</code>). The Explorer shows each record under that doc. The same folder in several packages is one section in the Explorer&#39;s Docs.</li>
 <li>Give each folder a <code>README.md</code> that introduces the section. In its front matter, give <code>title</code>, the section&#39;s name, and <code>weight</code>, its place among sections, lowest first (getting-started 10, guides 20, concepts 30, conventions 40, patterns 50).</li>
 <li>Start every doc with front matter giving <code>description</code>: one sentence saying what the doc covers. The Explorer shows it under the doc&#39;s title and in its section&#39;s list. Add <code>weight</code> only when the doc must come before the others in its section, which are listed by title.</li>
-<li>Put a domain&#39;s own doc at the top of <code>docs/</code>, named for the domain and the kind, as contract files are named for the domain and their type (<code>docs/tickets-architecture.md</code>, which <code>blueprint-scaffold domain</code> writes), or for the domain alone (<code>docs/transcription.md</code>). The Explorer lists it under Domains and on the domain&#39;s Docs tab. When a domain spans packages, put its doc in one of them. Write it, its decision records and its diagrams as <a href="docs.html">Docs</a> says.</li>
+<li>Put a domain&#39;s own doc at the top of <code>docs/</code>, named for the domain (<code>docs/tickets.md</code>, which <code>blueprint-scaffold domain</code> writes); an older package may name it for the domain and its kind (<code>docs/tickets-architecture.md</code>). Put the domain&#39;s other docs beside it in <code>use/</code>, <code>administer/</code> and <code>extend/</code>, by who reads them. The Explorer lists the doc under Domains and on the domain&#39;s Docs, with a fold for each of those folders and its decisions. When a domain spans packages, put its docs in one of them. Write them as <a href="docs.html">Docs</a> says.</li>
 <li>Open a doc with what it&#39;s about. Don&#39;t add status lines or &quot;See also&quot; lines to the top, and keep decisions in their own records, linked from the doc.</li>
 <li>Link the first mention of anything another doc explains, by the relative path between the two files, also into another package&#39;s <code>docs/</code> when every set that has your package has that one too, such as the framework&#39;s. Link to a package a set may not have by its URL on the web. Link to the glossary only for a term no doc explains.</li>
+<li>Link an API by the relative path to its contract file. The Explorer opens its page in the API reference, and GitHub opens the file. When the contract has several resources, name one with its anchor, such as <code>transcription-transcripts-openapi.yaml#transcription-profiles</code>; without one, the link opens the file.</li>
 </ul>
 <p>Rationale:</p>
 <p>The reasons for a design ship with the contracts they explain, and the

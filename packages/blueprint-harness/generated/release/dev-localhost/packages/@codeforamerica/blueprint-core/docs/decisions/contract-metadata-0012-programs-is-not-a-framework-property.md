@@ -11,7 +11,8 @@ How an annotation says which programs an element matters to, and how
 strongly. [Decision 8](contract-metadata-0008-programs-property-and-strength.md)
 made `programs` a framework property, a list of program ids or a map from
 each id to a strength, `required`, `preferred` or `optional`, and the
-annotations schema defined it. The schema later dropped it.
+annotations schema defined it. The question is whether the framework should
+define it at all.
 
 ## Decision Drivers
 

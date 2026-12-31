@@ -9,7 +9,7 @@ status: accepted
 
 How to handle time-based triggers without a special-cased `onTimer:` trigger type — keeping the event model internally consistent. This is a direct consequence of [Decision 4](behavioral-contract-dsl-0004-fully-event-driven-model.md).
 
-Time-based triggers appear in SLA enforcement (SNAP 30-day processing deadline, Medicaid 45-day deadline, interview scheduling reminders). The previous `onTimer:` trigger type broke the event-driven model.
+Time-based triggers appear in SLA enforcement (SNAP 30-day processing deadline, Medicaid 45-day deadline, interview scheduling reminders). A special-cased `onTimer:` trigger type would break the event-driven model.
 
 ## Decision Drivers
 
@@ -19,7 +19,7 @@ Time-based triggers appear in SLA enforcement (SNAP 30-day processing deadline, 
 
 ## Considered Options
 
-- **(A)** Keep `onTimer:` — simpler to read for common cases, but breaks event-driven consistency and is not cancellable without additional special-casing
+- **(A)** An `onTimer:` trigger type — simpler to read for common cases, but breaks event-driven consistency and is not cancellable without additional special-casing
 - **(B) ✓** Timer-as-event — `platform.timer.requested` and a named callback event per timer type; timer service is a state-implemented contract boundary and pure relay
 
 ## Decision Outcome

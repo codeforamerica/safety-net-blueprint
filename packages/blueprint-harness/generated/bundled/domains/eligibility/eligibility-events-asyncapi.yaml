@@ -19,36 +19,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -56,6 +29,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -105,7 +82,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -122,7 +99,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -224,36 +201,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -261,6 +211,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -310,7 +264,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -327,7 +281,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -400,36 +354,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -437,6 +364,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -486,7 +417,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -503,7 +434,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -536,36 +467,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -573,6 +477,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -622,7 +530,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -639,7 +547,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -690,36 +598,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -727,6 +608,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -776,7 +661,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -793,7 +678,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -892,36 +777,9 @@ operations:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -929,6 +787,10 @@ operations:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -978,7 +840,7 @@ operations:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -995,7 +857,7 @@ operations:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -1099,36 +961,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -1136,6 +971,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -1185,7 +1024,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1202,7 +1041,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -1272,36 +1111,9 @@ operations:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -1309,6 +1121,10 @@ operations:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -1358,7 +1174,7 @@ operations:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -1375,7 +1191,7 @@ operations:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -1450,36 +1266,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -1487,6 +1276,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -1536,7 +1329,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1553,7 +1346,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -1583,36 +1376,9 @@ operations:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -1620,6 +1386,10 @@ operations:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -1669,7 +1439,7 @@ operations:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -1686,7 +1456,7 @@ operations:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -1721,36 +1491,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -1758,6 +1501,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -1807,7 +1554,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1824,7 +1571,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -1869,36 +1616,9 @@ operations:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -1906,6 +1626,10 @@ operations:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -1955,7 +1679,7 @@ operations:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -1972,7 +1696,7 @@ operations:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -2019,36 +1743,9 @@ components:
             allOf:
               - title: Event
                 allOf:
-                  - title: EventBase
-                    allOf:
-                      - title: EventRef
-                        type: object
-                        required:
-                          - type
-                        properties:
-                          type:
-                            type: string
-                            description: |
-                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                          description:
-                            type: string
-                            description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                      - type: object
-                        properties:
-                          subject:
-                            type: string
-                            description: |
-                              CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                          causationid:
-                            type: string
-                            description: |
-                              CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                          data:
-                            type: object
-                            additionalProperties: true
-                            description: Event-specific payload. Field values are value expressions resolved at emit time.
                   - type: object
                     required:
+                      - type
                       - specversion
                       - id
                       - source
@@ -2056,6 +1753,10 @@ components:
                       - time
                       - datacontenttype
                     properties:
+                      type:
+                        type: string
+                        description: |
+                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                       specversion:
                         type: string
                         const: "1.0"
@@ -2105,7 +1806,7 @@ components:
                           - string
                           - "null"
                         description: |
-                          CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                          CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                       authtype:
                         type:
                           - string
@@ -2122,7 +1823,7 @@ components:
                           CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                       data:
                         type: object
-                        description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                        description: The event's own content, which depends on its type.
               - type: object
                 required:
                   - type
@@ -2221,36 +1922,9 @@ components:
             allOf:
               - title: Event
                 allOf:
-                  - title: EventBase
-                    allOf:
-                      - title: EventRef
-                        type: object
-                        required:
-                          - type
-                        properties:
-                          type:
-                            type: string
-                            description: |
-                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                          description:
-                            type: string
-                            description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                      - type: object
-                        properties:
-                          subject:
-                            type: string
-                            description: |
-                              CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                          causationid:
-                            type: string
-                            description: |
-                              CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                          data:
-                            type: object
-                            additionalProperties: true
-                            description: Event-specific payload. Field values are value expressions resolved at emit time.
                   - type: object
                     required:
+                      - type
                       - specversion
                       - id
                       - source
@@ -2258,6 +1932,10 @@ components:
                       - time
                       - datacontenttype
                     properties:
+                      type:
+                        type: string
+                        description: |
+                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                       specversion:
                         type: string
                         const: "1.0"
@@ -2307,7 +1985,7 @@ components:
                           - string
                           - "null"
                         description: |
-                          CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                          CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                       authtype:
                         type:
                           - string
@@ -2324,7 +2002,7 @@ components:
                           CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                       data:
                         type: object
-                        description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                        description: The event's own content, which depends on its type.
               - type: object
                 required:
                   - type
@@ -2394,36 +2072,9 @@ components:
             allOf:
               - title: Event
                 allOf:
-                  - title: EventBase
-                    allOf:
-                      - title: EventRef
-                        type: object
-                        required:
-                          - type
-                        properties:
-                          type:
-                            type: string
-                            description: |
-                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                          description:
-                            type: string
-                            description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                      - type: object
-                        properties:
-                          subject:
-                            type: string
-                            description: |
-                              CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                          causationid:
-                            type: string
-                            description: |
-                              CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                          data:
-                            type: object
-                            additionalProperties: true
-                            description: Event-specific payload. Field values are value expressions resolved at emit time.
                   - type: object
                     required:
+                      - type
                       - specversion
                       - id
                       - source
@@ -2431,6 +2082,10 @@ components:
                       - time
                       - datacontenttype
                     properties:
+                      type:
+                        type: string
+                        description: |
+                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                       specversion:
                         type: string
                         const: "1.0"
@@ -2480,7 +2135,7 @@ components:
                           - string
                           - "null"
                         description: |
-                          CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                          CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                       authtype:
                         type:
                           - string
@@ -2497,7 +2152,7 @@ components:
                           CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                       data:
                         type: object
-                        description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                        description: The event's own content, which depends on its type.
               - type: object
                 required:
                   - type
@@ -2523,36 +2178,9 @@ components:
         allOf:
           - title: Event
             allOf:
-              - title: EventBase
-                allOf:
-                  - title: EventRef
-                    type: object
-                    required:
-                      - type
-                    properties:
-                      type:
-                        type: string
-                        description: |
-                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                      description:
-                        type: string
-                        description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                  - type: object
-                    properties:
-                      subject:
-                        type: string
-                        description: |
-                          CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                      causationid:
-                        type: string
-                        description: |
-                          CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                      data:
-                        type: object
-                        additionalProperties: true
-                        description: Event-specific payload. Field values are value expressions resolved at emit time.
               - type: object
                 required:
+                  - type
                   - specversion
                   - id
                   - source
@@ -2560,6 +2188,10 @@ components:
                   - time
                   - datacontenttype
                 properties:
+                  type:
+                    type: string
+                    description: |
+                      Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                   specversion:
                     type: string
                     const: "1.0"
@@ -2609,7 +2241,7 @@ components:
                       - string
                       - "null"
                     description: |
-                      CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                      CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                   authtype:
                     type:
                       - string
@@ -2626,7 +2258,7 @@ components:
                       CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                   data:
                     type: object
-                    description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                    description: The event's own content, which depends on its type.
           - type: object
             required:
               - type
@@ -2702,36 +2334,9 @@ components:
         allOf:
           - title: Event
             allOf:
-              - title: EventBase
-                allOf:
-                  - title: EventRef
-                    type: object
-                    required:
-                      - type
-                    properties:
-                      type:
-                        type: string
-                        description: |
-                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                      description:
-                        type: string
-                        description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                  - type: object
-                    properties:
-                      subject:
-                        type: string
-                        description: |
-                          CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                      causationid:
-                        type: string
-                        description: |
-                          CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                      data:
-                        type: object
-                        additionalProperties: true
-                        description: Event-specific payload. Field values are value expressions resolved at emit time.
               - type: object
                 required:
+                  - type
                   - specversion
                   - id
                   - source
@@ -2739,6 +2344,10 @@ components:
                   - time
                   - datacontenttype
                 properties:
+                  type:
+                    type: string
+                    description: |
+                      Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                   specversion:
                     type: string
                     const: "1.0"
@@ -2788,7 +2397,7 @@ components:
                       - string
                       - "null"
                     description: |
-                      CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                      CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                   authtype:
                     type:
                       - string
@@ -2805,7 +2414,7 @@ components:
                       CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                   data:
                     type: object
-                    description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                    description: The event's own content, which depends on its type.
           - type: object
             required:
               - type
@@ -2854,36 +2463,9 @@ components:
         allOf:
           - title: Event
             allOf:
-              - title: EventBase
-                allOf:
-                  - title: EventRef
-                    type: object
-                    required:
-                      - type
-                    properties:
-                      type:
-                        type: string
-                        description: |
-                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                      description:
-                        type: string
-                        description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                  - type: object
-                    properties:
-                      subject:
-                        type: string
-                        description: |
-                          CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                      causationid:
-                        type: string
-                        description: |
-                          CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                      data:
-                        type: object
-                        additionalProperties: true
-                        description: Event-specific payload. Field values are value expressions resolved at emit time.
               - type: object
                 required:
+                  - type
                   - specversion
                   - id
                   - source
@@ -2891,6 +2473,10 @@ components:
                   - time
                   - datacontenttype
                 properties:
+                  type:
+                    type: string
+                    description: |
+                      Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                   specversion:
                     type: string
                     const: "1.0"
@@ -2940,7 +2526,7 @@ components:
                       - string
                       - "null"
                     description: |
-                      CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                      CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                   authtype:
                     type:
                       - string
@@ -2957,7 +2543,7 @@ components:
                       CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                   data:
                     type: object
-                    description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                    description: The event's own content, which depends on its type.
           - type: object
             required:
               - type

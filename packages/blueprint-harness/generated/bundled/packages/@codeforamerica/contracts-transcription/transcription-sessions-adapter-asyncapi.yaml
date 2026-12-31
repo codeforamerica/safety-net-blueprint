@@ -8,18 +8,20 @@ info:
   x-api: sessions
   x-status: alpha
   description: |
-    The session's events the adapter publishes with `publishEvent`, each with
-    the session's id as its subject and partition key, so one session's
-    events stay in order. The session follows `connected`, `disconnected`,
-    `failed` and `ended`; the transcript follows `line_finished`, and the gap
-    on `connected`; the app shows `line_updated`.
+    The events a transcription session adapter publishes with
+    `publishEvent` while it streams for a session. Set each event's subject
+    and partition key to the session's id, so one session's events stay in
+    order. The session changes status on `connected`, `disconnected`,
+    `failed` and `ended`. The transcript stores each `line_finished` as a
+    line, and the `gap` on `connected` as a gap. `line_updated` is for the
+    app to show a line in progress and isn't stored.
 channels:
   connected:
     address: transcription.session.connected
     messages:
       TranscriptionSessionConnected:
         name: transcription.session.connected
-        summary: The connection to the service is open. A stretch with nothing captured before it, after a reconnect or when carrying on a transcript, is its gap; the transcript records it.
+        summary: The connection to the transcription service is open. If nothing was captured for a time before it, after a reconnect or when continuing a transcript, `gap` gives that time and the transcript stores it as a gap.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -28,36 +30,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -65,6 +40,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -114,7 +93,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -131,7 +110,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -148,7 +127,7 @@ channels:
                         transcriptId:
                           type: string
                           format: uuid
-                          description: The session's transcript. The transcript refuses an event that names another.
+                          description: The session's transcript. The transcript rejects an event that names a different one.
                           x-relationship:
                             resource: Transcript
                             style: links-only
@@ -158,7 +137,7 @@ channels:
                           required:
                             - startedAt
                             - endedAt
-                          description: The stretch nothing was captured in, by the client's clock.
+                          description: The time when nothing was captured, by the client's clock.
                           properties:
                             startedAt:
                               type: string
@@ -184,7 +163,7 @@ channels:
     messages:
       TranscriptionSessionDisconnected:
         name: transcription.session.disconnected
-        summary: The connection dropped; it's trying again.
+        summary: The connection dropped; the adapter is reconnecting.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -193,36 +172,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -230,6 +182,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -279,7 +235,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -296,7 +252,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -339,7 +295,7 @@ channels:
     messages:
       TranscriptionSessionFailed:
         name: transcription.session.failed
-        summary: It gave up connecting or reconnecting. The transcript is still open.
+        summary: The adapter gave up connecting or reconnecting. The transcript stays open.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -348,36 +304,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -385,6 +314,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -434,7 +367,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -451,7 +384,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -474,7 +407,7 @@ channels:
                             style: links-only
                         reason:
                           type: string
-                          description: Why, for people.
+                          description: Why it failed, in words for people.
         examples:
           - name: Example
             summary: An example of this event.
@@ -493,7 +426,7 @@ channels:
     messages:
       TranscriptionSessionLineUpdated:
         name: transcription.session.line_updated
-        summary: A line in progress, to show. Not kept.
+        summary: A line still in progress, for the app to show. Not stored.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -502,36 +435,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -539,6 +445,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -588,7 +498,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -605,7 +515,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -632,7 +542,7 @@ channels:
                         key:
                           type: string
                           maxLength: 255
-                          description: The line's key, the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so the adapter makes it unique across reconnects, for example by putting the connection's number in front.
+                          description: "The line's key: the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so make it unique across reconnects, for example by putting the connection's number in front."
                         text:
                           type: string
                         speaker:
@@ -663,7 +573,7 @@ channels:
     messages:
       TranscriptionSessionLineFinished:
         name: transcription.session.line_finished
-        summary: A finished line. The transcript keeps it, once for its key, and its entry's created event names this event as its cause, in causationid, so a consumer can tell which entry a line became; one the transcript refuses, closed say, isn't kept.
+        summary: A finished line. If the same line is sent more than once with the same `key`, the transcript saves it once, and the created event of the new entry names this event in `causationid`, so a consumer can tell which entry a line became. A line the transcript rejects, such as one for a closed transcript, isn't stored.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -672,36 +582,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -709,6 +592,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -758,7 +645,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -775,7 +662,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -797,14 +684,14 @@ channels:
                         transcriptId:
                           type: string
                           format: uuid
-                          description: The session's transcript. The transcript refuses an event that names another.
+                          description: The session's transcript. The transcript rejects an event that names a different one.
                           x-relationship:
                             resource: Transcript
                             style: links-only
                         key:
                           type: string
                           maxLength: 255
-                          description: The line's key, as on its updates. The transcript keeps a line once for the session and its key, so one published again after a network error isn't added twice.
+                          description: The line's key, as on its updates. The transcript stores a line once per session and key, so a line published again after a network error isn't added twice.
                         startedAt:
                           type: string
                           format: date-time
@@ -828,7 +715,7 @@ channels:
                           maximum: 1
                         language:
                           type: string
-                          description: The line's language, as a BCP 47 tag the Language enum lists.
+                          description: The line's language, as a BCP 47 tag from the Language enum.
         examples:
           - name: Example
             summary: An example of this event.
@@ -852,7 +739,7 @@ channels:
     messages:
       TranscriptionSessionEnded:
         name: transcription.session.ended
-        summary: The session stopped the adapter, and it's done. The last line is published and the connection closed.
+        summary: The adapter finished after stop. The last line is published and the connection is closed.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -861,36 +748,9 @@ channels:
               allOf:
                 - title: Event
                   allOf:
-                    - title: EventBase
-                      allOf:
-                        - title: EventRef
-                          type: object
-                          required:
-                            - type
-                          properties:
-                            type:
-                              type: string
-                              description: |
-                                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                            description:
-                              type: string
-                              description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                        - type: object
-                          properties:
-                            subject:
-                              type: string
-                              description: |
-                                CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                            causationid:
-                              type: string
-                              description: |
-                                CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                            data:
-                              type: object
-                              additionalProperties: true
-                              description: Event-specific payload. Field values are value expressions resolved at emit time.
                     - type: object
                       required:
+                        - type
                         - specversion
                         - id
                         - source
@@ -898,6 +758,10 @@ channels:
                         - time
                         - datacontenttype
                       properties:
+                        type:
+                          type: string
+                          description: |
+                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                         specversion:
                           type: string
                           const: "1.0"
@@ -947,7 +811,7 @@ channels:
                             - string
                             - "null"
                           description: |
-                            CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                            CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                         authtype:
                           type:
                             - string
@@ -964,7 +828,7 @@ channels:
                             CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                         data:
                           type: object
-                          description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                          description: The event's own content, which depends on its type.
                 - type: object
                   required:
                     - type
@@ -989,7 +853,7 @@ channels:
                         at:
                           type: string
                           format: date-time
-                          description: When the last text came in, by the client's clock; the transcript closes at it.
+                          description: When the last text came in, by the client's clock. The transcript closes at this time.
         examples:
           - name: Example
             summary: An example of this event.
@@ -1007,13 +871,13 @@ channels:
 operations:
   sendConnected:
     action: send
-    summary: The connection to the service is open, with the stretch nothing was captured in before it as its gap.
+    summary: The connection to the transcription service is open. Include `gap` for the time before it when nothing was captured.
     channel:
       address: transcription.session.connected
       messages:
         TranscriptionSessionConnected:
           name: transcription.session.connected
-          summary: The connection to the service is open. A stretch with nothing captured before it, after a reconnect or when carrying on a transcript, is its gap; the transcript records it.
+          summary: The connection to the transcription service is open. If nothing was captured for a time before it, after a reconnect or when continuing a transcript, `gap` gives that time and the transcript stores it as a gap.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -1022,36 +886,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -1059,6 +896,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -1108,7 +949,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1125,7 +966,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -1142,7 +983,7 @@ operations:
                           transcriptId:
                             type: string
                             format: uuid
-                            description: The session's transcript. The transcript refuses an event that names another.
+                            description: The session's transcript. The transcript rejects an event that names a different one.
                             x-relationship:
                               resource: Transcript
                               style: links-only
@@ -1152,7 +993,7 @@ operations:
                             required:
                               - startedAt
                               - endedAt
-                            description: The stretch nothing was captured in, by the client's clock.
+                            description: The time when nothing was captured, by the client's clock.
                             properties:
                               startedAt:
                                 type: string
@@ -1175,13 +1016,13 @@ operations:
                   transcriptId: 00000000-0000-4000-8000-000000000001
   sendDisconnected:
     action: send
-    summary: The connection dropped; the adapter reconnects with a fresh credential and sends connected again.
+    summary: The connection dropped. The adapter reconnects with a fresh credential and sends `connected` again.
     channel:
       address: transcription.session.disconnected
       messages:
         TranscriptionSessionDisconnected:
           name: transcription.session.disconnected
-          summary: The connection dropped; it's trying again.
+          summary: The connection dropped; the adapter is reconnecting.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -1190,36 +1031,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -1227,6 +1041,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -1276,7 +1094,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1293,7 +1111,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -1339,7 +1157,7 @@ operations:
       messages:
         TranscriptionSessionFailed:
           name: transcription.session.failed
-          summary: It gave up connecting or reconnecting. The transcript is still open.
+          summary: The adapter gave up connecting or reconnecting. The transcript stays open.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -1348,36 +1166,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -1385,6 +1176,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -1434,7 +1229,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1451,7 +1246,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -1474,7 +1269,7 @@ operations:
                               style: links-only
                           reason:
                             type: string
-                            description: Why, for people.
+                            description: Why it failed, in words for people.
           examples:
             - name: Example
               summary: An example of this event.
@@ -1490,13 +1285,13 @@ operations:
                   transcriptId: 00000000-0000-4000-8000-000000000001
   sendLineUpdated:
     action: send
-    summary: A line in progress, to show.
+    summary: A line still in progress, for the app to show. Not stored.
     channel:
       address: transcription.session.line_updated
       messages:
         TranscriptionSessionLineUpdated:
           name: transcription.session.line_updated
-          summary: A line in progress, to show. Not kept.
+          summary: A line still in progress, for the app to show. Not stored.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -1505,36 +1300,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -1542,6 +1310,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -1591,7 +1363,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1608,7 +1380,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -1635,7 +1407,7 @@ operations:
                           key:
                             type: string
                             maxLength: 255
-                            description: The line's key, the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so the adapter makes it unique across reconnects, for example by putting the connection's number in front.
+                            description: "The line's key: the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so make it unique across reconnects, for example by putting the connection's number in front."
                           text:
                             type: string
                           speaker:
@@ -1663,13 +1435,13 @@ operations:
                   startedAt: "2024-01-01T00:00:00Z"
   sendLineFinished:
     action: send
-    summary: A finished line, once for its key; sent again with the same key after a network error.
+    summary: A finished line. Send it once per key; after a network error, send it again with the same key.
     channel:
       address: transcription.session.line_finished
       messages:
         TranscriptionSessionLineFinished:
           name: transcription.session.line_finished
-          summary: A finished line. The transcript keeps it, once for its key, and its entry's created event names this event as its cause, in causationid, so a consumer can tell which entry a line became; one the transcript refuses, closed say, isn't kept.
+          summary: A finished line. If the same line is sent more than once with the same `key`, the transcript saves it once, and the created event of the new entry names this event in `causationid`, so a consumer can tell which entry a line became. A line the transcript rejects, such as one for a closed transcript, isn't stored.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -1678,36 +1450,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -1715,6 +1460,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -1764,7 +1513,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1781,7 +1530,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -1803,14 +1552,14 @@ operations:
                           transcriptId:
                             type: string
                             format: uuid
-                            description: The session's transcript. The transcript refuses an event that names another.
+                            description: The session's transcript. The transcript rejects an event that names a different one.
                             x-relationship:
                               resource: Transcript
                               style: links-only
                           key:
                             type: string
                             maxLength: 255
-                            description: The line's key, as on its updates. The transcript keeps a line once for the session and its key, so one published again after a network error isn't added twice.
+                            description: The line's key, as on its updates. The transcript stores a line once per session and key, so a line published again after a network error isn't added twice.
                           startedAt:
                             type: string
                             format: date-time
@@ -1834,7 +1583,7 @@ operations:
                             maximum: 1
                           language:
                             type: string
-                            description: The line's language, as a BCP 47 tag the Language enum lists.
+                            description: The line's language, as a BCP 47 tag from the Language enum.
           examples:
             - name: Example
               summary: An example of this event.
@@ -1855,13 +1604,13 @@ operations:
                   speaker: example
   sendEnded:
     action: send
-    summary: After stopStream, the last line is sent and the connection closed.
+    summary: Sent after stopStream, once the last line is sent and the connection is closed.
     channel:
       address: transcription.session.ended
       messages:
         TranscriptionSessionEnded:
           name: transcription.session.ended
-          summary: The session stopped the adapter, and it's done. The last line is published and the connection closed.
+          summary: The adapter finished after stop. The last line is published and the connection is closed.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -1870,36 +1619,9 @@ operations:
                 allOf:
                   - title: Event
                     allOf:
-                      - title: EventBase
-                        allOf:
-                          - title: EventRef
-                            type: object
-                            required:
-                              - type
-                            properties:
-                              type:
-                                type: string
-                                description: |
-                                  Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                              description:
-                                type: string
-                                description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                          - type: object
-                            properties:
-                              subject:
-                                type: string
-                                description: |
-                                  CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                              causationid:
-                                type: string
-                                description: |
-                                  CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                              data:
-                                type: object
-                                additionalProperties: true
-                                description: Event-specific payload. Field values are value expressions resolved at emit time.
                       - type: object
                         required:
+                          - type
                           - specversion
                           - id
                           - source
@@ -1907,6 +1629,10 @@ operations:
                           - time
                           - datacontenttype
                         properties:
+                          type:
+                            type: string
+                            description: |
+                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                           specversion:
                             type: string
                             const: "1.0"
@@ -1956,7 +1682,7 @@ operations:
                               - string
                               - "null"
                             description: |
-                              CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                              CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                           authtype:
                             type:
                               - string
@@ -1973,7 +1699,7 @@ operations:
                               CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                           data:
                             type: object
-                            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                            description: The event's own content, which depends on its type.
                   - type: object
                     required:
                       - type
@@ -1998,7 +1724,7 @@ operations:
                           at:
                             type: string
                             format: date-time
-                            description: When the last text came in, by the client's clock; the transcript closes at it.
+                            description: When the last text came in, by the client's clock. The transcript closes at this time.
           examples:
             - name: Example
               summary: An example of this event.

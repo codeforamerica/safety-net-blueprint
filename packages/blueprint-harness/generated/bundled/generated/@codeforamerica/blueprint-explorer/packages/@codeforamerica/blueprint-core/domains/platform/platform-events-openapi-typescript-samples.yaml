@@ -43,7 +43,7 @@ actions:
           source: |-
             import { platform } from 'PATH_TO_CLIENT';
 
-            const response = await platform.streamEvents({
+            const { stream } = await platform.streamEvents({
               query: {
                 type: '{{$request.query.type}}',
                 source: '{{$request.query.source}}',
@@ -53,6 +53,9 @@ actions:
                 'Last-Event-ID': '{{$request.header.Last-Event-ID}}',
               },
             });
+            for await (const event of stream) {
+              console.log(event); // each event, as it arrives
+            }
   - target: $.paths['/events/{eventId}'].get
     update:
       x-codeSamples:

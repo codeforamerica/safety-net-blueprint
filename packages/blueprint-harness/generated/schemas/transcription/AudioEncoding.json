@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "description": "How the audio is encoded, by Google Cloud Speech-to-Text's encoding names in the blueprint's casing, which fix the bit depth: linear16 is 16-bit signed little-endian PCM.\n",
+  "description": "How the audio is encoded, using Google Cloud Speech-to-Text's encoding names in lowercase. Each name sets the bit depth: `linear16` is 16-bit signed little-endian PCM.\n",
   "enum": [
     "linear16",
     "flac",

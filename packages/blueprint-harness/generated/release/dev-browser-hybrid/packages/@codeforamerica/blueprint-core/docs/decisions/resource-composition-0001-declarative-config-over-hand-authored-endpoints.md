@@ -1,5 +1,5 @@
 ---
-description: "A generic runtime executing against config — the GraphQL model applied server-side — replaces per-consumer endpoint code and eliminates BFF proliferation."
+description: "A generic runtime executing against config — the GraphQL model applied server-side — rather than per-consumer endpoint code or a growing number of BFFs."
 status: accepted
 ---
 
@@ -9,7 +9,7 @@ status: accepted
 
 Whether composite views are defined as hand-authored OpenAPI paths and per-consumer assembly handlers, or as declarative YAML configs executed by a generic runtime.
 
-The original review-context endpoint was hand-authored: the OpenAPI path was written directly in `intake-openapi.yaml`, and the mock server had a dedicated handler that queried each sub-resource manually. Three artifacts — the OpenAPI path, the server handler, and the integration tests — had to be updated in lock-step whenever the composite changed. Every new composite view required the same three-artifact work. Salesforce and ServiceNow both use configuration-driven composite assembly in their case management products rather than per-view handler code; the blueprint's hand-authored approach had no equivalent scaling path.
+A hand-authored composite endpoint, such as a review context for an application, has its OpenAPI path written directly in `intake-openapi.yaml` and a dedicated mock server handler that queries each sub-resource manually. Three artifacts — the OpenAPI path, the server handler, and the integration tests — must be updated in lock-step whenever the composite changes. Every new composite view requires the same three-artifact work. Salesforce and ServiceNow both use configuration-driven composite assembly in their case management products rather than per-view handler code; a hand-authored approach has no equivalent scaling path.
 
 ## Decision Drivers
 

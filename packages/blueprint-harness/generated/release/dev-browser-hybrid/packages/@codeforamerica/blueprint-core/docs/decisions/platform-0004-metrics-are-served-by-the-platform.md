@@ -19,7 +19,7 @@ and what a caller can filter them by.
   domain's field, and means nothing for another domain's metrics.
 - Prometheus, OpenTelemetry and Datadog label or tag a measure with the
   attributes it can be filtered and grouped by; semantic layers declare them
-  with the measure as dimensions ([Metric](../platform.md#metric)).
+  with the measure as dimensions ([Metric](../administer/configuring.md#add-a-metric)).
 
 ## Considered Options
 

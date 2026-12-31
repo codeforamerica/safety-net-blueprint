@@ -15,7 +15,7 @@ The blueprint repository's test harness uses one: its document management is a p
 A contract set that uses packages has two files at its root, beside its contracts:
 
 - **`package.json`** lists the packages it uses, as any npm project does. npm installs them, and `package-lock.json` pins their versions. A set's `devDependencies` count as well as its `dependencies`. A package's `devDependencies` don't, since npm never installs them where the package is used. So a set that's itself published, such as a domain's own contracts, lists a tool it alone uses, such as the [Explorer](../../../blueprint-explorer/docs/concepts/explorer.md), the site that shows a set's contracts and docs, in its `devDependencies`, and nobody who uses it gets that tool.
-- **`blueprint.yaml`** says where the set's own contracts are, its [`sources`](contract-sets.md#sources), and holds its [settings](contract-sets.md#settings). A set with no contracts of its own, only the packages it uses and its settings for them, lists none: `sources: []`.
+- **`blueprint.yaml`** says where the set's own contracts are, its [`sources`](contract-sets.md#settings), and holds its [settings](contract-sets.md#settings). A set with no contracts of its own, only the packages it uses and its settings for them, lists none: `sources: []`.
 
 Build from the `blueprint.yaml`:
 

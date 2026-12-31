@@ -5,24 +5,30 @@ info:
   x-domain: platform
   x-status: beta
   description: |
-    Named, citable entries the contracts declare in registry files — regulatory
-    policies, sources, design patterns — readable by the domain that owns each
-    registry and its type. Entries carry a description and whatever fields
-    their type defines.
+    Named entries declared in the contracts' registry files, such as
+    regulatory policies, sources and design patterns, that records and
+    contracts refer to by id. Read a registry by the domain that owns it and
+    its type. Each entry has a description and whatever fields its type
+    defines.
 servers:
   - url: /platform
 tags:
   - name: Registries
-    description: Entries the contracts declare in registry files, by the domain that owns each registry and its type.
+    description: |
+      A registry holds reference data: fixed lookup lists, such as the
+      policies your forms cite, each with its citation, link and programs.
+      Use it to fill a list on a screen, or to show what a cited policy says.
+      Unlike other resources, a registry is read-only: its entries are set in
+      your project's files and change only when you build.
 paths:
   /registry:
     get:
       summary: List registries
       description: |
-        Every registry the contracts declare: the domain that owns it, its
-        type and how many entries it has, by domain and then type. A registry
-        is a domain's list, so two domains can each have one of a type. `q`
-        matches a domain or a type.
+        Returns every declared registry with the domain that owns it, its
+        type and its number of entries, sorted by domain and then type. Two
+        domains can each have a registry of the same type. `q` matches a
+        domain or a type.
       operationId: listRegistryTypes
       tags:
         - Registries
@@ -73,8 +79,9 @@ paths:
     get:
       summary: List a registry's entries
       description: |
-        Every entry of one domain's registry of a type, from every file of it,
-        in id order. `q` matches an entry's id or description.
+        Returns every entry in one domain's registry of a type, combined from
+        all of its files, in id order. `q` matches an entry's id or
+        description.
       operationId: listRegistryEntries
       tags:
         - Registries
@@ -135,7 +142,7 @@ paths:
           type: string
     get:
       summary: Get a registry entry
-      description: One entry of a domain's registry, by its id.
+      description: Returns one entry of a domain's registry, by its id.
       operationId: getRegistryEntry
       tags:
         - Registries
@@ -190,13 +197,13 @@ components:
       properties:
         domain:
           type: string
-          description: The domain that owns the registry, as its files declare it.
+          description: The domain that owns the registry.
         type:
           type: string
-          description: The registry type, as its files declare it.
+          description: The registry type.
         total:
           type: integer
-          description: How many entries it has, across every file of it.
+          description: The number of entries, across all of the registry's files.
     RegistryTypeList:
       description: Paginated list of registries.
       allOf:
@@ -225,7 +232,7 @@ components:
           description: Human-readable text for the entry.
         deprecated:
           type: boolean
-          description: When true, the entry should not be newly referenced.
+          description: When true, don't add new references to the entry.
     RegistryEntryList:
       description: Paginated list of registry entries.
       allOf:

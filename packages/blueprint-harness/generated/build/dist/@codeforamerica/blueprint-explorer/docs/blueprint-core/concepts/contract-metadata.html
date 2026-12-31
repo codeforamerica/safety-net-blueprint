@@ -119,13 +119,22 @@
   .prose pre code { background: none; padding: 0; }
   .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
   .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
   .prose img { max-width: 100%; }
   .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
 
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -157,7 +166,7 @@ descriptions, where it can&#39;t be queried, versioned with the contracts, or
 read by an app at runtime.</p>
 <p>There are two layers:</p>
 <ul>
-<li><strong><a href="../platform.html#registry-entry">Registries</a>:</strong> named lists of
+<li><strong><a href="../administer/configuring.html#add-a-registry">Registries</a>:</strong> named lists of
 entries with stable ids, such as a list of the policies a system follows.
 An entry exists whether or not anything cites it. A registry belongs to a
 domain, and its type is any name the domain gives it (<code>policies</code>,
@@ -435,7 +444,7 @@ GET /platform/registry/{domain}/{type}              a registry&#39;s entries, su
 GET /platform/registry/{domain}/{type}/{entryId}    one entry
 </code></pre>
 <p>A registry is the list of the domain that owns it
-(<a href="../platform.html#registry-entry">Registry entry</a>). Every file of that domain and
+(<a href="../administer/configuring.html#add-a-registry">Registry entry</a>). Every file of that domain and
 type contributes, and an entry id two files define is an error. See the
 framework&#39;s <code>platform-registries-openapi.yaml</code> for the schema. An entry has its
 <code>id</code>, its <code>description</code>, and whatever fields its type defines.</p>

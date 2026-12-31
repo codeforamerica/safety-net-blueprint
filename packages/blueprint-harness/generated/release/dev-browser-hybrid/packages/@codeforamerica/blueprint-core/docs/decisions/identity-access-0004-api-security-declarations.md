@@ -42,7 +42,7 @@ domain API specs.
 D. A, written by hand, can't follow a state's or an environment's choice of
 scheme. D keeps one place to change, and the built specs, generated docs and clients all
 show what a caller must send. The framework's default scheme is the `X-Caller-Id` header, which
-the mock already used, so nothing changes for a set that doesn't overlay it.
+the mock server accepts, so a set that doesn't overlay it needs no other setup.
 
 ## More Information
 

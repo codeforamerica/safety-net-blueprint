@@ -1,14 +1,14 @@
 {
-  "description": "What to stream for: the session and its transcript, whose ids the adapter puts on the events it publishes, and what its credential is requested for, from the transcript and its profile.\n",
+  "description": "What to stream for: the session and its transcript, whose ids go on every event the adapter publishes, and the service, model and languages to request a credential for, taken from the transcript and its profile.\n",
   "allOf": [
     {
       "type": "object",
-      "description": "Base schema for all adapter request payloads. Defines the metadata passthrough field that the blueprint sets for correlation. Adapters must echo it back unchanged in the response — they must not inspect or depend on its contents.\n",
+      "description": "The base of every adapter request. The blueprint sets `metadata` to match the response to its records; the adapter must return it unchanged in the response and must not read or depend on it.\n",
       "properties": {
         "metadata": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.\n"
+          "description": "Set by the server that calls the adapter. Return it unchanged in the response; don't read or change it.\n"
         }
       },
       "additionalProperties": true
@@ -24,16 +24,16 @@
         "sessionId": {
           "type": "string",
           "format": "uuid",
-          "description": "The session, the subject of every event the adapter publishes."
+          "description": "The session. Use it as the subject of every event the adapter publishes."
         },
         "transcriptId": {
           "type": "string",
           "format": "uuid",
-          "description": "The session's transcript, on every event the adapter publishes."
+          "description": "The session's transcript. Include it in the data of every event the adapter publishes."
         },
         "provider": {
           "type": "string",
-          "description": "The transcription service, an entry of the transcription-services registry.",
+          "description": "The transcription service, an entry of the `transcription-services` registry.",
           "enum": [
             "assemblyai",
             "aws-transcribe",
@@ -70,7 +70,7 @@
         "lastActivityAt": {
           "type": "string",
           "format": "date-time",
-          "description": "When a session carries on a transcript that's still recording, when the transcript last heard from anyone. The adapter reports from then to its first connection as a gap.\n"
+          "description": "Given when the session continues a transcript that's still recording: when the transcript's last line or gap ended. The adapter reports the time from then until its first connection as a gap.\n"
         },
         "links": {
           "type": "object",

@@ -4,8 +4,8 @@ profiles:
   resource: TranscriptionProfile
   entries:
     - id: 7a1e0c2d-0000-4000-8000-0000000000b1
-      name: whisper
-      description: An interview in English, transcribed by Whisper, which an organization runs itself, or a page runs with no service or account.
+      name: spoken
+      description: A spoken conversation in English, transcribed by Whisper, which runs on the organization's own servers or in the browser, with no outside service or account.
       provider: whisper
       languages:
         - en-US

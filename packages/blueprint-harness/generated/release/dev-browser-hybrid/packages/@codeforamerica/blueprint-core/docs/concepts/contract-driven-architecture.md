@@ -45,7 +45,7 @@ It may also have:
   ticket's priority.
 - **[SLA types](behavioral-contract-dsl.md#sla-types):** deadlines on a record, with the conditions that start, pause,
   resume, complete and reset them.
-- **[Metrics](../platform.md#metric):** what to measure, such as how many tickets
+- **[Metrics](../administer/configuring.md#add-a-metric):** what to measure, such as how many tickets
   are open, served by the platform.
 - **[Compositions](resource-composition.md):** several resources read and
   changed as one.

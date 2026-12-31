@@ -11,28 +11,6 @@ export type EligibilityDeterminationCreatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -72,7 +50,7 @@ export type EligibilityDeterminationCreatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -131,28 +109,6 @@ export type EligibilityDeterminationUpdatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -192,7 +148,7 @@ export type EligibilityDeterminationUpdatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -202,7 +158,7 @@ export type EligibilityDeterminationUpdatedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -249,28 +205,6 @@ export type EligibilityDeterminationCompleteEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -310,7 +244,7 @@ export type EligibilityDeterminationCompleteEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -320,7 +254,7 @@ export type EligibilityDeterminationCompleteEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -336,28 +270,6 @@ export type EligibilityDeterminationCreatedEventWritable = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -397,7 +309,7 @@ export type EligibilityDeterminationCreatedEventWritable = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;

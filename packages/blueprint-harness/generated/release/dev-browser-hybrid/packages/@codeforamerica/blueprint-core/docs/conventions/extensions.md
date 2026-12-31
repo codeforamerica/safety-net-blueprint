@@ -569,11 +569,11 @@ exempt. A uuid naming something outside the contract set declares
   contract set, which adds it, and the mapping for each value from another
   domain, by overlay.
 - `onDelete`: `fk` only. What deleting the named record does to this one,
-  as OData's OnDelete. Write `cascade` when this record can't outlive the
+  as SQL's ON DELETE. Write `cascade` when this record can't outlive the
   one it names, such as a ticket's comments: deleting the named record
   deletes this one too, and the records a cascade reaches from it. Leave it
-  out to refuse that delete with 409 while this record names it (OData's
-  None). `cascade` is the only value; `External` references take none. A
+  out to refuse that delete with 409 while this record names it (SQL's
+  RESTRICT). `cascade` is the only value; `External` references take none. A
   record with several such fields declares each separately: an attachment
   that names both a comment and its ticket, each with `onDelete: cascade`,
   is deleted with either.

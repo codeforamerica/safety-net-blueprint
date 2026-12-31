@@ -14,28 +14,6 @@ export type Event = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -75,7 +53,7 @@ export type Event = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -85,7 +63,7 @@ export type Event = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -113,37 +91,12 @@ export type EventList = {
      */
     hasNext?: boolean;
 } & {
-    /**
-     * Event
-     */
     items: Array<{
         /**
          * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
          *
          */
         type: string;
-        /**
-         * Human-readable annotation for state machine authors. Not a CloudEvents field.
-         */
-        description?: string;
-    } & {
-        /**
-         * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-         *
-         */
-        subject?: string;
-        /**
-         * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-         *
-         */
-        causationid?: string;
-        /**
-         * Event-specific payload. Field values are value expressions resolved at emit time.
-         */
-        data?: {
-            [key: string]: unknown;
-        };
-    } & {
         /**
          * CloudEvents specification version.
          */
@@ -184,7 +137,7 @@ export type EventList = {
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
@@ -194,7 +147,7 @@ export type EventList = {
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
         /**
-         * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+         * The event's own content, which depends on its type.
          */
         data?: {
             [key: string]: unknown;
@@ -203,11 +156,11 @@ export type EventList = {
 };
 
 /**
- * A metric's definition and its value, computed when requested.
+ * A metric's definition and its value, computed at request time.
  */
 export type Metric = {
     /**
-     * The domain that declares the metric, as its metrics file declares it.
+     * The domain that declares the metric.
      */
     readonly domain: string;
     /**
@@ -219,7 +172,7 @@ export type Metric = {
      */
     readonly name: string;
     /**
-     * Aggregation function used to compute the value.
+     * How the value is computed.
      */
     aggregate: 'count' | 'ratio' | 'duration';
     /**
@@ -227,48 +180,48 @@ export type Metric = {
      */
     readonly dimensions: Array<string>;
     /**
-     * Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.
+     * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
      *
      */
     readonly value: number | null;
     /**
-     * Map of each value of the groupBy dimension to the metric computed over the records that have it. Present when groupBy is specified; null otherwise.
+     * Each value of the `groupBy` dimension, mapped to the metric computed over the records with that value. Present when `groupBy` is given; otherwise null.
      *
      */
     readonly breakdown?: {
         [key: string]: number | null;
     } | null;
     /**
-     * Thresholds and goals from the metric definition.
+     * Thresholds and goals from the metric's definition.
      */
     readonly targets?: Array<{
         /**
-         * Statistic type (e.g., p50, ratio, trend).
+         * The statistic the target applies to, e.g. `p50`, `ratio` or `trend`.
          */
         stat?: string;
         /**
-         * Comparison operator for evaluating the target.
+         * How the statistic is compared with `amount`.
          */
         operator?: '<' | '<=' | '>' | '>=' | '==';
         /**
-         * Machine-readable threshold value.
+         * The threshold value, in `unit`.
          */
         amount?: number;
         /**
-         * Unit for the amount field.
+         * The unit of `amount`.
          */
         unit?: 'hours' | 'minutes' | 'days' | 'percent' | 'count';
         /**
-         * Human-readable target label (e.g., "4h", "10%").
+         * A label for people, e.g. "4h" or "10%".
          */
         label?: string;
         /**
-         * Desired trend direction (for trend-type targets).
+         * The direction the metric should move, for trend targets.
          */
         direction?: 'up' | 'down';
     }>;
     /**
-     * Timestamp when the value was computed.
+     * When the value was computed.
      */
     readonly computedAt: string;
 };
@@ -296,7 +249,7 @@ export type MetricList = {
 } & {
     items: Array<{
         /**
-         * The domain that declares the metric, as its metrics file declares it.
+         * The domain that declares the metric.
          */
         readonly domain: string;
         /**
@@ -308,7 +261,7 @@ export type MetricList = {
          */
         readonly name: string;
         /**
-         * Aggregation function used to compute the value.
+         * How the value is computed.
          */
         aggregate: 'count' | 'ratio' | 'duration';
         /**
@@ -316,48 +269,48 @@ export type MetricList = {
          */
         readonly dimensions: Array<string>;
         /**
-         * Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.
+         * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
          *
          */
         readonly value: number | null;
         /**
-         * Map of each value of the groupBy dimension to the metric computed over the records that have it. Present when groupBy is specified; null otherwise.
+         * Each value of the `groupBy` dimension, mapped to the metric computed over the records with that value. Present when `groupBy` is given; otherwise null.
          *
          */
         readonly breakdown?: {
             [key: string]: number | null;
         } | null;
         /**
-         * Thresholds and goals from the metric definition.
+         * Thresholds and goals from the metric's definition.
          */
         readonly targets?: Array<{
             /**
-             * Statistic type (e.g., p50, ratio, trend).
+             * The statistic the target applies to, e.g. `p50`, `ratio` or `trend`.
              */
             stat?: string;
             /**
-             * Comparison operator for evaluating the target.
+             * How the statistic is compared with `amount`.
              */
             operator?: '<' | '<=' | '>' | '>=' | '==';
             /**
-             * Machine-readable threshold value.
+             * The threshold value, in `unit`.
              */
             amount?: number;
             /**
-             * Unit for the amount field.
+             * The unit of `amount`.
              */
             unit?: 'hours' | 'minutes' | 'days' | 'percent' | 'count';
             /**
-             * Human-readable target label (e.g., "4h", "10%").
+             * A label for people, e.g. "4h" or "10%".
              */
             label?: string;
             /**
-             * Desired trend direction (for trend-type targets).
+             * The direction the metric should move, for trend targets.
              */
             direction?: 'up' | 'down';
         }>;
         /**
-         * Timestamp when the value was computed.
+         * When the value was computed.
          */
         readonly computedAt: string;
     }>;
@@ -368,42 +321,42 @@ export type MetricList = {
  */
 export type MetricTarget = {
     /**
-     * Statistic type (e.g., p50, ratio, trend).
+     * The statistic the target applies to, e.g. `p50`, `ratio` or `trend`.
      */
     stat?: string;
     /**
-     * Comparison operator for evaluating the target.
+     * How the statistic is compared with `amount`.
      */
     operator?: '<' | '<=' | '>' | '>=' | '==';
     /**
-     * Machine-readable threshold value.
+     * The threshold value, in `unit`.
      */
     amount?: number;
     /**
-     * Unit for the amount field.
+     * The unit of `amount`.
      */
     unit?: 'hours' | 'minutes' | 'days' | 'percent' | 'count';
     /**
-     * Human-readable target label (e.g., "4h", "10%").
+     * A label for people, e.g. "4h" or "10%".
      */
     label?: string;
     /**
-     * Desired trend direction (for trend-type targets).
+     * The direction the metric should move, for trend targets.
      */
     direction?: 'up' | 'down';
 };
 
 export type RegistryType = {
     /**
-     * The domain that owns the registry, as its files declare it.
+     * The domain that owns the registry.
      */
     domain: string;
     /**
-     * The registry type, as its files declare it.
+     * The registry type.
      */
     type: string;
     /**
-     * How many entries it has, across every file of it.
+     * The number of entries, across all of the registry's files.
      */
     total: number;
 };
@@ -431,15 +384,15 @@ export type RegistryTypeList = {
 } & {
     items: Array<{
         /**
-         * The domain that owns the registry, as its files declare it.
+         * The domain that owns the registry.
          */
         domain: string;
         /**
-         * The registry type, as its files declare it.
+         * The registry type.
          */
         type: string;
         /**
-         * How many entries it has, across every file of it.
+         * The number of entries, across all of the registry's files.
          */
         total: number;
     }>;
@@ -458,7 +411,7 @@ export type RegistryEntry = {
      */
     description: string;
     /**
-     * When true, the entry should not be newly referenced.
+     * When true, don't add new references to the entry.
      */
     deprecated?: boolean;
     [key: string]: unknown | string | boolean | undefined;
@@ -495,7 +448,7 @@ export type RegistryEntryList = {
          */
         description: string;
         /**
-         * When true, the entry should not be newly referenced.
+         * When true, don't add new references to the entry.
          */
         deprecated?: boolean;
         [key: string]: unknown | string | boolean | undefined;
@@ -503,7 +456,7 @@ export type RegistryEntryList = {
 };
 
 /**
- * A metric's definition and its value, computed when requested.
+ * A metric's definition and its value, computed at request time.
  */
 export type MetricWritable = {
     [key: string]: never;
@@ -534,18 +487,18 @@ export type MetricListWritable = {
 };
 
 /**
- * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
+ * Return only events of this CloudEvents type. End it with `*` to match a prefix, e.g. `tickets.*`.
  *
  */
 export type TypeFilter = string;
 
 /**
- * Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
+ * Return only events from this CloudEvents source, the domain that produced them, e.g. `/tickets`.
  */
 export type SourceFilter = string;
 
 /**
- * Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
+ * Return only events whose CloudEvents subject is this id: the record the event is about. Shows what happened to that record in every domain whose events name it.
  *
  */
 export type SubjectFilter = string;
@@ -561,8 +514,8 @@ export type MetricDomainParam = string;
 export type MetricIdParam = string;
 
 /**
- * Which records the metric counts, in the `q` search syntax, on the
- * metric's dimensions only. For example,
+ * Which records the metric counts, in the `q` search syntax, using only
+ * the metric's dimensions. For example,
  * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
  * counts the records in that queue with high or urgent priority.
  *
@@ -571,8 +524,8 @@ export type MetricQueryParam = string;
 
 /**
  * One of the metric's dimensions to group by. The response's `value`
- * is then null, and `breakdown` maps each value of the dimension to the
- * metric computed over the records that have it.
+ * is then null, and `breakdown` maps each value of that dimension to the
+ * metric computed over the records with that value.
  *
  */
 export type MetricGroupByParam = string;
@@ -602,144 +555,73 @@ export type ListEventsData = {
     path?: never;
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `total:>=1000` — total greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `total:>1000` |
-         * | `field:>=value` | Greater than or equal | `total:>=1000` |
-         * | `field:<value` | Less than | `total:<5000` |
-         * | `field:<=value` | Less than or equal | `total:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`tags:billing`) and for a list of objects anywhere along a
-         * dotted path (`items.name:Lamp`, any item named Lamp).
-         *
-         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
-         * matches when some item is named Lamp and some item, not necessarily the
-         * same one, has a quantity over 5. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `shippingAddress.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved total:>=1000
-         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
         /**
-         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
+         * Return only events of this CloudEvents type. End it with `*` to match a prefix, e.g. `tickets.*`.
          *
          */
         type?: string;
         /**
-         * Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
+         * Return only events from this CloudEvents source, the domain that produced them, e.g. `/tickets`.
          */
         source?: string;
         /**
-         * Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
+         * Return only events whose CloudEvents subject is this id: the record the event is about. Shows what happened to that record in every domain whose events name it.
          *
          */
         subject?: string;
         /**
-         * Filter by W3C Trace Context trace ID extracted from the `traceparent` attribute. All events sharing a trace ID were causally triggered by the same root action.
+         * Return only events with this W3C Trace Context trace ID, from their `traceparent` attribute. Events that share a trace ID all followed from the same original action.
          *
          */
         traceid?: string;
         /**
-         * Filter by the `causationid` extension — the ID of the event that directly caused this one. Use it to find the response event(s) produced by a specific trigger (e.g., the `call.completed` fired for one `service_call.created` when several were emitted for the same subject).
+         * Return only events whose `causationid` is this id: the events that event directly caused. Use it to find the response to one trigger, such as the `call.completed` for one `service_call.created` when several were emitted for the same subject.
          *
          */
         causationid?: string;
@@ -765,15 +647,15 @@ export type ListEventsData = {
 
 export type ListEventsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -788,11 +670,11 @@ export type ListEventsErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -828,37 +710,12 @@ export type ListEventsResponses = {
          */
         hasNext?: boolean;
     } & {
-        /**
-         * Event
-         */
         items: Array<{
             /**
              * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
              *
              */
             type: string;
-            /**
-             * Human-readable annotation for state machine authors. Not a CloudEvents field.
-             */
-            description?: string;
-        } & {
-            /**
-             * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-             *
-             */
-            subject?: string;
-            /**
-             * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-             *
-             */
-            causationid?: string;
-            /**
-             * Event-specific payload. Field values are value expressions resolved at emit time.
-             */
-            data?: {
-                [key: string]: unknown;
-            };
-        } & {
             /**
              * CloudEvents specification version.
              */
@@ -899,7 +756,7 @@ export type ListEventsResponses = {
              */
             partitionkey?: string | null;
             /**
-             * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+             * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
              *
              */
             authid?: string | null;
@@ -909,7 +766,7 @@ export type ListEventsResponses = {
              */
             authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
             /**
-             * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+             * The event's own content, which depends on its type.
              */
             data?: {
                 [key: string]: unknown;
@@ -930,28 +787,6 @@ export type PublishEventData = {
          *
          */
         type: string;
-        /**
-         * Human-readable annotation for state machine authors. Not a CloudEvents field.
-         */
-        description?: string;
-    } & {
-        /**
-         * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-         *
-         */
-        subject?: string;
-        /**
-         * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-         *
-         */
-        causationid?: string;
-        /**
-         * Event-specific payload. Field values are value expressions resolved at emit time.
-         */
-        data?: {
-            [key: string]: unknown;
-        };
-    } & {
         /**
          * CloudEvents specification version.
          */
@@ -992,7 +827,7 @@ export type PublishEventData = {
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
@@ -1002,7 +837,7 @@ export type PublishEventData = {
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
         /**
-         * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+         * The event's own content, which depends on its type.
          */
         data?: {
             [key: string]: unknown;
@@ -1015,15 +850,15 @@ export type PublishEventData = {
 
 export type PublishEventErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1034,15 +869,15 @@ export type PublishEventErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1057,11 +892,11 @@ export type PublishEventErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1088,28 +923,6 @@ export type PublishEventResponses = {
          */
         type: string;
         /**
-         * Human-readable annotation for state machine authors. Not a CloudEvents field.
-         */
-        description?: string;
-    } & {
-        /**
-         * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-         *
-         */
-        subject?: string;
-        /**
-         * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-         *
-         */
-        causationid?: string;
-        /**
-         * Event-specific payload. Field values are value expressions resolved at emit time.
-         */
-        data?: {
-            [key: string]: unknown;
-        };
-    } & {
-        /**
          * CloudEvents specification version.
          */
         specversion: '1.0';
@@ -1149,7 +962,7 @@ export type PublishEventResponses = {
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
@@ -1159,7 +972,7 @@ export type PublishEventResponses = {
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
         /**
-         * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+         * The event's own content, which depends on its type.
          */
         data?: {
             [key: string]: unknown;
@@ -1180,16 +993,16 @@ export type StreamEventsData = {
     path?: never;
     query?: {
         /**
-         * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
+         * Return only events of this CloudEvents type. End it with `*` to match a prefix, e.g. `tickets.*`.
          *
          */
         type?: string;
         /**
-         * Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
+         * Return only events from this CloudEvents source, the domain that produced them, e.g. `/tickets`.
          */
         source?: string;
         /**
-         * Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
+         * Return only events whose CloudEvents subject is this id: the record the event is about. Shows what happened to that record in every domain whose events name it.
          *
          */
         subject?: string;
@@ -1199,15 +1012,15 @@ export type StreamEventsData = {
 
 export type StreamEventsErrors = {
     /**
-     * The log no longer has the event `Last-Event-ID` names, so the events after it can't be sent.
+     * The log no longer has the event named in `Last-Event-ID`, so the events after it can't be sent. Reconnect without it.
      */
     410: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1218,15 +1031,15 @@ export type StreamEventsErrors = {
         }>;
     };
     /**
-     * This server doesn't stream events; poll listing events instead.
+     * This server doesn't stream events; poll listEvents instead.
      */
     501: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1253,28 +1066,6 @@ export type StreamEventsResponses = {
          */
         type: string;
         /**
-         * Human-readable annotation for state machine authors. Not a CloudEvents field.
-         */
-        description?: string;
-    } & {
-        /**
-         * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-         *
-         */
-        subject?: string;
-        /**
-         * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-         *
-         */
-        causationid?: string;
-        /**
-         * Event-specific payload. Field values are value expressions resolved at emit time.
-         */
-        data?: {
-            [key: string]: unknown;
-        };
-    } & {
-        /**
          * CloudEvents specification version.
          */
         specversion: '1.0';
@@ -1314,7 +1105,7 @@ export type StreamEventsResponses = {
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
@@ -1324,7 +1115,7 @@ export type StreamEventsResponses = {
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
         /**
-         * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+         * The event's own content, which depends on its type.
          */
         data?: {
             [key: string]: unknown;
@@ -1352,11 +1143,11 @@ export type GetEventErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1371,11 +1162,11 @@ export type GetEventErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1401,28 +1192,6 @@ export type GetEventResponses = {
          *
          */
         type: string;
-        /**
-         * Human-readable annotation for state machine authors. Not a CloudEvents field.
-         */
-        description?: string;
-    } & {
-        /**
-         * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-         *
-         */
-        subject?: string;
-        /**
-         * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-         *
-         */
-        causationid?: string;
-        /**
-         * Event-specific payload. Field values are value expressions resolved at emit time.
-         */
-        data?: {
-            [key: string]: unknown;
-        };
-    } & {
         /**
          * CloudEvents specification version.
          */
@@ -1463,7 +1232,7 @@ export type GetEventResponses = {
          */
         partitionkey?: string | null;
         /**
-         * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+         * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
          *
          */
         authid?: string | null;
@@ -1473,7 +1242,7 @@ export type GetEventResponses = {
          */
         authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
         /**
-         * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+         * The event's own content, which depends on its type.
          */
         data?: {
             [key: string]: unknown;
@@ -1488,81 +1257,35 @@ export type ListMetricsData = {
     path?: never;
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `total:>=1000` — total greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `total:>1000` |
-         * | `field:>=value` | Greater than or equal | `total:>=1000` |
-         * | `field:<value` | Less than | `total:<5000` |
-         * | `field:<=value` | Less than or equal | `total:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`tags:billing`) and for a list of objects anywhere along a
-         * dotted path (`items.name:Lamp`, any item named Lamp).
-         *
-         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
-         * matches when some item is named Lamp and some item, not necessarily the
-         * same one, has a quantity over 5. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `shippingAddress.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved total:>=1000
-         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -1583,41 +1306,16 @@ export type ListMetricsData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -1627,15 +1325,15 @@ export type ListMetricsData = {
 
 export type ListMetricsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1650,11 +1348,11 @@ export type ListMetricsErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1692,7 +1390,7 @@ export type ListMetricsResponses = {
     } & {
         items: Array<{
             /**
-             * The domain that declares the metric, as its metrics file declares it.
+             * The domain that declares the metric.
              */
             readonly domain: string;
             /**
@@ -1704,7 +1402,7 @@ export type ListMetricsResponses = {
              */
             readonly name: string;
             /**
-             * Aggregation function used to compute the value.
+             * How the value is computed.
              */
             aggregate: 'count' | 'ratio' | 'duration';
             /**
@@ -1712,48 +1410,48 @@ export type ListMetricsResponses = {
              */
             readonly dimensions: Array<string>;
             /**
-             * Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.
+             * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
              *
              */
             readonly value: number | null;
             /**
-             * Map of each value of the groupBy dimension to the metric computed over the records that have it. Present when groupBy is specified; null otherwise.
+             * Each value of the `groupBy` dimension, mapped to the metric computed over the records with that value. Present when `groupBy` is given; otherwise null.
              *
              */
             readonly breakdown?: {
                 [key: string]: number | null;
             } | null;
             /**
-             * Thresholds and goals from the metric definition.
+             * Thresholds and goals from the metric's definition.
              */
             readonly targets?: Array<{
                 /**
-                 * Statistic type (e.g., p50, ratio, trend).
+                 * The statistic the target applies to, e.g. `p50`, `ratio` or `trend`.
                  */
                 stat?: string;
                 /**
-                 * Comparison operator for evaluating the target.
+                 * How the statistic is compared with `amount`.
                  */
                 operator?: '<' | '<=' | '>' | '>=' | '==';
                 /**
-                 * Machine-readable threshold value.
+                 * The threshold value, in `unit`.
                  */
                 amount?: number;
                 /**
-                 * Unit for the amount field.
+                 * The unit of `amount`.
                  */
                 unit?: 'hours' | 'minutes' | 'days' | 'percent' | 'count';
                 /**
-                 * Human-readable target label (e.g., "4h", "10%").
+                 * A label for people, e.g. "4h" or "10%".
                  */
                 label?: string;
                 /**
-                 * Desired trend direction (for trend-type targets).
+                 * The direction the metric should move, for trend targets.
                  */
                 direction?: 'up' | 'down';
             }>;
             /**
-             * Timestamp when the value was computed.
+             * When the value was computed.
              */
             readonly computedAt: string;
         }>;
@@ -1776,8 +1474,8 @@ export type GetMetricData = {
     };
     query?: {
         /**
-         * Which records the metric counts, in the `q` search syntax, on the
-         * metric's dimensions only. For example,
+         * Which records the metric counts, in the `q` search syntax, using only
+         * the metric's dimensions. For example,
          * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
          * counts the records in that queue with high or urgent priority.
          *
@@ -1785,8 +1483,8 @@ export type GetMetricData = {
         q?: string;
         /**
          * One of the metric's dimensions to group by. The response's `value`
-         * is then null, and `breakdown` maps each value of the dimension to the
-         * metric computed over the records that have it.
+         * is then null, and `breakdown` maps each value of that dimension to the
+         * metric computed over the records with that value.
          *
          */
         groupBy?: string;
@@ -1804,15 +1502,15 @@ export type GetMetricData = {
 
 export type GetMetricErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1827,11 +1525,11 @@ export type GetMetricErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1846,11 +1544,11 @@ export type GetMetricErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1866,11 +1564,11 @@ export type GetMetricError = GetMetricErrors[keyof GetMetricErrors];
 
 export type GetMetricResponses = {
     /**
-     * A metric's definition and its value, computed when requested.
+     * A metric's definition and its value, computed at request time.
      */
     200: {
         /**
-         * The domain that declares the metric, as its metrics file declares it.
+         * The domain that declares the metric.
          */
         readonly domain: string;
         /**
@@ -1882,7 +1580,7 @@ export type GetMetricResponses = {
          */
         readonly name: string;
         /**
-         * Aggregation function used to compute the value.
+         * How the value is computed.
          */
         aggregate: 'count' | 'ratio' | 'duration';
         /**
@@ -1890,48 +1588,48 @@ export type GetMetricResponses = {
          */
         readonly dimensions: Array<string>;
         /**
-         * Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.
+         * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
          *
          */
         readonly value: number | null;
         /**
-         * Map of each value of the groupBy dimension to the metric computed over the records that have it. Present when groupBy is specified; null otherwise.
+         * Each value of the `groupBy` dimension, mapped to the metric computed over the records with that value. Present when `groupBy` is given; otherwise null.
          *
          */
         readonly breakdown?: {
             [key: string]: number | null;
         } | null;
         /**
-         * Thresholds and goals from the metric definition.
+         * Thresholds and goals from the metric's definition.
          */
         readonly targets?: Array<{
             /**
-             * Statistic type (e.g., p50, ratio, trend).
+             * The statistic the target applies to, e.g. `p50`, `ratio` or `trend`.
              */
             stat?: string;
             /**
-             * Comparison operator for evaluating the target.
+             * How the statistic is compared with `amount`.
              */
             operator?: '<' | '<=' | '>' | '>=' | '==';
             /**
-             * Machine-readable threshold value.
+             * The threshold value, in `unit`.
              */
             amount?: number;
             /**
-             * Unit for the amount field.
+             * The unit of `amount`.
              */
             unit?: 'hours' | 'minutes' | 'days' | 'percent' | 'count';
             /**
-             * Human-readable target label (e.g., "4h", "10%").
+             * A label for people, e.g. "4h" or "10%".
              */
             label?: string;
             /**
-             * Desired trend direction (for trend-type targets).
+             * The direction the metric should move, for trend targets.
              */
             direction?: 'up' | 'down';
         }>;
         /**
-         * Timestamp when the value was computed.
+         * When the value was computed.
          */
         readonly computedAt: string;
     };
@@ -1944,81 +1642,35 @@ export type ListRegistryTypesData = {
     path?: never;
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `total:>=1000` — total greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `total:>1000` |
-         * | `field:>=value` | Greater than or equal | `total:>=1000` |
-         * | `field:<value` | Less than | `total:<5000` |
-         * | `field:<=value` | Less than or equal | `total:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`tags:billing`) and for a list of objects anywhere along a
-         * dotted path (`items.name:Lamp`, any item named Lamp).
-         *
-         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
-         * matches when some item is named Lamp and some item, not necessarily the
-         * same one, has a quantity over 5. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `shippingAddress.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved total:>=1000
-         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -2031,41 +1683,16 @@ export type ListRegistryTypesData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -2079,11 +1706,11 @@ export type ListRegistryTypesErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2121,15 +1748,15 @@ export type ListRegistryTypesResponses = {
     } & {
         items: Array<{
             /**
-             * The domain that owns the registry, as its files declare it.
+             * The domain that owns the registry.
              */
             domain: string;
             /**
-             * The registry type, as its files declare it.
+             * The registry type.
              */
             type: string;
             /**
-             * How many entries it has, across every file of it.
+             * The number of entries, across all of the registry's files.
              */
             total: number;
         }>;
@@ -2152,81 +1779,35 @@ export type ListRegistryEntriesData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `total:>=1000` — total greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `total:>1000` |
-         * | `field:>=value` | Greater than or equal | `total:>=1000` |
-         * | `field:<value` | Less than | `total:<5000` |
-         * | `field:<=value` | Less than or equal | `total:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`tags:billing`) and for a list of objects anywhere along a
-         * dotted path (`items.name:Lamp`, any item named Lamp).
-         *
-         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
-         * matches when some item is named Lamp and some item, not necessarily the
-         * same one, has a quantity over 5. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `shippingAddress.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved total:>=1000
-         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -2239,41 +1820,16 @@ export type ListRegistryEntriesData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -2287,11 +1843,11 @@ export type ListRegistryEntriesErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2306,11 +1862,11 @@ export type ListRegistryEntriesErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2356,7 +1912,7 @@ export type ListRegistryEntriesResponses = {
              */
             description: string;
             /**
-             * When true, the entry should not be newly referenced.
+             * When true, don't add new references to the entry.
              */
             deprecated?: boolean;
             [key: string]: unknown | string | boolean | undefined;
@@ -2392,11 +1948,11 @@ export type GetRegistryEntryErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2411,11 +1967,11 @@ export type GetRegistryEntryErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2443,7 +1999,7 @@ export type GetRegistryEntryResponses = {
          */
         description: string;
         /**
-         * When true, the entry should not be newly referenced.
+         * When true, don't add new references to the entry.
          */
         deprecated?: boolean;
         [key: string]: unknown | string | boolean | undefined;

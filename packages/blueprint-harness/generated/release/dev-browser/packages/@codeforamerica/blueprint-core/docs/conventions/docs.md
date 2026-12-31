@@ -4,69 +4,56 @@ description: "How to write a domain's doc, its decision records and its diagrams
 
 # Docs
 
-These rules are for a domain's own doc, such as `docs/tickets-architecture.md`, and the decision records and diagrams that go with it. Where a doc goes, its front matter and how it links are in [Package docs](contract-files.md#package-docs).
+These rules are for a domain's docs: its own doc, such as `docs/tickets.md`, the docs beside it, and its decision records and diagrams. Where a doc goes, its front matter and how it links are in [Package docs](contract-files.md#package-docs). The transcription package's docs follow them, as a model.
 
-The test for what belongs in a domain's doc: does a reader need this to understand how the domain works, why a choice was made, or how to change it with an [overlay](../guides/overlay-guide.md)?
+A domain's docs are for two kinds of reader: developers building an app that calls its APIs, and the people who run it, connect it to other services, or change its contracts. Sort them by reader, as Diátaxis does for docs with very different readers, using the names GitLab's docs use:
+
+```text
+docs/
+  tickets.md        the domain's own doc: what it does, for every reader
+  use/              for developers calling its APIs
+  administer/       for the people who deploy and configure it
+  extend/           for the people who connect it to another service
+  decisions/        its decision records
+```
+
+Write a folder only when it has something in it. A site can leave out any of them; a developer portal for the APIs' callers shows the domain's doc and `use`. The Explorer shows `administer`, `extend` and `decisions` under the domain's Docs, which a site that leaves out all three doesn't have.
+
+Don't repeat what the generated pages show: fields, states, events and contract files are in the API reference, the data dictionary and the package's README. Link to them instead.
 
 ## Domain doc
 
-Write these sections in this order. `blueprint-scaffold domain` writes the ones every domain has, as headings to fill in. Leave out an optional section that doesn't apply, rather than writing a placeholder.
+Write these sections, in this order. `blueprint-scaffold domain` writes them as headings to fill in. The Explorer shows them on the domain's overview page, around a "Get started" line and a card for each of its other pages, as a product's docs open.
 
 ### Overview
 
-One paragraph: what the domain owns, what it produces, where its boundary sits, and the main resource and lifecycle it governs.
+One or two paragraphs: what the domain does, for whom, and what you can build with it.
 
-### What happens during {domain activity}
+### Limits
 
-Numbered steps in plain language, such as what happens while a ticket is worked.
+What a caller might expect it to do that it doesn't, each in a sentence, and what to do instead: something not built yet, something left to your own code, a limit on size or time.
 
-### Entity model
+## use/
 
-One subsection per resource: what it is, and its key fields.
+Put what a caller needs to know in the contracts and the guides first: what one call or event means goes in its description, and how calls and events work together goes in a step of the scenario that shows it, which runs. Write a doc here only for what neither can show, one per task, named for it. The Explorer lists them with the domain's guides, after the step-by-step ones, which are scenarios in `contracts/scenarios/`.
 
-### {Resource} lifecycle
+## administer/
 
-Optional: only when the resource has a state machine. A table of states (state, description), then the key transitions.
+- **`architecture.md`:** the parts, where each runs, and how they connect, drawn as [flows](#flows), then where each part runs. References go at its end.
+- **`configuring.md`:** what a contract set can change with an [overlay](../guides/overlay-guide.md), one item per area, then a table of [what not to change](#what-not-to-change).
+- **Capability coverage** (optional), in a doc of its own: capabilities systems of this kind usually have, and whether the domain covers each ([Capability coverage table](#capability-coverage-table)).
 
-### SLA and deadline management
+## extend/
 
-Optional: only when the domain has deadlines. A table of [SLA types](../concepts/behavioral-contract-dsl.md#sla-types) (type, starts when, pauses when, deadline).
-
-### Domain events
-
-A table of events (event, why it's needed, trigger, main consumers).
-
-### Contract artifacts
-
-A table naming each of the domain's contract files and its type ([Found by type](contract-files.md#found-by-type)).
-
-### Key design decisions
-
-A quick-reference table (number, title linked to its decision record, one-line summary). Write the decisions themselves as records of their own ([Decision records](#decision-records)).
-
-### Customization (when a set can change the domain)
-
-The [baseline constraints](#baseline-constraints) table, then one subsection per area a set can change with an overlay.
-
-### Out of scope
-
-Related concerns a reader might assume the domain owns, and where they live instead.
-
-### Capability coverage (optional)
-
-Capabilities systems of this kind usually have, grouped by area, and whether the domain covers each ([Capability coverage table](#capability-coverage-table)).
-
-### References
-
-Standards, regulations and related documents.
+One doc per way to connect the domain to another service, such as `adapter.md`: what the adapter must do, the operations and events it uses, and an example to start from.
 
 ## Decision records
 
-Write each design decision as a record of its own, an architecture decision record in the [MADR](https://adr.github.io/madr/) format, in the package's `docs/decisions/` folder, named and numbered as [Package docs](contract-files.md#package-docs) says, in four digits: `tickets-0003-short-title.md` for `tickets-architecture.md`. List it in the doc's Key design decisions table.
+Write each design decision as a record of its own, an architecture decision record in the [MADR](https://adr.github.io/madr/) format, in the package's `docs/decisions/` folder, named and numbered as [Package docs](contract-files.md#package-docs) says, in four digits: `tickets-0003-short-title.md` for `tickets.md`. The Explorer lists the records under the domain's Docs.
 
 Start it with front matter:
 
-- `description`: one line, the same as its summary in the doc's table.
+- `description`: one line saying what was decided.
 - `status`: `accepted`, `proposed`, or `superseded by tickets-0012` when a later record replaces it. Keep a superseded record and its number.
 
 Then these sections, in this order. Leave out an optional one that has nothing in it.
@@ -76,13 +63,13 @@ Then these sections, in this order. Leave out an optional one that has nothing i
 - **Considered Options:** Lettered A, B, C. Two or three realistic alternatives, each with what it gives and what it costs. Mark the chosen one with a checkmark.
 - **Decision Outcome:** "Chosen option: B." then why, when the checkmark doesn't say it all.
   - **Consequences** (optional, a subsection): a limitation of the chosen option that implementers should know about, and how to address it.
-- **More Information** (optional): a pointer to the doc's Customization section when a rejected option is one a set might still choose; what's left for later; and the doc the decision belongs to.
+- **More Information** (optional): a pointer to `administer/configuring.md` when a rejected option is one a set might still choose; what's left for later; and the doc the decision belongs to.
 
-## Baseline constraints
+## What not to change
 
-List the elements an overlay must not remove. Cast a wide net: include anything whose removal would break a legal or regulatory requirement, records retention, audit, or coordination between domains.
+List the elements an overlay must not remove or change. Cast a wide net: include anything whose removal would break a legal or regulatory requirement, records retention, audit, or coordination between domains.
 
-The table has three columns: element, reason and decision. In the reason, cite the specific requirement, by its name and section, or name the structural dependency, such as the other domain that reads the field. Never write only "important for compliance".
+The table has two columns: what, and why. In the why, cite the specific requirement, by its name and section, or name the structural dependency, such as the other domain that reads the field. Never write only "important for compliance".
 
 ## Capability coverage table
 
@@ -98,7 +85,7 @@ The blueprint status is one of:
 
 ## Writing rules
 
-- **Put the reasons for a design in decision records.** Reasons and comparisons with other products belong only there. Elsewhere, link to the record instead of restating it.
+- **Put the reasons for a design in decision records.** Reasons and comparisons with other products belong only there; don't restate them in other docs.
 - **Keep process steps free of implementation details:** no event names, field names or domain names. Write "a task is created for an agent", not "the workflow domain creates a task when tickets.ticket.created arrives".
 - **Say why.** Every field, state and process step says why it exists: a requirement (cite it), the problem it solves, or the industry practice it follows (name who else does it this way). "Supports document management" is not a reason.
 - **Write plainly,** for the people who decide what the domain does, not only for developers. Avoid jargon such as "signed URL", "polymorphic discriminator" or "async quarantine"; if a reader who doesn't write code wouldn't follow a sentence, rewrite it.
@@ -119,7 +106,7 @@ Draw a flow between parts of a system, such as a page, the blueprint, an adapter
 - Give the arrow styles a short key: a request, its answer, an event, a message on an open connection, a connection closing.
 - Write diagrams in [Mermaid](https://mermaid.js.org/) in the Markdown, which GitHub draws, and keep a semicolon out of a sequence diagram's message, which Mermaid reads as the end of a line.
 
-For an example, see "How the parts work together" in the [transcription package's doc](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/docs/transcription.md#how-the-parts-work-together).
+For an example, see transcription's [architecture](../../../transcription/docs/administer/architecture.md).
 
 ### Colors
 
@@ -145,9 +132,14 @@ In the blueprint's own packages, color diagrams with the Explorer's palette, by 
 
 ## Rationale
 
-A domain's doc is read by people deciding what the domain does as much as
-by developers, so its order is fixed, its reasons are kept in one place,
-and it links rather than repeats, so a changed decision is found
-everywhere it's mentioned. MADR is a common template for architecture
-decision records. Mermaid is text in the Markdown, so a diagram is
-reviewed and changed like the doc around it.
+A domain's docs are read by developers calling its APIs and by the people who
+run and change it, who need different things. Sorting them by reader follows
+Diátaxis's advice for docs with very different readers
+(https://diataxis.fr/complex-hierarchies/), with GitLab's names for the
+readers (https://docs.gitlab.com/): Use, Administer, Extend. A site then
+shows each reader what's theirs by leaving out folders. The generated pages
+already show fields, states, events and files, so the docs link to them
+rather than repeat them. Reasons are kept in decision records, so a changed
+decision is found in one place. MADR is a common template for architecture
+decision records. Mermaid is text in the Markdown, so a diagram is reviewed
+and changed like the doc around it.

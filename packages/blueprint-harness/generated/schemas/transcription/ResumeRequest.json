@@ -14,7 +14,7 @@
     },
     "consentGiven": {
       "const": true,
-      "description": "Everyone whose consent is required has consented to recording again."
+      "description": "Must be `true`, confirming that everyone whose consent is required has agreed to recording again."
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

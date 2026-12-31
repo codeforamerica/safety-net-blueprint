@@ -3,12 +3,10 @@
 
 # ── Event ───────────────────────────────────────────────────────────────────────
 
+event.id: { type: uuid }
 event.subject: { type: uuid }
 event.causationid: { type: uuid }
-event.id: { type: uuid }
 event.type: { type: string }
-event.description: { type: string }
-event.data: { type: object }
 event.specversion: { type: string }
 event.source: { type: string }
 event.time: { type: datetime }
@@ -17,3 +15,4 @@ event.traceparent: { type: [string, 'null'] }
 event.partitionkey: { type: [string, 'null'] }
 event.authid: { type: [string, 'null'] }
 event.authtype: { type: enum, values: [user, service_account, api_key, system, unauthenticated, unknown, null] }
+event.data: { type: object }

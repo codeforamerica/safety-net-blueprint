@@ -869,7 +869,7 @@
                     {
                       "key": "type",
                       "value": "example",
-                      "description": "Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).\n"
+                      "description": "Return only events of this CloudEvents type. End it with `*` to match a prefix, e.g. `tickets.*`.\n"
                     }
                   ]
                 }
@@ -919,7 +919,7 @@
                     {
                       "key": "source",
                       "value": "example",
-                      "description": "Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`)."
+                      "description": "Return only events from this CloudEvents source, the domain that produced them, e.g. `/tickets`."
                     }
                   ]
                 }
@@ -969,7 +969,7 @@
                     {
                       "key": "subject",
                       "value": "example",
-                      "description": "Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.\n"
+                      "description": "Return only events whose CloudEvents subject is this id: the record the event is about. Shows what happened to that record in every domain whose events name it.\n"
                     }
                   ]
                 }
@@ -1019,7 +1019,7 @@
                     {
                       "key": "traceid",
                       "value": "example",
-                      "description": "Filter by W3C Trace Context trace ID extracted from the `traceparent` attribute. All events sharing a trace ID were causally triggered by the same root action.\n"
+                      "description": "Return only events with this W3C Trace Context trace ID, from their `traceparent` attribute. Events that share a trace ID all followed from the same original action.\n"
                     }
                   ]
                 }
@@ -1069,7 +1069,7 @@
                     {
                       "key": "causationid",
                       "value": "example",
-                      "description": "Filter by the `causationid` extension — the ID of the event that directly caused this one. Use it to find the response event(s) produced by a specific trigger (e.g., the `call.completed` fired for one `service_call.created` when several were emitted for the same subject).\n"
+                      "description": "Return only events whose `causationid` is this id: the events that event directly caused. Use it to find the response to one trigger, such as the `call.completed` for one `service_call.created` when several were emitted for the same subject.\n"
                     }
                   ]
                 }
@@ -6606,7 +6606,7 @@
                   "query": [
                     {
                       "key": "q",
-                      "value": "*whisper*",
+                      "value": "*spoken*",
                       "description": "Search query (contains match)"
                     },
                     {
@@ -6644,7 +6644,7 @@
               ]
             },
             {
-              "name": "Get TranscriptionProfile whisper",
+              "name": "Get TranscriptionProfile spoken",
               "request": {
                 "method": "GET",
                 "header": [],
@@ -6874,7 +6874,7 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"whisper\",\n  \"description\": \"An interview in English, transcribed by Whisper, which an organization runs itself, or a page runs with no service or account.\",\n  \"provider\": \"whisper\",\n  \"languages\": [\n    \"en-US\"\n  ],\n  \"idleTimeout\": \"PT30M\"\n}",
+                  "raw": "{\n  \"name\": \"spoken\",\n  \"description\": \"A spoken conversation in English, transcribed by Whisper, which runs on the organization's own servers or in the browser, with no outside service or account.\",\n  \"provider\": \"whisper\",\n  \"languages\": [\n    \"en-US\"\n  ],\n  \"idleTimeout\": \"PT30M\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -6991,14 +6991,14 @@
                 },
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"whisper\",\n  \"description\": \"An interview in English, transcribed by Whisper, which an organization runs itself, or a page runs with no service or account.\",\n  \"provider\": \"whisper\"\n}",
+                  "raw": "{\n  \"name\": \"spoken\",\n  \"description\": \"A spoken conversation in English, transcribed by Whisper, which runs on the organization's own servers or in the browser, with no outside service or account.\",\n  \"provider\": \"whisper\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
                     }
                   }
                 },
-                "description": "Update multiple fields of TranscriptionProfile whisper"
+                "description": "Update multiple fields of TranscriptionProfile spoken"
               },
               "event": [
                 {
@@ -7566,7 +7566,7 @@
                     {
                       "key": "kind",
                       "value": "example",
-                      "description": "Only entries of this kind."
+                      "description": "Return only entries of this kind."
                     }
                   ]
                 }

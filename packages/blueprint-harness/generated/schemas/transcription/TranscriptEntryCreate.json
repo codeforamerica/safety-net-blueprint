@@ -37,7 +37,7 @@
         "endedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "When it ended. For a typed line, the same as startedAt."
+          "description": "When it ended. For a typed line, the same as `startedAt`."
         },
         "text": {
           "type": "string",
@@ -45,7 +45,7 @@
         },
         "speaker": {
           "type": "string",
-          "description": "Who said a line, as a role.",
+          "description": "Who said a line, by role.",
           "oneOf": [
             {
               "const": "staff",
@@ -93,7 +93,7 @@
           }
         }
       ],
-      "description": "A stretch where nothing was captured, recorded once transcription works again or the transcript closes.",
+      "description": "A time when nothing was captured. Add it once transcription works again, or when the transcript closes.",
       "unevaluatedProperties": false,
       "required": [
         "kind",
@@ -126,7 +126,7 @@
             },
             {
               "const": "client",
-              "description": "The staff member's software stopped sending, such as when the tab closed."
+              "description": "The transcription software stopped sending, such as when its browser tab closed."
             },
             {
               "const": "unknown",

@@ -112,18 +112,18 @@ maintainers add it here.
   evidence; the RFC says they're ignored.
 - `details`: [compositions-schema.yaml](../../base-contracts/schemas/compositions-schema.yaml) (`CompositionEditable`), [Editable composition](../patterns/composition.md#editable)
 
-### OData referential actions
+### SQL referential actions (ON DELETE)
 
-- `version`: OData 4.01 CSDL, section 8.6 (OnDelete)
-- `url`: [https://docs.oasis-open.org/odata/odata-csdl-xml/v4.01/odata-csdl-xml-v4.01.html](https://docs.oasis-open.org/odata/odata-csdl-xml/v4.01/odata-csdl-xml-v4.01.html)
+- `version`: ISO/IEC 9075 (SQL), referential actions
+- `url`: [PostgreSQL, Foreign Keys](https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK)
 - `use`: Use x-relationship's onDelete to say what deleting the named record does
-  to the record holding the field, with OData's names. cascade deletes it
-  too. Leaving onDelete out is OData's None: the delete is refused while any
-  record names it. SQL's ON DELETE actions are the origin; OData is the API
-  description standard that declares them.
-- `exception`: Only cascade is declared; SetNull and SetDefault aren't, until a contract
-  needs them. OData leaves the action unspecified when OnDelete is absent;
-  here, absent means None, so a contract always says what a delete does.
+  to the record holding the field, with SQL's names. cascade deletes it
+  too. Leaving onDelete out is SQL's RESTRICT: the delete is refused while
+  any record names it.
+- `exception`: Only cascade is declared; SET NULL and SET DEFAULT aren't, until a
+  contract needs them. SQL's default is NO ACTION, which differs from
+  RESTRICT only in when the check runs; here there's one check, at the
+  delete, so absent means RESTRICT.
 - `details`: [x-relationship](extensions.md#x-relationship)
 
 ### UUID
@@ -183,12 +183,23 @@ shape from it, and name the source in the design.
 - `use`: A create may carry the id the caller chose; without one the server sets
   it, and an id another record has is refused with 409.
 
-### Domain-driven design aggregates
+### Domain-driven design
 
-- `url`: [https://martinfowler.com/bliki/DDD_Aggregate.html](https://martinfowler.com/bliki/DDD_Aggregate.html)
-- `use`: An editable composition is an aggregate: a root record and the records
-  changed with it, as one unit, all or nothing. Use the term when you
-  describe what an editable composition holds.
+- `url`: [Domain-Driven Design Reference](https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf) (Evans), [DDD_Aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html) (Fowler), [Context Mapper](https://contextmapper.org/docs/context-map/)
+- `use`:
+  - A domain is a bounded context: a part of the system whose words each
+    have one meaning inside it.
+  - Name how two contexts relate in DDD's context-mapping terms, as
+    Context Mapper writes them. A context that uses another's API, events,
+    records or registries as they're published is *conformist*, downstream
+    of the other. One that translates them into its own words does so
+    through an *anticorruption layer*. Contexts that use definitions no
+    context owns share a *kernel*. The Explorer's context map works these
+    out from the contracts.
+  - An editable composition is an *aggregate*: a root record and the
+    records changed with it, as one unit, all or nothing. Use the term when
+    you describe what an editable composition holds.
+- `details`: [Target architecture](https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/target-architecture.md), principles 1 to 4
 
 ### Transactional outbox
 

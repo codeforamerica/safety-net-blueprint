@@ -5,28 +5,35 @@ info:
   x-domain: platform
   x-status: beta
   description: |
-    The centralized log of domain events across every domain, as CloudEvents
-    1.0 envelopes. Supports REST polling and a live stream, and keeps a
-    permanent audit history whether or not a message broker is in use.
+    Every event the system's services send, in one log, as CloudEvents 1.0
+    envelopes.
+    Read it by polling listEvents or with the live stream, streamEvents. It
+    keeps the history whether or not a message broker is in use.
 
-    Publishing records an event a domain producer emits. It is for systems
-    recording what happened, not for requests made on a person's behalf.
+    Use publishEvent to record an event a system emitted, not to make a
+    request on a person's behalf.
 servers:
   - url: ${PLATFORM_URL}
 tags:
   - name: Events
-    description: Centralized event log across all domains.
+    description: |
+      An event is a record that something happened, such as an application
+      being submitted (`intake.application.submitted`) or a transcript line
+      being added. The event log keeps every event any domain sends, and
+      never changes one once it's written. Use it to see what happened to an
+      application, to react as things happen by keeping the stream open, such
+      as showing transcript lines as they arrive, or to record an event your
+      own service sent. Unlike a record's own API, which shows how the record
+      is now, the log shows the events behind it.
 paths:
   /events:
     get:
       summary: List events
       description: |
-        Queryable log of all domain events across the blueprint. Supports
-        REST polling as an integration pattern and provides permanent audit
-        history regardless of whether a message broker is in use.
-
-        Events are returned in ascending time order (oldest first) to support
-        cursor-based polling.
+        Returns events from every domain, oldest first, so you can poll for
+        new ones with `start` set to the time of the last event you read. Use
+        `sort=-time` for newest first. The log keeps the history,
+        whether or not a message broker is in use.
       operationId: listEvents
       tags:
         - Events
@@ -44,202 +51,81 @@ paths:
           schema:
             type: string
           description: |
-            Search query using field:value syntax. Multiple conditions separated by
-            spaces are ANDed together.
+            Filter results with conditions in `field:value` form. Conditions
+            separated by spaces must all match.
 
-            ## Examples
+            The examples use sample field names.
 
-            - `john` — exact match for "john" in searchable fields
-            - `*john*` — contains "john" in searchable fields
-            - `name:*smith*` — name contains "smith" (case-insensitive)
-            - `email:*@example.com` — email ends with "@example.com"
-            - `status:approved` — exact match on status field
-            - `status:approved,pending` — status is "approved" OR "pending"
-            - `total:>=1000` — total greater than or equal to 1000
-            - `created:>2024-01-01` — created after January 1, 2024
-            - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
-            - `-status:denied` — exclude records with status "denied"
-            - `-deletedAt:*` — only records where deletedAt does not exist
+            | Pattern | Matches | Example |
+            | --- | --- | --- |
+            | `term` | Any text field equals the term | `printer` |
+            | `*term*` | Any text field contains it | `*print*` |
+            | `term*` | Any text field starts with it | `print*` |
+            | `*term` | Any text field ends with it | `*jam` |
+            | `field:value` | Field equals value | `status:open` |
+            | `field:*value*` | Field contains value | `name:*printer*` |
+            | `field:value*` | Field starts with value | `name:printer*` |
+            | `field:*value` | Field ends with value | `email:*@example.com` |
+            | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+            | `field:>value` | Greater than | `priority:>2` |
+            | `field:>=value` | Greater than or equal | `priority:>=2` |
+            | `field:<value` | Less than | `createdAt:<2026-01-01` |
+            | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+            | `field:val1,val2` | Any of the values | `status:open,resolved` |
+            | `-field:value` | Not this value | `-status:resolved` |
+            | `field:*` | Field has a value | `assigneeId:*` |
+            | `-field:*` | Field has no value | `-assigneeId:*` |
+            | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
 
-            ## Syntax
-
-            | Pattern | Description | Example |
-            |---------|-------------|---------|
-            | `term` | Full-text exact match | `john` |
-            | `*term*` | Full-text contains | `*john*` |
-            | `term*` | Full-text starts with | `john*` |
-            | `*term` | Full-text ends with | `*smith` |
-            | `field:value` | Exact match on field | `status:approved` |
-            | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-            | `field:value*` | Starts with | `name:john*` |
-            | `field:*value` | Ends with | `email:*@example.com` |
-            | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-            | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-            | `field:>value` | Greater than | `total:>1000` |
-            | `field:>=value` | Greater than or equal | `total:>=1000` |
-            | `field:<value` | Less than | `total:<5000` |
-            | `field:<=value` | Less than or equal | `total:<=5000` |
-            | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-            | `-field:value` | Exclude / negate | `-status:denied` |
-            | `field:*` | Field exists (not null) | `email:*` |
-            | `-field:*` | Field does not exist | `-deletedAt:*` |
-
-            ## Lists
-
-            A condition on a list matches when any item matches. That holds for a list
-            of values (`tags:billing`) and for a list of objects anywhere along a
-            dotted path (`items.name:Lamp`, any item named Lamp).
-
-            Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
-            matches when some item is named Lamp and some item, not necessarily the
-            same one, has a quantity over 5. There is no way to require the same item.
-
-            ## URL encoding
-
-            This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-            handle this automatically. Examples in this documentation show
-            human-readable syntax for clarity.
-            - `shippingAddress.state:CA` — nested field filter
-
-            ## URL Encoding Reference
-
-            When manually constructing URLs, encode these characters:
-
-            | Character | Encoded |
-            |-----------|---------|
-            | (space) | `%20` or `+` |
-            | `"` | `%22` |
-            | `:` | `%3A` |
-            | `>` | `%3E` |
-            | `<` | `%3C` |
-            | `,` | `%2C` |
-
-            **Example:**
-            ```
-            Human-readable: q=status:approved total:>=1000
-            URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
-            ```
-          examples:
-            simpleSearch:
-              summary: Full-text exact match
-              value: john
-            containsSearch:
-              summary: Full-text contains
-              value: "*john*"
-            exactMatch:
-              summary: Filter by status
-              value: status:approved
-            containsField:
-              summary: Name contains (case-insensitive)
-              value: name:*smith*
-            startsWithField:
-              summary: Name starts with
-              value: name:john*
-            endsWithField:
-              summary: Email ends with domain
-              value: email:*@example.com
-            multipleFilters:
-              summary: Status and total filter
-              value: status:approved total:>=1000
-            dateRange:
-              summary: Created after date
-              value: created:>2024-01-01
-            multiValue:
-              summary: Multiple statuses (OR)
-              value: status:approved,pending,under_review
-            negation:
-              summary: Exclude denied
-              value: "-status:denied"
-            notExists:
-              summary: Field does not exist
-              value: "-deletedAt:*"
-            nestedField:
-              summary: Filter by nested field
-              value: shippingAddress.state:CA
+            An exact match on a field (`field:value`) is case-sensitive; every other
+            text match ignores case. A condition on a list matches when any item
+            matches.
         - name: sort
           in: query
           required: false
           schema:
             type: string
           description: |
-            Comma-separated list of fields to sort the response by. Prefix a field
-            with `-` for descending order. The first field is the primary sort;
-            subsequent fields are tie-breakers in declaration order.
+            Fields to sort by, separated by commas. Put `-` before a field for
+            descending order; later fields break ties. Use dots for nested fields.
+            Each list operation has its own sortable fields and default order.
 
-            ## Examples
+            Examples, with fields a resource might have:
 
-            - `sort=createdAt` — oldest first
-            - `sort=-createdAt` — newest first
-            - `sort=-priority,dueDate` — highest priority first, then oldest due date
-            - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-
-            ## Syntax
-
-            | Pattern | Description | Example |
-            |---------|-------------|---------|
-            | `fieldName` | Ascending | `sort=createdAt` |
-            | `-fieldName` | Descending | `sort=-createdAt` |
-            | `field1,field2` | Multi-field | `sort=status,-priority` |
-            | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-
-            ## Allowed fields
-
-            Which fields a given list endpoint allows is declared in the operation's
-            `x-sortable.fields` extension. Sending a field name not present in that
-            list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-            exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-            parameter is omitted, the operation's `x-sortable.default` (if declared)
-            is applied; otherwise no client-driven sort is applied. A configured
-            tie-breaker (default `id`) is always appended for stable pagination.
-
-            ## URL encoding
-
-            This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-            handle this automatically. Examples above show human-readable syntax for
-            clarity.
-          examples:
-            ascendingByDate:
-              summary: Oldest first
-              value: createdAt
-            descendingByDate:
-              summary: Newest first
-              value: "-createdAt"
-            multiField:
-              summary: Multi-field — primary then tie-breaker
-              value: "-priority,dueDate"
-            nestedField:
-              summary: Sort by a nested field
-              value: name.lastName
+            - `createdAt`: oldest first
+            - `-createdAt`: newest first
+            - `-priority,dueDate`: highest priority first, then earliest due date
+            - `name.lastName,name.firstName`: by surname, then given name
         - name: type
           in: query
           description: |
-            Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
+            Return only events of this CloudEvents type. End it with `*` to match a prefix, e.g. `tickets.*`.
           schema:
             type: string
           example: tickets.ticket.opened
         - name: source
           in: query
-          description: Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
+          description: Return only events from this CloudEvents source, the domain that produced them, e.g. `/tickets`.
           schema:
             type: string
           example: /tickets
         - name: subject
           in: query
           description: |
-            Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
+            Return only events whose CloudEvents subject is this id: the record the event is about. Shows what happened to that record in every domain whose events name it.
           schema:
             type: string
             format: uuid
         - name: traceid
           in: query
           description: |
-            Filter by W3C Trace Context trace ID extracted from the `traceparent` attribute. All events sharing a trace ID were causally triggered by the same root action.
+            Return only events with this W3C Trace Context trace ID, from their `traceparent` attribute. Events that share a trace ID all followed from the same original action.
           schema:
             type: string
         - name: causationid
           in: query
           description: |
-            Filter by the `causationid` extension — the ID of the event that directly caused this one. Use it to find the response event(s) produced by a specific trigger (e.g., the `call.completed` fired for one `service_call.created` when several were emitted for the same subject).
+            Return only events whose `causationid` is this id: the events that event directly caused. Use it to find the response to one trigger, such as the `call.completed` for one `service_call.created` when several were emitted for the same subject.
           schema:
             type: string
             format: uuid
@@ -309,36 +195,9 @@ paths:
                         items:
                           title: Event
                           allOf:
-                            - title: EventBase
-                              allOf:
-                                - title: EventRef
-                                  type: object
-                                  required:
-                                    - type
-                                  properties:
-                                    type:
-                                      type: string
-                                      description: |
-                                        Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                                    description:
-                                      type: string
-                                      description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                                - type: object
-                                  properties:
-                                    subject:
-                                      type: string
-                                      description: |
-                                        CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                                    causationid:
-                                      type: string
-                                      description: |
-                                        CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                                    data:
-                                      type: object
-                                      additionalProperties: true
-                                      description: Event-specific payload. Field values are value expressions resolved at emit time.
                             - type: object
                               required:
+                                - type
                                 - specversion
                                 - id
                                 - source
@@ -346,6 +205,10 @@ paths:
                                 - time
                                 - datacontenttype
                               properties:
+                                type:
+                                  type: string
+                                  description: |
+                                    Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                                 specversion:
                                   type: string
                                   const: "1.0"
@@ -395,7 +258,7 @@ paths:
                                     - string
                                     - "null"
                                   description: |
-                                    CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                                    CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                                 authtype:
                                   type:
                                     - string
@@ -412,9 +275,9 @@ paths:
                                     CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                                 data:
                                   type: object
-                                  description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                                  description: The event's own content, which depends on its type.
         "400":
-          description: The request is malformed or contains invalid parameters.
+          description: The request is malformed or has invalid parameters.
           content:
             application/json:
               schema:
@@ -426,10 +289,47 @@ paths:
                 properties:
                   code:
                     type: string
-                    description: Machine-readable error code.
+                    description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+                    oneOf:
+                      - const: BAD_REQUEST
+                        description: (400) The request can't be read, such as a body that isn't valid JSON.
+                      - const: INVALID_SORT_FIELD
+                        description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+                      - const: FIELD_NOT_SORTABLE
+                        description: (400) `sort` names a field this list can't be sorted by.
+                      - const: IDEMPOTENCY_KEY_MISSING
+                        description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+                      - const: UNAUTHORIZED
+                        description: (401) The caller isn't signed in.
+                      - const: FORBIDDEN
+                        description: (403) The caller isn't allowed to do this. `message` says who is.
+                      - const: NOT_FOUND
+                        description: (404) The record or address doesn't exist.
+                      - const: METHOD_NOT_ALLOWED
+                        description: (405) The address doesn't accept this method, such as a write to a read-only list.
+                      - const: CONFLICT
+                        description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+                      - const: CONFIG_MANAGED
+                        description: (409) The record comes from the deployment's configuration and can't be deleted.
+                      - const: GONE
+                        description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+                      - const: VALIDATION_ERROR
+                        description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                      - const: IDEMPOTENCY_KEY_REUSED
+                        description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                      - const: INTERNAL_ERROR
+                        description: (500) Something failed on the server.
+                      - const: NOT_IMPLEMENTED
+                        description: (501) This environment doesn't provide the operation.
+                      - const: BAD_GATEWAY
+                        description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+                      - const: SERVICE_UNAVAILABLE
+                        description: (503) The server is busy. Try again later.
+                      - const: GATEWAY_TIMEOUT
+                        description: (504) A service this call depends on didn't respond in time.
                   message:
                     type: string
-                    description: Human-readable error description.
+                    description: What went wrong, in words, for a person to read.
                   details:
                     type: array
                     description: Additional error details.
@@ -449,10 +349,47 @@ paths:
                 properties:
                   code:
                     type: string
-                    description: Machine-readable error code.
+                    description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+                    oneOf:
+                      - const: BAD_REQUEST
+                        description: (400) The request can't be read, such as a body that isn't valid JSON.
+                      - const: INVALID_SORT_FIELD
+                        description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+                      - const: FIELD_NOT_SORTABLE
+                        description: (400) `sort` names a field this list can't be sorted by.
+                      - const: IDEMPOTENCY_KEY_MISSING
+                        description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+                      - const: UNAUTHORIZED
+                        description: (401) The caller isn't signed in.
+                      - const: FORBIDDEN
+                        description: (403) The caller isn't allowed to do this. `message` says who is.
+                      - const: NOT_FOUND
+                        description: (404) The record or address doesn't exist.
+                      - const: METHOD_NOT_ALLOWED
+                        description: (405) The address doesn't accept this method, such as a write to a read-only list.
+                      - const: CONFLICT
+                        description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+                      - const: CONFIG_MANAGED
+                        description: (409) The record comes from the deployment's configuration and can't be deleted.
+                      - const: GONE
+                        description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+                      - const: VALIDATION_ERROR
+                        description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                      - const: IDEMPOTENCY_KEY_REUSED
+                        description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                      - const: INTERNAL_ERROR
+                        description: (500) Something failed on the server.
+                      - const: NOT_IMPLEMENTED
+                        description: (501) This environment doesn't provide the operation.
+                      - const: BAD_GATEWAY
+                        description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+                      - const: SERVICE_UNAVAILABLE
+                        description: (503) The server is busy. Try again later.
+                      - const: GATEWAY_TIMEOUT
+                        description: (504) A service this call depends on didn't respond in time.
                   message:
                     type: string
-                    description: Human-readable error description.
+                    description: What went wrong, in words, for a person to read.
                   details:
                     type: array
                     description: Additional error details.
@@ -496,8 +433,8 @@ paths:
     post:
       summary: Publish an event
       description: |
-        Publish a CloudEvents 1.0 envelope to the event log. Used by domain
-        producers to record state transitions and significant data mutations.
+        Add a CloudEvents 1.0 envelope to the event log. Domain producers
+        use it to record state changes and significant data changes.
       operationId: publishEvent
       tags:
         - Events
@@ -508,36 +445,9 @@ paths:
             schema:
               title: Event
               allOf:
-                - title: EventBase
-                  allOf:
-                    - title: EventRef
-                      type: object
-                      required:
-                        - type
-                      properties:
-                        type:
-                          type: string
-                          description: |
-                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                        description:
-                          type: string
-                          description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                    - type: object
-                      properties:
-                        subject:
-                          type: string
-                          description: |
-                            CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                        causationid:
-                          type: string
-                          description: |
-                            CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                        data:
-                          type: object
-                          additionalProperties: true
-                          description: Event-specific payload. Field values are value expressions resolved at emit time.
                 - type: object
                   required:
+                    - type
                     - specversion
                     - id
                     - source
@@ -545,6 +455,10 @@ paths:
                     - time
                     - datacontenttype
                   properties:
+                    type:
+                      type: string
+                      description: |
+                        Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                     specversion:
                       type: string
                       const: "1.0"
@@ -594,7 +508,7 @@ paths:
                         - string
                         - "null"
                       description: |
-                        CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                        CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                     authtype:
                       type:
                         - string
@@ -611,7 +525,17 @@ paths:
                         CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                     data:
                       type: object
-                      description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                      description: The event's own content, which depends on its type.
+            example:
+              specversion: "1.0"
+              id: 3f1c2a9e-8b7d-4e6f-9a1b-2c3d4e5f6a7b
+              type: tickets.ticket.escalated
+              source: /tickets
+              subject: 7d9e1f2a-3b4c-4d5e-8f6a-7b8c9d0e1f2a
+              time: "2026-01-15T14:00:00Z"
+              datacontenttype: application/json
+              data:
+                reason: No reply within a day.
       responses:
         "201":
           description: Event published successfully.
@@ -626,36 +550,9 @@ paths:
               schema:
                 title: Event
                 allOf:
-                  - title: EventBase
-                    allOf:
-                      - title: EventRef
-                        type: object
-                        required:
-                          - type
-                        properties:
-                          type:
-                            type: string
-                            description: |
-                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                          description:
-                            type: string
-                            description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                      - type: object
-                        properties:
-                          subject:
-                            type: string
-                            description: |
-                              CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                          causationid:
-                            type: string
-                            description: |
-                              CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                          data:
-                            type: object
-                            additionalProperties: true
-                            description: Event-specific payload. Field values are value expressions resolved at emit time.
                   - type: object
                     required:
+                      - type
                       - specversion
                       - id
                       - source
@@ -663,6 +560,10 @@ paths:
                       - time
                       - datacontenttype
                     properties:
+                      type:
+                        type: string
+                        description: |
+                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                       specversion:
                         type: string
                         const: "1.0"
@@ -712,7 +613,7 @@ paths:
                           - string
                           - "null"
                         description: |
-                          CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                          CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                       authtype:
                         type:
                           - string
@@ -729,9 +630,9 @@ paths:
                           CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                       data:
                         type: object
-                        description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                        description: The event's own content, which depends on its type.
         "400":
-          description: The request is malformed or contains invalid parameters.
+          description: The request is malformed or has invalid parameters.
           content:
             application/json:
               schema:
@@ -743,10 +644,47 @@ paths:
                 properties:
                   code:
                     type: string
-                    description: Machine-readable error code.
+                    description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+                    oneOf:
+                      - const: BAD_REQUEST
+                        description: (400) The request can't be read, such as a body that isn't valid JSON.
+                      - const: INVALID_SORT_FIELD
+                        description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+                      - const: FIELD_NOT_SORTABLE
+                        description: (400) `sort` names a field this list can't be sorted by.
+                      - const: IDEMPOTENCY_KEY_MISSING
+                        description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+                      - const: UNAUTHORIZED
+                        description: (401) The caller isn't signed in.
+                      - const: FORBIDDEN
+                        description: (403) The caller isn't allowed to do this. `message` says who is.
+                      - const: NOT_FOUND
+                        description: (404) The record or address doesn't exist.
+                      - const: METHOD_NOT_ALLOWED
+                        description: (405) The address doesn't accept this method, such as a write to a read-only list.
+                      - const: CONFLICT
+                        description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+                      - const: CONFIG_MANAGED
+                        description: (409) The record comes from the deployment's configuration and can't be deleted.
+                      - const: GONE
+                        description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+                      - const: VALIDATION_ERROR
+                        description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                      - const: IDEMPOTENCY_KEY_REUSED
+                        description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                      - const: INTERNAL_ERROR
+                        description: (500) Something failed on the server.
+                      - const: NOT_IMPLEMENTED
+                        description: (501) This environment doesn't provide the operation.
+                      - const: BAD_GATEWAY
+                        description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+                      - const: SERVICE_UNAVAILABLE
+                        description: (503) The server is busy. Try again later.
+                      - const: GATEWAY_TIMEOUT
+                        description: (504) A service this call depends on didn't respond in time.
                   message:
                     type: string
-                    description: Human-readable error description.
+                    description: What went wrong, in words, for a person to read.
                   details:
                     type: array
                     description: Additional error details.
@@ -754,7 +692,7 @@ paths:
                       type: object
                       additionalProperties: true
         "422":
-          description: The request was well-formed but contained semantic errors.
+          description: The request is well-formed, but its content isn't valid.
           content:
             application/json:
               schema:
@@ -766,10 +704,47 @@ paths:
                 properties:
                   code:
                     type: string
-                    description: Machine-readable error code.
+                    description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+                    oneOf:
+                      - const: BAD_REQUEST
+                        description: (400) The request can't be read, such as a body that isn't valid JSON.
+                      - const: INVALID_SORT_FIELD
+                        description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+                      - const: FIELD_NOT_SORTABLE
+                        description: (400) `sort` names a field this list can't be sorted by.
+                      - const: IDEMPOTENCY_KEY_MISSING
+                        description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+                      - const: UNAUTHORIZED
+                        description: (401) The caller isn't signed in.
+                      - const: FORBIDDEN
+                        description: (403) The caller isn't allowed to do this. `message` says who is.
+                      - const: NOT_FOUND
+                        description: (404) The record or address doesn't exist.
+                      - const: METHOD_NOT_ALLOWED
+                        description: (405) The address doesn't accept this method, such as a write to a read-only list.
+                      - const: CONFLICT
+                        description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+                      - const: CONFIG_MANAGED
+                        description: (409) The record comes from the deployment's configuration and can't be deleted.
+                      - const: GONE
+                        description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+                      - const: VALIDATION_ERROR
+                        description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                      - const: IDEMPOTENCY_KEY_REUSED
+                        description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                      - const: INTERNAL_ERROR
+                        description: (500) Something failed on the server.
+                      - const: NOT_IMPLEMENTED
+                        description: (501) This environment doesn't provide the operation.
+                      - const: BAD_GATEWAY
+                        description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+                      - const: SERVICE_UNAVAILABLE
+                        description: (503) The server is busy. Try again later.
+                      - const: GATEWAY_TIMEOUT
+                        description: (504) A service this call depends on didn't respond in time.
                   message:
                     type: string
-                    description: Human-readable error description.
+                    description: What went wrong, in words, for a person to read.
                   details:
                     type: array
                     description: Additional error details.
@@ -789,10 +764,47 @@ paths:
                 properties:
                   code:
                     type: string
-                    description: Machine-readable error code.
+                    description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+                    oneOf:
+                      - const: BAD_REQUEST
+                        description: (400) The request can't be read, such as a body that isn't valid JSON.
+                      - const: INVALID_SORT_FIELD
+                        description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+                      - const: FIELD_NOT_SORTABLE
+                        description: (400) `sort` names a field this list can't be sorted by.
+                      - const: IDEMPOTENCY_KEY_MISSING
+                        description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+                      - const: UNAUTHORIZED
+                        description: (401) The caller isn't signed in.
+                      - const: FORBIDDEN
+                        description: (403) The caller isn't allowed to do this. `message` says who is.
+                      - const: NOT_FOUND
+                        description: (404) The record or address doesn't exist.
+                      - const: METHOD_NOT_ALLOWED
+                        description: (405) The address doesn't accept this method, such as a write to a read-only list.
+                      - const: CONFLICT
+                        description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+                      - const: CONFIG_MANAGED
+                        description: (409) The record comes from the deployment's configuration and can't be deleted.
+                      - const: GONE
+                        description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+                      - const: VALIDATION_ERROR
+                        description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                      - const: IDEMPOTENCY_KEY_REUSED
+                        description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                      - const: INTERNAL_ERROR
+                        description: (500) Something failed on the server.
+                      - const: NOT_IMPLEMENTED
+                        description: (501) This environment doesn't provide the operation.
+                      - const: BAD_GATEWAY
+                        description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+                      - const: SERVICE_UNAVAILABLE
+                        description: (503) The server is busy. Try again later.
+                      - const: GATEWAY_TIMEOUT
+                        description: (504) A service this call depends on didn't respond in time.
                   message:
                     type: string
-                    description: Human-readable error description.
+                    description: What went wrong, in words, for a person to read.
                   details:
                     type: array
                     description: Additional error details.
@@ -816,28 +828,26 @@ paths:
     get:
       summary: Stream domain events (SSE)
       description: |
-        Real-time stream of domain events delivered as Server-Sent Events (SSE).
+        A live stream of domain events, as Server-Sent Events (SSE). Connect
+        with `Accept: text/event-stream`. Each event is one SSE message: an
+        `id:` line with the event's `id`, and a `data:` line with the
+        JSON-encoded `Event`. The filters are the same as listEvents'.
 
-        Connect with `Accept: text/event-stream`. Each event is one SSE
-        message: an `id:` line with the event's `id`, and a `data:` line with
-        the JSON-encoded `Event`.
+        To resume after a dropped connection, reconnect with the last `id`
+        you received in the `Last-Event-ID` header, as a browser's
+        `EventSource` does automatically. The stream first sends every
+        matching event after that one, in order, then continues live. If the
+        log no longer has that event, the response is `410 Gone`, so you
+        never miss events without knowing: reload what you need and reconnect
+        without `Last-Event-ID`.
 
-        To pick up after a dropped connection, reconnect with the last `id`
-        received in `Last-Event-ID`, as a browser's `EventSource` does on its
-        own: the stream first sends every matching event after that one, in
-        the order they happened, then carries on live. An `id` the log no
-        longer has is answered `410 Gone`, so a reader never quietly misses
-        events; it reads what it needs afresh and connects again without one.
+        A server that can't hold a connection open, such as one behind an API
+        gateway that ends requests early, may not offer the stream and
+        returns `501`. Poll listEvents instead, with the same filters and
+        `start`; every server supports it.
 
-        The filters are the ones listing events takes.
-
-        A server that can't hold a connection open — behind an API gateway
-        that ends requests early, say — may leave the stream out and answer
-        `501`. Readers then poll listing events, with the same filters and
-        `start`, which every server serves.
-
-        The stream stays open until the client disconnects. A `: heartbeat` comment
-        is sent every 30 seconds to prevent proxy timeouts.
+        The stream stays open until the client disconnects. A `: heartbeat`
+        comment is sent every 30 seconds so proxies don't time out.
       operationId: streamEvents
       tags:
         - Events
@@ -845,20 +855,20 @@ paths:
         - name: type
           in: query
           description: |
-            Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
+            Return only events of this CloudEvents type. End it with `*` to match a prefix, e.g. `tickets.*`.
           schema:
             type: string
           example: tickets.ticket.opened
         - name: source
           in: query
-          description: Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
+          description: Return only events from this CloudEvents source, the domain that produced them, e.g. `/tickets`.
           schema:
             type: string
           example: /tickets
         - name: subject
           in: query
           description: |
-            Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
+            Return only events whose CloudEvents subject is this id: the record the event is about. Shows what happened to that record in every domain whose events name it.
           schema:
             type: string
             format: uuid
@@ -875,36 +885,9 @@ paths:
               schema:
                 title: Event
                 allOf:
-                  - title: EventBase
-                    allOf:
-                      - title: EventRef
-                        type: object
-                        required:
-                          - type
-                        properties:
-                          type:
-                            type: string
-                            description: |
-                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                          description:
-                            type: string
-                            description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                      - type: object
-                        properties:
-                          subject:
-                            type: string
-                            description: |
-                              CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                          causationid:
-                            type: string
-                            description: |
-                              CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                          data:
-                            type: object
-                            additionalProperties: true
-                            description: Event-specific payload. Field values are value expressions resolved at emit time.
                   - type: object
                     required:
+                      - type
                       - specversion
                       - id
                       - source
@@ -912,6 +895,10 @@ paths:
                       - time
                       - datacontenttype
                     properties:
+                      type:
+                        type: string
+                        description: |
+                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                       specversion:
                         type: string
                         const: "1.0"
@@ -961,7 +948,7 @@ paths:
                           - string
                           - "null"
                         description: |
-                          CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                          CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                       authtype:
                         type:
                           - string
@@ -978,9 +965,9 @@ paths:
                           CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                       data:
                         type: object
-                        description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                        description: The event's own content, which depends on its type.
         "410":
-          description: The log no longer has the event `Last-Event-ID` names, so the events after it can't be sent.
+          description: The log no longer has the event named in `Last-Event-ID`, so the events after it can't be sent. Reconnect without it.
           content:
             application/json:
               schema:
@@ -992,10 +979,47 @@ paths:
                 properties:
                   code:
                     type: string
-                    description: Machine-readable error code.
+                    description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+                    oneOf:
+                      - const: BAD_REQUEST
+                        description: (400) The request can't be read, such as a body that isn't valid JSON.
+                      - const: INVALID_SORT_FIELD
+                        description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+                      - const: FIELD_NOT_SORTABLE
+                        description: (400) `sort` names a field this list can't be sorted by.
+                      - const: IDEMPOTENCY_KEY_MISSING
+                        description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+                      - const: UNAUTHORIZED
+                        description: (401) The caller isn't signed in.
+                      - const: FORBIDDEN
+                        description: (403) The caller isn't allowed to do this. `message` says who is.
+                      - const: NOT_FOUND
+                        description: (404) The record or address doesn't exist.
+                      - const: METHOD_NOT_ALLOWED
+                        description: (405) The address doesn't accept this method, such as a write to a read-only list.
+                      - const: CONFLICT
+                        description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+                      - const: CONFIG_MANAGED
+                        description: (409) The record comes from the deployment's configuration and can't be deleted.
+                      - const: GONE
+                        description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+                      - const: VALIDATION_ERROR
+                        description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                      - const: IDEMPOTENCY_KEY_REUSED
+                        description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                      - const: INTERNAL_ERROR
+                        description: (500) Something failed on the server.
+                      - const: NOT_IMPLEMENTED
+                        description: (501) This environment doesn't provide the operation.
+                      - const: BAD_GATEWAY
+                        description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+                      - const: SERVICE_UNAVAILABLE
+                        description: (503) The server is busy. Try again later.
+                      - const: GATEWAY_TIMEOUT
+                        description: (504) A service this call depends on didn't respond in time.
                   message:
                     type: string
-                    description: Human-readable error description.
+                    description: What went wrong, in words, for a person to read.
                   details:
                     type: array
                     description: Additional error details.
@@ -1003,7 +1027,7 @@ paths:
                       type: object
                       additionalProperties: true
         "501":
-          description: This server doesn't stream events; poll listing events instead.
+          description: This server doesn't stream events; poll listEvents instead.
           content:
             application/json:
               schema:
@@ -1015,10 +1039,47 @@ paths:
                 properties:
                   code:
                     type: string
-                    description: Machine-readable error code.
+                    description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+                    oneOf:
+                      - const: BAD_REQUEST
+                        description: (400) The request can't be read, such as a body that isn't valid JSON.
+                      - const: INVALID_SORT_FIELD
+                        description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+                      - const: FIELD_NOT_SORTABLE
+                        description: (400) `sort` names a field this list can't be sorted by.
+                      - const: IDEMPOTENCY_KEY_MISSING
+                        description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+                      - const: UNAUTHORIZED
+                        description: (401) The caller isn't signed in.
+                      - const: FORBIDDEN
+                        description: (403) The caller isn't allowed to do this. `message` says who is.
+                      - const: NOT_FOUND
+                        description: (404) The record or address doesn't exist.
+                      - const: METHOD_NOT_ALLOWED
+                        description: (405) The address doesn't accept this method, such as a write to a read-only list.
+                      - const: CONFLICT
+                        description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+                      - const: CONFIG_MANAGED
+                        description: (409) The record comes from the deployment's configuration and can't be deleted.
+                      - const: GONE
+                        description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+                      - const: VALIDATION_ERROR
+                        description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                      - const: IDEMPOTENCY_KEY_REUSED
+                        description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                      - const: INTERNAL_ERROR
+                        description: (500) Something failed on the server.
+                      - const: NOT_IMPLEMENTED
+                        description: (501) This environment doesn't provide the operation.
+                      - const: BAD_GATEWAY
+                        description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+                      - const: SERVICE_UNAVAILABLE
+                        description: (503) The server is busy. Try again later.
+                      - const: GATEWAY_TIMEOUT
+                        description: (504) A service this call depends on didn't respond in time.
                   message:
                     type: string
-                    description: Human-readable error description.
+                    description: What went wrong, in words, for a person to read.
                   details:
                     type: array
                     description: Additional error details.
@@ -1037,7 +1098,7 @@ paths:
           source: |-
             import { platform } from 'PATH_TO_CLIENT';
 
-            const response = await platform.streamEvents({
+            const { stream } = await platform.streamEvents({
               query: {
                 type: '{{$request.query.type}}',
                 source: '{{$request.query.source}}',
@@ -1047,6 +1108,9 @@ paths:
                 'Last-Event-ID': '{{$request.header.Last-Event-ID}}',
               },
             });
+            for await (const event of stream) {
+              console.log(event); // each event, as it arrives
+            }
   /events/{eventId}:
     parameters:
       - name: eventId
@@ -1070,36 +1134,9 @@ paths:
               schema:
                 title: Event
                 allOf:
-                  - title: EventBase
-                    allOf:
-                      - title: EventRef
-                        type: object
-                        required:
-                          - type
-                        properties:
-                          type:
-                            type: string
-                            description: |
-                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                          description:
-                            type: string
-                            description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                      - type: object
-                        properties:
-                          subject:
-                            type: string
-                            description: |
-                              CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                          causationid:
-                            type: string
-                            description: |
-                              CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                          data:
-                            type: object
-                            additionalProperties: true
-                            description: Event-specific payload. Field values are value expressions resolved at emit time.
                   - type: object
                     required:
+                      - type
                       - specversion
                       - id
                       - source
@@ -1107,6 +1144,10 @@ paths:
                       - time
                       - datacontenttype
                     properties:
+                      type:
+                        type: string
+                        description: |
+                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                       specversion:
                         type: string
                         const: "1.0"
@@ -1156,7 +1197,7 @@ paths:
                           - string
                           - "null"
                         description: |
-                          CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                          CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                       authtype:
                         type:
                           - string
@@ -1173,7 +1214,7 @@ paths:
                           CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                       data:
                         type: object
-                        description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                        description: The event's own content, which depends on its type.
         "404":
           description: The requested resource was not found.
           content:
@@ -1187,10 +1228,47 @@ paths:
                 properties:
                   code:
                     type: string
-                    description: Machine-readable error code.
+                    description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+                    oneOf:
+                      - const: BAD_REQUEST
+                        description: (400) The request can't be read, such as a body that isn't valid JSON.
+                      - const: INVALID_SORT_FIELD
+                        description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+                      - const: FIELD_NOT_SORTABLE
+                        description: (400) `sort` names a field this list can't be sorted by.
+                      - const: IDEMPOTENCY_KEY_MISSING
+                        description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+                      - const: UNAUTHORIZED
+                        description: (401) The caller isn't signed in.
+                      - const: FORBIDDEN
+                        description: (403) The caller isn't allowed to do this. `message` says who is.
+                      - const: NOT_FOUND
+                        description: (404) The record or address doesn't exist.
+                      - const: METHOD_NOT_ALLOWED
+                        description: (405) The address doesn't accept this method, such as a write to a read-only list.
+                      - const: CONFLICT
+                        description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+                      - const: CONFIG_MANAGED
+                        description: (409) The record comes from the deployment's configuration and can't be deleted.
+                      - const: GONE
+                        description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+                      - const: VALIDATION_ERROR
+                        description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                      - const: IDEMPOTENCY_KEY_REUSED
+                        description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                      - const: INTERNAL_ERROR
+                        description: (500) Something failed on the server.
+                      - const: NOT_IMPLEMENTED
+                        description: (501) This environment doesn't provide the operation.
+                      - const: BAD_GATEWAY
+                        description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+                      - const: SERVICE_UNAVAILABLE
+                        description: (503) The server is busy. Try again later.
+                      - const: GATEWAY_TIMEOUT
+                        description: (504) A service this call depends on didn't respond in time.
                   message:
                     type: string
-                    description: Human-readable error description.
+                    description: What went wrong, in words, for a person to read.
                   details:
                     type: array
                     description: Additional error details.
@@ -1210,10 +1288,47 @@ paths:
                 properties:
                   code:
                     type: string
-                    description: Machine-readable error code.
+                    description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+                    oneOf:
+                      - const: BAD_REQUEST
+                        description: (400) The request can't be read, such as a body that isn't valid JSON.
+                      - const: INVALID_SORT_FIELD
+                        description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+                      - const: FIELD_NOT_SORTABLE
+                        description: (400) `sort` names a field this list can't be sorted by.
+                      - const: IDEMPOTENCY_KEY_MISSING
+                        description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+                      - const: UNAUTHORIZED
+                        description: (401) The caller isn't signed in.
+                      - const: FORBIDDEN
+                        description: (403) The caller isn't allowed to do this. `message` says who is.
+                      - const: NOT_FOUND
+                        description: (404) The record or address doesn't exist.
+                      - const: METHOD_NOT_ALLOWED
+                        description: (405) The address doesn't accept this method, such as a write to a read-only list.
+                      - const: CONFLICT
+                        description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+                      - const: CONFIG_MANAGED
+                        description: (409) The record comes from the deployment's configuration and can't be deleted.
+                      - const: GONE
+                        description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+                      - const: VALIDATION_ERROR
+                        description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                      - const: IDEMPOTENCY_KEY_REUSED
+                        description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                      - const: INTERNAL_ERROR
+                        description: (500) Something failed on the server.
+                      - const: NOT_IMPLEMENTED
+                        description: (501) This environment doesn't provide the operation.
+                      - const: BAD_GATEWAY
+                        description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+                      - const: SERVICE_UNAVAILABLE
+                        description: (503) The server is busy. Try again later.
+                      - const: GATEWAY_TIMEOUT
+                        description: (504) A service this call depends on didn't respond in time.
                   message:
                     type: string
-                    description: Human-readable error description.
+                    description: What went wrong, in words, for a person to read.
                   details:
                     type: array
                     description: Additional error details.
@@ -1238,14 +1353,14 @@ components:
       name: type
       in: query
       description: |
-        Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
+        Return only events of this CloudEvents type. End it with `*` to match a prefix, e.g. `tickets.*`.
       schema:
         type: string
       example: tickets.ticket.opened
     SourceFilter:
       name: source
       in: query
-      description: Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
+      description: Return only events from this CloudEvents source, the domain that produced them, e.g. `/tickets`.
       schema:
         type: string
       example: /tickets
@@ -1253,7 +1368,7 @@ components:
       name: subject
       in: query
       description: |
-        Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
+        Return only events whose CloudEvents subject is this id: the record the event is about. Shows what happened to that record in every domain whose events name it.
       schema:
         type: string
         format: uuid
@@ -1261,36 +1376,9 @@ components:
     Event:
       title: Event
       allOf:
-        - title: EventBase
-          allOf:
-            - title: EventRef
-              type: object
-              required:
-                - type
-              properties:
-                type:
-                  type: string
-                  description: |
-                    Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                description:
-                  type: string
-                  description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-            - type: object
-              properties:
-                subject:
-                  type: string
-                  description: |
-                    CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                causationid:
-                  type: string
-                  description: |
-                    CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                data:
-                  type: object
-                  additionalProperties: true
-                  description: Event-specific payload. Field values are value expressions resolved at emit time.
         - type: object
           required:
+            - type
             - specversion
             - id
             - source
@@ -1298,6 +1386,10 @@ components:
             - time
             - datacontenttype
           properties:
+            type:
+              type: string
+              description: |
+                Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
             specversion:
               type: string
               const: "1.0"
@@ -1347,7 +1439,7 @@ components:
                 - string
                 - "null"
               description: |
-                CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
             authtype:
               type:
                 - string
@@ -1364,7 +1456,7 @@ components:
                 CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
             data:
               type: object
-              description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+              description: The event's own content, which depends on its type.
     EventList:
       description: Paginated list of domain events.
       allOf:
@@ -1399,36 +1491,9 @@ components:
               items:
                 title: Event
                 allOf:
-                  - title: EventBase
-                    allOf:
-                      - title: EventRef
-                        type: object
-                        required:
-                          - type
-                        properties:
-                          type:
-                            type: string
-                            description: |
-                              Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
-                          description:
-                            type: string
-                            description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                      - type: object
-                        properties:
-                          subject:
-                            type: string
-                            description: |
-                              CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                          causationid:
-                            type: string
-                            description: |
-                              CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                          data:
-                            type: object
-                            additionalProperties: true
-                            description: Event-specific payload. Field values are value expressions resolved at emit time.
                   - type: object
                     required:
+                      - type
                       - specversion
                       - id
                       - source
@@ -1436,6 +1501,10 @@ components:
                       - time
                       - datacontenttype
                     properties:
+                      type:
+                        type: string
+                        description: |
+                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                       specversion:
                         type: string
                         const: "1.0"
@@ -1485,7 +1554,7 @@ components:
                           - string
                           - "null"
                         description: |
-                          CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+                          CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                       authtype:
                         type:
                           - string
@@ -1502,4 +1571,4 @@ components:
                           CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                       data:
                         type: object
-                        description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                        description: The event's own content, which depends on its type.

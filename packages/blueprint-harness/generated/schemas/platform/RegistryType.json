@@ -8,15 +8,15 @@
   "properties": {
     "domain": {
       "type": "string",
-      "description": "The domain that owns the registry, as its files declare it."
+      "description": "The domain that owns the registry."
     },
     "type": {
       "type": "string",
-      "description": "The registry type, as its files declare it."
+      "description": "The registry type."
     },
     "total": {
       "type": "integer",
-      "description": "How many entries it has, across every file of it."
+      "description": "The number of entries, across all of the registry's files."
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

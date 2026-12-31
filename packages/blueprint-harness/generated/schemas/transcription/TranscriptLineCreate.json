@@ -35,7 +35,7 @@
     "endedAt": {
       "type": "string",
       "format": "date-time",
-      "description": "When it ended. For a typed line, the same as startedAt."
+      "description": "When it ended. For a typed line, the same as `startedAt`."
     },
     "text": {
       "type": "string",
@@ -43,7 +43,7 @@
     },
     "speaker": {
       "type": "string",
-      "description": "Who said a line, as a role.",
+      "description": "Who said a line, by role.",
       "oneOf": [
         {
           "const": "staff",

@@ -17,13 +17,13 @@ var BlueprintDemo = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // packages/transcription/demos/index.js
+  // ../transcription/demos/index.js
   var index_exports = {};
   __export(index_exports, {
     demos: () => demos
   });
 
-  // packages/blueprint-core/src/ref-lookup.js
+  // ../blueprint-core/src/ref-lookup.js
   function splitRef(ref) {
     const hashIdx = ref.indexOf("#");
     return hashIdx === -1 ? { file: ref, pointer: "" } : { file: ref.slice(0, hashIdx), pointer: ref.slice(hashIdx + 1) };
@@ -77,7 +77,7 @@ var BlueprintDemo = (() => {
     return [...up.length ? up : ["."], ...target.slice(shared)].join("/");
   }
 
-  // packages/blueprint-core/src/contract-types.js
+  // ../blueprint-core/src/contract-types.js
   var CONTRACT_TYPES = {
     openapi: { description: "An API: its endpoints, and the resources they read and change, in OpenAPI.", suffix: "-openapi.yaml", domain: "required", definesDomain: true },
     asyncapi: { description: "The events a domain sends and receives, in AsyncAPI.", suffix: "-asyncapi.yaml", domain: "required", definesDomain: true },
@@ -146,7 +146,7 @@ var BlueprintDemo = (() => {
     return [...new Set(declared)].sort();
   }
 
-  // packages/blueprint-core/src/indexes.js
+  // ../blueprint-core/src/indexes.js
   var ENDPOINT_METHODS = ["get", "post", "put", "patch", "delete"];
   var openapiDocs = (docs) => docs.filter((d) => d.type === "openapi");
   function schemaIndexOf(entries) {
@@ -178,7 +178,7 @@ var BlueprintDemo = (() => {
     return index;
   }
 
-  // packages/blueprint-core/src/attachment.js
+  // ../blueprint-core/src/attachment.js
   function apisOf(docs, domain) {
     return docs.filter((doc) => doc.type === "openapi" && (doc.domain ?? extractDomain(doc.content)) === domain && !isDeprecated(doc.content));
   }
@@ -217,7 +217,7 @@ var BlueprintDemo = (() => {
     return found[0] ?? null;
   }
 
-  // packages/blueprint-core/src/openapi/utils.js
+  // ../blueprint-core/src/openapi/utils.js
   function extractRefName(ref) {
     if (typeof ref !== "string") return null;
     const hash = ref.indexOf("#");
@@ -281,7 +281,7 @@ var BlueprintDemo = (() => {
     return Array.isArray(value.items) && ["total", "limit", "offset"].every((field) => field in value);
   }
 
-  // packages/blueprint-core/src/schema-values.js
+  // ../blueprint-core/src/schema-values.js
   var DESCRIBING = /* @__PURE__ */ new Set(["const", "title", "description"]);
   function valuesOf(schema) {
     if (!schema || typeof schema !== "object") return null;
@@ -313,7 +313,7 @@ var BlueprintDemo = (() => {
     return schemas;
   }
 
-  // packages/blueprint-core/src/rules.js
+  // ../blueprint-core/src/rules.js
   function expandInputs(inputsMap, resolve = () => null) {
     const result = {};
     for (const [inputName, schema] of Object.entries(inputsMap || {})) {
@@ -566,7 +566,7 @@ var BlueprintDemo = (() => {
     return str.split("-").map((s, i) => i === 0 ? s : toPascalCase(s)).join("");
   }
 
-  // packages/blueprint-core/src/event-names.js
+  // ../blueprint-core/src/event-names.js
   function snakeCase(name) {
     return String(name).replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2").replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
   }
@@ -603,7 +603,7 @@ var BlueprintDemo = (() => {
     return changed ? out : machine;
   }
 
-  // packages/blueprint-core/src/manifest.js
+  // ../blueprint-core/src/manifest.js
   var FRAMEWORK = "@codeforamerica/blueprint-core";
   var PACKAGE_FILE = "blueprint.yaml";
   var PACKAGES_FOLDER = "packages";
@@ -663,7 +663,7 @@ var BlueprintDemo = (() => {
     return folder === "." ? relativePath : relativePath.slice(folder.length + 1);
   }
 
-  // packages/blueprint-core/src/contract-readers.js
+  // ../blueprint-core/src/contract-readers.js
   var CONFIG_METADATA_KEYS = /* @__PURE__ */ new Set(["$schema", "version", "domain"]);
   var ofType = (docs, type) => docs.filter((d) => d.type === type && d.content?.domain);
   function readSlaTypes(docs) {
@@ -817,7 +817,7 @@ var BlueprintDemo = (() => {
     return byDomain;
   }
 
-  // packages/blueprint-core/src/examples.js
+  // ../blueprint-core/src/examples.js
   function buildExamples(docs) {
     const byContext = {};
     for (const doc of docs.filter((d) => d.type === "openapi")) {
@@ -859,7 +859,7 @@ var BlueprintDemo = (() => {
     };
   }
 
-  // packages/blueprint-core/src/openapi/model.js
+  // ../blueprint-core/src/openapi/model.js
   function buildApiModel(content) {
     const nodes = /* @__PURE__ */ new Map();
     const resources = [];
@@ -967,7 +967,7 @@ var BlueprintDemo = (() => {
     }
   }
 
-  // packages/blueprint-core/src/doc.js
+  // ../blueprint-core/src/doc.js
   var SCHEMA_TYPES = /* @__PURE__ */ new Set(["asyncapi", "schema", "components"]);
   function toDoc({ path, relativePath = null, url = null, package: packageName = null, repository = null, domain = null, type, content }) {
     return Object.freeze({
@@ -1134,7 +1134,7 @@ var BlueprintDemo = (() => {
     };
   }
 
-  // packages/blueprint-core/src/artifact.js
+  // ../blueprint-core/src/artifact.js
   var ARTIFACT_VERSION = 2;
   function docsFromArtifact(artifact) {
     if (!artifact || typeof artifact !== "object" || Array.isArray(artifact)) {
@@ -1151,7 +1151,7 @@ var BlueprintDemo = (() => {
     return artifact.docs.map((doc) => toDoc({ ...doc, url: urlFrom(artifact.manifest, doc), package: packageFrom(artifact.manifest, doc), repository: repositoryFrom(artifact.manifest, doc) }));
   }
 
-  // packages/blueprint-core/src/compositions.js
+  // ../blueprint-core/src/compositions.js
   var JSON_PATCH_SCHEMA = "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/JsonPatch";
   var LIST_QUERY_PARAMS = [
     { $ref: "./components/parameters.yaml#/SearchQueryParam" },
@@ -1675,7 +1675,7 @@ var BlueprintDemo = (() => {
     return result;
   }
 
-  // packages/blueprint-core/src/generate/refs.js
+  // ../blueprint-core/src/generate/refs.js
   function detectComponentPrefix(spec) {
     return findPrefix(spec) ?? "./";
   }
@@ -1717,7 +1717,7 @@ var BlueprintDemo = (() => {
     return walk(overlay);
   }
 
-  // packages/blueprint-core/src/steps.js
+  // ../blueprint-core/src/steps.js
   function* everyStep(steps) {
     if (!Array.isArray(steps)) return;
     for (const step of steps) {
@@ -1734,7 +1734,7 @@ var BlueprintDemo = (() => {
     }
   }
 
-  // packages/blueprint-core/src/generate/rpc.js
+  // ../blueprint-core/src/generate/rpc.js
   function buildOperationId(trigger, objectName) {
     return `${trigger.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}${objectName}`;
   }
@@ -1929,7 +1929,7 @@ ${CALL_FAILURE}` : described,
     return overlays;
   }
 
-  // packages/blueprint-core/src/generate/events.js
+  // ../blueprint-core/src/generate/events.js
   var BASE_EVENTS = "https://contracts.codeforamerica.org/core/defs/events.yaml";
   var OPENAPI_SCHEMA_FORMAT = "application/vnd.oai.openapi;version=3.1.0";
   var asOpenApi = (schema) => ({ schemaFormat: OPENAPI_SCHEMA_FORMAT, schema });
@@ -2185,7 +2185,7 @@ ${CALL_FAILURE}` : described,
     return catalogs;
   }
 
-  // packages/blueprint-core/src/generate.js
+  // ../blueprint-core/src/generate.js
   function generatedOverlays(docs) {
     return buildOverlays(positionedOnly(docs));
   }
@@ -2316,7 +2316,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return out;
   }
 
-  // packages/blueprint-core/src/operations.js
+  // ../blueprint-core/src/operations.js
   var METHODS = ["get", "put", "post", "patch", "delete"];
   function readOperations(docs) {
     const positioned = docs.filter((d) => d.relativePath !== null);
@@ -2377,7 +2377,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return { all, repeated, byId };
   }
 
-  // packages/blueprint-core/src/references.js
+  // ../blueprint-core/src/references.js
   function readReferences(docs) {
     const byRelativePath = indexByRelativePath(docs);
     const pathByRelativePath = new Map(docs.filter((d) => d.relativePath).map((d) => [d.relativePath, d.path]));
@@ -2409,7 +2409,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return references;
   }
 
-  // packages/blueprint-core/src/extract.js
+  // ../blueprint-core/src/extract.js
   var READERS = {
     relationships: buildRelationshipIndex,
     "state-machines": readStateMachines,
@@ -2434,7 +2434,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return reader(docs, options);
   }
 
-  // packages/transcription/demos/as-microphone.js
+  // ../transcription/demos/as-microphone.js
   function answerMicrophone(picked) {
     const devices = navigator.mediaDevices;
     if (!devices?.getUserMedia) return;
@@ -2495,7 +2495,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     return given.stream;
   }
 
-  // packages/transcription/demos/from-contracts.js
+  // ../transcription/demos/from-contracts.js
   var OPERATIONS = [
     "createSession",
     "getSession",
@@ -2564,8 +2564,8 @@ An endpoint generated from another contract comes from that contract; remove it 
   }
   function speakersOf(docs) {
     for (const doc of docs.filter((d) => d.type === "openapi")) {
-      const values = doc.content?.components?.schemas?.Speaker?.enum;
-      if (Array.isArray(values)) return values;
+      const values = doc.model?.schemas?.["#/components/schemas/Speaker"]?.values;
+      if (values) return values.map(({ value }) => value);
     }
     return [];
   }
@@ -2608,7 +2608,7 @@ An endpoint generated from another contract comes from that contract; remove it 
     };
   }
 
-  // packages/transcription/demos/conversation.js
+  // ../transcription/demos/conversation.js
   var CALLER = "transcription-demo";
   var CLIENT = "transcription-demo/1.0.0";
   var EVENT = "transcription.session.";
@@ -2621,23 +2621,23 @@ An endpoint generated from another contract comes from that contract; remove it 
     spoken: [
       {
         what: "Lines arrive a moment after they're said",
-        when: "Always: the audio goes to the service, which sends text back. A line appears once the service has heard enough of it.",
-        how: "Say one short sentence and notice the pause before it appears."
+        when: "Every time: the audio goes to the service, which sends text back. A line appears once the service has received enough audio.",
+        how: "Play the recording, or speak, and notice the pause before each line appears."
       },
       {
-        what: "A line can change while it's still being heard",
+        what: "A line can change while it's still being transcribed",
         when: "While someone is talking, the newest line is gray: the service is still working out what was said, and its words can change until the line is finished.",
-        how: "Say a long sentence slowly, and watch the gray line as you go."
+        how: "Watch the gray line while someone is still talking."
       },
       {
-        what: "Off the record, nothing is heard or kept",
+        what: "Off the record, nothing is sent or saved",
         when: "From Pause until Resume. The connection to the service is closed, so no audio leaves the browser, and the transcript marks the stretch.",
-        how: "Pause mid-sentence, keep talking, then Resume."
+        how: "Pause mid-sentence, wait, then Resume."
       },
       {
         what: "A quiet conversation closes itself",
-        when: "When nothing is said for the profile's quiet-time limit, the transcript closes, and the session with it.",
-        how: "Set the profile to close after 30 seconds, start, and say nothing."
+        when: "When nothing is said for the time in Closes after, the transcript closes, and the session with it.",
+        how: "Set Closes after to 30 seconds, start, and say nothing."
       }
     ],
     typed: [
@@ -2653,8 +2653,8 @@ An endpoint generated from another contract comes from that contract; remove it 
       },
       {
         what: "A quiet conversation closes itself",
-        when: "When nothing is sent for the profile's quiet-time limit, the transcript closes.",
-        how: "Set the profile to close after 30 seconds, start, and send nothing."
+        when: "When nothing is sent for the time in Closes after, the transcript closes.",
+        how: "Set Closes after to 30 seconds, start, and send nothing."
       }
     ]
   };
@@ -2871,7 +2871,7 @@ An endpoint generated from another contract comes from that contract; remove it 
       } else {
         row("Service", "None: each message is kept as typed");
       }
-      row("Closes after", choose("Quiet-time limit", LIMITS, idleTimeout, (value) => change({ idleTimeout: value })), " with nothing said");
+      row("Closes after", choose("Closes after", LIMITS, idleTimeout, (value) => change({ idleTimeout: value })), " with nothing said");
       box.append(head, rows);
       profile.append(box);
     };
@@ -2967,7 +2967,7 @@ An endpoint generated from another contract comes from that contract; remove it 
         const item = el("details", "", "pg-notice");
         item.append(el("summary", notice.what));
         const when = el("p");
-        when.append(el("strong", "When you'd see it: "), notice.when);
+        when.append(el("strong", "When it happens: "), notice.when);
         const how = el("p");
         how.append(el("strong", "How to try it: "), notice.how);
         item.append(when, how);
@@ -2980,7 +2980,7 @@ An endpoint generated from another contract comes from that contract; remove it 
         if (row.time) item.append(el("time", new Date(row.time).toLocaleTimeString()));
         if (row.speaker) item.append(el("span", speakerLabel(row.speaker), "pg-who"));
         item.append(el("span", row.text, "pg-text"));
-        if (row.kind === "heard") item.append(el("em", "still being heard, may change", "pg-note"));
+        if (row.kind === "heard") item.append(el("em", "still being transcribed, may change", "pg-note"));
         return item;
       }));
       transcript.scrollTop = transcript.scrollHeight;
@@ -2995,7 +2995,8 @@ An endpoint generated from another contract comes from that contract; remove it 
       drawRows(transcriptRows(entries.body?.items ?? [], lineInProgress(events.body?.items ?? [])));
       const state = current.body?.status;
       const said = (session ? states.session : states.transcript)[state];
-      if (said) say(said, stateName(state));
+      const why = state === "failed" ? (events.body?.items ?? []).filter((event) => event.type === "transcription.session.failed").at(-1)?.data?.reason : null;
+      if (said) say(why ? `${said} The adapter said: ${why}` : said, stateName(state));
       if (state === "closed" || state === "failed") finish();
     };
     const finish = () => {
@@ -3077,15 +3078,9 @@ An endpoint generated from another contract comes from that contract; remove it 
       say(mode === "spoken" ? "Pick what to listen to, then Start." : "Start, then type a message.");
     };
     draw();
-    return () => {
-      clearInterval(polling);
-      polling = null;
-      removeEventListener("beforeunload", leaving);
-      root.replaceChildren();
-    };
   }
 
-  // packages/transcription/demos/index.js
+  // ../transcription/demos/index.js
   var demos = [
     {
       id: "conversation",

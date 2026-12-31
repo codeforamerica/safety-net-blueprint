@@ -5,10 +5,10 @@ info:
   x-status: alpha
   x-domain: platform
   description: |
-    A state machine asks for a time-based callback by publishing
-    `platform.timer.requested`, with the event to deliver when the time comes,
-    and cancels one with `platform.timer.cancelled`. The scheduler that answers
-    is not part of the blueprint.
+    To get a callback event at a later time, a state machine publishes
+    `platform.timer.requested` with the event to deliver when the time comes.
+    To cancel it, it publishes `platform.timer.cancelled`. Each deployment
+    provides its own scheduler to handle these events.
 channels:
   platform.timer.cancelled:
     address: platform.timer.cancelled
@@ -24,7 +24,7 @@ components:
   messages:
     TimerCancelledMessage:
       name: platform.timer.cancelled
-      summary: Cancels a pending timer; a no-op if it has already fired.
+      summary: Cancels a pending timer by its `timerId`. Does nothing if it has already fired.
       payload:
         $ref: "#/components/schemas/TimerCancelledEvent"
       examples:
@@ -42,7 +42,7 @@ components:
               timerId: tickets.response_due.00000000-0000-4000-8000-000000000001
     TimerRequestedMessage:
       name: platform.timer.requested
-      summary: Asks for a timer; the scheduler registers it and publishes the callback event when it fires.
+      summary: Requests a timer. The scheduler registers it and publishes the callback event when the time comes.
       payload:
         $ref: "#/components/schemas/TimerRequestedEvent"
       examples:

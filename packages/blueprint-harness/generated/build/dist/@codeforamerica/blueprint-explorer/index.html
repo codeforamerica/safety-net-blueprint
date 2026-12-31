@@ -104,11 +104,28 @@
     .link-card:hover { border-color: var(--color-secondary); }
     .link-card-name { display: block; font-weight: 800; font-size: 1rem; color: var(--ink); margin-bottom: 0.3rem; }
     .link-card-about { display: block; font-size: var(--text-sm); line-height: 1.5; color: var(--color-base-light); }
+    div.link-card:hover { border-color: var(--line); }
+    a.link-card-name { text-decoration: none; }
+    a.link-card-name:hover { text-decoration: underline; }
+    .link-card-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1rem; margin-top: 0.75rem; font-size: var(--text-sm); }
+    .link-card-links a { color: var(--color-secondary); }
     .cards-h { margin: 0 0 0.6rem; font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-base-light); }
+    .home-hero { background: var(--color-primary); color: #fff; border-radius: 10px; padding: 2.25rem 2.5rem; margin: 0 0 2rem; }
+    .home-hero h1 { margin: 0 0 .75rem; font-size: 2rem; font-weight: 800; line-height: 1.2; color: #fff; }
+    .home-hero-about { margin: 0; max-width: 44rem; font-size: 1.15rem; line-height: 1.55; color: var(--color-secondary-lighter); }
+    .home-hero-about a { color: #fff; text-decoration: underline; }
+    .home-hero-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+    .home-hero-button { display: inline-block; padding: .6rem 1.2rem; border-radius: 6px; font-weight: 700; text-decoration: none;
+      color: #fff; border: 2px solid rgba(255,255,255,.7); }
+    .home-hero-button:hover { background: rgba(255,255,255,.12); }
+    .home-hero-main { background: #fff; color: var(--color-primary); border-color: #fff; }
+    .home-hero-main:hover { background: var(--color-secondary-lighter); }
+    .home-shared { font-size: var(--text-sm); color: var(--color-base-light); margin: 0 0 1.5rem; }
+    .home-shared a { color: var(--color-secondary); }
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -118,9 +135,9 @@
       </div>
     </nav>
     <main id="content">
-      <div class="page-head"><!-- crumbs --><!-- /crumbs --><!-- context header --><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Blueprint Harness Explorer</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Reference and tools for the Blueprint Harness contracts.</p></header></div>
+      <div class="page-head"><!-- crumbs --><!-- /crumbs --><!-- context header --><!-- /context header --></div>
       
-      <div class="link-cards"><a class="link-card" href="context-map/domain_decision_support.html"><span class="link-card-name">Decision Support</span><span class="link-card-about">Suggestions put in front of a person, and their decisions on them.</span></a><a class="link-card" href="context-map/domain_document_management.html"><span class="link-card-name">Document Management</span><span class="link-card-about">Uploading documents and reading back what was stored about them.</span></a><a class="link-card" href="context-map/domain_eligibility.html"><span class="link-card-name">Eligibility</span><span class="link-card-about">Eligibility determination and benefit calculation.</span></a><a class="link-card" href="context-map/domain_intake.html"><span class="link-card-name">Intake</span><span class="link-card-about">Application intake and eligibility screening.</span></a><a class="link-card" href="context-map/domain_transcription.html"><span class="link-card-name">Transcription</span><span class="link-card-about">The transcription software's connection to its transcription service, for one conversation in one app.</span></a><a class="link-card" href="context-map/domain_platform.html"><span class="link-card-name">Platform</span><span class="link-card-about">The centralized log of domain events across every domain, as CloudEvents 1.0 envelopes.</span></a></div><p style="margin-top:2rem;font-size:var(--text-xs);color:var(--color-base-light);">Blueprint Harness · <a href="https://codeforamerica.org" style="color:var(--color-secondary);">Code for America</a></p>
+      <section class="home-hero"><h1>Blueprint Harness Explorer</h1><p class="home-hero-about">Reference and tools for the Blueprint Harness contracts.</p></section><div class="link-cards"><div class="link-card"><a class="link-card-name" href="context-map/domain_decision_support.html">Decision Support</a><span class="link-card-about">Suggestions put in front of a person to help them act on a record, and their decision on each.</span><span class="link-card-links"><a href="api-reference/decision-support-suggestions.html">Resources</a></span></div><div class="link-card"><a class="link-card-name" href="context-map/domain_document_management.html">Document Management</a><span class="link-card-about">Uploading documents and reading back what was stored about them.</span><span class="link-card-links"><a href="api-reference/document-management-documents.html">Resources</a></span></div><div class="link-card"><a class="link-card-name" href="context-map/domain_eligibility.html">Eligibility</a><span class="link-card-about">Eligibility determination and benefit calculation.</span><span class="link-card-links"><a href="api-reference/eligibility-determinations.html">Resources</a></span></div><div class="link-card"><a class="link-card-name" href="context-map/domain_intake.html">Intake</a><span class="link-card-about">Application intake and eligibility screening.</span><span class="link-card-links"><a href="api-reference/intake-applications.html">Resources</a></span></div><div class="link-card"><a class="link-card-name" href="context-map/domain_transcription.html">Transcription</a><span class="link-card-about">Turn a conversation, spoken or typed, into a written record as it happens: who said what, and when.</span><span class="link-card-links"><a href="api-reference/transcription-transcripts.html">Resources</a></span></div></div><p class="home-shared"><a href="context-map/domain_platform.html">Platform</a>, the infrastructure the rest of the system shares: the event log, registries, metrics and timers.</p><p style="margin-top:2rem;font-size:var(--text-xs);color:var(--color-base-light);">Blueprint Harness · <a href="https://codeforamerica.org" style="color:var(--color-secondary);">Code for America</a></p>
     </main>
   </div>
   <script>

@@ -5,25 +5,32 @@ info:
   x-domain: platform
   x-status: beta
   description: |
-    Operational measures the contracts declare in metrics files, such as how
-    many tasks are waiting or how long a task waits to be claimed, computed
-    from each domain's records. A metric is read by the domain that declares
-    it and its id. It can be filtered and grouped by the fields it lists as
-    its dimensions.
+    Measures declared in the contracts' metrics files, such as how many
+    tasks are waiting or how long a task waits to be claimed, computed from
+    each domain's records. Get a metric by the domain that declares it and
+    its id. Filter and group it by the fields listed in its `dimensions`.
 servers:
   - url: ${PLATFORM_URL}
 tags:
   - name: Metrics
-    description: Measures the contracts declare in metrics files, by the domain that declares each one and its id.
+    description: |
+      A metric is a key performance indicator the API calculates from a
+      domain's current records each time you read it, such as how many
+      applications were submitted this week, or how long an application takes
+      to process. Use it to fill a dashboard, check a number against its
+      targets, or, if its definition allows, break it down by a field, such as
+      program. Unlike counting records yourself, you make one call and the
+      server does the counting. Each metric is defined in your project's files
+      and changes only when you build.
 paths:
   /metrics:
     get:
       summary: List metrics
       description: |
-        Every metric the contracts declare, each with its value computed over
-        the time window, by domain and then id. `q` matches a metric's domain,
-        id or name. A list can't be grouped, since each metric has its own
-        dimensions; get one metric to group it.
+        Returns every declared metric with its value computed over the time
+        window, sorted by domain and then id. `q` matches a metric's domain,
+        id or name. To group a metric, get it on its own: a list can't be
+        grouped, since each metric has its own dimensions.
       operationId: listMetrics
       tags:
         - Metrics
@@ -85,12 +92,12 @@ paths:
     get:
       summary: Get a metric
       description: |
-        One domain's metric, by its id, with its value computed over the
-        records that match `q` within the time window.
+        Returns one metric, by its domain and id, with its value computed
+        over the records that match `q` within the time window.
 
-        `q` and `groupBy` take only the metric's dimensions, listed in its
+        `q` and `groupBy` accept only the fields in the metric's
         `dimensions`. A request that names any other field, or a `q` term
-        with no field, is refused with 400.
+        with no field, is rejected with 400.
       operationId: getMetric
       tags:
         - Metrics
@@ -160,8 +167,8 @@ components:
       in: query
       required: false
       description: |
-        Which records the metric counts, in the `q` search syntax, on the
-        metric's dimensions only. For example,
+        Which records the metric counts, in the `q` search syntax, using only
+        the metric's dimensions. For example,
         `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
         counts the records in that queue with high or urgent priority.
       schema:
@@ -173,8 +180,8 @@ components:
       required: false
       description: |
         One of the metric's dimensions to group by. The response's `value`
-        is then null, and `breakdown` maps each value of the dimension to the
-        metric computed over the records that have it.
+        is then null, and `breakdown` maps each value of that dimension to the
+        metric computed over the records with that value.
       schema:
         type: string
       example: programType
@@ -199,7 +206,7 @@ components:
   schemas:
     Metric:
       type: object
-      description: A metric's definition and its value, computed when requested.
+      description: A metric's definition and its value, computed at request time.
       additionalProperties: false
       required:
         - domain
@@ -212,7 +219,7 @@ components:
       properties:
         domain:
           type: string
-          description: The domain that declares the metric, as its metrics file declares it.
+          description: The domain that declares the metric.
           readOnly: true
         id:
           type: string
@@ -228,7 +235,7 @@ components:
             - count
             - ratio
             - duration
-          description: Aggregation function used to compute the value.
+          description: How the value is computed.
           readOnly: true
         dimensions:
           type: array
@@ -241,14 +248,14 @@ components:
             - number
             - "null"
           description: |
-            Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.
+            The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
           readOnly: true
         breakdown:
           type:
             - object
             - "null"
           description: |
-            Map of each value of the groupBy dimension to the metric computed over the records that have it. Present when groupBy is specified; null otherwise.
+            Each value of the `groupBy` dimension, mapped to the metric computed over the records with that value. Present when `groupBy` is given; otherwise null.
           additionalProperties:
             type:
               - number
@@ -256,14 +263,14 @@ components:
           readOnly: true
         targets:
           type: array
-          description: Thresholds and goals from the metric definition.
+          description: Thresholds and goals from the metric's definition.
           items:
             $ref: "#/components/schemas/MetricTarget"
           readOnly: true
         computedAt:
           type: string
           format: date-time
-          description: Timestamp when the value was computed.
+          description: When the value was computed.
           readOnly: true
     MetricList:
       description: Paginated list of computed metrics.
@@ -285,7 +292,7 @@ components:
       properties:
         stat:
           type: string
-          description: Statistic type (e.g., p50, ratio, trend).
+          description: The statistic the target applies to, e.g. `p50`, `ratio` or `trend`.
         operator:
           type: string
           enum:
@@ -294,10 +301,10 @@ components:
             - ">"
             - ">="
             - "=="
-          description: Comparison operator for evaluating the target.
+          description: How the statistic is compared with `amount`.
         amount:
           type: number
-          description: Machine-readable threshold value.
+          description: The threshold value, in `unit`.
         unit:
           type: string
           enum:
@@ -306,16 +313,16 @@ components:
             - days
             - percent
             - count
-          description: Unit for the amount field.
+          description: The unit of `amount`.
         label:
           type: string
-          description: Human-readable target label (e.g., "4h", "10%").
+          description: A label for people, e.g. "4h" or "10%".
         direction:
           type: string
           enum:
             - up
             - down
-          description: Desired trend direction (for trend-type targets).
+          description: The direction the metric should move, for trend targets.
   examples:
     MetricExample1:
       summary: Task time to claim metric

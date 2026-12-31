@@ -7,7 +7,7 @@ session.id: { type: uuid }
 session.model: { type: string }
 session.client: { type: string }
 session.startedAt: { type: datetime }
-session.consentGiven: { type: string }
+session.consentGiven: { type: boolean }
 session.subjectType: { type: enum, values: [chat, interview] }
 session.links: { type: object }
 session.links.transcript: { type: string }

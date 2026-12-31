@@ -232,7 +232,7 @@ offer them:
 
 2. Have the module export `demos`, a list. Each demo has an `id`, a `title`, a
    `description`, a sentence on what it is, and `mount(element, given)`, which
-   draws it in the element and returns a function that takes it down:
+   draws it in the element. Leaving the page ends it:
 
    ```js
    // demos/index.js
@@ -280,3 +280,5 @@ in its [README](https://github.com/codeforamerica/safety-net-blueprint/blob/main
 | # | Decision | Summary |
 |---|---|---|
 | 1 | [Sign-in hands a code only to its own site](../decisions/explorer-portal-0001-sign-in-hands-a-code-only-to-its-own-site.md) | The sign-in return page hands what the provider sent only to a page of its own site; to anything else, such as a copy opened from disk, it will show the code to paste. |
+| 2 | [A package brings its own demos](../decisions/explorer-portal-0002-a-package-brings-its-own-demos.md) | A package exports its demos; the portal gives each an element to draw in and what an app takes from where it's deployed, and knows nothing else about it. |
+| 3 | [The portal is organized by domain](../decisions/explorer-portal-0003-the-portal-is-organized-by-domain.md) | A home page with a card for each domain, and each domain's pages together under its name, as API documentation is laid out by API. |

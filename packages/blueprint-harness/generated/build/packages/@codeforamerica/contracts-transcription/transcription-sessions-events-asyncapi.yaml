@@ -191,7 +191,7 @@ components:
             data: {}
     TranscriptionSessionConnecting:
       name: transcription.session.connecting
-      summary: The session started or resumed; its adapter is getting a credential and opening the connection.
+      summary: The session started or resumed; the adapter is getting a credential and opening the connection.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -209,7 +209,7 @@ components:
             datacontenttype: application/json
     TranscriptionSessionConnected:
       name: transcription.session.connected
-      summary: The connection to the service is open. A stretch with nothing captured before it, after a reconnect or when carrying on a transcript, is its gap; the transcript records it.
+      summary: The connection to the transcription service is open. If nothing was captured for a time before it, after a reconnect or when continuing a transcript, `gap` gives that time and the transcript stores it as a gap.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -229,7 +229,7 @@ components:
               transcriptId: 00000000-0000-4000-8000-000000000001
     TranscriptionSessionDisconnected:
       name: transcription.session.disconnected
-      summary: The connection dropped; it's trying again.
+      summary: The connection dropped; the adapter is reconnecting.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -249,7 +249,7 @@ components:
               transcriptId: 00000000-0000-4000-8000-000000000001
     TranscriptionSessionFailed:
       name: transcription.session.failed
-      summary: It gave up connecting or reconnecting. The transcript is still open.
+      summary: The adapter gave up connecting or reconnecting. The transcript stays open.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -269,7 +269,7 @@ components:
               transcriptId: 00000000-0000-4000-8000-000000000001
     TranscriptionSessionLineUpdated:
       name: transcription.session.line_updated
-      summary: A line in progress, to show. Not kept.
+      summary: A line still in progress, for the app to show. Not stored.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -292,7 +292,7 @@ components:
               startedAt: "2024-01-01T00:00:00Z"
     TranscriptionSessionLineFinished:
       name: transcription.session.line_finished
-      summary: A finished line. The transcript keeps it, once for its key, and its entry's created event names this event as its cause, in causationid, so a consumer can tell which entry a line became; one the transcript refuses, closed say, isn't kept.
+      summary: A finished line. If the same line is sent more than once with the same `key`, the transcript saves it once, and the created event of the new entry names this event in `causationid`, so a consumer can tell which entry a line became. A line the transcript rejects, such as one for a closed transcript, isn't stored.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -317,7 +317,7 @@ components:
               speaker: example
     TranscriptionSessionEnded:
       name: transcription.session.ended
-      summary: The session stopped the adapter, and it's done. The last line is published and the connection closed.
+      summary: The adapter finished after stop. The last line is published and the connection is closed.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -338,7 +338,7 @@ components:
               at: "2024-01-01T00:00:00Z"
     TranscriptionSessionPaused:
       name: transcription.session.paused
-      summary: Off the record. The adapter closes the connection, so no audio goes to the service, whoever paused it — the app, or someone pausing the transcript.
+      summary: The conversation went off the record. The adapter closes the connection so no audio goes to the service, whether the app paused the session or someone paused the transcript.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -356,7 +356,7 @@ components:
             datacontenttype: application/json
     TranscriptionSessionStopping:
       name: transcription.session.stopping
-      summary: Stop was asked for. The adapter sends the end of the audio and publishes the last text, then ended.
+      summary: Stop was called. The adapter sends the end of the audio, publishes the last text, then publishes `ended`.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -374,7 +374,7 @@ components:
             datacontenttype: application/json
     TranscriptionSessionClosed:
       name: transcription.session.closed
-      summary: The session is done and the transcript closed, whoever closed it.
+      summary: The session is finished and its transcript is closed, whoever closed it.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -439,7 +439,7 @@ components:
                   transcriptId:
                     type: string
                     format: uuid
-                    description: The session's transcript. The transcript refuses an event that names another.
+                    description: The session's transcript. The transcript rejects an event that names a different one.
                     x-relationship:
                       resource: Transcript
                       style: links-only
@@ -449,7 +449,7 @@ components:
                     required:
                       - startedAt
                       - endedAt
-                    description: The stretch nothing was captured in, by the client's clock.
+                    description: The time when nothing was captured, by the client's clock.
                     properties:
                       startedAt:
                         type: string
@@ -513,7 +513,7 @@ components:
                       style: links-only
                   reason:
                     type: string
-                    description: Why, for people.
+                    description: Why it failed, in words for people.
     TranscriptionSessionLineUpdatedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
@@ -545,7 +545,7 @@ components:
                   key:
                     type: string
                     maxLength: 255
-                    description: The line's key, the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so the adapter makes it unique across reconnects, for example by putting the connection's number in front.
+                    description: "The line's key: the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so make it unique across reconnects, for example by putting the connection's number in front."
                   text:
                     type: string
                   speaker:
@@ -581,14 +581,14 @@ components:
                   transcriptId:
                     type: string
                     format: uuid
-                    description: The session's transcript. The transcript refuses an event that names another.
+                    description: The session's transcript. The transcript rejects an event that names a different one.
                     x-relationship:
                       resource: Transcript
                       style: links-only
                   key:
                     type: string
                     maxLength: 255
-                    description: The line's key, as on its updates. The transcript keeps a line once for the session and its key, so one published again after a network error isn't added twice.
+                    description: The line's key, as on its updates. The transcript stores a line once per session and key, so a line published again after a network error isn't added twice.
                   startedAt:
                     type: string
                     format: date-time
@@ -612,7 +612,7 @@ components:
                     maximum: 1
                   language:
                     type: string
-                    description: The line's language, as a BCP 47 tag the Language enum lists.
+                    description: The line's language, as a BCP 47 tag from the Language enum.
     TranscriptionSessionEndedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:
@@ -642,7 +642,7 @@ components:
                   at:
                     type: string
                     format: date-time
-                    description: When the last text came in, by the client's clock; the transcript closes at it.
+                    description: When the last text came in, by the client's clock. The transcript closes at this time.
     TranscriptionSessionPausedEvent:
       schemaFormat: application/vnd.oai.openapi;version=3.1.0
       schema:

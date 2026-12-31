@@ -6,7 +6,7 @@ description: "Add a domain's API, add resources and fields to it, and check it a
 
 A [domain](../concepts/domains.md)'s API is an
 [OpenAPI](https://www.openapis.org/) document named `DOMAIN-openapi.yaml`, in
-one of the folders its contract set lists in [`sources`](contract-sets.md#sources).
+one of the folders its contract set lists in [`sources`](contract-sets.md#settings).
 This guide adds one and changes it with `blueprint-scaffold`, which writes
 resources that already follow the [resource conventions](../conventions/resources.md),
 the rules for shaping an API's records and requests. The examples use a
@@ -36,7 +36,7 @@ writes:
 - `contracts/scenarios/tickets.arazzo.yaml`: a
   [scenario](../concepts/scenarios.md) that creates a ticket and reads it
   back.
-- `docs/tickets-architecture.md`: a page about the domain, with sections to
+- `docs/tickets.md`: a page about the domain, with sections to
   fill in.
 
 Add `--states open,resolved` to give the resource a

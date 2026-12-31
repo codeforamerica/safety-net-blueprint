@@ -5,12 +5,12 @@ export type ClientOptions = {
 };
 
 /**
- * What to stream for: the session and its transcript, whose ids the adapter puts on the events it publishes, and what its credential is requested for, from the transcript and its profile.
+ * What to stream for: the session and its transcript, whose ids go on every event the adapter publishes, and the service, model and languages to request a credential for, taken from the transcript and its profile.
  *
  */
 export type StreamRequest = {
     /**
-     * Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+     * Set by the server that calls the adapter. Return it unchanged in the response; don't read or change it.
      *
      */
     metadata?: {
@@ -21,15 +21,15 @@ export type StreamRequest = {
     } | undefined;
 } & {
     /**
-     * The session, the subject of every event the adapter publishes.
+     * The session. Use it as the subject of every event the adapter publishes.
      */
     sessionId: string;
     /**
-     * The session's transcript, on every event the adapter publishes.
+     * The session's transcript. Include it in the data of every event the adapter publishes.
      */
     transcriptId: string;
     /**
-     * The transcription service, an entry of the transcription-services registry.
+     * The transcription service, an entry of the `transcription-services` registry.
      */
     provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
@@ -41,7 +41,7 @@ export type StreamRequest = {
      */
     languages?: Array<string>;
     /**
-     * When a session carries on a transcript that's still recording, when the transcript last heard from anyone. The adapter reports from then to its first connection as a gap.
+     * Given when the session continues a transcript that's still recording: when the transcript's last line or gap ended. The adapter reports the time from then until its first connection as a gap.
      *
      */
     lastActivityAt?: string;
@@ -61,12 +61,12 @@ export type StreamRequest = {
 };
 
 /**
- * Base schema for all adapter response payloads. Requires the metadata field to be echoed back unchanged from the request so the blueprint can correlate the response to internal records.
+ * The base of every adapter response. It must include the request's `metadata`, unchanged, so the server can match the response to its records.
  *
  */
 export type StreamResponse = {
     /**
-     * Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.
+     * The request's `metadata`, returned unchanged. The blueprint uses it to match the response to its records without giving the adapter their ids.
      *
      */
     metadata: {
@@ -78,12 +78,12 @@ export type StreamResponse = {
 };
 
 /**
- * What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the adapter streams with.
+ * What the credential service needs to issue a credential: the service, model and languages the adapter was started with, and the audio format and protocols the adapter streams with.
  *
  */
 export type CredentialsRequest = {
     /**
-     * Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+     * Set by the server that calls the adapter. Return it unchanged in the response; don't read or change it.
      *
      */
     metadata?: {
@@ -94,25 +94,25 @@ export type CredentialsRequest = {
     } | undefined;
 } & {
     /**
-     * The transcription service, an entry of the transcription-services registry.
+     * The transcription service, an entry of the `transcription-services` registry.
      */
     provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
-     * The service's model, for a service that fixes it when issuing the credential.
+     * The service's model, for a service that sets it when issuing the credential.
      */
     model?: string;
     /**
-     * The languages the conversation may be in. The adapter maps them to what its service takes — one, a list, or none to detect — and answers 422 when it can't. Absent, the service detects the language, if it can.
+     * The languages the conversation may be in. They're mapped to what the service accepts (one language, a list, or none to detect), and the response is 422 if they can't be. If omitted, the service detects the language, if it can.
      *
      */
     languages?: Array<string>;
     /**
-     * The audio the software will send. Some services fix it into the credential — Amazon Transcribe signs the sample rate into its URL — so the software says it before connecting, in a format its service takes.
+     * The audio the adapter will send, in a format its service accepts. Give it before connecting, since some services build it into the credential: Amazon Transcribe signs the sample rate into its URL.
      *
      */
     audio: {
         /**
-         * How the audio is encoded, by Google Cloud Speech-to-Text's encoding names in the blueprint's casing, which fix the bit depth: linear16 is 16-bit signed little-endian PCM.
+         * How the audio is encoded, using Google Cloud Speech-to-Text's encoding names in lowercase. Each name sets the bit depth: `linear16` is 16-bit signed little-endian PCM.
          *
          */
         encoding: 'linear16' | 'flac' | 'mulaw' | 'alaw' | 'amr' | 'amr_wb' | 'ogg_opus' | 'webm_opus' | 'speex_with_header_byte' | 'mp3';
@@ -121,23 +121,23 @@ export type CredentialsRequest = {
          */
         sampleRateHertz: number;
         /**
-         * Channels in the audio. One means the service tells speakers apart by voice; more, that each speaker is on a channel of their own, as a phone call recorded with each side on its own channel is.
+         * Number of audio channels. Use 1 when the service tells speakers apart by voice. Use more when each speaker is on a separate channel, as in a phone call recorded with each side on its own channel.
          *
          */
         channelCount: number;
     };
     /**
-     * The protocols the adapter can connect over. The adapter answers with one of them.
+     * The protocols the adapter can connect over. The response uses one of them.
      */
     protocols: Array<'websocket' | 'webrtc'>;
 };
 
 /**
- * Where and how the adapter connects, with metadata echoed back.
+ * Where and how the adapter connects, with the request's `metadata` returned unchanged.
  */
 export type CredentialsResponse = {
     /**
-     * Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.
+     * The request's `metadata`, returned unchanged. The blueprint uses it to match the response to its records without giving the adapter their ids.
      *
      */
     metadata: {
@@ -152,30 +152,30 @@ export type CredentialsResponse = {
      */
     provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
-     * How the software connects to the service.
+     * How the adapter connects to the service.
      */
     protocol: 'websocket' | 'webrtc';
     /**
-     * Where to connect. It may carry the credential itself, as Amazon Transcribe's presigned URL does.
+     * The URL to connect to. It may include the credential itself, as Amazon Transcribe's presigned URL does.
      *
      */
     url: string;
     /**
-     * The short-lived credential to present on connecting. Absent when the URL carries it.
+     * The short-lived credential to present when connecting. Omitted when `url` includes it.
      *
      */
     accessToken?: string;
     /**
-     * The kind of credential accessToken is, as OAuth names it.
+     * The kind of credential `accessToken` is, as OAuth names it. Required when `accessToken` is present.
      */
     tokenType?: string;
     /**
-     * Seconds from now until the credential can no longer start a connection. Asking again before then is how a credential is renewed.
+     * Seconds until the credential can no longer open a connection. To renew it, request credentials again before then.
      *
      */
     expiresIn: number;
     /**
-     * Settings the server chose that the software sends on connecting, in its service's own names — the model and language, say — for a service that takes them then rather than when the credential is issued.
+     * Settings to send when connecting, in the service's own names, such as the model and language. Used by services that take them when connecting rather than when the credential is issued.
      *
      */
     connectionParameters?: {
@@ -184,7 +184,7 @@ export type CredentialsResponse = {
 };
 
 /**
- * How the audio is encoded, by Google Cloud Speech-to-Text's encoding names in the blueprint's casing, which fix the bit depth: linear16 is 16-bit signed little-endian PCM.
+ * How the audio is encoded, using Google Cloud Speech-to-Text's encoding names in lowercase. Each name sets the bit depth: `linear16` is 16-bit signed little-endian PCM.
  *
  */
 export const AudioEncoding = {
@@ -201,18 +201,18 @@ export const AudioEncoding = {
 } as const;
 
 /**
- * How the audio is encoded, by Google Cloud Speech-to-Text's encoding names in the blueprint's casing, which fix the bit depth: linear16 is 16-bit signed little-endian PCM.
+ * How the audio is encoded, using Google Cloud Speech-to-Text's encoding names in lowercase. Each name sets the bit depth: `linear16` is 16-bit signed little-endian PCM.
  *
  */
 export type AudioEncoding = typeof AudioEncoding[keyof typeof AudioEncoding];
 
 /**
- * The audio the software will send. Some services fix it into the credential — Amazon Transcribe signs the sample rate into its URL — so the software says it before connecting, in a format its service takes.
+ * The audio the adapter will send, in a format its service accepts. Give it before connecting, since some services build it into the credential: Amazon Transcribe signs the sample rate into its URL.
  *
  */
 export type AudioFormat = {
     /**
-     * How the audio is encoded, by Google Cloud Speech-to-Text's encoding names in the blueprint's casing, which fix the bit depth: linear16 is 16-bit signed little-endian PCM.
+     * How the audio is encoded, using Google Cloud Speech-to-Text's encoding names in lowercase. Each name sets the bit depth: `linear16` is 16-bit signed little-endian PCM.
      *
      */
     encoding: 'linear16' | 'flac' | 'mulaw' | 'alaw' | 'amr' | 'amr_wb' | 'ogg_opus' | 'webm_opus' | 'speex_with_header_byte' | 'mp3';
@@ -221,24 +221,24 @@ export type AudioFormat = {
      */
     sampleRateHertz: number;
     /**
-     * Channels in the audio. One means the service tells speakers apart by voice; more, that each speaker is on a channel of their own, as a phone call recorded with each side on its own channel is.
+     * Number of audio channels. Use 1 when the service tells speakers apart by voice. Use more when each speaker is on a separate channel, as in a phone call recorded with each side on its own channel.
      *
      */
     channelCount: number;
 };
 
 /**
- * How the software connects to the service.
+ * How the adapter connects to the service.
  */
 export const StreamProtocol = { WEBSOCKET: 'websocket', WEBRTC: 'webrtc' } as const;
 
 /**
- * How the software connects to the service.
+ * How the adapter connects to the service.
  */
 export type StreamProtocol = typeof StreamProtocol[keyof typeof StreamProtocol];
 
 /**
- * How the software connects to its transcription service: where, over what, and with what credential, named as OAuth 2.0's token response names it (RFC 6749 §5.1) in the blueprint's camelCase. The software's adapter for the service knows where the credential and the settings go on connecting.
+ * Where the adapter connects, over which protocol, and with what credential. Credential fields follow the OAuth 2.0 token response (RFC 6749 §5.1), in camelCase. The adapter for the service knows how to present the credential and settings when connecting.
  *
  */
 export type StreamConnectionFields = {
@@ -247,30 +247,30 @@ export type StreamConnectionFields = {
      */
     provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
-     * How the software connects to the service.
+     * How the adapter connects to the service.
      */
     protocol: 'websocket' | 'webrtc';
     /**
-     * Where to connect. It may carry the credential itself, as Amazon Transcribe's presigned URL does.
+     * The URL to connect to. It may include the credential itself, as Amazon Transcribe's presigned URL does.
      *
      */
     url: string;
     /**
-     * The short-lived credential to present on connecting. Absent when the URL carries it.
+     * The short-lived credential to present when connecting. Omitted when `url` includes it.
      *
      */
     accessToken?: string;
     /**
-     * The kind of credential accessToken is, as OAuth names it.
+     * The kind of credential `accessToken` is, as OAuth names it. Required when `accessToken` is present.
      */
     tokenType?: string;
     /**
-     * Seconds from now until the credential can no longer start a connection. Asking again before then is how a credential is renewed.
+     * Seconds until the credential can no longer open a connection. To renew it, request credentials again before then.
      *
      */
     expiresIn: number;
     /**
-     * Settings the server chose that the software sends on connecting, in its service's own names — the model and language, say — for a service that takes them then rather than when the credential is issued.
+     * Settings to send when connecting, in the service's own names, such as the model and language. Used by services that take them when connecting rather than when the credential is issued.
      *
      */
     connectionParameters?: {
@@ -279,22 +279,22 @@ export type StreamConnectionFields = {
 };
 
 /**
- * Which transcript the session writes to: `transcriptId` for an existing
- * one, or what to start a new one with, which the session passes to
- * `createTranscript` when it starts.
+ * Which transcript the session writes to: give `transcriptId` for an
+ * existing one, or the fields to start a new one, which the session
+ * passes to `createTranscript` when it starts.
  *
  */
 export type SessionWritable = {
     /**
-     * The transcript the session writes to. Given to carry on a
-     * transcript, after a session failed or in a reopened tab; otherwise
-     * set when the session starts a new one. To carry on after a reload,
-     * the page keeps this id, in sessionStorage for example, and reads
-     * the transcript with getTranscript: one still recording or paused
-     * can be carried on. A tab opened again has no id kept, and finds
-     * the transcript with listTranscripts, by its subject and status:
-     * `q=subjectId:{id} status:recording,paused`. A transcript with no
-     * subject can't be found that way.
+     * The transcript the session writes to. Give it to continue an
+     * existing transcript, such as after a session failed or the page
+     * reloaded; otherwise it's set when the session starts a new one.
+     *
+     * To continue after the page reloads, keep this id and check with
+     * getTranscript that the transcript is still `recording` or `paused`.
+     * Without a saved id, find it with listTranscripts,
+     * `q=subjectId:{id} status:recording,paused`; a transcript with no
+     * subject can't be found this way.
      *
      */
     transcriptId?: string;
@@ -303,7 +303,7 @@ export type SessionWritable = {
      */
     profileId?: string;
     /**
-     * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+     * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
      */
     model?: string;
     /**
@@ -315,16 +315,16 @@ export type SessionWritable = {
      */
     startedAt?: string;
     /**
-     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
      */
     consentGiven?: true;
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
@@ -345,19 +345,19 @@ export type SessionWritable = {
 
 export type SessionList = {
     /**
-     * A transcription session, including server-managed fields.
+     * A transcription session, with its server-set fields.
      */
     items: Array<{
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -366,7 +366,7 @@ export type SessionList = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -378,16 +378,16 @@ export type SessionList = {
          */
         startedAt?: string;
         /**
-         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
@@ -406,24 +406,24 @@ export type SessionList = {
         };
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The session's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * Where the connection is; see the session's state machine.
+         * Where the connection stands. Changes only through the session's actions and the adapter's events.
          */
         status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
         /**
-         * The id of the caller who last started or resumed the session,
-         * set by start and resume. Its adapter runs for that caller, so
-         * the session and the transcript accept the adapter's events
-         * only when that caller published them (their `authid`).
-         * Absent when the session was started with no caller identified.
+         * The id of the caller who last started or resumed the session.
+         * The adapter runs as this caller, so the session and transcript
+         * accept the adapter's events only when this caller published
+         * them (the event's `authid`). Omitted when the session was
+         * started without an identified caller.
          *
          */
         readonly startedById?: string;
         /**
-         * When the session was started.
+         * When the session was created.
          */
         readonly createdAt: string;
         /**
@@ -450,19 +450,19 @@ export type SessionList = {
 };
 
 /**
- * A transcription session, including server-managed fields.
+ * A transcription session, with its server-set fields.
  */
 export type Session = {
     /**
-     * The transcript the session writes to. Given to carry on a
-     * transcript, after a session failed or in a reopened tab; otherwise
-     * set when the session starts a new one. To carry on after a reload,
-     * the page keeps this id, in sessionStorage for example, and reads
-     * the transcript with getTranscript: one still recording or paused
-     * can be carried on. A tab opened again has no id kept, and finds
-     * the transcript with listTranscripts, by its subject and status:
-     * `q=subjectId:{id} status:recording,paused`. A transcript with no
-     * subject can't be found that way.
+     * The transcript the session writes to. Give it to continue an
+     * existing transcript, such as after a session failed or the page
+     * reloaded; otherwise it's set when the session starts a new one.
+     *
+     * To continue after the page reloads, keep this id and check with
+     * getTranscript that the transcript is still `recording` or `paused`.
+     * Without a saved id, find it with listTranscripts,
+     * `q=subjectId:{id} status:recording,paused`; a transcript with no
+     * subject can't be found this way.
      *
      */
     transcriptId?: string;
@@ -471,7 +471,7 @@ export type Session = {
      */
     profileId?: string;
     /**
-     * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+     * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
      */
     model?: string;
     /**
@@ -483,16 +483,16 @@ export type Session = {
      */
     startedAt?: string;
     /**
-     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
      */
     consentGiven?: true;
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
@@ -511,24 +511,24 @@ export type Session = {
     };
 } & {
     /**
-     * Unique identifier, given when the record was created or else generated by the server.
+     * The session's id, given in the create request or generated by the server.
      */
     readonly id: string;
     /**
-     * Where the connection is; see the session's state machine.
+     * Where the connection stands. Changes only through the session's actions and the adapter's events.
      */
     status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
     /**
-     * The id of the caller who last started or resumed the session,
-     * set by start and resume. Its adapter runs for that caller, so
-     * the session and the transcript accept the adapter's events
-     * only when that caller published them (their `authid`).
-     * Absent when the session was started with no caller identified.
+     * The id of the caller who last started or resumed the session.
+     * The adapter runs as this caller, so the session and transcript
+     * accept the adapter's events only when this caller published
+     * them (the event's `authid`). Omitted when the session was
+     * started without an identified caller.
      *
      */
     readonly startedById?: string;
     /**
-     * When the session was started.
+     * When the session was created.
      */
     readonly createdAt: string;
     /**
@@ -539,15 +539,15 @@ export type Session = {
 
 export type SessionCreate = {
     /**
-     * The transcript the session writes to. Given to carry on a
-     * transcript, after a session failed or in a reopened tab; otherwise
-     * set when the session starts a new one. To carry on after a reload,
-     * the page keeps this id, in sessionStorage for example, and reads
-     * the transcript with getTranscript: one still recording or paused
-     * can be carried on. A tab opened again has no id kept, and finds
-     * the transcript with listTranscripts, by its subject and status:
-     * `q=subjectId:{id} status:recording,paused`. A transcript with no
-     * subject can't be found that way.
+     * The transcript the session writes to. Give it to continue an
+     * existing transcript, such as after a session failed or the page
+     * reloaded; otherwise it's set when the session starts a new one.
+     *
+     * To continue after the page reloads, keep this id and check with
+     * getTranscript that the transcript is still `recording` or `paused`.
+     * Without a saved id, find it with listTranscripts,
+     * `q=subjectId:{id} status:recording,paused`; a transcript with no
+     * subject can't be found this way.
      *
      */
     transcriptId?: string;
@@ -556,7 +556,7 @@ export type SessionCreate = {
      */
     profileId?: string;
     /**
-     * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+     * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
      */
     model?: string;
     /**
@@ -568,16 +568,16 @@ export type SessionCreate = {
      */
     startedAt?: string;
     /**
-     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
      */
     consentGiven?: true;
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
@@ -620,86 +620,87 @@ export type ResumeRequest = {
      */
     at: string;
     /**
-     * Everyone whose consent is required has consented to recording again.
+     * Must be `true`, confirming that everyone whose consent is required has agreed to recording again.
      */
     consentGiven: true;
 };
 
 /**
- * Client-writable fields of a transcript.
+ * The fields a client can set on a transcript.
  */
 export type TranscriptWritable = {
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
     /**
-     * The transcription service's identifier for the model that produced
-     * its lines — e.g. `scribe_v2`. Services change the model behind the
-     * same name, so this is what tells two transcripts made a month apart
-     * apart. Where a service does not report a version, the model the
-     * client requested — e.g. `standard`. Required unless the profile's
-     * service is `none`.
+     * The transcription service's identifier for the model that
+     * produced the lines, e.g. `scribe_v2`. Use the version the service
+     * reports, since services change the model behind a name over time.
+     * If the service doesn't report one, use the model the client
+     * requested, e.g. `standard`. Required unless the profile's service
+     * is `none`.
      *
      */
     model?: string;
     /**
-     * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+     * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
      */
     client?: string;
 };
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export type Transcript = {
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
     /**
-     * The transcription service's identifier for the model that produced
-     * its lines — e.g. `scribe_v2`. Services change the model behind the
-     * same name, so this is what tells two transcripts made a month apart
-     * apart. Where a service does not report a version, the model the
-     * client requested — e.g. `standard`. Required unless the profile's
-     * service is `none`.
+     * The transcription service's identifier for the model that
+     * produced the lines, e.g. `scribe_v2`. Use the version the service
+     * reports, since services change the model behind a name over time.
+     * If the service doesn't report one, use the model the client
+     * requested, e.g. `standard`. Required unless the profile's service
+     * is `none`.
      *
      */
     model?: string;
     /**
-     * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+     * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
      */
     client?: string;
 } & {
     /**
-     * Unique identifier, given when the record was created or else generated by the server.
+     * The transcript's id, given in the create request or generated by the server.
      */
     readonly id: string;
     /**
-     * The profile it was started under, which says the transcription service. It does not change.
+     * The profile the transcript was started under, which sets the transcription service. Can't change.
      */
     readonly profileId?: string;
     /**
      * `recording` while the conversation is on the record, `paused`
-     * while it is off it, and `closed` once it has ended.
+     * while it's off the record, and `closed` once it has ended.
+     * Changes only through the pause, resume and close actions.
      *
      */
     status: 'recording' | 'paused' | 'closed';
     /**
-     * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+     * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
      *
      */
     startedAt?: string;
@@ -708,11 +709,11 @@ export type Transcript = {
      */
     readonly closedAt?: string;
     /**
-     * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+     * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
      */
     readonly lastActivityAt?: string;
     /**
-     * When the transcript was started.
+     * When the transcript was created.
      */
     readonly createdAt: string;
     /**
@@ -720,11 +721,11 @@ export type Transcript = {
      */
     readonly updatedAt: string;
     /**
-     * A profile, including server-managed fields.
+     * A profile, with its server-set fields.
      */
     profile?: {
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name: string;
         /**
@@ -732,33 +733,32 @@ export type Transcript = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
     } & {
         /**
-         * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+         * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
          */
         readonly id: string;
         /**
@@ -781,27 +781,27 @@ export type Transcript = {
 
 export type TranscriptCreate = {
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
     /**
-     * The transcription service's identifier for the model that produced
-     * its lines — e.g. `scribe_v2`. Services change the model behind the
-     * same name, so this is what tells two transcripts made a month apart
-     * apart. Where a service does not report a version, the model the
-     * client requested — e.g. `standard`. Required unless the profile's
-     * service is `none`.
+     * The transcription service's identifier for the model that
+     * produced the lines, e.g. `scribe_v2`. Use the version the service
+     * reports, since services change the model behind a name over time.
+     * If the service doesn't report one, use the model the client
+     * requested, e.g. `standard`. Required unless the profile's service
+     * is `none`.
      *
      */
     model?: string;
     /**
-     * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+     * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
      */
     client?: string;
 } & {
@@ -811,7 +811,7 @@ export type TranscriptCreate = {
     id?: string;
 } & {
     /**
-     * The profile to start it under.
+     * The profile to start the transcript under.
      */
     profileId: string;
     /**
@@ -822,27 +822,27 @@ export type TranscriptCreate = {
 
 export type TranscriptUpdate = {
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
     /**
-     * The transcription service's identifier for the model that produced
-     * its lines — e.g. `scribe_v2`. Services change the model behind the
-     * same name, so this is what tells two transcripts made a month apart
-     * apart. Where a service does not report a version, the model the
-     * client requested — e.g. `standard`. Required unless the profile's
-     * service is `none`.
+     * The transcription service's identifier for the model that
+     * produced the lines, e.g. `scribe_v2`. Use the version the service
+     * reports, since services change the model behind a name over time.
+     * If the service doesn't report one, use the model the client
+     * requested, e.g. `standard`. Required unless the profile's service
+     * is `none`.
      *
      */
     model?: string;
     /**
-     * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+     * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
      */
     client?: string;
 } & {
@@ -851,50 +851,51 @@ export type TranscriptUpdate = {
 
 export type TranscriptList = {
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     items: Array<{
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The transcript's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * The profile it was started under, which says the transcription service. It does not change.
+         * The profile the transcript was started under, which sets the transcription service. Can't change.
          */
         readonly profileId?: string;
         /**
          * `recording` while the conversation is on the record, `paused`
-         * while it is off it, and `closed` once it has ended.
+         * while it's off the record, and `closed` once it has ended.
+         * Changes only through the pause, resume and close actions.
          *
          */
         status: 'recording' | 'paused' | 'closed';
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
@@ -903,11 +904,11 @@ export type TranscriptList = {
          */
         readonly closedAt?: string;
         /**
-         * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+         * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
          */
         readonly lastActivityAt?: string;
         /**
-         * When the transcript was started.
+         * When the transcript was created.
          */
         readonly createdAt: string;
         /**
@@ -915,11 +916,11 @@ export type TranscriptList = {
          */
         readonly updatedAt: string;
         /**
-         * A profile, including server-managed fields.
+         * A profile, with its server-set fields.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -927,33 +928,32 @@ export type TranscriptList = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
         } & {
             /**
-             * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+             * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
              */
             readonly id: string;
             /**
@@ -1000,11 +1000,11 @@ export const TranscriptEntryKind = {
      */
     LINE: 'line',
     /**
-     * A stretch where nothing was captured — a dropped connection, a provider failure.
+     * A time when nothing was captured, such as a dropped connection or a transcription service failure.
      */
     GAP: 'gap',
     /**
-     * The conversation off the record, by choice.
+     * The conversation was off the record, by choice.
      */
     PAUSE: 'pause'
 } as const;
@@ -1015,7 +1015,7 @@ export const TranscriptEntryKind = {
 export type TranscriptEntryKind = typeof TranscriptEntryKind[keyof typeof TranscriptEntryKind];
 
 /**
- * Who said a line, as a role.
+ * Who said a line, by role.
  */
 export const Speaker = {
     /**
@@ -1033,7 +1033,7 @@ export const Speaker = {
 } as const;
 
 /**
- * Who said a line, as a role.
+ * Who said a line, by role.
  */
 export type Speaker = typeof Speaker[keyof typeof Speaker];
 
@@ -1050,7 +1050,7 @@ export const GapCause = {
      */
     PROVIDER: 'provider',
     /**
-     * The staff member's software stopped sending, such as when the tab closed.
+     * The transcription software stopped sending, such as when its browser tab closed.
      */
     CLIENT: 'client',
     /**
@@ -1065,11 +1065,11 @@ export const GapCause = {
 export type GapCause = typeof GapCause[keyof typeof GapCause];
 
 /**
- * An entry in a transcript's timeline, including server-managed fields.
+ * An entry in a transcript's timeline, with its server-set fields.
  */
 export type TranscriptEntry = {
     /**
-     * Unique identifier, given when the record was created or else generated by the server.
+     * The entry's id, given in the create request or generated by the server.
      */
     readonly id: string;
     /**
@@ -1081,11 +1081,11 @@ export type TranscriptEntry = {
      */
     kind: 'line' | 'gap' | 'pause';
     /**
-     * When it began, by the client's clock. Entries are in this order.
+     * When it began, by the client's clock. Entries are listed in this order.
      */
     startedAt: string;
     /**
-     * When it ended, by the client's clock. Null only for a pause still going on.
+     * When it ended, by the client's clock. Null only for a pause that hasn't ended.
      */
     endedAt: string | null;
     /**
@@ -1093,11 +1093,11 @@ export type TranscriptEntry = {
      */
     text?: string;
     /**
-     * Who said a line, as a role.
+     * Who said a line, by role.
      */
     speaker?: 'staff' | 'client' | 'unknown';
     /**
-     * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+     * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
      */
     speakerLabel?: string;
     /**
@@ -1115,7 +1115,7 @@ export type TranscriptEntry = {
      */
     cause?: 'connection' | 'provider' | 'client' | 'unknown';
     /**
-     * When the entry was recorded, by the server's clock.
+     * When the server stored the entry, by the server's clock.
      */
     readonly createdAt: string;
     /**
@@ -1145,12 +1145,12 @@ export type TranscriptEntryCreate = ({
      */
     startedAt: string;
     /**
-     * When it ended. For a typed line, the same as startedAt.
+     * When it ended. For a typed line, the same as `startedAt`.
      */
     endedAt: string;
     text: string;
     /**
-     * Who said a line, as a role.
+     * Who said a line, by role.
      */
     speaker: 'staff' | 'client' | 'unknown';
     speakerLabel?: string;
@@ -1191,12 +1191,12 @@ export type TranscriptLineCreate = {
      */
     startedAt: string;
     /**
-     * When it ended. For a typed line, the same as startedAt.
+     * When it ended. For a typed line, the same as `startedAt`.
      */
     endedAt: string;
     text: string;
     /**
-     * Who said a line, as a role.
+     * Who said a line, by role.
      */
     speaker: 'staff' | 'client' | 'unknown';
     speakerLabel?: string;
@@ -1210,7 +1210,7 @@ export type TranscriptLineCreate = {
 };
 
 /**
- * A stretch where nothing was captured, recorded once transcription works again or the transcript closes.
+ * A time when nothing was captured. Add it once transcription works again, or when the transcript closes.
  */
 export type TranscriptGapCreate = {
     /**
@@ -1228,16 +1228,19 @@ export type TranscriptGapCreate = {
 };
 
 /**
- * When a pause ended. Written by resuming or closing the transcript.
+ * When a pause ended. Set by resuming or closing the transcript.
  */
 export type TranscriptEntryUpdate = {
+    /**
+     * When the pause ended, by the client's clock.
+     */
     endedAt: string;
 };
 
 export type TranscriptEntryList = {
     items: Array<{
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The entry's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
@@ -1249,11 +1252,11 @@ export type TranscriptEntryList = {
          */
         kind: 'line' | 'gap' | 'pause';
         /**
-         * When it began, by the client's clock. Entries are in this order.
+         * When it began, by the client's clock. Entries are listed in this order.
          */
         startedAt: string;
         /**
-         * When it ended, by the client's clock. Null only for a pause still going on.
+         * When it ended, by the client's clock. Null only for a pause that hasn't ended.
          */
         endedAt: string | null;
         /**
@@ -1261,11 +1264,11 @@ export type TranscriptEntryList = {
          */
         text?: string;
         /**
-         * Who said a line, as a role.
+         * Who said a line, by role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
-         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
          */
         speakerLabel?: string;
         /**
@@ -1283,7 +1286,7 @@ export type TranscriptEntryList = {
          */
         cause?: 'connection' | 'provider' | 'client' | 'unknown';
         /**
-         * When the entry was recorded, by the server's clock.
+         * When the server stored the entry, by the server's clock.
          */
         readonly createdAt: string;
         /**
@@ -1319,11 +1322,11 @@ export type TranscriptEntryList = {
 };
 
 /**
- * Client-writable fields of a profile.
+ * The fields a client can set on a profile.
  */
 export type TranscriptionProfileWritable = {
     /**
-     * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+     * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
      */
     name?: string;
     /**
@@ -1331,38 +1334,37 @@ export type TranscriptionProfileWritable = {
      */
     description?: string;
     /**
-     * The transcription service — an entry of the `transcription-services`
-     * registry, which a contract set extends with a registry file of its
-     * own. `none` for conversations no service transcribes: a chat, or
-     * lines a person types.
+     * The transcription service: one of the services the Transcription
+     * services registry lists. Use `none` when no service transcribes the
+     * conversation, such as a chat or lines a person types.
      *
      */
     provider?: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
-     * The languages the conversation may be in. One fixes the language;
-     * several let the service tell which is being spoken among them.
-     * Absent, the service detects the language itself — which not every
+     * The languages the conversation may be in. One sets the language;
+     * several let the service detect which of them is being spoken. If
+     * omitted, the service detects the language itself, which not every
      * service can do.
      *
      */
     languages?: Array<string>;
     /**
-     * How long a recording transcript may go without a line or gap before
-     * it closes itself, as an ISO 8601 duration. It is checked when the
-     * time is up and again after any activity since, so a quiet
-     * transcript closes between one and two of these after it was last
-     * heard from. Absent, a transcript never closes for being idle.
+     * How long a recording transcript can go without a new line or gap
+     * before it closes itself, as an ISO 8601 duration. It's checked
+     * when the time is up and again after any activity since, so a quiet
+     * transcript closes between one and two timeouts after its last
+     * activity. If omitted, transcripts never close for being idle.
      *
      */
     idleTimeout?: string;
 };
 
 /**
- * A profile, including server-managed fields.
+ * A profile, with its server-set fields.
  */
 export type TranscriptionProfile = {
     /**
-     * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+     * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
      */
     name: string;
     /**
@@ -1370,33 +1372,32 @@ export type TranscriptionProfile = {
      */
     description?: string;
     /**
-     * The transcription service — an entry of the `transcription-services`
-     * registry, which a contract set extends with a registry file of its
-     * own. `none` for conversations no service transcribes: a chat, or
-     * lines a person types.
+     * The transcription service: one of the services the Transcription
+     * services registry lists. Use `none` when no service transcribes the
+     * conversation, such as a chat or lines a person types.
      *
      */
     provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
-     * The languages the conversation may be in. One fixes the language;
-     * several let the service tell which is being spoken among them.
-     * Absent, the service detects the language itself — which not every
+     * The languages the conversation may be in. One sets the language;
+     * several let the service detect which of them is being spoken. If
+     * omitted, the service detects the language itself, which not every
      * service can do.
      *
      */
     languages?: Array<string>;
     /**
-     * How long a recording transcript may go without a line or gap before
-     * it closes itself, as an ISO 8601 duration. It is checked when the
-     * time is up and again after any activity since, so a quiet
-     * transcript closes between one and two of these after it was last
-     * heard from. Absent, a transcript never closes for being idle.
+     * How long a recording transcript can go without a new line or gap
+     * before it closes itself, as an ISO 8601 duration. It's checked
+     * when the time is up and again after any activity since, so a quiet
+     * transcript closes between one and two timeouts after its last
+     * activity. If omitted, transcripts never close for being idle.
      *
      */
     idleTimeout?: string;
 } & {
     /**
-     * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+     * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
      */
     readonly id: string;
     /**
@@ -1418,7 +1419,7 @@ export type TranscriptionProfile = {
 
 export type TranscriptionProfileCreate = {
     /**
-     * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+     * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
      */
     name?: string;
     /**
@@ -1426,27 +1427,26 @@ export type TranscriptionProfileCreate = {
      */
     description?: string;
     /**
-     * The transcription service — an entry of the `transcription-services`
-     * registry, which a contract set extends with a registry file of its
-     * own. `none` for conversations no service transcribes: a chat, or
-     * lines a person types.
+     * The transcription service: one of the services the Transcription
+     * services registry lists. Use `none` when no service transcribes the
+     * conversation, such as a chat or lines a person types.
      *
      */
     provider?: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
-     * The languages the conversation may be in. One fixes the language;
-     * several let the service tell which is being spoken among them.
-     * Absent, the service detects the language itself — which not every
+     * The languages the conversation may be in. One sets the language;
+     * several let the service detect which of them is being spoken. If
+     * omitted, the service detects the language itself, which not every
      * service can do.
      *
      */
     languages?: Array<string>;
     /**
-     * How long a recording transcript may go without a line or gap before
-     * it closes itself, as an ISO 8601 duration. It is checked when the
-     * time is up and again after any activity since, so a quiet
-     * transcript closes between one and two of these after it was last
-     * heard from. Absent, a transcript never closes for being idle.
+     * How long a recording transcript can go without a new line or gap
+     * before it closes itself, as an ISO 8601 duration. It's checked
+     * when the time is up and again after any activity since, so a quiet
+     * transcript closes between one and two timeouts after its last
+     * activity. If omitted, transcripts never close for being idle.
      *
      */
     idleTimeout?: string;
@@ -1461,7 +1461,7 @@ export type TranscriptionProfileCreate = {
 
 export type TranscriptionProfileUpdate = {
     /**
-     * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+     * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
      */
     name?: string;
     /**
@@ -1469,27 +1469,26 @@ export type TranscriptionProfileUpdate = {
      */
     description?: string;
     /**
-     * The transcription service — an entry of the `transcription-services`
-     * registry, which a contract set extends with a registry file of its
-     * own. `none` for conversations no service transcribes: a chat, or
-     * lines a person types.
+     * The transcription service: one of the services the Transcription
+     * services registry lists. Use `none` when no service transcribes the
+     * conversation, such as a chat or lines a person types.
      *
      */
     provider?: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
-     * The languages the conversation may be in. One fixes the language;
-     * several let the service tell which is being spoken among them.
-     * Absent, the service detects the language itself — which not every
+     * The languages the conversation may be in. One sets the language;
+     * several let the service detect which of them is being spoken. If
+     * omitted, the service detects the language itself, which not every
      * service can do.
      *
      */
     languages?: Array<string>;
     /**
-     * How long a recording transcript may go without a line or gap before
-     * it closes itself, as an ISO 8601 duration. It is checked when the
-     * time is up and again after any activity since, so a quiet
-     * transcript closes between one and two of these after it was last
-     * heard from. Absent, a transcript never closes for being idle.
+     * How long a recording transcript can go without a new line or gap
+     * before it closes itself, as an ISO 8601 duration. It's checked
+     * when the time is up and again after any activity since, so a quiet
+     * transcript closes between one and two timeouts after its last
+     * activity. If omitted, transcripts never close for being idle.
      *
      */
     idleTimeout?: string;
@@ -1499,11 +1498,11 @@ export type TranscriptionProfileUpdate = {
 
 export type TranscriptionProfileList = {
     /**
-     * A profile, including server-managed fields.
+     * A profile, with its server-set fields.
      */
     items: Array<{
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name: string;
         /**
@@ -1511,33 +1510,32 @@ export type TranscriptionProfileList = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
     } & {
         /**
-         * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+         * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
          */
         readonly id: string;
         /**
@@ -1575,12 +1573,12 @@ export type TranscriptionProfileList = {
 };
 
 /**
- * What to stream for: the session and its transcript, whose ids the adapter puts on the events it publishes, and what its credential is requested for, from the transcript and its profile.
+ * What to stream for: the session and its transcript, whose ids go on every event the adapter publishes, and the service, model and languages to request a credential for, taken from the transcript and its profile.
  *
  */
 export type StreamRequestWritable = {
     /**
-     * Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+     * Set by the server that calls the adapter. Return it unchanged in the response; don't read or change it.
      *
      */
     metadata?: {
@@ -1591,15 +1589,15 @@ export type StreamRequestWritable = {
     } | undefined;
 } & {
     /**
-     * The session, the subject of every event the adapter publishes.
+     * The session. Use it as the subject of every event the adapter publishes.
      */
     sessionId: string;
     /**
-     * The session's transcript, on every event the adapter publishes.
+     * The session's transcript. Include it in the data of every event the adapter publishes.
      */
     transcriptId: string;
     /**
-     * The transcription service, an entry of the transcription-services registry.
+     * The transcription service, an entry of the `transcription-services` registry.
      */
     provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
@@ -1611,29 +1609,29 @@ export type StreamRequestWritable = {
      */
     languages?: Array<string>;
     /**
-     * When a session carries on a transcript that's still recording, when the transcript last heard from anyone. The adapter reports from then to its first connection as a gap.
+     * Given when the session continues a transcript that's still recording: when the transcript's last line or gap ended. The adapter reports the time from then until its first connection as a gap.
      *
      */
     lastActivityAt?: string;
 };
 
 /**
- * Which transcript the session writes to: `transcriptId` for an existing
- * one, or what to start a new one with, which the session passes to
- * `createTranscript` when it starts.
+ * Which transcript the session writes to: give `transcriptId` for an
+ * existing one, or the fields to start a new one, which the session
+ * passes to `createTranscript` when it starts.
  *
  */
 export type SessionWritableWritable = {
     /**
-     * The transcript the session writes to. Given to carry on a
-     * transcript, after a session failed or in a reopened tab; otherwise
-     * set when the session starts a new one. To carry on after a reload,
-     * the page keeps this id, in sessionStorage for example, and reads
-     * the transcript with getTranscript: one still recording or paused
-     * can be carried on. A tab opened again has no id kept, and finds
-     * the transcript with listTranscripts, by its subject and status:
-     * `q=subjectId:{id} status:recording,paused`. A transcript with no
-     * subject can't be found that way.
+     * The transcript the session writes to. Give it to continue an
+     * existing transcript, such as after a session failed or the page
+     * reloaded; otherwise it's set when the session starts a new one.
+     *
+     * To continue after the page reloads, keep this id and check with
+     * getTranscript that the transcript is still `recording` or `paused`.
+     * Without a saved id, find it with listTranscripts,
+     * `q=subjectId:{id} status:recording,paused`; a transcript with no
+     * subject can't be found this way.
      *
      */
     transcriptId?: string;
@@ -1642,7 +1640,7 @@ export type SessionWritableWritable = {
      */
     profileId?: string;
     /**
-     * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+     * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
      */
     model?: string;
     /**
@@ -1654,16 +1652,16 @@ export type SessionWritableWritable = {
      */
     startedAt?: string;
     /**
-     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
      */
     consentGiven?: true;
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
@@ -1672,15 +1670,15 @@ export type SessionWritableWritable = {
 export type SessionListWritable = {
     items: Array<{
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -1689,7 +1687,7 @@ export type SessionListWritable = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -1701,16 +1699,16 @@ export type SessionListWritable = {
          */
         startedAt?: string;
         /**
-         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
@@ -1734,22 +1732,22 @@ export type SessionListWritable = {
 };
 
 /**
- * Which transcript the session writes to: `transcriptId` for an existing
- * one, or what to start a new one with, which the session passes to
- * `createTranscript` when it starts.
+ * Which transcript the session writes to: give `transcriptId` for an
+ * existing one, or the fields to start a new one, which the session
+ * passes to `createTranscript` when it starts.
  *
  */
 export type SessionWritable2 = {
     /**
-     * The transcript the session writes to. Given to carry on a
-     * transcript, after a session failed or in a reopened tab; otherwise
-     * set when the session starts a new one. To carry on after a reload,
-     * the page keeps this id, in sessionStorage for example, and reads
-     * the transcript with getTranscript: one still recording or paused
-     * can be carried on. A tab opened again has no id kept, and finds
-     * the transcript with listTranscripts, by its subject and status:
-     * `q=subjectId:{id} status:recording,paused`. A transcript with no
-     * subject can't be found that way.
+     * The transcript the session writes to. Give it to continue an
+     * existing transcript, such as after a session failed or the page
+     * reloaded; otherwise it's set when the session starts a new one.
+     *
+     * To continue after the page reloads, keep this id and check with
+     * getTranscript that the transcript is still `recording` or `paused`.
+     * Without a saved id, find it with listTranscripts,
+     * `q=subjectId:{id} status:recording,paused`; a transcript with no
+     * subject can't be found this way.
      *
      */
     transcriptId?: string;
@@ -1758,7 +1756,7 @@ export type SessionWritable2 = {
      */
     profileId?: string;
     /**
-     * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+     * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
      */
     model?: string;
     /**
@@ -1770,16 +1768,16 @@ export type SessionWritable2 = {
      */
     startedAt?: string;
     /**
-     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
      */
     consentGiven?: true;
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
@@ -1787,15 +1785,15 @@ export type SessionWritable2 = {
 
 export type SessionCreateWritable = {
     /**
-     * The transcript the session writes to. Given to carry on a
-     * transcript, after a session failed or in a reopened tab; otherwise
-     * set when the session starts a new one. To carry on after a reload,
-     * the page keeps this id, in sessionStorage for example, and reads
-     * the transcript with getTranscript: one still recording or paused
-     * can be carried on. A tab opened again has no id kept, and finds
-     * the transcript with listTranscripts, by its subject and status:
-     * `q=subjectId:{id} status:recording,paused`. A transcript with no
-     * subject can't be found that way.
+     * The transcript the session writes to. Give it to continue an
+     * existing transcript, such as after a session failed or the page
+     * reloaded; otherwise it's set when the session starts a new one.
+     *
+     * To continue after the page reloads, keep this id and check with
+     * getTranscript that the transcript is still `recording` or `paused`.
+     * Without a saved id, find it with listTranscripts,
+     * `q=subjectId:{id} status:recording,paused`; a transcript with no
+     * subject can't be found this way.
      *
      */
     transcriptId?: string;
@@ -1804,7 +1802,7 @@ export type SessionCreateWritable = {
      */
     profileId?: string;
     /**
-     * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+     * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
      */
     model?: string;
     /**
@@ -1816,16 +1814,16 @@ export type SessionCreateWritable = {
      */
     startedAt?: string;
     /**
-     * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+     * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
      */
     consentGiven?: true;
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
@@ -1837,45 +1835,45 @@ export type SessionCreateWritable = {
 };
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export type TranscriptWritable2 = {
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
     /**
-     * The transcription service's identifier for the model that produced
-     * its lines — e.g. `scribe_v2`. Services change the model behind the
-     * same name, so this is what tells two transcripts made a month apart
-     * apart. Where a service does not report a version, the model the
-     * client requested — e.g. `standard`. Required unless the profile's
-     * service is `none`.
+     * The transcription service's identifier for the model that
+     * produced the lines, e.g. `scribe_v2`. Use the version the service
+     * reports, since services change the model behind a name over time.
+     * If the service doesn't report one, use the model the client
+     * requested, e.g. `standard`. Required unless the profile's service
+     * is `none`.
      *
      */
     model?: string;
     /**
-     * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+     * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
      */
     client?: string;
 } & {
     /**
-     * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+     * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
      *
      */
     startedAt?: string;
     /**
-     * Client-writable fields of a profile.
+     * The fields a client can set on a profile.
      */
     profile?: {
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name: string;
         /**
@@ -1883,27 +1881,26 @@ export type TranscriptWritable2 = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
@@ -1912,27 +1909,27 @@ export type TranscriptWritable2 = {
 
 export type TranscriptCreateWritable = {
     /**
-     * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+     * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
      *
      */
     subjectType?: 'chat' | 'interview';
     /**
-     * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+     * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
      *
      */
     subjectId?: string;
     /**
-     * The transcription service's identifier for the model that produced
-     * its lines — e.g. `scribe_v2`. Services change the model behind the
-     * same name, so this is what tells two transcripts made a month apart
-     * apart. Where a service does not report a version, the model the
-     * client requested — e.g. `standard`. Required unless the profile's
-     * service is `none`.
+     * The transcription service's identifier for the model that
+     * produced the lines, e.g. `scribe_v2`. Use the version the service
+     * reports, since services change the model behind a name over time.
+     * If the service doesn't report one, use the model the client
+     * requested, e.g. `standard`. Required unless the profile's service
+     * is `none`.
      *
      */
     model?: string;
     /**
-     * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+     * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
      */
     client?: string;
 } & {
@@ -1942,12 +1939,12 @@ export type TranscriptCreateWritable = {
     id?: string;
 } & {
     /**
-     * Everyone whose consent is required has consented to recording, one-party or all-party, as the software applies the policy that governs it. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+     * Must be `true`, confirming that everyone whose consent is required has agreed to recording, under whichever rule applies (one-party or all-party consent). Not stored on the transcript; the created event, and each resumed event, record who confirmed it and when.
      *
      */
     consentGiven: true;
     /**
-     * The profile to start it under.
+     * The profile to start the transcript under.
      */
     profileId: string;
     /**
@@ -1958,45 +1955,45 @@ export type TranscriptCreateWritable = {
 
 export type TranscriptListWritable = {
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     items: Array<{
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
         /**
-         * Client-writable fields of a profile.
+         * The fields a client can set on a profile.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -2004,27 +2001,26 @@ export type TranscriptListWritable = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
@@ -2049,7 +2045,7 @@ export type TranscriptListWritable = {
 };
 
 /**
- * An entry in a transcript's timeline, including server-managed fields.
+ * An entry in a transcript's timeline, with its server-set fields.
  */
 export type TranscriptEntryWritable = {
     /**
@@ -2057,11 +2053,11 @@ export type TranscriptEntryWritable = {
      */
     kind: 'line' | 'gap' | 'pause';
     /**
-     * When it began, by the client's clock. Entries are in this order.
+     * When it began, by the client's clock. Entries are listed in this order.
      */
     startedAt: string;
     /**
-     * When it ended, by the client's clock. Null only for a pause still going on.
+     * When it ended, by the client's clock. Null only for a pause that hasn't ended.
      */
     endedAt: string | null;
     /**
@@ -2069,11 +2065,11 @@ export type TranscriptEntryWritable = {
      */
     text?: string;
     /**
-     * Who said a line, as a role.
+     * Who said a line, by role.
      */
     speaker?: 'staff' | 'client' | 'unknown';
     /**
-     * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+     * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
      */
     speakerLabel?: string;
     /**
@@ -2099,11 +2095,11 @@ export type TranscriptEntryListWritable = {
          */
         kind: 'line' | 'gap' | 'pause';
         /**
-         * When it began, by the client's clock. Entries are in this order.
+         * When it began, by the client's clock. Entries are listed in this order.
          */
         startedAt: string;
         /**
-         * When it ended, by the client's clock. Null only for a pause still going on.
+         * When it ended, by the client's clock. Null only for a pause that hasn't ended.
          */
         endedAt: string | null;
         /**
@@ -2111,11 +2107,11 @@ export type TranscriptEntryListWritable = {
          */
         text?: string;
         /**
-         * Who said a line, as a role.
+         * Who said a line, by role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
-         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
          */
         speakerLabel?: string;
         /**
@@ -2152,11 +2148,11 @@ export type TranscriptEntryListWritable = {
 };
 
 /**
- * Client-writable fields of a profile.
+ * The fields a client can set on a profile.
  */
 export type TranscriptionProfileWritable2 = {
     /**
-     * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+     * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
      */
     name: string;
     /**
@@ -2164,27 +2160,26 @@ export type TranscriptionProfileWritable2 = {
      */
     description?: string;
     /**
-     * The transcription service — an entry of the `transcription-services`
-     * registry, which a contract set extends with a registry file of its
-     * own. `none` for conversations no service transcribes: a chat, or
-     * lines a person types.
+     * The transcription service: one of the services the Transcription
+     * services registry lists. Use `none` when no service transcribes the
+     * conversation, such as a chat or lines a person types.
      *
      */
     provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
     /**
-     * The languages the conversation may be in. One fixes the language;
-     * several let the service tell which is being spoken among them.
-     * Absent, the service detects the language itself — which not every
+     * The languages the conversation may be in. One sets the language;
+     * several let the service detect which of them is being spoken. If
+     * omitted, the service detects the language itself, which not every
      * service can do.
      *
      */
     languages?: Array<string>;
     /**
-     * How long a recording transcript may go without a line or gap before
-     * it closes itself, as an ISO 8601 duration. It is checked when the
-     * time is up and again after any activity since, so a quiet
-     * transcript closes between one and two of these after it was last
-     * heard from. Absent, a transcript never closes for being idle.
+     * How long a recording transcript can go without a new line or gap
+     * before it closes itself, as an ISO 8601 duration. It's checked
+     * when the time is up and again after any activity since, so a quiet
+     * transcript closes between one and two timeouts after its last
+     * activity. If omitted, transcripts never close for being idle.
      *
      */
     idleTimeout?: string;
@@ -2193,7 +2188,7 @@ export type TranscriptionProfileWritable2 = {
 export type TranscriptionProfileListWritable = {
     items: Array<{
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name: string;
         /**
@@ -2201,27 +2196,26 @@ export type TranscriptionProfileListWritable = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
@@ -2245,7 +2239,7 @@ export type TranscriptionProfileListWritable = {
 };
 
 /**
- * The session being streamed for.
+ * The id of the session to stream for.
  */
 export type SessionIdParam = string;
 
@@ -2266,12 +2260,12 @@ export type ProfileIdParam = string;
 
 export type StartStreamData = {
     /**
-     * What to stream for: the session and its transcript, whose ids the adapter puts on the events it publishes, and what its credential is requested for, from the transcript and its profile.
+     * What to stream for: the session and its transcript, whose ids go on every event the adapter publishes, and the service, model and languages to request a credential for, taken from the transcript and its profile.
      *
      */
     body: {
         /**
-         * Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+         * Set by the server that calls the adapter. Return it unchanged in the response; don't read or change it.
          *
          */
         metadata?: {
@@ -2282,15 +2276,15 @@ export type StartStreamData = {
         } | undefined;
     } & {
         /**
-         * The session, the subject of every event the adapter publishes.
+         * The session. Use it as the subject of every event the adapter publishes.
          */
         sessionId: string;
         /**
-         * The session's transcript, on every event the adapter publishes.
+         * The session's transcript. Include it in the data of every event the adapter publishes.
          */
         transcriptId: string;
         /**
-         * The transcription service, an entry of the transcription-services registry.
+         * The transcription service, an entry of the `transcription-services` registry.
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
@@ -2302,7 +2296,7 @@ export type StartStreamData = {
          */
         languages?: Array<string>;
         /**
-         * When a session carries on a transcript that's still recording, when the transcript last heard from anyone. The adapter reports from then to its first connection as a gap.
+         * Given when the session continues a transcript that's still recording: when the transcript's last line or gap ended. The adapter reports the time from then until its first connection as a gap.
          *
          */
         lastActivityAt?: string;
@@ -2327,15 +2321,15 @@ export type StartStreamData = {
 
 export type StartStreamErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2350,11 +2344,11 @@ export type StartStreamErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2370,12 +2364,12 @@ export type StartStreamError = StartStreamErrors[keyof StartStreamErrors];
 
 export type StartStreamResponses = {
     /**
-     * Base schema for all adapter response payloads. Requires the metadata field to be echoed back unchanged from the request so the blueprint can correlate the response to internal records.
+     * The base of every adapter response. It must include the request's `metadata`, unchanged, so the server can match the response to its records.
      *
      */
     202: {
         /**
-         * Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.
+         * The request's `metadata`, returned unchanged. The blueprint uses it to match the response to its records without giving the adapter their ids.
          *
          */
         metadata: {
@@ -2391,12 +2385,12 @@ export type StartStreamResponse = StartStreamResponses[keyof StartStreamResponse
 
 export type PauseStreamData = {
     /**
-     * Base schema for all adapter request payloads. Defines the metadata passthrough field that the blueprint sets for correlation. Adapters must echo it back unchanged in the response — they must not inspect or depend on its contents.
+     * The base of every adapter request. The blueprint sets `metadata` to match the response to its records; the adapter must return it unchanged in the response and must not read or depend on it.
      *
      */
     body?: {
         /**
-         * Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+         * Set by the server that calls the adapter. Return it unchanged in the response; don't read or change it.
          *
          */
         metadata?: {
@@ -2408,7 +2402,7 @@ export type PauseStreamData = {
     };
     path: {
         /**
-         * The session being streamed for.
+         * The id of the session to stream for.
          */
         sessionId: string;
     };
@@ -2422,11 +2416,11 @@ export type PauseStreamErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2441,11 +2435,11 @@ export type PauseStreamErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2461,12 +2455,12 @@ export type PauseStreamError = PauseStreamErrors[keyof PauseStreamErrors];
 
 export type PauseStreamResponses = {
     /**
-     * Base schema for all adapter response payloads. Requires the metadata field to be echoed back unchanged from the request so the blueprint can correlate the response to internal records.
+     * The base of every adapter response. It must include the request's `metadata`, unchanged, so the server can match the response to its records.
      *
      */
     202: {
         /**
-         * Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.
+         * The request's `metadata`, returned unchanged. The blueprint uses it to match the response to its records without giving the adapter their ids.
          *
          */
         metadata: {
@@ -2482,12 +2476,12 @@ export type PauseStreamResponse = PauseStreamResponses[keyof PauseStreamResponse
 
 export type StopStreamData = {
     /**
-     * Base schema for all adapter request payloads. Defines the metadata passthrough field that the blueprint sets for correlation. Adapters must echo it back unchanged in the response — they must not inspect or depend on its contents.
+     * The base of every adapter request. The blueprint sets `metadata` to match the response to its records; the adapter must return it unchanged in the response and must not read or depend on it.
      *
      */
     body?: {
         /**
-         * Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+         * Set by the server that calls the adapter. Return it unchanged in the response; don't read or change it.
          *
          */
         metadata?: {
@@ -2499,7 +2493,7 @@ export type StopStreamData = {
     };
     path: {
         /**
-         * The session being streamed for.
+         * The id of the session to stream for.
          */
         sessionId: string;
     };
@@ -2513,11 +2507,11 @@ export type StopStreamErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2532,11 +2526,11 @@ export type StopStreamErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2552,12 +2546,12 @@ export type StopStreamError = StopStreamErrors[keyof StopStreamErrors];
 
 export type StopStreamResponses = {
     /**
-     * Base schema for all adapter response payloads. Requires the metadata field to be echoed back unchanged from the request so the blueprint can correlate the response to internal records.
+     * The base of every adapter response. It must include the request's `metadata`, unchanged, so the server can match the response to its records.
      *
      */
     202: {
         /**
-         * Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.
+         * The request's `metadata`, returned unchanged. The blueprint uses it to match the response to its records without giving the adapter their ids.
          *
          */
         metadata: {
@@ -2573,12 +2567,12 @@ export type StopStreamResponse = StopStreamResponses[keyof StopStreamResponses];
 
 export type RequestCredentialsData = {
     /**
-     * What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the adapter streams with.
+     * What the credential service needs to issue a credential: the service, model and languages the adapter was started with, and the audio format and protocols the adapter streams with.
      *
      */
     body: {
         /**
-         * Opaque correlation context set by the blueprint. Echo back unchanged in the response. The adapter must not inspect or modify this field.
+         * Set by the server that calls the adapter. Return it unchanged in the response; don't read or change it.
          *
          */
         metadata?: {
@@ -2589,25 +2583,25 @@ export type RequestCredentialsData = {
         } | undefined;
     } & {
         /**
-         * The transcription service, an entry of the transcription-services registry.
+         * The transcription service, an entry of the `transcription-services` registry.
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The service's model, for a service that fixes it when issuing the credential.
+         * The service's model, for a service that sets it when issuing the credential.
          */
         model?: string;
         /**
-         * The languages the conversation may be in. The adapter maps them to what its service takes — one, a list, or none to detect — and answers 422 when it can't. Absent, the service detects the language, if it can.
+         * The languages the conversation may be in. They're mapped to what the service accepts (one language, a list, or none to detect), and the response is 422 if they can't be. If omitted, the service detects the language, if it can.
          *
          */
         languages?: Array<string>;
         /**
-         * The audio the software will send. Some services fix it into the credential — Amazon Transcribe signs the sample rate into its URL — so the software says it before connecting, in a format its service takes.
+         * The audio the adapter will send, in a format its service accepts. Give it before connecting, since some services build it into the credential: Amazon Transcribe signs the sample rate into its URL.
          *
          */
         audio: {
             /**
-             * How the audio is encoded, by Google Cloud Speech-to-Text's encoding names in the blueprint's casing, which fix the bit depth: linear16 is 16-bit signed little-endian PCM.
+             * How the audio is encoded, using Google Cloud Speech-to-Text's encoding names in lowercase. Each name sets the bit depth: `linear16` is 16-bit signed little-endian PCM.
              *
              */
             encoding: 'linear16' | 'flac' | 'mulaw' | 'alaw' | 'amr' | 'amr_wb' | 'ogg_opus' | 'webm_opus' | 'speex_with_header_byte' | 'mp3';
@@ -2616,13 +2610,13 @@ export type RequestCredentialsData = {
              */
             sampleRateHertz: number;
             /**
-             * Channels in the audio. One means the service tells speakers apart by voice; more, that each speaker is on a channel of their own, as a phone call recorded with each side on its own channel is.
+             * Number of audio channels. Use 1 when the service tells speakers apart by voice. Use more when each speaker is on a separate channel, as in a phone call recorded with each side on its own channel.
              *
              */
             channelCount: number;
         };
         /**
-         * The protocols the adapter can connect over. The adapter answers with one of them.
+         * The protocols the adapter can connect over. The response uses one of them.
          */
         protocols: Array<'websocket' | 'webrtc'>;
     };
@@ -2633,15 +2627,15 @@ export type RequestCredentialsData = {
 
 export type RequestCredentialsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2652,15 +2646,15 @@ export type RequestCredentialsErrors = {
         }>;
     };
     /**
-     * Authentication is required or the provided credentials are invalid.
+     * The caller isn't signed in, or its credentials are invalid.
      */
     401: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2671,16 +2665,16 @@ export type RequestCredentialsErrors = {
         }>;
     };
     /**
-     * The service can't take what the request asks for — several languages for a service that takes one and can't detect among them, say, or an audio encoding it doesn't accept — named in details.
+     * The service can't support the request, such as several languages for a service that takes only one and can't detect among them, or an audio encoding it doesn't accept. `details` says which.
      *
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2695,11 +2689,11 @@ export type RequestCredentialsErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2715,11 +2709,11 @@ export type RequestCredentialsError = RequestCredentialsErrors[keyof RequestCred
 
 export type RequestCredentialsResponses = {
     /**
-     * Where and how the adapter connects, with metadata echoed back.
+     * Where and how the adapter connects, with the request's `metadata` returned unchanged.
      */
     200: {
         /**
-         * Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.
+         * The request's `metadata`, returned unchanged. The blueprint uses it to match the response to its records without giving the adapter their ids.
          *
          */
         metadata: {
@@ -2734,30 +2728,30 @@ export type RequestCredentialsResponses = {
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * How the software connects to the service.
+         * How the adapter connects to the service.
          */
         protocol: 'websocket' | 'webrtc';
         /**
-         * Where to connect. It may carry the credential itself, as Amazon Transcribe's presigned URL does.
+         * The URL to connect to. It may include the credential itself, as Amazon Transcribe's presigned URL does.
          *
          */
         url: string;
         /**
-         * The short-lived credential to present on connecting. Absent when the URL carries it.
+         * The short-lived credential to present when connecting. Omitted when `url` includes it.
          *
          */
         accessToken?: string;
         /**
-         * The kind of credential accessToken is, as OAuth names it.
+         * The kind of credential `accessToken` is, as OAuth names it. Required when `accessToken` is present.
          */
         tokenType?: string;
         /**
-         * Seconds from now until the credential can no longer start a connection. Asking again before then is how a credential is renewed.
+         * Seconds until the credential can no longer open a connection. To renew it, request credentials again before then.
          *
          */
         expiresIn: number;
         /**
-         * Settings the server chose that the software sends on connecting, in its service's own names — the model and language, say — for a service that takes them then rather than when the credential is issued.
+         * Settings to send when connecting, in the service's own names, such as the model and language. Used by services that take them when connecting rather than when the credential is issued.
          *
          */
         connectionParameters?: {
@@ -2773,81 +2767,35 @@ export type ListSessionsData = {
     path?: never;
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `total:>=1000` — total greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `total:>1000` |
-         * | `field:>=value` | Greater than or equal | `total:>=1000` |
-         * | `field:<value` | Less than | `total:<5000` |
-         * | `field:<=value` | Less than or equal | `total:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`tags:billing`) and for a list of objects anywhere along a
-         * dotted path (`items.name:Lamp`, any item named Lamp).
-         *
-         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
-         * matches when some item is named Lamp and some item, not necessarily the
-         * same one, has a quantity over 5. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `shippingAddress.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved total:>=1000
-         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -2860,41 +2808,16 @@ export type ListSessionsData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -2904,15 +2827,15 @@ export type ListSessionsData = {
 
 export type ListSessionsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2927,11 +2850,11 @@ export type ListSessionsErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2951,19 +2874,19 @@ export type ListSessionsResponses = {
      */
     200: {
         /**
-         * A transcription session, including server-managed fields.
+         * A transcription session, with its server-set fields.
          */
         items: Array<{
             /**
-             * The transcript the session writes to. Given to carry on a
-             * transcript, after a session failed or in a reopened tab; otherwise
-             * set when the session starts a new one. To carry on after a reload,
-             * the page keeps this id, in sessionStorage for example, and reads
-             * the transcript with getTranscript: one still recording or paused
-             * can be carried on. A tab opened again has no id kept, and finds
-             * the transcript with listTranscripts, by its subject and status:
-             * `q=subjectId:{id} status:recording,paused`. A transcript with no
-             * subject can't be found that way.
+             * The transcript the session writes to. Give it to continue an
+             * existing transcript, such as after a session failed or the page
+             * reloaded; otherwise it's set when the session starts a new one.
+             *
+             * To continue after the page reloads, keep this id and check with
+             * getTranscript that the transcript is still `recording` or `paused`.
+             * Without a saved id, find it with listTranscripts,
+             * `q=subjectId:{id} status:recording,paused`; a transcript with no
+             * subject can't be found this way.
              *
              */
             transcriptId?: string;
@@ -2972,7 +2895,7 @@ export type ListSessionsResponses = {
              */
             profileId?: string;
             /**
-             * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+             * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
              */
             model?: string;
             /**
@@ -2984,16 +2907,16 @@ export type ListSessionsResponses = {
              */
             startedAt?: string;
             /**
-             * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+             * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
              */
             consentGiven?: true;
             /**
-             * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+             * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
              *
              */
             subjectType?: 'chat' | 'interview';
             /**
-             * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+             * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
              *
              */
             subjectId?: string;
@@ -3012,24 +2935,24 @@ export type ListSessionsResponses = {
             };
         } & {
             /**
-             * Unique identifier, given when the record was created or else generated by the server.
+             * The session's id, given in the create request or generated by the server.
              */
             readonly id: string;
             /**
-             * Where the connection is; see the session's state machine.
+             * Where the connection stands. Changes only through the session's actions and the adapter's events.
              */
             status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
             /**
-             * The id of the caller who last started or resumed the session,
-             * set by start and resume. Its adapter runs for that caller, so
-             * the session and the transcript accept the adapter's events
-             * only when that caller published them (their `authid`).
-             * Absent when the session was started with no caller identified.
+             * The id of the caller who last started or resumed the session.
+             * The adapter runs as this caller, so the session and transcript
+             * accept the adapter's events only when this caller published
+             * them (the event's `authid`). Omitted when the session was
+             * started without an identified caller.
              *
              */
             readonly startedById?: string;
             /**
-             * When the session was started.
+             * When the session was created.
              */
             readonly createdAt: string;
             /**
@@ -3061,15 +2984,15 @@ export type ListSessionsResponse = ListSessionsResponses[keyof ListSessionsRespo
 export type CreateSessionData = {
     body: {
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -3078,7 +3001,7 @@ export type CreateSessionData = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -3090,16 +3013,16 @@ export type CreateSessionData = {
          */
         startedAt?: string;
         /**
-         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
@@ -3131,15 +3054,15 @@ export type CreateSessionData = {
 
 export type CreateSessionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3150,17 +3073,17 @@ export type CreateSessionErrors = {
         }>;
     };
     /**
-     * The session is refused: it names a transcript that doesn't exist,
-     * or gives neither a transcript nor what to start one with.
+     * The request names a transcript that doesn't exist, or gives
+     * neither a `transcriptId` nor the fields to start a new transcript.
      *
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3171,15 +3094,15 @@ export type CreateSessionErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3194,11 +3117,11 @@ export type CreateSessionErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3214,19 +3137,19 @@ export type CreateSessionError = CreateSessionErrors[keyof CreateSessionErrors];
 
 export type CreateSessionResponses = {
     /**
-     * A transcription session, including server-managed fields.
+     * A transcription session, with its server-set fields.
      */
     201: {
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -3235,7 +3158,7 @@ export type CreateSessionResponses = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -3247,16 +3170,16 @@ export type CreateSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
@@ -3275,24 +3198,24 @@ export type CreateSessionResponses = {
         };
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The session's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * Where the connection is; see the session's state machine.
+         * Where the connection stands. Changes only through the session's actions and the adapter's events.
          */
         status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
         /**
-         * The id of the caller who last started or resumed the session,
-         * set by start and resume. Its adapter runs for that caller, so
-         * the session and the transcript accept the adapter's events
-         * only when that caller published them (their `authid`).
-         * Absent when the session was started with no caller identified.
+         * The id of the caller who last started or resumed the session.
+         * The adapter runs as this caller, so the session and transcript
+         * accept the adapter's events only when this caller published
+         * them (the event's `authid`). Omitted when the session was
+         * started without an identified caller.
          *
          */
         readonly startedById?: string;
         /**
-         * When the session was started.
+         * When the session was created.
          */
         readonly createdAt: string;
         /**
@@ -3322,11 +3245,11 @@ export type GetSessionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3341,11 +3264,11 @@ export type GetSessionErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3361,19 +3284,19 @@ export type GetSessionError = GetSessionErrors[keyof GetSessionErrors];
 
 export type GetSessionResponses = {
     /**
-     * A transcription session, including server-managed fields.
+     * A transcription session, with its server-set fields.
      */
     200: {
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -3382,7 +3305,7 @@ export type GetSessionResponses = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -3394,16 +3317,16 @@ export type GetSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
@@ -3422,24 +3345,24 @@ export type GetSessionResponses = {
         };
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The session's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * Where the connection is; see the session's state machine.
+         * Where the connection stands. Changes only through the session's actions and the adapter's events.
          */
         status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
         /**
-         * The id of the caller who last started or resumed the session,
-         * set by start and resume. Its adapter runs for that caller, so
-         * the session and the transcript accept the adapter's events
-         * only when that caller published them (their `authid`).
-         * Absent when the session was started with no caller identified.
+         * The id of the caller who last started or resumed the session.
+         * The adapter runs as this caller, so the session and transcript
+         * accept the adapter's events only when this caller published
+         * them (the event's `authid`). Omitted when the session was
+         * started without an identified caller.
          *
          */
         readonly startedById?: string;
         /**
-         * When the session was started.
+         * When the session was created.
          */
         readonly createdAt: string;
         /**
@@ -3465,15 +3388,15 @@ export type StartSessionData = {
 
 export type StartSessionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3484,15 +3407,15 @@ export type StartSessionErrors = {
         }>;
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3507,11 +3430,11 @@ export type StartSessionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3526,11 +3449,11 @@ export type StartSessionErrors = {
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3541,15 +3464,15 @@ export type StartSessionErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3564,11 +3487,11 @@ export type StartSessionErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3584,19 +3507,19 @@ export type StartSessionError = StartSessionErrors[keyof StartSessionErrors];
 
 export type StartSessionResponses = {
     /**
-     * A transcription session, including server-managed fields.
+     * A transcription session, with its server-set fields.
      */
     200: {
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -3605,7 +3528,7 @@ export type StartSessionResponses = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -3617,16 +3540,16 @@ export type StartSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
@@ -3645,24 +3568,24 @@ export type StartSessionResponses = {
         };
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The session's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * Where the connection is; see the session's state machine.
+         * Where the connection stands. Changes only through the session's actions and the adapter's events.
          */
         status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
         /**
-         * The id of the caller who last started or resumed the session,
-         * set by start and resume. Its adapter runs for that caller, so
-         * the session and the transcript accept the adapter's events
-         * only when that caller published them (their `authid`).
-         * Absent when the session was started with no caller identified.
+         * The id of the caller who last started or resumed the session.
+         * The adapter runs as this caller, so the session and transcript
+         * accept the adapter's events only when this caller published
+         * them (the event's `authid`). Omitted when the session was
+         * started without an identified caller.
          *
          */
         readonly startedById?: string;
         /**
-         * When the session was started.
+         * When the session was created.
          */
         readonly createdAt: string;
         /**
@@ -3696,15 +3619,15 @@ export type PauseSessionData = {
 
 export type PauseSessionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3715,15 +3638,15 @@ export type PauseSessionErrors = {
         }>;
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3738,11 +3661,11 @@ export type PauseSessionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3757,11 +3680,11 @@ export type PauseSessionErrors = {
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3772,15 +3695,15 @@ export type PauseSessionErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3795,11 +3718,11 @@ export type PauseSessionErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3815,19 +3738,19 @@ export type PauseSessionError = PauseSessionErrors[keyof PauseSessionErrors];
 
 export type PauseSessionResponses = {
     /**
-     * A transcription session, including server-managed fields.
+     * A transcription session, with its server-set fields.
      */
     200: {
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -3836,7 +3759,7 @@ export type PauseSessionResponses = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -3848,16 +3771,16 @@ export type PauseSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
@@ -3876,24 +3799,24 @@ export type PauseSessionResponses = {
         };
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The session's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * Where the connection is; see the session's state machine.
+         * Where the connection stands. Changes only through the session's actions and the adapter's events.
          */
         status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
         /**
-         * The id of the caller who last started or resumed the session,
-         * set by start and resume. Its adapter runs for that caller, so
-         * the session and the transcript accept the adapter's events
-         * only when that caller published them (their `authid`).
-         * Absent when the session was started with no caller identified.
+         * The id of the caller who last started or resumed the session.
+         * The adapter runs as this caller, so the session and transcript
+         * accept the adapter's events only when this caller published
+         * them (the event's `authid`). Omitted when the session was
+         * started without an identified caller.
          *
          */
         readonly startedById?: string;
         /**
-         * When the session was started.
+         * When the session was created.
          */
         readonly createdAt: string;
         /**
@@ -3915,7 +3838,7 @@ export type ResumeSessionData = {
          */
         at: string;
         /**
-         * Everyone whose consent is required has consented to recording again.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording again.
          */
         consentGiven: true;
     };
@@ -3931,15 +3854,15 @@ export type ResumeSessionData = {
 
 export type ResumeSessionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3950,15 +3873,15 @@ export type ResumeSessionErrors = {
         }>;
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3973,11 +3896,11 @@ export type ResumeSessionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3992,11 +3915,11 @@ export type ResumeSessionErrors = {
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4007,15 +3930,15 @@ export type ResumeSessionErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4030,11 +3953,11 @@ export type ResumeSessionErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4050,19 +3973,19 @@ export type ResumeSessionError = ResumeSessionErrors[keyof ResumeSessionErrors];
 
 export type ResumeSessionResponses = {
     /**
-     * A transcription session, including server-managed fields.
+     * A transcription session, with its server-set fields.
      */
     200: {
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -4071,7 +3994,7 @@ export type ResumeSessionResponses = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -4083,16 +4006,16 @@ export type ResumeSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
@@ -4111,24 +4034,24 @@ export type ResumeSessionResponses = {
         };
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The session's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * Where the connection is; see the session's state machine.
+         * Where the connection stands. Changes only through the session's actions and the adapter's events.
          */
         status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
         /**
-         * The id of the caller who last started or resumed the session,
-         * set by start and resume. Its adapter runs for that caller, so
-         * the session and the transcript accept the adapter's events
-         * only when that caller published them (their `authid`).
-         * Absent when the session was started with no caller identified.
+         * The id of the caller who last started or resumed the session.
+         * The adapter runs as this caller, so the session and transcript
+         * accept the adapter's events only when this caller published
+         * them (the event's `authid`). Omitted when the session was
+         * started without an identified caller.
          *
          */
         readonly startedById?: string;
         /**
-         * When the session was started.
+         * When the session was created.
          */
         readonly createdAt: string;
         /**
@@ -4162,15 +4085,15 @@ export type StopSessionData = {
 
 export type StopSessionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4181,15 +4104,15 @@ export type StopSessionErrors = {
         }>;
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4204,11 +4127,11 @@ export type StopSessionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4223,11 +4146,11 @@ export type StopSessionErrors = {
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4238,15 +4161,15 @@ export type StopSessionErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4261,11 +4184,11 @@ export type StopSessionErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4281,19 +4204,19 @@ export type StopSessionError = StopSessionErrors[keyof StopSessionErrors];
 
 export type StopSessionResponses = {
     /**
-     * A transcription session, including server-managed fields.
+     * A transcription session, with its server-set fields.
      */
     200: {
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -4302,7 +4225,7 @@ export type StopSessionResponses = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -4314,16 +4237,16 @@ export type StopSessionResponses = {
          */
         startedAt?: string;
         /**
-         * Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
@@ -4342,24 +4265,24 @@ export type StopSessionResponses = {
         };
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The session's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * Where the connection is; see the session's state machine.
+         * Where the connection stands. Changes only through the session's actions and the adapter's events.
          */
         status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
         /**
-         * The id of the caller who last started or resumed the session,
-         * set by start and resume. Its adapter runs for that caller, so
-         * the session and the transcript accept the adapter's events
-         * only when that caller published them (their `authid`).
-         * Absent when the session was started with no caller identified.
+         * The id of the caller who last started or resumed the session.
+         * The adapter runs as this caller, so the session and transcript
+         * accept the adapter's events only when this caller published
+         * them (the event's `authid`). Omitted when the session was
+         * started without an identified caller.
          *
          */
         readonly startedById?: string;
         /**
-         * When the session was started.
+         * When the session was created.
          */
         readonly createdAt: string;
         /**
@@ -4376,81 +4299,35 @@ export type ListTranscriptsData = {
     path?: never;
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `total:>=1000` — total greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `total:>1000` |
-         * | `field:>=value` | Greater than or equal | `total:>=1000` |
-         * | `field:<value` | Less than | `total:<5000` |
-         * | `field:<=value` | Less than or equal | `total:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`tags:billing`) and for a list of objects anywhere along a
-         * dotted path (`items.name:Lamp`, any item named Lamp).
-         *
-         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
-         * matches when some item is named Lamp and some item, not necessarily the
-         * same one, has a quantity over 5. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `shippingAddress.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved total:>=1000
-         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -4463,41 +4340,16 @@ export type ListTranscriptsData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -4507,15 +4359,15 @@ export type ListTranscriptsData = {
 
 export type ListTranscriptsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4530,11 +4382,11 @@ export type ListTranscriptsErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4554,50 +4406,51 @@ export type ListTranscriptsResponses = {
      */
     200: {
         /**
-         * A transcript, including server-managed fields.
+         * A transcript, with its server-set fields.
          */
         items: Array<{
             /**
-             * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+             * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
              *
              */
             subjectType?: 'chat' | 'interview';
             /**
-             * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+             * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
              *
              */
             subjectId?: string;
             /**
-             * The transcription service's identifier for the model that produced
-             * its lines — e.g. `scribe_v2`. Services change the model behind the
-             * same name, so this is what tells two transcripts made a month apart
-             * apart. Where a service does not report a version, the model the
-             * client requested — e.g. `standard`. Required unless the profile's
-             * service is `none`.
+             * The transcription service's identifier for the model that
+             * produced the lines, e.g. `scribe_v2`. Use the version the service
+             * reports, since services change the model behind a name over time.
+             * If the service doesn't report one, use the model the client
+             * requested, e.g. `standard`. Required unless the profile's service
+             * is `none`.
              *
              */
             model?: string;
             /**
-             * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+             * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
              */
             client?: string;
         } & {
             /**
-             * Unique identifier, given when the record was created or else generated by the server.
+             * The transcript's id, given in the create request or generated by the server.
              */
             readonly id: string;
             /**
-             * The profile it was started under, which says the transcription service. It does not change.
+             * The profile the transcript was started under, which sets the transcription service. Can't change.
              */
             readonly profileId?: string;
             /**
              * `recording` while the conversation is on the record, `paused`
-             * while it is off it, and `closed` once it has ended.
+             * while it's off the record, and `closed` once it has ended.
+             * Changes only through the pause, resume and close actions.
              *
              */
             status: 'recording' | 'paused' | 'closed';
             /**
-             * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+             * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
              *
              */
             startedAt?: string;
@@ -4606,11 +4459,11 @@ export type ListTranscriptsResponses = {
              */
             readonly closedAt?: string;
             /**
-             * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+             * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
              */
             readonly lastActivityAt?: string;
             /**
-             * When the transcript was started.
+             * When the transcript was created.
              */
             readonly createdAt: string;
             /**
@@ -4618,11 +4471,11 @@ export type ListTranscriptsResponses = {
              */
             readonly updatedAt: string;
             /**
-             * A profile, including server-managed fields.
+             * A profile, with its server-set fields.
              */
             profile?: {
                 /**
-                 * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+                 * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
                  */
                 name: string;
                 /**
@@ -4630,33 +4483,32 @@ export type ListTranscriptsResponses = {
                  */
                 description?: string;
                 /**
-                 * The transcription service — an entry of the `transcription-services`
-                 * registry, which a contract set extends with a registry file of its
-                 * own. `none` for conversations no service transcribes: a chat, or
-                 * lines a person types.
+                 * The transcription service: one of the services the Transcription
+                 * services registry lists. Use `none` when no service transcribes the
+                 * conversation, such as a chat or lines a person types.
                  *
                  */
                 provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
                 /**
-                 * The languages the conversation may be in. One fixes the language;
-                 * several let the service tell which is being spoken among them.
-                 * Absent, the service detects the language itself — which not every
+                 * The languages the conversation may be in. One sets the language;
+                 * several let the service detect which of them is being spoken. If
+                 * omitted, the service detects the language itself, which not every
                  * service can do.
                  *
                  */
                 languages?: Array<string>;
                 /**
-                 * How long a recording transcript may go without a line or gap before
-                 * it closes itself, as an ISO 8601 duration. It is checked when the
-                 * time is up and again after any activity since, so a quiet
-                 * transcript closes between one and two of these after it was last
-                 * heard from. Absent, a transcript never closes for being idle.
+                 * How long a recording transcript can go without a new line or gap
+                 * before it closes itself, as an ISO 8601 duration. It's checked
+                 * when the time is up and again after any activity since, so a quiet
+                 * transcript closes between one and two timeouts after its last
+                 * activity. If omitted, transcripts never close for being idle.
                  *
                  */
                 idleTimeout?: string;
             } & {
                 /**
-                 * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+                 * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
                  */
                 readonly id: string;
                 /**
@@ -4700,27 +4552,27 @@ export type ListTranscriptsResponse = ListTranscriptsResponses[keyof ListTranscr
 export type CreateTranscriptData = {
     body: {
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
@@ -4730,12 +4582,12 @@ export type CreateTranscriptData = {
         id?: string;
     } & {
         /**
-         * Everyone whose consent is required has consented to recording, one-party or all-party, as the software applies the policy that governs it. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording, under whichever rule applies (one-party or all-party consent). Not stored on the transcript; the created event, and each resumed event, record who confirmed it and when.
          *
          */
         consentGiven: true;
         /**
-         * The profile to start it under.
+         * The profile to start the transcript under.
          */
         profileId: string;
         /**
@@ -4750,15 +4602,15 @@ export type CreateTranscriptData = {
 
 export type CreateTranscriptErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4769,18 +4621,18 @@ export type CreateTranscriptErrors = {
         }>;
     };
     /**
-     * The transcript is refused: its profile does not exist, the
-     * profile names a transcription service and no `model` was given,
-     * or another record already has the `id` given.
+     * The profile doesn't exist, the profile names a transcription
+     * service and no `model` was given, or another record already has
+     * the given `id`.
      *
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4791,15 +4643,15 @@ export type CreateTranscriptErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4814,11 +4666,11 @@ export type CreateTranscriptErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4834,50 +4686,51 @@ export type CreateTranscriptError = CreateTranscriptErrors[keyof CreateTranscrip
 
 export type CreateTranscriptResponses = {
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     201: {
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The transcript's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * The profile it was started under, which says the transcription service. It does not change.
+         * The profile the transcript was started under, which sets the transcription service. Can't change.
          */
         readonly profileId?: string;
         /**
          * `recording` while the conversation is on the record, `paused`
-         * while it is off it, and `closed` once it has ended.
+         * while it's off the record, and `closed` once it has ended.
+         * Changes only through the pause, resume and close actions.
          *
          */
         status: 'recording' | 'paused' | 'closed';
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
@@ -4886,11 +4739,11 @@ export type CreateTranscriptResponses = {
          */
         readonly closedAt?: string;
         /**
-         * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+         * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
          */
         readonly lastActivityAt?: string;
         /**
-         * When the transcript was started.
+         * When the transcript was created.
          */
         readonly createdAt: string;
         /**
@@ -4898,11 +4751,11 @@ export type CreateTranscriptResponses = {
          */
         readonly updatedAt: string;
         /**
-         * A profile, including server-managed fields.
+         * A profile, with its server-set fields.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -4910,33 +4763,32 @@ export type CreateTranscriptResponses = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
         } & {
             /**
-             * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+             * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
              */
             readonly id: string;
             /**
@@ -4978,11 +4830,11 @@ export type DeleteTranscriptErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4993,15 +4845,15 @@ export type DeleteTranscriptErrors = {
         }>;
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5016,11 +4868,11 @@ export type DeleteTranscriptErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5061,11 +4913,11 @@ export type GetTranscriptErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5080,11 +4932,11 @@ export type GetTranscriptErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5100,50 +4952,51 @@ export type GetTranscriptError = GetTranscriptErrors[keyof GetTranscriptErrors];
 
 export type GetTranscriptResponses = {
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     200: {
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The transcript's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * The profile it was started under, which says the transcription service. It does not change.
+         * The profile the transcript was started under, which sets the transcription service. Can't change.
          */
         readonly profileId?: string;
         /**
          * `recording` while the conversation is on the record, `paused`
-         * while it is off it, and `closed` once it has ended.
+         * while it's off the record, and `closed` once it has ended.
+         * Changes only through the pause, resume and close actions.
          *
          */
         status: 'recording' | 'paused' | 'closed';
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
@@ -5152,11 +5005,11 @@ export type GetTranscriptResponses = {
          */
         readonly closedAt?: string;
         /**
-         * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+         * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
          */
         readonly lastActivityAt?: string;
         /**
-         * When the transcript was started.
+         * When the transcript was created.
          */
         readonly createdAt: string;
         /**
@@ -5164,11 +5017,11 @@ export type GetTranscriptResponses = {
          */
         readonly updatedAt: string;
         /**
-         * A profile, including server-managed fields.
+         * A profile, with its server-set fields.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -5176,33 +5029,32 @@ export type GetTranscriptResponses = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
         } & {
             /**
-             * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+             * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
              */
             readonly id: string;
             /**
@@ -5229,27 +5081,27 @@ export type GetTranscriptResponse = GetTranscriptResponses[keyof GetTranscriptRe
 export type UpdateTranscriptData = {
     body: {
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
@@ -5267,15 +5119,15 @@ export type UpdateTranscriptData = {
 
 export type UpdateTranscriptErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5290,11 +5142,11 @@ export type UpdateTranscriptErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5305,15 +5157,15 @@ export type UpdateTranscriptErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5328,11 +5180,11 @@ export type UpdateTranscriptErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5348,50 +5200,51 @@ export type UpdateTranscriptError = UpdateTranscriptErrors[keyof UpdateTranscrip
 
 export type UpdateTranscriptResponses = {
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     200: {
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The transcript's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * The profile it was started under, which says the transcription service. It does not change.
+         * The profile the transcript was started under, which sets the transcription service. Can't change.
          */
         readonly profileId?: string;
         /**
          * `recording` while the conversation is on the record, `paused`
-         * while it is off it, and `closed` once it has ended.
+         * while it's off the record, and `closed` once it has ended.
+         * Changes only through the pause, resume and close actions.
          *
          */
         status: 'recording' | 'paused' | 'closed';
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
@@ -5400,11 +5253,11 @@ export type UpdateTranscriptResponses = {
          */
         readonly closedAt?: string;
         /**
-         * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+         * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
          */
         readonly lastActivityAt?: string;
         /**
-         * When the transcript was started.
+         * When the transcript was created.
          */
         readonly createdAt: string;
         /**
@@ -5412,11 +5265,11 @@ export type UpdateTranscriptResponses = {
          */
         readonly updatedAt: string;
         /**
-         * A profile, including server-managed fields.
+         * A profile, with its server-set fields.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -5424,33 +5277,32 @@ export type UpdateTranscriptResponses = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
         } & {
             /**
-             * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+             * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
              */
             readonly id: string;
             /**
@@ -5484,81 +5336,35 @@ export type ListTranscriptEntriesData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `total:>=1000` — total greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `total:>1000` |
-         * | `field:>=value` | Greater than or equal | `total:>=1000` |
-         * | `field:<value` | Less than | `total:<5000` |
-         * | `field:<=value` | Less than or equal | `total:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`tags:billing`) and for a list of objects anywhere along a
-         * dotted path (`items.name:Lamp`, any item named Lamp).
-         *
-         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
-         * matches when some item is named Lamp and some item, not necessarily the
-         * same one, has a quantity over 5. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `shippingAddress.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved total:>=1000
-         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -5571,41 +5377,16 @@ export type ListTranscriptEntriesData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -5619,15 +5400,15 @@ export type ListTranscriptEntriesData = {
 
 export type ListTranscriptEntriesErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5642,11 +5423,11 @@ export type ListTranscriptEntriesErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5661,11 +5442,11 @@ export type ListTranscriptEntriesErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5686,7 +5467,7 @@ export type ListTranscriptEntriesResponses = {
     200: {
         items: Array<{
             /**
-             * Unique identifier, given when the record was created or else generated by the server.
+             * The entry's id, given in the create request or generated by the server.
              */
             readonly id: string;
             /**
@@ -5698,11 +5479,11 @@ export type ListTranscriptEntriesResponses = {
              */
             kind: 'line' | 'gap' | 'pause';
             /**
-             * When it began, by the client's clock. Entries are in this order.
+             * When it began, by the client's clock. Entries are listed in this order.
              */
             startedAt: string;
             /**
-             * When it ended, by the client's clock. Null only for a pause still going on.
+             * When it ended, by the client's clock. Null only for a pause that hasn't ended.
              */
             endedAt: string | null;
             /**
@@ -5710,11 +5491,11 @@ export type ListTranscriptEntriesResponses = {
              */
             text?: string;
             /**
-             * Who said a line, as a role.
+             * Who said a line, by role.
              */
             speaker?: 'staff' | 'client' | 'unknown';
             /**
-             * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+             * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
              */
             speakerLabel?: string;
             /**
@@ -5732,7 +5513,7 @@ export type ListTranscriptEntriesResponses = {
              */
             cause?: 'connection' | 'provider' | 'client' | 'unknown';
             /**
-             * When the entry was recorded, by the server's clock.
+             * When the server stored the entry, by the server's clock.
              */
             readonly createdAt: string;
             /**
@@ -5783,12 +5564,12 @@ export type AddTranscriptEntryData = {
          */
         startedAt: string;
         /**
-         * When it ended. For a typed line, the same as startedAt.
+         * When it ended. For a typed line, the same as `startedAt`.
          */
         endedAt: string;
         text: string;
         /**
-         * Who said a line, as a role.
+         * Who said a line, by role.
          */
         speaker: 'staff' | 'client' | 'unknown';
         speakerLabel?: string;
@@ -5815,16 +5596,12 @@ export type AddTranscriptEntryData = {
     });
     headers: {
         /**
-         * A key the client makes for one request that creates or changes records,
-         * so a retry doesn't make them twice. Send the same key with every retry of
-         * the same request: the first is carried out, and a repeat gets the same
-         * response back. The same key with a
-         * different request is refused with 422. Keys are scoped to the caller.
-         *
-         * Any value unique to the operation works; a UUID is recommended. An
-         * operation that lists this parameter requires it. Follows the IETF HTTP API
-         * working group's `Idempotency-Key` header draft, and the convention Stripe
-         * and others use.
+         * A key you choose for one request that creates or changes records, so a
+         * retry doesn't do it twice. Send the same key with every retry of the same
+         * request: the first is carried out, and each repeat gets the same response
+         * back. Reusing a key for a different request is rejected with 422. Keys
+         * are scoped to the caller. Use any value unique to the operation, such as
+         * a UUID. Required by every operation that lists it.
          *
          */
         'Idempotency-Key': string;
@@ -5841,15 +5618,15 @@ export type AddTranscriptEntryData = {
 
 export type AddTranscriptEntryErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5860,15 +5637,15 @@ export type AddTranscriptEntryErrors = {
         }>;
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5883,11 +5660,11 @@ export type AddTranscriptEntryErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5898,15 +5675,15 @@ export type AddTranscriptEntryErrors = {
         }>;
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5917,17 +5694,17 @@ export type AddTranscriptEntryErrors = {
         }>;
     };
     /**
-     * The entry is not valid, or its `Idempotency-Key` was already used
+     * The entry isn't valid, or its `Idempotency-Key` was already used
      * for a different request.
      *
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5942,11 +5719,11 @@ export type AddTranscriptEntryErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -5962,11 +5739,11 @@ export type AddTranscriptEntryError = AddTranscriptEntryErrors[keyof AddTranscri
 
 export type AddTranscriptEntryResponses = {
     /**
-     * An entry in a transcript's timeline, including server-managed fields.
+     * An entry in a transcript's timeline, with its server-set fields.
      */
     201: {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The entry's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
@@ -5978,11 +5755,11 @@ export type AddTranscriptEntryResponses = {
          */
         kind: 'line' | 'gap' | 'pause';
         /**
-         * When it began, by the client's clock. Entries are in this order.
+         * When it began, by the client's clock. Entries are listed in this order.
          */
         startedAt: string;
         /**
-         * When it ended, by the client's clock. Null only for a pause still going on.
+         * When it ended, by the client's clock. Null only for a pause that hasn't ended.
          */
         endedAt: string | null;
         /**
@@ -5990,11 +5767,11 @@ export type AddTranscriptEntryResponses = {
          */
         text?: string;
         /**
-         * Who said a line, as a role.
+         * Who said a line, by role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
-         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
          */
         speakerLabel?: string;
         /**
@@ -6012,7 +5789,7 @@ export type AddTranscriptEntryResponses = {
          */
         cause?: 'connection' | 'provider' | 'client' | 'unknown';
         /**
-         * When the entry was recorded, by the server's clock.
+         * When the server stored the entry, by the server's clock.
          */
         readonly createdAt: string;
         /**
@@ -6055,11 +5832,11 @@ export type GetTranscriptEntryErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6074,11 +5851,11 @@ export type GetTranscriptEntryErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6094,11 +5871,11 @@ export type GetTranscriptEntryError = GetTranscriptEntryErrors[keyof GetTranscri
 
 export type GetTranscriptEntryResponses = {
     /**
-     * An entry in a transcript's timeline, including server-managed fields.
+     * An entry in a transcript's timeline, with its server-set fields.
      */
     200: {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The entry's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
@@ -6110,11 +5887,11 @@ export type GetTranscriptEntryResponses = {
          */
         kind: 'line' | 'gap' | 'pause';
         /**
-         * When it began, by the client's clock. Entries are in this order.
+         * When it began, by the client's clock. Entries are listed in this order.
          */
         startedAt: string;
         /**
-         * When it ended, by the client's clock. Null only for a pause still going on.
+         * When it ended, by the client's clock. Null only for a pause that hasn't ended.
          */
         endedAt: string | null;
         /**
@@ -6122,11 +5899,11 @@ export type GetTranscriptEntryResponses = {
          */
         text?: string;
         /**
-         * Who said a line, as a role.
+         * Who said a line, by role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
-         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
          */
         speakerLabel?: string;
         /**
@@ -6144,7 +5921,7 @@ export type GetTranscriptEntryResponses = {
          */
         cause?: 'connection' | 'provider' | 'client' | 'unknown';
         /**
-         * When the entry was recorded, by the server's clock.
+         * When the server stored the entry, by the server's clock.
          */
         readonly createdAt: string;
         /**
@@ -6167,9 +5944,12 @@ export type GetTranscriptEntryResponse = GetTranscriptEntryResponses[keyof GetTr
 
 export type UpdateTranscriptEntryData = {
     /**
-     * When a pause ended. Written by resuming or closing the transcript.
+     * When a pause ended. Set by resuming or closing the transcript.
      */
     body: {
+        /**
+         * When the pause ended, by the client's clock.
+         */
         endedAt: string;
     };
     path: {
@@ -6188,15 +5968,15 @@ export type UpdateTranscriptEntryData = {
 
 export type UpdateTranscriptEntryErrors = {
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6211,11 +5991,11 @@ export type UpdateTranscriptEntryErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6226,15 +6006,15 @@ export type UpdateTranscriptEntryErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6249,11 +6029,11 @@ export type UpdateTranscriptEntryErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6269,11 +6049,11 @@ export type UpdateTranscriptEntryError = UpdateTranscriptEntryErrors[keyof Updat
 
 export type UpdateTranscriptEntryResponses = {
     /**
-     * An entry in a transcript's timeline, including server-managed fields.
+     * An entry in a transcript's timeline, with its server-set fields.
      */
     200: {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The entry's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
@@ -6285,11 +6065,11 @@ export type UpdateTranscriptEntryResponses = {
          */
         kind: 'line' | 'gap' | 'pause';
         /**
-         * When it began, by the client's clock. Entries are in this order.
+         * When it began, by the client's clock. Entries are listed in this order.
          */
         startedAt: string;
         /**
-         * When it ended, by the client's clock. Null only for a pause still going on.
+         * When it ended, by the client's clock. Null only for a pause that hasn't ended.
          */
         endedAt: string | null;
         /**
@@ -6297,11 +6077,11 @@ export type UpdateTranscriptEntryResponses = {
          */
         text?: string;
         /**
-         * Who said a line, as a role.
+         * Who said a line, by role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
-         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
          */
         speakerLabel?: string;
         /**
@@ -6319,7 +6099,7 @@ export type UpdateTranscriptEntryResponses = {
          */
         cause?: 'connection' | 'provider' | 'client' | 'unknown';
         /**
-         * When the entry was recorded, by the server's clock.
+         * When the server stored the entry, by the server's clock.
          */
         readonly createdAt: string;
         /**
@@ -6345,81 +6125,35 @@ export type ListTranscriptionProfilesData = {
     path?: never;
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `total:>=1000` — total greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved total:>=1000` — approved AND total >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `total:>1000` |
-         * | `field:>=value` | Greater than or equal | `total:>=1000` |
-         * | `field:<value` | Less than | `total:<5000` |
-         * | `field:<=value` | Less than or equal | `total:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`tags:billing`) and for a list of objects anywhere along a
-         * dotted path (`items.name:Lamp`, any item named Lamp).
-         *
-         * Each condition is checked on its own. `items.name:Lamp items.quantity:>5`
-         * matches when some item is named Lamp and some item, not necessarily the
-         * same one, has a quantity over 5. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `shippingAddress.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved total:>=1000
-         * URL-encoded:    q=status%3Aapproved%20total%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -6432,41 +6166,16 @@ export type ListTranscriptionProfilesData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -6476,15 +6185,15 @@ export type ListTranscriptionProfilesData = {
 
 export type ListTranscriptionProfilesErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6499,11 +6208,11 @@ export type ListTranscriptionProfilesErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6523,11 +6232,11 @@ export type ListTranscriptionProfilesResponses = {
      */
     200: {
         /**
-         * A profile, including server-managed fields.
+         * A profile, with its server-set fields.
          */
         items: Array<{
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -6535,33 +6244,32 @@ export type ListTranscriptionProfilesResponses = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
         } & {
             /**
-             * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+             * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
              */
             readonly id: string;
             /**
@@ -6604,7 +6312,7 @@ export type ListTranscriptionProfilesResponse = ListTranscriptionProfilesRespons
 export type CreateTranscriptionProfileData = {
     body: {
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name?: string;
         /**
@@ -6612,27 +6320,26 @@ export type CreateTranscriptionProfileData = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider?: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
@@ -6651,15 +6358,15 @@ export type CreateTranscriptionProfileData = {
 
 export type CreateTranscriptionProfileErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6670,15 +6377,15 @@ export type CreateTranscriptionProfileErrors = {
         }>;
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6689,15 +6396,15 @@ export type CreateTranscriptionProfileErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6712,11 +6419,11 @@ export type CreateTranscriptionProfileErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6732,11 +6439,11 @@ export type CreateTranscriptionProfileError = CreateTranscriptionProfileErrors[k
 
 export type CreateTranscriptionProfileResponses = {
     /**
-     * A profile, including server-managed fields.
+     * A profile, with its server-set fields.
      */
     201: {
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name: string;
         /**
@@ -6744,33 +6451,32 @@ export type CreateTranscriptionProfileResponses = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
     } & {
         /**
-         * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+         * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
          */
         readonly id: string;
         /**
@@ -6811,11 +6517,11 @@ export type GetTranscriptionProfileErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6830,11 +6536,11 @@ export type GetTranscriptionProfileErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6850,11 +6556,11 @@ export type GetTranscriptionProfileError = GetTranscriptionProfileErrors[keyof G
 
 export type GetTranscriptionProfileResponses = {
     /**
-     * A profile, including server-managed fields.
+     * A profile, with its server-set fields.
      */
     200: {
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name: string;
         /**
@@ -6862,33 +6568,32 @@ export type GetTranscriptionProfileResponses = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
     } & {
         /**
-         * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+         * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
          */
         readonly id: string;
         /**
@@ -6914,7 +6619,7 @@ export type GetTranscriptionProfileResponse = GetTranscriptionProfileResponses[k
 export type UpdateTranscriptionProfileData = {
     body: {
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name?: string;
         /**
@@ -6922,27 +6627,26 @@ export type UpdateTranscriptionProfileData = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider?: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
@@ -6961,15 +6665,15 @@ export type UpdateTranscriptionProfileData = {
 
 export type UpdateTranscriptionProfileErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6984,11 +6688,11 @@ export type UpdateTranscriptionProfileErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6999,15 +6703,15 @@ export type UpdateTranscriptionProfileErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7022,11 +6726,11 @@ export type UpdateTranscriptionProfileErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7042,11 +6746,11 @@ export type UpdateTranscriptionProfileError = UpdateTranscriptionProfileErrors[k
 
 export type UpdateTranscriptionProfileResponses = {
     /**
-     * A profile, including server-managed fields.
+     * A profile, with its server-set fields.
      */
     200: {
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name: string;
         /**
@@ -7054,33 +6758,32 @@ export type UpdateTranscriptionProfileResponses = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
     } & {
         /**
-         * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+         * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
          */
         readonly id: string;
         /**
@@ -7125,15 +6828,15 @@ export type PauseTranscriptData = {
 
 export type PauseTranscriptErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7144,15 +6847,15 @@ export type PauseTranscriptErrors = {
         }>;
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7167,11 +6870,11 @@ export type PauseTranscriptErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7186,11 +6889,11 @@ export type PauseTranscriptErrors = {
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7201,15 +6904,15 @@ export type PauseTranscriptErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7224,11 +6927,11 @@ export type PauseTranscriptErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7244,50 +6947,51 @@ export type PauseTranscriptError = PauseTranscriptErrors[keyof PauseTranscriptEr
 
 export type PauseTranscriptResponses = {
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     200: {
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The transcript's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * The profile it was started under, which says the transcription service. It does not change.
+         * The profile the transcript was started under, which sets the transcription service. Can't change.
          */
         readonly profileId?: string;
         /**
          * `recording` while the conversation is on the record, `paused`
-         * while it is off it, and `closed` once it has ended.
+         * while it's off the record, and `closed` once it has ended.
+         * Changes only through the pause, resume and close actions.
          *
          */
         status: 'recording' | 'paused' | 'closed';
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
@@ -7296,11 +7000,11 @@ export type PauseTranscriptResponses = {
          */
         readonly closedAt?: string;
         /**
-         * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+         * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
          */
         readonly lastActivityAt?: string;
         /**
-         * When the transcript was started.
+         * When the transcript was created.
          */
         readonly createdAt: string;
         /**
@@ -7308,11 +7012,11 @@ export type PauseTranscriptResponses = {
          */
         readonly updatedAt: string;
         /**
-         * A profile, including server-managed fields.
+         * A profile, with its server-set fields.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -7320,33 +7024,32 @@ export type PauseTranscriptResponses = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
         } & {
             /**
-             * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+             * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
              */
             readonly id: string;
             /**
@@ -7380,7 +7083,7 @@ export type ResumeTranscriptData = {
          */
         at: string;
         /**
-         * Everyone whose consent is required has consented to recording again.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording again.
          */
         consentGiven: true;
     };
@@ -7396,15 +7099,15 @@ export type ResumeTranscriptData = {
 
 export type ResumeTranscriptErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7415,15 +7118,15 @@ export type ResumeTranscriptErrors = {
         }>;
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7438,11 +7141,11 @@ export type ResumeTranscriptErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7457,11 +7160,11 @@ export type ResumeTranscriptErrors = {
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7472,15 +7175,15 @@ export type ResumeTranscriptErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7495,11 +7198,11 @@ export type ResumeTranscriptErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7515,50 +7218,51 @@ export type ResumeTranscriptError = ResumeTranscriptErrors[keyof ResumeTranscrip
 
 export type ResumeTranscriptResponses = {
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     200: {
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The transcript's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * The profile it was started under, which says the transcription service. It does not change.
+         * The profile the transcript was started under, which sets the transcription service. Can't change.
          */
         readonly profileId?: string;
         /**
          * `recording` while the conversation is on the record, `paused`
-         * while it is off it, and `closed` once it has ended.
+         * while it's off the record, and `closed` once it has ended.
+         * Changes only through the pause, resume and close actions.
          *
          */
         status: 'recording' | 'paused' | 'closed';
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
@@ -7567,11 +7271,11 @@ export type ResumeTranscriptResponses = {
          */
         readonly closedAt?: string;
         /**
-         * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+         * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
          */
         readonly lastActivityAt?: string;
         /**
-         * When the transcript was started.
+         * When the transcript was created.
          */
         readonly createdAt: string;
         /**
@@ -7579,11 +7283,11 @@ export type ResumeTranscriptResponses = {
          */
         readonly updatedAt: string;
         /**
-         * A profile, including server-managed fields.
+         * A profile, with its server-set fields.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -7591,33 +7295,32 @@ export type ResumeTranscriptResponses = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
         } & {
             /**
-             * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+             * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
              */
             readonly id: string;
             /**
@@ -7663,15 +7366,15 @@ export type CloseTranscriptData = {
 
 export type CloseTranscriptErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7682,15 +7385,15 @@ export type CloseTranscriptErrors = {
         }>;
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7705,11 +7408,11 @@ export type CloseTranscriptErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7724,11 +7427,11 @@ export type CloseTranscriptErrors = {
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7739,15 +7442,15 @@ export type CloseTranscriptErrors = {
         }>;
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7762,11 +7465,11 @@ export type CloseTranscriptErrors = {
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7782,50 +7485,51 @@ export type CloseTranscriptError = CloseTranscriptErrors[keyof CloseTranscriptEr
 
 export type CloseTranscriptResponses = {
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     200: {
         /**
-         * What kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it with `subjectId`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The id of the record the transcript belongs to, such as an interview's, so its transcripts can be found later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts. A UUID: a set whose records have other ids overlays this field.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
          *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The transcript's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * The profile it was started under, which says the transcription service. It does not change.
+         * The profile the transcript was started under, which sets the transcription service. Can't change.
          */
         readonly profileId?: string;
         /**
          * `recording` while the conversation is on the record, `paused`
-         * while it is off it, and `closed` once it has ended.
+         * while it's off the record, and `closed` once it has ended.
+         * Changes only through the pause, resume and close actions.
          *
          */
         status: 'recording' | 'paused' | 'closed';
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
@@ -7834,11 +7538,11 @@ export type CloseTranscriptResponses = {
          */
         readonly closedAt?: string;
         /**
-         * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+         * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
          */
         readonly lastActivityAt?: string;
         /**
-         * When the transcript was started.
+         * When the transcript was created.
          */
         readonly createdAt: string;
         /**
@@ -7846,11 +7550,11 @@ export type CloseTranscriptResponses = {
          */
         readonly updatedAt: string;
         /**
-         * A profile, including server-managed fields.
+         * A profile, with its server-set fields.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -7858,33 +7562,32 @@ export type CloseTranscriptResponses = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
         } & {
             /**
-             * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+             * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
              */
             readonly id: string;
             /**

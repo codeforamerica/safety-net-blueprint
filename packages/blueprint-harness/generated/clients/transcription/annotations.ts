@@ -14,11 +14,11 @@ export const Annotations = {
     },
     "transcriptEntry.kind.gap": {
       "label": "Not captured",
-      "description": "The connection wasn't open, so nothing was captured."
+      "description": "Nothing was captured, because the connection wasn't open."
     },
     "transcriptEntry.kind.pause": {
       "label": "Off the record",
-      "description": "Nothing was heard or kept."
+      "description": "The conversation was off the record, so nothing was captured."
     },
     "transcriptionProfile.provider": {
       "label": "Transcription service"

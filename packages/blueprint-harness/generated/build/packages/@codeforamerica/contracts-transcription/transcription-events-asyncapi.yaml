@@ -322,7 +322,7 @@ components:
               changes: []
     TranscriptionTranscriptPaused:
       name: transcription.transcript.paused
-      summary: The conversation went off the record. Anything said until it resumes is not stored.
+      summary: The conversation went off the record. Nothing said until it resumes is stored.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -376,7 +376,7 @@ components:
             datacontenttype: application/json
     TranscriptionTranscriptIdleCheck:
       name: transcription.transcript.idle_check
-      summary: Whether a recording transcript has gone quiet for its profile's idleTimeout. Published by the timer service when the timer fires; the subject is the record the timer is for.
+      summary: Checks whether a recording transcript has had no new line or gap for its profile's `idleTimeout`. Published by the timer service when the timer fires; the subject is the record the timer is for.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:

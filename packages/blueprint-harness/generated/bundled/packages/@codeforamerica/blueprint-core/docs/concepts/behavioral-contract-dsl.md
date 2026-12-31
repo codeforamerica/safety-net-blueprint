@@ -223,7 +223,7 @@ contract.
 Named metric definitions with filters and aggregations, for operational
 reporting, such as how many records are waiting, how long they take, and how
 many meet their deadlines. A metric lists its `dimensions`, the fields a
-caller can filter and group it by ([Metric](../platform.md#metric)). The
+caller can filter and group it by ([Metric](../administer/configuring.md#add-a-metric)). The
 platform's metrics API serves every domain's metrics by domain and id.
 
 ## The three layers

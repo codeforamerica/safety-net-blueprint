@@ -9,7 +9,7 @@ such as speech to a transcription service, while the system keeps the
 result. The rules are in the
 [browser-to-vendor stream pattern](../patterns/browser-vendor-stream.md);
 this doc says why each one is there. The
-[transcription domain](../../../transcription/docs/transcription.md#how-the-parts-work-together)
+[transcription domain](../../../transcription/docs/administer/architecture.md)
 uses it.
 
 ## When it fits
@@ -126,4 +126,4 @@ every vendor; keeping a quiet connection open is done differently by each.
 
 - **Transcription**, in the transcription domain: the transcription session,
   the transcript and the transcription session adapter. Its decisions
-  are [Decisions 3, 11, 12 and 14 to 17](../../../transcription/docs/transcription.md#key-design-decisions).
+  are in the transcription package's `docs/decisions` folder.

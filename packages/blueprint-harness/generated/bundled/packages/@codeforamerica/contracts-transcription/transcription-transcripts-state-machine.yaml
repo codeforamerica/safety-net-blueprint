@@ -6,9 +6,9 @@ machines:
       - id: recording
         description: The conversation is on the record; lines are accepted.
       - id: paused
-        description: The conversation is off the record. Nothing said now is kept.
+        description: The conversation is off the record; nothing said now is stored.
       - id: closed
-        description: The transcript has ended, and can't be reopened.
+        description: The transcript has ended and can't be reopened.
     initialState: recording
     context:
       - profile:
@@ -16,13 +16,13 @@ machines:
           where: item.id == object.profileId
     timers:
       - id: idle_check
-        description: Whether a recording transcript has gone quiet for its profile's idleTimeout.
+        description: Checks whether a recording transcript has had no new line or gap for its profile's `idleTimeout`.
     guards:
       - id: atAfterStart
-        description: the time given is not before the transcript started
+        description: the time given is at or after the transcript's start
         condition: timestamp(request.at) >= timestamp(object.startedAt)
       - id: atAfterPauseBegan
-        description: the time given is not before the open pause began
+        description: the time given is at or after the open pause's start
         condition: openPause == null || timestamp(request.at) >= timestamp(openPause.startedAt)
       - id: publishedByStarter
         description: the session's event was published by the caller who started it, or the session was started with no caller identified
@@ -44,14 +44,14 @@ machines:
         condition: request.kind != "gap" || pauseOverlap == null
     emits:
       - id: paused
-        description: The conversation went off the record. Anything said until it resumes is not stored.
+        description: The conversation went off the record. Nothing said until it resumes is stored.
       - id: resumed
         description: The conversation is back on the record.
       - id: closed
         description: The transcript has ended.
     actions:
       - id: pause
-        description: Take the conversation off the record, at the time the client says.
+        description: Go off the record as of the time in `at`, by the client's clock. Adds a pause entry.
         transition:
           from: recording
           to: paused
@@ -62,6 +62,8 @@ machines:
             additionalProperties: false
             required:
               - at
+            example:
+              at: "2026-01-15T14:30:00Z"
             properties:
               at:
                 type: string
@@ -82,7 +84,7 @@ machines:
               event: paused
               type: transcription.transcript.paused
       - id: resume
-        description: Put the conversation back on the record, at the time the client says, once everyone whose consent is required has consented again. Already recording, nothing changes.
+        description: Put the conversation back on the record at `at`, by the client's clock. Send `consentGiven` to confirm that everyone whose consent is required has agreed again. Ends the open pause. If the transcript is already recording, nothing changes and the call succeeds.
         transition:
           from:
             - paused
@@ -106,7 +108,7 @@ machines:
                 description: When it happened, by the client's clock.
               consentGiven:
                 const: true
-                description: Everyone whose consent is required has consented to recording again.
+                description: Must be `true`, confirming that everyone whose consent is required has agreed to recording again.
         context:
           - openPause:
               from: transcription/transcripts/entries
@@ -127,7 +129,7 @@ machines:
                   event: resumed
                   type: transcription.transcript.resumed
       - id: close
-        description: End the transcript, at the time the client says. A pause still open ends then too.
+        description: End the transcript at `at`, by the client's clock. An open pause ends at the same time.
         transition:
           from:
             - recording
@@ -140,6 +142,8 @@ machines:
             additionalProperties: false
             required:
               - at
+            example:
+              at: "2026-01-15T14:30:00Z"
             properties:
               at:
                 type: string
@@ -170,12 +174,12 @@ machines:
               type: transcription.transcript.closed
     "on":
       - type: transcription.transcript.created
-        description: Ask for the first idle check, when the profile sets a timeout.
+        description: Request the first idle check, if the profile sets an `idleTimeout`.
         transition: {}
         steps:
           - call: requestIdleCheck
       - type: transcription.transcript_entry.created
-        description: Record when the software was last heard from.
+        description: For a line or gap, set the transcript's `lastActivityAt` to when it ended.
         steps:
           - if: this.data.kind != "pause"
             then:
@@ -185,7 +189,7 @@ machines:
                     payload:
                       lastActivityAt: $this.data.endedAt
       - type: transcription.session.line_finished
-        description: Keep a finished line in the session's transcript.
+        description: Store a finished line from the session's adapter in the session's transcript.
         context:
           - session:
               from: transcription/sessions
@@ -220,7 +224,7 @@ machines:
                   confidence: $this.data.confidence
                   language: $this.data.language
       - type: transcription.session.connected
-        description: Keep the stretch nothing was captured in before the connection opened, as a gap, in the session's transcript.
+        description: Store the time before the connection opened when nothing was captured as a gap in the session's transcript.
         context:
           - session:
               from: transcription/sessions
@@ -253,7 +257,7 @@ machines:
                       endedAt: $this.data.gap.endedAt
                       cause: connection
       - type: transcription.transcript.idle_check
-        description: Close a transcript that has gone quiet; ask again if something arrived since the last check.
+        description: If nothing was added since the last check, close the transcript as of its `lastActivityAt` (or its `startedAt` if nothing was ever added). If a line or gap was added, schedule another check.
         transition:
           from: recording
         context:
@@ -280,7 +284,7 @@ machines:
                           at: $object.startedAt
     procedures:
       - id: requestIdleCheck
-        description: Ask the scheduler for an idle check after the profile's idleTimeout, if it sets one.
+        description: Request an idle check after the profile's `idleTimeout`, if it sets one.
         if: profile != null && has(profile.idleTimeout)
         then:
           - emit:
@@ -293,7 +297,7 @@ machines:
                   data:
                     since: $now
       - id: cancelIdleCheck
-        description: Cancel the idle check of a transcript that was closed. One that already fired is closing it, and the cancel does nothing.
+        description: Cancel the idle check of a closed transcript. If the check already fired, cancelling does nothing.
         emit:
           type: platform.timer.cancelled
           data:
@@ -334,6 +338,8 @@ $defs:
     additionalProperties: false
     required:
       - at
+    example:
+      at: "2026-01-15T14:30:00Z"
     properties:
       at:
         type: string
@@ -356,4 +362,4 @@ $defs:
         description: When it happened, by the client's clock.
       consentGiven:
         const: true
-        description: Everyone whose consent is required has consented to recording again.
+        description: Must be `true`, confirming that everyone whose consent is required has agreed to recording again.

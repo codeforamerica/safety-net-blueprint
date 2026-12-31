@@ -11,28 +11,6 @@ export type IntakeApplicationCreatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -72,7 +50,7 @@ export type IntakeApplicationCreatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -588,28 +566,6 @@ export type IntakeApplicationUpdatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -649,7 +605,7 @@ export type IntakeApplicationUpdatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -659,7 +615,7 @@ export type IntakeApplicationUpdatedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -706,28 +662,6 @@ export type IntakeApplicationDeletedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -767,7 +701,7 @@ export type IntakeApplicationDeletedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -777,7 +711,7 @@ export type IntakeApplicationDeletedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -804,28 +738,6 @@ export type IntakeIncomeVerificationCreatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -865,7 +777,7 @@ export type IntakeIncomeVerificationCreatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -926,28 +838,6 @@ export type IntakeApplicationIncomeCreatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -987,7 +877,7 @@ export type IntakeApplicationIncomeCreatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -1050,28 +940,6 @@ export type IntakeApplicationIncomeUpdatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -1111,7 +979,7 @@ export type IntakeApplicationIncomeUpdatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -1121,7 +989,7 @@ export type IntakeApplicationIncomeUpdatedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1168,28 +1036,6 @@ export type IntakeInterviewCreatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -1229,7 +1075,7 @@ export type IntakeInterviewCreatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -1279,28 +1125,6 @@ export type IntakeApplicationMemberCreatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -1340,7 +1164,7 @@ export type IntakeApplicationMemberCreatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -1527,28 +1351,6 @@ export type IntakeApplicationMemberUpdatedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -1588,7 +1390,7 @@ export type IntakeApplicationMemberUpdatedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -1598,7 +1400,7 @@ export type IntakeApplicationMemberUpdatedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1645,28 +1447,6 @@ export type IntakeApplicationMemberDeletedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -1706,7 +1486,7 @@ export type IntakeApplicationMemberDeletedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -1716,7 +1496,7 @@ export type IntakeApplicationMemberDeletedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1743,28 +1523,6 @@ export type IntakeApplicationSubmittedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -1804,7 +1562,7 @@ export type IntakeApplicationSubmittedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -1814,7 +1572,7 @@ export type IntakeApplicationSubmittedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1836,28 +1594,6 @@ export type IntakeApplicationClosedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -1897,7 +1633,7 @@ export type IntakeApplicationClosedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -1907,7 +1643,7 @@ export type IntakeApplicationClosedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1923,28 +1659,6 @@ export type IntakeApplicationWithdrawnEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -1984,7 +1698,7 @@ export type IntakeApplicationWithdrawnEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -1994,7 +1708,7 @@ export type IntakeApplicationWithdrawnEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2010,28 +1724,6 @@ export type IntakeApplicationReviewOverdueEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -2071,7 +1763,7 @@ export type IntakeApplicationReviewOverdueEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -2081,7 +1773,7 @@ export type IntakeApplicationReviewOverdueEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2097,28 +1789,6 @@ export type IntakeApplicationReviewReminderEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -2158,7 +1828,7 @@ export type IntakeApplicationReviewReminderEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -2168,7 +1838,7 @@ export type IntakeApplicationReviewReminderEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2207,28 +1877,6 @@ export type IntakeInterviewStartedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -2268,7 +1916,7 @@ export type IntakeInterviewStartedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -2278,7 +1926,7 @@ export type IntakeInterviewStartedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2294,28 +1942,6 @@ export type IntakeInterviewCompletedEvent = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -2355,7 +1981,7 @@ export type IntakeInterviewCompletedEvent = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -2365,7 +1991,7 @@ export type IntakeInterviewCompletedEvent = {
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2381,28 +2007,6 @@ export type IntakeApplicationCreatedEventWritable = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -2442,7 +2046,7 @@ export type IntakeApplicationCreatedEventWritable = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -2716,28 +2320,6 @@ export type IntakeIncomeVerificationCreatedEventWritable = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -2777,7 +2359,7 @@ export type IntakeIncomeVerificationCreatedEventWritable = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -2824,28 +2406,6 @@ export type IntakeApplicationIncomeCreatedEventWritable = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -2885,7 +2445,7 @@ export type IntakeApplicationIncomeCreatedEventWritable = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -2925,28 +2485,6 @@ export type IntakeInterviewCreatedEventWritable = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -2986,7 +2524,7 @@ export type IntakeInterviewCreatedEventWritable = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
@@ -3016,28 +2554,6 @@ export type IntakeApplicationMemberCreatedEventWritable = {
      */
     type: string;
     /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
-    /**
      * CloudEvents specification version.
      */
     specversion: '1.0';
@@ -3077,7 +2593,7 @@ export type IntakeApplicationMemberCreatedEventWritable = {
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;

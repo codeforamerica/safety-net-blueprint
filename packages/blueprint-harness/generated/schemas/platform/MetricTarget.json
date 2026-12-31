@@ -5,7 +5,7 @@
   "properties": {
     "stat": {
       "type": "string",
-      "description": "Statistic type (e.g., p50, ratio, trend)."
+      "description": "The statistic the target applies to, e.g. `p50`, `ratio` or `trend`."
     },
     "operator": {
       "type": "string",
@@ -16,11 +16,11 @@
         ">=",
         "=="
       ],
-      "description": "Comparison operator for evaluating the target."
+      "description": "How the statistic is compared with `amount`."
     },
     "amount": {
       "type": "number",
-      "description": "Machine-readable threshold value."
+      "description": "The threshold value, in `unit`."
     },
     "unit": {
       "type": "string",
@@ -31,11 +31,11 @@
         "percent",
         "count"
       ],
-      "description": "Unit for the amount field."
+      "description": "The unit of `amount`."
     },
     "label": {
       "type": "string",
-      "description": "Human-readable target label (e.g., \"4h\", \"10%\")."
+      "description": "A label for people, e.g. \"4h\" or \"10%\"."
     },
     "direction": {
       "type": "string",
@@ -43,7 +43,7 @@
         "up",
         "down"
       ],
-      "description": "Desired trend direction (for trend-type targets)."
+      "description": "The direction the metric should move, for trend targets."
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

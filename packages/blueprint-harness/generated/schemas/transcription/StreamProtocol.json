@@ -1,6 +1,6 @@
 {
   "type": "string",
-  "description": "How the software connects to the service.",
+  "description": "How the adapter connects to the service.",
   "enum": [
     "websocket",
     "webrtc"

@@ -1,4 +1,4 @@
-// packages/blueprint-harness/adapters/whisper-model.js
+// adapters/whisper-model.js
 var LIBRARY = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2";
 var MODEL = "onnx-community/whisper-tiny_timestamped";
 var WHISPER_RATE = 16e3;
@@ -27,7 +27,7 @@ function loadWhisper() {
   return loading;
 }
 
-// packages/blueprint-harness/adapters/whisper.js
+// adapters/whisper.js
 var SILENCE = 0.01;
 var PAUSE_MS = 700;
 var IN_PROGRESS_EVERY_MS = 1500;

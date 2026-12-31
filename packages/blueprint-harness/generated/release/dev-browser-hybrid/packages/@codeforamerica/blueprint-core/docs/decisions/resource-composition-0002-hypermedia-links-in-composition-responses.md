@@ -9,7 +9,7 @@ status: accepted
 
 Whether composition responses should include `_links` pointing to write paths for the underlying sub-resources — the first use of hypermedia links in the blueprint.
 
-Prior to the composition pattern, no API in the blueprint returned `_links`. Composition responses assemble data from multiple sub-resources, each with its own independent write endpoints. Without surfacing those endpoints in the response, consumers must know or hardcode write URLs — meaning the composition alone is not a sufficient interface contract for its consumers. A client needs to know where to submit edits for each assembled resource without that knowledge being hand-wired in.
+No other API in the blueprint returns `_links`. Composition responses assemble data from multiple sub-resources, each with its own independent write endpoints. Without surfacing those endpoints in the response, consumers must know or hardcode write URLs — meaning the composition alone is not a sufficient interface contract for its consumers. A client needs to know where to submit edits for each assembled resource without that knowledge being hand-wired in.
 
 ## Decision Drivers
 

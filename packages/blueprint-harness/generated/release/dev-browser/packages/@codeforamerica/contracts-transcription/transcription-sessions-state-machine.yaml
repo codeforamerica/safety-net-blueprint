@@ -10,15 +10,15 @@ machines:
       - id: connected
         description: Audio is going to the service and text is coming back.
       - id: disconnected
-        description: The connection dropped, and the adapter is trying again.
+        description: The connection dropped, and the adapter is reconnecting.
       - id: paused
         description: Off the record. The connection is closed, so no audio goes to the service.
       - id: stopping
-        description: Stop was asked for; the adapter sends the last audio and the last text is still coming.
+        description: Stop was called. The adapter is sending the last audio and waiting for the last text.
       - id: closed
-        description: Done, and the transcript is closed. It can't be started again.
+        description: Finished, and the transcript is closed. The session can't be started again.
       - id: failed
-        description: The adapter gave up connecting or reconnecting. The transcript stays open; a new session can carry on under it. This one can't be started again.
+        description: The adapter gave up connecting or reconnecting. The transcript stays open, and a new session can continue it. This session can't be started again.
     initialState: created
     guards:
       - id: transcriptOrStart
@@ -35,9 +35,9 @@ machines:
         condition: "!has(object.startedById) || (has(this.authid) && this.authid == object.startedById)"
     emits:
       - id: connecting
-        description: The session started or resumed; its adapter is getting a credential and opening the connection.
+        description: The session started or resumed; the adapter is getting a credential and opening the connection.
       - id: connected
-        description: The connection to the service is open. A stretch with nothing captured before it, after a reconnect or when carrying on a transcript, is its gap; the transcript records it.
+        description: The connection to the transcription service is open. If nothing was captured for a time before it, after a reconnect or when continuing a transcript, `gap` gives that time and the transcript stores it as a gap.
         schema:
           type: object
           required:
@@ -46,7 +46,7 @@ machines:
             transcriptId:
               type: string
               format: uuid
-              description: The session's transcript. The transcript refuses an event that names another.
+              description: The session's transcript. The transcript rejects an event that names a different one.
               x-relationship:
                 resource: Transcript
                 style: links-only
@@ -56,7 +56,7 @@ machines:
               required:
                 - startedAt
                 - endedAt
-              description: The stretch nothing was captured in, by the client's clock.
+              description: The time when nothing was captured, by the client's clock.
               properties:
                 startedAt:
                   type: string
@@ -65,7 +65,7 @@ machines:
                   type: string
                   format: date-time
       - id: disconnected
-        description: The connection dropped; it's trying again.
+        description: The connection dropped; the adapter is reconnecting.
         schema:
           type: object
           required:
@@ -83,7 +83,7 @@ machines:
               format: date-time
               description: When it dropped, by the client's clock.
       - id: failed
-        description: It gave up connecting or reconnecting. The transcript is still open.
+        description: The adapter gave up connecting or reconnecting. The transcript stays open.
         schema:
           type: object
           required:
@@ -98,9 +98,9 @@ machines:
                 style: links-only
             reason:
               type: string
-              description: Why, for people.
+              description: Why it failed, in words for people.
       - id: line_updated
-        description: A line in progress, to show. Not kept.
+        description: A line still in progress, for the app to show. Not stored.
         schema:
           type: object
           required:
@@ -119,7 +119,7 @@ machines:
             key:
               type: string
               maxLength: 255
-              description: The line's key, the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so the adapter makes it unique across reconnects, for example by putting the connection's number in front.
+              description: "The line's key: the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so make it unique across reconnects, for example by putting the connection's number in front."
             text:
               type: string
             speaker:
@@ -130,7 +130,7 @@ machines:
               format: date-time
               description: When it began, by the client's clock.
       - id: line_finished
-        description: A finished line. The transcript keeps it, once for its key, and its entry's created event names this event as its cause, in causationid, so a consumer can tell which entry a line became; one the transcript refuses, closed say, isn't kept.
+        description: A finished line. If the same line is sent more than once with the same `key`, the transcript saves it once, and the created event of the new entry names this event in `causationid`, so a consumer can tell which entry a line became. A line the transcript rejects, such as one for a closed transcript, isn't stored.
         schema:
           type: object
           required:
@@ -144,14 +144,14 @@ machines:
             transcriptId:
               type: string
               format: uuid
-              description: The session's transcript. The transcript refuses an event that names another.
+              description: The session's transcript. The transcript rejects an event that names a different one.
               x-relationship:
                 resource: Transcript
                 style: links-only
             key:
               type: string
               maxLength: 255
-              description: The line's key, as on its updates. The transcript keeps a line once for the session and its key, so one published again after a network error isn't added twice.
+              description: The line's key, as on its updates. The transcript stores a line once per session and key, so a line published again after a network error isn't added twice.
             startedAt:
               type: string
               format: date-time
@@ -175,9 +175,9 @@ machines:
               maximum: 1
             language:
               type: string
-              description: The line's language, as a BCP 47 tag the Language enum lists.
+              description: The line's language, as a BCP 47 tag from the Language enum.
       - id: ended
-        description: The session stopped the adapter, and it's done. The last line is published and the connection closed.
+        description: The adapter finished after stop. The last line is published and the connection is closed.
         schema:
           type: object
           required:
@@ -194,16 +194,16 @@ machines:
             at:
               type: string
               format: date-time
-              description: When the last text came in, by the client's clock; the transcript closes at it.
+              description: When the last text came in, by the client's clock. The transcript closes at this time.
       - id: paused
-        description: Off the record. The adapter closes the connection, so no audio goes to the service, whoever paused it — the app, or someone pausing the transcript.
+        description: The conversation went off the record. The adapter closes the connection so no audio goes to the service, whether the app paused the session or someone paused the transcript.
       - id: stopping
-        description: Stop was asked for. The adapter sends the end of the audio and publishes the last text, then ended.
+        description: Stop was called. The adapter sends the end of the audio, publishes the last text, then publishes `ended`.
       - id: closed
-        description: The session is done and the transcript closed, whoever closed it.
+        description: The session is finished and its transcript is closed, whoever closed it.
     actions:
       - id: start
-        description: Start streaming. A new transcript is started, unless the session names one to carry on.
+        description: Start streaming. Creates a new transcript, unless the session names an existing one to continue.
         transition:
           from: created
           to: connecting
@@ -279,7 +279,7 @@ machines:
               event: connecting
               type: transcription.session.connecting
       - id: pause
-        description: Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.
+        description: Take the conversation off the record. The transcript records a pause, and the adapter closes the connection.
         transition:
           from: connected
           to: paused
@@ -308,7 +308,7 @@ machines:
               event: paused
               type: transcription.session.paused
       - id: resume
-        description: Put the conversation back on the record, once everyone whose consent is required has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+        description: Put the conversation back on the record and restart streaming. Send `consentGiven` to confirm that everyone whose consent is required has agreed again. In a new session, still `created`, call resume instead of start to continue a paused transcript.
         transition:
           from:
             - created
@@ -365,7 +365,7 @@ machines:
               event: connecting
               type: transcription.session.connecting
       - id: stop
-        description: Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.
+        description: Finish. The adapter sends the end of the audio, publishes the last text, then publishes `ended`, which closes the transcript.
         transition:
           from:
             - connecting
@@ -389,7 +389,7 @@ machines:
               type: transcription.session.stopping
     "on":
       - type: transcription.session.connected
-        description: Follow the adapter connected.
+        description: When the adapter reports the connection is open, move to `connected`.
         transition:
           from:
             - connecting
@@ -399,7 +399,7 @@ machines:
           - conditions:
               - publishedByStarter
       - type: transcription.session.disconnected
-        description: Follow the adapter's connection dropping.
+        description: When the adapter reports the connection dropped, move to `disconnected`.
         transition:
           from: connected
           to: disconnected
@@ -407,7 +407,7 @@ machines:
           - conditions:
               - publishedByStarter
       - type: transcription.session.failed
-        description: Follow the adapter giving up.
+        description: When the adapter reports it gave up, move to `failed`.
         transition:
           from:
             - connecting
@@ -417,7 +417,7 @@ machines:
           - conditions:
               - publishedByStarter
       - type: transcription.session.ended
-        description: The last line is in; close the transcript.
+        description: When the adapter reports the last line is in, close the transcript and move to `closed`.
         transition:
           from: stopping
           to: closed
@@ -438,7 +438,7 @@ machines:
               event: closed
               type: transcription.session.closed
       - type: transcription.transcript.paused
-        description: Follow the transcript off the record.
+        description: When the transcript is paused, pause the adapter and move to `paused`.
         transition:
           from:
             - connecting
@@ -461,7 +461,7 @@ machines:
               event: paused
               type: transcription.session.paused
       - type: transcription.transcript.closed
-        description: Follow the transcript closed.
+        description: When the transcript is closed, stop the adapter and move to `closed`.
         transition:
           from:
             - connecting
@@ -527,4 +527,4 @@ $defs:
         description: When it happened, by the client's clock.
       consentGiven:
         const: true
-        description: Everyone whose consent is required has consented to recording again.
+        description: Must be `true`, confirming that everyone whose consent is required has agreed to recording again.

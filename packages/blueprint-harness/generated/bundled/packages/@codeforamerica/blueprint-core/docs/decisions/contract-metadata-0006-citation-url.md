@@ -24,7 +24,7 @@ regulation text.
 
 ## Considered Options
 
-- **(A)** Display string only (original approach) — simple; tooling must parse the string to link.
+- **(A)** Display string only — simple; tooling must parse the string to link.
 - **(B)** ✓ Add optional `citationUrl` alongside the `citation` display string — additive, zero
   breaking change, enables tooling to link directly to eCFR without parsing.
 - **(C)** Replace `citation` with a structured object `{ display, url }` — cleaner structurally

@@ -2,7 +2,7 @@ $schema: https://contracts.codeforamerica.org/core/schemas/state-machine-schema.
 procedures:
   - id: requestTimer
     description: |
-      Request a time-based callback from the scheduling service. Pass fireAfter (a duration) or fireAt (an absolute timestamp); add fireOffset to fire before fireAt, and calendarType: business to count business days only. Nothing here waits: the request is an event, and whatever provides scheduling answers it, in a deployment a scheduler, in a test a mock stub, which is what makes a 72-hour deadline testable in a second.
+      Request a callback event at a later time. Pass `fireAfter` (a duration) or `fireAt` (a timestamp); add `fireOffset` (a negative duration) to fire that long before `fireAt`, and `calendarType: business` to count business days only. The request is published as `platform.timer.requested` and nothing waits for it: in a deployment a scheduler handles it, and in a test the mock server can fire it right away.
     parameters:
       - timerId
       - callback
@@ -21,7 +21,7 @@ procedures:
         calendarType: $params.calendarType
         callback: $params.callback
   - id: cancelTimer
-    description: Cancel a pending timer by its id. Nothing happens if it has already fired or doesn't exist.
+    description: Cancel a pending timer by its `timerId`. Does nothing if it has already fired or doesn't exist.
     parameters:
       - timerId
     emit:

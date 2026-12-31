@@ -3,12 +3,12 @@ globalThis.BlueprintExplorer ??= {};
 globalThis.BlueprintExplorer.environments = [{"name":"dev-browser","notice":{"type":"warning","label":"Sandbox","html":"Fictional data only. Calls go to a mock in your browser, not a real server."}},{"name":"dev-browser-hybrid","notice":{"type":"warning","label":"Sandbox","html":"Fictional data only. Calls go to a mock in your browser, and signing in uses a stand-in."},"signIn":true},{"name":"dev-localhost","notice":{"type":"info","label":"This machine","html":"Calls go to a server on this machine at localhost:1080, such as the mock server (npm run mock:start)."}}];
 // The top bar that shows them (try-it/top-bar.js).
 (() => {
-  // packages/blueprint-explorer/src/try-it/environments.js
+  // ../blueprint-explorer/src/try-it/environments.js
   var environmentScope = (scope2, name) => `${scope2}#${encodeURIComponent(name)}`;
   var CHOSEN = "blueprint-mock-environment:";
   var SWITCHING = "blueprint-mock-switching:";
 
-  // packages/blueprint-explorer/src/try-it/signed-in.js
+  // ../blueprint-explorer/src/try-it/signed-in.js
   var keyFor = (scope2) => `blueprint-mock-sign-in:${scope2}`;
   var SIGNED_IN_EVENT = "blueprint-sign-in";
   function signedIn({ scope: scope2 }) {
@@ -29,7 +29,7 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser","notice":{"ty
     dispatchEvent(new Event(SIGNED_IN_EVENT));
   }
 
-  // packages/blueprint-explorer/src/try-it/top-bar.js
+  // ../blueprint-explorer/src/try-it/top-bar.js
   var root;
   var scope;
   var el = (tag, text = "", attributes = {}) => Object.assign(document.createElement(tag), text ? { textContent: text } : {}, attributes);
@@ -44,7 +44,6 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser","notice":{"ty
   }
   function picker(listed, chosen) {
     const select = el("select", "", { id: "environment-picker", title: "Where calls are sent. Each environment keeps its own records." });
-    select.setAttribute("aria-label", "Environment");
     for (const { name } of listed) select.append(new Option(name, name));
     select.value = chosen.name;
     select.onchange = () => {
@@ -55,7 +54,9 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser","notice":{"ty
       }
       location.reload();
     };
-    return select;
+    const label = el("label", "Environment ", { id: "environment-label" });
+    label.append(select);
+    return label;
   }
   var runtime = () => globalThis.BlueprintMock ? Promise.resolve() : new Promise((resolve, reject) => document.head.append(
     el("script", "", { src: new URL("mock/mock.js", root).href, onload: resolve, onerror: reject })
@@ -96,6 +97,7 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser","notice":{"ty
   var STYLE = `
   #environment-picker, #environment-sign-in button { font: 600 var(--text-xs) var(--font-sans); color: #fff; background: var(--color-primary);
     border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 2px 6px; cursor: pointer; }
+  #environment-label { display: inline-flex; align-items: center; gap: 6px; font: var(--text-xs) var(--font-sans); color: var(--color-secondary-light); }
   #environment-sign-in { display: inline-flex; align-items: center; gap: 8px; font: var(--text-xs) var(--font-sans); }
   #environment-sign-in .who { color: var(--color-secondary-light); }
   #environment-sign-in button:disabled { opacity: .5; cursor: default; }
@@ -114,7 +116,7 @@ globalThis.BlueprintExplorer.environments = [{"name":"dev-browser","notice":{"ty
     if (!chosen) return;
     const controls = document.querySelector(".page-controls");
     if (controls) {
-      for (const old of controls.querySelectorAll("#environment-picker, #environment-sign-in")) old.remove();
+      for (const old of controls.querySelectorAll("#environment-label, #environment-sign-in")) old.remove();
       if (chosen.signIn) controls.prepend(signIn(chosen, draw));
       if (listed.length > 1) controls.prepend(picker(listed, chosen));
     }

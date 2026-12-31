@@ -58,7 +58,7 @@ business logic or the user interface. See
 | Tracing a request and everything it causes, with W3C `traceparent` | [HTTP conventions](../conventions/http.md#tracing-a-request), [Events](inter-domain-communication.md#distributed-tracing) |
 | One record's events across domains | [Events](inter-domain-communication.md#cross-domain-correlation) |
 | Audit trail built from events | [Audit trail pattern](../patterns/audit-trail.md) |
-| A domain's metrics, such as how many items are waiting | Declared in its metrics contract and served by the platform ([Metric](../platform.md#metric)) |
+| A domain's metrics, such as how many items are waiting | Declared in its metrics contract and served by the platform ([Metric](../administer/configuring.md#add-a-metric)) |
 
 ### Configuration management
 

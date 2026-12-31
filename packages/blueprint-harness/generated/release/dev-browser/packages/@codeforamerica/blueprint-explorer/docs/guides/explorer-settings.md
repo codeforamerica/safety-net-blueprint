@@ -104,13 +104,13 @@ it has them. The second column is each one's name in a `hide` path.
 
 | Page | In `hide` | What it shows |
 |------|------|-------------|
-| **Overview** | `overview` | What the domain is, from the first paragraph of its doc, and a card for each of its other pages; then the domains it exchanges calls and events with; and, folded closed under Package details, what its package needs and adds and the files it's made from, which are for people packaging contracts. The home page has a card for each domain |
+| **Overview** | `overview` | What the domain is, from the first paragraph of its doc, and a card for each of its other pages; then the domains it exchanges calls and events with. The home page has a card for each domain |
 | **Guides** | `guides` | In a portal: the Arazzo scenarios that call its APIs, played a step at a time against the mock server running in the browser ([Scenarios](explorer-portal.md#scenarios)) |
 | **Resources** | `resources` | A page for each resource, as its operations' tags group them: its states, its calls, its fields and its events, each a line that opens to the rest. A call that runs a state machine action says what it does, and fields, states and actions show their annotations. Each registry a domain declares has a page too, listed with its resources: its entries and the fields that take their values from it. An adapter's API has no pages, since it's for whoever connects the outside service, not the API's callers. Each operation shows its code samples, a tab for each language. In a portal, they're filled in from the form beside them, and the call goes to the mock running in the page |
 | **Rules** | `rules` | Each ruleset's graph, then, laid out as a call is: its inputs and outputs, and beside them, under Try it, its inputs to edit, starting from an example (‹ and › step through them), the call that evaluates them through the generated TypeScript client, following them as they're edited, Evaluate, and the result. Picking an example works it out at once; after editing, Evaluate does. It's worked out in the page, with no request to the service |
 | **Data dictionary** | `data-dictionary` | Each field of the writable schemas: its name, type, policy citations and data classification. Export CSV downloads the fields shown as a spreadsheet. Each domain's fields, with their types, are also in `data-dictionaries/DOMAIN-field-inventory.yaml`, one line per field |
 | **Playground** | `playground` | In a portal: the demos the domain's package offers ([Playground](explorer-portal.md#playground)) |
-| **Docs** | `docs` | Its doc, named for it at the top of its package's docs (`transcription.md`, or the framework's `platform.md`), and the decision records numbered under its name (`decisions`) |
+| **Docs** | `docs` | Its doc, named for it at the top of its package's docs (`transcription.md`, or the framework's `platform.md`), then a fold for each of its folders: `use`, `administer`, `extend`, and the decision records numbered under its name (`decisions`). A domain in a package also has a Package details page, the last under `administer`: what a project sets to use the package, what it adds, and its files |
 
 Each domain also has a page of the events it sends, with each one's sender,
 what it carries, and who listens for it. It isn't in the menu; its resources'
@@ -130,7 +130,7 @@ domain's name, or `*` for every domain:
     - platform/resources/metrics     # one resource of a domain
     - intake/rules                   # one page of a domain
     - '*/playground'                 # a page in every domain
-    - '*/docs/decisions'             # every domain's decision records
+    - '*/docs/administer'            # one folder of every domain's docs
 ```
 
 Under `docs`, a path is a section of the Docs at the menu's end, or a doc in
@@ -159,9 +159,11 @@ a doc the site doesn't have goes to it in its package's repository.
 - **A page in every domain** isn't built at all. Hiding `*/overview` leaves the
   home page without cards, since they open the overviews. In a portal, hiding
   `*/guides` keeps the mock that Try it and the playground run on.
-- **`docs/decisions`** are a domain's decision records: why its contracts
-  were designed as they are. They're for people writing or changing them, so
-  a developer portal for the services' callers can leave them out.
+- **A folder of a domain's docs** is one of `docs/use`, `docs/administer`,
+  `docs/extend` or `docs/decisions` (see [Docs](../../../blueprint-core/docs/conventions/docs.md)).
+  A developer portal for the services' callers can show `use` and leave out
+  the rest: they're for the people who run the service, connect it to
+  another vendor, or change its contracts.
 
 A path the menu doesn't have, such as a domain or resource the set doesn't
 have, stops the build and lists what there is.
@@ -213,13 +215,11 @@ script: portal.js
 home:
   title: Orders Developer Portal  # "NAME Explorer" when omitted
   tagline: APIs for placing and tracking orders. **Try them in your browser.**
-  featured:                       # cards above the domains'
-    heading: Start here
-    links:
-      - label: Getting started
-        href: pages/getting-started.html
-      - label: Live demo
-        href: https://example.com/demo
+  links:                          # buttons on the home page's banner
+    - label: Getting started
+      href: pages/getting-started.html
+    - label: Live demo
+      href: https://example.com/demo
 ```
 
 - **`annotations`**: see [Annotations](#annotations).
@@ -234,19 +234,21 @@ blocks and tables included. Anything else, an HTML page or an image, is used
 as it is.
 
 The [menu](#the-menu) lists the pages it names, in its order. Link a page from
-`home.featured` too, to put it on the home page as a card.
+`home.links` too, to put it on the home page as a button.
 
 ### The home page
 
-- **`home.title`** is the home page's title. Without it, it's "*name*
+The home page opens with a banner in the site's primary color (see
+[The site's brand](#the-sites-brand)), then a card for each domain.
+
+- **`home.title`** is the banner's title. Without it, it's "*name*
   Explorer".
 - **`home.tagline`** is a sentence or two of Markdown under the title. Without
   one, it's "Reference and tools for the *name* contracts."
-- **`home.featured.links`** are cards at the top of the home page, above the
-  domains' cards, each with a `label` and an `href`: the site's own pages,
-  such as `pages/getting-started.html`, or anything else, such as a live
-  demo. `home.featured.heading` is their heading, such as Start here, and the
-  domains' cards are then headed Domains. There's none by default.
+- **`home.links`** are buttons on the banner, under the tagline, each with a
+  `label` and an `href`: the site's own pages, such as
+  `pages/getting-started.html`, or anything else, such as a live demo. The
+  first is the primary button. There are none by default.
 
 ## Annotations
 
@@ -289,7 +291,7 @@ shows a handler that forwards a call. A real service has to accept requests
 from the site's address (CORS).
 
 For an adapter to start from, which transcribes in the page, see
-[Where each part runs](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/docs/transcription.md#where-each-part-runs-routing)
+[Where each part runs](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/docs/administer/architecture.md#where-each-part-runs-routing)
 in the transcription package, `@codeforamerica/contracts-transcription`.
 An environment can route calls too, without a script: see
 [Routing](explorer-portal.md#routing).

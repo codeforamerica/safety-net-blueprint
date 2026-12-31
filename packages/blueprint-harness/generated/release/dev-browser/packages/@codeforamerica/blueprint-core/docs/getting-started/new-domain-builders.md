@@ -74,7 +74,7 @@ first. This writes:
 - `contracts/scenarios/tickets.arazzo.yaml`, a
   [scenario](../concepts/scenarios.md) that creates a ticket and reads it
   back. Scenarios are examples of the domain at work, and tests too.
-- `docs/tickets-architecture.md`, a page about the domain, with sections for
+- `docs/tickets.md`, a page about the domain, with sections for
   you to fill in.
 
 To add another resource to the domain, run

@@ -14,7 +14,7 @@
       }
     }
   ],
-  "description": "A stretch where nothing was captured, recorded once transcription works again or the transcript closes.",
+  "description": "A time when nothing was captured. Add it once transcription works again, or when the transcript closes.",
   "unevaluatedProperties": false,
   "required": [
     "kind",
@@ -47,7 +47,7 @@
         },
         {
           "const": "client",
-          "description": "The staff member's software stopped sending, such as when the tab closed."
+          "description": "The transcription software stopped sending, such as when its browser tab closed."
         },
         {
           "const": "unknown",

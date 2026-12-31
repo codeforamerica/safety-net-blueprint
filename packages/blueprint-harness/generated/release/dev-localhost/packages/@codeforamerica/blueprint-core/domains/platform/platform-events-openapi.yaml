@@ -5,28 +5,35 @@ info:
   x-domain: platform
   x-status: beta
   description: |
-    The centralized log of domain events across every domain, as CloudEvents
-    1.0 envelopes. Supports REST polling and a live stream, and keeps a
-    permanent audit history whether or not a message broker is in use.
+    Every event the system's services send, in one log, as CloudEvents 1.0
+    envelopes.
+    Read it by polling listEvents or with the live stream, streamEvents. It
+    keeps the history whether or not a message broker is in use.
 
-    Publishing records an event a domain producer emits. It is for systems
-    recording what happened, not for requests made on a person's behalf.
+    Use publishEvent to record an event a system emitted, not to make a
+    request on a person's behalf.
 servers:
   - url: http://localhost:1080/platform
 tags:
   - name: Events
-    description: Centralized event log across all domains.
+    description: |
+      An event is a record that something happened, such as an application
+      being submitted (`intake.application.submitted`) or a transcript line
+      being added. The event log keeps every event any domain sends, and
+      never changes one once it's written. Use it to see what happened to an
+      application, to react as things happen by keeping the stream open, such
+      as showing transcript lines as they arrive, or to record an event your
+      own service sent. Unlike a record's own API, which shows how the record
+      is now, the log shows the events behind it.
 paths:
   /events:
     get:
       summary: List events
       description: |
-        Queryable log of all domain events across the blueprint. Supports
-        REST polling as an integration pattern and provides permanent audit
-        history regardless of whether a message broker is in use.
-
-        Events are returned in ascending time order (oldest first) to support
-        cursor-based polling.
+        Returns events from every domain, oldest first, so you can poll for
+        new ones with `start` set to the time of the last event you read. Use
+        `sort=-time` for newest first. The log keeps the history,
+        whether or not a message broker is in use.
       operationId: listEvents
       tags:
         - Events
@@ -46,13 +53,13 @@ paths:
         - name: traceid
           in: query
           description: |
-            Filter by W3C Trace Context trace ID extracted from the `traceparent` attribute. All events sharing a trace ID were causally triggered by the same root action.
+            Return only events with this W3C Trace Context trace ID, from their `traceparent` attribute. Events that share a trace ID all followed from the same original action.
           schema:
             type: string
         - name: causationid
           in: query
           description: |
-            Filter by the `causationid` extension — the ID of the event that directly caused this one. Use it to find the response event(s) produced by a specific trigger (e.g., the `call.completed` fired for one `service_call.created` when several were emitted for the same subject).
+            Return only events whose `causationid` is this id: the events that event directly caused. Use it to find the response to one trigger, such as the `call.completed` for one `service_call.created` when several were emitted for the same subject.
           schema:
             type: string
             format: uuid
@@ -118,8 +125,8 @@ paths:
     post:
       summary: Publish an event
       description: |
-        Publish a CloudEvents 1.0 envelope to the event log. Used by domain
-        producers to record state transitions and significant data mutations.
+        Add a CloudEvents 1.0 envelope to the event log. Domain producers
+        use it to record state changes and significant data changes.
       operationId: publishEvent
       tags:
         - Events
@@ -129,6 +136,16 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/Event"
+            example:
+              specversion: "1.0"
+              id: 3f1c2a9e-8b7d-4e6f-9a1b-2c3d4e5f6a7b
+              type: tickets.ticket.escalated
+              source: /tickets
+              subject: 7d9e1f2a-3b4c-4d5e-8f6a-7b8c9d0e1f2a
+              time: "2026-01-15T14:00:00Z"
+              datacontenttype: application/json
+              data:
+                reason: No reply within a day.
       responses:
         "201":
           description: Event published successfully.
@@ -165,28 +182,26 @@ paths:
     get:
       summary: Stream domain events (SSE)
       description: |
-        Real-time stream of domain events delivered as Server-Sent Events (SSE).
+        A live stream of domain events, as Server-Sent Events (SSE). Connect
+        with `Accept: text/event-stream`. Each event is one SSE message: an
+        `id:` line with the event's `id`, and a `data:` line with the
+        JSON-encoded `Event`. The filters are the same as listEvents'.
 
-        Connect with `Accept: text/event-stream`. Each event is one SSE
-        message: an `id:` line with the event's `id`, and a `data:` line with
-        the JSON-encoded `Event`.
+        To resume after a dropped connection, reconnect with the last `id`
+        you received in the `Last-Event-ID` header, as a browser's
+        `EventSource` does automatically. The stream first sends every
+        matching event after that one, in order, then continues live. If the
+        log no longer has that event, the response is `410 Gone`, so you
+        never miss events without knowing: reload what you need and reconnect
+        without `Last-Event-ID`.
 
-        To pick up after a dropped connection, reconnect with the last `id`
-        received in `Last-Event-ID`, as a browser's `EventSource` does on its
-        own: the stream first sends every matching event after that one, in
-        the order they happened, then carries on live. An `id` the log no
-        longer has is answered `410 Gone`, so a reader never quietly misses
-        events; it reads what it needs afresh and connects again without one.
+        A server that can't hold a connection open, such as one behind an API
+        gateway that ends requests early, may not offer the stream and
+        returns `501`. Poll listEvents instead, with the same filters and
+        `start`; every server supports it.
 
-        The filters are the ones listing events takes.
-
-        A server that can't hold a connection open — behind an API gateway
-        that ends requests early, say — may leave the stream out and answer
-        `501`. Readers then poll listing events, with the same filters and
-        `start`, which every server serves.
-
-        The stream stays open until the client disconnects. A `: heartbeat` comment
-        is sent every 30 seconds to prevent proxy timeouts.
+        The stream stays open until the client disconnects. A `: heartbeat`
+        comment is sent every 30 seconds so proxies don't time out.
       operationId: streamEvents
       tags:
         - Events
@@ -207,13 +222,13 @@ paths:
               schema:
                 $ref: "#/components/schemas/Event"
         "410":
-          description: The log no longer has the event `Last-Event-ID` names, so the events after it can't be sent.
+          description: The log no longer has the event named in `Last-Event-ID`, so the events after it can't be sent. Reconnect without it.
           content:
             application/json:
               schema:
                 $ref: ../../components/responses.yaml#/Error
         "501":
-          description: This server doesn't stream events; poll listing events instead.
+          description: This server doesn't stream events; poll listEvents instead.
           content:
             application/json:
               schema:
@@ -230,7 +245,7 @@ paths:
           source: |-
             import { platform } from 'PATH_TO_CLIENT';
 
-            const response = await platform.streamEvents({
+            const { stream } = await platform.streamEvents({
               query: {
                 type: '{{$request.query.type}}',
                 source: '{{$request.query.source}}',
@@ -240,6 +255,9 @@ paths:
                 'Last-Event-ID': '{{$request.header.Last-Event-ID}}',
               },
             });
+            for await (const event of stream) {
+              console.log(event); // each event, as it arrives
+            }
   /events/{eventId}:
     parameters:
       - name: eventId
@@ -284,14 +302,14 @@ components:
       name: type
       in: query
       description: |
-        Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `tickets.*`).
+        Return only events of this CloudEvents type. End it with `*` to match a prefix, e.g. `tickets.*`.
       schema:
         type: string
       example: tickets.ticket.opened
     SourceFilter:
       name: source
       in: query
-      description: Filter by CloudEvents source (the domain that produced the event, e.g., `/tickets`, `/orders`).
+      description: Return only events from this CloudEvents source, the domain that produced them, e.g. `/tickets`.
       schema:
         type: string
       example: /tickets
@@ -299,7 +317,7 @@ components:
       name: subject
       in: query
       description: |
-        Filter by CloudEvents subject — the id of the record the event is about. This returns what happened to that record, in every domain whose events name it.
+        Return only events whose CloudEvents subject is this id: the record the event is about. Shows what happened to that record in every domain whose events name it.
       schema:
         type: string
         format: uuid

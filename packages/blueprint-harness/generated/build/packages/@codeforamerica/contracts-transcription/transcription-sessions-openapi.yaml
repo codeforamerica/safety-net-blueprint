@@ -6,20 +6,23 @@ info:
   x-api: sessions
   x-status: alpha
   description: |
-    The transcription software's connection to its transcription service,
-    for one conversation in one app.
+    Track an app's connection to a transcription service for one
+    conversation. Create a session, then call its start, pause, resume and
+    stop actions to control streaming. Finished lines are saved in the
+    session's transcript.
 servers:
   - url: ${TRANSCRIPTION_URL}
 tags:
   - name: Transcription sessions
-    description: The transcription software's connection to its transcription service.
+    description: An app's connection to a transcription service for one conversation.
 paths:
   /sessions:
     get:
       summary: List transcription sessions
       description: |
-        Retrieve a paginated list of sessions. Filter by `status` to find the
-        ones still running, or by `transcriptId` to find a transcript's.
+        Returns a paginated list of sessions. Filter by `status` to find the
+        ones still running, or by `transcriptId` to find a transcript's
+        sessions.
       operationId: listSessions
       tags:
         - Transcription sessions
@@ -67,12 +70,12 @@ paths:
     post:
       summary: Start a transcription session
       description: |
-        Start keeping track of the software's connection, for a transcript.
-        Name an existing transcript with `transcriptId` to carry on after a
-        session failed; otherwise give what a new transcript is started with
-        — `profileId`, `client` and `startedAt`, and `model` unless the
-        profile's service is `none` — and it's started when the session
-        starts. The session begins in `created`.
+        Create a session for a transcript. It begins in `created`; call its
+        start action to begin streaming. To continue an existing transcript,
+        such as after a session failed, give its `transcriptId`. To begin a
+        new transcript, give `profileId`, `client`, `startedAt` and
+        `consentGiven`, plus `model` unless the profile's service is `none`;
+        the transcript is created when the session starts.
       operationId: createSession
       tags:
         - Transcription sessions
@@ -90,7 +93,7 @@ paths:
               consentGiven: true
       responses:
         "201":
-          description: Session started.
+          description: Session created.
           headers:
             Location:
               description: URL of the new session.
@@ -106,8 +109,8 @@ paths:
         "409":
           $ref: ../blueprint-core/components/responses.yaml#/Conflict
           description: |
-            The session is refused: it names a transcript that doesn't exist,
-            or gives neither a transcript nor what to start one with.
+            The request names a transcript that doesn't exist, or gives
+            neither a `transcriptId` nor the fields to start a new transcript.
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
@@ -130,13 +133,13 @@ paths:
       - $ref: "#/components/parameters/SessionIdParam"
     get:
       summary: Get a transcription session
-      description: Retrieve a session by identifier.
+      description: Returns a session by its id.
       operationId: getSession
       tags:
         - Transcription sessions
       responses:
         "200":
-          description: Session retrieved successfully.
+          description: The session.
           content:
             application/json:
               schema:
@@ -163,7 +166,7 @@ paths:
     post:
       summary: Start
       description: |-
-        Start streaming. A new transcript is started, unless the session names one to carry on.
+        Start streaming. Creates a new transcript, unless the session names an existing one to continue.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
       operationId: startSession
@@ -215,7 +218,7 @@ paths:
     post:
       summary: Pause
       description: |-
-        Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.
+        Take the conversation off the record. The transcript records a pause, and the adapter closes the connection.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
       operationId: pauseSession
@@ -277,7 +280,7 @@ paths:
     post:
       summary: Resume
       description: |-
-        Put the conversation back on the record, once everyone whose consent is required has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+        Put the conversation back on the record and restart streaming. Send `consentGiven` to confirm that everyone whose consent is required has agreed again. In a new session, still `created`, call resume instead of start to continue a paused transcript.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
       operationId: resumeSession
@@ -339,7 +342,7 @@ paths:
     post:
       summary: Stop
       description: |-
-        Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.
+        Finish. The adapter sends the end of the audio, publishes the last text, then publishes `ended`, which closes the transcript.
 
         It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
       operationId: stopSession
@@ -410,23 +413,23 @@ components:
     SessionWritable:
       type: object
       description: |
-        Which transcript the session writes to: `transcriptId` for an existing
-        one, or what to start a new one with, which the session passes to
-        `createTranscript` when it starts.
+        Which transcript the session writes to: give `transcriptId` for an
+        existing one, or the fields to start a new one, which the session
+        passes to `createTranscript` when it starts.
       properties:
         transcriptId:
           type: string
           format: uuid
           description: |
-            The transcript the session writes to. Given to carry on a
-            transcript, after a session failed or in a reopened tab; otherwise
-            set when the session starts a new one. To carry on after a reload,
-            the page keeps this id, in sessionStorage for example, and reads
-            the transcript with getTranscript: one still recording or paused
-            can be carried on. A tab opened again has no id kept, and finds
-            the transcript with listTranscripts, by its subject and status:
-            `q=subjectId:{id} status:recording,paused`. A transcript with no
-            subject can't be found that way.
+            The transcript the session writes to. Give it to continue an
+            existing transcript, such as after a session failed or the page
+            reloaded; otherwise it's set when the session starts a new one.
+
+            To continue after the page reloads, keep this id and check with
+            getTranscript that the transcript is still `recording` or `paused`.
+            Without a saved id, find it with listTranscripts,
+            `q=subjectId:{id} status:recording,paused`; a transcript with no
+            subject can't be found this way.
           x-relationship:
             resource: Transcript
             style: links-only
@@ -439,7 +442,7 @@ components:
             style: links-only
         model:
           type: string
-          description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+          description: The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
           example: scribe_v2
         client:
           type: string
@@ -452,7 +455,7 @@ components:
           description: When the conversation began, by the client's clock, for a new transcript.
         consentGiven:
           const: true
-          description: Everyone whose consent is required has consented to recording, for a new transcript; the session passes it to createTranscript.
+          description: Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
         subjectType:
           $ref: ./transcription-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectType
         subjectId:
@@ -500,7 +503,7 @@ components:
           type: boolean
           description: Whether more sessions are available beyond this page.
     Session:
-      description: A transcription session, including server-managed fields.
+      description: A transcription session, with its server-set fields.
       unevaluatedProperties: false
       required:
         - id
@@ -515,11 +518,11 @@ components:
               type: string
               format: uuid
               readOnly: true
-              description: Unique identifier, given when the record was created or else generated by the server.
+              description: The session's id, given in the create request or generated by the server.
             status:
               type: string
               readOnly: true
-              description: Where the connection is; see the session's state machine.
+              description: Where the connection stands. Changes only through the session's actions and the adapter's events.
               enum:
                 - created
                 - connecting
@@ -536,16 +539,16 @@ components:
               type: string
               readOnly: true
               description: |
-                The id of the caller who last started or resumed the session,
-                set by start and resume. Its adapter runs for that caller, so
-                the session and the transcript accept the adapter's events
-                only when that caller published them (their `authid`).
-                Absent when the session was started with no caller identified.
+                The id of the caller who last started or resumed the session.
+                The adapter runs as this caller, so the session and transcript
+                accept the adapter's events only when this caller published
+                them (the event's `authid`). Omitted when the session was
+                started without an identified caller.
             createdAt:
               type: string
               format: date-time
               readOnly: true
-              description: When the session was started.
+              description: When the session was created.
             updatedAt:
               type: string
               format: date-time
@@ -558,10 +561,10 @@ components:
         - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
         - type: object
           description: |
-            Payload to start a session: `transcriptId`, or `profileId`,
+            Body to create a session: `transcriptId`, or `profileId`,
             `client`, `startedAt` and `consentGiven` for a new transcript. The
-            server sets status, createdAt and updatedAt, and the id unless the
-            caller gives one.
+            server sets `status`, `createdAt` and `updatedAt`, and the `id`
+            unless you give one.
     AtRequest:
       title: AtRequest
       type: object
@@ -592,4 +595,4 @@ components:
           description: When it happened, by the client's clock.
         consentGiven:
           const: true
-          description: Everyone whose consent is required has consented to recording again.
+          description: Must be `true`, confirming that everyone whose consent is required has agreed to recording again.

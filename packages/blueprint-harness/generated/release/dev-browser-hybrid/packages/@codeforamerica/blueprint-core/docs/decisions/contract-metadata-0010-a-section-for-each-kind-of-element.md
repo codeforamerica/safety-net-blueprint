@@ -10,7 +10,7 @@ status: accepted
 Which sections an annotation file has, and what keys each takes.
 [Decision 2](contract-metadata-0002-annotation-file-sections.md) chose three,
 `schema`, `operations` and `events`, with `operations` keyed by a state machine
-action's id or by an OpenAPI `operationId`. Contracts then needed annotations
+action's id or by an OpenAPI `operationId`. Contracts also need annotations
 on ruleset facts, on a state machine's states, and on registry entries and enum
 values, so an app could show a label for each from the contracts.
 

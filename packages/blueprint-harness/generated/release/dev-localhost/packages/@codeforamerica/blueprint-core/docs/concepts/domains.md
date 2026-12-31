@@ -42,7 +42,7 @@ Each domain has its own contracts. The main kinds are:
 A domain can have others, such as [compositions](resource-composition.md),
 which assemble several of its
 [resources](../conventions/resources.md) into one, and
-[registries](../platform.md#registry-entry): lists of named entries
+[registries](../administer/configuring.md#add-a-registry): lists of named entries
 that other contracts cite. A package can add a kind of its own, a
 [contract type](../guides/contract-types.md).
 

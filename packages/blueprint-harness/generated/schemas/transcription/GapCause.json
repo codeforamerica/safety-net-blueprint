@@ -12,7 +12,7 @@
     },
     {
       "const": "client",
-      "description": "The staff member's software stopped sending, such as when the tab closed."
+      "description": "The transcription software stopped sending, such as when its browser tab closed."
     },
     {
       "const": "unknown",

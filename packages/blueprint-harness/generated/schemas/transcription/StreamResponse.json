@@ -1,9 +1,9 @@
 {
-  "description": "The request's metadata, echoed back.",
+  "description": "The request's `metadata`, returned unchanged.",
   "allOf": [
     {
       "type": "object",
-      "description": "Base schema for all adapter response payloads. Requires the metadata field to be echoed back unchanged from the request so the blueprint can correlate the response to internal records.\n",
+      "description": "The base of every adapter response. It must include the request's `metadata`, unchanged, so the server can match the response to its records.\n",
       "required": [
         "metadata"
       ],
@@ -11,7 +11,7 @@
         "metadata": {
           "type": "object",
           "additionalProperties": true,
-          "description": "Echoed back unchanged from the request. The blueprint uses this to map the response to its internal records without exposing resource identities to the adapter.\n"
+          "description": "The request's `metadata`, returned unchanged. The blueprint uses it to match the response to its records without giving the adapter their ids.\n"
         }
       },
       "additionalProperties": true

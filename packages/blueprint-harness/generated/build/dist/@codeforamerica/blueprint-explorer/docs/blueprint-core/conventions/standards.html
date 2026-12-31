@@ -119,13 +119,22 @@
   .prose pre code { background: none; padding: 0; }
   .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
   .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
   .prose img { max-width: 100%; }
   .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
 
   </style>
 </head>
 <body>
-  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
@@ -247,18 +256,18 @@ nothing. An operation may carry members the RFC doesn&#39;t define, such as
 evidence; the RFC says they&#39;re ignored.</li>
 <li><code>details</code>: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/compositions-schema.yaml">compositions-schema.yaml</a> (<code>CompositionEditable</code>), <a href="../patterns/composition.html#editable">Editable composition</a></li>
 </ul>
-<h3 id="odata-referential-actions">OData referential actions</h3>
+<h3 id="sql-referential-actions-on-delete">SQL referential actions (ON DELETE)</h3>
 <ul>
-<li><code>version</code>: OData 4.01 CSDL, section 8.6 (OnDelete)</li>
-<li><code>url</code>: <a href="https://docs.oasis-open.org/odata/odata-csdl-xml/v4.01/odata-csdl-xml-v4.01.html">https://docs.oasis-open.org/odata/odata-csdl-xml/v4.01/odata-csdl-xml-v4.01.html</a></li>
+<li><code>version</code>: ISO/IEC 9075 (SQL), referential actions</li>
+<li><code>url</code>: <a href="https://www.postgresql.org/docs/current/ddl-constraints.html#DDL-CONSTRAINTS-FK">PostgreSQL, Foreign Keys</a></li>
 <li><code>use</code>: Use x-relationship&#39;s onDelete to say what deleting the named record does
-to the record holding the field, with OData&#39;s names. cascade deletes it
-too. Leaving onDelete out is OData&#39;s None: the delete is refused while any
-record names it. SQL&#39;s ON DELETE actions are the origin; OData is the API
-description standard that declares them.</li>
-<li><code>exception</code>: Only cascade is declared; SetNull and SetDefault aren&#39;t, until a contract
-needs them. OData leaves the action unspecified when OnDelete is absent;
-here, absent means None, so a contract always says what a delete does.</li>
+to the record holding the field, with SQL&#39;s names. cascade deletes it
+too. Leaving onDelete out is SQL&#39;s RESTRICT: the delete is refused while
+any record names it.</li>
+<li><code>exception</code>: Only cascade is declared; SET NULL and SET DEFAULT aren&#39;t, until a
+contract needs them. SQL&#39;s default is NO ACTION, which differs from
+RESTRICT only in when the check runs; here there&#39;s one check, at the
+delete, so absent means RESTRICT.</li>
 <li><code>details</code>: <a href="extensions.html#x-relationship">x-relationship</a></li>
 </ul>
 <h3 id="uuid">UUID</h3>
@@ -316,12 +325,25 @@ taken as a name; here a resource&#39;s, in snake_case.</li>
 <li><code>use</code>: A create may carry the id the caller chose; without one the server sets
 it, and an id another record has is refused with 409.</li>
 </ul>
-<h3 id="domain-driven-design-aggregates">Domain-driven design aggregates</h3>
+<h3 id="domain-driven-design">Domain-driven design</h3>
 <ul>
-<li><code>url</code>: <a href="https://martinfowler.com/bliki/DDD_Aggregate.html">https://martinfowler.com/bliki/DDD_Aggregate.html</a></li>
-<li><code>use</code>: An editable composition is an aggregate: a root record and the records
-changed with it, as one unit, all or nothing. Use the term when you
-describe what an editable composition holds.</li>
+<li><code>url</code>: <a href="https://www.domainlanguage.com/wp-content/uploads/2016/05/DDD_Reference_2015-03.pdf">Domain-Driven Design Reference</a> (Evans), <a href="https://martinfowler.com/bliki/DDD_Aggregate.html">DDD_Aggregate</a> (Fowler), <a href="https://contextmapper.org/docs/context-map/">Context Mapper</a></li>
+<li><code>use</code>:<ul>
+<li>A domain is a bounded context: a part of the system whose words each
+have one meaning inside it.</li>
+<li>Name how two contexts relate in DDD&#39;s context-mapping terms, as
+Context Mapper writes them. A context that uses another&#39;s API, events,
+records or registries as they&#39;re published is <em>conformist</em>, downstream
+of the other. One that translates them into its own words does so
+through an <em>anticorruption layer</em>. Contexts that use definitions no
+context owns share a <em>kernel</em>. The Explorer&#39;s context map works these
+out from the contracts.</li>
+<li>An editable composition is an <em>aggregate</em>: a root record and the
+records changed with it, as one unit, all or nothing. Use the term when
+you describe what an editable composition holds.</li>
+</ul>
+</li>
+<li><code>details</code>: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/docs/target-architecture.md">Target architecture</a>, principles 1 to 4</li>
 </ul>
 <h3 id="transactional-outbox">Transactional outbox</h3>
 <ul>

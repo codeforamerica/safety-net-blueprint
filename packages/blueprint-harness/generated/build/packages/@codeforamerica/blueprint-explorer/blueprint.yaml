@@ -91,35 +91,25 @@ settingsSchema:
           description: What the site is, a sentence or two of Markdown, shown under its title on the home page. Defaults to "Reference and tools for the <name> contracts."
           type: string
           minLength: 1
-        featured:
-          description: "Cards at the top of the home page, above the domains': the site's own pages, or anything else, such as a live demo."
-          type: object
-          required:
-            - links
-          additionalProperties: false
-          properties:
-            heading:
-              description: A label before the links (e.g. Start here). None by default.
-              type: string
-              minLength: 1
-            links:
-              type: array
-              minItems: 1
-              items:
-                type: object
-                required:
-                  - label
-                  - href
-                additionalProperties: false
-                properties:
-                  label:
-                    type: string
-                    minLength: 1
-                  href:
-                    type: string
-                    minLength: 1
+        links:
+          description: Buttons on the home page's banner, under the tagline. The first is the primary button. Each links to one of the site's own pages (e.g. pages/getting-started.html) or anywhere else, such as a live demo. None by default.
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+              - label
+              - href
+            additionalProperties: false
+            properties:
+              label:
+                type: string
+                minLength: 1
+              href:
+                type: string
+                minLength: 1
     pages:
-      description: A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each Markdown page is rendered in the Explorer's layout as an HTML page of the same name, titled by its first heading; anything else is copied as it is. Link a page from home.featured (e.g. pages/getting-started.html).
+      description: A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each Markdown page is rendered in the Explorer's layout as an HTML page of the same name, titled by its first heading; anything else is copied as it is. Link a page from home.links (e.g. pages/getting-started.html).
       type: string
       pattern: ^(?!/)(?!.*\.\.)[^/]+(/[^/]+)*/?$
     script:
@@ -166,7 +156,7 @@ settingsSchema:
                   - domains
                   - docs
               hide:
-                description: "What to leave out of what it builds, each by its place in the menu, from inside this item: its items' names in lower case, words joined by dashes, as a path. Under domains, a domain (platform), one of its pages (platform/rules), or what's in one (platform/resources/metrics, platform/docs/decisions); * for every domain (*/rules). Under docs, a section (conventions) or a doc in one (guides/explorer-settings). What's hidden isn't in the site, and links to it are plain text. A path the menu doesn't have fails the build."
+                description: "What to leave out of what it builds, each by its place in the menu, from inside this item: its items' names in lower case, words joined by dashes, as a path. Under domains, a domain (platform), one of its pages (platform/rules), or what's in one (platform/resources/metrics, platform/docs/administer); * for every domain (*/rules). Under docs, a section (conventions) or a doc in one (guides/explorer-settings). What's hidden isn't in the site, and links to it are plain text. A path the menu doesn't have fails the build."
                 type: array
                 minItems: 1
                 uniqueItems: true

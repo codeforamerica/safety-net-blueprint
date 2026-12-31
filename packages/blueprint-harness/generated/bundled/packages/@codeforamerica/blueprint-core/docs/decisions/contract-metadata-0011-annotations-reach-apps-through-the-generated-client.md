@@ -10,8 +10,8 @@ status: accepted
 How an app reads a domain's annotations at runtime.
 [Decision 4](contract-metadata-0004-annotation-endpoint-placement.md) chose
 where an annotations endpoint would go: in the domain's API, at
-`/intake/annotations`, not the platform's. No endpoint was built. The generated
-TypeScript clients came to carry each domain's annotations instead.
+`/intake/annotations`, not the platform's. The alternative is no endpoint, with
+the generated TypeScript clients carrying each domain's annotations.
 
 ## Decision Drivers
 
