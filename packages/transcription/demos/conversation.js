@@ -75,12 +75,12 @@ export const NOTICES = {
   ],
   typed: [
     {
-      what: 'A typed message already knows who said it',
-      when: 'Each message is kept as sent, with its sender, at once. There\'s no service working out the words or the speaker.',
+      what: 'A typed message is saved as sent, with who sent it',
+      when: 'At once, as it\'s sent. There\'s no service working out the words or the speaker.',
       how: 'Send a message from each side and compare it with a spoken line.',
     },
     {
-      what: 'Off the record, nothing is kept',
+      what: 'Off the record, nothing is saved',
       when: 'From Pause until Resume. A message sent in between is refused, and the transcript marks the stretch.',
       how: 'Pause, send a message, then Resume.',
     },

@@ -186,7 +186,7 @@ function emitField(schema, path, entries, visited) {
     } else if (hasProps(items)) {
       // Array of objects — recurse with [] suffix; always emit header
       const listTypeName = items.title ?? items['x-schema-name'];
-      entries.set(`${path}[]`, listTypeName ? { type: `list(${listTypeName})` } : { type: 'list' });
+      entries.set(`${path}[]`, { type: listTypeName ? `list(${listTypeName})` : 'list', ...(schema.description ? { description: schema.description } : {}) });
       if (!visited.has(items)) walkSchema(items, `${path}[]`, entries, visited);
     } else {
       // Array of scalars
@@ -211,7 +211,7 @@ function emitField(schema, path, entries, visited) {
   if (hasProps(schema)) {
     // Nested object — always emit type header, then recurse
     const typeName = schema['x-schema-name'] ?? schema.title;
-    entries.set(path, typeName ? { type: typeName } : { type: 'object' });
+    entries.set(path, { type: typeName ?? 'object', ...(schema.description ? { description: schema.description } : {}) });
     if (!visited.has(schema)) walkSchema(schema, path, entries, visited);
     return;
   }
@@ -505,7 +505,10 @@ async function processSpec(specPath, outputPath, ctx = {}) {
       walkSchema(schemas[info.schemaName], prefix, rawEntries, new WeakSet());
       const hoisted = hoistIds(rawEntries);
       const entries = new Map();
-      if (info.isCollection) entries.set(prefix, { type: `list(${info.schemaName})` });
+      if (info.isCollection) {
+        const about = schemas[info.schemaName].description;
+        entries.set(prefix, { type: `list(${info.schemaName})`, ...(about ? { description: about } : {}) });
+      }
       for (const [k, v] of hoisted) entries.set(k, v);
       if (entries.size > 0) sections.push({ title: info.schemaName, entries });
     }

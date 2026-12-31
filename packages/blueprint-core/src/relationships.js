@@ -38,6 +38,10 @@ import { isReservedResource } from './contract-types.js';
 import { schemaIndexOf } from './indexes.js';
 import { relativeFile } from './ref-lookup.js';
 
+
+/** What a record's links are, on every schema the build gives them. */
+const LINKS_DESCRIPTION = 'Links to the records this one refers to.';
+
 /** The context a document belongs to: its `info.x-domain`. */
 const contextOf = (spec) => spec?.info?.['x-domain'] ?? null;
 
@@ -409,11 +413,12 @@ function applyLinksOnly(schema, fields) {
   // Add or merge into existing links property
   if (propertiesObj.links) {
     Object.assign(propertiesObj.links.properties || {}, linkProperties);
+    propertiesObj.links.description ??= LINKS_DESCRIPTION;
   } else {
     propertiesObj.links = {
       type: 'object',
       readOnly: true,
-      description: 'Related resource links.',
+      description: LINKS_DESCRIPTION,
       properties: linkProperties
     };
   }
