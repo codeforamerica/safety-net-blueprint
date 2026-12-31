@@ -312,11 +312,14 @@ function docsIndex(docs, config, packages = packagesWithDocs(docs)) {
   const all = sectionsOf(packages, docs, read);
   // A domain in a package has a page of the package's details, the last of its
   // Administer docs: what a project sets to use it, what it adds and its files.
+  // A package with several domains has one, which each of them links to.
+  const detailsPages = new Set();
   for (const item of all.flatMap((found) => found.pages).filter((each) => each.domain)) {
     if (!packageDetails({ docs, config, domain: item.domain })) continue;
     const slug = item.page.split('/')[0];
     const page = `${slug}/${DETAILS_PAGE}`;
-    if (read.has(page)) throw new Error(`${page} is the page the Explorer writes for ${item.label}'s package details; rename the doc.`);
+    if (read.has(page) && !detailsPages.has(page)) throw new Error(`${page} is the page the Explorer writes for ${item.label}'s package details; rename the doc.`);
+    detailsPages.add(page);
     read.set(page, { pkg: packages.find((pkg) => pkg.slug === slug), file: DETAILS_PAGE, title: 'Package details', markdown: '',
       meta: { description: 'What a project sets to use this package, what the package adds, and its files.' } });
     (item.children ??= []).push({ page, label: 'Package details', folder: 'administer', details: true });
@@ -516,8 +519,10 @@ export function build({ contentDir, docs, config }) {
       }));
     }
   }
+  const written = new Set();
   for (const item of domainDocs) {
-    for (const child of (item.children ?? []).filter((each) => each.details)) {
+    for (const child of (item.children ?? []).filter((each) => each.details && !written.has(each.page))) {
+      written.add(child.page);
       const root = '../'.repeat(child.page.split('/').length - 1);
       mkdirSync(dirname(join(outDir, child.page)), { recursive: true });
       writeFileSync(join(outDir, child.page), page({

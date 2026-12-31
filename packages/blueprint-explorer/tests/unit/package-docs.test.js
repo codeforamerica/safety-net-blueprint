@@ -113,6 +113,29 @@ describe('the Docs section', () => {
   });
 });
 
+describe('a package with several domains', () => {
+  it('has one Package details page, which each domain links to', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'package-docs-domains-'));
+    try {
+      const desk = join(dir, 'desk');
+      write(join(desk, 'docs', 'tickets.md'), '# Tickets\n');
+      write(join(desk, 'docs', 'queues.md'), '# Queues\n');
+      const docs = [
+        { type: 'package', package: '@example/desk', path: join(desk, 'blueprint.yaml'), relativePath: 'packages/@example/desk/blueprint.yaml' },
+        { type: 'openapi', package: '@example/desk', domain: 'tickets', path: join(desk, 'tickets-openapi.yaml'), relativePath: 'packages/@example/desk/tickets-openapi.yaml' },
+        { type: 'openapi', package: '@example/desk', domain: 'queues', path: join(desk, 'queues-openapi.yaml'), relativePath: 'packages/@example/desk/queues-openapi.yaml' },
+      ];
+      build({ contentDir: join(dir, 'site'), docs, config: { name: 'Example' } });
+      const domains = JSON.parse(readFileSync(join(dir, 'site', 'docs', 'domains.json'), 'utf8'));
+      assert.ok(domains.tickets.pages.includes('desk/administer/package-details.html'));
+      assert.ok(domains.queues.pages.includes('desk/administer/package-details.html'));
+      assert.ok(existsSync(join(dir, 'site', 'docs', 'desk', 'administer', 'package-details.html')));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("a link to an API contract", () => {
   let dir;
   let tickets;
