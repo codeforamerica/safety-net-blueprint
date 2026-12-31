@@ -66,7 +66,7 @@ describe('domain', () => {
     assert.ok(api.paths['/tickets'].post && api.paths['/tickets/{ticketId}'].delete);
     // A client may choose the id, so a create can find it taken.
     assert.match(api.paths['/tickets'].post.responses['409'].$ref, /responses\.yaml#\/Conflict$/);
-    assert.match(read('docs/tickets-architecture.md'), /^---\ndescription: [\s\S]*^## Overview$/m);
+    assert.match(read('docs/tickets.md'), /^---\ndescription: [\s\S]*^## Overview$/m);
     const scenario = load('contracts/scenarios/tickets.arazzo.yaml');
     assert.equal(scenario.sourceDescriptions[0].url, '../tickets-openapi.yaml');
     assert.deepEqual(scenario.workflows[0].steps.map((step) => step.operationId), [

@@ -150,6 +150,10 @@ export function mockChanged() {
  */
 export function hostMock(given) {
   host = given;
+  // The page's mock is the one its forms run: one the panel started for
+  // itself first is dropped, and the page leaves the forms' for the next.
+  own = null;
+  given.makeCurrent?.();
   if (panel?.classList.contains('open')) render();
 }
 
@@ -176,6 +180,8 @@ export async function showInActivity(time) {
 /** A mock of the panel's own, for a page that runs none, with what the last page left. */
 async function startOwn({ seed, restore }) {
   const session = await startMock({ contracts: options.contracts, scope: options.scope, version: options.version, seed, restore });
+  // The page's forms handed theirs over while this one started: theirs stays the page's.
+  if (host) { host.makeCurrent?.(); return; }
   own = {
     ...session,
     mock: () => session.mock,

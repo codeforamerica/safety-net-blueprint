@@ -37,6 +37,34 @@ test("the build's site, with each release's environment, in the order given, the
   assert.equal(existsSync(join(out, 'sign-in-return.html')), false, 'no environment signs in');
 });
 
+test("a doc's link to a scenario's file opens its guide, on its domain's page", async () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'portal-')), 'portal');
+  await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-browser')], out }));
+  const doc = readFileSync(join(out, 'docs', 'contracts-transcription', 'transcription.html'), 'utf8');
+  const guide = `../../scenarios/transcription.html#tour=${encodeURIComponent('packages/@codeforamerica/contracts-transcription/scenarios/transcription.arazzo.yaml')}`;
+  assert.ok(doc.includes(`href="${guide}"`), 'the guide, in the site');
+  assert.doesNotMatch(doc, /href="https:[^"]*\.arazzo\.yaml"/, 'not the file in its repository');
+});
+
+test("a request body lists the fields a schema writes beside its allOf, and an event's fields once", async () => {
+  const out = join(mkdtempSync(join(tmpdir(), 'portal-')), 'portal');
+  await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-browser')], out }));
+  // The body of one operation, from its id to the next operation's card.
+  const bodyOf = (page, operationId) => {
+    const html = readFileSync(join(out, 'api-reference', page), 'utf8');
+    const at = html.indexOf(`>${operationId}</code>`);
+    const end = html.indexOf('class="content-item op-card', at);
+    const card = html.slice(at, end === -1 ? undefined : end);
+    return card.slice(card.indexOf('Body'), card.indexOf('code-samples') === -1 ? undefined : card.indexOf('code-samples'));
+  };
+  // A line's fields are written beside the allOf that adds its id.
+  const entry = bodyOf('transcription-transcript-entries.html', 'addTranscriptEntry');
+  for (const field of ['startedAt', 'endedAt', 'text', 'speaker', 'cause']) assert.match(entry, new RegExp(`#field-[^"]*"[^>]*>${field}<`), `${field}, written beside the allOf`);
+  const event = bodyOf('platform-events.html', 'publishEvent');
+  assert.equal(event.match(/#field-[^"]*"[^>]*>causationid</g)?.length, 1, 'causationid, once');
+  assert.doesNotMatch(event, /state machine authors|value expression/i, 'nothing about writing state machines');
+});
+
 test('an environment whose portal settings name an OAuth client brings the page the popup returns to', async () => {
   const out = join(mkdtempSync(join(tmpdir(), 'portal-')), 'portal');
   await quiet(() => buildPortal({ build: buildDir, releases: [release('dev-browser-hybrid')], out }));

@@ -78,7 +78,7 @@ Writes, in the project:
   contracts/DOMAIN-openapi.yaml           its API, with its first resource's
                                           create, read, update, delete and list
                                           requests, schemas and one example
-  docs/DOMAIN-architecture.md             its doc, with its sections to fill in
+  docs/DOMAIN.md                          its doc, with its sections to fill in
   contracts/scenarios/DOMAIN.arazzo.yaml  a scenario that creates a record and
                                           reads it back, a test from the start
 

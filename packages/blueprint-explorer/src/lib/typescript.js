@@ -1,11 +1,8 @@
 /**
  * Code that uses the generated TypeScript client: by the TypeScript samples
  * generator (generators/typescript-samples.js), for each operation's
- * x-codeSamples; by the API reference, for building a search; and by the
- * annotations pages, for reading a context's annotations.
+ * x-codeSamples, and by the annotations pages, for reading a context's annotations.
  */
-
-import { listItemOf, propertiesOf } from './schemas.js';
 
 /** The namespace the generated client exports a domain under, camelCased: intake-review → intakeReview. A domain has one client with all of its APIs. */
 export const namespaceOf = (domain) => (domain ?? '').replace(/-([a-z])/g, (_, c) => c.toUpperCase());
@@ -41,27 +38,6 @@ export const tsValue = (value, indent = '') => {
 };
 
 /**
- * A search built with the client's helpers, for an operation that takes `q`:
- * a field of the listed resource with fixed values, and a date-time one, so it
- * shows two helpers combined; placeholders when the resource has neither.
- *
- * @param {object} [listed] - The schema of the list the operation returns, dereferenced
- * @returns {string} Such as q(search.eq('channel', 'online'), search.gte('createdAt', '2024-01-01')), a helper a line
- */
-export function searchExample(listed) {
-  const item = listItemOf(listed);
-  const fields = Object.entries(propertiesOf(item));
-  const fixed = fields.find(([, schema]) => schema?.type === 'string' && Array.isArray(schema.enum) && schema.enum.length);
-  const dated = fields.find(([, schema]) => schema?.type === 'string' && schema.format === 'date-time');
-  const parts = [
-    ...(fixed ? [`search.eq('${fixed[0]}', '${fixed[1].enum[0]}')`] : []),
-    ...(dated ? [`search.gte('${dated[0]}', '2024-01-01')`] : []),
-  ];
-  // A helper a line, as a formatter would write a call too long for one.
-  return `q(\n${(parts.length ? parts : ["search.eq('<field>', '<value>')"]).map((part) => `  ${part},`).join('\n')}\n)`;
-}
-
-/**
  * A call to one operation through the client.
  *
  * @param {object} call
@@ -71,15 +47,21 @@ export function searchExample(listed) {
  * @param {object} [call.query]
  * @param {object} [call.headers]
  * @param {string} [call.body] - The body, already TypeScript source; none without a body
+ * @param {boolean} [call.stream] - Whether it answers with a stream of Server-Sent Events, which
+ *   the client returns as `stream`, giving each event's data as it arrives
  * @returns {string} The import and the call
  */
-export function clientCall({ namespace, operationId, path = {}, query = {}, headers = {}, body }) {
+export function clientCall({ namespace, operationId, path = {}, query = {}, headers = {}, body, stream = false }) {
   const args = [];
   if (Object.keys(path).length) args.push(`path: ${tsValue(path, '  ')}`);
   if (Object.keys(query).length) args.push(`query: ${tsValue(query, '  ')}`);
   if (Object.keys(headers).length) args.push(`headers: ${tsValue(headers, '  ')}`);
   if (body !== undefined) args.push(`body: ${body}`);
+  const call = `${namespace}.${operationId}(${args.length ? `{\n${args.map((a) => `  ${a},`).join('\n')}\n}` : ''})`;
   return `${clientImport(namespace)}
 
-const response = await ${namespace}.${operationId}(${args.length ? `{\n${args.map((a) => `  ${a},`).join('\n')}\n}` : ''});`;
+${stream ? `const { stream } = await ${call};
+for await (const event of stream) {
+  console.log(event); // each event, as it arrives
+}` : `const response = await ${call};`}`;
 }

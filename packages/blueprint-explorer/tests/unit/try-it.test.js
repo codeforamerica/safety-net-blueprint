@@ -86,7 +86,7 @@ test("the page links each contract file to where it is in its package's reposito
 
 test("a context's page offers only the scenarios that call its APIs, opening on the first", () => {
   const { only, firstTour } = configOf(readFileSync(join(built.dir, 'transcription.html'), 'utf8'));
-  assert.deepEqual(only, ['scenarios/transcription-chat.arazzo.yaml', 'scenarios/transcription.arazzo.yaml']);
+  assert.deepEqual(only, ['packages/@codeforamerica/contracts-transcription/scenarios/transcription-chat.arazzo.yaml', 'packages/@codeforamerica/contracts-transcription/scenarios/transcription.arazzo.yaml']);
   assert.equal(firstTour, only[0]);
   // The framework's tour only uses intake's API along the way (x-internal),
   // so intake has none.

@@ -40,6 +40,19 @@ export function typeBadge(type) {
 }
 
 /** Escape HTML special characters. */
+/**
+ * A page's title as the browser shows it: the site's name, then the page's,
+ * or the page's alone for a site with no name.
+ *
+ * @param {{ name?: string }} config - The site's settings
+ * @param {string} title - The page's, not escaped
+ * @returns {string} Not escaped
+ */
+export const pageTitle = (config, title) => (config?.name ? `${config.name} — ${title}` : title);
+
+/** Words joined as a sentence lists alternatives: a, b or c. */
+export const orList = (items) => new Intl.ListFormat('en', { type: 'disjunction' }).format(items);
+
 export function esc(s) {
   return String(s ?? '')
     .replace(/&/g, '&amp;')

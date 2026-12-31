@@ -64,8 +64,9 @@ export async function hostDemos({ demos, settings, scope, askIn }) {
   for (const doc of docs.filter((each) => each.type === 'openapi' && each.domain && !each.adapter)) {
     apis[doc.domain] ??= `${ORIGIN}${doc.model?.servers?.[0]?.base ?? ''}`;
   }
+  const toApis = loggedFetch(toMock, where, { logs: (request) => request.method !== 'GET', logged: () => mockChanged() });
   const given = {
-    fetch: loggedFetch(toMock, where, { logs: (request) => request.method !== 'GET', logged: () => mockChanged() }),
+    fetch: appFetch(toApis),
     apis,
     contracts: site.contracts,
     settings,
@@ -75,3 +76,16 @@ export async function hostDemos({ demos, settings, scope, askIn }) {
     if (area) demo.mount(area, given);
   }
 }
+
+/**
+ * The fetch an app is given, called as the browser's is: a call to the APIs,
+ * at the mock's address, goes to the mock; anything else, such as a file's
+ * data: URL, to the browser.
+ *
+ * @param {(request: Request) => Promise<Response>} toApis
+ * @param {typeof fetch} [browser]
+ */
+export const appFetch = (toApis, browser = (request) => globalThis.fetch(request)) => (input, init) => {
+  const request = new Request(input, init);
+  return request.url.startsWith(ORIGIN) ? toApis(request) : browser(request);
+};

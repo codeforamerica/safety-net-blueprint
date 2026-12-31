@@ -1219,10 +1219,17 @@ const renderStage = () => {
   const crumb = document.querySelector('#masthead .page-crumbs > span:last-child');
   if (crumb) crumb.textContent = name;
   document.title = document.title.replace(/[^—]*$/, ` ${name}`);
-  // Its whole description: its paragraphs as one, then any bullets.
-  const said = String(doc.content.info?.description ?? '').split(/\n\s*\n/)
-    .filter((paragraph) => !paragraph.trim().startsWith('- ')).map((paragraph) => paragraph.trim().replace(/\s+/g, ' ')).join(' ');
-  if (said || title) stage.append(el('p', said || title, 'lede'));
+  // Its whole description: each paragraph, a numbered list as one, then any bullets.
+  const blocks = String(doc.content.info?.description ?? '').split(/\n\s*\n/).map((block) => block.trim())
+    .filter((block) => block && !block.startsWith('- '));
+  for (const block of blocks.length ? blocks : [title]) {
+    const numbered = block.split('\n').filter((line) => line.trim());
+    if (numbered.every((line) => /^\d+\.\s/.test(line.trim()))) {
+      const list = el('ol', '', 'lede');
+      for (const line of numbered) list.append(el('li', line.trim().replace(/^\d+\.\s+/, '')));
+      stage.append(list);
+    } else stage.append(el('p', block.replace(/\s+/g, ' '), 'lede'));
+  }
   if (points.length > 0) { const list = noticeList(points, null); list.className = 'lede'; stage.append(list); }
   const docsPage = (pageConfig.docsPages ?? {})[doc.content.info?.['x-domain']];
   if (docsPage) {

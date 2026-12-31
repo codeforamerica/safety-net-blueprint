@@ -6,7 +6,7 @@
  *                                        read, update, delete and list requests,
  *                                        schemas and one example, following the
  *                                        conventions
- *   docs/DOMAIN-architecture.md          its doc, its sections to fill in
+ *   docs/DOMAIN.md                       its doc, its sections to fill in
  *   scenarios/DOMAIN.arazzo.yaml        a scenario that creates a record and
  *                                        reads it back, a test from the start
  *
@@ -311,33 +311,13 @@ description: "${name}: TODO, one sentence saying what this domain does."
 
 ## Overview
 
-${note('What the domain owns, what it produces, where its boundary sits, and the primary record and the steps it goes through. One paragraph.')}
+${note('What the domain does, for whom, and what you can build with it. One or two paragraphs.')}
 
-## What happens during ${domain.replace(/-/g, ' ')}
+## Limits
 
-${note('The steps of the work, numbered, in plain language.')}
+${note('What a caller might expect it to do that it does not, each in a sentence, and what to do instead.')}
 
-## Entity model
-
-### ${resource}
-
-${note('What a ' + resource + ' is, and its key fields.')}
-
-## Domain events
-
-${note('A table of the events the domain sends: event, why it\'s needed, what sends it, who listens.')}
-
-## Contract artifacts
-
-${note('A table of the domain\'s contract files and what each holds.')}
-
-## Key design decisions
-
-${note('A table of the domain\'s decision records (decisions/), each linked: number, title, one-line summary.')}
-
-## Out of scope
-
-${note('What a reader might expect this domain to own that lives elsewhere, and where.')}
+${note('Docs for other readers go beside this one, in use/, administer/ and extend/, and decision records in decisions/. The steps of the main activity go at the start of its scenario (docs/conventions/docs.md).')}
 `;
 }
 
@@ -410,7 +390,7 @@ export function scaffoldDomain({ root, domain, resource }) {
   const contracts = contractsFolder(root);
   const files = {
     api: join(contracts, `${name}-openapi.yaml`),
-    doc: join(root, 'docs', `${name}-architecture.md`),
+    doc: join(root, 'docs', `${name}.md`),
     scenario: join(contracts, 'scenarios', `${name}.arazzo.yaml`),
   };
   for (const path of Object.values(files)) {

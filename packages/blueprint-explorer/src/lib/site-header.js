@@ -1,14 +1,12 @@
 /**
- * The site's own header and footer, from its settings: its title and
- * tagline above the home page, its featured links as cards at the top of the
- * page, and who makes and publishes it below. The home page has them, which is the context map, or with one
- * context, that context's overview.
+ * The site's own header and footer, from its settings: the home page's
+ * banner, with its title, tagline and links as buttons, and who makes and
+ * publishes it below.
  */
 
-import { esc, titleBand } from './html.js';
-import { COLORS } from './theme.js';
+import { esc } from './html.js';
+import { COLORS, color } from './theme.js';
 import { inlineMd } from './markdown.js';
-import { cardsHeading, cardsHtml } from './cards.js';
 
 /** A link the settings give, from a page `root` away from the site's root. */
 const fromPage = (href, root) => (/^([a-z]+:|\/|#)/i.test(href) ? href : `${root}${href}`);
@@ -17,31 +15,32 @@ const fromPage = (href, root) => (/^([a-z]+:|\/|#)/i.test(href) ? href : `${root
 export const siteTitle = (config) => config.home?.title ?? `${config.name} Explorer`;
 
 /**
+ * The home page's banner, in the site's primary color, as the USWDS hero is:
+ * its title, what it is, and its links (home.links) as buttons, the first the
+ * main one.
+ *
  * @param {object} config - The site's settings
  * @param {string} [root] - The site's root, from the page: '' or '../'
  */
 export function siteHeader(config, root = '') {
   // What the site is, under its title; a sentence or two of Markdown.
   const tagline = config.home?.tagline ?? `Reference and tools for the ${config.name} contracts.`;
-  return titleBand({
-    title: siteTitle(config),
-    about: inlineMd(tagline).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${fromPage(href, root)}" style="color:inherit;text-decoration:underline;">${text}</a>`),
-  });
+  const about = inlineMd(tagline).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, text, href) => `<a href="${fromPage(href, root)}">${text}</a>`);
+  const links = (config.home?.links ?? []).map((link, i) => `<a class="home-hero-button${i ? '' : ' home-hero-main'}" href="${esc(fromPage(link.href, root))}">${esc(link.label)}</a>`).join('');
+  return `<section class="home-hero"><h1>${esc(siteTitle(config))}</h1><p class="home-hero-about">${about}</p>${links ? `<div class="home-hero-links">${links}</div>` : ''}</section>`;
 }
 
-/**
- * The links the home page features (home.featured), as cards, the same as
- * the domains', under their heading.
- *
- * @param {object} config - The site's settings
- * @param {string} [root] - The site's root, from the page: '' or '../'
- * @returns {string} HTML, empty with none
- */
-export function featuredCards(config, root = '') {
-  const featured = config.home?.featured ?? {};
-  const cards = cardsHtml((featured.links ?? []).map((link) => ({ label: link.label, href: fromPage(link.href, root) })));
-  return cards ? `${featured.heading ? cardsHeading(featured.heading) : ''}${cards}` : '';
-}
+export const HERO_STYLE = `
+    .home-hero { background: ${color('primary')}; color: #fff; border-radius: 10px; padding: 2.25rem 2.5rem; margin: 0 0 2rem; }
+    .home-hero h1 { margin: 0 0 .75rem; font-size: 2rem; font-weight: 800; line-height: 1.2; color: #fff; }
+    .home-hero-about { margin: 0; max-width: 44rem; font-size: 1.15rem; line-height: 1.55; color: ${color('secondary-lighter')}; }
+    .home-hero-about a { color: #fff; text-decoration: underline; }
+    .home-hero-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
+    .home-hero-button { display: inline-block; padding: .6rem 1.2rem; border-radius: 6px; font-weight: 700; text-decoration: none;
+      color: #fff; border: 2px solid rgba(255,255,255,.7); }
+    .home-hero-button:hover { background: rgba(255,255,255,.12); }
+    .home-hero-main { background: #fff; color: ${color('primary')}; border-color: #fff; }
+    .home-hero-main:hover { background: ${color('secondary-lighter')}; }`;
 
 /** @param {object} config - The site's settings */
 export function siteFooter(config) {

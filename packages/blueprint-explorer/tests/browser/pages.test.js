@@ -53,24 +53,29 @@ after(async () => {
 const exists = async (page, href) => page.evaluate(async (url) => (await fetch(url.split('#')[0])).ok, href);
 
 /** A page's cards: each one's name and address. */
-const cards = (page) => page.$$eval('main .link-card', (links) => links.map((link) => ({
-  name: link.querySelector('.link-card-name').textContent.trim(),
-  href: link.href,
-})));
+// A card is a link, or holds one at its name, as a home page's do beside its ways in.
+const cards = (page) => page.$$eval('main .link-card', (links) => links.map((link) => {
+  const name = link.querySelector('.link-card-name');
+  return { name: name.textContent.trim(), href: link.href ?? name.href };
+}));
 
-test('the home page has a card for each domain in the menu, Platform last, each going to its overview', async () => {
+test("the home page has a card for each domain in the menu but Platform, which has a line of its own after them, each going to its overview", async () => {
   assert.ok(domains.length > 1, 'the menu lists the domains');
   const found = await cards(home);
-  assert.deepEqual(found.map((card) => card.href).sort(), domains.map((domain) => domain.overview).sort(), 'one card per domain, to its overview');
-  assert.deepEqual(found.map((card) => card.name).sort(), domains.map((domain) => domain.name).sort(), 'each card named for its domain');
-  assert.match(found.at(-1).href, /domain_platform\.html$/, 'Platform, the framework\'s own domain, comes last');
+  const others = domains.filter((domain) => !/domain_platform\.html$/.test(domain.overview));
+  assert.deepEqual(found.map((card) => card.href).sort(), others.map((domain) => domain.overview).sort(), 'one card per domain, to its overview');
+  assert.deepEqual(found.map((card) => card.name).sort(), others.map((domain) => domain.name).sort(), 'each card named for its domain');
+  assert.match(await home.locator('main .home-shared a').evaluate((link) => link.href), /domain_platform\.html$/, "Platform's line goes to its overview");
   for (const card of found) assert.ok(await exists(home, card.href), `${card.name}'s overview exists`);
 });
 
-test('a site with no featured links shows only the domain cards, with no headings over them', async () => {
-  // The harness sets no home.featured; build-completes.test.js covers a site that does.
-  assert.equal(await home.locator('main .cards-h').count(), 0, 'no Featured or Domains heading');
-  assert.equal(await home.locator('main .link-card').count(), domains.length, 'only the domain cards');
+test("a site with no home page links shows its banner with no buttons, then only the domains' cards", async () => {
+  // The harness sets no home.links; build-completes.test.js covers a site that does.
+  assert.equal(await home.locator('main .home-hero h1').count(), 1, 'the banner, with its title');
+  assert.equal(await home.locator('main .home-hero-button').count(), 0, 'no buttons');
+  // The platform is on its own line under them, not a card.
+  assert.equal(await home.locator('main .home-shared a').count(), 1, "the platform's line");
+  assert.equal(await home.locator('main .link-card').count(), domains.length - 1, "a card for every other domain, and nothing else");
 });
 
 test("an overview shows its first paragraph, Show more opens the rest in place, and Show less folds it again", async () => {
@@ -111,21 +116,26 @@ test("an overview has a card for each of its domain's other pages, in the menu's
   }
 });
 
-test("an overview's package details start closed and open on a click", async () => {
+test("a domain's package details are a page of its Administer docs, not on its overview", async () => {
   let checked = 0;
   for (const domain of domains) {
-    const page = await site.open(domain.overview);
-    const fold = page.locator('#package-details');
-    if (await fold.count() === 0) { await page.close(); continue; }
-    checked++;
-    assert.equal(await fold.evaluate((details) => details.open), false, `${domain.name}: closed on load`);
-    const inside = fold.locator(':scope > :not(summary)').first();
-    assert.equal(await inside.isVisible(), false, `${domain.name}: what's inside doesn't show`);
-    await fold.locator(':scope > summary').click();
-    assert.equal(await inside.isVisible(), true, `${domain.name}: a click shows what's inside`);
+    const overview = await site.open(domain.overview);
+    assert.equal(await overview.locator('text=Package details').count(), 0, `${domain.name}: not on the overview`);
+    await overview.close();
+    const docs = domain.pages.find((each) => each.label === 'Docs')?.href;
+    if (!docs) continue;
+    const page = await site.open(docs);
+    const link = page.locator('.prose a', { hasText: /^Package details$/ });
+    if (await link.count()) {
+      await link.click();
+      await page.waitForLoadState();
+      assert.ok(await page.locator('h2', { hasText: 'Files' }).count(), `${domain.name}: its package details list its files`);
+      assert.equal(await page.locator('#sidebar a.nav-active').innerText(), 'Package details', `${domain.name}: the menu shows where it is`);
+      checked++;
+    }
     await page.close();
   }
-  assert.ok(checked > 0, 'some overview has package details');
+  assert.ok(checked > 0, "some domain's Docs page links to its package details");
 });
 
 test("a domain's Docs page goes from the breadcrumbs to its doc's own title, with no Docs heading", async () => {
@@ -194,5 +204,18 @@ test('on the transcription playground, Use your own file is a button that opens 
   assert.equal(await page.getByRole('link', { name: 'Use your own file' }).count(), 0, 'not a link');
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), own.click()]);
   assert.ok(chooser, 'the file picker opens');
+  await page.close();
+});
+
+test('on the transcription playground, a typed conversation has a box to type in for each speaker, and a message sent shows', async () => {
+  const page = await site.open('playground/transcription.html');
+  await page.getByRole('button', { name: 'Typed' }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  const boxes = page.locator('.pg-message input');
+  await boxes.first().waitFor();
+  assert.ok(await boxes.count() >= 2, 'a box for each speaker');
+  await boxes.first().fill('Hello there');
+  await page.locator('.pg-message').first().getByRole('button', { name: 'Send' }).click();
+  await page.getByText('Hello there').first().waitFor();
   await page.close();
 });

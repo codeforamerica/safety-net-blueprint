@@ -66,3 +66,11 @@ test("Export CSV writes each shown field's type, policies and data classificatio
     rmSync(contentDir, { recursive: true, force: true });
   }
 });
+
+test("a field with one fixed value has that value's type, not string", async () => {
+  const { buildLeaf } = await import('../../src/data-dictionaries/generate-field-inventory.mjs');
+  assert.equal(buildLeaf({ const: true }).type, 'boolean');
+  assert.equal(buildLeaf({ const: 3 }).type, 'number');
+  assert.equal(buildLeaf({ const: 'open' }).type, 'string');
+  assert.equal(buildLeaf({ type: 'integer', const: 3 }).type, 'integer', 'a declared type wins');
+});

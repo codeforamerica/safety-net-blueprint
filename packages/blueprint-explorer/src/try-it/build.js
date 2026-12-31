@@ -12,18 +12,20 @@
  * same page offering only those, for the context's Scenarios tab.
  *
  * And on the API reference, each call a guide's steps make gets "In the
- * guides", linking to the sections that make it (inTheGuides).
+ * guides", linking to the sections that make it (inTheGuides); and a doc's
+ * link to a scenario's file opens its guide (guidesFromDocs).
  */
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs';
-import { dirname, join } from 'path';
+import { dirname, join, posix, relative } from 'path';
 import { fileURLToPath } from 'url';
 import { fileNameOf, sourceLink } from '../lib/paths.js';
-import { breadcrumb, esc, SITE_BAR, titleCase } from '../lib/html.js';
+import { breadcrumb, esc, pageTitle, SITE_BAR, titleCase } from '../lib/html.js';
 import { apiPageIndex, eventPages, GUIDES_MARKER } from '../lib/api-pages.js';
 import { eventsOf } from '../lib/events.js';
 import { docOf } from '../lib/site-menu.js';
 import { MENU_STYLE } from '../lib/layout.js';
+import { filesUnder } from '../lib/site-pages.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -31,7 +33,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[] }} opts -
  *   docs: the build, which the page releases
  */
-export function build({ contentDir, docs }) {
+export function build({ contentDir, docs, config = {} }) {
   const outputDir = join(contentDir, 'scenarios');
   rmSync(outputDir, { recursive: true, force: true });
 
@@ -62,13 +64,14 @@ export function build({ contentDir, docs }) {
   const docsPages = Object.fromEntries([...new Set(docs.map((doc) => doc.domain).filter(Boolean))].flatMap((domain) =>
     docOf(contentDir, domain).map(({ page }) => [domain, { label: `${titleCase(domain)} docs`, href: `../${page}` }])));
   // The same way back to the explorer every other page has.
-  const crumbs = breadcrumb([{ label: 'Scenarios' }]);
+  const crumbs = breadcrumb([{ label: 'Guides' }]);
   const template = readFileSync(join(__dirname, 'page.html'), 'utf8');
   // The page, offering every scenario or only those named (`only`).
   const page = (only = null) => {
     const pageConfig = JSON.stringify({ sourceLinks, firstTour: only ? only[0] : null, apiPages, eventPages: eventPagesByType, docsPages, only });
     // The bar across the top, and the breadcrumbs at the top of the page's column, as every page has them (layout.js).
-    return template.replace('</style>', () => `${MENU_STYLE}\n</style>`).replace('<body>', () => `<body>\n${SITE_BAR}`)
+    // Titled as every page is: the site's name, then the page's (layout.js).
+    return template.replace('<title>Scenarios</title>', () => `<title>${esc(pageTitle(config, 'Guides'))}</title>`).replace('</style>', () => `${MENU_STYLE}\n</style>`).replace('<body>', () => `<body>\n${SITE_BAR}`)
       .replace('<header id="masthead">', () => `<header id="masthead">${crumbs.replace(SITE_BAR, '')}`).replace(
       '<script type="module">',
       () => `<script type="application/json" id="page-config">${pageConfig.replace(/</g, '\\u003c')}</script>\n` +
@@ -82,6 +85,7 @@ export function build({ contentDir, docs }) {
     if (about.length) writeFileSync(join(outputDir, `${domain}.html`), page(about.map((tour) => tour.path)));
   }
   inTheGuides(contentDir, docs);
+  guidesFromDocs(contentDir, docs);
 
   console.error(`Scenarios: ${tours.length} → ${outputDir}`);
 }
@@ -172,6 +176,39 @@ function inTheGuides(contentDir, docs) {
       return `${GUIDES_MARKER.open(id)}<div class="op-section guides-section"><h4 class="op-h">In the guides</h4><ul class="guide-links">${links}</ul></div>${GUIDES_MARKER.close}`;
     });
     if (filled !== html) writeFileSync(join(dir, file), filled);
+  }
+}
+
+/**
+ * Point each doc's link to a scenario's file at its guide. The docs are built
+ * before the guides, so a doc links to the file in its repository
+ * (package-docs.js); once the guides are built, such a link opens the
+ * guide instead: on its domain's page when that page offers it
+ * (`info.x-domain`), or else on the page with every scenario.
+ *
+ * @param {string} contentDir
+ * @param {import('@codeforamerica/blueprint-core').Doc[]} docs
+ */
+function guidesFromDocs(contentDir, docs) {
+  const dir = join(contentDir, 'docs');
+  if (!existsSync(dir)) return;
+  const guides = new Map(toursIn(docs).flatMap((tour) => {
+    const doc = docs.find((each) => each.relativePath === tour.path);
+    const source = doc && sourceLink(doc);
+    if (!source) return [];
+    const domain = doc.content.info?.['x-domain'];
+    const page = domain && toursAbout(docs, domain).some((about) => about.path === tour.path) ? `${domain}.html` : 'index.html';
+    return [[source, `scenarios/${page}#tour=${encodeURIComponent(tour.path)}`]];
+  }));
+  if (!guides.size) return;
+  for (const file of filesUnder(dir).filter((path) => path.endsWith('.html'))) {
+    const html = readFileSync(file, 'utf8');
+    const from = posix.dirname(relative(contentDir, file).split('\\').join('/'));
+    const linked = html.replace(/href="([^"#]+)"/g, (whole, href) => {
+      const guide = guides.get(href);
+      return guide ? `href="${esc(posix.relative(from, guide))}"` : whole;
+    });
+    if (linked !== html) writeFileSync(file, linked);
   }
 }
 

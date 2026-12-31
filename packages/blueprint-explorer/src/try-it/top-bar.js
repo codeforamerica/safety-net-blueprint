@@ -28,10 +28,9 @@ function picked() {
   return { listed, chosen: listed.find((environment) => environment.name === name) ?? listed[0] };
 }
 
-/** The picker: picking one reloads the page in it, each keeping its own records. */
+/** The picker, labeled: picking one reloads the page in it, each keeping its own records. */
 function picker(listed, chosen) {
   const select = el('select', '', { id: 'environment-picker', title: 'Where calls are sent. Each environment keeps its own records.' });
-  select.setAttribute('aria-label', 'Environment');
   for (const { name } of listed) select.append(new Option(name, name));
   select.value = chosen.name;
   select.onchange = () => {
@@ -42,7 +41,9 @@ function picker(listed, chosen) {
     } catch { /* this page only */ }
     location.reload();
   };
-  return select;
+  const label = el('label', 'Environment ', { id: 'environment-label' });
+  label.append(select);
+  return label;
 }
 
 /** Load the mock's runtime, BlueprintMock, unless the page has it. */
@@ -86,6 +87,7 @@ function notice({ type, label, html }) {
 const STYLE = `
   #environment-picker, #environment-sign-in button { font: 600 var(--text-xs) var(--font-sans); color: #fff; background: var(--color-primary);
     border: 1px solid rgba(255,255,255,.3); border-radius: 4px; padding: 2px 6px; cursor: pointer; }
+  #environment-label { display: inline-flex; align-items: center; gap: 6px; font: var(--text-xs) var(--font-sans); color: var(--color-secondary-light); }
   #environment-sign-in { display: inline-flex; align-items: center; gap: 8px; font: var(--text-xs) var(--font-sans); }
   #environment-sign-in .who { color: var(--color-secondary-light); }
   #environment-sign-in button:disabled { opacity: .5; cursor: default; }
@@ -105,7 +107,7 @@ function draw() {
   if (!chosen) return;
   const controls = document.querySelector('.page-controls');
   if (controls) {
-    for (const old of controls.querySelectorAll('#environment-picker, #environment-sign-in')) old.remove();
+    for (const old of controls.querySelectorAll('#environment-label, #environment-sign-in')) old.remove();
     // Sign-in after the picker, beside the environment it's for.
     if (chosen.signIn) controls.prepend(signIn(chosen, draw));
     if (listed.length > 1) controls.prepend(picker(listed, chosen));

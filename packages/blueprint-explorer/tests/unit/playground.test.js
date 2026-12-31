@@ -88,11 +88,23 @@ describe("the playground's page for a package's demos", () => {
       assert.equal(settings.playground.typed, '7a1e0c2d-0000-4000-8000-0000000000b3');
       assert.match(page, /<h1>A conversation<\/h1>[\s\S]*See it step by step: <a href="\.\.\/scenarios\/transcription\.html#tour=/, 'the scenarios about its context, on its Guides page, under its title');
       const menu = page.slice(page.indexOf('id="sidebar'), page.indexOf('id="content"'));
-      assert.match(menu, /<a class="nav-link nav-group" href="transcription\.html">Transcription<\/a>\s*<a class="nav-link nav-group-item nav-active" href="transcription\.html">A conversation<\/a>/,
-        "its demos under its context's name, its page marked");
-      assert.doesNotMatch(menu, /scenarios/, 'the side menu lists only the playground\'s pages');
+      // The site's menu already has it under its domain, and it has one demo, so its own menu is empty.
+      assert.match(menu, /<!-- page menu --><div class="page-nav"><\/div><!-- \/page menu -->/, 'one demo: nothing under it in the menu');
+      assert.match(page, /<section class="pg-demo-section" id="demo-conversation">/, 'each demo has a place to link to');
     } finally {
       rmSync(contentDir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("the fetch a playground's app is given", () => {
+  it('sends a call to the APIs to the mock, and anything else, such as a recording in a data: URL, to the browser', async () => {
+    const { appFetch } = await import('../../src/playground/host.js');
+    const { ORIGIN } = await import('../../src/try-it/start-mock.js');
+    const sent = [];
+    const fetch = appFetch(async (request) => { sent.push(['mock', request.url]); return new Response(); }, async (request) => { sent.push(['browser', request.url]); return new Response(); });
+    await fetch(`${ORIGIN}/transcription/transcripts`, { method: 'POST', body: '{}' });
+    await fetch('data:audio/mp4;base64,AAAA');
+    assert.deepEqual(sent, [['mock', `${ORIGIN}/transcription/transcripts`], ['browser', 'data:audio/mp4;base64,AAAA']]);
   });
 });

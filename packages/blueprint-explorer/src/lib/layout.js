@@ -461,6 +461,19 @@ export const MORE_STYLE = `
  */
 export const moreHtml = (html) => `<details class="more rest"><summary>Show more</summary>${html}<button type="button" class="show-less">Show less</button></details>`;
 
+/**
+ * The rest of a description after what's shown: behind Show more only when
+ * there's more of it than is shown, since a fold hiding less than it shows
+ * isn't worth the click. Lengths are of the Markdown, a fair measure of what
+ * a reader sees.
+ *
+ * @param {string} shown - The Markdown shown
+ * @param {string} rest - The Markdown after it
+ * @param {string} restHtml - The rest, rendered
+ * @returns {string}
+ */
+export const restHtml = (shown, rest, restHtml) => (rest.length > shown.length ? moreHtml(restHtml) : restHtml);
+
 export const CONTENT_STYLE = `
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }

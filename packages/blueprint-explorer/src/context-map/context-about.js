@@ -17,14 +17,48 @@ import { hiddenResources } from '../lib/config.js';
 
 /** A path or URL's file name. */
 
+/** How a package's details look: its files as a tree, each with what it is. */
+export const PACKAGE_DETAILS_STYLE = `
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:${COLORS.textLight}; min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:${COLORS.lightYellow}; }
+`;
+
+/** Each part of a package's details, by its heading, in this order. */
+const DETAILS = [
+  ['settings', 'Settings'],
+  ['lists', 'Lists your project adds to'],
+  ['schemas', 'Schemas it adds'],
+  ['validators', 'Extra checks it runs'],
+  ['generators', 'Files it generates'],
+  ['files', 'Files'],
+];
+
+/**
+ * A domain's package details, for whoever packages and runs it: the settings
+ * a project gives it, the lists it leaves for a project to fill, what it adds
+ * to the build, and its files, each under a heading. They're a page of their
+ * own under the domain's Administer docs (package-docs.js).
+ *
+ * @returns {string} HTML, empty when there's nothing to say
+ */
+export function packageDetails({ docs, config = {}, domain, root = '../' }) {
+  const parts = contextAbout({ docs, config, domain, root });
+  return DETAILS.filter(([key]) => parts[key]).map(([key, heading]) => `<h2>${heading}</h2>${parts[key]}`).join('\n');
+}
+
 /**
  * @param {object} opts
  * @param {import('@codeforamerica/blueprint-core').Doc[]} opts.docs - The build
  * @param {object} [opts.config] - The site's settings, which may hide resources (domains.NAME.resources)
  * @param {string} opts.domain - As the documents name it, such as `decision-support`
- * @returns {{ needs: string, adds: string, files: string }} HTML for the overview's sections; empty when it has none
+ * @returns {{ settings: string, lists: string, schemas: string, validators: string, generators: string, files: string }}
+ *   HTML for each part of its package details; empty when it has none
  */
-export function contextAbout({ docs, config = {}, domain }) {
+export function contextAbout({ docs, config = {}, domain, root = '../' }) {
   // Its APIs, but one whose resources the settings all hide.
   const hidden = hiddenResources(config);
   const apis = docs.filter((doc) => doc.type === 'openapi' && (doc.content?.info?.['x-domain'] ?? doc.domain) === domain && !allHidden(doc, hidden));
@@ -33,8 +67,8 @@ export function contextAbout({ docs, config = {}, domain }) {
   const owners = new Set(apis.map((doc) => doc.package).filter(Boolean));
 
   return {
-    needs: needs(docs, domain, owners),
-    adds: adds(docs, domain, owners),
+    ...needs(docs, domain, owners, root),
+    ...adds(docs, domain, owners),
     files: [...owners].map((name) => fileTree(packageFiles(docs, name, domain))).join(''),
   };
 }
@@ -48,9 +82,9 @@ export function contextAbout({ docs, config = {}, domain }) {
  * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
  * @param {string} domain - The context, as the documents name it
  * @param {Set<string>} owners - The packages its APIs are in
- * @returns {string} HTML, or empty when it needs nothing
+ * @returns {{ settings: string, lists: string }} HTML for each, empty when it has none
  */
-function needs(docs, domain, owners) {
+function needs(docs, domain, owners, root) {
   const set = setOf(docs);
   const who = (name) => (name && name === set?.package ? 'this project' : esc(name ?? 'this project'));
   // The project's blueprint.yaml, linking to its source when its repository is known.
@@ -73,7 +107,7 @@ function needs(docs, domain, owners) {
     if (!schema?.properties) return '';
     const given = set?.content?.packages?.[name];
     const shown = yaml.dump({ packages: { [name]: given ?? {} } }, { lineWidth: -1 });
-    return `<p style="margin:0;font-size:var(--text);">Settings, which each project using the package chooses for itself, so they're in the project's ${file}, not the package's:</p>`
+    return `<p style="margin:0;font-size:var(--text);">Each project using the package sets these in its own ${file}:</p>`
       + `<pre style="margin:.4rem 0 .5rem;padding:.5rem .75rem;background:${COLORS.sandMid};border:1px solid ${COLORS.sandDark};border-radius:4px;font-size:var(--text-xs);overflow-x:auto;"><code style="background:none;border:none;padding:0;">${esc(shown)}</code></pre>`
       + list(Object.entries(schema.properties).map(([key, property]) => setting(key, property)));
   }).join('');
@@ -84,13 +118,13 @@ function needs(docs, domain, owners) {
     .map(([, registry]) => {
       const description = registry.files.find((file) => owners.has(file.package) && file.content.description)?.content.description;
       const added = [...registry.entries.keys()].map((id) => `<code>${esc(id)}</code> from ${who(registry.addedBy.get(id))}`);
-      return `<li><a href="${esc(registryPageHref(registry.type, registry.domain))}">${esc(registry.type)}</a>${description ? `: ${esc(description.trim())}` : ''}<br>${added.length ? `Added: ${added.join(', ')}` : 'No entries yet'}</li>`;
+      return `<li><a href="${esc(registryPageHref(registry.type, registry.domain, `${root}api-reference`))}">${esc(registry.type)}</a>${description ? `: ${esc(description.trim())}` : ''}<br>${added.length ? `Added: ${added.join(', ')}` : 'No entries yet'}</li>`;
     });
 
-  return [
+  return {
     settings,
-    lists.length ? `<p style="margin:0;font-size:var(--text);">Registries it leaves empty for others to fill, and what's been added:</p>${list(lists)}` : '',
-  ].join('');
+    lists: lists.length ? `<p style="margin:0;font-size:var(--text);">The package leaves these lists empty, and a project adds its own entries. Each says what's been added so far:</p>${list(lists)}` : '',
+  };
 }
 
 /** The set's blueprint.yaml, from the build. */
@@ -118,7 +152,7 @@ const PHASES = {
  * @param {import('@codeforamerica/blueprint-core').Doc[]} docs - The build
  * @param {string} domain - The context, as the documents name it
  * @param {Set<string>} owners - The packages its APIs are in
- * @returns {string} HTML, or empty when they add nothing
+ * @returns {{ schemas: string, validators: string, generators: string }} HTML for each, empty when they add none
  */
 function adds(docs, domain, owners) {
   const types = [], validators = [], generators = [];
@@ -139,11 +173,11 @@ function adds(docs, domain, owners) {
     validators.push(...(declared.validators ?? []).map((entry) => `<li>${runs(entry)}${entry.description ? `: ${esc(entry.description)}` : ''}</li>`));
     generators.push(...(declared.generators ?? []).map((entry) => `<li>${runs(entry)}, ${esc(PHASES[entry.phase] ?? entry.phase)}${entry.description ? `: ${esc(entry.description)}` : ''}</li>`));
   }
-  return [
-    types.length ? `<p style="margin:0;font-size:var(--text);">Contract types, each a schema that other files follow:</p>${list(types)}` : '',
-    validators.length ? `<p style="margin:0;font-size:var(--text);">Validators, which run checks the schemas can't:</p>${list(validators)}` : '',
-    generators.length ? `<p style="margin:0;font-size:var(--text);">Generators, which add contracts or files to the build:</p>${list(generators)}` : '',
-  ].join('');
+  return {
+    schemas: types.length ? `<p style="margin:0;font-size:var(--text);">Each defines the format of the files that point to it in their <code>$schema</code> line:</p>${list(types)}` : '',
+    validators: validators.length ? `<p style="margin:0;font-size:var(--text);">Each runs when you build your project, to check rules a schema can't express:</p>${list(validators)}` : '',
+    generators: generators.length ? `<p style="margin:0;font-size:var(--text);">Each adds contracts or files to the build:</p>${list(generators)}` : '',
+  };
 }
 
 /** A package's blueprint.yaml, from the build, the project's own too. */

@@ -97,8 +97,8 @@ export async function buildPortal({ build, releases, out }) {
   const hide = hiddenSections(config);
   buildMock({ contentDir: out });
   addTryIt(out);
-  if (!hide.includes('scenarios')) buildScenarios({ contentDir: out, docs });
-  if (!hide.includes('playground')) await buildPlayground({ contentDir: out, docs });
+  if (!hide.includes('scenarios')) buildScenarios({ contentDir: out, docs, config });
+  if (!hide.includes('playground')) await buildPlayground({ contentDir: out, docs, config });
   // The home page again, with cards for what's been added and the control
   // panel now that there's a mock, and the menu, with items for the sections
   // just added.

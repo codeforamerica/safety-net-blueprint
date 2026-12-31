@@ -103,7 +103,8 @@ describe('a site with sections hidden', () => {
       assert.ok(existsSync(join(out, 'mock', 'mock.js')), 'the mock is, for Try it and the playground');
       assert.doesNotMatch(readFileSync(join(out, 'index.html'), 'utf8'), /<h4>[^<]*Scenarios/, 'the home page has no card for it');
       for (const file of pagesUnder(out)) {
-        assert.doesNotMatch(readFileSync(file, 'utf8'), /href="[^"]*scenarios\//, `${file} links into it`);
+        // A link within the site; a file in its repository can sit in a scenarios folder.
+        assert.doesNotMatch(readFileSync(file, 'utf8'), /href="(?![a-z][a-z0-9+.-]*:)[^"]*scenarios\//, `${file} links into it`);
       }
       assert.match(readFileSync(join(out, 'api-reference', 'transcription-transcripts.html'), 'utf8'),
         /id="blueprint-hidden-sections">\["scenarios"\]/, 'a page that runs the mock knows which are hidden');
@@ -168,9 +169,11 @@ describe("a site with one domain's page hidden", () => {
     try {
       assert.ok(!existsSync(join(outDir, 'rules-docs', 'intake-interviewFlags.html')), "intake's ruleset has no page");
       assert.ok(existsSync(join(outDir, 'rules-docs', 'eligibility-expeditedSnap.html')), "eligibility's does");
-      // Nothing hides a package's details; they're folded closed on its domain's overview.
-      assert.match(readFileSync(join(outDir, 'context-map', 'domain_transcription.html'), 'utf8'),
-        /<details id="package-details" class="more">\s*<summary>Package details<\/summary>[\s\S]*id="needs"[\s\S]*id="files"[\s\S]*<\/details>/);
+      // A package's details are a page of its domain's Administer docs, which its Docs page lists.
+      assert.match(readFileSync(join(outDir, 'docs', 'contracts-transcription', 'administer', 'package-details.html'), 'utf8'), /<h2>Files<\/h2>/);
+      assert.match(readFileSync(join(outDir, 'docs', 'contracts-transcription', 'transcription.html'), 'utf8'),
+        /<h2>Administer<\/h2>[\s\S]*href="administer\/package-details\.html">Package details</);
+      assert.doesNotMatch(readFileSync(join(outDir, 'context-map', 'domain_transcription.html'), 'utf8'), /Package details/);
       for (const file of pagesUnder(outDir)) {
         assert.doesNotMatch(readFileSync(file, 'utf8'), /href="[^"]*intake-interviewFlags\.html/, `${file} links to it`);
       }

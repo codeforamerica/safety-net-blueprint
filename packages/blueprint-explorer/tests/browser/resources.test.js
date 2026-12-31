@@ -321,11 +321,9 @@ test("each call's responses are a row per status the contract gives, a success n
   }
 });
 
-test("a search's example is code of its own, with no made-up import path", async () => {
+test("a search's description is the contract's alone: no client's code inside it", async () => {
   const page = await openPage(SESSIONS);
-  const example = page.locator('#op-get-sessions .params-section pre.code-block');
-  assert.equal(await example.count(), 1, 'the search parameter has its example');
-  assert.ok(!(await example.textContent()).includes('./generated'), 'no ./generated');
+  assert.equal(await page.locator('#op-get-sessions .params-section pre.code-block').count(), 0, 'the code is in the samples beside it');
   await page.close();
 });
 

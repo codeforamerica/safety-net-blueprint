@@ -14,11 +14,12 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve, dirname, relative } from 'node:path';
+import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discover, load } from '@codeforamerica/blueprint-core';
+import { brokenLinks } from '../../src/lib/site-pages.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const generator = resolve(here, '../../generators/site.js');
@@ -56,14 +57,6 @@ const SETTINGS = {
   menu: [{ autogenerate: 'domains' }, { autogenerate: 'docs' }],
 };
 
-/** Every file under a directory, as paths relative to it. */
-function filesUnder(dir, base = dir) {
-  if (!existsSync(dir)) return [];
-  return readdirSync(dir).flatMap((name) => {
-    const full = join(dir, name);
-    return statSync(full).isDirectory() ? filesUnder(full, base) : [relative(base, full)];
-  });
-}
 
 /**
  * Build a site from a contract set with these domains, the way a build does.
@@ -102,18 +95,7 @@ function buildSite(domains, files = {}, settings = {}) {
 }
 
 /** Links in the site's pages to pages it doesn't have. */
-function danglingLinks(contentDir) {
-  const dangling = [];
-  for (const page of filesUnder(contentDir).filter(f => f.endsWith('.html'))) {
-    const html = readFileSync(join(contentDir, page), 'utf8');
-    for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
-      if (/^(https?:|mailto:|#|data:)/.test(href)) continue;
-      const target = resolve(dirname(join(contentDir, page)), href.split('#')[0]);
-      if (!existsSync(target)) dangling.push(`${page} → ${href}`);
-    }
-  }
-  return dangling;
-}
+const danglingLinks = (contentDir) => brokenLinks(contentDir);
 
 describe('the explorer build', () => {
   let contentDir;
@@ -149,13 +131,21 @@ describe('the explorer build', () => {
   /** The menu down the left of a page (lib/site-menu.js). */
   const menuOf = (html) => html.match(/<div class="site-menu">[\s\S]*?<!-- \/site menu -->/)[0];
 
-  it("has a card on the home page for every domain the contracts declare, and only those, the platform's last, as the menu lists them", () => {
+  it("has a card on the home page for every domain the contracts declare, and only those, as the menu lists them, then a line for the platform", () => {
     const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
-    const cards = [...home.matchAll(/class="link-card-name">([^<]+)</g)].map(([, name]) => name);
+    const cards = [...home.matchAll(/class="link-card-name"[^>]*>([^<]+)</g)].map(([, name]) => name);
     const domains = [...menuOf(home).matchAll(/class="nav-link nav-group"[^>]*>([^<]+)</g)].map(([, name]) => name);
 
-    assert.deepEqual(cards, ['Appeals', 'Intake', 'Platform']);
-    assert.deepEqual(domains, cards);
+    assert.deepEqual(cards, ['Appeals', 'Intake']);
+    assert.deepEqual(domains, [...cards, 'Platform']);
+    assert.match(home, /<p class="home-shared"><a href="context-map\/domain_platform\.html">Platform<\/a>/);
+  });
+
+  it("gives a domain's card on the home page its ways in: its first guide, playground and API reference, those it has", () => {
+    const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
+    const intake = home.match(/<div class="link-card"><a class="link-card-name" href="context-map\/domain_intake\.html">Intake<\/a>[\s\S]*?<\/div>/)?.[0] ?? '';
+
+    assert.match(intake, /<span class="link-card-links"><a href="api-reference\/intake-applications\.html">Resources<\/a><\/span>/);
   });
 
   it("opens a domain's pages in the menu only on its own pages, with the page marked and its resources under Resources", () => {
@@ -206,7 +196,7 @@ describe('the explorer build of a set with one context', () => {
     const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
 
     assert.match(home, />Fixture Explorer</);
-    assert.match(home, /href="context-map\/domain_intake\.html"><span class="link-card-name">Intake</);
+    assert.match(home, /class="link-card-name" href="context-map\/domain_intake\.html">Intake</);
   });
 
   it('has no lists across contexts, which its own pages cover', () => {
@@ -255,24 +245,24 @@ describe("a domain's overview", () => {
   it('has no Package details for a domain of the set\'s own, which is in no package', () => {
     const overview = readFileSync(join(contentDir, 'context-map/domain_intake.html'), 'utf8');
 
-    assert.doesNotMatch(overview, /id="package-details"|What it needs|id="files"/);
+    assert.doesNotMatch(overview, /id="package-details"|Lists your project adds to|Schemas it adds|id="files"/);
     assert.match(overview, /<title>Fixture — Intake<\/title>/);
   });
 });
 
-describe('the explorer build with featured links', () => {
+describe('the explorer build with home page links', () => {
   let contentDir;
 
   before(() => {
-    ({ contentDir } = buildSite(ONE_DOMAIN, {}, { home: { featured: { heading: 'Start here', links: [{ label: 'Live demo', href: 'https://example.com/demo' }] } } }));
+    ({ contentDir } = buildSite(ONE_DOMAIN, {}, { home: { links: [{ label: 'Getting started', href: 'pages/start.html' }, { label: 'Live demo', href: 'https://example.com/demo' }] } }));
   });
 
   after(() => {
     if (contentDir) rmSync(resolve(contentDir, '..'), { recursive: true, force: true });
   });
 
-  it('shows them as cards under their heading, then the domains under theirs', () => {
+  it("shows them as buttons on the banner, the first the main one, then the domains' cards", () => {
     const home = readFileSync(join(contentDir, 'index.html'), 'utf8');
-    assert.match(home, /<h2 class="cards-h">Start here<\/h2><div class="link-cards"><a class="link-card" href="https:\/\/example\.com\/demo"><span class="link-card-name">Live demo<\/span><\/a><\/div><h2 class="cards-h">Domains<\/h2><div class="link-cards"><a class="link-card" href="context-map\/domain_intake\.html">/);
+    assert.match(home, /<div class="home-hero-links"><a class="home-hero-button home-hero-main" href="pages\/start\.html">Getting started<\/a><a class="home-hero-button" href="https:\/\/example\.com\/demo">Live demo<\/a><\/div><\/section><div class="link-cards"><div class="link-card"><a class="link-card-name" href="context-map\/domain_intake\.html">/);
   });
 });

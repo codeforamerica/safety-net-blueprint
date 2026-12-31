@@ -70,7 +70,7 @@ describe('the Docs section', () => {
     assert.match(decision, /<details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Decisions<\/span><\/summary><a [^>]*>Z first<\/a><a [^>]*nav-active[^>]*>B second<\/a>/);
     assert.match(decision, /Tickets decision/);
     assert.doesNotMatch(decision, /nav-group">Guides/, 'not the blueprint\'s docs');
-    assert.deepEqual(JSON.parse(page('domains.json')), { tickets: { page: 'tickets/tickets.html', pages: ['tickets/tickets.html', 'tickets/decisions/tickets-0001-first.html', 'tickets/decisions/tickets-0002-second.html'] } });
+    assert.deepEqual(JSON.parse(page('domains.json')), { tickets: { page: 'tickets/tickets.html', pages: ['tickets/tickets.html', 'tickets/administer/package-details.html', 'tickets/decisions/tickets-0001-first.html', 'tickets/decisions/tickets-0002-second.html'], use: [] } });
   });
 
   it("shows a doc's description under its title, not its front matter", () => {
@@ -110,6 +110,48 @@ describe('the Docs section', () => {
       }
     }
     assert.deepEqual(broken, []);
+  });
+});
+
+describe("a link to an API contract", () => {
+  let dir;
+  let tickets;
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), 'package-docs-contracts-'));
+    const site = join(dir, 'site');
+    tickets = join(dir, 'tickets');
+    write(join(tickets, 'docs', 'tickets.md'), [
+      '# Tickets\n',
+      'One resource: [queues](../queues-openapi.yaml).',
+      'Several, by anchor: [comments](../tickets-openapi.yaml#comments).',
+      'Several, no anchor: [tickets](../tickets-openapi.yaml).',
+      'An adapter: [adapter](../tickets-adapter-openapi.yaml).\n',
+    ].join('\n'));
+    const repository = (path) => ({ url: 'https://github.com/example/repo', path });
+    const api = (file, tags, extra = {}) => ({ type: 'openapi', package: '@example/tickets', domain: 'tickets', path: join(tickets, file), repository: repository(`packages/tickets/${file}`),
+      content: { info: { 'x-domain': 'tickets' }, paths: Object.fromEntries(tags.map((tag) => [`/${tag.toLowerCase()}`, { get: { tags: [tag] } }])) }, ...extra });
+    const docs = [
+      { type: 'package', package: '@example/tickets', path: join(tickets, 'blueprint.yaml'), repository: repository('packages/tickets/blueprint.yaml') },
+      api('queues-openapi.yaml', ['Queues']),
+      api('tickets-openapi.yaml', ['Tickets', 'Comments']),
+      api('tickets-adapter-openapi.yaml', ['Streaming'], { adapter: true }),
+    ];
+    build({ contentDir: site, docs, config: { name: 'Example' } });
+    tickets = readFileSync(join(site, 'docs', 'tickets', 'tickets.html'), 'utf8');
+  });
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("opens its only resource's page in the API reference", () => {
+    assert.match(tickets, /<a href="\.\.\/\.\.\/api-reference\/tickets-queues\.html">queues<\/a>/);
+  });
+
+  it('opens the page of the resource its anchor names, when it has several', () => {
+    assert.match(tickets, /<a href="\.\.\/\.\.\/api-reference\/tickets-comments\.html">comments<\/a>/);
+  });
+
+  it("opens one with several and no anchor, or one the API reference doesn't show, such as an adapter, in its repository", () => {
+    assert.match(tickets, /href="https:\/\/github\.com\/example\/repo\/blob\/HEAD\/packages\/tickets\/tickets-openapi\.yaml">tickets</);
+    assert.match(tickets, /href="https:\/\/github\.com\/example\/repo\/blob\/HEAD\/packages\/tickets\/tickets-adapter-openapi\.yaml">adapter</);
   });
 });
 
@@ -167,6 +209,56 @@ describe('the docs a menu shows', () => {
     const { dir, run } = built([{ autogenerate: 'docs', hide: ['guide'] }]);
     try {
       assert.throws(run, /hides guide \(autogenerate: docs\), but Docs has no section guide\. Its sections: guides, patterns/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("a domain's folders: use, administer, extend and decisions", () => {
+  /** A domain's docs in every folder, built with this menu. */
+  function built(menu) {
+    const dir = mkdtempSync(join(tmpdir(), 'package-docs-folders-'));
+    const tickets = join(dir, 'tickets');
+    write(join(tickets, 'docs', 'tickets.md'), '# Tickets\n');
+    write(join(tickets, 'docs', 'use', 'following-a-ticket.md'), '---\ndescription: "Follow one."\n---\n\n# Following a ticket\n');
+    write(join(tickets, 'docs', 'administer', 'architecture.md'), '# Architecture\n');
+    write(join(tickets, 'docs', 'extend', 'adapter.md'), '# Adapter\n');
+    write(join(tickets, 'docs', 'decisions', 'tickets-0001-first.md'), '# First\n');
+    const docs = [
+      { type: 'package', package: '@example/tickets', path: join(tickets, 'blueprint.yaml'), relativePath: 'packages/@example/tickets/blueprint.yaml' },
+      { type: 'openapi', package: '@example/tickets', domain: 'tickets', path: join(tickets, 'tickets-openapi.yaml'), relativePath: 'packages/@example/tickets/tickets-openapi.yaml' },
+    ];
+    const site = join(dir, 'site', 'docs');
+    build({ contentDir: join(dir, 'site'), docs, config: { name: 'Example', menu } });
+    return { dir, site };
+  }
+
+  it("are the domain's: use with its guides, the rest under its Docs, a fold each in that order, all open but the decisions, each page labeled by its folder", () => {
+    const { dir, site } = built(null);
+    try {
+      const doc = readFileSync(join(site, 'tickets', 'tickets.html'), 'utf8');
+      const folds = [...doc.matchAll(/<details class="nav-section nav-fold"( open)?><summary><span class="nav-link nav-group">([^<]*)</g)].map((m) => `${m[2]}${m[1] ? ' (open)' : ''}`);
+      assert.deepEqual(folds, ['Administer (open)', 'Extend (open)', 'Decisions']);
+      assert.deepEqual([...doc.matchAll(/<h2>([^<]*)<\/h2>/g)].map((m) => m[1]).slice(0, 2), ['Administer', 'Extend'], 'its page lists those docs, but its decisions');
+      assert.match(readFileSync(join(site, 'tickets', 'use', 'following-a-ticket.html'), 'utf8'), /Tickets guide/);
+      assert.match(readFileSync(join(site, 'tickets', 'decisions', 'tickets-0001-first.html'), 'utf8'), /Tickets decision/);
+      const listed = JSON.parse(readFileSync(join(site, 'domains.json'), 'utf8')).tickets;
+      assert.deepEqual(listed.pages, ['tickets/tickets.html', 'tickets/administer/architecture.html', 'tickets/administer/package-details.html', 'tickets/extend/adapter.html', 'tickets/decisions/tickets-0001-first.html']);
+      assert.deepEqual(listed.use, [{ label: 'Following a ticket', page: 'tickets/use/following-a-ticket.html' }]);
+      assert.ok(!existsSync(join(site, 'sections.json')) || !JSON.parse(readFileSync(join(site, 'sections.json'), 'utf8')).some((found) => /Use|Administer|Extend/.test(found.label)), 'and not sections of the Docs');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('each leave out by its hide path', () => {
+    const { dir, site } = built([{ autogenerate: 'domains', hide: ['*/docs/administer', '*/docs/extend', 'tickets/docs/decisions'] }]);
+    try {
+      assert.ok(existsSync(join(site, 'tickets', 'use', 'following-a-ticket.html')));
+      for (const gone of ['administer/architecture.html', 'extend/adapter.html', 'decisions/tickets-0001-first.html']) {
+        assert.ok(!existsSync(join(site, 'tickets', gone)), `no ${gone}`);
+      }
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

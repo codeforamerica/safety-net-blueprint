@@ -165,6 +165,31 @@ test("Send on a create call answers 201, since the starting body leaves out the 
   await page.close();
 });
 
+test("a record Try it creates is there on the next page, going there from the menu and back", async () => {
+  const page = await openPage('api-reference/transcription-transcripts.html');
+  const create = await openCall(page, 'Start a transcript');
+  await create.locator('button.send').click();
+  await create.locator('.sent-line').waitFor();
+  const id = JSON.parse(await create.locator('pre.sent-body').textContent()).id;
+  for (const round of [1, 2]) {
+    await page.locator('a', { hasText: /^Transcript entries$/ }).first().click();
+    await page.waitForSelector('summary.op-row');
+    await page.waitForFunction(() => document.documentElement.dataset.tryIt === 'on');
+    // The second time, the page reopens the call it sent last.
+    const summary = page.locator('summary.op-row', { hasText: "List a transcript's entries" }).first();
+    if (!(await summary.evaluate((el) => el.parentElement.open))) await summary.click();
+    const list = summary.locator('xpath=..');
+    await list.getByLabel('transcriptId').fill(id);
+    await list.locator('button.send').click();
+    await list.locator('.sent-line').waitFor();
+    assert.match(await list.locator('.sent-line').innerText(), /^Sent · 200/, `the transcript is there (${round})`);
+    await page.locator('a', { hasText: /^Transcripts$/ }).first().click();
+    await page.waitForSelector('summary.op-row');
+    await page.waitForFunction(() => document.documentElement.dataset.tryIt === 'on');
+  }
+  await page.close();
+});
+
 test('Activity opens only from its link, with the send marked but folded, as a drawer over the page that closes three ways', async () => {
   const page = await openPage(APPLICATIONS);
   const row = await openCall(page, 'Create an application');

@@ -18,7 +18,7 @@ import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { COLORS } from './lib/theme.js';
-import { esc, titleCase, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, firstSentence } from './lib/html.js';
+import { esc, orList, titleCase, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, firstSentence } from './lib/html.js';
 import { HTTP_METHODS, apiPageIndex, documented, eventAnchor, eventPages, recordPages, resourceOf, resourcePage, domainOf, guidesMarker } from './lib/api-pages.js';
 import { domainName, slugOf, words } from './lib/names.js';
 import { hiddenResources, isHiddenResource } from './lib/config.js';
@@ -29,11 +29,10 @@ import { loadAnnotations } from './annotations.js';
 import { loadRegistries, registryEntryAnchor, registryPage } from './lib/registries.js';
 import { stepsHtml, stateBadge, STEPS_CSS } from './state-machine-docs/steps-html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
-import { twoColumnPage, CONTENT_STYLE, moreHtml } from './lib/layout.js';
+import { twoColumnPage, CONTENT_STYLE, restHtml } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
 import { dereferenceDoc, nodeAt, MEANINGS } from './lib/dereference.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, renderCodeSamples } from './lib/operation-page.js';
-import { searchExample } from './lib/typescript.js';
 import { byFieldName, listItemOf } from './lib/schemas.js';
 import { fieldRow, fieldType, REQUIRED } from './lib/fields.js';
 
@@ -247,17 +246,15 @@ const SCHEMA_PREFIX = '#/components/schemas/';
  *  are followed via resolveExternalDefRef so their properties are included. */
 function getRawProps(rawSchema, fileMap = null) {
   if (!rawSchema || typeof rawSchema !== 'object') return {};
-  if (rawSchema.properties) return rawSchema.properties;
-  if (Array.isArray(rawSchema.allOf)) {
-    return Object.assign({}, ...rawSchema.allOf.map(s => {
-      if (typeof s?.['$ref'] === 'string' && !s['$ref'].startsWith('#') && fileMap) {
-        const sourceSchema = resolveDefRef(s['$ref'], fileMap);
-        return getRawProps(sourceSchema, fileMap);
-      }
-      return getRawProps(s, fileMap);
-    }));
-  }
-  return {};
+  // Both: an allOf's parts, then the fields written beside it.
+  const parts = Array.isArray(rawSchema.allOf) ? rawSchema.allOf.map(s => {
+    if (typeof s?.['$ref'] === 'string' && !s['$ref'].startsWith('#') && fileMap) {
+      const sourceSchema = resolveDefRef(s['$ref'], fileMap);
+      return getRawProps(sourceSchema, fileMap);
+    }
+    return getRawProps(s, fileMap);
+  }) : [];
+  return Object.assign({}, ...parts, rawSchema.properties ?? {});
 }
 
 /** Extract a named component schema ref from a raw property definition.
@@ -347,10 +344,12 @@ function fieldRows(schema, depth = 0, rawSchemas = null, rawSchema = null, fileM
   // A part may only list what's required of fields another part declares —
   // `allOf: [{ $ref: Writable }, { required: [...] }]` — so every part's
   // required list applies to the fields of all of them.
+  // Fields written beside the allOf, in the schema itself, are one more part.
   if (schema.allOf) {
-    const rawAllOf = rawSchema?.allOf ?? [];
-    const required = [...alsoRequired, ...schema.allOf.flatMap((part) => part?.required ?? [])];
-    return schema.allOf
+    const { allOf, ...own } = schema;
+    const { allOf: rawAllOf = [], ...rawOwn } = rawSchema ?? {};
+    const required = [...alsoRequired, own.required ?? [], ...allOf.flatMap((part) => part?.required ?? [])].flat();
+    const parts = allOf
       .filter(s => s && typeof s === 'object')
       .map((s, i) => {
         const rawEntry = rawAllOf[i];
@@ -363,6 +362,10 @@ function fieldRows(schema, depth = 0, rawSchemas = null, rawSchema = null, fileM
         return fieldRows(s, depth, rawSchemas, entryRaw, fileMap, fieldPath, about, required);
       })
       .flat();
+    const ownRows = own.properties || own.oneOf || own.anyOf
+      ? fieldRows(own, depth, rawSchemas, rawSchema ? rawOwn : null, fileMap, fieldPath, about, required)
+      : [];
+    return [...parts, ...ownRows];
   }
 
   // Render array schemas as a collapsible "[] items" row showing the item shape
@@ -617,11 +620,11 @@ function firstThenMore(description) {
   const [first, ...rest] = (description ?? '').trim().split(/\n\s*\n/);
   return {
     first: first ? renderMarkdown(first) : '',
-    more: rest.length ? moreHtml(renderMarkdown(rest.join('\n\n'))) : '',
+    more: rest.length ? restHtml(first, rest.join('\n\n'), renderMarkdown(rest.join('\n\n'))) : '',
   };
 }
 
-function renderParams(params, paramNameByKey = new Map(), rawParams = [], notes = {}) {
+function renderParams(params, paramNameByKey = new Map(), rawParams = []) {
   if (!params?.length) return '';
 
   const item = (p, i) => {
@@ -639,7 +642,6 @@ function renderParams(params, paramNameByKey = new Map(), rawParams = [], notes 
         ${p.required ? REQUIRED : ''}
       </div>
       ${first ? `<div class="fdesc">${first}</div>` : ''}
-      ${notes[p.name] ?? ''}
       ${more}
       ${renderEnumValues(schema.enum)}
     </div>`;
@@ -813,10 +815,7 @@ function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map()
     badgesHtml: `${op.deprecated ? '<span class="tag">deprecated</span>' : ''}${relBadge}`,
     docsHtml: `${descHtml}
         ${returnsLine}
-        ${renderParams(params, paramNameByKey, rawOp?.parameters ?? [], {
-    // A search is easier built with the client's helpers than written by hand.
-    q: `<div class="fdesc">With the TypeScript client, build it with its helpers:</div><pre class="code-block">${esc(searchExample(op.responses?.['200']?.content?.['application/json']?.schema))}</pre>`,
-  })}
+        ${renderParams(params, paramNameByKey, rawOp?.parameters ?? [])}
         ${renderRequestBody(op.requestBody, rawOp?.requestBody, rawSchemas, fileMap, about, domainSlug, prefixOf, returns)}
         ${actionDoes(rel, about)}
         ${op.operationId ? guidesMarker(op.operationId) : ''}`,
@@ -844,7 +843,7 @@ function doesHtml(item, { machine, view }, domain) {
   const actors = (item.guards ?? []).flatMap((guard) => guard.actors ?? []);
   const from = [item.transition?.from ?? []].flat();
   const lines = [
-    item.transition?.to ? `<p class="does-line">Moves the ${esc(noun)}${from.length ? ` from ${from.map(esc).join(', ')}` : ''} to <b>${esc(item.transition.to)}</b>.</p>` : '',
+    item.transition?.to ? `<p class="does-line">Moves the ${esc(noun)}${from.length ? ` from ${orList(from.map(esc))}` : ''} to <b>${esc(item.transition.to)}</b>.</p>` : '',
     guards.length ? `<p class="does-line">Refused unless ${guards.map((guard) => inlineMd(guard)).join('; and ')}.</p>` : '',
     actors.length ? `<p class="does-line">Only for ${actors.map(esc).join(', ')}.</p>` : '',
   ].join('');

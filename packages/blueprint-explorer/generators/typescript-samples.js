@@ -41,6 +41,8 @@ process.stdout.write(JSON.stringify(await sampleOverlays(docs, {
       query: spots(parametersIn, 'query', namespace),
       headers: spots(parametersIn, 'header', namespace),
       body: type ? spot('body') : undefined,
+      stream: Object.entries(operation.responses ?? {})
+        .some(([status, response]) => status.startsWith('2') && response?.content?.['text/event-stream']),
     });
   },
 })));

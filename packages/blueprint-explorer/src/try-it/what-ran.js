@@ -15,7 +15,7 @@
  * marked by the reasons the mock gave, which are the guards' descriptions.
  */
 
-import { apiEndpointSlug } from '../lib/html.js';
+import { apiEndpointSlug, orList } from '../lib/html.js';
 import { HTTP_METHODS, apiPages, documented, domainOf, eventAnchor, recordPages } from '../lib/api-pages.js';
 import { transitionHtml, stateBadge } from '../state-machine-docs/steps-html.js';
 import { asYaml } from './contract-yaml.js';
@@ -123,7 +123,7 @@ export function whatRanFor(docs, { routes, scope }) {
       if (transition) {
         const moves = el('div', '', 'ran-moves');
         moves.innerHTML = transition.to ? transitionHtml(transition)
-          : transition.from ? `Only from ${[transition.from].flat().map(stateBadge).join(' or ')}` : '';
+          : transition.from ? `Only from ${orList([transition.from].flat().map(stateBadge))}` : '';
         if (moves.innerHTML) body.append(moves);
       }
       // Who may, and the guards it names, each as its description says; the
@@ -131,7 +131,7 @@ export function whatRanFor(docs, { routes, scope }) {
       const named = [...new Set((declared.guards ?? []).flatMap((clause) => clause.conditions ?? []))];
       const actors = [...new Set((declared.guards ?? []).flatMap((clause) => clause.actors ?? []))];
       const conditions = [
-        ...(actors.length ? [{ said: `the caller is ${actors.join(' or ')}` }] : []),
+        ...(actors.length ? [{ said: `the caller is ${orList(actors)}` }] : []),
         ...named.map((id) => {
           const said = machine.guards.find((guard) => guard.id === id)?.description?.trim().replace(/\.$/, '') ?? id;
           return { said, failed: Boolean(refusal) && refusal.includes(said) };

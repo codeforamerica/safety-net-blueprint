@@ -18,6 +18,7 @@ import { pagesUnder, setRepository } from './lib/paths.js';
 import { packagesWithSettings, settingFiles } from './lib/package-settings.js';
 import { HIDDEN_SECTIONS_ID, unlinkHidden } from './lib/hidden-sections.js';
 import { addSiteMenu, domainPages, pagesOfItems } from './lib/site-menu.js';
+import { brokenLinks } from './lib/site-pages.js';
 import { domainsFromContracts } from './context-map/resolve-config.js';
 import { build as buildContextMap } from './context-map/build.js';
 import { build as buildDataDictionaries } from './data-dictionaries/build.js';
@@ -25,7 +26,7 @@ import { build as buildRulesDocs } from './rules-docs/build.js';
 import { build as buildEventCatalog } from './event-catalog.js';
 import { build as buildApiReference } from './api-reference.js';
 import { build as buildHub } from './hub.js';
-import { build as buildPackageDocs } from './package-docs.js';
+import { build as buildPackageDocs, DOMAIN_FOLDERS } from './package-docs.js';
 
 /** The sections a portal adds, which run the contracts in the page (portal.js). */
 export const PORTAL_SECTIONS = ['scenarios', 'playground'];
@@ -74,9 +75,10 @@ function hiddenOfDomains(outDir, docs, config, check) {
     if (!(page in DOMAIN_PAGES)) throw new Error(`${said}, but a domain has no ${page} in the menu. A domain's: ${Object.keys(DOMAIN_PAGES).join(', ')}.`);
     // A section every domain leaves out isn't built (hiddenSections).
     if (domain === '*' && !inside && DOMAIN_PAGES[page]) continue;
-    // A domain's docs, or its decisions, aren't built (package-docs.js).
+    // A domain's docs, or one of its folders, aren't built (package-docs.js).
     if (page === 'docs') {
-      if (inside && inside !== 'decisions') throw new Error(`${said}, but a domain's Docs has only its doc and its decisions.`);
+      const folders = DOMAIN_FOLDERS.map(({ folder }) => folder);
+      if (inside && !folders.includes(inside)) throw new Error(`${said}, but a domain's Docs has only its doc and its folders: ${folders.join(', ')}.`);
       continue;
     }
     if (page === 'resources' && inside) {
@@ -135,6 +137,12 @@ export function finishSite({ outDir, docs, config, check = null }) {
   buildHub({ contentDir: outDir, docs, config });
   addSiteMenu(outDir, contexts.filter((context) => !hidden.includes(nameOf(context))), config, links);
   unlinkHiddenSections(outDir, [...hiddenSections(config).map(folderOf), ...hiddenPages]);
+  // The site's own pages are written by hand, so their links are checked
+  // once the portal has every section to link to.
+  if (check === 'portal' && config.pages) {
+    const broken = brokenLinks(outDir, config.pages);
+    if (broken.length) throw new Error(`The site's own pages link to pages it doesn't have:\n  ${broken.join('\n  ')}`);
+  }
 }
 
 /**

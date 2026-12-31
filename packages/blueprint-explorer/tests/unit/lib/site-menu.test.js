@@ -149,16 +149,19 @@ describe('addSiteMenu', () => {
     assert.match(guide, /<a href="\.\.\/index\.html">Test<\/a>[\s\S]*?<a href="\.\.\/docs\/index\.html">Docs<\/a><span[^>]*>\/<\/span><span>Guides<\/span>/, 'its way back through the Docs');
   });
 
-  it("gives a domain's overview a card for each of its other pages, a fold's opening its first and naming them all", () => {
+  it("gives a domain's overview a card for each of its other pages, a fold's opening its first and naming them all, another saying what it holds", () => {
     const dir = site({
       'context-map/domain_intake.html': {},
       'api-reference/intake-applications.html': {},
       'docs/intake/intake.html': {},
+      'docs/intake/use/following.html': {},
+      'docs/intake/administer/architecture.html': {},
     });
     reference(dir);
     guides(dir);
-    // Its doc, as the Docs section lists each domain's beside its docs.
-    writeFileSync(join(dir, 'docs', 'domains.json'), JSON.stringify({ intake: { page: 'intake/intake.html', pages: ['intake/intake.html'] } }));
+    // Its docs, as the Docs section lists each domain's beside its docs: a use doc, and one for whoever runs it.
+    writeFileSync(join(dir, 'docs', 'domains.json'), JSON.stringify({ intake: { page: 'intake/intake.html',
+      pages: ['intake/intake.html', 'intake/administer/architecture.html'], use: [{ label: 'Following an application', page: 'intake/use/following.html' }] } }));
     const page = join(dir, 'context-map', 'domain_intake.html');
     writeFileSync(page, read(dir, 'context-map/domain_intake.html').replace('</body>', `${DOMAIN_CARDS}</body>`));
     addSiteMenu(dir, DOMAINS, SETTINGS);
@@ -166,10 +169,20 @@ describe('addSiteMenu', () => {
     const html = read(dir, 'context-map/domain_intake.html');
     const cards = [...html.matchAll(/<a class="link-card" href="([^"]+)"><span class="link-card-name">([^<]+)<\/span>(?:<span class="link-card-about">([^<]+)<\/span>)?/g)].map(([, href, name, about]) => [name, href, about ?? '']);
     assert.deepEqual(cards, [
-      ['Guides', '../scenarios/intake.html#tour=scenarios%2Fapply.arazzo.yaml', 'Applying.'],
+      ['Guides', '../scenarios/intake.html#tour=scenarios%2Fapply.arazzo.yaml', 'Applying, Following an application.'],
       ['Resources', '../api-reference/intake-applications.html', 'Applications, Offices.'],
-      ['Docs', '../docs/intake/intake.html', ''],
+      ['Docs', '../docs/intake/intake.html', "Setting it up and extending it."],
     ]);
+    const started = html.match(/<section id="get-started"[\s\S]*?<\/section>/)?.[0] ?? '';
+    assert.match(started, /Follow a guide, step by step: <a href="\.\.\/scenarios\/intake\.html#tour=scenarios%2Fapply\.arazzo\.yaml">Applying<\/a>\./, 'Get started names its step-by-step guides');
+    assert.doesNotMatch(started, /Following an application/, 'not its use docs');
+  });
+
+  it("gives a domain no Docs when it has only its own doc, which its overview shows", () => {
+    const dir = site({ 'context-map/domain_intake.html': {}, 'docs/intake/intake.html': {} });
+    writeFileSync(join(dir, 'docs', 'domains.json'), JSON.stringify({ intake: { page: 'intake/intake.html', pages: ['intake/intake.html'], use: [] } }));
+    addSiteMenu(dir, DOMAINS, SETTINGS);
+    assert.doesNotMatch(menuOf(read(dir, 'context-map/domain_intake.html')), />Docs</);
   });
 
   it('lists a domain\'s one ruleset by its name under Rules, as it lists one resource under Resources', () => {

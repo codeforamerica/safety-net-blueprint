@@ -188,7 +188,8 @@ export function stepsHtml(steps, { procedures = [], eventHref = eventCatalogHref
       }
       let [sentence, behind] = line(step);
       const caught = (step.children ?? []).find((child) => child.kind === 'catch');
-      if (caught) sentence += ` If that fails${caught.to ? ` (ends in <b>${esc(caught.to)}</b>)` : ''}:${list(caught.children)}`;
+      // A catch's steps run instead of the ones after the call.
+      if (caught) sentence += ` If that fails, it skips the rest${caught.to ? `, ends in <b>${esc(caught.to)}</b>,` : ''} and:${list(caught.children)}`;
       if (behind) held.push(`<li class="behind">${sentence}</li>`);
       else { fold(); out.push(`<li>${sentence}</li>`); }
     }

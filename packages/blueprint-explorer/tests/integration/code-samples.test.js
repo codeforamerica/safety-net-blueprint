@@ -40,6 +40,12 @@ const API = {
       },
       delete: { responses: { 204: { description: 'Gone' } } },
     },
+    '/applications/stream': {
+      get: {
+        operationId: 'streamApplications',
+        responses: { 200: { description: 'Each change', content: { 'text/event-stream': { schema: { type: 'string' } } } } },
+      },
+    },
   },
   components: { schemas: { Status: { type: 'string', enum: ['draft', 'submitted'] } }, parameters: { Office: { name: 'X-Office', in: 'header', required: true, schema: { type: 'string' } } } },
 };
@@ -102,6 +108,16 @@ const response = await intakeReview.listApplications({
   it('passes the body as the JSON it is', () => {
     const overlay = yaml.load(run('typescript-samples')[0].content);
     assert.match(samplesOf(overlay, "$.paths['/applications/{applicationId}'].patch")[0].source, /path: \{\n {4}applicationId: '\{\{\$request\.path\.applicationId\}\}',\n {2}\},\n {2}body: \{\{\$request\.body\}\},/);
+  });
+
+  it('reads a stream of Server-Sent Events as the client returns it, each event as it arrives', () => {
+    const overlay = yaml.load(run('typescript-samples')[0].content);
+    assert.equal(samplesOf(overlay, "$.paths['/applications/stream'].get")[0].source, `import { intakeReview } from 'PATH_TO_CLIENT';
+
+const { stream } = await intakeReview.streamApplications();
+for await (const event of stream) {
+  console.log(event); // each event, as it arrives
+}`);
   });
 
   it('writes none for an operation without an operationId, which the client has no function for', () => {

@@ -140,9 +140,11 @@ let saving = false;
  *   example, as on an API reference page against the mock (adapters.js); and how a call that needs
  *   the visitor signed in waits for them to sign in (sign-in.js); and, for a
  *   page with an Activity log of its own, its name (activity.js)
- * @returns {Promise<{ mock: object, seeded: boolean, ms: number, keep: () => Promise<void> }>}
+ * @returns {Promise<{ mock: object, seeded: boolean, ms: number, keep: () => Promise<void>, makeCurrent?: () => void }>}
  *   The mock; whether it started with the sample records, and how long it
- *   took to build; and `keep`, which saves what it holds for the next page
+ *   took to build; `keep`, which saves what it holds for the next page; and,
+ *   when it's shared, `makeCurrent`, which makes it the one the page saves
+ *   when it's left
  */
 export async function startMock({ contracts, scope, version, seed = true, restore = false, shared = true, basePath = '', standIn = false, ask = null, log }) {
   const where = { scope, version, log };
@@ -166,7 +168,8 @@ export async function startMock({ contracts, scope, version, seed = true, restor
   } else {
     forgetStubs(where);
   }
-  current = { mock, where };
+  const mine = { mock, where };
+  current = mine;
   if (!saving) {
     saving = true;
     addEventListener('pagehide', () => saveRecords(current.mock, current.where));
@@ -179,5 +182,7 @@ export async function startMock({ contracts, scope, version, seed = true, restor
       saveRecords(mock, where);
       await saveStubs(send, where);
     },
+    // Makes this the mock the page leaves for the next, when another started after it.
+    makeCurrent: () => { current = mine; },
   };
 }

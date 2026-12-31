@@ -59,7 +59,7 @@ function hasProps(schema) {
 }
 
 /** Build a leaf entry for a scalar field. */
-function buildLeaf(schema, descriptionOverride) {
+export function buildLeaf(schema, descriptionOverride) {
   if (!schema || typeof schema !== 'object') return { type: 'string' };
   const entry = {};
 
@@ -75,7 +75,9 @@ function buildLeaf(schema, descriptionOverride) {
   } else if (schema.format === 'email') {
     entry.type = 'email';
   } else {
-    entry.type = schema.type || 'string';
+    // A field with one fixed value, such as `const: true`, has that value's type.
+    const fixed = schema.const === undefined || schema.const === null ? null : typeof schema.const;
+    entry.type = schema.type || (fixed === 'boolean' || fixed === 'number' || fixed === 'string' ? fixed : null) || 'string';
   }
 
   const rel = schema['x-relationship'];

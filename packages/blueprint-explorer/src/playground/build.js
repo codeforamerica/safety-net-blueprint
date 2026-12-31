@@ -29,7 +29,7 @@ import { createRequire } from 'module';
 import { extname, join } from 'path';
 import { pathToFileURL } from 'url';
 import { buildSync } from 'esbuild';
-import { esc, groupedMenu, titleCase } from '../lib/html.js';
+import { esc, pageTitle } from '../lib/html.js';
 import { twoColumnPage, CONTENT_STYLE } from '../lib/layout.js';
 import { POINTER } from '../lib/hidden-sections.js';
 import { packageSettings, settingFiles } from '../lib/package-settings.js';
@@ -88,7 +88,7 @@ function settingsWithFiles(docs, name, contentDir) {
 /**
  * @param {{ contentDir: string, docs: import('@codeforamerica/blueprint-core').Doc[] }} opts - docs: the build
  */
-export async function build({ contentDir, docs }) {
+export async function build({ contentDir, docs, config = {} }) {
   const outputDir = join(contentDir, 'playground');
   rmSync(outputDir, { recursive: true, force: true });
   const packages = demoPackages(docs);
@@ -105,9 +105,11 @@ export async function build({ contentDir, docs }) {
     if (demos.length) offered.push({ ...pkg, demos: demos.map(({ id, title, description }) => ({ id, title, description })) });
   }
   // The playground's pages, under each context's name, the one shown marked.
-  const menu = (current) => groupedMenu(offered.map(({ domain, demos }) => ({
-    label: titleCase(domain), href: demoPage(domain), items: demos.map(({ title }) => ({ label: title, href: demoPage(domain), current: domain === current })),
-  })));
+  // The page is already under its domain in the site's menu, so its own
+  // menu lists only its demos, and only when there's more than one.
+  const menu = (demos) => (demos.length > 1
+    ? demos.map(({ id, title }) => `<a class="nav-link" href="#demo-${esc(id)}">${esc(title)}</a>`).join('')
+    : '');
 
   for (const { name, entry, domain, demos } of offered) {
     // The package's demo module and what it imports, as one classic script,
@@ -124,7 +126,7 @@ export async function build({ contentDir, docs }) {
       ? `<p class="pg-step-by-step"><span ${POINTER}>See it step by step: ${about.map((tour) => `<a href="../scenarios/${domain}.html#tour=${encodeURIComponent(tour.path)}">${esc(tour.title)}</a>`).join(', ')}.</span></p>`
       : '';
     // Each demo's place: its title and what it is, then where it's drawn.
-    const places = demos.map(({ id, title, description }) => `<section class="pg-demo-section">
+    const places = demos.map(({ id, title, description }) => `<section class="pg-demo-section" id="demo-${esc(id)}">
   <h1>${esc(title)}</h1>
   ${description ? `<p class="pg-intro">${esc(description)}</p>` : ''}
   ${stepByStep}
@@ -147,10 +149,10 @@ await globalThis.BlueprintMock.hostDemos({
 </script>`;
     const title = demos.map((demo) => demo.title).join(', ');
     const page = twoColumnPage({
-      title: `${title} · Playground`,
+      title: esc(pageTitle(config, 'Playground')),
       breadcrumbs: [{ label: 'Playground' }, { label: title }],
       headerHtml: '',
-      navHtml: menu(domain),
+      navHtml: menu(demos),
       mainHtml: `<div id="sign-in-ask"></div>\n${places}\n${runs}`,
       // Links and code as the other pages have them.
       extraStyle: `${CONTENT_STYLE}${STYLE}`,

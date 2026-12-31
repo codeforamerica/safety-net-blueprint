@@ -1,9 +1,9 @@
 /**
  * A context's overview: what it is, from its doc, and
- * a card for each of its other pages, as the site's menu lists them; then, for
- * whoever packages contracts, the domains it exchanges calls and events with
- * or shares a kernel with, and how each relates to it, what it needs and
- * adds, and the files it's made from. It's the first of the context's pages in
+ * a card for each of its other pages, as the site's menu lists them; then
+ * the domains it exchanges calls and events with or shares a kernel with,
+ * and how each relates to it. What its package needs and adds, and its
+ * files, are on its Docs page (package-docs.js), for whoever packages it. It's the first of the context's pages in
  * the site's menu (lib/site-menu.js), which fills in the cards once every
  * section is built.
  *
@@ -12,18 +12,16 @@
  */
 
 import { domainName } from '../lib/names.js';
+import { folderOf } from '../lib/config.js';
 import { COLORS } from '../lib/theme.js';
-import { esc } from '../lib/html.js';
+import { esc, pageTitle } from '../lib/html.js';
 import { CARDS_STYLE } from '../lib/cards.js';
 import { DOMAIN_CARDS } from '../lib/site-menu.js';
-import { twoColumnPage, CONTENT_STYLE, MORE_STYLE, moreHtml } from '../lib/layout.js';
+import { twoColumnPage, CONTENT_STYLE, MORE_STYLE, restHtml } from '../lib/layout.js';
 import { neighborsSvg, FLOW_COLOR, FLOW_MARK, lineSample } from './render.js';
 import { relationshipsOf, dependencies } from './relationships.js';
-import { contextAbout } from './context-about.js';
 import { PLATFORM } from './resolve-config.js';
-import { readFileSync } from 'fs';
-import { join } from 'path';
-import { packagesWithDocs, frontMatter } from '../package-docs.js';
+import { docLinks, docSections, domainDoc, onOverview, relinked } from '../package-docs.js';
 import { renderMarkdown } from '../lib/site-pages.js';
 
 /**
@@ -37,10 +35,10 @@ import { renderMarkdown } from '../lib/site-pages.js';
  */
 export function contextPages({ docs, config, mapConfig }) {
   const domains = mapConfig.domains ?? [];
+  const linkFor = docLinks(docs, config);
   return new Map(domains.map((entry) => [entry.id, page({
     entry,
-    ...contextAbout({ docs, config, domain: domainName(entry.id) }),
-    ...fromDoc(docs, domainName(entry.id)),
+    ...fromDoc(docs, domainName(entry.id), (href, found) => linkFor(href, { ...found, page: `${folderOf('overview')}/domain_${entry.id}.html` })),
     config,
     neighbors: neighborsSvg(mapConfig, entry.id),
     legend: legend(relationshipsOf(mapConfig, entry.id)),
@@ -52,37 +50,34 @@ export function contextPages({ docs, config, mapConfig }) {
 }
 
 /**
- * What a domain's own doc says first, which the docs conventions give every
- * domain doc: its Overview, on what the domain owns, and "What happens
- * during …", numbered steps in plain language. The Overview's first paragraph
- * shows, the rest behind More, as a long description's does. Links in them
- * are written for the doc, so they're shown as their text here.
+ * What a domain's own doc says for every reader, as the docs conventions give
+ * it: its Overview, what it does and what you can build with it, and its
+ * Limits, after the cards. The Overview shows whole, as it's one or two
+ * paragraphs; an older doc's "What happens during …" folds behind More after
+ * it. Their links go where they do on a Docs page (package-docs.js), from
+ * this page; one to nothing it can find is shown as its text.
  *
- * @returns {{ overview: string|null }}
+ * @param {(href: string, found: { pkg: object, file: string }) => string|null} linkFor
+ * @returns {{ overview: string|null, limits: string|null }}
  */
-function fromDoc(docs, domain) {
-  const names = [`${domain}.md`, `${domain}-architecture.md`];
-  for (const pkg of packagesWithDocs(docs)) {
-    const file = names.find((name) => pkg.files.includes(name));
-    if (!file) continue;
-    const { markdown: body } = frontMatter(readFileSync(join(pkg.dir, file), 'utf8'));
-    const sections = body.split(/^## /m).slice(1).map((section) => {
-      const [title, ...rest] = section.split('\n');
-      return { title: title.trim(), markdown: rest.join('\n') };
-    });
-    const html = (markdown) => renderMarkdown(markdown).replace(/<a href="(?!https?:)[^"]*">([\s\S]*?)<\/a>/g, '$1');
-    const [first, ...rest] = sections.find((section) => section.title === 'Overview')?.markdown.trim().split(/\n\s*\n/) ?? [];
-    const happens = sections.find((section) => section.title.startsWith('What happens'));
-    const more = [...rest, ...(happens ? [`### ${happens.title}`, happens.markdown.trim()] : [])].join('\n\n');
-    return {
-      overview: first ? `${html(first)}${more ? moreHtml(html(more)) : ''}` : null,
-    };
-  }
-  return { overview: null };
+function fromDoc(docs, domain, linkFor) {
+  const found = domainDoc(docs, domain);
+  if (!found) return { overview: null, limits: null };
+  const { sections } = docSections(found.markdown);
+  const html = (markdown) => relinked(renderMarkdown(markdown), (href) => linkFor(href, found));
+  const shown = sections.find((section) => section.title === 'Overview')?.markdown.trim();
+  const happens = sections.find((section) => section.title.startsWith('What happens'));
+  const limits = sections.find((section) => section.title === 'Limits');
+  const more = happens ? [`### ${happens.title}`, happens.markdown.trim()].join('\n\n') : '';
+  return {
+    overview: shown ? `${html(shown)}${more ? restHtml(shown, more, html(more)) : ''}` : null,
+    limits: limits ? html(limits.markdown.trim()) : null,
+  };
 }
 
 const STYLE = `
   .ctx-panel p, .ctx-panel li { font-size:var(--text); line-height:1.65; }
+  .ctx-panel p:not(:last-child) { margin:0 0 0.75rem; }
   .ctx-panel ol, .ctx-panel ul { padding-left:1.5rem; margin:0 0 1rem; }
   .ctx-panel li { margin:0.25rem 0; }
   .ctx-panel { margin:0 0 2.25rem; max-width:52rem; }
@@ -93,12 +88,6 @@ const STYLE = `
   .ctx-legend > div { display:flex; flex-wrap:wrap; gap:6px 16px; }
   .ctx-legend span { display:inline-flex; align-items:center; gap:6px; }
   .ctx-none { font-size:var(--text-sm); color:${COLORS.textLight}; }
-  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
-  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
-  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
-  .ctx-tree .ctx-about { font-size:var(--text-sm); color:${COLORS.textLight}; min-width:18rem; }
-  .ctx-tree tr:hover td { background:none; }
-  .ctx-tree tr:target td { background:${COLORS.lightYellow}; }
   .ctx-relationships { font-size:var(--text-sm); border-collapse:collapse; margin-top:12px; width:100%; }
   .ctx-relationships th { text-align:left; font-weight:700; color:${COLORS.textLight}; padding:4px 16px 4px 0; }
   .ctx-relationships td { padding:4px 16px 4px 0; border-top:1px solid ${COLORS.sandDark}; }
@@ -154,13 +143,14 @@ function relationshipList(entry, partners, domains) {
     : '';
 }
 
-function page({ entry, overview, needs, adds, files, neighbors, legend, relationships, others, config }) {
+function page({ entry, overview, limits, neighbors, legend, relationships, others, config }) {
   const label = entry.label;
   // What it is, from its doc, or as the home page's card says without one;
   // and its other pages as cards, filled in with the site's menu.
   const mainHtml = `
     <section id="overview" class="ctx-panel">${overview ?? `<p>${esc(entry.description ?? '')}</p>`}</section>
     ${DOMAIN_CARDS}
+    ${limits ? `<section id="limits" class="ctx-panel"><h2>Limits</h2>${limits}</section>` : ''}
     ${others.length ? `<section id="relationships" class="ctx-panel">
       <h2>Context map</h2>
       <p class="ctx-intro">How ${esc(label)} relates to other domains.</p>
@@ -168,16 +158,10 @@ function page({ entry, overview, needs, adds, files, neighbors, legend, relation
         ? `${legend}${neighbors}${relationships}`
         : `<p class="ctx-none">${esc(label)} doesn't depend on another domain, no other domain depends on it, and it shares no definitions with one.</p>`}
     </section>` : ''}
-    ${needs || adds || files ? `<details id="package-details" class="more">
-      <summary>Package details</summary>
-      ${needs ? `<section id="needs" class="ctx-panel"><h2>What it needs</h2>${needs}</section>` : ''}
-      ${adds ? `<section id="adds" class="ctx-panel"><h2>What it contributes</h2>${adds}</section>` : ''}
-      ${files ? `<section id="files" class="ctx-panel"><h2>Files</h2>${files}</section>` : ''}
-    </details>` : ''}
 `;
 
   return twoColumnPage({
-    title: `${esc(config.name)} — ${esc(label)}`,
+    title: esc(pageTitle(config, label)),
     breadcrumbs: [],
     headerHtml: '',
     // No menu of its own: the site's menu is the page's, as the mockup has it.

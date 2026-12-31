@@ -22,7 +22,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { COLORS, FONT } from './theme.js';
-import { CRUMBS_STYLE, esc, rulesetLabel, titleBand } from './html.js';
+import { CRUMBS_STYLE, esc, orList, rulesetLabel, titleBand } from './html.js';
 import { cardsHtml } from './cards.js';
 import { pagesUnder } from './paths.js';
 import { domainName } from './names.js';
@@ -122,7 +122,8 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
     if (HEADER.test(html)) {
       const end = html.match(HEADER)[0].match(END)?.[1] ?? '';
       // A page under a menu item, such as a resource's under APIs, by its own name, from its title.
-      const own = here?.item.page !== path ? html.match(/<title>[^<]*\u2014\s*([^<]+?)\s*<\/title>/)?.[1] ?? null : null;
+      // The item's page, not the place on it a link goes to: a guide is a place on its domain's Guides page.
+      const own = here && pageOf(here.item.page) !== path ? html.match(/<title>[^<]*\u2014\s*([^<]+?)\s*<\/title>/)?.[1] ?? null : null;
       // A page with a title of its own, such as a doc, has only the way back above it.
       const titled = html.replace(HEADER, '').includes('class="title-band"');
       html = html.replace(HEADER, () => `<!-- context header -->${here?.domain ? contextHeader(here, root, settings, end, own, titled) : ''}<!-- /context header -->`);
@@ -131,10 +132,10 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
     // first page and naming them all.
     if (here?.domain && CARDS.test(html)) {
       const others = here.domain.items.filter((item) => item !== here.item);
-      html = html.replace(CARDS, () => `<!-- domain cards -->${cardsHtml(others.map((item) => ({
+      html = html.replace(CARDS, () => `<!-- domain cards -->${getStarted(others, root)}${cardsHtml(others.map((item) => ({
         label: item.label,
         href: `${root}${(item.children?.[0] ?? item).page}`,
-        about: item.children ? `${item.children.map((child) => child.label).join(', ')}.` : '',
+        about: item.children ? `${item.children.map((child) => child.label).join(', ')}.` : (item.about ?? ''),
       })))}<!-- /domain cards -->`);
     }
     if (MENU.test(html)) {
@@ -149,28 +150,46 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
 }
 
 /**
+ * Where a reader of a domain's overview starts: its playground, and its
+ * step-by-step guides, as a product's docs open with a quickstart. Nothing
+ * when it has neither.
+ */
+function getStarted(items, root) {
+  const link = (item) => `<a href="${esc(`${root}${item.page}`)}">${esc(item.label)}</a>`;
+  const playground = items.find((item) => item.part === 'playground');
+  const guides = (items.find((item) => item.part === 'guides')?.children ?? []).filter((child) => child.stepByStep);
+  const ways = [
+    ...(playground ? [`Try it in the ${link(playground)}.`] : []),
+    ...(guides.length ? [`Follow a guide, step by step: ${orList(guides.map(link))}.`] : []),
+  ];
+  return ways.length ? `<section id="get-started" class="ctx-panel"><h2>Get started</h2><p>${ways.join(' ')}</p></section>` : '';
+}
+
+/**
  * A domain's items, in the order a reader goes through them: what it is, its
  * Guides, the scenarios that show it working, its Resources, each resource's
  * and registry's API reference, its Rules, how its decisions are made, its
  * data dictionary, its demos and its doc. Each item is one kind of page.
  * Guides, Resources and Rules are folds with no page of their own:
  * `{ label, children }`, each child a page, named for what it is, such as a
- * ruleset.
+ * ruleset. Each item says which `part` of a domain it is, the same in every domain, and a page
+ * that isn't a fold says what it holds (`about`), for its card on the
+ * overview.
  */
 export function domainPages(contentDir, { id }) {
   const domain = domainName(id);
-  const item = (label, page) => (existsSync(join(contentDir, page)) ? [{ label, page }] : []);
-  const fold = (label, children) => (children.length ? [{ label, children: children.map((child) => ({ ...child, parent: label })) }] : []);
+  const item = (part, label, page, about) => (existsSync(join(contentDir, page)) ? [{ part, label, page, ...(about ? { about } : {}) }] : []);
+  const fold = (part, label, children) => (children.length ? [{ part, label, children: children.map((child) => ({ ...child, parent: label })) }] : []);
   const rules = existsSync(join(contentDir, 'rules-docs'))
     ? readdirSync(join(contentDir, 'rules-docs')).filter((f) => f.startsWith(`${domain}-`) && f.endsWith('.html')).sort()
     : [];
   return [
-    ...item('Overview', `context-map/domain_${id}.html`),
-    ...fold('Guides', guidesOf(contentDir, domain)),
-    ...fold('Resources', referenceOf(contentDir, domain)),
-    ...fold('Rules', rules.map((f) => ({ label: rulesetLabel(f.slice(domain.length + 1, -'.html'.length)), page: `rules-docs/${f}` }))),
-    ...item('Data dictionary', `data-dictionaries/${domain}.html`),
-    ...item('Playground', `playground/${domain}.html`),
+    ...item('overview', 'Overview', `context-map/domain_${id}.html`),
+    ...fold('guides', 'Guides', guidesOf(contentDir, domain)),
+    ...fold('resources', 'Resources', referenceOf(contentDir, domain)),
+    ...fold('rules', 'Rules', rules.map((f) => ({ label: rulesetLabel(f.slice(domain.length + 1, -'.html'.length)), page: `rules-docs/${f}` }))),
+    ...item('data-dictionary', 'Data dictionary', `data-dictionaries/${domain}.html`, 'Every field, with its type.'),
+    ...item('playground', 'Playground', `playground/${domain}.html`, 'Try its demos in your browser.'),
     // The doc its package names for it, its design (package-docs.js).
     ...docOf(contentDir, domain),
   ];
@@ -184,16 +203,20 @@ const pageOf = (page) => page.split('#')[0];
 
 /**
  * A domain's guides: its scenarios, as its Scenarios page offers them
- * (try-it/build.js), each opening that page at it.
+ * (try-it/build.js), each opening that page at it and marked `stepByStep`,
+ * then its use docs.
  */
 function guidesOf(contentDir, domain) {
   const page = `scenarios/${domain}.html`;
-  const tours = join(contentDir, 'scenarios', 'tours.json');
-  if (!existsSync(join(contentDir, page)) || !existsSync(tours)) return [];
-  const config = readFileSync(join(contentDir, page), 'utf8').match(/<script type="application\/json" id="page-config">([\s\S]*?)<\/script>/)?.[1];
+  const listed = join(contentDir, 'scenarios', 'tours.json');
+  const built = existsSync(join(contentDir, page)) && existsSync(listed);
+  const config = built ? readFileSync(join(contentDir, page), 'utf8').match(/<script type="application\/json" id="page-config">([\s\S]*?)<\/script>/)?.[1] : null;
   const only = config ? JSON.parse(config).only ?? [] : [];
-  const titles = new Map(JSON.parse(readFileSync(tours, 'utf8')).map((tour) => [tour.path, tour.title]));
-  return only.map((path) => ({ label: titles.get(path) ?? path, page: `${page}#tour=${encodeURIComponent(path)}` }));
+  const titles = new Map(built ? JSON.parse(readFileSync(listed, 'utf8')).map((tour) => [tour.path, tour.title]) : []);
+  const tours = only.map((path) => ({ label: titles.get(path) ?? path, page: `${page}#tour=${encodeURIComponent(path)}`, stepByStep: true }));
+  // Then its use docs: how-tos in prose (package-docs.js).
+  const use = (domainDocsOf(contentDir, domain)?.use ?? []).map((doc) => ({ label: doc.label, page: `docs/${doc.page}` }));
+  return [...tours, ...use];
 }
 
 /**
@@ -211,10 +234,18 @@ function referenceOf(contentDir, domain) {
  * under it, as the Docs section lists them beside its docs (package-docs.js).
  */
 export function docOf(contentDir, domain) {
-  const list = join(contentDir, 'docs', DOMAIN_DOCS);
-  const found = existsSync(list) ? JSON.parse(readFileSync(list, 'utf8'))[domain] : null;
-  return found ? [{ label: 'Docs', page: `docs/${found.page}`, pages: found.pages.map((page) => `docs/${page}`) }] : [];
+  const found = domainDocsOf(contentDir, domain);
+  // Only with docs beside its own, which its overview already shows.
+  return found && found.pages.length > 1
+    ? [{ part: 'docs', label: 'Docs', page: `docs/${found.page}`, pages: found.pages.map((page) => `docs/${page}`), about: 'Setting it up and extending it.' }]
+    : [];
 }
+
+/** A domain's docs, as package-docs.js lists them beside them, or null. */
+const domainDocsOf = (contentDir, domain) => {
+  const list = join(contentDir, 'docs', DOMAIN_DOCS);
+  return existsSync(list) ? JSON.parse(readFileSync(list, 'utf8'))[domain] ?? null : null;
+};
 
 /** A built page's title: its first heading, else its file name. */
 function titleOfPage(file) {
@@ -310,8 +341,9 @@ const SEPARATOR = `<span style="opacity:0.5;margin:0 0.4rem;">/</span>`;
  * @param {{ name: string, logo?: string, repository?: string|null }} settings
  */
 function bar(root, { name, logo, repository }) {
-  const mark = logo ? `<img src="${root}${esc(logo)}" alt="" style="height:20px;width:auto;">` : '';
-  const home = `<a href="${root}index.html" style="color:${COLORS.white};font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.5rem;">${mark}${esc(name)}</a>`;
+  // The logo, then the site's name past a thin divider, as a product of the organization's.
+  const mark = logo ? `<img src="${root}${esc(logo)}" alt="" style="height:26px;width:auto;"><span aria-hidden="true" style="align-self:stretch;width:1px;background:rgba(255,255,255,.35);"></span>` : '';
+  const home = `<a href="${root}index.html" style="color:${COLORS.white};font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">${mark}${esc(name)}</a>`;
   const source = repository ? `<a href="${esc(repository)}" style="color:${COLORS.lightBlue};text-decoration:none;font-size:var(--text-xs);">GitHub</a>` : '';
   return `<nav class="site-bar" aria-label="${esc(name)}" style="background:${COLORS.darkBlue};border-bottom:3px solid ${COLORS.midBlue};padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:${FONT};">${home}<span class="${PAGE_CONTROLS}" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;">${source}</span></nav>`;
 }
