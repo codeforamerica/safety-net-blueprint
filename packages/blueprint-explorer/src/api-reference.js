@@ -707,11 +707,32 @@ function returnsHtml(name, rawSchemas, domain) {
   return item ? `a list of ${named}` : named;
 }
 
+/**
+ * The codes an error response can carry, each with what it means: the values
+ * its body narrows `code` to, described by the error schema's list of codes.
+ * A response that doesn't narrow it lists none, rather than every code.
+ *
+ * @param {object|undefined} schema - The response body's schema
+ * @returns {{ code: string, description: string }[]}
+ */
+function errorCodes(schema) {
+  const parts = schema?.allOf ?? [schema];
+  // The error schema's codes come with what each means (MEANINGS,
+  // lib/dereference.js); the parts that narrow them list them without. Under
+  // allOf a code must be allowed by every one.
+  const codes = parts.map((part) => part?.properties?.code).filter((code) => Array.isArray(code?.enum));
+  const lists = codes.filter((code) => !code[MEANINGS]).map((code) => code.enum);
+  const allowed = lists.length ? lists.reduce((kept, list) => kept.filter((code) => list.includes(code))) : [];
+  const meanings = Object.assign({}, ...codes.map((code) => code[MEANINGS] ?? {}));
+  return allowed.map((code) => ({ code, description: meanings[code] ?? '' }));
+}
+
 function renderResponses(responses, rawResponses = {}, about = {}, rawSchemas = null) {
   if (!responses || !Object.keys(responses).length) return '';
   // A line each: its status and what it means; a success, the record it
   // returns, linked to that record's fields rather than listing them again;
-  // the example answer the contract gives, folded under it.
+  // an error, the codes it can carry; and the example answer the contract
+  // gives, folded under it.
   const rows = Object.entries(responses).filter(([, resp]) => resp).map(([status, resp]) => {
     const n = parseInt(status, 10);
     const kind = n >= 200 && n < 300 ? 'ok' : n >= 400 ? 'bad' : 'other';
@@ -719,10 +740,14 @@ function renderResponses(responses, rawResponses = {}, about = {}, rawSchemas = 
     const name = localResponseRef(rawResponses[status]) ? null : localRef(rawResponses[status]);
     const returns = kind === 'ok' && name ? ` Returns ${returnsHtml(name, rawSchemas, about.domain)}.` : '';
     const example = media.example ?? Object.values(media.examples ?? {})[0]?.value;
+    const codes = kind === 'bad' ? errorCodes(media.schema) : [];
+    const codesHtml = codes.length
+      ? `<dl class="resp-codes">${codes.map(({ code, description }) => `<dt><code>${esc(code)}</code></dt><dd>${inlineMd(description)}</dd>`).join('')}</dl>`
+      : '';
     return fieldRow({
       head: `<span class="resp-status resp-${kind}">${esc(status)}</span>`,
       line: `${inlineMd(splitFirstSentence(resp.description ?? '').first)}${returns}`,
-      opened: example !== undefined ? `<pre class="resp-example">${esc(JSON.stringify(example, null, 2))}</pre>` : '',
+      opened: `${codesHtml}${example !== undefined ? `<pre class="resp-example">${esc(JSON.stringify(example, null, 2))}</pre>` : ''}`,
     });
   }).join('');
   return `<div class="op-section responses-section">

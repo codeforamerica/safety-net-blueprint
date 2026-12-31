@@ -90,6 +90,8 @@ ${MORE_STYLE}
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   ${CODE_STYLE}
 

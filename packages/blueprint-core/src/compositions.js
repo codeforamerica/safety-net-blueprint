@@ -955,7 +955,10 @@ function editableUpdateOperation(compositionName, schemaName) {
         $ref: './components/responses.yaml#/Conflict',
         description: 'The data changed since it was read: a test operation failed, or a record is in a state its change can\'t start from. Nothing was saved.',
       },
-      '415': { description: 'The request body is not application/json-patch+json.' },
+      '415': {
+        $ref: './components/responses.yaml#/UnsupportedMediaType',
+        description: 'The request body is not application/json-patch+json.',
+      },
       '422': {
         $ref: './components/responses.yaml#/UnprocessableEntity',
         description: 'The patch can\'t be applied: a path names nothing in the document, a change\'s own operation refuses it, such as one to a field marked readOnly, or a change moves a record to another root. Nothing was saved.',

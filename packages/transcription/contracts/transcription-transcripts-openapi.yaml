@@ -298,7 +298,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
+                allOf:
+                  - $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
+                  - properties:
+                      code: {enum: [VALIDATION_ERROR, IDEMPOTENCY_KEY_REUSED]}
         "500":
           $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
   /transcripts/{transcriptId}/entries/{entryId}:

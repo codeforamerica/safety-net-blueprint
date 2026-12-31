@@ -196,13 +196,19 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
+                allOf:
+                  - $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
+                  - properties:
+                      code: {enum: [NOT_IMPLEMENTED]}
         "410":
           description: The log no longer has the event named in `Last-Event-ID`, so the events after it can't be sent. Reconnect without it.
           content:
             application/json:
               schema:
-                $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
+                allOf:
+                  - $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
+                  - properties:
+                      code: {enum: [GONE]}
 
   /events/{eventId}:
     parameters:
