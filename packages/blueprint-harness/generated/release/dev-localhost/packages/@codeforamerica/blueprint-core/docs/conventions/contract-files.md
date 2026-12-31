@@ -234,6 +234,18 @@ blueprint.yaml is ours, with sources following Smithy's build file
 choices of the set that uses the package, for its whole system, so the
 build refuses a package that makes them.
 
+### Ship metrics with a domain
+
+Give a domain package a `DOMAIN-metrics.yaml` with what an organization would watch while it runs the domain, such as how often it fails and how long it takes. Work each out from the events and records the domain already has. Leave targets out unless every organization shares them: a project sets its own, or adds metrics of its own, as [Configure the platform](../administer/configuring.md#add-a-metric) shows. If a metric counts one of the domain's resources, add its collection to the framework's `MetricCollection` with an overlay in the package's sources, as transcription adds `sessions`.
+
+Rationale:
+
+A package is used by organizations that each need to know whether it works
+for them, and the domain's authors know best what to watch. Shipping the
+measures with the contracts means every organization starts with the same
+definitions, which it can change by overlay, as metric layers such as dbt's
+MetricFlow and Cube keep measures beside the models they read.
+
 ### Use a package
 
 Use a package by listing it in the set's `package.json`, giving the set a `blueprint.yaml`, and building from that `blueprint.yaml`. List it in `dependencies`, or in `devDependencies` when the set is itself published and only the set uses it, such as the Explorer ([npm dependency kinds](standards.md#npm-dependency-kinds)); the build reads both, and `peerDependencies` and `optionalDependencies` too. Change what a package declares with an overlay ([Change by overlay](#change-by-overlay)), never by editing the installed files.

@@ -72,15 +72,28 @@ of their own.
      - id: applications_in_review
        name: Applications in review
        description: How many applications are waiting for a decision.
-       aggregate: count   # or ratio, or duration (median time between two events)
+       aggregate: count   # or ratio; duration, the median time between two events; or median, the median of a value
        source:
          collection: applications
          filter: item.status == "under_review"
        dimensions: [channel]   # fields callers filter by (q) and group by (groupBy); the build checks they exist
    ```
 
-   For a ratio or a duration, see the
-   [metrics schema](../../base-contracts/schemas/metrics-schema.yaml).
+   For a ratio, a duration or a median, see the
+   [metrics schema](../../base-contracts/schemas/metrics-schema.yaml). A
+   median works out a value from each record, such as how long after a line
+   ended it was published:
+
+   ```yaml
+   - id: transcription_time
+     name: Transcription time
+     description: How long after someone stops speaking their line appears.
+     aggregate: median
+     source:
+       collection: events
+       filter: item.type == "transcription.session.line_finished"
+     value: timestamp(item.time) - timestamp(item.data.endedAt)   # a number, or a duration in seconds
+   ```
 1. Build your project:
 
    ```bash

@@ -414,6 +414,14 @@ blueprint.yaml is ours, with sources following Smithy&#39;s build file
 (<a href="https://smithy.io/2.0/guides/smithy-build-json.html">https://smithy.io/2.0/guides/smithy-build-json.html</a>). Settings are the
 choices of the set that uses the package, for its whole system, so the
 build refuses a package that makes them.</p>
+<h3 id="ship-metrics-with-a-domain">Ship metrics with a domain</h3>
+<p>Give a domain package a <code>DOMAIN-metrics.yaml</code> with what an organization would watch while it runs the domain, such as how often it fails and how long it takes. Work each out from the events and records the domain already has. Leave targets out unless every organization shares them: a project sets its own, or adds metrics of its own, as <a href="../administer/configuring.html#add-a-metric">Configure the platform</a> shows. If a metric counts one of the domain&#39;s resources, add its collection to the framework&#39;s <code>MetricCollection</code> with an overlay in the package&#39;s sources, as transcription adds <code>sessions</code>.</p>
+<p>Rationale:</p>
+<p>A package is used by organizations that each need to know whether it works
+for them, and the domain&#39;s authors know best what to watch. Shipping the
+measures with the contracts means every organization starts with the same
+definitions, which it can change by overlay, as metric layers such as dbt&#39;s
+MetricFlow and Cube keep measures beside the models they read.</p>
 <h3 id="use-a-package">Use a package</h3>
 <p>Use a package by listing it in the set&#39;s <code>package.json</code>, giving the set a <code>blueprint.yaml</code>, and building from that <code>blueprint.yaml</code>. List it in <code>dependencies</code>, or in <code>devDependencies</code> when the set is itself published and only the set uses it, such as the Explorer (<a href="standards.html#npm-dependency-kinds">npm dependency kinds</a>); the build reads both, and <code>peerDependencies</code> and <code>optionalDependencies</code> too. Change what a package declares with an overlay (<a href="#change-by-overlay">Change by overlay</a>), never by editing the installed files.</p>
 <p>Rationale:</p>

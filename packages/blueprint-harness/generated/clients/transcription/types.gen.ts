@@ -7826,6 +7826,7 @@ export type Domain = (typeof Domain)[keyof typeof Domain];
 export const MetricCollection = {
   EVENTS: 'events',
   APPLICATIONS: 'applications',
+  SESSIONS: 'sessions',
   DETERMINATIONS: 'determinations',
 } as const;
 export type MetricCollection = (typeof MetricCollection)[keyof typeof MetricCollection];

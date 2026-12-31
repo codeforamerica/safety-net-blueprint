@@ -1,5 +1,5 @@
 # Written by blueprint-release. Don't edit.
-build: sha256:baf46ae9e87d77c60130df7fab475e918c9c3c3d99c5885fe28bf9c6c95b1352
+build: sha256:4982622e2c34c47a40ba3db5de4ba0693c916d5c8214dff1eb977de12eb3ad63
 dist: dist
 packages:
   - name: '@codeforamerica/blueprint-harness'

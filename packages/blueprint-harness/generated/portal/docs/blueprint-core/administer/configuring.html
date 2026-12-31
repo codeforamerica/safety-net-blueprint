@@ -206,14 +206,25 @@ metrics:
   - id: applications_in_review
     name: Applications in review
     description: How many applications are waiting for a decision.
-    aggregate: count   # or ratio, or duration (median time between two events)
+    aggregate: count   # or ratio; duration, the median time between two events; or median, the median of a value
     source:
       collection: applications
       filter: item.status == &quot;under_review&quot;
     dimensions: [channel]   # fields callers filter by (q) and group by (groupBy); the build checks they exist
 </code></pre>
-<p>For a ratio or a duration, see the
-<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/metrics-schema.yaml">metrics schema</a>.</p>
+<p>For a ratio, a duration or a median, see the
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/metrics-schema.yaml">metrics schema</a>. A
+median works out a value from each record, such as how long after a line
+ended it was published:</p>
+<pre><code class="language-yaml">- id: transcription_time
+  name: Transcription time
+  description: How long after someone stops speaking their line appears.
+  aggregate: median
+  source:
+    collection: events
+    filter: item.type == &quot;transcription.session.line_finished&quot;
+  value: timestamp(item.time) - timestamp(item.data.endedAt)   # a number, or a duration in seconds
+</code></pre>
 </li>
 <li><p>Build your project:</p>
 <pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build

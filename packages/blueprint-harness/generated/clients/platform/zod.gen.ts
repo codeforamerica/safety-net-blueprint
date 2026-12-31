@@ -95,7 +95,8 @@ export const zMetric = z.object({
     aggregate: z.enum([
         'count',
         'ratio',
-        'duration'
+        'duration',
+        'median'
     ]),
     dimensions: z.array(z.string()).readonly(),
     value: z.union([
@@ -148,7 +149,8 @@ export const zMetricList = z.object({
         aggregate: z.enum([
             'count',
             'ratio',
-            'duration'
+            'duration',
+            'median'
         ]),
         dimensions: z.array(z.string()).readonly(),
         value: z.union([
@@ -610,7 +612,8 @@ export const zListMetricsResponse = z.object({
         aggregate: z.enum([
             'count',
             'ratio',
-            'duration'
+            'duration',
+            'median'
         ]),
         dimensions: z.array(z.string()).readonly(),
         value: z.union([
@@ -672,7 +675,8 @@ export const zGetMetricResponse = z.object({
     aggregate: z.enum([
         'count',
         'ratio',
-        'duration'
+        'duration',
+        'median'
     ]),
     dimensions: z.array(z.string()).readonly(),
     value: z.union([

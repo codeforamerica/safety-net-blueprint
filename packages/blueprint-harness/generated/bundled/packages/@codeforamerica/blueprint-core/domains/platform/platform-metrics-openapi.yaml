@@ -194,6 +194,7 @@ paths:
                                 - count
                                 - ratio
                                 - duration
+                                - median
                               description: How the value is computed.
                               readOnly: true
                             dimensions:
@@ -207,7 +208,7 @@ paths:
                                 - number
                                 - "null"
                               description: |
-                                The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
+                                The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events; for `median`, the median of the metric's value, a duration in seconds. Null when `groupBy` is given, or when there's nothing to compute it from yet, such as a ratio with no records to divide by.
                               readOnly: true
                             breakdown:
                               type:
@@ -528,6 +529,7 @@ paths:
                       - count
                       - ratio
                       - duration
+                      - median
                     description: How the value is computed.
                     readOnly: true
                   dimensions:
@@ -541,7 +543,7 @@ paths:
                       - number
                       - "null"
                     description: |
-                      The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
+                      The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events; for `median`, the median of the metric's value, a duration in seconds. Null when `groupBy` is given, or when there's nothing to compute it from yet, such as a ratio with no records to divide by.
                     readOnly: true
                   breakdown:
                     type:
@@ -936,6 +938,7 @@ components:
             - count
             - ratio
             - duration
+            - median
           description: How the value is computed.
           readOnly: true
         dimensions:
@@ -949,7 +952,7 @@ components:
             - number
             - "null"
           description: |
-            The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
+            The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events; for `median`, the median of the metric's value, a duration in seconds. Null when `groupBy` is given, or when there's nothing to compute it from yet, such as a ratio with no records to divide by.
           readOnly: true
         breakdown:
           type:
@@ -1072,6 +1075,7 @@ components:
                       - count
                       - ratio
                       - duration
+                      - median
                     description: How the value is computed.
                     readOnly: true
                   dimensions:
@@ -1085,7 +1089,7 @@ components:
                       - number
                       - "null"
                     description: |
-                      The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
+                      The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events; for `median`, the median of the metric's value, a duration in seconds. Null when `groupBy` is given, or when there's nothing to compute it from yet, such as a ratio with no records to divide by.
                     readOnly: true
                   breakdown:
                     type:

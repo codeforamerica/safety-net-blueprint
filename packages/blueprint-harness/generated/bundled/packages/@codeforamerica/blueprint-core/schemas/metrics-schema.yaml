@@ -45,11 +45,12 @@ properties:
             - count
             - ratio
             - duration
+            - median
           description: |
-            Aggregation function: count (total matching records), ratio (count / total), duration (median seconds between paired from/to events).
+            Aggregation function: count (total matching records), ratio (count / total), duration (median seconds between paired from/to events), median (the median of `value`, worked out from each record in source).
         source:
           description: |
-            Data source for count and ratio metrics. Required when aggregate is count or ratio.
+            Data source for count, ratio and median metrics. Required when aggregate is count, ratio or median.
           title: MetricSource
           type: object
           required:
@@ -62,6 +63,7 @@ properties:
               enum:
                 - events
                 - applications
+                - sessions
                 - determinations
             filter:
               type: string
@@ -84,6 +86,7 @@ properties:
               enum:
                 - events
                 - applications
+                - sessions
                 - determinations
             filter:
               type: string
@@ -106,6 +109,7 @@ properties:
               enum:
                 - events
                 - applications
+                - sessions
                 - determinations
             filter:
               type: string
@@ -128,6 +132,7 @@ properties:
               enum:
                 - events
                 - applications
+                - sessions
                 - determinations
             filter:
               type: string
@@ -135,6 +140,11 @@ properties:
               description: |
                 Optional CEL condition that reads each record as `item` (e.g., `item.type == "workflow.task.created"`). When provided, only records where the condition evaluates to true are included. Reading a field the record doesn't have is an error, and the record does not match; test for one with has() (e.g., `!has(item.assignedToId)` for an unassigned task).
           additionalProperties: false
+        value:
+          type: string
+          minLength: 1
+          description: |
+            For a median metric, a CEL expression that reads each record in source as `item` and gives a number or a duration (e.g., `timestamp(item.time) - timestamp(item.data.endedAt)`, how long after a line ended it was published). A duration is counted in seconds. A record it can't be worked out for, such as one missing a field it reads, is left out. Required when aggregate is median.
         pairBy:
           type: string
           description: |
@@ -192,6 +202,14 @@ properties:
                 description: Desired trend direction (for trend-type targets).
             additionalProperties: false
           minItems: 1
+      if:
+        properties:
+          aggregate:
+            const: median
+      then:
+        required:
+          - source
+          - value
       additionalProperties: false
     minItems: 1
 $defs:
@@ -220,11 +238,12 @@ $defs:
           - count
           - ratio
           - duration
+          - median
         description: |
-          Aggregation function: count (total matching records), ratio (count / total), duration (median seconds between paired from/to events).
+          Aggregation function: count (total matching records), ratio (count / total), duration (median seconds between paired from/to events), median (the median of `value`, worked out from each record in source).
       source:
         description: |
-          Data source for count and ratio metrics. Required when aggregate is count or ratio.
+          Data source for count, ratio and median metrics. Required when aggregate is count, ratio or median.
         title: MetricSource
         type: object
         required:
@@ -237,6 +256,7 @@ $defs:
             enum:
               - events
               - applications
+              - sessions
               - determinations
           filter:
             type: string
@@ -259,6 +279,7 @@ $defs:
             enum:
               - events
               - applications
+              - sessions
               - determinations
           filter:
             type: string
@@ -281,6 +302,7 @@ $defs:
             enum:
               - events
               - applications
+              - sessions
               - determinations
           filter:
             type: string
@@ -303,6 +325,7 @@ $defs:
             enum:
               - events
               - applications
+              - sessions
               - determinations
           filter:
             type: string
@@ -310,6 +333,11 @@ $defs:
             description: |
               Optional CEL condition that reads each record as `item` (e.g., `item.type == "workflow.task.created"`). When provided, only records where the condition evaluates to true are included. Reading a field the record doesn't have is an error, and the record does not match; test for one with has() (e.g., `!has(item.assignedToId)` for an unassigned task).
         additionalProperties: false
+      value:
+        type: string
+        minLength: 1
+        description: |
+          For a median metric, a CEL expression that reads each record in source as `item` and gives a number or a duration (e.g., `timestamp(item.time) - timestamp(item.data.endedAt)`, how long after a line ended it was published). A duration is counted in seconds. A record it can't be worked out for, such as one missing a field it reads, is left out. Required when aggregate is median.
       pairBy:
         type: string
         description: |
@@ -367,6 +395,14 @@ $defs:
               description: Desired trend direction (for trend-type targets).
           additionalProperties: false
         minItems: 1
+    if:
+      properties:
+        aggregate:
+          const: median
+    then:
+      required:
+        - source
+        - value
     additionalProperties: false
   MetricSource:
     title: MetricSource
@@ -382,6 +418,7 @@ $defs:
         enum:
           - events
           - applications
+          - sessions
           - determinations
       filter:
         type: string

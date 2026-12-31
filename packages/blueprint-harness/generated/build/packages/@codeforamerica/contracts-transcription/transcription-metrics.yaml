@@ -1,0 +1,53 @@
+$schema: https://contracts.codeforamerica.org/core/schemas/metrics-schema.yaml
+domain: transcription
+metrics:
+  - id: session_failure_rate
+    name: Session failure rate
+    description: How many sessions gave up because the speech service couldn't be reached or refused the connection, out of every session that finished.
+    aggregate: ratio
+    source:
+      collection: sessions
+      filter: item.status == "failed"
+    total:
+      collection: sessions
+      filter: item.status in ["failed", "closed"]
+    dimensions:
+      - profileId
+  - id: time_to_connect
+    name: Time to connect
+    description: How long staff wait, from starting or resuming a session until the speech service is connected and transcribing.
+    aggregate: duration
+    from:
+      collection: events
+      filter: item.type == "transcription.session.connecting"
+    to:
+      collection: events
+      filter: item.type == "transcription.session.connected"
+    pairBy: subject
+  - id: conversation_length
+    name: Conversation length
+    description: How long a conversation lasts, from its transcript's start until it closes.
+    aggregate: duration
+    from:
+      collection: events
+      filter: item.type == "transcription.transcript.created"
+    to:
+      collection: events
+      filter: item.type == "transcription.transcript.closed"
+    pairBy: subject
+  - id: transcription_time
+    name: Transcription time
+    description: How long after someone stops speaking their line appears, as the speech service finishes it.
+    aggregate: median
+    source:
+      collection: events
+      filter: item.type == "transcription.session.line_finished"
+    value: timestamp(item.time) - timestamp(item.data.endedAt)
+  - id: transcription_confidence
+    name: Transcription confidence
+    description: How sure the speech service is of the lines it transcribes, from 0 to 1, for services that say.
+    aggregate: median
+    source:
+      collection: events
+      filter: item.type == "transcription.session.line_finished" && has(item.data.confidence)
+    value: item.data.confidence

@@ -49,12 +49,13 @@ $defs:
           - count
           - ratio
           - duration
+          - median
         description: |
-          Aggregation function: count (total matching records), ratio (count / total), duration (median seconds between paired from/to events).
+          Aggregation function: count (total matching records), ratio (count / total), duration (median seconds between paired from/to events), median (the median of `value`, worked out from each record in source).
       source:
         $ref: "#/$defs/MetricSource"
         description: |
-          Data source for count and ratio metrics. Required when aggregate is count or ratio.
+          Data source for count, ratio and median metrics. Required when aggregate is count, ratio or median.
       total:
         $ref: "#/$defs/MetricSource"
         description: |
@@ -67,6 +68,11 @@ $defs:
         $ref: "#/$defs/MetricSource"
         description: |
           End event source for duration metrics. Required when aggregate is duration.
+      value:
+        type: string
+        minLength: 1
+        description: |
+          For a median metric, a CEL expression that reads each record in source as `item` and gives a number or a duration (e.g., `timestamp(item.time) - timestamp(item.data.endedAt)`, how long after a line ended it was published). A duration is counted in seconds. A record it can't be worked out for, such as one missing a field it reads, is left out. Required when aggregate is median.
       pairBy:
         type: string
         description: |
@@ -84,6 +90,14 @@ $defs:
         items:
           $ref: "#/$defs/MetricTarget"
         minItems: 1
+    if:
+      properties:
+        aggregate:
+          const: median
+    then:
+      required:
+        - source
+        - value
     additionalProperties: false
   MetricSource:
     title: MetricSource
