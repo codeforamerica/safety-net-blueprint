@@ -128,14 +128,14 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
       const titled = html.replace(HEADER, '').includes('class="title-band"');
       html = html.replace(HEADER, () => `<!-- context header -->${here?.domain ? contextHeader(here, root, settings, end, own, titled) : ''}<!-- /context header -->`);
     }
-    // On a domain's overview, its other pages as cards, a fold's opening its
-    // first page and naming them all.
+    // On a domain's overview, its other pages as cards, each saying what it's
+    // for, a fold's opening its first page.
     if (here?.domain && CARDS.test(html)) {
       const others = here.domain.items.filter((item) => item !== here.item);
       html = html.replace(CARDS, () => `<!-- domain cards -->${getStarted(others, root)}${cardsHtml(others.map((item) => ({
         label: item.label,
         href: `${root}${(item.children?.[0] ?? item).page}`,
-        about: item.children ? `${item.children.map((child) => child.label).join(', ')}.` : (item.about ?? ''),
+        about: item.about ?? '',
       })))}<!-- /domain cards -->`);
     }
     if (MENU.test(html)) {
@@ -172,23 +172,23 @@ function getStarted(items, root) {
  * data dictionary, its demos and its doc. Each item is one kind of page.
  * Guides, Resources and Rules are folds with no page of their own:
  * `{ label, children }`, each child a page, named for what it is, such as a
- * ruleset. Each item says which `part` of a domain it is, the same in every domain, and a page
- * that isn't a fold says what it holds (`about`), for its card on the
+ * ruleset. Each item says which `part` of a domain it is, the same in every domain, and
+ * what it's for (`about`), for its card on the
  * overview.
  */
 export function domainPages(contentDir, { id }) {
   const domain = domainName(id);
   const item = (part, label, page, about) => (existsSync(join(contentDir, page)) ? [{ part, label, page, ...(about ? { about } : {}) }] : []);
-  const fold = (part, label, children) => (children.length ? [{ part, label, children: children.map((child) => ({ ...child, parent: label })) }] : []);
+  const fold = (part, label, children, about) => (children.length ? [{ part, label, about, children: children.map((child) => ({ ...child, parent: label })) }] : []);
   const rules = existsSync(join(contentDir, 'rules-docs'))
     ? readdirSync(join(contentDir, 'rules-docs')).filter((f) => f.startsWith(`${domain}-`) && f.endsWith('.html')).sort()
     : [];
   return [
     ...item('overview', 'Overview', `context-map/domain_${id}.html`),
-    ...fold('guides', 'Guides', guidesOf(contentDir, domain)),
-    ...fold('resources', 'Resources', referenceOf(contentDir, domain)),
-    ...fold('rules', 'Rules', rules.map((f) => ({ label: rulesetLabel(f.slice(domain.length + 1, -'.html'.length)), page: `rules-docs/${f}` }))),
-    ...item('data-dictionary', 'Data dictionary', `data-dictionaries/${domain}.html`, 'Every field, with its type.'),
+    ...fold('guides', 'Guides', guidesOf(contentDir, domain), 'Each task, step by step, with the calls it makes.'),
+    ...fold('resources', 'Resources', referenceOf(contentDir, domain), 'Every call, by the record it works on, with Try it.'),
+    ...fold('rules', 'Rules', rules.map((f) => ({ label: rulesetLabel(f.slice(domain.length + 1, -'.html'.length)), page: `rules-docs/${f}` })), 'Its rules, and the call that evaluates them.'),
+    ...item('data-dictionary', 'Data dictionary', `data-dictionaries/${domain}.html`, 'Every field, with its type and what it means.'),
     ...item('playground', 'Playground', `playground/${domain}.html`, 'Try its demos in your browser.'),
     // The doc its package names for it, its design (package-docs.js).
     ...docOf(contentDir, domain),

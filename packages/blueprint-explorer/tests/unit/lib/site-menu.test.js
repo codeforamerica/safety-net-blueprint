@@ -169,8 +169,8 @@ describe('addSiteMenu', () => {
     const html = read(dir, 'context-map/domain_intake.html');
     const cards = [...html.matchAll(/<a class="link-card" href="([^"]+)"><span class="link-card-name">([^<]+)<\/span>(?:<span class="link-card-about">([^<]+)<\/span>)?/g)].map(([, href, name, about]) => [name, href, about ?? '']);
     assert.deepEqual(cards, [
-      ['Guides', '../scenarios/intake.html#tour=scenarios%2Fapply.arazzo.yaml', 'Applying, Following an application.'],
-      ['Resources', '../api-reference/intake-applications.html', 'Applications, Offices.'],
+      ['Guides', '../scenarios/intake.html#tour=scenarios%2Fapply.arazzo.yaml', 'Each task, step by step, with the calls it makes.'],
+      ['Resources', '../api-reference/intake-applications.html', 'Every call, by the record it works on, with Try it.'],
       ['Docs', '../docs/intake/intake.html', "Setting it up and extending it."],
     ]);
     const started = html.match(/<section id="get-started"[\s\S]*?<\/section>/)?.[0] ?? '';
