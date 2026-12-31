@@ -90,11 +90,15 @@ export function conversationOperations(docs) {
   return found;
 }
 
-/** Who can say a line: the values of the transcript entry's speaker. */
-function speakersOf(docs) {
+/**
+ * Who can say a line: the values of the transcript entry's speaker, as core
+ * lists a schema's values in a document's model, whether the contract writes
+ * them as an `enum` or a `oneOf` of `const`.
+ */
+export function speakersOf(docs) {
   for (const doc of docs.filter((d) => d.type === 'openapi')) {
-    const values = doc.content?.components?.schemas?.Speaker?.enum;
-    if (Array.isArray(values)) return values;
+    const values = doc.model?.schemas?.['#/components/schemas/Speaker']?.values;
+    if (values) return values.map(({ value }) => value);
   }
   return [];
 }

@@ -128,13 +128,13 @@ When you add a feature to a framework package, add a contract here that exercise
 - The scenario the Scenarios page opens with (`sections.scenarios.first` in the Explorer's settings, in `blueprint.yaml`). Each step's first line is its title in the page, and its bullets are what to notice
 - Written down, not worked out from the contracts, so it reads the same however the set changes
 
-**[`contracts/scenarios/transcription.arazzo.yaml`](contracts/scenarios/transcription.arazzo.yaml)** and **[`transcription-chat.arazzo.yaml`](contracts/scenarios/transcription-chat.arazzo.yaml)**
+**The transcription package's scenarios**, in its [`contracts/scenarios/`](../transcription/contracts/scenarios/)
 - Transcribing a conversation two ways: spoken, with the session's adapter streaming to the service; and typed, a chat, with no session or service
 - Each has a main path (start, the normal use, stop) and other situations (rejections, pausing, a dropped connection, closing after 30 minutes with nothing added and the rest), marked on each workflow with `x-branch` (see [`extensions.md`](../blueprint-core/docs/conventions/extensions.md)). Each other situation starts from scratch, its first step running the main path's opening by `workflowId`, so it runs on its own
 - Use the same actors, by the same names, in both, so their steps can be compared
 - Calls the sessions and transcripts APIs, and receives the events they send as Arazzo 1.1 AsyncAPI steps (`action: receive`), so a step shows the event the client hears
-- Found by their contract type, not their folder — `scenarios/` is for organizing. Their domain comes from `info.x-domain`, which groups them in the Scenarios page's list
-- Each runs as a test against a fresh mock (`blueprint-mock-server/tests/unit/harness-scenarios.test.js`) and is a scenario on the Scenarios page
+- They come with the package, so any set that uses it has them. Found by their contract type, not their folder; their domain comes from `info.x-domain`
+- Each runs as a test against a fresh mock here (`blueprint-mock-server/tests/unit/harness-scenarios.test.js`) and is a guide in the Explorer
 
 **[`contracts/scenarios/suggestion-lifecycle.arazzo.yaml`](contracts/scenarios/suggestion-lifecycle.arazzo.yaml)**
 - An interview with a sample applicant, Rosa, recorded as a transcript, with suggestions from the server's rules and from an AI assistant, including one that changes her household through the `applicationDetails` editable composition
@@ -152,7 +152,7 @@ Each overlay names what it changes: a domain with `x-domain`, or one file with t
 
 **[`contracts/overlays/transcription-profiles.yaml`](contracts/overlays/transcription-profiles.yaml)**
 - Names its domain, `x-domain: transcription`, and adds one profile to the transcription package's profile catalog (`transcription-transcripts-config.yaml`), with `update:`, as a deployment seeds its own: `fake-secured`, whose service asks you to sign in (`environments/dev-browser-hybrid/sign-in.yaml`)
-- The scenarios use the package's own profiles: `whisper` for a spoken conversation, which the Explorer runs in the page, and `typed` for a chat
+- The scenarios use the package's own profiles: `spoken` for a spoken conversation, which the Explorer runs in the page, and `typed` for a chat
 
 **[`packages/intake/contracts/overlays/enums.yaml`](packages/intake/contracts/overlays/enums.yaml)**
 - A package's own overlay, applied wherever intake is used, before the set's: adds intake's roles, `applicant` and `case_worker`, to the base `RoleType`, and `applications` to `MetricCollection`, each with `update:` on the list, which appends, so intake builds without the harness

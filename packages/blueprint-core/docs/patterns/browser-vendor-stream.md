@@ -39,7 +39,7 @@ The browser streams directly to a vendor, for something live such as speech, whi
 
 ## Example
 
-Transcription, in the transcription package: the transcription session, the transcript and the transcription session adapter. See [how the parts work together](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/docs/transcription.md#how-the-parts-work-together) and its [key design decisions](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/docs/transcription.md#key-design-decisions) 3 and 11 to 17.
+Transcription, in the transcription package: the transcription session, the transcript and the transcription session adapter. See [transcription's parts and where they run](https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/docs/administer/architecture.md), and its decision records 3 and 11 to 17, in the package's `docs/decisions` folder.
 
 ## Rationale
 

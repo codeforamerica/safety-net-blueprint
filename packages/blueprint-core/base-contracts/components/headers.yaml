@@ -1,11 +1,11 @@
 # Common response headers used across multiple APIs
 IdempotentReplayed:
   description: |
-    Whether this response is a replay. `true` when the request repeated an
-    `Idempotency-Key` the caller already used for the same request, so the
-    first response was sent back and nothing was carried out again; `false`
-    when the request was carried out. Sent by every operation that lists the
-    shared IdempotencyKeyParam.
+    `true` when this response is a replay: the request repeated an
+    `Idempotency-Key` already used for the same request, so the first
+    response was sent back and nothing was done again. `false` when the
+    request was carried out. Sent by every operation that takes an
+    `Idempotency-Key`.
   schema:
     type: string
     enum: ["true", "false"]

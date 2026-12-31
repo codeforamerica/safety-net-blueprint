@@ -23,7 +23,7 @@ read by an app at runtime.
 
 There are two layers:
 
-- **[Registries](../platform.md#registry-entry):** named lists of
+- **[Registries](../administer/configuring.md#add-a-registry):** named lists of
   entries with stable ids, such as a list of the policies a system follows.
   An entry exists whether or not anything cites it. A registry belongs to a
   domain, and its type is any name the domain gives it (`policies`,
@@ -296,7 +296,7 @@ GET /platform/registry/{domain}/{type}/{entryId}    one entry
 ```
 
 A registry is the list of the domain that owns it
-([Registry entry](../platform.md#registry-entry)). Every file of that domain and
+([Registry entry](../administer/configuring.md#add-a-registry)). Every file of that domain and
 type contributes, and an entry id two files define is an error. See the
 framework's `platform-registries-openapi.yaml` for the schema. An entry has its
 `id`, its `description`, and whatever fields its type defines.

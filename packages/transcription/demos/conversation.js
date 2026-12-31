@@ -54,23 +54,23 @@ export const NOTICES = {
   spoken: [
     {
       what: 'Lines arrive a moment after they\'re said',
-      when: 'Always: the audio goes to the service, which sends text back. A line appears once the service has heard enough of it.',
-      how: 'Say one short sentence and notice the pause before it appears.',
+      when: 'Every time: the audio goes to the service, which sends text back. A line appears once the service has received enough audio.',
+      how: 'Play the recording, or speak, and notice the pause before each line appears.',
     },
     {
-      what: 'A line can change while it\'s still being heard',
+      what: 'A line can change while it\'s still being transcribed',
       when: 'While someone is talking, the newest line is gray: the service is still working out what was said, and its words can change until the line is finished.',
-      how: 'Say a long sentence slowly, and watch the gray line as you go.',
+      how: 'Watch the gray line while someone is still talking.',
     },
     {
-      what: 'Off the record, nothing is heard or kept',
+      what: 'Off the record, nothing is sent or saved',
       when: 'From Pause until Resume. The connection to the service is closed, so no audio leaves the browser, and the transcript marks the stretch.',
-      how: 'Pause mid-sentence, keep talking, then Resume.',
+      how: 'Pause mid-sentence, wait, then Resume.',
     },
     {
       what: 'A quiet conversation closes itself',
-      when: 'When nothing is said for the profile\'s quiet-time limit, the transcript closes, and the session with it.',
-      how: 'Set the profile to close after 30 seconds, start, and say nothing.',
+      when: 'When nothing is said for the time in Closes after, the transcript closes, and the session with it.',
+      how: 'Set Closes after to 30 seconds, start, and say nothing.',
     },
   ],
   typed: [
@@ -86,8 +86,8 @@ export const NOTICES = {
     },
     {
       what: 'A quiet conversation closes itself',
-      when: 'When nothing is sent for the profile\'s quiet-time limit, the transcript closes.',
-      how: 'Set the profile to close after 30 seconds, start, and send nothing.',
+      when: 'When nothing is sent for the time in Closes after, the transcript closes.',
+      how: 'Set Closes after to 30 seconds, start, and send nothing.',
     },
   ],
 };
@@ -377,7 +377,7 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
     } else {
       row('Service', 'None: each message is kept as typed');
     }
-    row('Closes after', choose('Quiet-time limit', LIMITS, idleTimeout, (value) => change({ idleTimeout: value })), ' with nothing said');
+    row('Closes after', choose('Closes after', LIMITS, idleTimeout, (value) => change({ idleTimeout: value })), ' with nothing said');
 
     box.append(head, rows);
     profile.append(box);
@@ -461,7 +461,7 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
       const item = el('details', '', 'pg-notice');
       item.append(el('summary', notice.what));
       const when = el('p');
-      when.append(el('strong', 'When you\'d see it: '), notice.when);
+      when.append(el('strong', 'When it happens: '), notice.when);
       const how = el('p');
       how.append(el('strong', 'How to try it: '), notice.how);
       item.append(when, how);
@@ -475,7 +475,7 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
       if (row.time) item.append(el('time', new Date(row.time).toLocaleTimeString()));
       if (row.speaker) item.append(el('span', speakerLabel(row.speaker), 'pg-who'));
       item.append(el('span', row.text, 'pg-text'));
-      if (row.kind === 'heard') item.append(el('em', 'still being heard, may change', 'pg-note'));
+      if (row.kind === 'heard') item.append(el('em', 'still being transcribed, may change', 'pg-note'));
       return item;
     }));
     transcript.scrollTop = transcript.scrollHeight;
@@ -492,7 +492,11 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
     drawRows(transcriptRows(entries.body?.items ?? [], lineInProgress(events.body?.items ?? [])));
     const state = current.body?.status;
     const said = (session ? states.session : states.transcript)[state];
-    if (said) say(said, stateName(state));
+    // A failure says why, as the adapter's failed event does.
+    const why = state === 'failed'
+      ? (events.body?.items ?? []).filter((event) => event.type === 'transcription.session.failed').at(-1)?.data?.reason
+      : null;
+    if (said) say(why ? `${said} The adapter said: ${why}` : said, stateName(state));
     if (state === 'closed' || state === 'failed') finish();
   };
 

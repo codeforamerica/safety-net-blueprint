@@ -6,7 +6,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { transcriptRows, lineInProgress, stateName } from '../demos/conversation.js';
-import { conversationOperations, fromContracts } from '../demos/from-contracts.js';
+import { fileURLToPath } from 'node:url';
+import { discover, load } from '@codeforamerica/blueprint-core';
+import { conversationOperations, fromContracts, speakersOf } from '../demos/from-contracts.js';
 
 const event = (type, key, text, time) => ({ type: `transcription.session.${type}`, time, data: { key, text } });
 
@@ -46,6 +48,8 @@ function contracts() {
   const transcripts = {
     type: 'openapi',
     domain: 'transcription',
+    // The schemas with fixed values, as core's model lists them.
+    model: { schemas: { '#/components/schemas/Speaker': { values: [{ value: 'staff' }, { value: 'client' }] } } },
     content: {
       paths: {
         '/sessions': { post: operation('createSession', { requestBody: { content: { 'application/json': { example: { profileId: 'p1', model: 'whisper-tiny.en' } } } } }) },
@@ -66,7 +70,7 @@ function contracts() {
         '/transcripts/{transcriptId}/close': { post: operation('closeTranscript') },
         '/profiles/{profileId}': { get: operation('getTranscriptionProfile'), patch: operation('updateTranscriptionProfile') },
       },
-      components: { schemas: { TranscriptCreate: { properties: { model: { example: 'scribe_v2' } } }, Speaker: { enum: ['staff', 'client'] } } },
+      components: { schemas: { TranscriptCreate: { properties: { model: { example: 'scribe_v2' } } }, Speaker: { oneOf: [{ const: 'staff' }, { const: 'client' }] } } },
     },
   };
   const events = { type: 'openapi', domain: 'platform', content: { paths: { '/events': { get: operation('listEvents') } } } };
@@ -111,5 +115,14 @@ describe('what the conversation takes from the contracts', () => {
     assert.deepEqual(labels.speakers, { client: 'Person' });
     assert.deepEqual(states.transcript, { recording: 'It keeps what is said.' });
     assert.deepEqual(speakers, ['staff', 'client']);
+  });
+});
+
+describe("what the conversation takes from the package's own contracts", () => {
+  const docs = discover(fileURLToPath(new URL('../contracts', import.meta.url))).map(load);
+
+  it('finds who can say a line, so a typed conversation has a box for each, however the contract writes the values', () => {
+    const speakers = speakersOf(docs);
+    assert.ok(speakers.includes('staff') && speakers.includes('client'), `speakers: ${JSON.stringify(speakers)}`);
   });
 });

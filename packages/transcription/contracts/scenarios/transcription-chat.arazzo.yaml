@@ -6,7 +6,7 @@ info:
   description: |
     A staff member and the person they're helping type messages to each other. There's no audio, no session and no transcription service: the chat app adds each message to the transcript itself.
 
-    The main path starts a transcript, adds messages and closes it. The other situations each start their own transcript. The transcript's rules shown here apply to a spoken conversation's transcript too.
+    The main path starts a transcript, adds a message and closes it. The other situations each start their own transcript. The transcript's rules shown here apply to a spoken conversation's transcript too.
   # Who acts in the scenario. A step lists them in x-actors in the order they
   # act, starting with the one who starts the step; the page shows them as
   # A → B. A stub step lists the one part it stands in for.
@@ -16,13 +16,13 @@ info:
       description: Pauses, resumes and closes the transcript, from their browser.
     - id: chat-app
       name: Chat app
-      description: The chat app in the staff member's browser. It adds each message to the transcript. This guide plays its part.
+      description: The chat app in the staff member's browser. It adds each message to the transcript. In this guide, you make its calls.
     - id: transcript
       name: Transcript
-      description: Keeps the transcript and its rules, on the server. In this demo, the mock runs it.
+      description: Saves the transcript and enforces its rules, on the server. In this guide, the mock server runs it in your browser.
     - id: scheduler
       name: Scheduler
-      description: The platform's scheduler, which sends an event when a timer is due. In this demo, the mock stands in for it with a stub.
+      description: The platform's scheduler, which sends an event when a timer is due. In this guide, the page sends its responses.
 sourceDescriptions:
   # The framework's documents, by their URL.
   - name: transcripts
@@ -55,8 +55,8 @@ workflows:
         description: |
           Start, under the typed profile
 
-          - `typed` is one of the transcription package's own profiles, for a conversation with no service, so no model is needed. A transcript under it closes after 30 minutes with nothing added.
-          - `status` is `recording`. `startedAt` is by the chat app's clock, and every time on the transcript's entries is compared on that same clock.
+          - `typed` is a profile for a conversation with no transcription service, such as a chat, so the transcript has no `model`. A transcript under it closes after 30 minutes with nothing added.
+          - `status` is `recording`. `startedAt` is by the chat app's clock, and all times on the transcript's entries use that same clock.
         operationId: $sourceDescriptions.transcripts.createTranscript
         parameters:
           - reference: $components.parameters.caller
@@ -78,7 +78,7 @@ workflows:
         description: |
           Created
 
-          - Anyone following the transcript gets its events.
+          - Anyone reading the event stream gets it, with the transcript's id as its subject.
         operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptCreated
         action: receive
         successCriteria:
@@ -97,7 +97,7 @@ workflows:
         description: |
           Add a message
 
-          - The chat app gives each message a key in `Idempotency-Key`. The transcript remembers the key with its answer.
+          - The chat app gives each message a key in `Idempotency-Key`. The transcript saves the key with its response.
         operationId: $sourceDescriptions.transcripts.addTranscriptEntry
         parameters:
           - reference: $components.parameters.caller
@@ -114,6 +114,19 @@ workflows:
         outputs:
           id: $response.body#/id
 
+      - stepId: messageAdded
+        x-actors: [transcript, chat-app]
+        description: |
+          Message added
+
+          - This is how the chat app shows a message someone else sent: it reads the event stream with `type=transcription.transcript_entry.created`.
+          - The event's subject is the message's own id, not the transcript's, so the app keeps the events whose `data.transcriptId` is its transcript's.
+        operationId: $sourceDescriptions.transcriptEvents.sendTranscriptionTranscriptEntryCreated
+        action: receive
+        successCriteria:
+          - condition: $message.payload#/subject == $steps.addMessage.outputs.id
+          - condition: $message.payload#/data/transcriptId == $workflows.starting.outputs.transcriptId
+
   - workflowId: closing
     summary: Closing
     description: The chat ends, and the staff member closes the transcript.
@@ -125,7 +138,7 @@ workflows:
         description: |
           Close
 
-          - `closedAt` is the time sent. `lastActivityAt` is when the last message was sent.
+          - `closedAt` is the `at` you sent. `lastActivityAt` is when the last message was sent.
         operationId: $sourceDescriptions.transcripts.closeTranscript
         parameters:
           - reference: $components.parameters.caller
@@ -152,7 +165,7 @@ workflows:
         description: |
           Get the timeline
 
-          - The one message, kept.
+          - The one message added.
         operationId: $sourceDescriptions.transcripts.listTranscriptEntries
         parameters:
           - reference: $components.parameters.caller
@@ -349,7 +362,7 @@ workflows:
         description: |
           The same message again: saved once
 
-          - Same key, same message, as when the network fails and the chat app tries again. The transcript answers with the message it already saved, with the same `id` and `Idempotent-Replayed: true`. Nothing new is saved.
+          - Same key, same message, as when the network fails and the chat app tries again. The transcript returns the message it already saved, with the same `id` and `Idempotent-Replayed: true`. Nothing new is saved.
           - The same key with a different message would be rejected with `422`.
         operationId: $sourceDescriptions.transcripts.addTranscriptEntry
         parameters:
@@ -452,8 +465,8 @@ workflows:
         description: |
           Sends its check back now, instead of when it's due
 
-          - Nobody waits 30 minutes in a demo. Starting, the transcript asked the scheduler for a check after its time limit; this stub sends that check back now, as if the time had passed.
-          - It names this transcript's check by its timer id. Other transcripts' checks may be waiting too, and a stub matching any idle check could fire one of theirs.
+          - This guide sends the check right away instead of waiting 30 minutes. When it started, the transcript asked the scheduler for a check after its time limit; this step sends that check back now, as if the time had passed.
+          - It names this transcript's check by its timer id. Other transcripts' checks may be waiting too, and this way only this transcript's is sent.
         operationId: $sourceDescriptions.mock.registerEventStub
         requestBody:
           payload:
@@ -468,8 +481,8 @@ workflows:
         description: |
           Check: has anything been added?
 
-          - When it started, the transcript asked the scheduler for this reminder, due after its profile's time limit. The stub sent it back at once.
-          - The reminder says when it was asked for. Nothing was added since, so the transcript closes.
+          - When it started, the transcript asked the scheduler for this check, due after its profile's time limit. The previous step sent it back at once.
+          - The check says when it was asked for. Nothing was added since, so the transcript closes.
         operationId: $sourceDescriptions.transcriptEvents.transcriptionReceivesTranscriptionTranscriptIdleCheck
         action: receive
 

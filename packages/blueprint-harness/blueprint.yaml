@@ -42,9 +42,9 @@ packages:
       - autogenerate: docs
         hide: [guides/hidden-doc]
   # Transcription's conversation demo, which the explorer's playground shows
-  # in the environment picked in the header. Its spoken profile is whisper,
-  # which dev-browser's routing transcribes in the page; its typed one is
-  # typed, with no service.
+  # in the environment picked in the header. Its spoken profile is spoken,
+  # whose service, Whisper, dev-browser's routing runs in the page; its typed
+  # one is typed, with no service.
   '@codeforamerica/contracts-transcription':
     playground:
       spoken: 7a1e0c2d-0000-4000-8000-0000000000b1

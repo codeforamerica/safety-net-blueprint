@@ -21,13 +21,14 @@ info:
   x-domain: transcription
   x-status: alpha
   description: |
-    The written record of a conversation, and the profiles that say which
-    transcription service and languages to use for each kind of conversation.
+    Store the written record of a conversation (who said what, and when),
+    and manage the profiles that set which transcription service and
+    languages to use for each kind of conversation.
 tags:
   - name: Transcripts
     description: The written record of a conversation.
   - name: Transcript entries
-    description: A transcript's timeline — lines, gaps and pauses.
+    description: A transcript's timeline of lines, gaps and pauses.
   - name: Transcription profiles
     description: The transcription service and languages to use for a kind of conversation.
 paths:
@@ -35,8 +36,9 @@ paths:
     get:
       summary: List transcripts
       description: |
-        Retrieve a paginated list of transcripts. Filter by `subjectId` to find
-        the transcripts of one record, such as an interview.
+        Returns a paginated list of transcripts. Filter with
+        `q=subjectId:{id}` to find the transcripts of one record, such as an
+        interview.
       operationId: listTranscripts
       tags:
         - Transcripts
@@ -63,10 +65,11 @@ paths:
     post:
       summary: Start a transcript
       description: |
-        Start recording a conversation, under a profile, once everyone whose
-        consent is required has consented: `consentGiven: true`, or it is refused
-        with `422`. The transcript begins in `recording`. It is refused when
-        the profile does not exist, or when the profile names a transcription
+        Start a transcript for a conversation, under a profile. Send
+        `consentGiven: true` to confirm that everyone whose consent is
+        required has agreed to recording; without it, the request is rejected
+        with 422. The transcript begins in `recording`. Rejected with 409 if
+        the profile doesn't exist, or if the profile names a transcription
         service and no `model` is given.
       operationId: createTranscript
       tags:
@@ -102,9 +105,9 @@ paths:
         "409":
           $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
           description: |
-            The transcript is refused: its profile does not exist, the
-            profile names a transcription service and no `model` was given,
-            or another record already has the `id` given.
+            The profile doesn't exist, the profile names a transcription
+            service and no `model` was given, or another record already has
+            the given `id`.
         "422":
           $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/UnprocessableEntity"
         "500":
@@ -114,13 +117,13 @@ paths:
       - $ref: "#/components/parameters/TranscriptIdParam"
     get:
       summary: Get a transcript
-      description: Retrieve a single transcript by identifier.
+      description: Returns a transcript by its id.
       operationId: getTranscript
       tags:
         - Transcripts
       responses:
         "200":
-          description: Transcript retrieved successfully.
+          description: The transcript.
           content:
             application/json:
               schema:
@@ -135,9 +138,9 @@ paths:
     patch:
       summary: Update a transcript
       description: |
-        Correct what a transcript records — its subject, model or client. Its
-        profile does not change, and its status changes only through `pause`,
-        `resume` and `close`.
+        Correct a transcript's subject, model or client. Send only the fields
+        to change. The profile can't change, and the status changes only
+        through the pause, resume and close actions.
       operationId: updateTranscript
       tags:
         - Transcripts
@@ -165,8 +168,8 @@ paths:
     delete:
       summary: Delete a transcript
       description: |
-        Permanently remove a transcript. The `transcription.transcript.deleted`
-        event records which transcript was removed and who removed it.
+        Permanently delete a transcript. The `transcription.transcript.deleted`
+        event records which transcript was deleted and who deleted it.
       operationId: deleteTranscript
       tags:
         - Transcripts
@@ -185,14 +188,15 @@ paths:
     get:
       summary: List a transcript's entries
       description: |
-        A transcript's timeline, in the order things happened — by `startedAt`.
-        Filter by `kind` for only its lines, gaps or pauses.
+        Returns a transcript's timeline in the order things happened, by
+        `startedAt`. Filter by `kind` to get only lines, gaps or pauses.
 
-        To fetch only entries added since the last read, search on `createdAt`,
-        which the server sets when it stores an entry: `q=createdAt:>=<the
-        newest createdAt already read>`, skipping ids already read. `startedAt`
-        is the client's clock, so a line can arrive after one that started
-        later than it; `createdAt` still puts it after the last read.
+        To fetch only entries added since your last read, search on
+        `createdAt`, which the server sets when it stores an entry:
+        `q=createdAt:>=NEWEST`, where NEWEST is the newest `createdAt` you
+        already have, and skip ids you already have. Don't use `startedAt`
+        for this: it's the client's clock, so a line can arrive after one
+        that started later.
       operationId: listTranscriptEntries
       tags:
         - Transcript entries
@@ -207,7 +211,7 @@ paths:
         - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/SortParam"
         - name: kind
           in: query
-          description: Only entries of this kind.
+          description: Return only entries of this kind.
           schema:
             $ref: "#/components/schemas/TranscriptEntryKind"
       responses:
@@ -226,13 +230,13 @@ paths:
     post:
       summary: Add an entry to a transcript
       description: |
-        Add a finished line, or a gap where nothing was captured. Pauses are not
-        added here: pausing the transcript adds one.
+        Add a finished line, or a gap when nothing was captured. Pauses can't
+        be added here; pausing the transcript adds one.
 
-        Send an `Idempotency-Key` with every add, and the same key when retrying
-        one, so a retry is not a second line. The transcript refuses an entry
-        that started while it was paused or after it closed, an entry that ends
-        before it starts, and a gap that overlaps a pause.
+        Send an `Idempotency-Key` with every request, and the same key when
+        retrying, so a retry doesn't add a second entry. Rejected with 409 if
+        the entry started while the transcript was paused or after it closed,
+        ends before it starts, or is a gap that overlaps a pause.
       operationId: addTranscriptEntry
       tags:
         - Transcript entries
@@ -244,6 +248,22 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/TranscriptEntryCreate"
+            examples:
+              line:
+                summary: A line
+                value:
+                  kind: line
+                  startedAt: "2026-01-15T14:00:05Z"
+                  endedAt: "2026-01-15T14:00:09Z"
+                  text: Thanks for coming in today.
+                  speaker: staff
+              gap:
+                summary: A gap, after the connection dropped
+                value:
+                  kind: gap
+                  startedAt: "2026-01-15T14:05:00Z"
+                  endedAt: "2026-01-15T14:05:20Z"
+                  cause: connection
       responses:
         "201":
           description: Entry added.
@@ -268,13 +288,12 @@ paths:
         "409":
           $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Conflict"
           description: |
-            The transcript refuses the entry: it started while the transcript
-            was paused or after it closed, it ends before it starts, it is a
-            gap overlapping a pause, or another record already has the `id`
-            given.
+            The entry started while the transcript was paused or after it
+            closed, ends before it starts, is a gap that overlaps a pause, or
+            another record already has the given `id`.
         "422":
           description: |
-            The entry is not valid, or its `Idempotency-Key` was already used
+            The entry isn't valid, or its `Idempotency-Key` was already used
             for a different request.
           content:
             application/json:
@@ -288,13 +307,13 @@ paths:
       - $ref: "#/components/parameters/TranscriptEntryIdParam"
     get:
       summary: Get a transcript entry
-      description: Retrieve a single entry by identifier.
+      description: Returns an entry by its id.
       operationId: getTranscriptEntry
       tags:
         - Transcript entries
       responses:
         "200":
-          description: Entry retrieved successfully.
+          description: The entry.
           content:
             application/json:
               schema:
@@ -306,9 +325,9 @@ paths:
     patch:
       summary: End a pause entry
       description: |
-        Set when a pause ended. Only the system may — resuming or closing the
-        transcript does it. Nothing else about an entry changes once it is
-        written, and entries are never deleted.
+        Set when a pause ended. Only the system can call this; resuming or
+        closing the transcript does it. No other field of an entry can change
+        once it's written, and there is no way to delete an entry.
       operationId: updateTranscriptEntry
       tags:
         - Transcript entries
@@ -336,7 +355,7 @@ paths:
   /profiles:
     get:
       summary: List transcription profiles
-      description: Retrieve a paginated list of profiles, by name.
+      description: Returns a paginated list of profiles, sorted by name.
       operationId: listTranscriptionProfiles
       tags:
         - Transcription profiles
@@ -363,8 +382,8 @@ paths:
     post:
       summary: Add a transcription profile
       description: |
-        Add a profile beside the ones the deployment's config seeds. It is
-        marked `source: user`.
+        Add a profile alongside the ones seeded from the deployment's config.
+        It gets `source: user`.
       operationId: createTranscriptionProfile
       tags:
         - Transcription profiles
@@ -400,13 +419,13 @@ paths:
       - $ref: "#/components/parameters/ProfileIdParam"
     get:
       summary: Get a transcription profile
-      description: Retrieve a single profile by identifier.
+      description: Returns a profile by its id.
       operationId: getTranscriptionProfile
       tags:
         - Transcription profiles
       responses:
         "200":
-          description: Profile retrieved successfully.
+          description: The profile.
           content:
             application/json:
               schema:
@@ -421,10 +440,11 @@ paths:
     patch:
       summary: Change a transcription profile
       description: |
-        Change a profile, including one the config seeded. The change applies to
-        transcripts started from now on; the update event records each field
-        before and after, so what the profile said when an earlier transcript
-        started can still be looked up. Profiles are never deleted.
+        Change a profile, including one seeded from config. The change
+        applies to transcripts started afterward. The update event records
+        each changed field before and after, so you can look up what the
+        profile said when an earlier transcript started. Profiles can't be
+        deleted.
       operationId: updateTranscriptionProfile
       tags:
         - Transcription profiles
@@ -484,16 +504,15 @@ components:
     # server-managed field — status included, which only the transitions move.
     TranscriptWritable:
       type: object
-      description: Client-writable fields of a transcript.
+      description: The fields a client can set on a transcript.
       properties:
         subjectType:
           type: string
           description: >
-            What kind of record the transcript belongs to, such as an
-            interview or a phone call. Optional; set it with `subjectId`. The
-            kinds are the transcript-subjects registry's, which each package
-            whose records are transcribed, or the set, adds to. With none, the
-            build warns, and a transcript names nothing it records.
+            The kind of record the transcript belongs to, such as an
+            interview or a phone call. Optional; set it together with
+            `subjectId`. One of the record kinds in the `transcript-subjects`
+            list, which your contracts fill in.
           x-enum-source:
             registry: transcript-subjects
         subjectId:
@@ -501,11 +520,10 @@ components:
           format: uuid
           description: >
             The id of the record the transcript belongs to, such as an
-            interview's, so its transcripts can be found later with
+            interview, so you can find its transcripts later with
             `q=subjectId:{id}`. Optional; `subjectType` says what kind of
             record it is. Several transcripts can share one, such as an
-            interview recorded in two parts. A UUID: a set whose records have
-            other ids overlays this field.
+            interview recorded in two parts.
           x-relationship:
             resource: Polymorphic
             discriminator:
@@ -514,20 +532,20 @@ components:
         model:
           type: string
           description: |
-            The transcription service's identifier for the model that produced
-            its lines — e.g. `scribe_v2`. Services change the model behind the
-            same name, so this is what tells two transcripts made a month apart
-            apart. Where a service does not report a version, the model the
-            client requested — e.g. `standard`. Required unless the profile's
-            service is `none`.
+            The transcription service's identifier for the model that
+            produced the lines, e.g. `scribe_v2`. Use the version the service
+            reports, since services change the model behind a name over time.
+            If the service doesn't report one, use the model the client
+            requested, e.g. `standard`. Required unless the profile's service
+            is `none`.
           example: scribe_v2
         client:
           type: string
           pattern: "^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$"
-          description: The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+          description: The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
           example: interview-assistant/0.1.0
     Transcript:
-      description: A transcript, including server-managed fields.
+      description: A transcript, with its server-set fields.
       unevaluatedProperties: false
       required:
         - id
@@ -542,12 +560,12 @@ components:
               type: string
               format: uuid
               readOnly: true
-              description: Unique identifier, given when the record was created or else generated by the server.
+              description: The transcript's id, given in the create request or generated by the server.
             profileId:
               type: string
               format: uuid
               readOnly: true
-              description: The profile it was started under, which says the transcription service. It does not change.
+              description: The profile the transcript was started under, which sets the transcription service. Can't change.
               x-relationship:
                 resource: TranscriptionProfile
             status:
@@ -558,15 +576,15 @@ components:
                 machine: Transcript
               description: |
                 `recording` while the conversation is on the record, `paused`
-                while it is off it, and `closed` once it has ended.
+                while it's off the record, and `closed` once it has ended.
+                Changes only through the pause, resume and close actions.
             startedAt:
               type: string
               format: date-time
               description: >
-                When the conversation began, by the client's clock — the clock
-                every time on its entries is on. The client sets it when it
-                creates the transcript; it can't change afterward, since an
-                update doesn't take it.
+                When the conversation began, by the client's clock. All times
+                on the transcript's entries use the same clock. Set when the
+                transcript is created; it can't be changed afterward.
             closedAt:
               type: string
               format: date-time
@@ -576,12 +594,12 @@ components:
               type: string
               format: date-time
               readOnly: true
-              description: When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+              description: When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
             createdAt:
               type: string
               format: date-time
               readOnly: true
-              description: When the transcript was started.
+              description: When the transcript was created.
             updatedAt:
               type: string
               format: date-time
@@ -594,27 +612,26 @@ components:
         - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
           description: |
-            Payload to start a transcript. What produced it is required — the
-            profile, which says the transcription service; the client; and the
-            model unless the profile's service is `none` — so every transcript
-            says where its lines came from — and when it started, by the
-            client's clock. id, status, createdAt and updatedAt are set by the
-            server.
+            Body to start a transcript. Required: the profile, which sets
+            the transcription service; the client; `startedAt`, by the
+            client's clock; `consentGiven`; and `model` unless the profile's
+            service is `none`. The server sets `id` (unless you give one),
+            `status`, `createdAt` and `updatedAt`.
           required: [profileId, client, startedAt, consentGiven]
           properties:
             consentGiven:
               const: true
               writeOnly: true
               description: >
-                Everyone whose consent is required has consented to
-                recording, one-party or all-party, as the software applies
-                the policy that governs it. It isn't stored: the transcript's created event, and
-                each resumed one, are the record that it was stated, by whom
-                and when.
+                Must be `true`, confirming that everyone whose consent is
+                required has agreed to recording, under whichever rule
+                applies (one-party or all-party consent). Not stored on the
+                transcript; the created event, and each resumed event, record
+                who confirmed it and when.
             profileId:
               type: string
               format: uuid
-              description: The profile to start it under.
+              description: The profile to start the transcript under.
               x-relationship:
                 resource: TranscriptionProfile
             startedAt:
@@ -627,8 +644,8 @@ components:
         - $ref: "#/components/schemas/TranscriptWritable"
         - type: object
           description: |
-            Payload to update one or more fields of a transcript. Partial
-            updates are supported; status is not one of them.
+            Body to update a transcript. Send one or more fields; `status`
+            can't be changed here.
           minProperties: 1
     TranscriptList:
       type: object
@@ -667,13 +684,13 @@ components:
         - const: line
           description: Something said or typed.
         - const: gap
-          description: A stretch where nothing was captured — a dropped connection, a provider failure.
+          description: A time when nothing was captured, such as a dropped connection or a transcription service failure.
         - const: pause
-          description: The conversation off the record, by choice.
+          description: The conversation was off the record, by choice.
 
     Speaker:
       type: string
-      description: Who said a line, as a role.
+      description: Who said a line, by role.
       oneOf:
         - const: staff
           description: The staff member.
@@ -691,12 +708,12 @@ components:
         - const: provider
           description: The transcription service failed.
         - const: client
-          description: The staff member's software stopped sending, such as when the tab closed.
+          description: The transcription software stopped sending, such as when its browser tab closed.
         - const: unknown
           description: The client can't tell why.
 
     TranscriptEntry:
-      description: An entry in a transcript's timeline, including server-managed fields.
+      description: An entry in a transcript's timeline, with its server-set fields.
       type: object
       required: [id, transcriptId, kind, startedAt, endedAt, createdAt, updatedAt]
       properties:
@@ -704,7 +721,7 @@ components:
           type: string
           format: uuid
           readOnly: true
-          description: Unique identifier, given when the record was created or else generated by the server.
+          description: The entry's id, given in the create request or generated by the server.
         transcriptId:
           type: string
           format: uuid
@@ -718,11 +735,11 @@ components:
         startedAt:
           type: string
           format: date-time
-          description: When it began, by the client's clock. Entries are in this order.
+          description: When it began, by the client's clock. Entries are listed in this order.
         endedAt:
           type: [string, "null"]
           format: date-time
-          description: When it ended, by the client's clock. Null only for a pause still going on.
+          description: When it ended, by the client's clock. Null only for a pause that hasn't ended.
         text:
           type: string
           description: What was said or typed. Lines only.
@@ -730,7 +747,7 @@ components:
           $ref: "#/components/schemas/Speaker"
         speakerLabel:
           type: string
-          description: The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+          description: The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
         confidence:
           type: number
           minimum: 0
@@ -740,16 +757,16 @@ components:
           $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
           description: |
             The language the line was transcribed in, as the transcription
-            service reported it — one of its profile's languages. People switch
-            languages within a conversation, so each line says its own. Absent
-            where the service does not report one.
+            service reported it; one of the profile's languages. Each line has
+            its own, since people switch languages within a conversation.
+            Omitted when the service doesn't report one.
         cause:
           $ref: "#/components/schemas/GapCause"
         createdAt:
           type: string
           format: date-time
           readOnly: true
-          description: When the entry was recorded, by the server's clock.
+          description: When the server stored the entry, by the server's clock.
         updatedAt:
           type: string
           format: date-time
@@ -778,7 +795,7 @@ components:
       properties:
         kind: {const: line}
         startedAt: {type: string, format: date-time, description: "When it began, by the client's clock."}
-        endedAt: {type: string, format: date-time, description: "When it ended. For a typed line, the same as startedAt."}
+        endedAt: {type: string, format: date-time, description: "When it ended. For a typed line, the same as `startedAt`."}
         text: {type: string, minLength: 1}
         speaker: {$ref: "#/components/schemas/Speaker"}
         speakerLabel: {type: string}
@@ -789,7 +806,7 @@ components:
       type: object
       allOf:
         - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
-      description: A stretch where nothing was captured, recorded once transcription works again or the transcript closes.
+      description: A time when nothing was captured. Add it once transcription works again, or when the transcript closes.
       unevaluatedProperties: false
       required: [kind, startedAt, endedAt]
       properties:
@@ -800,11 +817,13 @@ components:
 
     TranscriptEntryUpdate:
       type: object
-      description: When a pause ended. Written by resuming or closing the transcript.
+      description: When a pause ended. Set by resuming or closing the transcript.
       additionalProperties: false
       required: [endedAt]
+      example:
+        endedAt: "2026-01-15T14:32:00Z"
       properties:
-        endedAt: {type: string, format: date-time}
+        endedAt: {type: string, format: date-time, description: "When the pause ended, by the client's clock."}
 
     TranscriptEntryList:
       type: object
@@ -824,12 +843,12 @@ components:
     # TranscriptionProfileCreate and TranscriptionProfileUpdate extend it.
     TranscriptionProfileWritable:
       type: object
-      description: Client-writable fields of a profile.
+      description: The fields a client can set on a profile.
       properties:
         name:
           type: string
           pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
-          description: A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+          description: A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
           example: english-phone
         description:
           type: string
@@ -837,10 +856,9 @@ components:
         provider:
           type: string
           description: |
-            The transcription service — an entry of the `transcription-services`
-            registry, which a contract set extends with a registry file of its
-            own. `none` for conversations no service transcribes: a chat, or
-            lines a person types.
+            The transcription service: one of the services the Transcription
+            services registry lists. Use `none` when no service transcribes the
+            conversation, such as a chat or lines a person types.
           x-enum-source:
             registry: transcription-services
           example: aws-transcribe
@@ -851,23 +869,23 @@ components:
           items:
             $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/Language"
           description: |
-            The languages the conversation may be in. One fixes the language;
-            several let the service tell which is being spoken among them.
-            Absent, the service detects the language itself — which not every
+            The languages the conversation may be in. One sets the language;
+            several let the service detect which of them is being spoken. If
+            omitted, the service detects the language itself, which not every
             service can do.
           example: [en-US, es-US]
         idleTimeout:
           type: string
           format: duration
           description: |
-            How long a recording transcript may go without a line or gap before
-            it closes itself, as an ISO 8601 duration. It is checked when the
-            time is up and again after any activity since, so a quiet
-            transcript closes between one and two of these after it was last
-            heard from. Absent, a transcript never closes for being idle.
+            How long a recording transcript can go without a new line or gap
+            before it closes itself, as an ISO 8601 duration. It's checked
+            when the time is up and again after any activity since, so a quiet
+            transcript closes between one and two timeouts after its last
+            activity. If omitted, transcripts never close for being idle.
           example: PT30M
     TranscriptionProfile:
-      description: A profile, including server-managed fields.
+      description: A profile, with its server-set fields.
       unevaluatedProperties: false
       required: [id, name, provider, source, createdAt, updatedAt]
       allOf:
@@ -878,7 +896,7 @@ components:
               type: string
               format: uuid
               readOnly: true
-              description: Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+              description: The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
             source:
               $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/ConfigSource"
             createdAt:
@@ -897,14 +915,14 @@ components:
         - $ref: "#/components/schemas/TranscriptionProfileWritable"
         - $ref: "https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId"
         - type: object
-          description: Payload to add a profile.
+          description: Body to add a profile.
           required: [name, provider]
     TranscriptionProfileUpdate:
       unevaluatedProperties: false
       allOf:
         - $ref: "#/components/schemas/TranscriptionProfileWritable"
         - type: object
-          description: Payload to change one or more fields of a profile.
+          description: Body to change one or more fields of a profile.
           minProperties: 1
     TranscriptionProfileList:
       type: object
