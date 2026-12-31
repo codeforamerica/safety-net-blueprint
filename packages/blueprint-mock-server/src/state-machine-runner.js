@@ -49,7 +49,8 @@ export function checkGuardClauses({ guardItems, stateMachine, machine, callerRol
   const callerHasAnyRole = playsAnyOf(callerRoles, allActors);
   if (!callerHasAnyRole) {
     const uniqueActors = [...new Set(allActors)];
-    return { status: 403, error: `Only ${listed(uniqueActors, 'or')} can ${label}.` };
+    // Actors are role names, such as system or case_worker.
+    return { status: 403, error: `Only a caller with the ${listed(uniqueActors, 'or')} role can ${label}.` };
   }
 
   const invalid = checkBody?.();

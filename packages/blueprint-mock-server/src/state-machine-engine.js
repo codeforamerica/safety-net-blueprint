@@ -219,14 +219,9 @@ function fitBody(method, path, body, context) {
   return context.schemas?.body(method, path, body) ?? body;
 }
 
-/** An object of value expressions filled in, leaving out what found nothing. */
+/** An object of value expressions filled in, at any depth, leaving out what found nothing. */
 function fillFields(fields, context) {
-  const result = {};
-  for (const [key, value] of Object.entries(fields ?? {})) {
-    const filled = fillValue(value, context);
-    if (filled !== undefined) result[key] = filled;
-  }
-  return result;
+  return resolveBodyValue(fields ?? {}, context);
 }
 
 /**

@@ -254,7 +254,7 @@ describe('a machine guarding a nested update', () => {
     const card = (await addCard({ kind: 'note', at: '2026-01-01T00:00:01Z' })).body;
     const { status, body } = await send('PATCH', `/demo/boards/${board.id}/cards/${card.id}`, { text: 'edited' });
     assert.strictEqual(status, 403);
-    assert.match(body.message, /Only system can update a card on this board\./);
+    assert.match(body.message, /Only a caller with the system role can update a card on this board\./);
   });
 
   test('lets a caller with the role through', async () => {
