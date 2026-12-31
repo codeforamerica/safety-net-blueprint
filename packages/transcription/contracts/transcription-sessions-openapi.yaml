@@ -24,7 +24,15 @@ info:
     session's transcript.
 tags:
   - name: Transcription sessions
-    description: An app's connection to a transcription service for one conversation.
+    description: |
+      A session is an app's live connection to a speech service for one
+      spoken conversation, such as an interview on a staff member's computer.
+      Create it once everyone has agreed to recording, then start, pause,
+      resume and stop it to control transcribing. A typed chat has no session:
+      the app adds each message to the transcript itself. Unlike the
+      transcript, which keeps the finished lines, a session only runs the
+      connection: it streams the audio to the service and sends each line as
+      it comes in.
 paths:
   /sessions:
     get:
@@ -57,14 +65,14 @@ paths:
         "500":
           $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
     post:
-      summary: Start a transcription session
+      summary: Create a transcription session
       description: |
-        Create a session for a transcript. It begins in `created`; call its
-        start action to begin streaming. To continue an existing transcript,
-        such as after a session failed, give its `transcriptId`. To begin a
-        new transcript, give `profileId`, `client`, `startedAt` and
-        `consentGiven`, plus `model` unless the profile's service is `none`;
-        the transcript is created when the session starts.
+        Create a session for a spoken conversation, then call its start
+        action to begin streaming. For a new transcript, give `profileId`,
+        `client`, `startedAt`, `consentGiven` and the speech service's
+        `model`; the transcript is created when the session starts. To
+        continue an existing transcript, such as after a session failed,
+        give its `transcriptId` instead.
       operationId: createSession
       tags:
         - Transcription sessions

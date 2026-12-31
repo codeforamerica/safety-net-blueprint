@@ -229,7 +229,7 @@ test("Copy copies the code as it's shown, edits included", async () => {
 
 test("What ran's link in Activity goes to the API reference in the same tab", async () => {
   const page = await openPage(SESSIONS);
-  const row = await openCall(page, 'Start a transcription session');
+  const row = await openCall(page, 'Create a transcription session');
   await row.locator('button.send').click();
   await row.locator('.sent-line').waitFor();
   await row.getByRole('link', { name: /See (it|them) in Activity/ }).click();

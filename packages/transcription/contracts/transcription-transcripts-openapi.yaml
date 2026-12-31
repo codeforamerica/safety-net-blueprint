@@ -26,11 +26,28 @@ info:
     languages to use for each kind of conversation.
 tags:
   - name: Transcripts
-    description: The written record of a conversation.
+    description: |
+      A transcript is the written record of one conversation, such as an
+      interview: who said what, and when, saved line by line as it happens.
+      Use it to show or keep the record, or to build on it, such as notes or
+      suggestions that cite what was said. Unlike a recording, it holds only
+      text: the audio goes from the app to the speech service and isn't saved.
   - name: Transcript entries
-    description: A transcript's timeline of lines, gaps and pauses.
+    description: |
+      An entry is one item on a transcript's timeline: a line someone said or
+      typed, a gap where the connection dropped and nothing was captured, or a
+      pause while the conversation was off the record. Use them to show the
+      conversation, or fetch only the ones added since your last read. Unlike
+      a session's events, which include lines still being transcribed, entries
+      are only finished lines.
   - name: Transcription profiles
-    description: The transcription service and languages to use for a kind of conversation.
+    description: |
+      A profile is the settings for a kind of conversation, such as a spoken
+      interview in English: which speech service transcribes it, its
+      languages, and how long it can sit idle before it closes. Every
+      transcript starts under one and keeps it. Use them to offer the kinds
+      of conversation your app supports. Unlike a transcript's own fields, a
+      profile is set once by your organization, for every app.
 paths:
   /transcripts:
     get:
@@ -65,8 +82,9 @@ paths:
     post:
       summary: Start a transcript
       description: |
-        Start a transcript for a conversation, under a profile. Send
-        `consentGiven: true` to confirm that everyone whose consent is
+        Start a transcript for a typed chat, under a profile. For a spoken
+        conversation, start a session instead, which starts the transcript
+        for you. Send `consentGiven: true` to confirm that everyone whose consent is
         required has agreed to recording; without it, the request is rejected
         with 422. The transcript begins in `recording`. Rejected with 409 if
         the profile doesn't exist, or if the profile names a transcription
@@ -192,11 +210,15 @@ paths:
         `startedAt`. Filter by `kind` to get only lines, gaps or pauses.
 
         To fetch only entries added since your last read, search on
-        `createdAt`, which the server sets when it stores an entry:
-        `q=createdAt:>=NEWEST`, where NEWEST is the newest `createdAt` you
-        already have, and skip ids you already have. Don't use `startedAt`
-        for this: it's the client's clock, so a line can arrive after one
-        that started later.
+        `createdAt`, the time the server stored each one, and skip ids you
+        already have:
+
+        ```
+        GET /transcripts/{transcriptId}/entries?q=createdAt:>=2026-03-01T14:05:09Z
+        ```
+
+        Don't use `startedAt`: it's the app's clock, so a line can arrive
+        after one that started later.
       operationId: listTranscriptEntries
       tags:
         - Transcript entries
@@ -385,8 +407,9 @@ paths:
     post:
       summary: Add a transcription profile
       description: |
-        Add a profile alongside the ones seeded from the deployment's config.
-        It gets `source: user`.
+        Add a profile alongside the ones your organization's config sets up.
+        It gets `source: user`, and the ones the config sets up have
+        `source: system`, so you can tell them apart.
       operationId: createTranscriptionProfile
       tags:
         - Transcription profiles

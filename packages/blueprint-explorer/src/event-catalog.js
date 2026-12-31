@@ -56,7 +56,7 @@ const recordPageOf = recordPages(docs.filter((doc) => doc.type === 'openapi'));
 const subscriberLink = (type) => (sub) => {
   const page = recordPageOf(sub.domain, sub.object);
   const label = pathLabel(titleCase(sub.domain), sub.object);
-  return labeled('Received by', page ? link(`../api-reference/${page}.html#${eventAnchor(type)}`, label) : label);
+  return page ? link(`../api-reference/${page}.html#${eventAnchor(type)}`, label) : label;
 };
 
 const senderOf = eventSenders(eventIndex, docs.filter((doc) => doc.type === 'openapi'));
@@ -75,10 +75,11 @@ const fileLink = (path, shown = fileNameOf(path)) => {
 const publishedBy = (type) => {
   const external = externalSenders.get(type);
   if (external) {
-    return `Sent by ${h(external.title)} when it finishes (${fileLink(external.file)}).`;
+    return `${h(external.title)} (${fileLink(external.file)})`;
   }
   const sender = senderOf(type);
   if (sender?.kind === 'timer') return sender.label;
+  if (sender?.kind === 'reaction') return labeled('State machine', sender.label);
   if (sender) return labeled(sender.kind, link(sender.href, sender.label)) + tryThere;
   if (type.startsWith('platform.timer.')) return 'A service, to start or cancel a timer';
   return null;

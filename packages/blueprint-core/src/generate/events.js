@@ -33,7 +33,7 @@
  * record where the record has it, and from the schema where it doesn't.
  */
 
-import { eventType } from '../event-names.js';
+import { eventType, snakeCase } from '../event-names.js';
 import { readStateMachines } from '../contract-readers.js';
 import { extractDomain, extractApi } from '../contract-types.js';
 import { buildExamples } from '../examples.js';
@@ -178,12 +178,14 @@ function eventsOf(api, machines) {
 
   for (const resource of api.model?.resources ?? []) {
     if (!resource.name || isEventSchema(schemas[resource.name])) continue;
+    // Its name in words, as a reader says it: TranscriptEntry → Transcript entry.
+    const named = snakeCase(resource.name).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
     const collection = paths[resource.paths.collection];
     const item = resource.paths.item ? paths[resource.paths.item] : null;
     if (collection?.post) {
       events.push({
         type: eventType(domain, resource.name, 'created'),
-        summary: `A ${resource.name} was created. Carries the record as created.`,
+        summary: `${named} created. Carries the record as created.`,
         data: { $ref: `./${fileName}#/components/schemas/${resource.name}` },
         example: { kind: 'created', object: resource.name },
       });
@@ -191,7 +193,7 @@ function eventsOf(api, machines) {
     if (item?.patch) {
       events.push({
         type: eventType(domain, resource.name, 'updated'),
-        summary: `A ${resource.name} was changed. Carries each changed field, before and after.`,
+        summary: `${named} changed. Carries each changed field, before and after.`,
         data: { $ref: `${BASE_EVENTS}#/$defs/ResourceUpdatedEvent` },
         example: { kind: 'updated', object: resource.name },
       });
@@ -199,7 +201,7 @@ function eventsOf(api, machines) {
     if (item?.delete) {
       events.push({
         type: eventType(domain, resource.name, 'deleted'),
-        summary: `A ${resource.name} was deleted. The subject is the record's id.`,
+        summary: `${named} deleted. The subject is its id.`,
         data: { $ref: `${BASE_EVENTS}#/$defs/ResourceDeletedEvent` },
         example: { kind: 'deleted', object: resource.name },
       });

@@ -90,6 +90,13 @@ export function eventSenders(eventIndex, apiDocs) {
       label: pathLabel(titleCase(endpoint.domain), `${endpoint.method.toUpperCase()} ${endpoint.path}`),
     };
     if (eventIndex.timerCallbacks.has(type)) return { kind: 'timer', label: 'The timer service, when the timer fires' };
+    // A machine that sends it when it receives another event.
+    const reactions = eventIndex.reactors?.[type] ?? [];
+    if (reactions.length) {
+      const { domain, object } = reactions[0];
+      const triggers = [...new Set(reactions.map((reaction) => reaction.trigger))];
+      return { kind: 'reaction', label: `${pathLabel(titleCase(domain), object)}, when it receives ${triggers.map((t) => `<code>${h(t)}</code>`).join(' or ')}` };
+    }
     return null;
   };
 }

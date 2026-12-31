@@ -95,12 +95,15 @@ function getPathsForObject(doc, schema, prefix = '') {
  * emit nested inside a branch is reachable by plain recursion.
  *
  * @param {import('@codeforamerica/blueprint-core').Doc[]} stateMachines
- * @returns {{ emitters: Record<string, { domain, object, action }>, subscribers: Record<string, Array<{ domain, object }>>, timerCallbacks: Set<string> }}
+ * @returns {{ emitters: Record<string, { domain, object, action }>, reactors: Record<string, Array<{ domain, object, trigger }>>, subscribers: Record<string, Array<{ domain, object }>>, timerCallbacks: Set<string> }}
+ *   `reactors` holds the machines that send an event when they receive
+ *   another (`trigger`), rather than from an action.
  *   `timerCallbacks` holds the events a machine asks the timer service to send
  *   back — the `callback.event` of a timer request, however it is made.
  */
 export function buildEventIndex(stateMachines) {
   const emitters = {};
+  const reactors = {};
   const subscribers = {};
   const timerCallbacks = new Set();
   const findCallbacks = (node) => {
@@ -122,12 +125,15 @@ export function buildEventIndex(stateMachines) {
       for (const sub of machine.on || []) {
         if (!subscribers[sub.type]) subscribers[sub.type] = [];
         subscribers[sub.type].push({ domain: sm.domain, object: machine.object });
+        for (const eventType of emittedTypes(sub.steps)) {
+          (reactors[eventType] ??= []).push({ domain: sm.domain, object: machine.object, trigger: sub.type });
+        }
       }
     }
     findCallbacks(doc.content?.machines);
   }
 
-  return { emitters, subscribers, timerCallbacks };
+  return { emitters, reactors, subscribers, timerCallbacks };
 }
 
 

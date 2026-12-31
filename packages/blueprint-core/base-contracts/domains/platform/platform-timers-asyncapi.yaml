@@ -13,7 +13,7 @@ info:
     To get a callback event at a later time, a state machine publishes
     `platform.timer.requested` with the event to deliver when the time comes.
     To cancel it, it publishes `platform.timer.cancelled`. Each deployment
-    provides its own scheduler to handle these events.
+    runs its own timer service to handle these events.
 channels:
   platform.timer.cancelled:
     address: platform.timer.cancelled
@@ -49,7 +49,7 @@ components:
     TimerRequestedMessage:
       name: platform.timer.requested
       summary: >-
-        Requests a timer. The scheduler registers it and publishes the callback event when the time comes.
+        Requests a timer. The timer service registers it and publishes the callback event when the time comes.
       payload:
         $ref: '#/components/schemas/TimerRequestedEvent'
       examples:
