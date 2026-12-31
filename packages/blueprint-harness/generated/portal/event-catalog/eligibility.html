@@ -159,6 +159,8 @@
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
@@ -210,9 +212,9 @@
     <div class="nav-section-label">determination</div>
     <a href="#event-eligibility.determination.complete" class="nav-link nav-op" title="Published when a determination is complete, every program's result resolved. Eligibility's metrics count it.">
       <span class="nav-op-path">complete</span>
-    </a><a href="#event-eligibility.determination.created" class="nav-link nav-op" title="A Determination was created. Carries the record as created.">
+    </a><a href="#event-eligibility.determination.created" class="nav-link nav-op" title="Determination created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-eligibility.determination.updated" class="nav-link nav-op" title="A Determination was changed. Carries each changed field, before and after.">
+    </a><a href="#event-eligibility.determination.updated" class="nav-link nav-op" title="Determination changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div></div><!-- /page menu --></div><!-- /site menu -->
@@ -255,7 +257,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">eligibility.determination.created</code>
-        <span class="op-name">A Determination was created. Carries the record as created.</span>
+        <span class="op-name">Determination created. Carries the record as created.</span>
       </span>
       <a href="#event-eligibility.determination.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -290,7 +292,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">eligibility.determination.updated</code>
-        <span class="op-name">A Determination was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Determination changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-eligibility.determination.updated" class="permalink" title="Link to this event">#</a>
     </summary>

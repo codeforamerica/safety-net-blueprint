@@ -474,7 +474,7 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
          */
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1181,7 +1181,7 @@ export type TranscriptionSessionCreatedEvent = {
          */
         subjectId?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**

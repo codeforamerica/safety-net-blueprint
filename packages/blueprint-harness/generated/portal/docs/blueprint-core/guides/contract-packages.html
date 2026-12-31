@@ -151,71 +151,166 @@
     <main id="content">
       <div class="page-head"><!-- crumbs --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../docs/index.html">Docs</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Guides</span></div><!-- /crumbs --><!-- context header --><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">Guides</span><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Contract Packages</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Use another team's contracts as an npm package, and publish your own.</p></header></div>
       <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
-      <div class="prose"><p>A contract package is an npm package that holds contracts: one or more domains&#39; OpenAPI documents, state machines, rules and the rest. A contract set uses a package the way code uses a library: it lists the package as a dependency, npm installs it at the version the lock file pins, and the build reads the package&#39;s contracts alongside the set&#39;s own. Nobody copies another team&#39;s files into their repository, and upgrading a package is a deliberate version change.</p>
-<p>A domain is a bounded context in Domain-Driven Design&#39;s sense: a part of a system with its own model and its own words, such as tickets or document management. A contract set declares a domain with <code>info.x-domain</code> on its OpenAPI, AsyncAPI and Arazzo documents, and <code>domain</code> on its other files.</p>
-<p>The blueprint repository&#39;s test harness uses one: its document management is a package, in <a href="https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/blueprint-harness/packages/document-management"><code>packages/blueprint-harness/packages/document-management/</code></a>.</p>
-<h2 id="using-packages-in-a-contract-set">Using packages in a contract set</h2>
-<p>A contract set that uses packages has two files at its root, beside its contracts:</p>
-<ul>
-<li><strong><code>package.json</code></strong> lists the packages it uses, as any npm project does. npm installs them, and <code>package-lock.json</code> pins their versions. A set&#39;s <code>devDependencies</code> count as well as its <code>dependencies</code>. A package&#39;s <code>devDependencies</code> don&#39;t, since npm never installs them where the package is used. So a set that&#39;s itself published, such as a domain&#39;s own contracts, lists a tool it alone uses, such as the <a href="../../blueprint-explorer/concepts/explorer.html">Explorer</a>, the site that shows a set&#39;s contracts and docs, in its <code>devDependencies</code>, and nobody who uses it gets that tool.</li>
-<li><strong><code>blueprint.yaml</code></strong> says where the set&#39;s own contracts are, its <a href="contract-sets.html#settings"><code>sources</code></a>, and holds its <a href="contract-sets.html#settings">settings</a>. A set with no contracts of its own, only the packages it uses and its settings for them, lists none: <code>sources: []</code>.</li>
-</ul>
-<p>Build from the <code>blueprint.yaml</code>:</p>
-<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build
+      <div class="prose"><p>A contract package is an npm package that holds contracts: one or more
+domains&#39; OpenAPI documents, state machines, rules and the rest. A contract
+set uses one the way code uses a library: it lists the package as a
+dependency, npm installs it at the version the lock file pins, and the build
+reads the package&#39;s contracts alongside the set&#39;s own. Nobody copies another
+team&#39;s files into their repository, and upgrading a package is a deliberate
+version change. The blueprint repository&#39;s test harness uses one: its
+document management is a package, in
+<a href="https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/blueprint-harness/packages/document-management"><code>packages/blueprint-harness/packages/document-management/</code></a>.</p>
+<p>A domain is a bounded context in Domain-Driven Design&#39;s sense: a part of a
+system with its own model and its own words, such as tickets or document
+management. A contract declares its domain with <code>info.x-domain</code> in OpenAPI,
+AsyncAPI and Arazzo documents, and <code>domain</code> in other files.</p>
+<h2 id="use-a-package">Use a package</h2>
+<ol>
+<li><p>Install it, as in any npm project. <code>package-lock.json</code> pins its version:</p>
+<pre><code class="language-bash">npm install @example/documents
+# A set&#39;s devDependencies count as well as its dependencies; a package&#39;s
+# devDependencies don&#39;t, since npm never installs them where it&#39;s used.
+# So a set that&#39;s itself published lists a tool only it uses, such as the
+# Explorer, as a devDependency, and nobody who uses the set gets that tool.
 </code></pre>
-<p>Once you have <a href="overlay-guide.html">overlays</a>, add <code>--overlay=./overlays</code>.</p>
-<p>See <a href="../concepts/build-and-release.html#1-the-framework-and-contract-packages">Build and Release</a> for how the build finds the packages and what it writes.</p>
+</li>
+<li><p>In the set&#39;s <code>blueprint.yaml</code> (<a href="contract-sets.html#settings">Settings</a>), say
+where its own contracts are:</p>
+<pre><code class="language-yaml">sources: [contracts]   # sources: [] for a set with no contracts of its own,
+                       # only the packages it uses and its settings for them
+</code></pre>
+</li>
+<li><p>Build your project:</p>
+<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build   # add --overlay=./overlays once you have overlays
+</code></pre>
+</li>
+</ol>
+<p>See <a href="../concepts/build-and-release.html#1-the-framework-and-contract-packages">Build and Release</a>
+for how the build finds packages and what it writes. The
+<a href="../../blueprint-explorer/concepts/explorer.html">Explorer</a> is the site
+that shows a set&#39;s contracts and docs.</p>
 <h3 id="teams-that-dont-use-node">Teams that don&#39;t use Node</h3>
-<p>Writing a package doesn&#39;t need JavaScript; see <a href="../getting-started/new-domain-builders.html#before-you-start">Before you start</a>. Building a set needs Node and npm, which find, pin and install its packages. Using the result doesn&#39;t. A release is plain YAML, with <code>.blueprint/manifest.yaml</code> naming each package and its URL prefix, so a team writing its service in another language reads the release and implements against it. Publish the release where that team can get it, such as a GitHub release, if it can&#39;t install from npm.</p>
-<h3 id="changing-a-packages-contracts">Changing a package&#39;s contracts</h3>
-<p>Change what a package declares with an overlay, never by editing the installed files. An overlay names the domain it changes with <code>x-domain</code>, so it keeps working however the package lays out its files:</p>
+<p>Writing a package doesn&#39;t need JavaScript
+(<a href="../getting-started/new-domain-builders.html#before-you-start">Before you start</a>).
+Building a set needs Node and npm, which find, pin and install its packages.
+Using the result doesn&#39;t: a release is plain YAML, with
+<code>.blueprint/manifest.yaml</code> naming each package and its URL prefix, so a team
+writing its service in another language reads the release and implements
+against it. If that team can&#39;t install from npm, publish the release where
+it can get it, such as a GitHub release.</p>
+<h3 id="change-a-packages-contracts">Change a package&#39;s contracts</h3>
+<p>Change what a package declares with an overlay, never by editing the
+installed files
+(<a href="overlay-guide.html#naming-what-an-overlay-changes">Naming what an overlay changes</a>):</p>
 <pre><code class="language-yaml">overlay: 1.0.0
 info:
   title: Our document types
   version: 1.0.0
-x-domain: document-management
+x-domain: document-management   # keeps working however the package lays out its files
 actions:
   - target: $.components.schemas.DocumentWritable.properties.documentTypeId
     update:
       description: One of our document types.
 </code></pre>
-<p>See <a href="overlay-guide.html#naming-what-an-overlay-changes">Naming what an overlay changes</a>.</p>
-<p>When an overlay narrows a field the package&#39;s examples use, such as the subject types a transcript may have, change those examples in the same overlay, so they use values your set accepts. See <a href="overlay-guide.html#an-example-no-longer-matches">An Example No Longer Matches</a>.</p>
-<h3 id="adding-to-a-packages-lists">Adding to a package&#39;s lists</h3>
-<p>A registry is a domain&#39;s list of named entries, such as the transcription services a transcription package offers. A set adds entries to a package&#39;s registry with a registry file of its own that declares the package&#39;s domain and the registry&#39;s type. The two files&#39; entries combine into one list, so give each entry an id the package&#39;s registry doesn&#39;t use. For example, the blueprint repository&#39;s test harness adds a fake service to the transcription package&#39;s <code>transcription-services</code> registry (<a href="https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/transcription/contracts"><code>packages/transcription/contracts/</code></a>) this way.</p>
+<p>When an overlay narrows a field the package&#39;s examples use, such as the
+subject types a transcript may have, change those examples in the same
+overlay (<a href="overlay-guide.html#an-example-no-longer-matches">An Example No Longer Matches</a>).</p>
+<h3 id="add-to-a-packages-lists">Add to a package&#39;s lists</h3>
+<p>A registry is a domain&#39;s list of named entries, such as the transcription
+services a transcription package offers. Add entries with a registry file of
+your own; the two files&#39; entries combine into one list. The harness adds a
+fake service to the
+<a href="https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/transcription/contracts">transcription package&#39;s</a>
+<code>transcription-services</code> this way
+(<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/contracts/domains/transcription/transcription-transcripts-registry-transcription-services.yaml">its file</a>):</p>
+<pre><code class="language-yaml"># contracts/transcription-transcripts-registry-transcription-services.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml
+domain: transcription            # the package&#39;s domain
+type: transcription-services     # and the registry&#39;s type
+entries:
+  fake-secured:                  # an id the package&#39;s registry doesn&#39;t use
+    description: A fake service behind sign-in, standing in for one an organization hosts.
+</code></pre>
 <h3 id="settings">Settings</h3>
-<p>A set&#39;s settings apply to the packages it uses too. See <a href="contract-sets.html#settings">Settings</a>.</p>
-<p>A package can also take settings of its own, which the set gives under <code>packages</code> in its <code>blueprint.yaml</code>, each section under the package&#39;s npm name, as <code>pyproject.toml</code> holds each tool&#39;s under <code>[tool.NAME]</code>:</p>
+<p>A set&#39;s <a href="contract-sets.html#settings">settings</a> apply to the packages it uses
+too. A package can also take settings of its own, which the set gives under
+<code>packages</code>, as <code>pyproject.toml</code> holds each tool&#39;s under <code>[tool.NAME]</code>:</p>
 <pre><code class="language-yaml"># the set&#39;s blueprint.yaml
 packages:
-  &#39;@codeforamerica/blueprint-explorer&#39;:
+  &#39;@codeforamerica/blueprint-explorer&#39;:   # the package&#39;s npm name
     brand:
       name: Permits
     menu:
       - autogenerate: domains
 </code></pre>
-<p>Validation checks each section against the schema in the package&#39;s <code>blueprint.yaml</code> (see <a href="#taking-settings">Taking settings</a>), or <code>{}</code> when the set gives none, so a schema that requires something fails a set that leaves it out. It reports:</p>
-<ul>
-<li><code>package-settings-invalid</code>: a section that doesn&#39;t match its package&#39;s schema.</li>
-<li><code>unknown-package-settings</code>: a section for a package the set doesn&#39;t use.</li>
-<li><code>package-takes-no-settings</code>: a section for a package that has no <code>settingsSchema</code>.</li>
-<li><code>settings-schema-invalid</code>: a package whose <code>settingsSchema</code> isn&#39;t a JSON Schema, or has a <code>$ref</code> that names nothing.</li>
-</ul>
+<p>Validation checks each section against the schema in the package&#39;s
+<code>blueprint.yaml</code> (<a href="#taking-settings">Taking settings</a>), or <code>{}</code> when the set
+gives none, so a schema that requires something fails a set that leaves it
+out:</p>
+<table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>package-settings-invalid</code></td>
+<td>A section doesn&#39;t match its package&#39;s schema</td>
+</tr>
+<tr>
+<td><code>unknown-package-settings</code></td>
+<td>A section for a package the set doesn&#39;t use</td>
+</tr>
+<tr>
+<td><code>package-takes-no-settings</code></td>
+<td>A section for a package that has no <code>settingsSchema</code></td>
+</tr>
+<tr>
+<td><code>settings-schema-invalid</code></td>
+<td>A package&#39;s <code>settingsSchema</code> isn&#39;t a JSON Schema, or has a <code>$ref</code> that names nothing</td>
+</tr>
+</tbody></table>
 <h2 id="writing-a-package">Writing a package</h2>
-<p>A package is an npm package with a <code>blueprint.yaml</code> at its root, beside its <code>package.json</code>. Start one with:</p>
+<ol>
+<li><p>Scaffold the project, which writes <code>blueprint.yaml</code>, <code>package.json</code>, and
+<code>contracts/</code> and <code>docs/</code> folders:</p>
 <pre><code class="language-bash">npx -p @codeforamerica/blueprint-cli blueprint-scaffold project --name @example/documents --url https://example.org/documents/ --out documents
 </code></pre>
-<p>which writes both files, and <code>contracts/</code> and <code>docs/</code> folders:</p>
-<pre><code class="language-yaml"># blueprint.yaml
+</li>
+<li><p>Fill in its <code>blueprint.yaml</code>:</p>
+<pre><code class="language-yaml"># blueprint.yaml, beside package.json
 $schema: https://contracts.codeforamerica.org/core/schemas/blueprint-schema.yaml
 
-# Where the project&#39;s contracts are.
+# The folders holding its contracts; sources: [] for a package that only
+# adds validators or generators. Put the overlays its contracts need, such
+# as roles they add to the framework&#39;s RoleType, here too: the build
+# applies them wherever it&#39;s used, before the set&#39;s own
+# (../concepts/build-and-release.md#2-apply-overlays).
 sources: [contracts]
 
-# The URL prefix its files are known by: another project&#39;s $ref names one
-# by this prefix plus its path under contracts/.
+# The URL prefix its files are known by; see Naming files by URL. Required
+# for a package other sets use, unless it has no contracts.
 url: https://example.org/documents/
+
+# Optional: a JSON Schema of the settings a set can give it; see Taking settings
+# settingsSchema: ...
+
+# Optional: commands, in any language, that check contracts of its own types
+# in ways their schemas can&#39;t, such as one contract against another
+# (contract-types.md#checks-across-contracts)
+# validators:
+#   - command: [node, validators/forms.js]
+
+# Optional: commands that add files to the build of every set that uses it,
+# such as tool definitions generated from its contracts; see Adding to the build
+# generators:
+#   - command: [node, generators/tools.js]
+#     phase: build:validate
+
+# No settings, such as events or outputs: leave those to the sets that use it
 </code></pre>
+<p>And its <code>package.json</code>:</p>
 <pre><code class="language-json">{
   &quot;name&quot;: &quot;@example/documents&quot;,
   &quot;version&quot;: &quot;0.1.0&quot;,
@@ -225,85 +320,183 @@ url: https://example.org/documents/
   }
 }
 </code></pre>
-<ul>
-<li><strong><code>sources</code></strong> lists the folders that hold the package&#39;s contracts. List them, and the <code>blueprint.yaml</code>, in <code>package.json</code>&#39;s <code>files</code>, so npm publishes them. Validation fails (<code>unpublished-file</code>) when <code>files</code> leaves out the <code>blueprint.yaml</code>, a source, or a file a validator runs. A package with no contracts, one that only adds validators or generators, lists none: <code>sources: []</code>.</li>
-<li><strong><code>url</code></strong> is the URL prefix the package&#39;s files are known by. It&#39;s required for a package other sets use, unless it has no contracts.</li>
-<li><strong><code>settingsSchema</code></strong>, optional, is a JSON Schema of the settings a set can give the package, written in the <code>blueprint.yaml</code>. See <a href="#taking-settings">Taking settings</a>.</li>
-<li><strong><code>validators</code></strong>, optional, lists commands, in any language, that check contracts of the package&#39;s own types in ways their schemas can&#39;t, such as one contract against another. List the files they run in <code>files</code> too. See <a href="contract-types.html#checks-across-contracts">Checks across contracts</a>.</li>
-<li><strong><code>generators</code></strong>, optional, lists commands, in any language, that add files to the build of every set that uses the package, such as tool definitions generated from its contracts. List the files they run in <code>files</code> too. See <a href="#adding-to-the-build">Adding to the build</a>.</li>
-<li><strong><code>peerDependencies</code></strong> in <code>package.json</code> names the versions of <code>@codeforamerica/blueprint-core</code>, and of any other package it uses, that the package works with. See <a href="#depending-on-other-packages">Depending on other packages</a>.</li>
-<li><strong>No settings.</strong> Leave settings to the sets that use the package.</li>
-<li><strong>Overlays it needs.</strong> Put the overlays the package&#39;s contracts need, such as roles they add to the framework&#39;s <code>RoleType</code>, in its sources. The build applies them wherever the package is used, before the set&#39;s own. See <a href="../concepts/build-and-release.html#2-apply-overlays">Apply Overlays</a> for the order.</li>
-</ul>
-<p>The <code>url</code> is an identifier, not an address, so it doesn&#39;t need to be a live site, but use a domain your organization controls.</p>
-<p>A package can also offer demos, apps the Explorer&#39;s playground runs to show what its contracts do, under its <code>./demos</code> export: see <a href="../../blueprint-explorer/guides/explorer-portal.html#demos-the-demos-export">Demos</a>.</p>
-<h3 id="sharing-a-package">Sharing a package</h3>
-<p>The simplest way needs no package registry: push the project to GitHub and tag a version, and another project installs it from there. When you&#39;re ready for a package registry, publish to npm&#39;s.</p>
-<ul>
-<li><strong>From GitHub:</strong> run <code>git tag v0.1.0</code>, then <code>git push --tags</code>. Another project runs <code>npm install github:example/documents#v0.1.0</code>.</li>
-<li><strong>npm:</strong> run <code>npm login</code> once, then <code>npm publish</code>. Another project runs <code>npm install @example/documents</code>.</li>
-<li><strong>GitHub Packages,</strong> for packages only your organization should see: point your scope at <a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry">GitHub&#39;s registry</a> in <code>.npmrc</code>, then <code>npm publish</code>. Another project installs it the same way, with a GitHub token.</li>
-</ul>
-<p>To publish without anyone running npm by hand, have an automated build (CI), such as a GitHub Action, run <code>npm publish</code> when you push a tag.</p>
+<p><code>files</code> must list the <code>blueprint.yaml</code>, each source and every file a
+validator or generator runs, so npm publishes them; validation fails
+(<code>unpublished-file</code>) when it leaves one out. <code>peerDependencies</code> names the
+versions of blueprint-core, and of any other package it uses, that the
+package works with (<a href="#depending-on-other-packages">Depending on other packages</a>).</p>
+</li>
+<li><p>Build it, as any set:</p>
+<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build
+</code></pre>
+</li>
+</ol>
+<p>A package can also offer demos, apps the Explorer&#39;s playground runs to show
+what its contracts do, under its <code>./demos</code> export
+(<a href="../../blueprint-explorer/guides/explorer-portal.html#demos-the-demos-export">Demos</a>).</p>
+<h3 id="share-a-package">Share a package</h3>
+<p>The simplest way needs no package registry:</p>
+<pre><code class="language-bash"># From GitHub: tag a version and push it
+git tag v0.1.0
+git push --tags
+npm install github:example/documents#v0.1.0   # in the project that uses it
+
+# From npm, when you&#39;re ready for a package registry
+npm login                                     # once
+npm publish
+npm install @example/documents                # in the project that uses it
+</code></pre>
+<p>For packages only your organization should see, point your scope at
+<a href="https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry">GitHub Packages</a>
+in <code>.npmrc</code> and <code>npm publish</code>; others install it the same way, with a GitHub
+token. To publish without anyone running npm by hand, have an automated
+build (CI), such as a GitHub Action, run <code>npm publish</code> when you push a tag.</p>
 <h3 id="naming-files-by-url">Naming files by URL</h3>
-<p>Each file in a package is known by a URL: the package&#39;s <code>url</code> followed by the file&#39;s path within its source folder. With the package above, <code>contracts/schemas/document.yaml</code> is <code>https://example.org/documents/schemas/document.yaml</code>. Another package, or a set, refers to it by that URL:</p>
+<p>Each file in a package is known by its URL: the package&#39;s <code>url</code> followed by
+the file&#39;s path within its source folder. Another package, or a set, refers
+to it by that URL:</p>
 <pre><code class="language-yaml">documentId:
+  # contracts/schemas/document.yaml in the package above
   $ref: https://example.org/documents/schemas/document.yaml#/DocumentId
 </code></pre>
-<p>The URL is a name, as JSON Schema&#39;s <code>$id</code> is: nothing is fetched from it, and the file is read from wherever npm installed the package. So a <code>$ref</code> works however the package is installed, and whichever version is pinned. Use a domain you control, and end the prefix with <code>/</code>.</p>
-<p>A file that declares its own <code>$id</code> must use its URL. Pick a prefix no other package uses, and not one inside another package&#39;s. See <a href="../concepts/build-and-release.html#1-the-framework-and-contract-packages">Build and Release</a> for what the build and validation check.</p>
-<p>A package refers to the framework&#39;s shared schemas, such as pagination and error responses, the same way, by their URLs under <code>https://contracts.codeforamerica.org/core/</code>.</p>
+<p>The URL is a name, as JSON Schema&#39;s <code>$id</code> is: nothing is fetched from it, and
+the file is read from wherever npm installed the package, so a <code>$ref</code> works
+however it&#39;s installed and whichever version is pinned. It doesn&#39;t need to
+be a live site, but use a domain your organization controls, end the prefix
+with <code>/</code>, and pick one no other package uses, not inside another package&#39;s.
+A file that declares its own <code>$id</code> must use its URL. A package refers to the
+framework&#39;s shared schemas, such as pagination and error responses, the same
+way, under <code>https://contracts.codeforamerica.org/core/</code>. See
+<a href="../concepts/build-and-release.html#1-the-framework-and-contract-packages">Build and Release</a>
+for what the build and validation check.</p>
 <h3 id="adding-to-the-build">Adding to the build</h3>
-<p>A generator is a command in your package, in any language, that adds files to the build of every set that uses the package, as a protoc plugin adds files to a Protocol Buffers build. It reads JSON on stdin: the contract set, as a validator reads it, and the set&#39;s settings for your package as <code>settings</code>, <code>{}</code> when it gives none. It writes the files it adds as JSON on stdout, and nothing else there, as <code>https://contracts.codeforamerica.org/core/defs/generators.yaml</code> defines. Anything for people, such as progress, goes to stderr, which shows in the terminal as it&#39;s written:</p>
-<pre><code class="language-yaml"># blueprint.yaml
-generators:
+<p>A generator is a command in your package, in any language, that adds files
+to the build of every set that uses the package, as a protoc plugin adds
+files to a Protocol Buffers build. It runs in the package&#39;s folder, reads
+JSON on stdin and writes the files it adds as JSON on stdout, as
+<code>https://contracts.codeforamerica.org/core/defs/generators.yaml</code> defines.</p>
+<ol>
+<li><p>List it in the package&#39;s <code>blueprint.yaml</code>, and its file in <code>package.json</code>&#39;s
+<code>files</code>:</p>
+<pre><code class="language-yaml">generators:
   - command: [node, generators/tools.js]
     phase: build:validate
+    # When it runs, after the step of the build or release it&#39;s named for:
+    # build:load      once every contract is in one set, before any overlay
+    # build:overlay   right after overlays, before core&#39;s steps, such as adding endpoints
+    #                 and filling in enum values: to add contracts based on the set as
+    #                 overlays change it, which core&#39;s steps then finish
+    # build:core      after core&#39;s steps, the last of which compiles each ruleset&#39;s graph,
+    #                 before validation
+    # build:validate  once the set passes validation; not run on a set with errors, so
+    #                 nothing is made from contracts known to be wrong
+    # release         once an environment&#39;s release is made and passes validation, with its
+    #                 addresses and sign-in; blueprint-release writes the files in that release
 </code></pre>
-<pre><code class="language-json">[{ &quot;path&quot;: &quot;tools/tickets.json&quot;, &quot;content&quot;: &quot;{ … }&quot; }]
-</code></pre>
-<ul>
-<li><strong><code>phase</code></strong> says when it runs, named after the step of the build or release it follows:<ul>
-<li><code>build:load</code>: once every contract is in one set, before any overlay.</li>
-<li><code>build:overlay</code>: right after overlays, before core&#39;s steps, such as adding endpoints and filling in enum values. Use it to add contracts based on the set as overlays change it; core&#39;s steps then finish them.</li>
-<li><code>build:core</code>: after core&#39;s steps, the last of which compiles each ruleset&#39;s graph, before validation.</li>
-<li><code>build:validate</code>: once the set passes validation. The build doesn&#39;t run these on a set with validation errors, so nothing is made from contracts known to be wrong.</li>
-<li><code>release</code>: once an environment&#39;s release is made and passes validation, with the environment&#39;s addresses and sign-in. <code>blueprint-release</code> writes the files in that release.</li>
-</ul>
 </li>
-<li><strong>In <code>build:load</code>, <code>build:overlay</code> and <code>build:core</code>, what a generator returns joins the set.</strong> Each <code>.yaml</code> file is a contract, and the steps after the phase apply to it, validation included. It has your package&#39;s URL prefix followed by its path, as your own files do, or the <code>$id</code> it declares; a URL another file already has fails the build. Any other file is only written.</li>
-<li><strong>In <code>build:validate</code> and <code>release</code>, every file is for people and tools,</strong> such as a site or clients, and never a contract, since nothing checks it. To make contracts, use a phase before validation.</li>
-<li><strong>A set that doesn&#39;t want one of your generators</strong> can replace it with its own, with an overlay on your <code>blueprint.yaml</code>; see <a href="overlay-guide.html#changing-a-packages-blueprintyaml">Changing a package&#39;s blueprint.yaml</a>. A generator in another language needs that language wherever the build runs, on developer machines and in CI, never where the application runs; say so in your README.</li>
-<li><strong>To change a document already in the set, return an overlay,</strong> never a new copy of the document. An overlay from <code>build:load</code> is applied with your package&#39;s own overlays; one from a later phase right away. It can change any contract in the set, including ones generators added, but not another overlay. Its <code>replace</code> or <code>add</code> can <code>$ref</code> a file your generator also returns, relative to the overlay, as your package&#39;s own overlays name a file beside them.</li>
-<li><strong>Each package&#39;s files go in its own folder:</strong> <code>generated/PACKAGE-NAME/</code> in the phases whose contracts join the set, and <code>dist/PACKAGE-NAME/</code> in <code>build:validate</code> and <code>release</code>. The build&#39;s manifest names <code>dist</code>, so nothing reads it as contracts and a release doesn&#39;t carry the build&#39;s. A set can choose other folders with the settings <code>outputs.generators</code> and <code>outputs.dist</code> in its <code>blueprint.yaml</code>; it must, if any of its own files would be in one, and the build says so. A <code>path</code> can&#39;t start with <code>/</code> or climb out with <code>..</code>, and one package can&#39;t return two files at one path; any of these fails the build, naming the package and the command.</li>
-<li><strong>A generator returns its files; it never writes them.</strong> The build checks every path before writing anything. A program can write to disk on its own, and nothing can stop it, so don&#39;t: a file written that way skips those checks.</li>
-<li><strong>A file is text,</strong> or, for a binary file such as an image, its bytes in base64 with <code>&quot;encoding&quot;: &quot;base64&quot;</code>, which the build decodes before writing it.</li>
+<li><p>Write the command:</p>
+<pre><code class="language-js">// generators/tools.js
+import { readFileSync } from &#39;node:fs&#39;;
+
+// stdin: the contract set, as a validator reads it, and the set&#39;s settings
+// for this package, {} when it gives none
+const { docs, settings } = JSON.parse(readFileSync(0, &#39;utf8&#39;));
+const prefix = settings.prefix ?? &#39;tool_&#39;;
+const domains = [...new Set(docs.map((doc) =&gt; doc.domain).filter(Boolean))];
+
+// Anything for people goes to stderr, shown in the terminal as it&#39;s written
+console.error(`Writing tools for ${domains.length} domains`);
+
+const files = domains.map((domain) =&gt; ({
+  path: `tools/${domain}.json`,   // relative to the package&#39;s folder; no leading /, no .., no two alike
+  content: JSON.stringify({ name: `${prefix}${domain}` }),
+  // for a binary file, such as an image: its bytes in base64 and encoding: &#39;base64&#39;, which the build decodes
+}));
+
+// stdout: the files, and nothing else. Never write them yourself: the build
+// checks every path before it writes anything
+process.stdout.write(JSON.stringify(files));
+</code></pre>
+</li>
+<li><p>Build a set that uses the package.</p>
+</li>
+</ol>
+<p>What happens to the files depends on the phase:</p>
+<ul>
+<li><strong>In <code>build:load</code>, <code>build:overlay</code> and <code>build:core</code>, files join the set</strong>,
+under <code>generated/PACKAGE-NAME/</code>. Each <code>.yaml</code> file is a contract, and the
+steps after the phase apply to it, validation included. It has your
+package&#39;s URL prefix followed by its path, as your own files do, or the
+<code>$id</code> it declares; a URL another file already has fails the build. Any
+other file is only written.</li>
+<li><strong>In <code>build:validate</code> and <code>release</code>, files are for people and tools,</strong> such
+as a site or clients, under <code>dist/PACKAGE-NAME/</code>, and never contracts,
+since nothing checks them. The build&#39;s manifest names <code>dist</code>, so nothing
+reads it as contracts and a release doesn&#39;t carry the build&#39;s. To make
+contracts, use a phase before validation.</li>
+<li><strong>To change a document already in the set, return an overlay,</strong> never a
+new copy. One from <code>build:load</code> is applied with your package&#39;s own
+overlays; one from a later phase right away. It can change any contract,
+ones generators added included, but not another overlay. Its <code>replace</code> or
+<code>add</code> can <code>$ref</code> a file your generator also returns, relative to the
+overlay.</li>
+<li><strong>A set can choose other folders</strong> with <code>outputs.generators</code> and
+<code>outputs.dist</code> in its <code>blueprint.yaml</code>, and must if any of its own files
+would be in one; the build says so. A bad path, or two files at one path,
+fails the build, naming the package and the command.</li>
+<li><strong>A set that doesn&#39;t want one of your generators</strong> can replace it with its
+own (<a href="overlay-guide.html#changing-a-packages-blueprintyaml">Changing a package&#39;s blueprint.yaml</a>).
+A generator in another language needs that language wherever the build
+runs, on developer machines and in CI, never where the application runs;
+say so in your README.</li>
 </ul>
 <h3 id="adding-code-samples-in-a-language">Adding code samples in a language</h3>
-<p>To show how each operation is called in a language, add a <code>build:core</code> generator that returns, for each OpenAPI document, an overlay adding one sample to each operation&#39;s <code>x-codeSamples</code>, the OpenAPI extension for code samples. <code>update:</code> adds to the list, so your sample goes beside the others. The Explorer&#39;s own generators do this for curl and TypeScript (<a href="https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/blueprint-explorer/generators"><code>packages/blueprint-explorer/generators/</code></a>), and its API reference shows every sample, with Try it filling them in.</p>
+<p>To show how each operation is called in a language, add a <code>build:core</code>
+generator that returns, for each OpenAPI document, an overlay adding a
+sample to each operation&#39;s <code>x-codeSamples</code>, the OpenAPI extension for code
+samples. The Explorer&#39;s own generators do this for curl and TypeScript
+(<a href="https://github.com/codeforamerica/safety-net-blueprint/tree/main/packages/blueprint-explorer/generators"><code>packages/blueprint-explorer/generators/</code></a>),
+and its API reference shows every sample, with Try it, its form for sending
+a request, filling them in.</p>
 <pre><code class="language-yaml"># what the generator returns, for tickets-openapi.yaml
 overlay: 1.0.0
 info: { title: Python samples, version: 1.0.0 }
 extends: https://example.org/tickets/tickets-openapi.yaml
 actions:
   - target: $.paths[&#39;/tickets/{ticketId}/resolve&#39;].post
-    update:
+    update:                 # adds to the list, beside other packages&#39; samples
       x-codeSamples:
-        - lang: Python
+        - lang: Python      # the language, such as Python or curl
+          # label: Async    # only to tell apart two samples in one language; keep it short
           source: |
             # Marks the ticket resolved
             response = client.resolve_ticket(ticket_id=&quot;{{$request.path.ticketId}}&quot;)
 </code></pre>
 <ul>
-<li><strong><code>lang</code></strong> is the language, such as <code>Python</code> or <code>curl</code>. Add a <strong><code>label</code></strong> only to tell apart two samples in one language, and keep it short, such as <code>Async</code>; put anything longer in a comment at the top of <code>source</code>.</li>
-<li><strong>Write each value a caller fills in as an OpenAPI runtime expression in double braces:</strong> <code>{{$request.path.NAME}}</code>, <code>{{$request.query.NAME}}</code>, <code>{{$request.header.NAME}}</code> and <code>{{$request.body}}</code>. Write every parameter, optional ones too, each optional one on a line of its own: Try it leaves out the line of one its form leaves empty.</li>
-<li><strong>Try it, the API reference&#39;s form for sending a request, escapes a value for where it goes in curl and TypeScript only.</strong> In another language it puts the value in as it is, so place each spot where a plain value works, such as inside a string&#39;s quotes.</li>
-<li><strong>Leave out credentials.</strong> How callers sign in differs by environment, and the Explorer adds the chosen one&#39;s headers when it shows a sample.</li>
-<li><strong>Write the address as the document&#39;s server,</strong> such as <code>${TICKETS_URL}</code>, which each release fills in.</li>
-<li><strong>Samples are in the order generators run:</strong> each package&#39;s after those of the packages it uses, and the set&#39;s own last (<a href="../concepts/build-and-release.html#packages-generators">Packages&#39; generators</a>). The API reference has a tab for each language and, for one with more than one sample, a second row, naming each by its label, or by the language and its place, such as <code>curl 2</code>.</li>
+<li><strong>Write each value a caller fills in as an OpenAPI runtime expression in
+double braces:</strong> <code>{{$request.path.NAME}}</code>, <code>{{$request.query.NAME}}</code>,
+<code>{{$request.header.NAME}}</code> and <code>{{$request.body}}</code>. Write every parameter,
+optional ones too, each optional one on a line of its own: Try it leaves
+out the line of one its form leaves empty.</li>
+<li><strong>Place each value where a plain value works,</strong> such as inside a string&#39;s
+quotes. Try it escapes a value for where it goes in curl and TypeScript
+only; in another language it puts the value in as it is.</li>
+<li><strong>Leave out credentials.</strong> How callers sign in differs by environment, and
+the Explorer adds the chosen one&#39;s headers when it shows a sample.</li>
+<li><strong>Write the address as the document&#39;s server,</strong> such as <code>${TICKETS_URL}</code>,
+which each release fills in.</li>
+<li><strong>Put anything longer than a label in a comment</strong> at the top of <code>source</code>.</li>
 </ul>
+<p>Samples are in the order generators run: each package&#39;s after those of the
+packages it uses, and the set&#39;s own last
+(<a href="../concepts/build-and-release.html#packages-generators">Packages&#39; generators</a>).
+The API reference has a tab for each language and, for one with more than
+one sample, a second row naming each by its label, or by the language and
+its place, such as <code>curl 2</code>.</p>
 <h3 id="taking-settings">Taking settings</h3>
-<p>A package that a set should be able to configure writes a JSON Schema of its settings in its <code>blueprint.yaml</code>, as a VS Code extension declares its settings in its manifest:</p>
+<p>A package a set should be able to configure writes a JSON Schema of its
+settings in its <code>blueprint.yaml</code>, as a VS Code extension declares its
+settings in its manifest:</p>
 <pre><code class="language-yaml"># blueprint.yaml
 sources: [contracts]
 url: https://example.org/tools/
@@ -315,23 +508,65 @@ settingsSchema:
       type: string
       default: tool_
       description: What each tool&#39;s name starts with.
+  # A $ref to another file resolves against the package&#39;s url, so
+  # schemas/shared.yaml is that file among its contracts; its own definitions
+  # are reached from the top of the file, as #/settingsSchema/$defs/NAME
 </code></pre>
-<p>A set then gives its values for the package under <code>packages</code> in its own <code>blueprint.yaml</code> (see <a href="#settings">Settings</a>), validation checks them against the schema, and each of the package&#39;s generators is given them as <code>settings</code>. Files a setting names are relative to the set&#39;s <code>blueprint.yaml</code>. A <code>$ref</code> in the schema to another file is resolved against the package&#39;s <code>url</code>, so <code>schemas/shared.yaml</code> is that file among the package&#39;s contracts. Its own definitions are reached from the top of the <code>blueprint.yaml</code>, as <code>#/settingsSchema/$defs/NAME</code>. The Explorer works this way: see its <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-explorer/blueprint.yaml"><code>blueprint.yaml</code></a>.</p>
+<p>A set gives its values under <code>packages</code> (<a href="#settings">Settings</a>), validation
+checks them against the schema, and each of the package&#39;s generators gets
+them as <code>settings</code>. Files a setting names are relative to the set&#39;s
+<code>blueprint.yaml</code>. The Explorer works this way: see its
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-explorer/blueprint.yaml"><code>blueprint.yaml</code></a>.</p>
 <h3 id="a-kind-of-contract-of-your-own">A kind of contract of your own</h3>
-<p>A package can declare a type of contract the framework doesn&#39;t have, or shape its own kind of registry or config. See <a href="contract-types.html">Contract Types</a>.</p>
+<p>A package can declare a type of contract the framework doesn&#39;t have, or
+shape its own kind of registry or config. See
+<a href="contract-types.html">Contract Types</a>.</p>
 <h3 id="depending-on-other-packages">Depending on other packages</h3>
-<p>A package that uses another lists it in <code>peerDependencies</code>, not <code>dependencies</code>, so the set installs one copy that every package shares, as TypeSpec (Microsoft&#39;s language for describing APIs) requires of its libraries. For an example, see the <code>peerDependencies</code> of blueprint-harness&#39;s intake package, in <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/packages/intake/package.json"><code>packages/blueprint-harness/packages/intake/package.json</code></a>.</p>
+<p>A package that uses another lists it in <code>peerDependencies</code>, not
+<code>dependencies</code>, so the set installs one copy that every package shares, as
+TypeSpec (Microsoft&#39;s language for describing APIs) requires of its
+libraries. See the <code>peerDependencies</code> of the harness&#39;s intake package, in
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/packages/intake/package.json"><code>packages/blueprint-harness/packages/intake/package.json</code></a>.</p>
 <h3 id="one-domain-in-several-packages">One domain in several packages</h3>
-<p>A domain can span packages: a team can publish one domain as several packages. Their definitions combine, so don&#39;t define the same route, resource name, event type, or operation id in two of them.</p>
+<p>A team can publish one domain as several packages. Their definitions
+combine, so don&#39;t define the same route, resource name, event type, or
+operation id in two of them.</p>
 <h3 id="a-domains-design-docs">A domain&#39;s design docs</h3>
-<p>Put a domain&#39;s own doc at the top of the package&#39;s <code>docs/</code> folder, named for the domain and the kind, such as <code>docs/document-management-architecture.md</code>. List <code>docs/</code> in the package&#39;s <code>files</code> so it ships with the package. The Explorer lists the doc under Domains and opens it from the domain&#39;s Docs tab. See <a href="../conventions/contract-files.html#package-docs">Package docs</a> for where other docs go.</p>
+<p>Put a domain&#39;s own doc at the top of the package&#39;s <code>docs/</code> folder, named for
+the domain and the kind, such as <code>docs/document-management-architecture.md</code>,
+and list <code>docs/</code> in <code>files</code> so it ships with the package. The Explorer lists
+the doc under Domains and opens it from the domain&#39;s Docs tab. See
+<a href="../conventions/contract-files.html#package-docs">Package docs</a> for where other
+docs go.</p>
 <h2 id="sharing-schemas-between-domains">Sharing schemas between domains</h2>
-<p>Two domains in separate packages sometimes need the same schema, such as a customer that orders and billing both describe. There are two ways to share it, both named in Domain-Driven Design&#39;s context mapping:</p>
+<p>Two domains in separate packages sometimes need the same schema, such as a
+customer that orders and billing both describe. Domain-Driven Design&#39;s
+context mapping names two ways to share it:</p>
 <ul>
-<li><strong>A shared kernel: a third package both depend on.</strong> Put the shared schemas in their own package, list it in each domain&#39;s <code>peerDependencies</code>, and refer to its schemas by URL. Keep it small: every change to it needs both teams, since both depend on it. The framework&#39;s shared schemas work this way for every package.</li>
-<li><strong>Customer and supplier: one domain owns the schema.</strong> When billing only reads the orders domain&#39;s customer, orders publishes the schema, and billing lists the orders package in <code>peerDependencies</code> and refers to its schema by URL.</li>
+<li><strong>A shared kernel: a third package both depend on.</strong> Put the shared
+schemas in their own package, list it in each domain&#39;s <code>peerDependencies</code>,
+and refer to its schemas by URL. Keep it small: every change to it needs
+both teams. The framework&#39;s shared schemas work this way for every
+package.</li>
+<li><strong>Customer and supplier: one domain owns the schema.</strong> When billing only
+reads the orders domain&#39;s customer, orders publishes it, and billing lists
+the orders package in <code>peerDependencies</code> and refers to its schema by URL.</li>
 </ul>
-<p>Before sharing, check whether the schema really belongs to one domain. Many &quot;common&quot; schemas are one domain&#39;s, which the others refer to by id. And when a word means different things in two domains, each gets a schema of its own: sharing one would tie two models together that should change separately.</p>
+<p>Before sharing, check whether the schema really belongs to one domain. Many
+&quot;common&quot; schemas are one domain&#39;s, which the others refer to by id. And when
+a word means different things in two domains, each gets a schema of its own:
+sharing one would tie together two models that should change separately.</p>
+<h2 id="references">References</h2>
+<ul>
+<li>Domain-Driven Design&#39;s bounded contexts and context mapping (shared kernel,
+customer and supplier): how domains and shared schemas are divided</li>
+<li><a href="https://protobuf.dev/reference/other/">protoc plugins</a>: the model for
+generators</li>
+<li><a href="https://packaging.python.org/en/latest/guides/writing-pyproject-toml/"><code>pyproject.toml</code>&#39;s <code>[tool]</code> table</a>
+and VS Code&#39;s
+<a href="https://code.visualstudio.com/api/references/contribution-points#contributes.configuration">contributed settings</a>:
+the model for package settings</li>
+</ul>
 </div>
     </main>
   </div>

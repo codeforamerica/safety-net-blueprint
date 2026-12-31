@@ -152,145 +152,157 @@
       <div class="page-head"><!-- crumbs --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../docs/index.html">Docs</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Guides</span></div><!-- /crumbs --><!-- context header --><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">Guides</span><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Creating APIs</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Add a domain's API, add resources and fields to it, and check it against the conventions.</p></header></div>
       <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
       <div class="prose"><p>A <a href="../concepts/domains.html">domain</a>&#39;s API is an
-<a href="https://www.openapis.org/">OpenAPI</a> document named <code>DOMAIN-openapi.yaml</code>, in
-one of the folders its contract set lists in <a href="contract-sets.html#settings"><code>sources</code></a>.
-This guide adds one and changes it with <code>blueprint-scaffold</code>, which writes
+<a href="https://www.openapis.org/">OpenAPI</a> document, the format most REST APIs are
+described in, named <code>DOMAIN-openapi.yaml</code> and kept in a folder its contract
+set lists in <a href="contract-sets.html#settings"><code>sources</code></a>. A <code>tickets</code> domain&#39;s
+API, for example, lets apps create, read, update and list tickets. Start it
+with <code>blueprint-scaffold</code> instead of writing it by hand: the scaffold writes
 resources that already follow the <a href="../conventions/resources.html">resource conventions</a>,
-the rules for shaping an API&#39;s records and requests. The examples use a
-<code>tickets</code> domain like the one in
+the rules for shaping an API&#39;s records and requests, so you add only what&#39;s
+yours.</p>
+<p>The examples use a <code>tickets</code> domain like the one in
 <a href="../getting-started/new-domain-builders.html">Getting Started: Building a New Domain</a>,
 and the commands run from the project&#39;s folder, the one with its
-<code>blueprint.yaml</code>. Run <code>npx blueprint-scaffold --help</code> for everything the
-scaffold does.</p>
-<p>If you followed Getting Started, <code>tickets</code> and its <code>Ticket</code> already exist:
-skip <a href="#add-a-domain">Add a domain</a>, or try it with another name, and start
-at <a href="#add-a-resource">Add a resource</a>.</p>
+<code>blueprint.yaml</code>. If you followed Getting Started, <code>tickets</code> and its <code>Ticket</code>
+already exist: skip <a href="#add-a-domain">Add a domain</a>, or try it with another
+name. Run <code>npx blueprint-scaffold --help</code> for everything the scaffold does.</p>
 <h2 id="add-a-domain">Add a domain</h2>
+<p>A resource is a kind of record the domain keeps, here a <code>Ticket</code>:</p>
 <pre><code class="language-bash">npx blueprint-scaffold domain tickets --resource Ticket
+# add --states open,resolved to give Ticket a state machine too (see Add states and actions)
 </code></pre>
-<p>A resource is a kind of record the domain keeps, here a <code>Ticket</code>. This
-writes:</p>
-<ul>
-<li><code>contracts/tickets-openapi.yaml</code>: the API, with requests to create, read,
-update, delete and list tickets, the ticket&#39;s schemas and one example, and
-its <code>info</code> fields, including <code>x-domain</code>, the domain every API must name
-(<a href="../conventions/resources.html#required-info-fields">Required info fields</a>).</li>
-<li><code>contracts/scenarios/tickets.arazzo.yaml</code>: a
-<a href="../concepts/scenarios.html">scenario</a> that creates a ticket and reads it
-back.</li>
-<li><code>docs/tickets.md</code>: a page about the domain, with sections to
-fill in.</li>
-</ul>
-<p>Add <code>--states open,resolved</code> to give the resource a
-<a href="#add-states-and-actions">state machine</a> too.</p>
-<p>You don&#39;t write the API&#39;s server address, the events it sends when a record
-is created, updated or deleted, or an event log: the build adds the address
-and an events <a href="https://www.asyncapi.com/">AsyncAPI</a> document beside each API,
-and every contract set has the <a href="../platform.html">platform</a>, which
-keeps the log.</p>
+<pre><code>contracts/
+  tickets-openapi.yaml     # the API: create, read, update, delete and list tickets, the ticket&#39;s
+                           # schemas, one example, and info fields, x-domain among them
+  scenarios/
+    tickets.arazzo.yaml    # a scenario that creates a ticket and reads it back
+docs/
+  tickets.md               # a page about the domain, with sections to fill in
+</code></pre>
+<p>Every API must name its domain in <code>x-domain</code>
+(<a href="../conventions/resources.html#required-info-fields">Required info fields</a>);
+see <a href="../concepts/scenarios.html">Scenarios</a> for the scenario. You don&#39;t write
+the API&#39;s server address, the events it sends when a record is created,
+updated or deleted, or an event log: the build adds the address and an
+events <a href="https://www.asyncapi.com/">AsyncAPI</a> document beside each API, and
+every contract set has the <a href="../platform.html">platform</a>, which keeps the log.</p>
 <h2 id="add-a-resource">Add a resource</h2>
+<ol>
+<li><p>Add the resource to the domain&#39;s API:</p>
 <pre><code class="language-bash">npx blueprint-scaffold resource Comment --domain tickets
+# adds create, read, update, delete and list at /comments and /comments/{commentId},
+# its schemas, an example and a Comments tag; the rest of the file stays as you wrote it, comments included
 </code></pre>
-<p>This adds to <code>tickets-openapi.yaml</code> the comment&#39;s create, read, update,
-delete and list requests at <code>/comments</code> and <code>/comments/{commentId}</code>, its
-schemas, an example and a <code>Comments</code> tag. The rest of the file stays as you
-wrote it, comments included.</p>
-<p>When each comment belongs to one ticket, make it a
+</li>
+<li><p>When each comment belongs to one ticket, make it a
 <a href="../conventions/resources.html#sub-resource-paths">sub-resource</a>: move its
-paths under the ticket&#39;s, and add the ticket&#39;s id parameter to each:</p>
-<pre><code class="language-yaml">paths:
-  /tickets/{ticketId}/comments:
+paths under the ticket&#39;s, and say which ticket each comment belongs to:</p>
+<pre><code class="language-yaml"># contracts/tickets-openapi.yaml
+paths:
+  /tickets/{ticketId}/comments:                  # was /comments
     parameters:
       - $ref: &quot;#/components/parameters/TicketIdParam&quot;
     get:
       # ...as the scaffold wrote it
-  /tickets/{ticketId}/comments/{commentId}:
+  /tickets/{ticketId}/comments/{commentId}:      # was /comments/{commentId}
     parameters:
       - $ref: &quot;#/components/parameters/TicketIdParam&quot;
       - $ref: &quot;#/components/parameters/CommentIdParam&quot;
+components:
+  schemas:
+    Comment:                   # the record the endpoints return; only what changes is shown
+      allOf:
+        - $ref: &quot;#/components/schemas/CommentWritable&quot;
+        - type: object
+          properties:
+            ticketId:          # not in CommentCreate: the mock server takes it from the path and stores it
+              type: string
+              format: uuid
+              readOnly: true   # declared here so a composition can find a ticket&#39;s comments by it
+              x-relationship:
+                resource: Ticket
+            # ...id, createdAt and the rest, as the scaffold wrote them
 </code></pre>
-<p>The comment&#39;s create schema doesn&#39;t need a <code>ticketId</code>: the mock server takes
-it from the path and adds it to the stored record. Declare it on <code>Comment</code>,
-the record the endpoints return, as a <code>readOnly</code> field, so a composition can
-find a ticket&#39;s comments by it; see
-<a href="../conventions/resources.html#collection-sub-resource">Collection sub-resource</a>.</p>
+<p>See <a href="../conventions/resources.html#collection-sub-resource">Collection sub-resource</a>.</p>
+</li>
+</ol>
 <h2 id="add-fields">Add fields</h2>
-<p>Each resource has a family of schemas, all built on one writable base:</p>
-<ul>
-<li><code>TicketWritable</code>: the fields a client can set.</li>
-<li><code>Ticket</code>: the full record, the writable base plus the fields the server
-sets, such as <code>id</code>, <code>createdAt</code> and <code>updatedAt</code>.</li>
-<li><code>TicketCreate</code> and <code>TicketUpdate</code>: the bodies of a create and an update.</li>
-<li><code>TicketList</code>: a page of tickets, as a list returns it.</li>
-</ul>
-<p>So add a field a client sets to <code>TicketWritable</code>, and every schema that
-needs it has it:</p>
-<pre><code class="language-yaml">TicketWritable:
+<p>Each resource has a family of schemas, all built on one writable base, so a
+field a client sets goes in <code>TicketWritable</code> and every schema that needs it
+has it:</p>
+<pre><code class="language-yaml"># contracts/tickets-openapi.yaml, under components.schemas
+TicketWritable:              # the fields a client can set
   type: object
   properties:
     name: { type: string, minLength: 1, maxLength: 200 }
     description: { type: string, maxLength: 1000 }
-    priority:
+    priority:                # known values: an enum
       type: string
       enum: [low, normal, high]
-    assigneeId:
+    assigneeId:              # another record&#39;s id: named for it, ending in Id
       type: string
       format: uuid
-      x-relationship:
-        resource: External
+      x-relationship:        # says what it names: a resource&#39;s schema in the contracts, such as Ticket,
+        resource: External   # or External for a record kept outside them, such as a person in a sign-in system
+
+# Ticket:        the full record: TicketWritable plus what the server sets, such as id, createdAt
+#                and updatedAt, each readOnly. A field the server sets goes here.
+# TicketCreate:  a create&#39;s body. List a field in its required to require it on create.
+# TicketUpdate:  an update&#39;s body.
+# TicketList:    a page of tickets, as a list returns it.
 </code></pre>
-<ul>
-<li>To require a field on create, add it to <code>required</code> in <code>TicketCreate</code>. A
-field the server sets goes in <code>Ticket</code>, marked <code>readOnly</code>.</li>
-<li>A field with known values is an <code>enum</code>
-(<a href="../conventions/resources.html#enums">Enums</a>).</li>
-<li>A field that holds another record&#39;s id is named for it, ends in <code>Id</code>, and
-says what it names with <code>x-relationship</code>
-(<a href="../conventions/resources.html#references-between-records">References between records</a>):
-the schema of a resource in the contracts, or, as here, <code>External</code> for a
-record kept outside them, such as a person in a sign-in system.</li>
-<li>For a name or a date of birth, use the framework&#39;s shared schemas
-(<a href="../conventions/resources.html#reusable-schemas">Reusable schemas</a>).</li>
-</ul>
-<p>Change <code>TicketExample1</code> to match. Examples are documentation: the API
-reference shows them, and validation reports one that doesn&#39;t match its
-schema (<code>invalid-example</code>). See <a href="../conventions/resources.html#schema-variants">Schema variants</a>
-for the full pattern, and <a href="../conventions/naming.html">Naming</a> for how to name
-fields, paths and schemas.</p>
+<p>For a name or a date of birth, use the framework&#39;s
+<a href="../conventions/resources.html#reusable-schemas">reusable schemas</a>. Then change
+<code>TicketExample1</code> to match: examples are documentation, the API reference shows
+them, and validation reports one that doesn&#39;t match its schema
+(<code>invalid-example</code>).</p>
+<p>See <a href="../conventions/resources.html#enums">Enums</a>,
+<a href="../conventions/resources.html#references-between-records">References between records</a>,
+<a href="../conventions/resources.html#schema-variants">Schema variants</a> for the full
+pattern, and <a href="../conventions/naming.html">Naming</a> for how to name fields, paths
+and schemas.</p>
 <h2 id="add-states-and-actions">Add states and actions</h2>
 <p>When a resource goes through steps, give it a state machine. In Getting
 Started, <code>Ticket</code> got one from <code>--states</code>, so here the comments get one, since
-a comment can be hidden:</p>
+a comment can be hidden.</p>
+<ol>
+<li><p>Add the machine:</p>
 <pre><code class="language-bash">npx blueprint-scaffold state-machine Comment --domain tickets --states visible,hidden
+# adds it to contracts/tickets-state-machine.yaml, and gives Comment a read-only status field whose values are the states
 </code></pre>
-<p>This adds the machine to <code>contracts/tickets-state-machine.yaml</code>, starting
-each comment in <code>visible</code>, and gives <code>Comment</code> a read-only <code>status</code> field
-whose values are the states. Write the actions that move a comment between
-states yourself, after the machine&#39;s <code>initialState</code>:</p>
-<pre><code class="language-yaml">    actions:
-      - id: hide
+</li>
+<li><p>Write the actions that move a comment between states, after the machine&#39;s
+<code>initialState</code>:</p>
+<pre><code class="language-yaml"># contracts/tickets-state-machine.yaml
+machines:
+  # ...Ticket&#39;s machine
+  - object: Comment
+    states:
+      - id: visible
+      - id: hidden
+    initialState: visible     # where each comment starts
+    actions:                  # yours to write: the scaffold doesn&#39;t write actions
+      - id: hide              # the build makes it POST /tickets/{ticketId}/comments/{commentId}/hide, named hideComment
         description: Hide the comment.
         transition: {from: visible, to: hidden}
 </code></pre>
-<p>The build turns each into a request, here
-<code>POST /tickets/{ticketId}/comments/{commentId}/hide</code>, named <code>hideComment</code>. See
-<a href="../getting-started/new-domain-builders.html#3-add-actions-and-an-event">Add actions and an event</a>
+</li>
+</ol>
+<p>See <a href="../getting-started/new-domain-builders.html#3-add-actions-and-an-event">Add actions and an event</a>
 and the <a href="../concepts/behavioral-contract-dsl.html">behavioral contract DSL</a>.</p>
 <h2 id="check-it">Check it</h2>
-<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build
-npx blueprint-validate --spec=./build
+<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build   # reports what&#39;s wrong as it builds
+npx blueprint-validate --spec=./build                        # checks the result again; --brief prints the counts only
 </code></pre>
-<p>The build reports what&#39;s wrong as it builds, and <code>blueprint-validate</code> checks
-the result again. Each finding names its rule and where it is. An
-<code>assigneeId</code> without its <code>x-relationship</code>, for example, breaks two rules:</p>
+<p>Each finding names its rule and where it is. An <code>assigneeId</code> without its
+<code>x-relationship</code>, for example, breaks two rules:</p>
 <pre><code>error   id-without-relationship (at /components/schemas/TicketWritable/properties/assigneeId):
   &quot;assigneeId&quot; holds a uuid but declares no x-relationship, ...
 error   fk-x-relationship-required (at /components/schemas/TicketWritable/properties/assigneeId):
   Schema &quot;TicketWritable&quot;: &quot;assigneeId&quot; is a UUID FK field and must declare x-relationship, ...
 </code></pre>
 <p>The <a href="../conventions/resources.html">resource conventions</a> give the rule name
-beside each rule. <code>--brief</code> prints the counts only. See
-<a href="../concepts/validation.html">Validation</a> for every check.</p>
+beside each rule. See <a href="../concepts/validation.html">Validation</a> for every check.</p>
 <h2 id="the-conventions-an-api-follows">The conventions an API follows</h2>
 <ul>
 <li><a href="../conventions/naming.html">Naming</a>: files, paths, parameters, operations,

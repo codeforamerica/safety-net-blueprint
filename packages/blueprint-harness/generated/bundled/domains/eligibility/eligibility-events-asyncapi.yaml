@@ -10,7 +10,7 @@ channels:
     messages:
       EligibilityDeterminationCreated:
         name: eligibility.determination.created
-        summary: A Determination was created. Carries the record as created.
+        summary: Determination created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -163,7 +163,7 @@ channels:
                         links:
                           type: object
                           readOnly: true
-                          description: Related resource links.
+                          description: Links to the records this one refers to.
                           properties:
                             application:
                               type: string
@@ -192,7 +192,7 @@ channels:
     messages:
       EligibilityDeterminationUpdated:
         name: eligibility.determination.updated
-        summary: A Determination was changed. Carries each changed field, before and after.
+        summary: Determination changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -589,7 +589,7 @@ operations:
       messages:
         EligibilityDeterminationCreated:
           name: eligibility.determination.created
-          summary: A Determination was created. Carries the record as created.
+          summary: Determination created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -742,7 +742,7 @@ operations:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               application:
                                 type: string
@@ -768,7 +768,7 @@ operations:
                   updatedAt: "2026-02-01T09:20:00Z"
     messages:
       - name: eligibility.determination.created
-        summary: A Determination was created. Carries the record as created.
+        summary: Determination created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -921,7 +921,7 @@ operations:
                         links:
                           type: object
                           readOnly: true
-                          description: Related resource links.
+                          description: Links to the records this one refers to.
                           properties:
                             application:
                               type: string
@@ -952,7 +952,7 @@ operations:
       messages:
         EligibilityDeterminationUpdated:
           name: eligibility.determination.updated
-          summary: A Determination was changed. Carries each changed field, before and after.
+          summary: Determination changed. Carries each changed field, before and after.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -1102,7 +1102,7 @@ operations:
                       after: example
     messages:
       - name: eligibility.determination.updated
-        summary: A Determination was changed. Carries each changed field, before and after.
+        summary: Determination changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -1734,7 +1734,7 @@ components:
   messages:
     EligibilityDeterminationCreated:
       name: eligibility.determination.created
-      summary: A Determination was created. Carries the record as created.
+      summary: Determination created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -1887,7 +1887,7 @@ components:
                       links:
                         type: object
                         readOnly: true
-                        description: Related resource links.
+                        description: Links to the records this one refers to.
                         properties:
                           application:
                             type: string
@@ -1913,7 +1913,7 @@ components:
               updatedAt: "2026-02-01T09:20:00Z"
     EligibilityDeterminationUpdated:
       name: eligibility.determination.updated
-      summary: A Determination was changed. Carries each changed field, before and after.
+      summary: Determination changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -2322,7 +2322,7 @@ components:
                   links:
                     type: object
                     readOnly: true
-                    description: Related resource links.
+                    description: Links to the records this one refers to.
                     properties:
                       application:
                         type: string

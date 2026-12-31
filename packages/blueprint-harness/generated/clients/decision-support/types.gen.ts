@@ -47,7 +47,7 @@ export type SuggestionCommon = {
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -212,7 +212,7 @@ export type SuggestionEvidence = {
      */
     path?: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -249,7 +249,7 @@ export type SuggestionCreate = ({
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -362,7 +362,7 @@ export type SuggestionCreate = ({
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -454,7 +454,7 @@ export type OperationSuggestionCreate = {
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -572,7 +572,7 @@ export type InformingSuggestionCreate = {
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -661,7 +661,7 @@ export type Suggestion = ({
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -840,7 +840,7 @@ export type Suggestion = ({
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -952,7 +952,7 @@ export type OperationSuggestion = {
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1136,7 +1136,7 @@ export type InformingSuggestion = {
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1246,7 +1246,7 @@ export type SuggestionList = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -1425,7 +1425,7 @@ export type SuggestionList = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -2654,9 +2654,9 @@ export type ListSuggestionsErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -2667,15 +2667,17 @@ export type ListSuggestionsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -2686,6 +2688,8 @@ export type ListSuggestionsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -2723,7 +2727,7 @@ export type ListSuggestionsResponses = {
                  */
                 path?: string;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -2911,7 +2915,7 @@ export type ListSuggestionsResponses = {
                  */
                 path?: string;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -3050,7 +3054,7 @@ export type CreateSuggestionData = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3172,7 +3176,7 @@ export type CreateSuggestionData = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3253,9 +3257,9 @@ export type CreateSuggestionErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -3266,15 +3270,17 @@ export type CreateSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -3285,15 +3291,17 @@ export type CreateSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
      * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -3304,15 +3312,17 @@ export type CreateSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -3323,6 +3333,8 @@ export type CreateSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -3359,7 +3371,7 @@ export type CreateSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3547,7 +3559,7 @@ export type CreateSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3659,9 +3671,9 @@ export type GetSuggestionErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -3672,15 +3684,17 @@ export type GetSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -3691,6 +3705,8 @@ export type GetSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -3727,7 +3743,7 @@ export type GetSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3915,7 +3931,7 @@ export type GetSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4076,9 +4092,9 @@ export type AcceptSuggestionErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4089,15 +4105,17 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4108,15 +4126,17 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4127,15 +4147,17 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4146,15 +4168,17 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4165,15 +4189,17 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4184,6 +4210,8 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -4220,7 +4248,7 @@ export type AcceptSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4408,7 +4436,7 @@ export type AcceptSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4528,9 +4556,9 @@ export type DismissSuggestionErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4541,15 +4569,17 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4560,15 +4590,17 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4579,15 +4611,17 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4598,15 +4632,17 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4617,15 +4653,17 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4636,6 +4674,8 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -4672,7 +4712,7 @@ export type DismissSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4860,7 +4900,7 @@ export type DismissSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4972,9 +5012,9 @@ export type ExpireSuggestionErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -4985,15 +5025,17 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -5004,15 +5046,17 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -5023,15 +5067,17 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -5042,15 +5088,17 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -5061,6 +5109,8 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -5097,7 +5147,7 @@ export type ExpireSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -5285,7 +5335,7 @@ export type ExpireSuggestionResponses = {
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**

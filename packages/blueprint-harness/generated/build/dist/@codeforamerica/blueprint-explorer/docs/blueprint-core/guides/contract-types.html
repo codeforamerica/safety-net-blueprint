@@ -151,21 +151,31 @@
     <main id="content">
       <div class="page-head"><!-- crumbs --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../docs/index.html">Docs</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Guides</span></div><!-- /crumbs --><!-- context header --><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">Guides</span><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Contract Types</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Declare a kind of contract file of your own, or extend a registry or config.</p></header></div>
       <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
-      <div class="prose"><p>A contract type is a kind of contract file, such as an OpenAPI document, a state machine, or a registry. The framework defines most of them. A package can also declare a type of its own, or extend one of two framework types, a <a href="../getting-started/glossary.html#registry">registry</a> or a config, for its own entries. This guide covers both.</p>
-<h2 id="before-declaring-a-type">Before declaring a type</h2>
+      <div class="prose"><p>A contract type is a kind of contract file with a JSON Schema of its own, as
+an OpenAPI document, a state machine and a
+<a href="../getting-started/glossary.html#registry">registry</a> are. The framework
+defines most; a package can declare one of its own, such as a checklist of steps to try before a ticket is sent on. Unlike a
+JSON Schema you run yourself, the build finds every contract of the type,
+checks it, and ships it in the build and the release for your code to read.</p>
+<h2 id="choose-what-to-use">Choose what to use</h2>
 <p>Use what exists first, in this order:</p>
 <ol>
 <li>a standard format (OpenAPI, AsyncAPI, JSON Schema, Arazzo, OpenAPI Overlay)</li>
 <li>one of the framework&#39;s contract types</li>
 <li>a field of your own, or an annotation, on an existing contract</li>
 </ol>
-<p>For example, an API&#39;s records belong in OpenAPI, and a list of named entries other contracts cite belongs in a registry. Declare a type when many files share a shape that nothing above covers, and code reads them.</p>
-<h2 id="declaring-your-own-type">Declaring your own type</h2>
-<p>A type is one JSON Schema file among your package&#39;s contracts, for example in a <code>schemas/</code> folder. Give it a <code>title</code>, the name people see, and a <code>description</code> that says when to write one.</p>
+<p>An API&#39;s records belong in OpenAPI, and a list of named entries other
+contracts cite belongs in a registry. Declare a type when many files share a
+shape that nothing above covers, and code reads them.</p>
+<h2 id="declare-a-type">Declare a type</h2>
+<ol>
+<li><p>Among your package&#39;s contracts, write a JSON Schema:</p>
 <pre><code class="language-yaml"># the tickets package: contracts/schemas/checklist-schema.yaml
+# Its URL is the package&#39;s url from blueprint.yaml followed by the file&#39;s path,
+# https://example.org/tickets/schemas/checklist-schema.yaml, or the $id it declares.
 $schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;
-title: Checklist
-description: &gt;
+title: Checklist        # the name people see
+description: &gt;          # when to write one
   The items someone works through for one task in a domain, such as the
   steps to try before a ticket is sent on.
 type: object
@@ -173,35 +183,48 @@ required: [domain, name, items]
 properties:
   domain: { type: string }
   name: { type: string }
-  items: { type: array, items: { ... } }
+  items:
+    type: array
+    items:
+      type: object
+      required: [id, label]
+      properties:
+        id: { type: string }
+        label: { type: string }
 </code></pre>
-<p>The schema&#39;s URL is your package&#39;s <code>url</code> from <code>blueprint.yaml</code> followed by the file&#39;s path, here <code>https://example.org/tickets/schemas/checklist-schema.yaml</code>, or the <code>$id</code> the schema declares. See <a href="contract-packages.html#naming-files-by-url">Contract Packages</a>.</p>
-<p>A contract of the type names that URL in full in <code>$schema</code>, and says which domain it belongs to:</p>
-<pre><code class="language-yaml"># a set&#39;s contracts: contracts/tickets-printer-checklist.yaml
-$schema: https://example.org/tickets/schemas/checklist-schema.yaml
-domain: tickets
+<p>See <a href="contract-packages.html#naming-files-by-url">Naming files by URL</a>.</p>
+</li>
+<li><p>Write contracts of the type, in the package or in a set that uses it:</p>
+<pre><code class="language-yaml"># contracts/tickets-printer-checklist.yaml
+$schema: https://example.org/tickets/schemas/checklist-schema.yaml   # the schema&#39;s URL, in full
+domain: tickets   # required; an OpenAPI, AsyncAPI or rules document of the set must define it
 name: Printer problems
 items:
   - id: restart
     label: Turn the printer off and on again
 </code></pre>
-<p>The framework gives such a contract the type <code>custom</code>. It:</p>
-<ul>
-<li>checks the contract against the schema, and fails the build where it doesn&#39;t match</li>
-<li>requires the contract&#39;s <code>domain</code>, which an OpenAPI, AsyncAPI or rules document of the set must define</li>
-<li>ships the schema and its contracts in the build and the release, so other code can read them</li>
-</ul>
-<p>It does nothing else with them. The mock server doesn&#39;t serve them, and nothing is generated from them. What the schema can&#39;t state, such as a checklist naming an operation that doesn&#39;t exist, a validator of your own checks (below).</p>
-<h2 id="checks-across-contracts">Checks across contracts</h2>
-<p>A JSON Schema checks one file. A check that needs more, such as &quot;each item&#39;s id is unique&quot; or &quot;the operation this names exists&quot;, is a validator: a command in your package, in any language, that validation runs on the whole contract set. It reads the set as JSON on stdin and writes what it found as JSON on stdout, as a protoc plugin does.</p>
-<p>List its command in your package&#39;s <code>blueprint.yaml</code>, run with your package&#39;s folder as its working directory, and the files it runs in <code>package.json</code>&#39;s <code>files</code>, so they&#39;re published:</p>
-<pre><code class="language-yaml"># the tickets package: blueprint.yaml
-sources: [contracts]
-url: https://example.org/tickets/
-validators:
-  - command: [node, validators/checklists.mjs]
+</li>
+<li><p>Build:</p>
+<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build
 </code></pre>
+</li>
+</ol>
+<p>The contract&#39;s type is <code>custom</code>. The build fails where it doesn&#39;t match the
+schema, and ships the schema and its contracts in the build and the release.
+It does nothing else with them: the mock server doesn&#39;t serve them, and
+nothing is generated from them. For what the schema can&#39;t state, add a
+validator.</p>
+<h2 id="checks-across-contracts">Checks across contracts</h2>
+<p>A JSON Schema checks one file. A check that needs more, such as &quot;each item&#39;s
+id is unique&quot; or &quot;the operation this names exists&quot;, is a validator: a command
+in your package, in any language, that validation runs on the whole contract
+set. It reads the set as JSON on stdin and writes its findings as JSON on
+stdout, as a protoc plugin does.</p>
+<ol>
+<li><p>Write the validator:</p>
 <pre><code class="language-js">// the tickets package: validators/checklists.mjs
+// .mjs so Node runs it as a module, which the top-level for await needs;
+// or name it .js and add &quot;type&quot;: &quot;module&quot; to package.json.
 const CHECKLIST = &#39;https://example.org/tickets/schemas/checklist-schema.yaml&#39;;
 
 let text = &#39;&#39;;
@@ -222,49 +245,149 @@ for (const doc of docs.filter((d) =&gt; d.content?.$schema === CHECKLIST)) {
     seen.add(item.id);
   });
 }
+// Write nothing else to stdout. Anything for people, such as progress or an
+// error, goes to stderr, which shows in the terminal as it&#39;s written.
 process.stdout.write(JSON.stringify(findings));
 </code></pre>
-<p>The file ends in <code>.mjs</code> so Node runs it as a module, which the <code>for await</code> at its top level needs; or name it <code>.js</code> and add <code>&quot;type&quot;: &quot;module&quot;</code> to <code>package.json</code>. In another language it&#39;s the same: read the JSON from stdin, write the findings to stdout, and list the command, such as <code>[python3, validators/checklists.py]</code>. Write nothing else to stdout. Anything for people, such as progress or an error, goes to stderr, which shows in the terminal as it&#39;s written.</p>
-<p>What it&#39;s given and returns is defined in JSON Schema, in <code>https://contracts.codeforamerica.org/core/defs/validators.yaml</code>:</p>
-<ul>
-<li><strong><code>Input</code>:</strong> <code>{ docs, extracts }</code>, every document in the set, the packages&#39; included, and what core reads out of the whole set.</li>
-<li><strong><code>Document</code>:</strong> each of <code>docs</code>, a <code>Doc</code> exactly as core&#39;s own code has it, since a <code>Doc</code> is plain data: <code>path</code>, <code>relativePath</code>, <code>url</code>, <code>package</code> (the npm name of the package it comes from), <code>repository</code> (where it is in its package&#39;s repository, from the package.json, or null), <code>type</code>, <code>domain</code>, <code>api</code>, <code>protocols</code>, <code>adapter</code>, <code>content</code>, the parsed file, <code>refs</code>, every <code>$ref</code> in it, and <code>model</code>, for a state machine or an OpenAPI document, a summary of its resources, each naming its parent and children by their collection path, such as <code>/tickets/{ticketId}/comments</code>.</li>
-<li><strong><code>extracts</code>:</strong> what <code>extract</code> reads out of the whole set, one entry for each of its types: <code>relationships</code>, <code>stateMachines</code>, <code>compositions</code>, <code>rules</code>, <code>slaTypes</code>, <code>metrics</code>, <code>config</code>, <code>registries</code>, <code>examples</code>, <code>operations</code> (with <code>byId</code>, every operation each id names, the ones the build generates included) and <code>references</code> (every <code>$ref</code> into another document, with the document it points into and what it points at there). An entry names a document by its <code>path</code> rather than carrying it, to look up in <code>docs</code>: <code>apiPath</code> for the OpenAPI document a state machine, composition or config catalog is about, and <code>filePath</code> for a compositions or rules document itself. So a validator in any language has everything a JavaScript one could ask core for, and core&#39;s own checks read the same input.</li>
-<li><strong><code>Output</code>:</strong> a list of findings, empty when there&#39;s nothing wrong.</li>
-<li><strong><code>Finding</code>:</strong><ul>
-<li><code>rule</code>: in lower case with dashes, such as <code>duplicate-item-id</code></li>
-<li><code>message</code>: what&#39;s wrong and what to do about it</li>
-<li><code>path</code>: the document&#39;s <code>path</code>, optionally followed by <code>#</code> and a JSON Pointer to the part it&#39;s about</li>
-<li><code>severity</code>: optional, <code>error</code> or <code>warning</code>; an error when left out</li>
-</ul>
 </li>
-</ul>
-<p>Core&#39;s own checks across the set, such as two files with one URL, are a validator of the same kind, a command run the same way. Validation runs every installed package&#39;s validators too, with nothing to turn on. It:</p>
-<ul>
-<li>shows each finding with your package&#39;s name before its rule, <code>@example/tickets/duplicate-item-id</code>, so two packages can each have a rule of one name</li>
-<li>refuses a finding on a contract whose <code>$schema</code> isn&#39;t one of your package&#39;s schemas, so one package can&#39;t fail another&#39;s contracts</li>
-<li>fails, on your package&#39;s <code>blueprint.yaml</code>, when a command can&#39;t be run, exits with an error (what it wrote to stderr is in the terminal, above the report), or writes something that isn&#39;t a list of findings</li>
-<li>finds your validators in your package where it&#39;s installed, so a build, which holds only contracts, is checked by the validators of the packages installed where it&#39;s validated; a package that isn&#39;t installed there fails, by name</li>
-</ul>
-<p>Whatever a command runs has to be installed where validation runs, such as <code>python3</code>.</p>
-<h2 id="extending-a-registry-or-a-config">Extending a registry or a config</h2>
-<p>Two framework types leave room for a package to extend: a registry, a named list of entries other contracts cite, and a config, a file of records every deployment starts with. A config holds catalogs, one for each resource it fills in, and the framework seeds each, adding its records to the resource&#39;s collection when they aren&#39;t there yet (<a href="../conventions/resources.html#config-managed-resources">Config-managed resources</a>). A package can write a schema that extends the framework&#39;s schema for either, with <code>allOf</code>, saying what a registry&#39;s entries or a config&#39;s catalogs must hold. Its contracts are then that type, which the framework serves and checks as it does any registry or config.</p>
-<pre><code class="language-yaml"># the transcription package: contracts/transcription-transcripts-config-schema.yaml
-$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;
-$id: &quot;https://contracts.codeforamerica.org/transcription/transcription-transcripts-config-schema.yaml&quot;
-title: Transcription Config
-allOf:
-  - $ref: &quot;https://contracts.codeforamerica.org/core/schemas/config-schema.yaml&quot;
-properties:
-  profiles: { ... }    # the profile catalog, with what each profile must have
-unevaluatedProperties: false
+<li><p>List its command in your package&#39;s <code>blueprint.yaml</code>, and the files it runs
+in <code>package.json</code>&#39;s <code>files</code>, so they&#39;re published:</p>
+<pre><code class="language-yaml"># the tickets package: blueprint.yaml
+sources: [contracts]
+url: https://example.org/tickets/
+validators:
+  - command: [node, validators/checklists.mjs]   # or [python3, validators/checklists.py];
+                                                  # runs in your package&#39;s folder
 </code></pre>
-<p><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/contracts/transcription-transcripts-config.yaml"><code>transcription-transcripts-config.yaml</code></a> names this schema in <code>$schema</code>, and is a config: the framework seeds its profiles as it does any config&#39;s catalogs. The decision-support package&#39;s <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/contracts/schemas/suggestion-categories-schema.yaml"><code>suggestion-categories-schema.yaml</code></a> extends a registry the same way, requiring a field on each entry.</p>
-<p>The framework reads the type from what the schema extends, through its <code>allOf</code> entries and a top-level <code>$ref</code>, followed through schemas that extend others. That&#39;s the framework&#39;s rule, not JSON Schema&#39;s: JSON Schema has no notion of a document&#39;s type.</p>
-<p>An extending schema can add only what the framework&#39;s schema leaves open: catalogs in a config, and fields of a registry&#39;s entries. With <code>allOf</code>, each schema is checked on its own, so a field the framework&#39;s schema refuses stays refused.</p>
-<p>Extending any other framework schema, such as a state machine&#39;s, fails the build (<code>extends-unsupported</code>). The framework reads those types field by field, so for another kind of contract, write a schema of your own instead, which makes its contracts <code>custom</code>.</p>
-<h2 id="changing-a-type">Changing a type</h2>
-<p>Once released, a type&#39;s schema is public: other teams write contracts against it. A removed field, a changed field type, or a new required field breaks them. A package can put a version in its URL prefix, such as <code>url: https://example.org/tickets/v1/</code>, and change it when its contracts break people; every file&#39;s URL follows. The framework doesn&#39;t require it.</p>
+</li>
+<li><p>Build:</p>
+<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build
+</code></pre>
+</li>
+</ol>
+<p>Whatever a command runs, such as <code>python3</code>, has to be installed where
+validation runs.</p>
+<h3 id="input-and-output">Input and output</h3>
+<p>What a validator is given and returns is defined in JSON Schema, in
+<code>https://contracts.codeforamerica.org/core/defs/validators.yaml</code>:</p>
+<pre><code class="language-yaml">Input:                # { docs, extracts }
+  docs:               # every document in the set, the packages&#39; included: each a Document,
+                      # a Doc exactly as core&#39;s own code has it, since a Doc is plain data
+    - path:           # a Finding names the document by this
+      relativePath:
+      url:
+      package:        # the npm name of the package it comes from
+      repository:     # where it is in its package&#39;s repository, from package.json, or null
+      type:
+      domain:
+      api:
+      protocols:
+      adapter:
+      content:        # the parsed file
+      refs:           # every $ref in it
+      model:          # for a state machine or an OpenAPI document, a summary of its resources,
+                      # each naming its parent and children by collection path,
+                      # such as /tickets/{ticketId}/comments
+  extracts:           # what extract reads out of the whole set, one entry for each of its types:
+                      # relationships, stateMachines, compositions, rules, slaTypes, metrics,
+                      # config, registries, examples, operations (with byId, every operation
+                      # each id names, the generated ones included) and references (every $ref
+                      # into another document, with the document it points into and what it
+                      # points at there). An entry names a document by its path, to look up in
+                      # docs: apiPath for the OpenAPI document a state machine, composition or
+                      # config catalog is about, filePath for a compositions or rules document.
+Output:               # a list of findings, empty when there&#39;s nothing wrong
+  - rule: duplicate-item-id          # lower case with dashes
+    message: An earlier item&#39;s ...   # what&#39;s wrong and what to do about it
+    path: ${doc.path}#/items/1/id    # the document&#39;s path, optionally followed by #
+                                     # and a JSON Pointer to the part it&#39;s about
+    severity: error                  # optional: error or warning; error when left out
+</code></pre>
+<p>So a validator in any language has everything a JavaScript one could ask core
+for, and core&#39;s own checks read the same input; <a href="javascript-api.html#doc">Doc</a>
+says what each document&#39;s fields hold. Core&#39;s own checks across the
+set, such as two files with one URL, are a validator of the same kind, run the
+same way. Validation runs every installed package&#39;s validators, with nothing
+to turn on, and:</p>
+<pre><code class="language-text">  ✗ /home/you/tickets/contracts/tickets-printer-checklist.yaml
+      error   @example/tickets/duplicate-item-id (at /items/1/id): An earlier item&#39;s id is restart too. ...
+</code></pre>
+<ul>
+<li>It shows each finding with your package&#39;s name before its rule, so two
+packages can each have a rule of one name.</li>
+<li>It refuses a finding on a contract whose <code>$schema</code> isn&#39;t one of your
+package&#39;s schemas, so one package can&#39;t fail another&#39;s contracts.</li>
+<li>It fails, on your package&#39;s <code>blueprint.yaml</code>, when a command can&#39;t be run,
+exits with an error (what it wrote to stderr is in the terminal, above the
+report), or writes something that isn&#39;t a list of findings; and when a file
+the command runs is missing from <code>package.json</code>&#39;s <code>files</code>.</li>
+<li>It finds your validators in your package where it&#39;s installed, so a build,
+which holds only contracts, is checked by the validators of the packages
+installed where it&#39;s validated; a package that isn&#39;t installed there fails,
+by name.</li>
+</ul>
+<h2 id="extend-a-registry-or-a-config">Extend a registry or a config</h2>
+<p>A package can extend two framework types: a registry, a named list of entries
+other contracts cite, and a config, a file of records every deployment starts
+with. Extend one instead of declaring a type when your files are that kind of
+list, so the framework serves and checks them as it does any registry or
+config.</p>
+<ol>
+<li><p>Write a schema that extends the framework&#39;s with <code>allOf</code>:</p>
+<pre><code class="language-yaml"># the tickets package: contracts/schemas/printers-schema.yaml
+$schema: &quot;https://json-schema.org/draft/2020-12/schema&quot;
+title: Printers
+description: The printers a ticket can be about. Each entry says which floor it&#39;s on.
+allOf:
+  - $ref: &quot;https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml&quot;
+    # or config-schema.yaml. Extending any other framework schema, such as a state
+    # machine&#39;s, fails the build (extends-unsupported): the framework reads those types
+    # field by field. Write a schema of your own instead, which makes its contracts custom.
+properties:
+  entries:
+    additionalProperties:   # what each entry must hold; with allOf, each schema is
+      required: [floor]     # checked on its own, so a field the framework&#39;s refuses stays refused
+      properties:
+        floor: { type: integer }
+</code></pre>
+</li>
+<li><p>Name it in a contract&#39;s <code>$schema</code>:</p>
+<pre><code class="language-yaml"># contracts/tickets-registry-printers.yaml
+$schema: https://example.org/tickets/schemas/printers-schema.yaml   # makes this a registry
+domain: tickets
+type: printers
+entries:
+  lobby_printer:          # an entry&#39;s id, in snake_case
+    description: The printer by the front desk.
+    floor: 1
+</code></pre>
+</li>
+<li><p>Build:</p>
+<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build
+</code></pre>
+</li>
+</ol>
+<p>The framework reads the type from what the schema extends, through its <code>allOf</code>
+entries and a top-level <code>$ref</code>, followed through schemas that extend others.
+That&#39;s the framework&#39;s rule: JSON Schema has no notion of a document&#39;s type.
+An extending schema can add only what the framework&#39;s leaves open: fields of a
+registry&#39;s entries, and catalogs in a config, one for each resource it fills
+in, whose records the framework adds to the resource&#39;s collection when they
+aren&#39;t there yet (<a href="../conventions/resources.html#config-managed-resources">Config-managed resources</a>).</p>
+<p>For examples, see the transcription package&#39;s
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/contracts/transcription-transcripts-config-schema.yaml"><code>transcription-transcripts-config-schema.yaml</code></a>,
+which
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/transcription/contracts/transcription-transcripts-config.yaml"><code>transcription-transcripts-config.yaml</code></a>
+names in <code>$schema</code>, so the framework seeds its profiles as it does any
+config&#39;s catalogs; and the decision-support package&#39;s
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/contracts/schemas/suggestion-categories-schema.yaml"><code>suggestion-categories-schema.yaml</code></a>,
+which requires a field on each registry entry.</p>
+<h2 id="change-a-type">Change a type</h2>
+<p>Once released, a type&#39;s schema is public: other teams write contracts against
+it. A removed field, a changed field type, or a new required field breaks
+them. To say so, a package can put a version in its URL prefix, such as
+<code>url: https://example.org/tickets/v1/</code>, and change it when its contracts break
+people; every file&#39;s URL follows. The framework doesn&#39;t require it.</p>
 </div>
     </main>
   </div>

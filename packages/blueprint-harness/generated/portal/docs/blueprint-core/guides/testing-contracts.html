@@ -151,7 +151,10 @@
     <main id="content">
       <div class="page-head"><!-- crumbs --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../docs/index.html">Docs</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Guides</span></div><!-- /crumbs --><!-- context header --><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">Guides</span><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Testing Your Contracts</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Test a contract set: run its scenarios, try requests on the mock server, and test an API against it with Newman in CI.</p></header></div>
       <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
-      <div class="prose"><p>Three ways to test a contract set, each answering a different question:</p>
+      <div class="prose"><p>You test contracts as you test code, but before anyone writes the API: the
+mock server answers as the contracts say, so a missing field or a wrong status
+is still a change to a YAML file. Later, the same tests check an API built to
+the contracts. Each way answers a different question:</p>
 <ul>
 <li><a href="#run-a-scenario">Run a scenario</a>: do the parts of the system work together, step by step, toward a goal?</li>
 <li><a href="#try-requests-on-the-mock-server">Try requests on the mock server</a>: does each API answer as you meant it to?</li>
@@ -159,73 +162,103 @@
 </ul>
 <p>The examples use the <code>tickets</code> project from
 <a href="../getting-started/new-domain-builders.html">Getting Started: Building a New Domain</a>,
-and run from its folder, the one with its <code>blueprint.yaml</code>. Each starts from a
-<a href="releasing.html">release</a> for your machine, the build with your machine&#39;s
-addresses filled in:</p>
+run from its folder, the one with its <code>blueprint.yaml</code>, and start from a <a href="releasing.html">release</a> for your machine:</p>
 <pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build
-npx blueprint-validate --spec=./build
-npx blueprint-release --spec=./build --environment=./environments/local --out=./release
+npx blueprint-validate --spec=./build    # the contracts fit together, and every scenario step calls an operation they have
+npx blueprint-release --spec=./build --environment=./environments/local --out=./release   # the build with your machine&#39;s addresses filled in
 </code></pre>
-<p><code>blueprint-validate</code> checks the contracts fit together, including that every
-step of a scenario calls an operation the contracts have. See
-<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/validation.md">Validation</a>.</p>
+<p><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/validation.md">Validation</a> lists every check.</p>
 <h2 id="run-a-scenario">Run a scenario</h2>
 <p>A <a href="../concepts/scenarios.html">scenario</a> is a sequence of requests toward a
 goal, written in <a href="https://spec.openapis.org/arazzo/latest.html">Arazzo</a>. Each
-step says what a correct answer looks like, so the same file is a test.
-<code>blueprint-scaffold domain</code> writes one for a new domain,
-<code>contracts/scenarios/tickets.arazzo.yaml</code>, that creates a ticket and reads it
-back.</p>
-<p>To walk through it a step at a time, put the Explorer&#39;s portal together and
-open <code>portal/index.html</code> in a browser. Its Scenarios page runs each scenario
-against a mock server running in the page:</p>
-<pre><code class="language-bash">npx blueprint-portal --build ./build --release ./release/local --out ./portal
+step says what a correct answer looks like, so the same file is a test.</p>
+<ol>
+<li><p>Start from the scenario <code>blueprint-scaffold domain</code> wrote, and add the
+steps that show what the domain does:</p>
+<pre><code class="language-yaml"># contracts/scenarios/tickets.arazzo.yaml: its steps, less the caller header each sends
+steps:
+  - stepId: create
+    operationId: $sourceDescriptions.tickets.createTicket
+    requestBody:
+      payload:
+        name: Example ticket
+    successCriteria:
+      - condition: $statusCode == 201      # what a correct answer looks like
+    outputs:
+      id: $response.body#/id               # kept for the next step
+  - stepId: read
+    operationId: $sourceDescriptions.tickets.getTicket
+    parameters:
+      - name: ticketId
+        in: path
+        value: $steps.create.outputs.id
+    successCriteria:
+      - condition: $statusCode == 200
+      - condition: $response.body#/name == &#39;Example ticket&#39;
 </code></pre>
-<p>To run scenarios in your own test suite, so CI fails when a step does, use the
-mock server&#39;s <code>runScenario</code>. See the mock server&#39;s
-<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-mock-server/docs/mock-server.md#scenarios">Scenarios</a> for
-what it supports and an example.</p>
-<p>To run one against a real implementation, use any tool that runs Arazzo. A
-scenario that tells the mock server how to answer, such as with a stub, runs
-against the mock server only.</p>
 <p>How to write and organize scenarios is in
 <a href="../conventions/contract-files.html#scenarios">Contract Files</a>.</p>
+</li>
+<li><p>Put the Explorer&#39;s portal together and open <code>portal/index.html</code>. Its
+Scenarios page runs each scenario a step at a time on a mock server in the
+page:</p>
+<pre><code class="language-bash">npx blueprint-portal --build ./build --release ./release/local --out ./portal
+</code></pre>
+</li>
+</ol>
+<p>For CI that fails when a step does, run scenarios in your test suite with the
+mock server&#39;s <code>runScenario</code>
+(<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-mock-server/docs/mock-server.md#scenarios">Scenarios</a>).
+Against a real implementation, use any tool that runs Arazzo; a scenario that
+tells the mock how to answer, such as with a stub, runs on the mock only.</p>
 <h2 id="try-requests-on-the-mock-server">Try requests on the mock server</h2>
 <p>The <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-mock-server/docs/mock-server.md">mock server</a> answers
-requests as the contracts say, with no code of your own. Start it on the
-release:</p>
+requests as the contracts say, with no code of your own.</p>
+<ol>
+<li><p>Start it on the release:</p>
 <pre><code class="language-bash">npx blueprint-mock --spec=./release/local
 </code></pre>
-<p>In another terminal, send it requests:</p>
+</li>
+<li><p>In another terminal, send it requests:</p>
 <pre><code class="language-bash">curl -X POST http://localhost:1080/tickets/tickets \
   -H &quot;Content-Type: application/json&quot; \
   -d &#39;{&quot;name&quot;: &quot;Printer jam&quot;}&#39;
+
+# For a test that starts from a known state:
+curl -X POST http://localhost:1080/mock/reset    # empties every collection and clears all stubs
+curl -X POST http://localhost:1080/mock/reseed   # loads the seed data again
 </code></pre>
-<p>It starts with the records in your <code>*-mock-data.yaml</code> files, called
-<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-mock-server/docs/mock-server.md#seed-data">seed data</a>.
-<code>POST /mock/reset</code> empties every collection and clears all stubs, for a test
-that starts from a known state, and <code>POST /mock/reseed</code> loads the seed data again. For tests in
-code that call a running mock, see
+</li>
+</ol>
+<p>The mock starts with the records in your <code>*-mock-data.yaml</code> files, its
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-mock-server/docs/mock-server.md#seed-data">seed data</a>. For
+tests in code, see
 <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-mock-server/docs/mock-server.md#tests-against-a-running-server">Tests against a running server</a>.</p>
 <h2 id="test-an-api-with-a-postman-collection">Test an API with a Postman collection</h2>
 <p><code>blueprint-generate-postman-collection</code> writes a
-<a href="https://www.postman.com/">Postman</a> collection with a request for each API
+<a href="https://www.postman.com/">Postman</a> collection: a request for each API
 operation, each with tests of what the contracts say comes back.
 <a href="https://github.com/postmanlabs/newman">Newman</a>, Postman&#39;s command-line
 runner, runs it. Requests for one record use the IDs in your seed data, so the
 API under test needs the same records.</p>
-<p>Try it against the mock server first, with the mock running:</p>
+<ol>
+<li><p>Generate the collection:</p>
 <pre><code class="language-bash">npx blueprint-generate-postman-collection --spec=./release/local --out=./postman
-npx newman run postman/postman-collection.json
 </code></pre>
-<p>The collection sends requests to <code>http://localhost:1080</code> unless you give
-another address, as <code>--env-var &quot;baseUrl=http://localhost:8080&quot;</code>.</p>
+</li>
+<li><p>With the mock running, run it against the mock first:</p>
+<pre><code class="language-bash">npx newman run postman/postman-collection.json
+# sends to http://localhost:1080; for another address:
+#   --env-var &quot;baseUrl=http://localhost:8080&quot;
+</code></pre>
+</li>
+</ol>
 <p>To test your API in CI on every change, generate the collection from a release
-for the CI environment, start the API, and run Newman against it. See
-<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/ci-cd-backend.md">CI/CD for Backend</a> for a
+for the CI environment, start the API, and run Newman against it:
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/ci-cd-backend.md">CI/CD for Backend</a> has a
 complete workflow, the collection&#39;s variables, and Newman&#39;s options.</p>
 <h2 id="commands">Commands</h2>
-<p>Every <code>blueprint-*</code> command and its options are in the CLI&#39;s
+<p>Every <code>blueprint-*</code> command is in the CLI&#39;s
 <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-cli/docs/commands.md">Commands</a>. Add <code>--help</code> to any of
 them for its options.</p>
 </div>

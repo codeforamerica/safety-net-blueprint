@@ -146,7 +146,7 @@ export type IntakeApplicationCreatedEvent = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -511,7 +511,7 @@ export type IntakeApplicationCreatedEvent = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -820,7 +820,7 @@ export type IntakeIncomeVerificationCreatedEvent = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -908,7 +908,7 @@ export type IntakeApplicationIncomeCreatedEvent = {
          */
         amountVaries?: boolean;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -922,7 +922,7 @@ export type IntakeApplicationIncomeCreatedEvent = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1107,7 +1107,7 @@ export type IntakeInterviewCreatedEvent = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**

@@ -651,9 +651,9 @@ export type ListEventsErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -664,15 +664,17 @@ export type ListEventsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -683,6 +685,8 @@ export type ListEventsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -854,9 +858,9 @@ export type PublishEventErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -867,15 +871,17 @@ export type PublishEventErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -886,15 +892,17 @@ export type PublishEventErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -905,6 +913,8 @@ export type PublishEventErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1016,9 +1026,9 @@ export type StreamEventsErrors = {
      */
     410: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1029,15 +1039,17 @@ export type StreamEventsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'GONE';
     };
     /**
      * This server doesn't stream events; poll listEvents instead.
      */
     501: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1048,6 +1060,8 @@ export type StreamEventsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_IMPLEMENTED';
     };
 };
 
@@ -1143,9 +1157,9 @@ export type GetEventErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1156,15 +1170,17 @@ export type GetEventErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1175,6 +1191,8 @@ export type GetEventErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1329,9 +1347,9 @@ export type ListMetricsErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1342,15 +1360,17 @@ export type ListMetricsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1361,6 +1381,8 @@ export type ListMetricsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1506,9 +1528,9 @@ export type GetMetricErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1519,15 +1541,17 @@ export type GetMetricErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1538,15 +1562,17 @@ export type GetMetricErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1557,6 +1583,8 @@ export type GetMetricErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1706,9 +1734,9 @@ export type ListRegistryTypesErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1719,6 +1747,8 @@ export type ListRegistryTypesErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1843,9 +1873,9 @@ export type ListRegistryEntriesErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1856,15 +1886,17 @@ export type ListRegistryEntriesErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1875,6 +1907,8 @@ export type ListRegistryEntriesErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1948,9 +1982,9 @@ export type GetRegistryEntryErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1961,15 +1995,17 @@ export type GetRegistryEntryErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
          * What went wrong, in words, for a person to read.
          */
@@ -1980,6 +2016,8 @@ export type GetRegistryEntryErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 

@@ -11,7 +11,7 @@ channels:
     messages:
       TranscriptionSessionCreated:
         name: transcription.session.created
-        summary: A Session was created. Carries the record as created.
+        summary: Session created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -190,7 +190,7 @@ channels:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 transcript:
                                   type: string
@@ -1792,7 +1792,7 @@ operations:
       messages:
         TranscriptionSessionCreated:
           name: transcription.session.created
-          summary: A Session was created. Carries the record as created.
+          summary: Session created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -1971,7 +1971,7 @@ operations:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   transcript:
                                     type: string
@@ -2037,7 +2037,7 @@ operations:
                 data: {}
     messages:
       - name: transcription.session.created
-        summary: A Session was created. Carries the record as created.
+        summary: Session created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -2216,7 +2216,7 @@ operations:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 transcript:
                                   type: string
@@ -6406,7 +6406,7 @@ components:
   messages:
     TranscriptionSessionCreated:
       name: transcription.session.created
-      summary: A Session was created. Carries the record as created.
+      summary: Session created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -6585,7 +6585,7 @@ components:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               transcript:
                                 type: string
@@ -8100,7 +8100,7 @@ components:
                       links:
                         type: object
                         readOnly: true
-                        description: Related resource links.
+                        description: Links to the records this one refers to.
                         properties:
                           transcript:
                             type: string

@@ -151,66 +151,122 @@
     <main id="content">
       <div class="page-head"><!-- crumbs --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../docs/index.html">Docs</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Guides</span></div><!-- /crumbs --><!-- context header --><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">Guides</span><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Overlay Guide</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Change contracts, your own or a package's, with overlays, without editing them.</p></header></div>
       <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
-      <div class="prose"><p>An overlay is a small file that changes contracts without editing them: different enum values, more fields, your own words for things. Use it to change contracts that come from a <a href="contract-packages.html">package</a>, so your changes stay when the package is updated, or the framework&#39;s own, such as the roles a set has.</p>
-<h2 id="how-it-works">How It Works</h2>
-<p>The build applies your overlays to the contracts and writes the result to a build folder, which every other tool reads; see <a href="../concepts/build-and-release.html#2-apply-overlays">Build and Release</a> for when overlays apply, a contract package&#39;s own included.</p>
-<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
-</code></pre>
-<h2 id="creating-a-new-overlay">Creating a New Overlay</h2>
-<p>Make a <code>.yaml</code> file in an overlays folder, such as <code>overlays/</code> beside your <code>blueprint.yaml</code>, starting with <code>overlay: 1.0.0</code>, then add an action for each change. Overlays use the <a href="https://github.com/OAI/Overlay-Specification">OpenAPI Overlay Specification 1.0.0</a>. An overlay changes documents; settings for the whole set, such as how relationships are written, are in the set&#39;s <code>blueprint.yaml</code> (<a href="contract-sets.html#settings">Settings</a>).</p>
-<pre><code class="language-yaml">overlay: 1.0.0
+      <div class="prose"><p>An overlay is a patch for contracts: a YAML file of changes the build applies
+to them, such as narrowing a package&#39;s ticket priorities to the two your help
+desk uses. Use one to change contracts you don&#39;t edit, a
+<a href="contract-packages.html">package&#39;s</a> or the framework&#39;s own (such as the roles a
+set has): a copy you edit would have to be merged by hand with each package
+update, while an overlay is applied again to each new version. A setting for
+the whole set that changes no contract, such as how relationships are
+written, goes in the set&#39;s <code>blueprint.yaml</code> instead
+(<a href="contract-sets.html#settings">Settings</a>).</p>
+<h2 id="add-an-overlay">Add an overlay</h2>
+<ol>
+<li><p>In your project&#39;s <code>overlays</code> folder, create a file:</p>
+<pre><code class="language-yaml"># overlays/ticket-priorities.yaml
+overlay: 1.0.0       # the Overlay Specification version; a .yaml file without it isn&#39;t applied
 info:
   title: Our ticket changes
   version: 1.0.0
-x-domain: tickets
+x-domain: tickets    # what it changes: see Naming what an overlay changes
 actions:
-  - target: $.components.schemas.TicketWritable.properties.priority.enum
-    description: We use two priorities
-    replace: [normal, urgent]
+  # Say why in a comment: our support team works two priorities, agreed with operations
+  - target: $.components.schemas.TicketWritable.properties.priority.enum   # a path in the document
+    description: We use two priorities   # the build&#39;s messages name the action by this
+    replace: [normal, urgent]            # one change per action; keep unrelated changes apart
 </code></pre>
-<p>Organize overlay files however you like. The overlay folder is searched, subfolders included, and any <code>.yaml</code> file starting with <code>overlay: 1.0.0</code> is applied. Files are applied in alphabetical order of their paths, so when one overlay changes what another added, give it a name that sorts later, such as with a number at the front (<code>10-roles.yaml</code>, <code>20-guards.yaml</code>). An overlay changes one file, named with <code>extends</code>, or one domain, named with <code>x-domain</code> (<a href="#naming-what-an-overlay-changes">Naming what an overlay changes</a>), so an overlay that changes several is several overlays.</p>
+</li>
+<li><p>Build your project, which applies the overlays and validates the result:</p>
+<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
+</code></pre>
+</li>
+</ol>
+<p>The build searches the overlay folder, subfolders included, and applies the
+files in alphabetical order of their paths. When one changes what another
+added, give it a name that sorts later, such as <code>10-roles.yaml</code> and
+<code>20-guards.yaml</code>. Every other tool reads the build folder; see
+<a href="../concepts/build-and-release.html#2-apply-overlays">Build and Release</a> for
+when overlays apply, a contract package&#39;s own included.</p>
 <h2 id="naming-what-an-overlay-changes">Naming what an overlay changes</h2>
-<p>An action&#39;s <code>target</code> is a path within a document, so an overlay says which document it means in one of three ways:</p>
-<ul>
-<li><strong>A domain, with <code>x-domain</code>.</strong> Each action applies to the one document in that domain where its path exists. Name a domain&#39;s documents this way, a package&#39;s included: it keeps working however the package lays out its files. <code>x-domain</code> is an extension of ours, named as the Overlay Specification requires extensions to be.</li>
-<li><strong>A file, with <code>extends</code>.</strong> The Overlay Specification&#39;s own field, naming the one document the overlay updates. Use it for a file no domain owns, such as the framework&#39;s shared schemas and components, or where a domain has two documents with the path. Name one of the set&#39;s own files by its path in its source folder, such as <code>tickets-openapi.yaml</code>, and a file from the framework or a contract package by its URL, such as <code>https://contracts.codeforamerica.org/core/defs/enums.yaml</code>: it matches the document with that URL or <code>$id</code>, wherever the build puts the file.</li>
-<li><strong>Neither.</strong> Each action applies to the one document in the whole set where its path exists.</li>
-</ul>
+<p>An action&#39;s <code>target</code> is a path within one document, so each overlay names
+the documents it means, with <code>x-domain</code> or <code>extends</code>:</p>
 <pre><code class="language-yaml">overlay: 1.0.0
 info:
   title: Ticket API description
   version: 1.0.0
 extends: tickets-openapi.yaml
+# extends, the Overlay Specification&#39;s own field, names one document: a set&#39;s
+# file by its path in its source folder; a framework or package file by its
+# URL, such as https://contracts.codeforamerica.org/core/defs/enums.yaml,
+# matching the document with that URL or $id wherever the build puts it. Use
+# it for a file no domain owns, such as the framework&#39;s shared schemas and
+# components, or when a domain has two documents with the path, as here.
+#
+# x-domain: tickets
+# x-domain, an extension of ours named as the specification requires, applies
+# each action to the one document of the domain that has its path. Use it for
+# a domain&#39;s documents, a package&#39;s included: it keeps working however the
+# package lays out its files.
+#
+# With neither, each action applies to the one document in the whole set that
+# has its path.
 actions:
-  - target: $.info.description
+  - target: $.info.description   # also in the domain&#39;s scenario, so x-domain wouldn&#39;t do
     description: Say what the API is for
-    update: Tickets for our help desk.
+    update: Tickets for our help desk.   # a single value: update replaces it
 </code></pre>
-<p>An overlay has one or the other, not both, and one that changes several files or domains is several overlays. An action that matches no document, or several, stops the build, listing every such action and what to name. It doesn&#39;t apply to nothing with a warning: an action that stops applying, because a package added a document with the same path, has to be noticed.</p>
-<p>An overlay changes contracts. It never changes another overlay, and it changes a package&#39;s <code>blueprint.yaml</code> only when it names one with <code>extends</code>; see <a href="#changing-a-packages-blueprintyaml">Changing a package&#39;s blueprint.yaml</a>.</p>
+<p>An overlay has one or the other, not both, so one that changes several files
+or domains is several overlays. An action that matches no document, or
+several, stops the build, which lists every such action and what to name
+(<a href="#target-not-found-or-in-several-files">Target Not Found or in Several Files</a>).
+It isn&#39;t skipped with a warning, so an action that stops applying, because a
+package added a document with the same path, gets noticed.</p>
+<p>An overlay never changes another overlay. It changes a package&#39;s
+<code>blueprint.yaml</code> only when it names one with <code>extends</code>
+(<a href="#changing-a-packages-blueprintyaml">Changing a package&#39;s blueprint.yaml</a>).</p>
 <h2 id="overlay-actions">Overlay Actions</h2>
-<ul>
-<li><strong>Standard actions</strong>, from the Overlay Specification: <code>update</code> and <code>remove</code>.</li>
-<li><strong>Extensions of ours</strong>, not in the Overlay Specification: <code>replace</code>, <code>add</code> and <code>rename</code>.</li>
-</ul>
-<p><code>update</code> merges as the Overlay Specification says: an object merges into the object already there, property by property, and a list is added to the end of the list already there. Anything else is replaced. To swap a whole list or object, use <code>replace</code>.</p>
-<h3 id="update-values">Update Values</h3>
-<p>Change a description or another single value with <code>update</code>, or add values to an enum:</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>What it does</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>update</code></td>
+<td>Merges an object into the one there, property by property; adds a list&#39;s items to the end of the list there; replaces anything else</td>
+<td>Overlay Specification</td>
+</tr>
+<tr>
+<td><code>remove: true</code></td>
+<td>Removes the target; with a filter, every item it matches</td>
+<td>Overlay Specification</td>
+</tr>
+<tr>
+<td><code>replace</code></td>
+<td>Swaps the whole value at a target that exists, with no merging; can be a <code>$ref</code></td>
+<td>Ours</td>
+</tr>
+<tr>
+<td><code>add</code></td>
+<td>Creates a key that must not exist yet; can be a <code>$ref</code></td>
+<td>Ours</td>
+</tr>
+<tr>
+<td><code>rename</code></td>
+<td>Moves a property&#39;s whole definition (type, description, pattern, enum and the rest) to a new name</td>
+<td>Ours</td>
+</tr>
+</tbody></table>
+<p>Each task below is one or more actions in an overlay&#39;s <code>actions</code> list. Build
+after each change.</p>
+<h3 id="change-a-value">Change a value</h3>
 <pre><code class="language-yaml">- target: $.components.schemas.TicketWritable.properties.priority.enum
   description: Add the priority our support team uses
-  update:
-    - urgent
+  update: [urgent]   # added to the enum&#39;s values; to use other values in its place, replace
 </code></pre>
-<p>To use other values in place of the enum&#39;s, use <code>replace</code> (<a href="#replace-a-value">Replace a Value</a>).</p>
-<h3 id="set-where-an-api-runs">Set Where an API Runs</h3>
-<p>Don&#39;t overlay <code>servers</code>. Where an API runs is an environment&#39;s value: the build gives every API in a domain one server, named for it (<code>${TICKETS_URL}</code> for <code>tickets</code>), and replaces any <code>servers</code> an overlay sets, with a warning. Give the address in each environment&#39;s <code>.env</code> file:</p>
-<pre><code class="language-bash"># environments/production/.env
-TICKETS_URL=https://api.example.org/tickets
-TRANSCRIPTION_URL=https://api.example.org/transcription
-</code></pre>
-<p>See <a href="releasing.html">Releasing to an Environment</a>.</p>
-<h3 id="add-properties">Add Properties</h3>
-<p>Add new fields to an existing schema:</p>
+<h3 id="add-a-field">Add a field</h3>
 <pre><code class="language-yaml">- target: $.components.schemas.TicketWritable.properties
   description: Add the fields our help desk tracks
   update:
@@ -221,21 +277,26 @@ TRANSCRIPTION_URL=https://api.example.org/transcription
       type: string
       description: The tag on the equipment.
 </code></pre>
-<h3 id="remove-properties">Remove Properties</h3>
-<p>Remove fields you don&#39;t use:</p>
+<h3 id="remove-a-field">Remove a field</h3>
 <pre><code class="language-yaml">- target: $.components.schemas.TicketWritable.properties.description
   description: We keep details in comments
   remove: true
+- target: $.components.examples.TicketExample1.value.description   # and from examples, or the build stops
+  description: We keep details in comments, in the example
+  remove: true
 </code></pre>
 <h3 id="rename-properties">Rename Properties</h3>
-<p>Rename a property to match your own terms. This is an extension of ours: it copies the whole property definition (type, description, pattern, enum and the rest) to the new name and removes the old one:</p>
+<p>A rename changes only the property, so change what names it in the same
+overlay.</p>
+<ol>
+<li><p>Rename the property:</p>
 <pre><code class="language-yaml">- target: $.components.schemas.TicketWritable.properties.name
   description: Call it a title
   rename: title
 </code></pre>
-<p>A rename changes only the property. Change the rest yourself, in the same overlay:</p>
-<ul>
-<li><p><strong><code>required</code> lists</strong> that name it, such as the full record&#39;s and the create body&#39;s. Replace each list:</p>
+</li>
+<li><p>Replace each <code>required</code> list that names it, such as the full record&#39;s and
+the create body&#39;s:</p>
 <pre><code class="language-yaml">- target: $.components.schemas.Ticket.required
   description: Require the title
   replace: [id, title, createdAt, updatedAt]
@@ -244,44 +305,51 @@ TRANSCRIPTION_URL=https://api.example.org/transcription
   replace: [title]
 </code></pre>
 </li>
-<li><p><strong>Examples</strong>, or the build stops (<a href="#an-example-no-longer-matches">An Example No Longer Matches</a>):</p>
+<li><p>Rename it in examples, or the build stops
+(<a href="#an-example-no-longer-matches">An Example No Longer Matches</a>):</p>
 <pre><code class="language-yaml">- target: $.components.examples.TicketExample1.value.name
   description: Call it a title, in the example
   rename: title
 </code></pre>
 </li>
-</ul>
-<p>A rename can break other contracts that name the field; see <a href="#cross-artifact-impact-of-field-renames">Cross-Artifact Impact of Field Renames</a>.</p>
+<li><p>Change other contracts that name it
+(<a href="#cross-artifact-impact-of-field-renames">Cross-Artifact Impact of Field Renames</a>).</p>
+</li>
+<li><p>Build your project.</p>
+</li>
+</ol>
 <h3 id="add-to-an-array">Add to an Array</h3>
-<p>Add items to an existing array with <code>update</code>, which keeps the items already there. It&#39;s the main way to add to the lists in state machines, rules, SLA types and metrics:</p>
+<p><code>update</code> keeps the items already there. It&#39;s the main way to add to the lists
+in state machines, rules, SLA types and metrics:</p>
 <pre><code class="language-yaml">- target: $.slaTypes
-  description: Add a first-response target
-  update:
-    - id: first_response
-      name: First response
+  description: Add a resolution target
+  update:            # to swap the whole list, replace
+    - id: resolution
+      name: Resolution
       duration:
-        amount: 4
-        unit: hours
+        amount: 3
+        unit: days
       warningThresholdPercent: 75
 </code></pre>
-<p>Use <code>replace:</code> to replace the array entirely.</p>
 <h3 id="replace-a-value">Replace a Value</h3>
-<p>Swap the whole value at a target that exists, with no merging. This is an extension of ours. Where <code>update:</code> merges an object into the one already there, <code>replace:</code> drops what was there:</p>
 <pre><code class="language-yaml">- target: $.components.schemas.TicketWritable.properties.requester.properties.name
   description: Use a single name field
-  replace:
+  replace:           # drops what was there; update would merge into it
     type: string
     description: The requester&#39;s full name.
-</code></pre>
-<p><code>replace:</code> can be a <code>$ref</code> to a value in another file, read relative to the overlay&#39;s file, with a JSON Pointer after <code>#</code> to a value within it, such as <code>#/$defs/Requester</code>. A <code>$ref</code> that can&#39;t be read stops the build:</p>
-<pre><code class="language-yaml">- target: $.components.schemas.TicketWritable.properties.requester
+
+- target: $.components.schemas.TicketWritable.properties.requester
   description: Load the requester schema from a separate file
   replace:
-    $ref: ./schemas/requester.yaml#/Requester
+    $ref: ./schemas/requester.yaml#/Requester   # read relative to the overlay&#39;s file, with a
+                                                # JSON Pointer after #; one that can&#39;t be read stops the build
 </code></pre>
 <h3 id="add-a-new-key">Add a New Key</h3>
-<p>Create a new key at a path that must not already exist. This is an extension of ours. Unlike <code>update:</code>, <code>add:</code> only creates: if the key is there already, the build stops, saying to use <code>update</code> or <code>replace</code>, rather than overwriting it. Use it most for compositions, where a name that&#39;s already taken should stop the build rather than replace what&#39;s there.</p>
-<p><strong>Add a new composition:</strong></p>
+<p><code>add</code> only creates. If the key is there already the build stops, saying to
+use <code>update</code> or <code>replace</code>, rather than overwriting it. If its parent isn&#39;t
+there, such as an <code>include</code> a composition doesn&#39;t have yet, the build stops
+too: use <code>update</code> to create or merge into the structure above, and to add to
+an array.</p>
 <pre><code class="language-yaml">x-domain: tickets
 actions:
   - target: $.compositions.ticketThread
@@ -294,19 +362,15 @@ actions:
         comments:
           resource: Comment
           bind: ticketId
-</code></pre>
-<p><strong>Add an include to an existing composition:</strong></p>
-<pre><code class="language-yaml">x-domain: tickets
-actions:
+
   - target: $.compositions.ticketSummary.include.attachments
     description: Add the ticket&#39;s attachments to its summary
     add:
       resource: Attachment
       bind: ticketId
-</code></pre>
-<p><strong>Add a section to an existing <a href="../concepts/resource-composition.html#sectionview">sectionView</a></strong>, a composition that splits a record into sections someone works through:</p>
-<pre><code class="language-yaml">x-domain: tickets
-actions:
+
+  # A section of a sectionView, a composition that splits a record into
+  # sections someone works through
   - target: $.compositions.ticketReview.sections.attachments
     description: Add a section for the ticket&#39;s attachments
     add:
@@ -314,142 +378,36 @@ actions:
       bind: ticketId
       index:
         fields: [id, name]
-</code></pre>
-<p><code>add:</code> doesn&#39;t create the keys above the one it adds. If the parent doesn&#39;t exist, such as an <code>include</code> the composition doesn&#39;t have yet, the build stops. Use <code>update:</code> to merge into or create the structure above; use <code>add:</code> when the key must be new. To add to an array, use <code>update:</code>.</p>
-<p><code>add:</code> can be a <code>$ref</code> to a value in another file, as <code>replace:</code> can, read relative to the overlay&#39;s file. A <code>$ref</code> that can&#39;t be read stops the build:</p>
-<pre><code class="language-yaml">x-domain: tickets
-actions:
-  - target: $.compositions.ticketThread
+
+  - target: $.compositions.ticketTimeline
     description: Load the composition from a separate file
     add:
-      $ref: ./compositions/ticket-thread.yaml
+      $ref: ./compositions/ticket-timeline.yaml   # as replace&#39;s $ref: relative to the overlay; unreadable stops the build
 </code></pre>
-<h2 id="composition-overlays">Composition Overlays</h2>
-<p>Change a domain&#39;s <a href="../concepts/resource-composition.html">compositions</a> with an overlay like any other, naming the domain with <code>x-domain</code>, as in the examples above (<a href="#naming-what-an-overlay-changes">Naming what an overlay changes</a>). See <a href="../concepts/resource-composition.html#overlay-extensibility">Overlay extensibility</a> in Resource Composition for more.</p>
-<p>Use <code>add:</code> for new keys, so a name that&#39;s already taken stops the build rather than replacing what&#39;s there.</p>
-<h2 id="state-machines-rules-sla-types-and-metrics">State Machines, Rules, SLA Types and Metrics</h2>
-<p>Overlays change state machines, rules, SLA types and metrics the same way as OpenAPI documents. One overlay can change both:</p>
-<pre><code class="language-yaml">x-domain: tickets
-actions:
-  - target: $.components.schemas.TicketWritable.properties.priority.enum   # in the OpenAPI document
-    description: Use our priorities
-    replace: [normal, urgent]
-
-  - target: $.slaTypes[?(@.id == &#39;first_response&#39;)].duration.amount   # in the SLA types file
-    description: Answer within two hours
-    update: 2
+<p>See <a href="../concepts/resource-composition.html#sectionview">sectionView</a>.</p>
+<h3 id="composition-overlays">Composition Overlays</h3>
+<p>Change a domain&#39;s <a href="../concepts/resource-composition.html">compositions</a> with an
+overlay like any other, naming the domain with <code>x-domain</code>, as in
+<a href="#add-a-new-key">Add a New Key</a>. Use <code>add</code> for new keys, so a name that&#39;s
+already taken stops the build rather than replacing what&#39;s there. See
+<a href="../concepts/resource-composition.html#overlay-extensibility">Overlay extensibility</a>.</p>
+<h3 id="set-where-an-api-runs">Set Where an API Runs</h3>
+<p>Don&#39;t overlay <code>servers</code>. Where an API runs is an environment&#39;s value: the
+build gives every API in a domain one server, named for it, and replaces any
+<code>servers</code> an overlay sets, with a warning. Give the address in each
+environment&#39;s <code>.env</code> file (<a href="releasing.html">Releasing to an Environment</a>):</p>
+<pre><code class="language-bash"># environments/production/.env
+TICKETS_URL=https://api.example.org/tickets               # ${TICKETS_URL} for the tickets domain
+TRANSCRIPTION_URL=https://api.example.org/transcription
 </code></pre>
-<p>Each action applies to the file that has its target path. Name the overlay&#39;s domain with <code>x-domain</code> when the same path exists in another domain&#39;s files (<a href="#naming-what-an-overlay-changes">Naming what an overlay changes</a>).</p>
-<h3 id="filter-expressions">Filter Expressions</h3>
-<p>To target one item of an array, use a filter expression:</p>
-<pre><code>$.arrayName[?(@.field == &#39;value&#39;)].propertyToModify
-</code></pre>
-<p><strong>Change one SLA type:</strong></p>
-<pre><code class="language-yaml">- target: $.slaTypes[?(@.id == &#39;first_response&#39;)].duration.amount
-  description: Answer within two hours
-  update: 2
-</code></pre>
-<p><strong>Remove one metric:</strong></p>
-<pre><code class="language-yaml">- target: $.metrics[?(@.id == &#39;reopen_rate&#39;)]
-  description: We don&#39;t track reopened tickets
-  remove: true
-</code></pre>
-<p>Filters match strings, numbers and booleans:</p>
-<ul>
-<li><code>[?(@.id == &#39;first_response&#39;)]</code>: a string</li>
-<li><code>[?(@.order == 1)]</code>: a number</li>
-<li><code>[?(@.enabled == true)]</code>: a boolean</li>
-</ul>
-<h3 id="quoted-names-and-indexes">Quoted names and indexes</h3>
-<p>A key with a dot or brackets in it, such as a grouped fact or a fact on each item of a list in a rules file, is written as a quoted name:</p>
-<pre><code class="language-yaml">- target: $.rulesets.shippingQuote.outputs[&#39;quote.shipping&#39;]
-  update:
-    description: What shipping costs.
-- target: $.rulesets.shippingQuote.outputs[&#39;parcels[].billableKg&#39;]
-  remove: true
-</code></pre>
-<p>An item can also be picked by its position, counting from the end when negative: <code>$.machines[0]</code>, <code>$.steps[-1]</code>. Prefer a filter when an item has an id, since a position changes when the list does.</p>
-<p>Targets are a subset of JSONPath: dotted names, quoted names, indexes and <code>==</code> filters. Anything else, such as a wildcard (<code>[*]</code>), a slice (<code>[0:2]</code>) or a descendant selector (<code>..</code>), is an error naming the target, so an overlay never silently matches nothing.</p>
-<h3 id="state-machine-targets">State machine targets</h3>
-<p>A state machine file has a top-level <code>machines:</code> array. Use a filter to pick a machine by its <code>object</code>, the resource it&#39;s for, then its <code>states</code>, <code>actions</code>, <code>emits</code> or <code>on</code>. A machine can also have its own <code>guards</code>, named conditions its actions use; procedures, and guards every machine shares, are top-level lists. See the <a href="../concepts/behavioral-contract-dsl.html">behavioral contract DSL</a> for what each holds.</p>
-<p>A target must exist, so to add a list a machine or action doesn&#39;t have yet, such as an action&#39;s first guard, target the machine or action and <code>update</code> it with the list. <code>update</code> adds to the list when it&#39;s there already.</p>
-<p><strong>Add a guard to an action:</strong></p>
-<pre><code class="language-yaml">- target: $.machines[?(@.object == &#39;Ticket&#39;)]
-  description: Name the check the guard uses
-  update:
-    guards:
-      - id: ticketIsAssigned
-        description: the ticket is assigned to someone
-        condition: has(object.assigneeId)
-- target: $.machines[?(@.object == &#39;Ticket&#39;)].actions[?(@.id == &#39;resolve&#39;)]
-  description: Only an agent resolves an assigned ticket
-  update:
-    guards:
-      - actors: [agent]
-        conditions: [ticketIsAssigned]
-</code></pre>
-<p>A guard lets a caller with one of its <code>actors</code> roles act when each of its <code>conditions</code> holds. <code>agent</code> isn&#39;t one of the framework&#39;s roles: add it (<a href="#adding-roles">Adding Roles</a>), or validation reports it (<code>invalid-actor-role</code>).</p>
-<p><strong>Add a state, an action and its event:</strong></p>
-<pre><code class="language-yaml">- target: $.machines[?(@.object == &#39;Ticket&#39;)].states
-  description: Add an escalated state
-  update:
-    - id: escalated
-- target: $.machines[?(@.object == &#39;Ticket&#39;)]
-  description: Agents can escalate an open ticket, and say when they do
-  update:
-    actions:
-      - id: escalate
-        description: Escalate the ticket.
-        guards:
-          - actors: [agent]
-        transition: {from: open, to: escalated}
-        steps:
-          - emit: escalated
-    emits:
-      - id: escalated
-        description: The ticket was escalated.
-</code></pre>
-<p>The machine is the target because <code>actions</code> and <code>emits</code> may not be there yet, as in a machine <code>blueprint-scaffold</code> wrote; <code>update</code> adds to each list when it is.</p>
-<p>An <code>emit:</code> step names one of the machine&#39;s <code>emits:</code> by its short id; the build expands it to <code>tickets.ticket.escalated</code>. The build adds the request too: <code>POST /tickets/{ticketId}/escalate</code>. The action&#39;s <code>agent</code> role needs <a href="#adding-roles">Adding Roles</a> too.</p>
-<p><strong>Add an event subscription</strong>, here one that gives each new ticket a priority:</p>
-<pre><code class="language-yaml">- target: $.machines[?(@.object == &#39;Ticket&#39;)]
-  description: Give new tickets a priority
-  update:
-    on:
-      - type: tickets.ticket.created
-        steps:
-          - set: {field: priority, value: normal}
-</code></pre>
-<p><strong>Replace a procedure&#39;s steps</strong>, for a procedure the file declares:</p>
-<pre><code class="language-yaml">- target: $.procedures[?(@.id == &#39;assignToQueue&#39;)].steps
-  description: Route by team
-  replace:
-    - set: {field: queueId, value: $teamQueue.id}
-</code></pre>
-<h2 id="target-path-syntax">Target Path Syntax</h2>
-<p>Targets use JSONPath. Where a schema is in its file decides how its path starts:</p>
-<ul>
-<li><strong>Schemas in an OpenAPI document</strong>, such as <code>tickets-openapi.yaml</code>, are under <code>components/schemas</code>, so the target starts with <code>$.components.schemas.</code></li>
-<li><strong>Schemas in a file of shared schemas</strong>, such as the framework&#39;s <code>defs/enums.yaml</code>, are where that file puts them, here under <code>$defs</code>, so the target starts with <code>$.$defs.</code></li>
-</ul>
-<h3 id="the-whole-document">The Whole Document</h3>
-<p><code>$</code> targets the whole document, as the OpenAPI Overlay specification defines it. An <code>update</code> on it merges its keys in, which is how an overlay adds a new top-level key, such as a second sign-in scheme:</p>
-<pre><code class="language-yaml">extends: https://contracts.codeforamerica.org/core/components/security-schemes.yaml
-actions:
-  - target: &quot;$&quot;
-    description: Callers sign in with OpenID Connect
-    update:
-      bearerAuth:
-        type: openIdConnect
-        openIdConnectUrl: https://login.example.org/.well-known/openid-configuration
-</code></pre>
-<h2 id="relationship-configuration">Relationship Configuration</h2>
-<p>Add <code>x-relationship</code> to a field, or change its <code>style</code>, with an overlay like any other. What each style writes, and where, is in <a href="../conventions/extensions.html#how-the-build-writes-a-relationship">How the build writes a relationship</a>.</p>
-<h2 id="working-with-shared-types">Working with Shared Types</h2>
-<p>A shared schema, such as the framework&#39;s <code>Name</code> in <code>defs/identity.yaml</code>, is referred to with <code>$ref</code> by many schemas.</p>
-<p>Change the shared type itself with an overlay, and the change reaches every schema that refers to it.</p>
-<pre><code class="language-yaml"># Add a field to Name, everywhere it&#39;s used
-extends: https://contracts.codeforamerica.org/core/defs/identity.yaml
+<h3 id="change-a-relationship">Change a relationship</h3>
+<p>Add <code>x-relationship</code> to a field, or change its <code>style</code>, with an overlay like
+any other. What each style writes, and where, is in
+<a href="../conventions/extensions.html#how-the-build-writes-a-relationship">How the build writes a relationship</a>.</p>
+<h3 id="change-a-shared-type">Change a shared type</h3>
+<p>A shared schema, such as the framework&#39;s <code>Name</code> in <code>defs/identity.yaml</code>, is
+used through <code>$ref</code> by many schemas, so a change to it reaches all of them:</p>
+<pre><code class="language-yaml">extends: https://contracts.codeforamerica.org/core/defs/identity.yaml
 actions:
   - target: $.$defs.Name.properties
     description: Add the name a person goes by
@@ -458,9 +416,13 @@ actions:
         type: string
         description: The name the person goes by.
 </code></pre>
-<p>To stop using a shared type in one place, swap the <code>$ref</code> for a schema of your own with <code>replace</code> (<a href="#replace-a-value">Replace a Value</a>); <code>update</code> would merge into the object and keep the <code>$ref</code>.</p>
-<h2 id="adding-roles">Adding Roles</h2>
-<p>The roles a set has are the values of <code>RoleType</code>, in the framework&#39;s <code>defs/enums.yaml</code>. Add your own with an overlay, so guards can name them:</p>
+<p>To stop using a shared type in one place, swap its <code>$ref</code> for a schema of
+your own with <code>replace</code>; <code>update</code> would merge into the object and keep the
+<code>$ref</code>.</p>
+<h3 id="add-a-role">Add a role</h3>
+<p>The roles a set has are the values of <code>RoleType</code> in the framework&#39;s
+<code>defs/enums.yaml</code>. Add your own so guards can name them
+(<a href="../conventions/security.html#roles">Roles</a>):</p>
 <pre><code class="language-yaml">overlay: 1.0.0
 info:
   title: Ticket roles
@@ -471,9 +433,104 @@ actions:
     description: Agents work tickets
     update: [agent]
 </code></pre>
-<p>See <a href="../conventions/security.html#roles">Roles</a> in the security conventions.</p>
+<h2 id="write-a-target">Write a target</h2>
+<p>Targets are a subset of JSONPath. Where a schema is in its file decides how
+its path starts: in an OpenAPI document such as <code>tickets-openapi.yaml</code>, under
+<code>$.components.schemas.</code>; in a file of shared schemas such as the framework&#39;s
+<code>defs/enums.yaml</code>, where that file puts them, here <code>$.$defs.</code>.</p>
+<pre><code>$                                                    # the whole document: update merges its keys in
+$.slaTypes[?(@.id == &#39;first_response&#39;)].duration     # a filter: the item whose id is first_response
+[?(@.order == 1)]  [?(@.enabled == true)]            # filters match strings, numbers and booleans
+$.machines[0]  $.steps[-1]                           # a position, counting from the end when negative;
+                                                     # prefer a filter when items have ids, since positions change
+$.rulesets.shippingQuote.outputs[&#39;quote.shipping&#39;]   # a quoted name, for a key with a dot or brackets in it:
+$.rulesets.shippingQuote.outputs[&#39;parcels[].billableKg&#39;]   # a grouped fact, or a fact on each item of a list
+</code></pre>
+<p>Anything else, such as a wildcard (<code>[*]</code>), a slice (<code>[0:2]</code>) or a descendant
+selector (<code>..</code>), is an error naming the target, so an overlay never silently
+matches nothing.</p>
+<p>One overlay can change several of a domain&#39;s files. Each action applies to
+the file that has its path:</p>
+<pre><code class="language-yaml">x-domain: tickets   # needed when another domain&#39;s files have the same path
+actions:
+  - target: $.components.schemas.TicketWritable.properties.priority.enum   # the OpenAPI document
+    description: Use our priorities
+    replace: [normal, urgent]
+  - target: $.slaTypes[?(@.id == &#39;first_response&#39;)].duration.amount      # the SLA types file
+    description: Answer within two hours
+    update: 2
+  - target: $.metrics[?(@.id == &#39;reopen_rate&#39;)]                           # the metrics file
+    description: We don&#39;t track reopened tickets
+    remove: true
+</code></pre>
+<p><code>$</code> adds a new top-level key, such as a second sign-in scheme:</p>
+<pre><code class="language-yaml">extends: https://contracts.codeforamerica.org/core/components/security-schemes.yaml
+actions:
+  - target: &quot;$&quot;
+    description: Callers sign in with OpenID Connect
+    update:
+      bearerAuth:
+        type: openIdConnect
+        openIdConnectUrl: https://login.example.org/.well-known/openid-configuration
+</code></pre>
+<h3 id="state-machine-targets">State machine targets</h3>
+<p>A state machine file has a top-level <code>machines</code> list; pick a machine by its
+<code>object</code>, the resource it&#39;s for. A machine has <code>states</code>, <code>actions</code>, <code>emits</code>,
+<code>on</code> and its own <code>guards</code> (named conditions its actions use); procedures and
+guards every machine shares are top-level lists. See the
+<a href="../concepts/behavioral-contract-dsl.html">behavioral contract DSL</a> for what
+each holds. A target must exist, so to add a list a machine or action doesn&#39;t
+have yet, target the machine or action and <code>update</code> it with the list;
+<code>update</code> adds to the list when it&#39;s there already.</p>
+<pre><code class="language-yaml">x-domain: tickets
+actions:
+  - target: $.machines[?(@.object == &#39;Ticket&#39;)].states
+    description: Add an escalated state
+    update:
+      - id: escalated
+
+  # The machine is the target, since actions and emits may not be there yet,
+  # as in a machine blueprint-scaffold wrote
+  - target: $.machines[?(@.object == &#39;Ticket&#39;)]
+    description: Agents can escalate an open ticket, and say when they do
+    update:
+      actions:
+        - id: escalate               # the build adds POST /tickets/{ticketId}/escalate
+          description: Escalate the ticket.
+          guards:
+            - actors: [agent]        # a role; agent needs Add a role, or validation reports invalid-actor-role
+          transition: {from: open, to: escalated}
+          steps:
+            - emit: escalated        # a short id from emits; the build expands it to tickets.ticket.escalated
+      emits:
+        - id: escalated
+          description: The ticket was escalated.
+      guards:                        # a named condition the machine&#39;s actions can use
+        - id: ticketIsAssigned
+          description: the ticket is assigned to someone
+          condition: has(object.assigneeId)
+      on:                            # an event subscription: give each new ticket a priority
+        - type: tickets.ticket.created
+          steps:
+            - set: {field: priority, value: normal}
+
+  - target: $.machines[?(@.object == &#39;Ticket&#39;)].actions[?(@.id == &#39;resolve&#39;)]
+    description: Only an agent resolves an assigned ticket
+    update:
+      guards:
+        - actors: [agent]                  # a caller with one of these roles may act
+          conditions: [ticketIsAssigned]   # when each of these holds
+
+  - target: $.procedures[?(@.id == &#39;assignToQueue&#39;)].steps   # a procedure the file declares
+    description: Route by team
+    replace:
+      - set: {field: queueId, value: $teamQueue.id}
+</code></pre>
 <h2 id="changing-a-packages-blueprintyaml">Changing a package&#39;s blueprint.yaml</h2>
-<p>A set&#39;s overlay can change how a package it uses is configured, such as replacing one of the package&#39;s generators with the set&#39;s own. Name the package&#39;s <code>blueprint.yaml</code> with <code>extends</code>, by its path in the set:</p>
+<p>A set&#39;s overlay can change how a package it uses is configured, such as
+replacing one of the package&#39;s generators with the set&#39;s own.</p>
+<ol>
+<li><p>Name the package&#39;s <code>blueprint.yaml</code> with <code>extends</code>, by its path in the set:</p>
 <pre><code class="language-yaml">overlay: 1.0.0
 info:
   title: Use our own tool generator
@@ -483,87 +540,78 @@ actions:
   - target: $.generators[?(@.phase == &#39;build:validate&#39;)]
     remove: true
 </code></pre>
-<p>Then list the set&#39;s own generator under <code>generators</code> in its <code>blueprint.yaml</code>. The build applies these overlays as it loads the set, before any generator runs, so every generator and validator reads each package as the set has it. Only the set&#39;s own overlays can do this: a package&#39;s overlay, or an overlay a generator returns, that extends a <code>blueprint.yaml</code> stops the build, since generators would already have read it.</p>
+</li>
+<li><p>List the set&#39;s own generator under <code>generators</code> in its <code>blueprint.yaml</code>
+(<a href="contract-sets.html#settings">Settings</a>).</p>
+</li>
+<li><p>Build your project.</p>
+</li>
+</ol>
+<p>The build applies these overlays as it loads the set, before any generator
+runs, so every generator and validator reads each package as the set has it.
+Only the set&#39;s own overlays can do this: a package&#39;s overlay, or one a
+generator returns, that extends a <code>blueprint.yaml</code> stops the build, since
+generators would already have read it.</p>
 <h2 id="environment-overlays">Environment Overlays</h2>
-<p>An environment&#39;s overlay, in the same format, is applied at release rather than at build, changes only how that environment&#39;s callers sign in, and is kept apart from the set&#39;s overlays; see <a href="releasing.html#4-change-how-callers-sign-in">Releasing to an Environment</a>, and <a href="../concepts/build-and-release.html#7-release">Release</a> for it and for writing a value that differs by environment as a <code>${NAME}</code> placeholder.</p>
-<h2 id="best-practices">Best Practices</h2>
-<h3 id="use-descriptive-actions">Use Descriptive Actions</h3>
-<p>Give each action a <code>description</code>, which the build&#39;s messages name it by:</p>
-<pre><code class="language-yaml">- target: $.components.schemas.TicketWritable.properties.priority.enum
-  description: We use two priorities  # Good
-  replace: [...]
+<p>An environment&#39;s overlay, in the same format, is applied at release rather
+than at build, changes only how that environment&#39;s callers sign in, and is
+kept apart from the set&#39;s overlays; see
+<a href="releasing.html#4-change-how-callers-sign-in">Releasing to an Environment</a>. For
+a value that differs by environment, write a <code>${NAME}</code> placeholder
+(<a href="../concepts/build-and-release.html#7-release">Release</a>).</p>
+<h2 id="cross-artifact-impact-of-field-renames">Cross-Artifact Impact of Field Renames</h2>
+<p>An overlay that renames a field or changes enum values can break other
+contracts that name them, such as a guard that reads a field that&#39;s gone, or
+an annotation whose path no longer matches its schema. The build validates
+after applying overlays and reports these
+(<a href="../concepts/validation.html#other-contracts">Validation</a>). Where to look:</p>
+<pre><code>*-state-machine.yaml   CEL if: and condition: expressions, set: {field:} steps, context binding from: paths
+*-compositions.yaml    bind: field names and fields: lists
+*-annotations.yaml     dot-notation field paths, such as ticket.labels[]
+*-sla-types.yaml       field names in CEL conditions (pauseWhen and the rest), read as object.FIELD
+*-metrics.yaml         field names in CEL filter expressions, read as item.FIELD
 </code></pre>
-<h3 id="keep-overlays-focused">Keep Overlays Focused</h3>
-<p>Each action should do one thing. Don&#39;t combine unrelated changes:</p>
-<pre><code class="language-yaml"># Good: separate actions
-- target: $.components.schemas.TicketWritable.properties.priority.enum
-  description: Use our priorities
-  replace: [...]
-
-- target: $.components.schemas.TicketWritable.properties
-  description: Add the building field
-  update:
-    building: {...}
-
-# Avoid: combining unrelated changes in one action
-</code></pre>
-<h3 id="cross-artifact-impact-of-field-renames">Cross-Artifact Impact of Field Renames</h3>
-<p>An overlay that renames a field or changes enum values can break other contracts that name them: a guard that reads a field that&#39;s no longer there, or an annotation whose path no longer matches its schema.</p>
-<p>For <code>status</code> fields and other enums whose values come from a state machine, use <a href="../conventions/extensions.html#x-enum-source"><code>x-enum-source</code></a> instead of listing an <code>enum:</code>. The build fills in the state ids, so a renamed state reaches the OpenAPI document without an overlay of its own.</p>
-<p>When renaming a field, check for references in:</p>
-<ul>
-<li><code>*-state-machine.yaml</code>: CEL <code>if:</code> and <code>condition:</code> expressions, <code>set: {field:}</code> steps, context binding <code>from:</code> paths</li>
-<li><code>*-compositions.yaml</code>: <code>bind:</code> field names and <code>fields:</code> lists</li>
-<li><code>*-annotations.yaml</code>: dot-notation field paths (such as <code>ticket.labels[]</code>)</li>
-<li><code>*-sla-types.yaml</code>: field names in CEL conditions (<code>pauseWhen</code> and the rest), read as <code>object.FIELD</code></li>
-<li><code>*-metrics.yaml</code>: field names in CEL <code>filter</code> expressions, read as <code>item.FIELD</code></li>
-</ul>
-<p>Validation runs after overlays are applied, as part of the build, and reports these. See <a href="../concepts/validation.html#other-contracts">Validation</a> for every check.</p>
-<h3 id="test-after-changes">Test After Changes</h3>
-<p>Build after changing an overlay, which applies it and validates the result:</p>
-<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build
-</code></pre>
-<h3 id="say-why">Say Why</h3>
-<p>Add comments in the overlay saying why a change is needed:</p>
-<pre><code class="language-yaml">actions:
-  # Our support team works two priorities, agreed with operations
-  - target: $.components.schemas.TicketWritable.properties.priority.enum
-    description: Our priorities
-    replace:
-      - normal
-      - urgent      # answered the same day
-</code></pre>
+<p>For <code>status</code> fields and other enums whose values come from a state machine,
+use <a href="../conventions/extensions.html#x-enum-source"><code>x-enum-source</code></a> instead of
+an <code>enum</code>: the build fills in the state ids, so a renamed state reaches the
+OpenAPI document without an overlay of its own.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <h3 id="target-not-found-or-in-several-files">Target Not Found or in Several Files</h3>
-<p>The build stops with an error like this:</p>
 <pre><code>An overlay can&#39;t be applied:
   - Target $.components.schemas.TicketWritable.properties.building does not exist in any file of tickets (action: &quot;Remove building&quot;)
   - Target $.info.description exists in 6 files (scenarios/tickets.arazzo.yaml, tickets-openapi.yaml, packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml, ...). Name the domain the overlay changes with x-domain, or the one file with extends (action: &quot;Describe the API&quot;)
 </code></pre>
-<p><strong>Cause:</strong> No document has the target path, or more than one does and the overlay doesn&#39;t say which it means.</p>
-<p><strong>Fix:</strong> For a path that doesn&#39;t exist, check the document&#39;s structure and correct the path. For a path in several files, name the domain with <code>x-domain</code> at the overlay&#39;s top level (<a href="#naming-what-an-overlay-changes">Naming what an overlay changes</a>). When the path is in more than one file of the domain too, as <code>$.info.description</code> is in both <code>tickets-openapi.yaml</code> and the domain&#39;s scenario, name the one file with <code>extends</code> instead.</p>
+<p>No document has the path, or several do and the overlay doesn&#39;t say which.
+Correct a path that doesn&#39;t exist. For one in several files, name the domain
+with <code>x-domain</code>; when it&#39;s in more than one file of the domain, as
+<code>$.info.description</code> is in both <code>tickets-openapi.yaml</code> and the domain&#39;s
+scenario, name the file with <code>extends</code>
+(<a href="#naming-what-an-overlay-changes">Naming what an overlay changes</a>).</p>
 <h3 id="an-example-no-longer-matches">An Example No Longer Matches</h3>
-<p>The build stops with an error like this:</p>
 <pre><code>The overlays leave examples that don&#39;t match their schemas. Change each example with an overlay too, so it uses values the set accepts:
   - TicketExample1 in tickets-openapi.yaml no longer matches its schema as the overlays change it: /priority: must be one of normal, urgent (changed by: We use two priorities)
 </code></pre>
-<p><strong>Cause:</strong> An overlay changed a schema, here replacing the priorities with the ones the set uses, and an example in the same document still has a value the schema no longer accepts. Examples are documentation: the API reference shows them, and Try it sends a request example, so one the set doesn&#39;t accept is wrong for it.</p>
-<p><strong>Fix:</strong> Change the example in the same overlay:</p>
-<pre><code class="language-yaml">  - target: $.components.examples.TicketExample1.value.priority
-    description: Use one of our priorities
-    update: urgent
+<p>An overlay changed a schema and an example in the same document still has a
+value it no longer accepts. Examples are documentation: the API reference
+shows them and Try it sends a request example, so fix the example in the same
+overlay:</p>
+<pre><code class="language-yaml">- target: $.components.examples.TicketExample1.value.priority
+  description: Use one of our priorities
+  update: urgent
 </code></pre>
 <h3 id="overlay-not-applied">Overlay Not Applied</h3>
-<p>If your changes don&#39;t appear in the build:</p>
-<ol>
-<li>Build again: <code>npx blueprint-build --spec=./blueprint.yaml --overlay=./overlays --out=./build</code></li>
-<li>Check that the file starts with <code>overlay: 1.0.0</code> and is in the folder <code>--overlay</code> names.</li>
-</ol>
+<p>Check that the file starts with <code>overlay: 1.0.0</code> and is in the folder
+<code>--overlay</code> names, then build again.</p>
 <h3 id="validation-errors-after-overlay">Validation Errors After Overlay</h3>
-<p>The build validates the set after applying overlays. Each finding names its rule, the file and the path within it, such as an enum value a guard uses that an overlay removed. Fix the overlay, or change the other contract with an overlay too.</p>
-<h2 id="reference">Reference</h2>
+<p>Each finding names its rule, the file and the path within it, such as an enum
+value a guard uses that an overlay removed. Fix the overlay, or change the
+other contract with an overlay too.</p>
+<h2 id="references">References</h2>
 <ul>
-<li><a href="https://github.com/OAI/Overlay-Specification">OpenAPI Overlay Specification</a></li>
+<li><a href="https://github.com/OAI/Overlay-Specification">OpenAPI Overlay Specification 1.0.0</a>:
+the file format, <code>extends</code>, <code>update</code> and <code>remove</code></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9535">JSONPath, RFC 9535</a>: the syntax
+of <code>target</code>, of which overlays support a subset</li>
 </ul>
 </div>
     </main>

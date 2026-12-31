@@ -294,7 +294,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "500":
           $ref: ../../packages/@codeforamerica/blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
@@ -350,7 +355,7 @@ components:
         links:
           type: object
           readOnly: true
-          description: Related resource links.
+          description: Links to the records this one refers to.
           properties:
             application:
               type: string
@@ -411,7 +416,7 @@ components:
         links:
           type: object
           readOnly: true
-          description: Related resource links.
+          description: Links to the records this one refers to.
           properties:
             application:
               type: string
@@ -508,7 +513,7 @@ components:
         links:
           type: object
           readOnly: true
-          description: Related resource links.
+          description: Links to the records this one refers to.
           properties:
             determination:
               type: string

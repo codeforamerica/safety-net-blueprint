@@ -172,7 +172,7 @@ components:
   messages:
     TranscriptionSessionCreated:
       name: transcription.session.created
-      summary: A Session was created. Carries the record as created.
+      summary: Session created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:

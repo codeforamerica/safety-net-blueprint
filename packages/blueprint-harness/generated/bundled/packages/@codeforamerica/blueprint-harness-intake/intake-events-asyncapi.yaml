@@ -10,7 +10,7 @@ channels:
     messages:
       IntakeApplicationCreated:
         name: intake.application.created
-        summary: A Application was created. Carries the record as created.
+        summary: Application created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -228,7 +228,7 @@ channels:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 proofOfIncomeDocument:
                                   type: string
@@ -855,7 +855,7 @@ channels:
                                     links:
                                       type: object
                                       readOnly: true
-                                      description: Related resource links.
+                                      description: Links to the records this one refers to.
                                       properties:
                                         latestVersion:
                                           type: string
@@ -930,7 +930,7 @@ channels:
     messages:
       IntakeApplicationUpdated:
         name: intake.application.updated
-        summary: A Application was changed. Carries each changed field, before and after.
+        summary: Application changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -1083,7 +1083,7 @@ channels:
     messages:
       IntakeApplicationDeleted:
         name: intake.application.deleted
-        summary: A Application was deleted. The subject is the record's id.
+        summary: Application deleted. The subject is its id.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -1206,7 +1206,7 @@ channels:
     messages:
       IntakeIncomeVerificationCreated:
         name: intake.income_verification.created
-        summary: A IncomeVerification was created. Carries the record as created.
+        summary: Income verification created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -1368,7 +1368,7 @@ channels:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 application:
                                   type: string
@@ -1399,7 +1399,7 @@ channels:
     messages:
       IntakeApplicationIncomeCreated:
         name: intake.application_income.created
-        summary: A ApplicationIncome was created. Carries the record as created.
+        summary: Application income created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -1537,7 +1537,7 @@ channels:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 member:
                                   type: string
@@ -1576,7 +1576,7 @@ channels:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 application:
                                   type: string
@@ -1608,7 +1608,7 @@ channels:
     messages:
       IntakeApplicationIncomeUpdated:
         name: intake.application_income.updated
-        summary: A ApplicationIncome was changed. Carries each changed field, before and after.
+        summary: Application income changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -1761,7 +1761,7 @@ channels:
     messages:
       IntakeInterviewCreated:
         name: intake.interview.created
-        summary: A Interview was created. Carries the record as created.
+        summary: Interview created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -1918,7 +1918,7 @@ channels:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 application:
                                   type: string
@@ -1947,7 +1947,7 @@ channels:
     messages:
       IntakeApplicationMemberCreated:
         name: intake.application_member.created
-        summary: A ApplicationMember was created. Carries the record as created.
+        summary: Application member created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -2354,7 +2354,7 @@ channels:
     messages:
       IntakeApplicationMemberUpdated:
         name: intake.application_member.updated
-        summary: A ApplicationMember was changed. Carries each changed field, before and after.
+        summary: Application member changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -2507,7 +2507,7 @@ channels:
     messages:
       IntakeApplicationMemberDeleted:
         name: intake.application_member.deleted
-        summary: A ApplicationMember was deleted. The subject is the record's id.
+        summary: Application member deleted. The subject is its id.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -3466,7 +3466,7 @@ operations:
       messages:
         IntakeApplicationCreated:
           name: intake.application.created
-          summary: A Application was created. Carries the record as created.
+          summary: Application created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -3684,7 +3684,7 @@ operations:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   proofOfIncomeDocument:
                                     type: string
@@ -4311,7 +4311,7 @@ operations:
                                       links:
                                         type: object
                                         readOnly: true
-                                        description: Related resource links.
+                                        description: Links to the records this one refers to.
                                         properties:
                                           latestVersion:
                                             type: string
@@ -4383,7 +4383,7 @@ operations:
                   updatedAt: "2026-02-01T09:15:00Z"
     messages:
       - name: intake.application.created
-        summary: A Application was created. Carries the record as created.
+        summary: Application created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -4601,7 +4601,7 @@ operations:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 proofOfIncomeDocument:
                                   type: string
@@ -5228,7 +5228,7 @@ operations:
                                     links:
                                       type: object
                                       readOnly: true
-                                      description: Related resource links.
+                                      description: Links to the records this one refers to.
                                       properties:
                                         latestVersion:
                                           type: string
@@ -5305,7 +5305,7 @@ operations:
       messages:
         IntakeApplicationUpdated:
           name: intake.application.updated
-          summary: A Application was changed. Carries each changed field, before and after.
+          summary: Application changed. Carries each changed field, before and after.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -5455,7 +5455,7 @@ operations:
                       after: phone
     messages:
       - name: intake.application.updated
-        summary: A Application was changed. Carries each changed field, before and after.
+        summary: Application changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -5610,7 +5610,7 @@ operations:
       messages:
         IntakeApplicationDeleted:
           name: intake.application.deleted
-          summary: A Application was deleted. The subject is the record's id.
+          summary: Application deleted. The subject is its id.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -5730,7 +5730,7 @@ operations:
                 data: {}
     messages:
       - name: intake.application.deleted
-        summary: A Application was deleted. The subject is the record's id.
+        summary: Application deleted. The subject is its id.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -5855,7 +5855,7 @@ operations:
       messages:
         IntakeIncomeVerificationCreated:
           name: intake.income_verification.created
-          summary: A IncomeVerification was created. Carries the record as created.
+          summary: Income verification created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -6017,7 +6017,7 @@ operations:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   application:
                                     type: string
@@ -6045,7 +6045,7 @@ operations:
                   updatedAt: "2026-10-02T09:00:00Z"
     messages:
       - name: intake.income_verification.created
-        summary: A IncomeVerification was created. Carries the record as created.
+        summary: Income verification created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -6207,7 +6207,7 @@ operations:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 application:
                                   type: string
@@ -6240,7 +6240,7 @@ operations:
       messages:
         IntakeApplicationIncomeCreated:
           name: intake.application_income.created
-          summary: A ApplicationIncome was created. Carries the record as created.
+          summary: Application income created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -6378,7 +6378,7 @@ operations:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   member:
                                     type: string
@@ -6417,7 +6417,7 @@ operations:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   application:
                                     type: string
@@ -6446,7 +6446,7 @@ operations:
                   updatedAt: "2026-02-01T09:00:00Z"
     messages:
       - name: intake.application_income.created
-        summary: A ApplicationIncome was created. Carries the record as created.
+        summary: Application income created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -6584,7 +6584,7 @@ operations:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 member:
                                   type: string
@@ -6623,7 +6623,7 @@ operations:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 application:
                                   type: string
@@ -6657,7 +6657,7 @@ operations:
       messages:
         IntakeApplicationIncomeUpdated:
           name: intake.application_income.updated
-          summary: A ApplicationIncome was changed. Carries each changed field, before and after.
+          summary: Application income changed. Carries each changed field, before and after.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -6807,7 +6807,7 @@ operations:
                       after: self_employment
     messages:
       - name: intake.application_income.updated
-        summary: A ApplicationIncome was changed. Carries each changed field, before and after.
+        summary: Application income changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -6962,7 +6962,7 @@ operations:
       messages:
         IntakeInterviewCreated:
           name: intake.interview.created
-          summary: A Interview was created. Carries the record as created.
+          summary: Interview created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -7119,7 +7119,7 @@ operations:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   application:
                                     type: string
@@ -7145,7 +7145,7 @@ operations:
                   updatedAt: "2026-10-01T09:00:00Z"
     messages:
       - name: intake.interview.created
-        summary: A Interview was created. Carries the record as created.
+        summary: Interview created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -7302,7 +7302,7 @@ operations:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 application:
                                   type: string
@@ -7333,7 +7333,7 @@ operations:
       messages:
         IntakeApplicationMemberCreated:
           name: intake.application_member.created
-          summary: A ApplicationMember was created. Carries the record as created.
+          summary: Application member created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -7737,7 +7737,7 @@ operations:
                   updatedAt: "2026-02-01T09:00:00Z"
     messages:
       - name: intake.application_member.created
-        summary: A ApplicationMember was created. Carries the record as created.
+        summary: Application member created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -8146,7 +8146,7 @@ operations:
       messages:
         IntakeApplicationMemberUpdated:
           name: intake.application_member.updated
-          summary: A ApplicationMember was changed. Carries each changed field, before and after.
+          summary: Application member changed. Carries each changed field, before and after.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -8296,7 +8296,7 @@ operations:
                       after: spouse
     messages:
       - name: intake.application_member.updated
-        summary: A ApplicationMember was changed. Carries each changed field, before and after.
+        summary: Application member changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -8451,7 +8451,7 @@ operations:
       messages:
         IntakeApplicationMemberDeleted:
           name: intake.application_member.deleted
-          summary: A ApplicationMember was deleted. The subject is the record's id.
+          summary: Application member deleted. The subject is its id.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -8571,7 +8571,7 @@ operations:
                 data: {}
     messages:
       - name: intake.application_member.deleted
-        summary: A ApplicationMember was deleted. The subject is the record's id.
+        summary: Application member deleted. The subject is its id.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -10355,7 +10355,7 @@ operations:
       messages:
         IntakeApplicationIncomeCreated:
           name: intake.application_income.created
-          summary: A ApplicationIncome was created. Carries the record as created.
+          summary: Application income created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -10493,7 +10493,7 @@ operations:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   member:
                                     type: string
@@ -10532,7 +10532,7 @@ operations:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   application:
                                     type: string
@@ -10561,7 +10561,7 @@ operations:
                   updatedAt: "2026-02-01T09:00:00Z"
     messages:
       - name: intake.application_income.created
-        summary: A ApplicationIncome was created. Carries the record as created.
+        summary: Application income created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -10699,7 +10699,7 @@ operations:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 member:
                                   type: string
@@ -10738,7 +10738,7 @@ operations:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 application:
                                   type: string
@@ -10772,7 +10772,7 @@ operations:
       messages:
         IntakeApplicationIncomeUpdated:
           name: intake.application_income.updated
-          summary: A ApplicationIncome was changed. Carries each changed field, before and after.
+          summary: Application income changed. Carries each changed field, before and after.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -10922,7 +10922,7 @@ operations:
                       after: self_employment
     messages:
       - name: intake.application_income.updated
-        summary: A ApplicationIncome was changed. Carries each changed field, before and after.
+        summary: Application income changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -11074,7 +11074,7 @@ components:
   messages:
     IntakeApplicationCreated:
       name: intake.application.created
-      summary: A Application was created. Carries the record as created.
+      summary: Application created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -11292,7 +11292,7 @@ components:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               proofOfIncomeDocument:
                                 type: string
@@ -11919,7 +11919,7 @@ components:
                                   links:
                                     type: object
                                     readOnly: true
-                                    description: Related resource links.
+                                    description: Links to the records this one refers to.
                                     properties:
                                       latestVersion:
                                         type: string
@@ -11991,7 +11991,7 @@ components:
               updatedAt: "2026-02-01T09:15:00Z"
     IntakeApplicationUpdated:
       name: intake.application.updated
-      summary: A Application was changed. Carries each changed field, before and after.
+      summary: Application changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -12141,7 +12141,7 @@ components:
                   after: phone
     IntakeApplicationDeleted:
       name: intake.application.deleted
-      summary: A Application was deleted. The subject is the record's id.
+      summary: Application deleted. The subject is its id.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -12261,7 +12261,7 @@ components:
             data: {}
     IntakeIncomeVerificationCreated:
       name: intake.income_verification.created
-      summary: A IncomeVerification was created. Carries the record as created.
+      summary: Income verification created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -12423,7 +12423,7 @@ components:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               application:
                                 type: string
@@ -12451,7 +12451,7 @@ components:
               updatedAt: "2026-10-02T09:00:00Z"
     IntakeApplicationIncomeCreated:
       name: intake.application_income.created
-      summary: A ApplicationIncome was created. Carries the record as created.
+      summary: Application income created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -12589,7 +12589,7 @@ components:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               member:
                                 type: string
@@ -12628,7 +12628,7 @@ components:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               application:
                                 type: string
@@ -12657,7 +12657,7 @@ components:
               updatedAt: "2026-02-01T09:00:00Z"
     IntakeApplicationIncomeUpdated:
       name: intake.application_income.updated
-      summary: A ApplicationIncome was changed. Carries each changed field, before and after.
+      summary: Application income changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -12807,7 +12807,7 @@ components:
                   after: self_employment
     IntakeInterviewCreated:
       name: intake.interview.created
-      summary: A Interview was created. Carries the record as created.
+      summary: Interview created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -12964,7 +12964,7 @@ components:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               application:
                                 type: string
@@ -12990,7 +12990,7 @@ components:
               updatedAt: "2026-10-01T09:00:00Z"
     IntakeApplicationMemberCreated:
       name: intake.application_member.created
-      summary: A ApplicationMember was created. Carries the record as created.
+      summary: Application member created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -13394,7 +13394,7 @@ components:
               updatedAt: "2026-02-01T09:00:00Z"
     IntakeApplicationMemberUpdated:
       name: intake.application_member.updated
-      summary: A ApplicationMember was changed. Carries each changed field, before and after.
+      summary: Application member changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -13544,7 +13544,7 @@ components:
                   after: spouse
     IntakeApplicationMemberDeleted:
       name: intake.application_member.deleted
-      summary: A ApplicationMember was deleted. The subject is the record's id.
+      summary: Application member deleted. The subject is its id.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -14690,7 +14690,7 @@ components:
                       links:
                         type: object
                         readOnly: true
-                        description: Related resource links.
+                        description: Links to the records this one refers to.
                         properties:
                           proofOfIncomeDocument:
                             type: string
@@ -15317,7 +15317,7 @@ components:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   latestVersion:
                                     type: string
@@ -15759,7 +15759,7 @@ components:
                       links:
                         type: object
                         readOnly: true
-                        description: Related resource links.
+                        description: Links to the records this one refers to.
                         properties:
                           application:
                             type: string
@@ -15900,7 +15900,7 @@ components:
                       links:
                         type: object
                         readOnly: true
-                        description: Related resource links.
+                        description: Links to the records this one refers to.
                         properties:
                           member:
                             type: string
@@ -15939,7 +15939,7 @@ components:
                       links:
                         type: object
                         readOnly: true
-                        description: Related resource links.
+                        description: Links to the records this one refers to.
                         properties:
                           application:
                             type: string
@@ -16228,7 +16228,7 @@ components:
                       links:
                         type: object
                         readOnly: true
-                        description: Related resource links.
+                        description: Links to the records this one refers to.
                         properties:
                           application:
                             type: string

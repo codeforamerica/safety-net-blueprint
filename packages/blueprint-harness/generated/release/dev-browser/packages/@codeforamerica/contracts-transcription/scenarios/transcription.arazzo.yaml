@@ -27,8 +27,8 @@ info:
       name: Supervisor
       description: Another staff member, such as a supervisor, who can pause the transcript without going through the session.
     - id: scheduler
-      name: Scheduler
-      description: The platform's scheduler, which sends an event when a timer is due. In this guide, the page sends its responses.
+      name: Timer service
+      description: The timer service your deployment runs, which sends an event when a timer is due. In this guide, the page sends its responses.
 sourceDescriptions:
   - name: sessions
     url: ../transcription-sessions-openapi.yaml
@@ -1219,7 +1219,7 @@ workflows:
           - condition: $message.payload#/data/transcriptId == $workflows.connectingFails.outputs.transcriptId && $message.payload#/data/kind == 'gap'
   - workflowId: nothingAdded
     summary: When nothing is added for 30 minutes
-    description: A transcript nobody adds anything to closes itself once its profile's time limit passes, so one left open by mistake doesn't stay open forever. The transcript asks the platform's scheduler to check back, and closes if nothing was added when the check comes.
+    description: A transcript nobody adds anything to closes itself once its profile's time limit passes, so one left open by mistake doesn't stay open forever. The transcript asks the timer service to check back, and closes if nothing was added when the check comes.
     x-branch: other
     steps:
       - stepId: start
@@ -1229,7 +1229,7 @@ workflows:
         description: |
           Start a transcript, then add nothing
 
-          - Under `whisper`, a transcript closes after 30 minutes with nothing added. On starting, it asks the platform's scheduler to check back then.
+          - Under `spoken`, a transcript closes after 30 minutes with nothing added. On starting, it asks the timer service to check back then.
           - In a conversation, the session starts the transcript when it starts. This starts it directly, so nothing is added to it.
         operationId: $sourceDescriptions.transcripts.createTranscript
         parameters:
@@ -1268,7 +1268,7 @@ workflows:
         description: |
           Check: has anything been added?
 
-          - When it started, the transcript asked the scheduler for this check, due after its profile's time limit. The previous step sent it back.
+          - When it started, the transcript asked the timer service for this check, due after its profile's time limit. The previous step sent it back.
           - The check says when it was asked for. Nothing was added since, so the transcript closes.
         operationId: $sourceDescriptions.transcriptEvents.transcriptionReceivesTranscriptionTranscriptIdleCheck
         action: receive

@@ -159,6 +159,8 @@
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
@@ -374,7 +376,7 @@ const response = await platform.listRegistryTypes({
   </div>
         <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
-    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">The registries, by domain and then type. Returns a list of <span class="schema-name">RegistryType</span>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">The registries, by domain and then type. Returns a list of <span class="schema-name">RegistryType</span>.</span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>INTERNAL_ERROR</code></dt><dd>Something failed on the server.</dd></dl></div></details></div></div>
   </div></aside>
     </div>
   </details>
@@ -478,7 +480,7 @@ const response = await platform.listRegistryEntries({
   </div>
         <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
-    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Paginated list of entries. Returns a list of <span class="schema-name">RegistryEntry</span>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">Paginated list of entries. Returns a list of <span class="schema-name">RegistryEntry</span>.</span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>NOT_FOUND</code></dt><dd>The record or address doesn't exist.</dd></dl></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>INTERNAL_ERROR</code></dt><dd>Something failed on the server.</dd></dl></div></details></div></div>
   </div></aside>
     </div>
   </details>
@@ -543,7 +545,7 @@ const response = await platform.getRegistryEntry({
   </div>
         <div class="op-section responses-section">
     <h4 class="op-h">Responses</h4>
-    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">The entry. Returns <span class="schema-name">RegistryEntry</span>.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></div><div class="field"><span class="field-head"><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></div></div>
+    <div class="resp-list"><div class="field"><span class="field-head"><span class="resp-status resp-ok">200</span></span><span class="fdesc">The entry. Returns <span class="schema-name">RegistryEntry</span>.</span></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">404</span></span><span class="fdesc">The requested resource was not found.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>NOT_FOUND</code></dt><dd>The record or address doesn't exist.</dd></dl></div></details></div><div class="field"><details><summary class="field-summary"><span class="field-head"><span class="chevron">&#x25B6;</span><span class="resp-status resp-bad">500</span></span><span class="fdesc">An unexpected error occurred on the server.</span></summary><div class="field-more"><dl class="resp-codes"><dt><code>INTERNAL_ERROR</code></dt><dd>Something failed on the server.</dd></dl></div></details></div></div>
   </div></aside>
     </div>
   </details>

@@ -7,44 +7,46 @@ Error:
   properties:
     code:
       type: string
-      description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
+      description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
       oneOf:
         - const: BAD_REQUEST
-          description: (400) The request can't be read, such as a body that isn't valid JSON.
+          description: The request can't be read, such as a body that isn't valid JSON.
         - const: INVALID_SORT_FIELD
-          description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
+          description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
         - const: FIELD_NOT_SORTABLE
-          description: (400) `sort` names a field this list can't be sorted by.
+          description: "`sort` names a field this list can't be sorted by."
         - const: IDEMPOTENCY_KEY_MISSING
-          description: (400) The operation requires an `Idempotency-Key` header and none was sent.
+          description: The operation requires an `Idempotency-Key` header and none was sent.
         - const: UNAUTHORIZED
-          description: (401) The caller isn't signed in.
+          description: The caller isn't signed in.
         - const: FORBIDDEN
-          description: (403) The caller isn't allowed to do this. `message` says who is.
+          description: The caller isn't allowed to do this. `message` says who is.
         - const: NOT_FOUND
-          description: (404) The record or address doesn't exist.
+          description: The record or address doesn't exist.
         - const: METHOD_NOT_ALLOWED
-          description: (405) The address doesn't accept this method, such as a write to a read-only list.
+          description: The address doesn't accept this method, such as a write to a read-only list.
         - const: CONFLICT
-          description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
+          description: The record's current state doesn't allow this. `message` says which rule wasn't met.
         - const: CONFIG_MANAGED
-          description: (409) The record comes from the deployment's configuration and can't be deleted.
+          description: The record comes from the deployment's configuration and can't be deleted.
         - const: GONE
-          description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
+          description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+        - const: UNSUPPORTED_MEDIA_TYPE
+          description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
         - const: VALIDATION_ERROR
-          description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+          description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
         - const: IDEMPOTENCY_KEY_REUSED
-          description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+          description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
         - const: INTERNAL_ERROR
-          description: (500) Something failed on the server.
+          description: Something failed on the server.
         - const: NOT_IMPLEMENTED
-          description: (501) This environment doesn't provide the operation.
+          description: This environment doesn't provide the operation.
         - const: BAD_GATEWAY
-          description: (502) A service this call depends on couldn't be reached or gave an invalid response.
+          description: A service this call depends on couldn't be reached or gave an invalid response.
         - const: SERVICE_UNAVAILABLE
-          description: (503) The server is busy. Try again later.
+          description: The server is busy. Try again later.
         - const: GATEWAY_TIMEOUT
-          description: (504) A service this call depends on didn't respond in time.
+          description: A service this call depends on didn't respond in time.
     message:
       type: string
       description: What went wrong, in words, for a person to read.
@@ -59,361 +61,474 @@ Unauthorized:
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - code
-          - message
-        properties:
-          code:
-            type: string
-            description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
-            oneOf:
-              - const: BAD_REQUEST
-                description: (400) The request can't be read, such as a body that isn't valid JSON.
-              - const: INVALID_SORT_FIELD
-                description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
-              - const: FIELD_NOT_SORTABLE
-                description: (400) `sort` names a field this list can't be sorted by.
-              - const: IDEMPOTENCY_KEY_MISSING
-                description: (400) The operation requires an `Idempotency-Key` header and none was sent.
-              - const: UNAUTHORIZED
-                description: (401) The caller isn't signed in.
-              - const: FORBIDDEN
-                description: (403) The caller isn't allowed to do this. `message` says who is.
-              - const: NOT_FOUND
-                description: (404) The record or address doesn't exist.
-              - const: METHOD_NOT_ALLOWED
-                description: (405) The address doesn't accept this method, such as a write to a read-only list.
-              - const: CONFLICT
-                description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
-              - const: CONFIG_MANAGED
-                description: (409) The record comes from the deployment's configuration and can't be deleted.
-              - const: GONE
-                description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
-              - const: VALIDATION_ERROR
-                description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
-              - const: IDEMPOTENCY_KEY_REUSED
-                description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
-              - const: INTERNAL_ERROR
-                description: (500) Something failed on the server.
-              - const: NOT_IMPLEMENTED
-                description: (501) This environment doesn't provide the operation.
-              - const: BAD_GATEWAY
-                description: (502) A service this call depends on couldn't be reached or gave an invalid response.
-              - const: SERVICE_UNAVAILABLE
-                description: (503) The server is busy. Try again later.
-              - const: GATEWAY_TIMEOUT
-                description: (504) A service this call depends on didn't respond in time.
-          message:
-            type: string
-            description: What went wrong, in words, for a person to read.
-          details:
-            type: array
-            description: Additional error details.
-            items:
-              type: object
-              additionalProperties: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                oneOf:
+                  - const: BAD_REQUEST
+                    description: The request can't be read, such as a body that isn't valid JSON.
+                  - const: INVALID_SORT_FIELD
+                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                  - const: FIELD_NOT_SORTABLE
+                    description: "`sort` names a field this list can't be sorted by."
+                  - const: IDEMPOTENCY_KEY_MISSING
+                    description: The operation requires an `Idempotency-Key` header and none was sent.
+                  - const: UNAUTHORIZED
+                    description: The caller isn't signed in.
+                  - const: FORBIDDEN
+                    description: The caller isn't allowed to do this. `message` says who is.
+                  - const: NOT_FOUND
+                    description: The record or address doesn't exist.
+                  - const: METHOD_NOT_ALLOWED
+                    description: The address doesn't accept this method, such as a write to a read-only list.
+                  - const: CONFLICT
+                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                  - const: CONFIG_MANAGED
+                    description: The record comes from the deployment's configuration and can't be deleted.
+                  - const: GONE
+                    description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                  - const: UNSUPPORTED_MEDIA_TYPE
+                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                  - const: VALIDATION_ERROR
+                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                  - const: IDEMPOTENCY_KEY_REUSED
+                    description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                  - const: INTERNAL_ERROR
+                    description: Something failed on the server.
+                  - const: NOT_IMPLEMENTED
+                    description: This environment doesn't provide the operation.
+                  - const: BAD_GATEWAY
+                    description: A service this call depends on couldn't be reached or gave an invalid response.
+                  - const: SERVICE_UNAVAILABLE
+                    description: The server is busy. Try again later.
+                  - const: GATEWAY_TIMEOUT
+                    description: A service this call depends on didn't respond in time.
+              message:
+                type: string
+                description: What went wrong, in words, for a person to read.
+              details:
+                type: array
+                description: Additional error details.
+                items:
+                  type: object
+                  additionalProperties: true
+          - properties:
+              code:
+                enum:
+                  - UNAUTHORIZED
 Forbidden:
   description: The caller doesn't have permission to do this.
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - code
-          - message
-        properties:
-          code:
-            type: string
-            description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
-            oneOf:
-              - const: BAD_REQUEST
-                description: (400) The request can't be read, such as a body that isn't valid JSON.
-              - const: INVALID_SORT_FIELD
-                description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
-              - const: FIELD_NOT_SORTABLE
-                description: (400) `sort` names a field this list can't be sorted by.
-              - const: IDEMPOTENCY_KEY_MISSING
-                description: (400) The operation requires an `Idempotency-Key` header and none was sent.
-              - const: UNAUTHORIZED
-                description: (401) The caller isn't signed in.
-              - const: FORBIDDEN
-                description: (403) The caller isn't allowed to do this. `message` says who is.
-              - const: NOT_FOUND
-                description: (404) The record or address doesn't exist.
-              - const: METHOD_NOT_ALLOWED
-                description: (405) The address doesn't accept this method, such as a write to a read-only list.
-              - const: CONFLICT
-                description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
-              - const: CONFIG_MANAGED
-                description: (409) The record comes from the deployment's configuration and can't be deleted.
-              - const: GONE
-                description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
-              - const: VALIDATION_ERROR
-                description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
-              - const: IDEMPOTENCY_KEY_REUSED
-                description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
-              - const: INTERNAL_ERROR
-                description: (500) Something failed on the server.
-              - const: NOT_IMPLEMENTED
-                description: (501) This environment doesn't provide the operation.
-              - const: BAD_GATEWAY
-                description: (502) A service this call depends on couldn't be reached or gave an invalid response.
-              - const: SERVICE_UNAVAILABLE
-                description: (503) The server is busy. Try again later.
-              - const: GATEWAY_TIMEOUT
-                description: (504) A service this call depends on didn't respond in time.
-          message:
-            type: string
-            description: What went wrong, in words, for a person to read.
-          details:
-            type: array
-            description: Additional error details.
-            items:
-              type: object
-              additionalProperties: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                oneOf:
+                  - const: BAD_REQUEST
+                    description: The request can't be read, such as a body that isn't valid JSON.
+                  - const: INVALID_SORT_FIELD
+                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                  - const: FIELD_NOT_SORTABLE
+                    description: "`sort` names a field this list can't be sorted by."
+                  - const: IDEMPOTENCY_KEY_MISSING
+                    description: The operation requires an `Idempotency-Key` header and none was sent.
+                  - const: UNAUTHORIZED
+                    description: The caller isn't signed in.
+                  - const: FORBIDDEN
+                    description: The caller isn't allowed to do this. `message` says who is.
+                  - const: NOT_FOUND
+                    description: The record or address doesn't exist.
+                  - const: METHOD_NOT_ALLOWED
+                    description: The address doesn't accept this method, such as a write to a read-only list.
+                  - const: CONFLICT
+                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                  - const: CONFIG_MANAGED
+                    description: The record comes from the deployment's configuration and can't be deleted.
+                  - const: GONE
+                    description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                  - const: UNSUPPORTED_MEDIA_TYPE
+                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                  - const: VALIDATION_ERROR
+                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                  - const: IDEMPOTENCY_KEY_REUSED
+                    description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                  - const: INTERNAL_ERROR
+                    description: Something failed on the server.
+                  - const: NOT_IMPLEMENTED
+                    description: This environment doesn't provide the operation.
+                  - const: BAD_GATEWAY
+                    description: A service this call depends on couldn't be reached or gave an invalid response.
+                  - const: SERVICE_UNAVAILABLE
+                    description: The server is busy. Try again later.
+                  - const: GATEWAY_TIMEOUT
+                    description: A service this call depends on didn't respond in time.
+              message:
+                type: string
+                description: What went wrong, in words, for a person to read.
+              details:
+                type: array
+                description: Additional error details.
+                items:
+                  type: object
+                  additionalProperties: true
+          - properties:
+              code:
+                enum:
+                  - FORBIDDEN
 BadRequest:
   description: The request is malformed or has invalid parameters.
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - code
-          - message
-        properties:
-          code:
-            type: string
-            description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
-            oneOf:
-              - const: BAD_REQUEST
-                description: (400) The request can't be read, such as a body that isn't valid JSON.
-              - const: INVALID_SORT_FIELD
-                description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
-              - const: FIELD_NOT_SORTABLE
-                description: (400) `sort` names a field this list can't be sorted by.
-              - const: IDEMPOTENCY_KEY_MISSING
-                description: (400) The operation requires an `Idempotency-Key` header and none was sent.
-              - const: UNAUTHORIZED
-                description: (401) The caller isn't signed in.
-              - const: FORBIDDEN
-                description: (403) The caller isn't allowed to do this. `message` says who is.
-              - const: NOT_FOUND
-                description: (404) The record or address doesn't exist.
-              - const: METHOD_NOT_ALLOWED
-                description: (405) The address doesn't accept this method, such as a write to a read-only list.
-              - const: CONFLICT
-                description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
-              - const: CONFIG_MANAGED
-                description: (409) The record comes from the deployment's configuration and can't be deleted.
-              - const: GONE
-                description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
-              - const: VALIDATION_ERROR
-                description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
-              - const: IDEMPOTENCY_KEY_REUSED
-                description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
-              - const: INTERNAL_ERROR
-                description: (500) Something failed on the server.
-              - const: NOT_IMPLEMENTED
-                description: (501) This environment doesn't provide the operation.
-              - const: BAD_GATEWAY
-                description: (502) A service this call depends on couldn't be reached or gave an invalid response.
-              - const: SERVICE_UNAVAILABLE
-                description: (503) The server is busy. Try again later.
-              - const: GATEWAY_TIMEOUT
-                description: (504) A service this call depends on didn't respond in time.
-          message:
-            type: string
-            description: What went wrong, in words, for a person to read.
-          details:
-            type: array
-            description: Additional error details.
-            items:
-              type: object
-              additionalProperties: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                oneOf:
+                  - const: BAD_REQUEST
+                    description: The request can't be read, such as a body that isn't valid JSON.
+                  - const: INVALID_SORT_FIELD
+                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                  - const: FIELD_NOT_SORTABLE
+                    description: "`sort` names a field this list can't be sorted by."
+                  - const: IDEMPOTENCY_KEY_MISSING
+                    description: The operation requires an `Idempotency-Key` header and none was sent.
+                  - const: UNAUTHORIZED
+                    description: The caller isn't signed in.
+                  - const: FORBIDDEN
+                    description: The caller isn't allowed to do this. `message` says who is.
+                  - const: NOT_FOUND
+                    description: The record or address doesn't exist.
+                  - const: METHOD_NOT_ALLOWED
+                    description: The address doesn't accept this method, such as a write to a read-only list.
+                  - const: CONFLICT
+                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                  - const: CONFIG_MANAGED
+                    description: The record comes from the deployment's configuration and can't be deleted.
+                  - const: GONE
+                    description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                  - const: UNSUPPORTED_MEDIA_TYPE
+                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                  - const: VALIDATION_ERROR
+                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                  - const: IDEMPOTENCY_KEY_REUSED
+                    description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                  - const: INTERNAL_ERROR
+                    description: Something failed on the server.
+                  - const: NOT_IMPLEMENTED
+                    description: This environment doesn't provide the operation.
+                  - const: BAD_GATEWAY
+                    description: A service this call depends on couldn't be reached or gave an invalid response.
+                  - const: SERVICE_UNAVAILABLE
+                    description: The server is busy. Try again later.
+                  - const: GATEWAY_TIMEOUT
+                    description: A service this call depends on didn't respond in time.
+              message:
+                type: string
+                description: What went wrong, in words, for a person to read.
+              details:
+                type: array
+                description: Additional error details.
+                items:
+                  type: object
+                  additionalProperties: true
+          - properties:
+              code:
+                enum:
+                  - BAD_REQUEST
+                  - INVALID_SORT_FIELD
+                  - FIELD_NOT_SORTABLE
+                  - IDEMPOTENCY_KEY_MISSING
 NotFound:
   description: The requested resource was not found.
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - code
-          - message
-        properties:
-          code:
-            type: string
-            description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
-            oneOf:
-              - const: BAD_REQUEST
-                description: (400) The request can't be read, such as a body that isn't valid JSON.
-              - const: INVALID_SORT_FIELD
-                description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
-              - const: FIELD_NOT_SORTABLE
-                description: (400) `sort` names a field this list can't be sorted by.
-              - const: IDEMPOTENCY_KEY_MISSING
-                description: (400) The operation requires an `Idempotency-Key` header and none was sent.
-              - const: UNAUTHORIZED
-                description: (401) The caller isn't signed in.
-              - const: FORBIDDEN
-                description: (403) The caller isn't allowed to do this. `message` says who is.
-              - const: NOT_FOUND
-                description: (404) The record or address doesn't exist.
-              - const: METHOD_NOT_ALLOWED
-                description: (405) The address doesn't accept this method, such as a write to a read-only list.
-              - const: CONFLICT
-                description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
-              - const: CONFIG_MANAGED
-                description: (409) The record comes from the deployment's configuration and can't be deleted.
-              - const: GONE
-                description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
-              - const: VALIDATION_ERROR
-                description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
-              - const: IDEMPOTENCY_KEY_REUSED
-                description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
-              - const: INTERNAL_ERROR
-                description: (500) Something failed on the server.
-              - const: NOT_IMPLEMENTED
-                description: (501) This environment doesn't provide the operation.
-              - const: BAD_GATEWAY
-                description: (502) A service this call depends on couldn't be reached or gave an invalid response.
-              - const: SERVICE_UNAVAILABLE
-                description: (503) The server is busy. Try again later.
-              - const: GATEWAY_TIMEOUT
-                description: (504) A service this call depends on didn't respond in time.
-          message:
-            type: string
-            description: What went wrong, in words, for a person to read.
-          details:
-            type: array
-            description: Additional error details.
-            items:
-              type: object
-              additionalProperties: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                oneOf:
+                  - const: BAD_REQUEST
+                    description: The request can't be read, such as a body that isn't valid JSON.
+                  - const: INVALID_SORT_FIELD
+                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                  - const: FIELD_NOT_SORTABLE
+                    description: "`sort` names a field this list can't be sorted by."
+                  - const: IDEMPOTENCY_KEY_MISSING
+                    description: The operation requires an `Idempotency-Key` header and none was sent.
+                  - const: UNAUTHORIZED
+                    description: The caller isn't signed in.
+                  - const: FORBIDDEN
+                    description: The caller isn't allowed to do this. `message` says who is.
+                  - const: NOT_FOUND
+                    description: The record or address doesn't exist.
+                  - const: METHOD_NOT_ALLOWED
+                    description: The address doesn't accept this method, such as a write to a read-only list.
+                  - const: CONFLICT
+                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                  - const: CONFIG_MANAGED
+                    description: The record comes from the deployment's configuration and can't be deleted.
+                  - const: GONE
+                    description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                  - const: UNSUPPORTED_MEDIA_TYPE
+                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                  - const: VALIDATION_ERROR
+                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                  - const: IDEMPOTENCY_KEY_REUSED
+                    description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                  - const: INTERNAL_ERROR
+                    description: Something failed on the server.
+                  - const: NOT_IMPLEMENTED
+                    description: This environment doesn't provide the operation.
+                  - const: BAD_GATEWAY
+                    description: A service this call depends on couldn't be reached or gave an invalid response.
+                  - const: SERVICE_UNAVAILABLE
+                    description: The server is busy. Try again later.
+                  - const: GATEWAY_TIMEOUT
+                    description: A service this call depends on didn't respond in time.
+              message:
+                type: string
+                description: What went wrong, in words, for a person to read.
+              details:
+                type: array
+                description: Additional error details.
+                items:
+                  type: object
+                  additionalProperties: true
+          - properties:
+              code:
+                enum:
+                  - NOT_FOUND
 Conflict:
   description: The request conflicts with the current state of the resource.
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - code
-          - message
-        properties:
-          code:
-            type: string
-            description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
-            oneOf:
-              - const: BAD_REQUEST
-                description: (400) The request can't be read, such as a body that isn't valid JSON.
-              - const: INVALID_SORT_FIELD
-                description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
-              - const: FIELD_NOT_SORTABLE
-                description: (400) `sort` names a field this list can't be sorted by.
-              - const: IDEMPOTENCY_KEY_MISSING
-                description: (400) The operation requires an `Idempotency-Key` header and none was sent.
-              - const: UNAUTHORIZED
-                description: (401) The caller isn't signed in.
-              - const: FORBIDDEN
-                description: (403) The caller isn't allowed to do this. `message` says who is.
-              - const: NOT_FOUND
-                description: (404) The record or address doesn't exist.
-              - const: METHOD_NOT_ALLOWED
-                description: (405) The address doesn't accept this method, such as a write to a read-only list.
-              - const: CONFLICT
-                description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
-              - const: CONFIG_MANAGED
-                description: (409) The record comes from the deployment's configuration and can't be deleted.
-              - const: GONE
-                description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
-              - const: VALIDATION_ERROR
-                description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
-              - const: IDEMPOTENCY_KEY_REUSED
-                description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
-              - const: INTERNAL_ERROR
-                description: (500) Something failed on the server.
-              - const: NOT_IMPLEMENTED
-                description: (501) This environment doesn't provide the operation.
-              - const: BAD_GATEWAY
-                description: (502) A service this call depends on couldn't be reached or gave an invalid response.
-              - const: SERVICE_UNAVAILABLE
-                description: (503) The server is busy. Try again later.
-              - const: GATEWAY_TIMEOUT
-                description: (504) A service this call depends on didn't respond in time.
-          message:
-            type: string
-            description: What went wrong, in words, for a person to read.
-          details:
-            type: array
-            description: Additional error details.
-            items:
-              type: object
-              additionalProperties: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                oneOf:
+                  - const: BAD_REQUEST
+                    description: The request can't be read, such as a body that isn't valid JSON.
+                  - const: INVALID_SORT_FIELD
+                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                  - const: FIELD_NOT_SORTABLE
+                    description: "`sort` names a field this list can't be sorted by."
+                  - const: IDEMPOTENCY_KEY_MISSING
+                    description: The operation requires an `Idempotency-Key` header and none was sent.
+                  - const: UNAUTHORIZED
+                    description: The caller isn't signed in.
+                  - const: FORBIDDEN
+                    description: The caller isn't allowed to do this. `message` says who is.
+                  - const: NOT_FOUND
+                    description: The record or address doesn't exist.
+                  - const: METHOD_NOT_ALLOWED
+                    description: The address doesn't accept this method, such as a write to a read-only list.
+                  - const: CONFLICT
+                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                  - const: CONFIG_MANAGED
+                    description: The record comes from the deployment's configuration and can't be deleted.
+                  - const: GONE
+                    description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                  - const: UNSUPPORTED_MEDIA_TYPE
+                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                  - const: VALIDATION_ERROR
+                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                  - const: IDEMPOTENCY_KEY_REUSED
+                    description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                  - const: INTERNAL_ERROR
+                    description: Something failed on the server.
+                  - const: NOT_IMPLEMENTED
+                    description: This environment doesn't provide the operation.
+                  - const: BAD_GATEWAY
+                    description: A service this call depends on couldn't be reached or gave an invalid response.
+                  - const: SERVICE_UNAVAILABLE
+                    description: The server is busy. Try again later.
+                  - const: GATEWAY_TIMEOUT
+                    description: A service this call depends on didn't respond in time.
+              message:
+                type: string
+                description: What went wrong, in words, for a person to read.
+              details:
+                type: array
+                description: Additional error details.
+                items:
+                  type: object
+                  additionalProperties: true
+          - properties:
+              code:
+                enum:
+                  - CONFLICT
+                  - CONFIG_MANAGED
+UnsupportedMediaType:
+  description: The request body isn't in a format this call accepts.
+  content:
+    application/json:
+      schema:
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                oneOf:
+                  - const: BAD_REQUEST
+                    description: The request can't be read, such as a body that isn't valid JSON.
+                  - const: INVALID_SORT_FIELD
+                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                  - const: FIELD_NOT_SORTABLE
+                    description: "`sort` names a field this list can't be sorted by."
+                  - const: IDEMPOTENCY_KEY_MISSING
+                    description: The operation requires an `Idempotency-Key` header and none was sent.
+                  - const: UNAUTHORIZED
+                    description: The caller isn't signed in.
+                  - const: FORBIDDEN
+                    description: The caller isn't allowed to do this. `message` says who is.
+                  - const: NOT_FOUND
+                    description: The record or address doesn't exist.
+                  - const: METHOD_NOT_ALLOWED
+                    description: The address doesn't accept this method, such as a write to a read-only list.
+                  - const: CONFLICT
+                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                  - const: CONFIG_MANAGED
+                    description: The record comes from the deployment's configuration and can't be deleted.
+                  - const: GONE
+                    description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                  - const: UNSUPPORTED_MEDIA_TYPE
+                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                  - const: VALIDATION_ERROR
+                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                  - const: IDEMPOTENCY_KEY_REUSED
+                    description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                  - const: INTERNAL_ERROR
+                    description: Something failed on the server.
+                  - const: NOT_IMPLEMENTED
+                    description: This environment doesn't provide the operation.
+                  - const: BAD_GATEWAY
+                    description: A service this call depends on couldn't be reached or gave an invalid response.
+                  - const: SERVICE_UNAVAILABLE
+                    description: The server is busy. Try again later.
+                  - const: GATEWAY_TIMEOUT
+                    description: A service this call depends on didn't respond in time.
+              message:
+                type: string
+                description: What went wrong, in words, for a person to read.
+              details:
+                type: array
+                description: Additional error details.
+                items:
+                  type: object
+                  additionalProperties: true
+          - properties:
+              code:
+                enum:
+                  - UNSUPPORTED_MEDIA_TYPE
 UnprocessableEntity:
   description: The request is well-formed, but its content isn't valid.
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - code
-          - message
-        properties:
-          code:
-            type: string
-            description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
-            oneOf:
-              - const: BAD_REQUEST
-                description: (400) The request can't be read, such as a body that isn't valid JSON.
-              - const: INVALID_SORT_FIELD
-                description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
-              - const: FIELD_NOT_SORTABLE
-                description: (400) `sort` names a field this list can't be sorted by.
-              - const: IDEMPOTENCY_KEY_MISSING
-                description: (400) The operation requires an `Idempotency-Key` header and none was sent.
-              - const: UNAUTHORIZED
-                description: (401) The caller isn't signed in.
-              - const: FORBIDDEN
-                description: (403) The caller isn't allowed to do this. `message` says who is.
-              - const: NOT_FOUND
-                description: (404) The record or address doesn't exist.
-              - const: METHOD_NOT_ALLOWED
-                description: (405) The address doesn't accept this method, such as a write to a read-only list.
-              - const: CONFLICT
-                description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
-              - const: CONFIG_MANAGED
-                description: (409) The record comes from the deployment's configuration and can't be deleted.
-              - const: GONE
-                description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
-              - const: VALIDATION_ERROR
-                description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
-              - const: IDEMPOTENCY_KEY_REUSED
-                description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
-              - const: INTERNAL_ERROR
-                description: (500) Something failed on the server.
-              - const: NOT_IMPLEMENTED
-                description: (501) This environment doesn't provide the operation.
-              - const: BAD_GATEWAY
-                description: (502) A service this call depends on couldn't be reached or gave an invalid response.
-              - const: SERVICE_UNAVAILABLE
-                description: (503) The server is busy. Try again later.
-              - const: GATEWAY_TIMEOUT
-                description: (504) A service this call depends on didn't respond in time.
-          message:
-            type: string
-            description: What went wrong, in words, for a person to read.
-          details:
-            type: array
-            description: Additional error details.
-            items:
-              type: object
-              additionalProperties: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                oneOf:
+                  - const: BAD_REQUEST
+                    description: The request can't be read, such as a body that isn't valid JSON.
+                  - const: INVALID_SORT_FIELD
+                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                  - const: FIELD_NOT_SORTABLE
+                    description: "`sort` names a field this list can't be sorted by."
+                  - const: IDEMPOTENCY_KEY_MISSING
+                    description: The operation requires an `Idempotency-Key` header and none was sent.
+                  - const: UNAUTHORIZED
+                    description: The caller isn't signed in.
+                  - const: FORBIDDEN
+                    description: The caller isn't allowed to do this. `message` says who is.
+                  - const: NOT_FOUND
+                    description: The record or address doesn't exist.
+                  - const: METHOD_NOT_ALLOWED
+                    description: The address doesn't accept this method, such as a write to a read-only list.
+                  - const: CONFLICT
+                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                  - const: CONFIG_MANAGED
+                    description: The record comes from the deployment's configuration and can't be deleted.
+                  - const: GONE
+                    description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                  - const: UNSUPPORTED_MEDIA_TYPE
+                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                  - const: VALIDATION_ERROR
+                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                  - const: IDEMPOTENCY_KEY_REUSED
+                    description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                  - const: INTERNAL_ERROR
+                    description: Something failed on the server.
+                  - const: NOT_IMPLEMENTED
+                    description: This environment doesn't provide the operation.
+                  - const: BAD_GATEWAY
+                    description: A service this call depends on couldn't be reached or gave an invalid response.
+                  - const: SERVICE_UNAVAILABLE
+                    description: The server is busy. Try again later.
+                  - const: GATEWAY_TIMEOUT
+                    description: A service this call depends on didn't respond in time.
+              message:
+                type: string
+                description: What went wrong, in words, for a person to read.
+              details:
+                type: array
+                description: Additional error details.
+                items:
+                  type: object
+                  additionalProperties: true
+          - properties:
+              code:
+                enum:
+                  - VALIDATION_ERROR
 IdempotencyKeyReused:
   description: |
     The `Idempotency-Key` was already used for a different request. To
@@ -422,118 +537,132 @@ IdempotencyKeyReused:
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - code
-          - message
-        properties:
-          code:
-            type: string
-            description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
-            oneOf:
-              - const: BAD_REQUEST
-                description: (400) The request can't be read, such as a body that isn't valid JSON.
-              - const: INVALID_SORT_FIELD
-                description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
-              - const: FIELD_NOT_SORTABLE
-                description: (400) `sort` names a field this list can't be sorted by.
-              - const: IDEMPOTENCY_KEY_MISSING
-                description: (400) The operation requires an `Idempotency-Key` header and none was sent.
-              - const: UNAUTHORIZED
-                description: (401) The caller isn't signed in.
-              - const: FORBIDDEN
-                description: (403) The caller isn't allowed to do this. `message` says who is.
-              - const: NOT_FOUND
-                description: (404) The record or address doesn't exist.
-              - const: METHOD_NOT_ALLOWED
-                description: (405) The address doesn't accept this method, such as a write to a read-only list.
-              - const: CONFLICT
-                description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
-              - const: CONFIG_MANAGED
-                description: (409) The record comes from the deployment's configuration and can't be deleted.
-              - const: GONE
-                description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
-              - const: VALIDATION_ERROR
-                description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
-              - const: IDEMPOTENCY_KEY_REUSED
-                description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
-              - const: INTERNAL_ERROR
-                description: (500) Something failed on the server.
-              - const: NOT_IMPLEMENTED
-                description: (501) This environment doesn't provide the operation.
-              - const: BAD_GATEWAY
-                description: (502) A service this call depends on couldn't be reached or gave an invalid response.
-              - const: SERVICE_UNAVAILABLE
-                description: (503) The server is busy. Try again later.
-              - const: GATEWAY_TIMEOUT
-                description: (504) A service this call depends on didn't respond in time.
-          message:
-            type: string
-            description: What went wrong, in words, for a person to read.
-          details:
-            type: array
-            description: Additional error details.
-            items:
-              type: object
-              additionalProperties: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                oneOf:
+                  - const: BAD_REQUEST
+                    description: The request can't be read, such as a body that isn't valid JSON.
+                  - const: INVALID_SORT_FIELD
+                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                  - const: FIELD_NOT_SORTABLE
+                    description: "`sort` names a field this list can't be sorted by."
+                  - const: IDEMPOTENCY_KEY_MISSING
+                    description: The operation requires an `Idempotency-Key` header and none was sent.
+                  - const: UNAUTHORIZED
+                    description: The caller isn't signed in.
+                  - const: FORBIDDEN
+                    description: The caller isn't allowed to do this. `message` says who is.
+                  - const: NOT_FOUND
+                    description: The record or address doesn't exist.
+                  - const: METHOD_NOT_ALLOWED
+                    description: The address doesn't accept this method, such as a write to a read-only list.
+                  - const: CONFLICT
+                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                  - const: CONFIG_MANAGED
+                    description: The record comes from the deployment's configuration and can't be deleted.
+                  - const: GONE
+                    description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                  - const: UNSUPPORTED_MEDIA_TYPE
+                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                  - const: VALIDATION_ERROR
+                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                  - const: IDEMPOTENCY_KEY_REUSED
+                    description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                  - const: INTERNAL_ERROR
+                    description: Something failed on the server.
+                  - const: NOT_IMPLEMENTED
+                    description: This environment doesn't provide the operation.
+                  - const: BAD_GATEWAY
+                    description: A service this call depends on couldn't be reached or gave an invalid response.
+                  - const: SERVICE_UNAVAILABLE
+                    description: The server is busy. Try again later.
+                  - const: GATEWAY_TIMEOUT
+                    description: A service this call depends on didn't respond in time.
+              message:
+                type: string
+                description: What went wrong, in words, for a person to read.
+              details:
+                type: array
+                description: Additional error details.
+                items:
+                  type: object
+                  additionalProperties: true
+          - properties:
+              code:
+                enum:
+                  - IDEMPOTENCY_KEY_REUSED
 InternalError:
   description: An unexpected error occurred on the server.
   content:
     application/json:
       schema:
-        type: object
-        additionalProperties: false
-        required:
-          - code
-          - message
-        properties:
-          code:
-            type: string
-            description: What went wrong, as a fixed code to check in your code. The HTTP status is in parentheses.
-            oneOf:
-              - const: BAD_REQUEST
-                description: (400) The request can't be read, such as a body that isn't valid JSON.
-              - const: INVALID_SORT_FIELD
-                description: (400) `sort` is malformed, repeats a field or names too many, or the list can't be sorted.
-              - const: FIELD_NOT_SORTABLE
-                description: (400) `sort` names a field this list can't be sorted by.
-              - const: IDEMPOTENCY_KEY_MISSING
-                description: (400) The operation requires an `Idempotency-Key` header and none was sent.
-              - const: UNAUTHORIZED
-                description: (401) The caller isn't signed in.
-              - const: FORBIDDEN
-                description: (403) The caller isn't allowed to do this. `message` says who is.
-              - const: NOT_FOUND
-                description: (404) The record or address doesn't exist.
-              - const: METHOD_NOT_ALLOWED
-                description: (405) The address doesn't accept this method, such as a write to a read-only list.
-              - const: CONFLICT
-                description: (409) The record's current state doesn't allow this. `message` says which rule wasn't met.
-              - const: CONFIG_MANAGED
-                description: (409) The record comes from the deployment's configuration and can't be deleted.
-              - const: GONE
-                description: (410) The event stream can't resume from the `Last-Event-ID` sent. Read the event log from where you left off instead.
-              - const: VALIDATION_ERROR
-                description: (422) The body doesn't match the schema, such as a missing required field. `details` lists each problem.
-              - const: IDEMPOTENCY_KEY_REUSED
-                description: (422) The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
-              - const: INTERNAL_ERROR
-                description: (500) Something failed on the server.
-              - const: NOT_IMPLEMENTED
-                description: (501) This environment doesn't provide the operation.
-              - const: BAD_GATEWAY
-                description: (502) A service this call depends on couldn't be reached or gave an invalid response.
-              - const: SERVICE_UNAVAILABLE
-                description: (503) The server is busy. Try again later.
-              - const: GATEWAY_TIMEOUT
-                description: (504) A service this call depends on didn't respond in time.
-          message:
-            type: string
-            description: What went wrong, in words, for a person to read.
-          details:
-            type: array
-            description: Additional error details.
-            items:
-              type: object
-              additionalProperties: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+              - message
+            properties:
+              code:
+                type: string
+                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                oneOf:
+                  - const: BAD_REQUEST
+                    description: The request can't be read, such as a body that isn't valid JSON.
+                  - const: INVALID_SORT_FIELD
+                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                  - const: FIELD_NOT_SORTABLE
+                    description: "`sort` names a field this list can't be sorted by."
+                  - const: IDEMPOTENCY_KEY_MISSING
+                    description: The operation requires an `Idempotency-Key` header and none was sent.
+                  - const: UNAUTHORIZED
+                    description: The caller isn't signed in.
+                  - const: FORBIDDEN
+                    description: The caller isn't allowed to do this. `message` says who is.
+                  - const: NOT_FOUND
+                    description: The record or address doesn't exist.
+                  - const: METHOD_NOT_ALLOWED
+                    description: The address doesn't accept this method, such as a write to a read-only list.
+                  - const: CONFLICT
+                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                  - const: CONFIG_MANAGED
+                    description: The record comes from the deployment's configuration and can't be deleted.
+                  - const: GONE
+                    description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                  - const: UNSUPPORTED_MEDIA_TYPE
+                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                  - const: VALIDATION_ERROR
+                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                  - const: IDEMPOTENCY_KEY_REUSED
+                    description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                  - const: INTERNAL_ERROR
+                    description: Something failed on the server.
+                  - const: NOT_IMPLEMENTED
+                    description: This environment doesn't provide the operation.
+                  - const: BAD_GATEWAY
+                    description: A service this call depends on couldn't be reached or gave an invalid response.
+                  - const: SERVICE_UNAVAILABLE
+                    description: The server is busy. Try again later.
+                  - const: GATEWAY_TIMEOUT
+                    description: A service this call depends on didn't respond in time.
+              message:
+                type: string
+                description: What went wrong, in words, for a person to read.
+              details:
+                type: array
+                description: Additional error details.
+                items:
+                  type: object
+                  additionalProperties: true
+          - properties:
+              code:
+                enum:
+                  - INTERNAL_ERROR

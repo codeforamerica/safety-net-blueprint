@@ -12,5 +12,5 @@ document.lifecycleState: { type: enum, values: [active, superseded, disposed], d
 document.legalHold: { type: boolean, description: Whether disposition is suspended pending litigation. }
 document.retentionDeadline: { type: datetime, description: When this document becomes eligible for disposition. }
 document.metadata: { type: object, description: Arbitrary key-value metadata supplied at upload. }
-document.links: { type: object }
+document.links: { type: object, description: Links to the records this one refers to. }
 document.links.latestVersion: { type: string, description: Link to the related DocumentVersion resource. }

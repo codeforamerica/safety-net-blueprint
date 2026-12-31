@@ -10,7 +10,7 @@ channels:
     messages:
       DocumentManagementDocumentCreated:
         name: document-management.document.created
-        summary: A Document was created. Carries the record as created.
+        summary: Document created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -183,7 +183,7 @@ channels:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 latestVersion:
                                   type: string
@@ -209,7 +209,7 @@ operations:
       messages:
         DocumentManagementDocumentCreated:
           name: document-management.document.created
-          summary: A Document was created. Carries the record as created.
+          summary: Document created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -382,7 +382,7 @@ operations:
                               links:
                                 type: object
                                 readOnly: true
-                                description: Related resource links.
+                                description: Links to the records this one refers to.
                                 properties:
                                   latestVersion:
                                     type: string
@@ -402,7 +402,7 @@ operations:
                 data: {}
     messages:
       - name: document-management.document.created
-        summary: A Document was created. Carries the record as created.
+        summary: Document created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -575,7 +575,7 @@ operations:
                             links:
                               type: object
                               readOnly: true
-                              description: Related resource links.
+                              description: Links to the records this one refers to.
                               properties:
                                 latestVersion:
                                   type: string
@@ -597,7 +597,7 @@ components:
   messages:
     DocumentManagementDocumentCreated:
       name: document-management.document.created
-      summary: A Document was created. Carries the record as created.
+      summary: Document created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -770,7 +770,7 @@ components:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               latestVersion:
                                 type: string
@@ -959,7 +959,7 @@ components:
                       links:
                         type: object
                         readOnly: true
-                        description: Related resource links.
+                        description: Links to the records this one refers to.
                         properties:
                           latestVersion:
                             type: string

@@ -159,6 +159,8 @@
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
@@ -214,7 +216,7 @@
       <span class="nav-op-path">connected</span>
     </a><a href="#event-transcription.session.connecting" class="nav-link nav-op" title="The session started or resumed; the adapter is getting a credential and opening the connection.">
       <span class="nav-op-path">connecting</span>
-    </a><a href="#event-transcription.session.created" class="nav-link nav-op" title="A Session was created. Carries the record as created.">
+    </a><a href="#event-transcription.session.created" class="nav-link nav-op" title="Session created. Carries the record as created.">
       <span class="nav-op-path">created</span>
     </a><a href="#event-transcription.session.disconnected" class="nav-link nav-op" title="The connection dropped; the adapter is reconnecting.">
       <span class="nav-op-path">disconnected</span>
@@ -233,18 +235,18 @@
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">transcript entry</div>
-    <a href="#event-transcription.transcript_entry.created" class="nav-link nav-op" title="A TranscriptEntry was created. Carries the record as created.">
+    <a href="#event-transcription.transcript_entry.created" class="nav-link nav-op" title="Transcript entry created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-transcription.transcript_entry.updated" class="nav-link nav-op" title="A TranscriptEntry was changed. Carries each changed field, before and after.">
+    </a><a href="#event-transcription.transcript_entry.updated" class="nav-link nav-op" title="Transcript entry changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">transcript</div>
     <a href="#event-transcription.transcript.closed" class="nav-link nav-op" title="The transcript has ended.">
       <span class="nav-op-path">closed</span>
-    </a><a href="#event-transcription.transcript.created" class="nav-link nav-op" title="A Transcript was created. Carries the record as created.">
+    </a><a href="#event-transcription.transcript.created" class="nav-link nav-op" title="Transcript created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-transcription.transcript.deleted" class="nav-link nav-op" title="A Transcript was deleted. The subject is the record's id.">
+    </a><a href="#event-transcription.transcript.deleted" class="nav-link nav-op" title="Transcript deleted. The subject is its id.">
       <span class="nav-op-path">deleted</span>
     </a><a href="#event-transcription.transcript.idle_check" class="nav-link nav-op" title="Checks whether a recording transcript has had no new line or gap for its profile's `idleTimeout`. Published by the timer service when the timer fires; the subject is the record the timer is for.">
       <span class="nav-op-path">idle_check</span>
@@ -252,14 +254,14 @@
       <span class="nav-op-path">paused</span>
     </a><a href="#event-transcription.transcript.resumed" class="nav-link nav-op" title="The conversation is back on the record.">
       <span class="nav-op-path">resumed</span>
-    </a><a href="#event-transcription.transcript.updated" class="nav-link nav-op" title="A Transcript was changed. Carries each changed field, before and after.">
+    </a><a href="#event-transcription.transcript.updated" class="nav-link nav-op" title="Transcript changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div><div class="nav-section">
     <div class="nav-section-label">transcription profile</div>
-    <a href="#event-transcription.transcription_profile.created" class="nav-link nav-op" title="A TranscriptionProfile was created. Carries the record as created.">
+    <a href="#event-transcription.transcription_profile.created" class="nav-link nav-op" title="Transcription profile created. Carries the record as created.">
       <span class="nav-op-path">created</span>
-    </a><a href="#event-transcription.transcription_profile.updated" class="nav-link nav-op" title="A TranscriptionProfile was changed. Carries each changed field, before and after.">
+    </a><a href="#event-transcription.transcription_profile.updated" class="nav-link nav-op" title="Transcription profile changed. Carries each changed field, before and after.">
       <span class="nav-op-path">updated</span>
     </a>
   </div></div><!-- /page menu --></div><!-- /site menu -->
@@ -281,7 +283,7 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span style="color:#999;font-size:var(--text-xs);">none</span></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine:</span> Transcription › Session, when it receives <code>transcription.session.ended</code> or <code>transcription.transcript.closed</code></div></div>
         <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:var(--text-xs);">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-sessions-events-asyncapi.yaml</div>
       </div>
@@ -308,8 +310,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Sent by Transcription session adapter when it finishes (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>).</div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcription-sessions.html#event-transcription.session.connected">Transcription › Session</a><br><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcripts.html#event-transcription.session.connected">Transcription › Transcript</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Transcription session adapter (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>)</div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcription-sessions.html#event-transcription.session.connected">Transcription › Session</a><br><a href="../api-reference/transcription-transcripts.html#event-transcription.session.connected">Transcription › Transcript</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-sessions-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -359,7 +361,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">transcription.session.created</code>
-        <span class="op-name">A Session was created. Carries the record as created.</span>
+        <span class="op-name">Session created. Carries the record as created.</span>
       </span>
       <a href="#event-transcription.session.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -393,8 +395,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Sent by Transcription session adapter when it finishes (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>).</div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcription-sessions.html#event-transcription.session.disconnected">Transcription › Session</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Transcription session adapter (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>)</div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcription-sessions.html#event-transcription.session.disconnected">Transcription › Session</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-sessions-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -423,8 +425,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Sent by Transcription session adapter when it finishes (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>).</div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcription-sessions.html#event-transcription.session.ended">Transcription › Session</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Transcription session adapter (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>)</div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcription-sessions.html#event-transcription.session.ended">Transcription › Session</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-sessions-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -454,8 +456,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Sent by Transcription session adapter when it finishes (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>).</div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcription-sessions.html#event-transcription.session.failed">Transcription › Session</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Transcription session adapter (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>)</div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcription-sessions.html#event-transcription.session.failed">Transcription › Session</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-sessions-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -484,8 +486,8 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Sent by Transcription session adapter when it finishes (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>).</div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcripts.html#event-transcription.session.line_finished">Transcription › Transcript</a></div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Transcription session adapter (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>)</div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcripts.html#event-transcription.session.line_finished">Transcription › Transcript</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-sessions-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -519,7 +521,7 @@
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Sent by Transcription session adapter when it finishes (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>).</div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div>Transcription session adapter (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml">transcription-sessions-adapter-asyncapi.yaml</a>)</div></div>
         <div class="op-section"><h4 class="op-h">Received by</h4><div><span style="color:#999;font-size:var(--text-xs);">none</span></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-sessions-events-asyncapi.yaml</div>
       </div>
@@ -600,14 +602,14 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">transcription.transcript_entry.created</code>
-        <span class="op-name">A TranscriptEntry was created. Carries the record as created.</span>
+        <span class="op-name">Transcript entry created. Carries the record as created.</span>
       </span>
       <a href="#event-transcription.transcript_entry.created" class="permalink" title="Link to this event">#</a>
     </summary>
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/transcription-transcript-entries.html#op-post-transcripts-transcriptId-entries">Transcription › POST /transcripts/{transcriptId}/entries</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcripts.html#event-transcription.transcript_entry.created">Transcription › Transcript</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcripts.html#event-transcription.transcript_entry.created">Transcription › Transcript</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -640,7 +642,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">transcription.transcript_entry.updated</code>
-        <span class="op-name">A TranscriptEntry was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Transcript entry changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-transcription.transcript_entry.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -683,7 +685,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/transcription-transcripts.html#op-post-transcripts-transcriptId-close">Transcription › Transcript › close</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcription-sessions.html#event-transcription.transcript.closed">Transcription › Session</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcription-sessions.html#event-transcription.transcript.closed">Transcription › Session</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -703,14 +705,14 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">transcription.transcript.created</code>
-        <span class="op-name">A Transcript was created. Carries the record as created.</span>
+        <span class="op-name">Transcript created. Carries the record as created.</span>
       </span>
       <a href="#event-transcription.transcript.created" class="permalink" title="Link to this event">#</a>
     </summary>
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/transcription-transcripts.html#op-post-transcripts">Transcription › POST /transcripts</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcripts.html#event-transcription.transcript.created">Transcription › Transcript</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcripts.html#event-transcription.transcript.created">Transcription › Transcript</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -742,7 +744,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">transcription.transcript.deleted</code>
-        <span class="op-name">A Transcript was deleted. The subject is the record's id.</span>
+        <span class="op-name">Transcript deleted. The subject is its id.</span>
       </span>
       <a href="#event-transcription.transcript.deleted" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -777,7 +779,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div>The timer service, when the timer fires</div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcripts.html#event-transcription.transcript.idle_check">Transcription › Transcript</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcripts.html#event-transcription.transcript.idle_check">Transcription › Transcript</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -807,7 +809,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine action:</span> <a href="../api-reference/transcription-transcripts.html#op-post-transcripts-transcriptId-pause">Transcription › Transcript › pause</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/transcription-transcription-sessions.html#event-transcription.transcript.paused">Transcription › Session</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/transcription-transcription-sessions.html#event-transcription.transcript.paused">Transcription › Session</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-transcription/transcription-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -854,7 +856,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">transcription.transcript.updated</code>
-        <span class="op-name">A Transcript was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Transcript changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-transcription.transcript.updated" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -890,7 +892,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">transcription.transcription_profile.created</code>
-        <span class="op-name">A TranscriptionProfile was created. Carries the record as created.</span>
+        <span class="op-name">Transcription profile created. Carries the record as created.</span>
       </span>
       <a href="#event-transcription.transcription_profile.created" class="permalink" title="Link to this event">#</a>
     </summary>
@@ -918,7 +920,7 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">transcription.transcription_profile.updated</code>
-        <span class="op-name">A TranscriptionProfile was changed. Carries each changed field, before and after.</span>
+        <span class="op-name">Transcription profile changed. Carries each changed field, before and after.</span>
       </span>
       <a href="#event-transcription.transcription_profile.updated" class="permalink" title="Link to this event">#</a>
     </summary>

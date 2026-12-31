@@ -151,21 +151,20 @@
     <main id="content">
       <div class="page-head"><!-- crumbs --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../docs/index.html">Docs</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Guides</span></div><!-- /crumbs --><!-- context header --><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">Guides</span><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Rules Guide</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Write a ruleset: its inputs, facts, endpoints and examples.</p></header></div>
       <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
-      <div class="prose"><p>A ruleset says how one decision is made, as named facts: values the caller
-supplies, and values worked out from them. Each fact names the facts it&#39;s
-worked out from, so together they make a dependency graph. You declare what
-the caller supplies, what the rules compute, and which of those are answers.
-The evaluator, the program that runs a ruleset, works out each fact in turn
-from whatever data it was given, including incomplete data, and gives each a
-state: worked out, still missing inputs, or failed.</p>
-<p>This guide is about writing one. For why the model is shaped this way, see
-<a href="../concepts/rules-contracts.html">Rules Contracts</a>. The examples are from an
-<code>orders</code> domain that quotes shipping.</p>
-<h2 id="when-a-ruleset-is-the-right-contract">When a ruleset is the right contract</h2>
-<p>Use a ruleset when the question is <strong>what is true of this record</strong>: what
-shipping costs, whether an order gets a discount, which details are still
-needed, whether a decision can be made yet.</p>
-<p>Use something else when the question is:</p>
+      <div class="prose"><p>A ruleset works like a spreadsheet for one decision, such as what shipping
+costs for an order: named values, called facts, each a formula over the
+values the caller supplies and other facts. The facts together make a
+dependency graph. The evaluator, the program that runs a ruleset, works out
+each fact from whatever data it was given, incomplete data included, and
+gives each a state: worked out, still missing inputs, or failed. So a form
+can send what it has and learn what&#39;s still needed, and every caller gets the
+same answer from the published contract instead of reimplementing the
+decision in its own code. For why the model is shaped this way, see
+<a href="../concepts/rules-contracts.html">Rules Contracts</a>.</p>
+<p>Use a ruleset when the question is what is true of a record: what shipping
+costs, whether an order gets a discount, which details are still needed,
+whether a decision can be made yet. A ruleset answers questions about data.
+It doesn&#39;t decide what happens next, and it has no notion of elapsed time:</p>
 <table>
 <thead>
 <tr>
@@ -186,19 +185,19 @@ needed, whether a decision can be made yet.</p>
 <td>an SLA definition</td>
 </tr>
 </tbody></table>
-<p>The distinction that matters: a ruleset answers questions about data. It does
-not decide what happens next, and it has no notion of elapsed time.</p>
-<h2 id="anatomy">Anatomy</h2>
-<p>A rules file is named <code>DOMAIN-rules.yaml</code>, such as <code>orders-rules.yaml</code>:</p>
-<pre><code class="language-yaml">$schema: &quot;https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml&quot;
+<h2 id="write-a-ruleset">Write a ruleset</h2>
+<ol>
+<li><p>Create <code>DOMAIN-rules.yaml</code> beside the domain&#39;s other contracts:</p>
+<pre><code class="language-yaml"># contracts/orders-rules.yaml
+$schema: &quot;https://contracts.codeforamerica.org/core/schemas/rules-schema.yaml&quot;
 domain: orders
 
 rulesets:
   shippingQuote:
     endpoint:
-      path: /orders/quote-shipping
+      path: /orders/quote-shipping   # where it&#39;s evaluated; see Endpoints
 
-    inputs:
+    inputs:                          # what the caller supplies
       order:
         type: object
         properties:
@@ -206,15 +205,15 @@ rulesets:
           weightKg: { type: number }
           destinationCountry: { type: string }
 
-    constants:
+    constants:                       # fixed values the facts read; see Add a constant
       ratePerKg: { value: 1.5 }
       freeShippingOver: { value: 50 }
       homeCountry: { value: US, type: string }
 
-    outputs:
+    outputs:                         # the facts that are answers; the others are intermediates
       quote.shipping: { type: number }
 
-    facts:
+    facts:                           # computed, in any order: each is worked out after the facts it reads
       - path: isInternational
         expression: order.destinationCountry != constants.homeCountry
       - path: freeShipping
@@ -222,64 +221,86 @@ rulesets:
       - path: quote.shipping
         expression: &quot;freeShipping ? 0.0 : order.weightKg * constants.ratePerKg&quot;
 </code></pre>
-<p><code>inputs</code> are values the caller supplies. <code>facts</code> are computed. <code>outputs</code> names
-the facts that are answers; the other facts are intermediates, steps on the
-way to an answer. The ruleset&#39;s <a href="#endpoints">endpoint</a> returns only its
-outputs; <code>blueprint-evaluate</code>, which runs a ruleset from the command line
-(<a href="#examples">Examples</a>), returns the intermediates too, marked as such.
-<code>constants</code> are fixed values the facts read, described
-<a href="#constants-values-no-one-sends">below</a>.</p>
-<p>Declaration order does not matter. A fact may refer to one declared below it;
-the evaluator works out each fact after the facts it depends on.</p>
-<h2 id="inputs-declare-data-not-conclusions">Inputs: declare data, not conclusions</h2>
-<p>This is the decision that most affects whether a ruleset is reusable.</p>
-<p>An input named <code>isInternational</code> means whoever calls the endpoint decides what
-&quot;international&quot; means. Two teams calling it will disagree about whether an order
-to an overseas territory counts, and nothing in the contract says who is
-right. An input named <code>destinationCountry</code>, with the derivation written as a
-fact, is decided once:</p>
+</li>
+<li><p>Create <code>DOMAIN-rules-examples.yaml</code> beside it, with worked inputs. An
+example may leave inputs out, which shows what the ruleset reports as
+missing, usually the more useful case:</p>
+<pre><code class="language-yaml"># contracts/orders-rules-examples.yaml
+$schema: &quot;https://contracts.codeforamerica.org/core/schemas/rules-examples-schema.yaml&quot;
+domain: orders
+
+rulesets:
+  shippingQuote:
+    examples:
+      - description: A domestic order over the free-shipping line
+        inputs:                      # inputs only, no expected results
+          order:
+            subtotal: 80
+            weightKg: 2
+            destinationCountry: US
+</code></pre>
+</li>
+<li><p>Build your project, then run the examples against the graph the build
+compiles for the ruleset, <code>DOMAIN-RULESET-graph.yaml</code>, to try the ruleset
+without writing code:</p>
+<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build
+npx blueprint-evaluate --spec=build/orders-shippingQuote-graph.yaml \
+                       --examples=build/orders-rules-examples.yaml
+</code></pre>
+<p>It prints one result per example, every fact with its state, the
+intermediates marked as such, and exits 1 naming any fact that came back
+as an error.</p>
+</li>
+</ol>
+<p>Examples carry inputs only. Expected results are pinned in the rules engine&#39;s
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-rules-engine/tests/conformance/cases.json">conformance corpus</a>:
+graphs, inputs, and the results any engine that evaluates a graph must give.
+A second set of expectations would drift from it.</p>
+<h2 id="declare-inputs">Declare inputs</h2>
+<p>Declare data, not conclusions: this decides whether a ruleset is reusable. An
+input named <code>isInternational</code> lets each caller decide what &quot;international&quot;
+means, and two teams will disagree about an order to an overseas territory.
+If a caller would have to write code to produce an input, that code belongs
+in <code>facts</code>:</p>
 <pre><code class="language-yaml">inputs:
   order:
     type: object
     properties:
-      destinationCountry: { type: string }    # the domain&#39;s own field
+      destinationCountry: { type: string }   # the domain&#39;s own field
 
 facts:
-  - path: isInternational
+  - path: isInternational                    # decided once, in the contract
     expression: order.destinationCountry != constants.homeCountry
 </code></pre>
-<p>The rule of thumb: <strong>if a caller would have to write code to produce an input,
-that code belongs in <code>facts:</code>.</strong></p>
-<p>Every input must also be able to be absent on its own. Partial evaluation is
-the point: a caller supplies what it has, and the response says what is still
-needed. An input that is only meaningful alongside three others cannot be
-reported as missing on its own.</p>
-<h3 id="two-ways-to-connect-a-ruleset-to-the-domain">Two ways to connect a ruleset to the domain</h3>
-<p>Declaring <code>order.destinationCountry</code> by hand is the simplest option, and the
-one to reach for first. It keeps the graph small, because only the fields the
-expressions read become inputs. The cost is drift: nothing checks that the
-shape you wrote still matches the domain&#39;s schema.</p>
-<p><strong><code>$ref</code> the domain&#39;s schema</strong> when you want that checked. A ref is followed
-when the graph is compiled, down to single field paths and through array
-items, so each fact still depends on just the fields it reads:</p>
+<p>Every input must be able to be absent on its own, since a caller supplies
+what it has and the response says what&#39;s still needed. An input that only
+means something alongside three others can&#39;t be reported as missing alone.</p>
+<p>Connect inputs to the domain in one of two ways:</p>
 <pre><code class="language-yaml">inputs:
   order:
     type: object
     properties:
+      # By hand, as above: reach for this first. Only the fields expressions
+      # read become inputs, so the graph stays small, but nothing checks the
+      # shape still matches the domain&#39;s schema.
+      destinationCountry: { type: string }
+
+      # A $ref to the domain&#39;s schema, when you want that checked. It&#39;s
+      # followed when the graph is compiled, down to single fields and through
+      # array items, so each fact still depends on just the fields it reads.
+      # Every field of the schema becomes an input, though, read or not, which
+      # makes the graph a browser carries larger; a $ref to a single field
+      # avoids that and still takes its type from the domain.
       items:
         type: array
         items:
           $ref: &quot;./orders-openapi.yaml#/components/schemas/OrderItem&quot;
 </code></pre>
-<p>The cost is that every field on the referenced schema becomes an input,
-including ones no expression reads, which makes the graph a browser has to
-carry larger. Refs to a single field rather than an object avoid that and
-still take the type from the domain.</p>
-<p>Either way, a rules endpoint evaluates whatever body it&#39;s given: it doesn&#39;t
-read the domain&#39;s records itself.</p>
-<h2 id="constants-values-no-one-sends">Constants: values no one sends</h2>
-<p>A rate, a threshold, a country of origin: values the facts need that aren&#39;t
-about the record. They go in <code>constants</code>, not <code>inputs</code>:</p>
+<p>Either way, a rules endpoint evaluates the body it&#39;s given. It doesn&#39;t read
+the domain&#39;s records itself.</p>
+<h2 id="add-a-constant">Add a constant</h2>
+<p>A rate, a threshold or a country of origin is a value the facts need that
+isn&#39;t about the record. Put it in <code>constants</code>, not <code>inputs</code>:</p>
 <pre><code class="language-yaml">constants:
   ratePerKg:
     value: 1.5
@@ -287,44 +308,42 @@ about the record. They go in <code>constants</code>, not <code>inputs</code>:</p
   freeShippingOver:
     value: 50
     description: The subtotal above which shipping is free.
-  homeCountry:
-    value: US
-    type: string
-  maxParcelKg:
-    value: 30
   volumetricDivisor:
     value: 5000
     description: What a parcel&#39;s volume in cubic centimeters is divided by for its billable weight.
+  maxParcelKg:
+    value: 30          # a number without a type is a double in CEL;
+                       # declare type: integer for one compared with an integer, such as a count
+  homeCountry:
+    value: US
+    type: string
 
 facts:
   - path: quote.shipping
-    expression: &quot;freeShipping ? 0.0 : order.weightKg * constants.ratePerKg&quot;
+    expression: &quot;freeShipping ? 0.0 : order.weightKg * constants.ratePerKg&quot;   # read as constants.NAME
 </code></pre>
-<p>A fact reads one as <code>constants.NAME</code>. The caller doesn&#39;t send it and can&#39;t
-replace it, and a result resting on one is complete. An input with a default
-works out to the same number but comes back as a <code>placeholder</code>, which means
-&quot;we assumed this, please confirm&quot;: the wrong message for a published rate.</p>
-<p>A contract set changes a constant with an
-<a href="overlay-guide.html">overlay</a>, such as one targeting
-<code>$.rulesets.shippingQuote.constants.freeShippingOver.value</code>. Its value is
-written into the graph the build compiles from the rules file, and
-evaluators read it from there. A
-number without a <code>type</code> is a double in CEL; declare <code>type: integer</code> for one
-compared with an integer, such as a count.</p>
+<p>The caller doesn&#39;t send a constant and can&#39;t replace it, and a result resting
+on one is complete. An input with a default works out to the same number but
+comes back as a <code>placeholder</code>, which means &quot;we assumed this, please confirm&quot;:
+the wrong message for a published rate. The build writes each constant&#39;s
+value into the graph it compiles, and evaluators read it from there. A
+contract set changes one with an <a href="overlay-guide.html">overlay</a>:</p>
+<pre><code class="language-yaml">- target: $.rulesets.shippingQuote.constants.freeShippingOver.value
+  description: Free shipping over 75
+  update: 75
+</code></pre>
 <h2 id="facts">Facts</h2>
-<p>A fact is a <a href="https://cel.dev/">CEL</a> expression over inputs and other facts: the same
-expression language the blueprint uses in state machine guards, SLA conditions
-and metric filters. This guide covers what the blueprint adds to it, not the
-language itself; for operators, macros and built-in functions, read the
-<a href="https://github.com/google/cel-spec/blob/master/doc/langdef.md">CEL language definition</a>.</p>
-<p>Name a fact for what it checks, not for a catalog identifier. Fact names are
-what the Explorer&#39;s graph view shows, so <code>freeShipping</code> reads and <code>ruleFS02</code>
-does not. Identifiers belong on <a href="../concepts/contract-metadata.html">annotations</a>.</p>
-<p>Facts may be declared in any order.</p>
+<p>A fact is a <a href="https://cel.dev/">CEL</a> expression over inputs and other facts, the same
+expression language the blueprint uses in state machine guards, SLA
+conditions and metric filters. For CEL&#39;s operators, macros and built-in
+functions, read the <a href="https://github.com/google/cel-spec/blob/master/doc/langdef.md">CEL language definition</a>.</p>
+<p>Name a fact for what it checks, not for a catalog identifier: the Explorer&#39;s
+graph view shows fact names, so <code>freeShipping</code> reads and <code>ruleFS02</code> doesn&#39;t.
+Identifiers belong on <a href="../concepts/contract-metadata.html">annotations</a>.</p>
 <h3 id="functions-the-blueprint-adds">Functions the blueprint adds</h3>
-<p>Standard CEL can test every item of a list but can&#39;t total one, and business
-rules total things all the time. The blueprint adds one function for it,
-defined the way <a href="https://kubernetes.io/docs/reference/using-api/cel/#kubernetes-list-library">Kubernetes&#39; CEL list library</a> defines it:</p>
+<p>Standard CEL can test every item of a list but can&#39;t total one. The
+blueprint adds one function for it, defined the way
+<a href="https://kubernetes.io/docs/reference/using-api/cel/#kubernetes-list-library">Kubernetes&#39; CEL list library</a> defines it:</p>
 <table>
 <thead>
 <tr>
@@ -337,133 +356,121 @@ defined the way <a href="https://kubernetes.io/docs/reference/using-api/cel/#kub
 <td>The total of a list of ints, uints or doubles, as the same type. An empty list sums to 0. A list mixing types is an error, not a promotion.</td>
 </tr>
 </tbody></table>
-<p>It composes with CEL&#39;s own macros. An order&#39;s weight from its items is
-<code>order.items.map(i, i.weightKg * double(i.quantity)).sum()</code>.</p>
-<p>A ruleset that uses an added function can&#39;t be evaluated by an engine that has
-only standard CEL; see <a href="../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.html">Decision 4</a>.</p>
-<h3 id="grouping-facts">Grouping facts</h3>
-<p>A ruleset with many outputs can group them with a dot, the way an input&#39;s
-fields are written: <code>quote.shipping</code> is the fact <code>shipping</code> in the group
-<code>quote</code>. The fact keeps its whole path everywhere: another expression refers
-to it as <code>quote.shipping</code>, the answer names it that way, and an annotation is
-keyed <code>shippingQuote.quote.shipping</code>. So a consumer reads the group from the
-name, whatever the ruleset.</p>
+<pre><code class="language-yaml">- path: totalKg   # with CEL&#39;s own macros: an order&#39;s weight from its items
+  expression: order.items.map(i, i.weightKg * double(i.quantity)).sum()
+</code></pre>
+<p>An engine with only standard CEL can&#39;t evaluate a ruleset that uses an added
+function; see
+<a href="../decisions/rules-contracts-0004-reference-implementation-not-a-mandated-engine.html">Decision 4</a>.</p>
+<h3 id="group-facts">Group facts</h3>
+<p>A dot groups facts, the way an input&#39;s fields are written: <code>quote.shipping</code>
+is the fact <code>shipping</code> in the group <code>quote</code>, so a consumer reads the group
+from the name, whatever the ruleset.</p>
+<pre><code class="language-yaml">outputs:
+  quote.shipping: { type: number }   # the whole path everywhere: another expression reads it as
+                                     # quote.shipping, the answer names it that way, and an
+                                     # annotation is keyed shippingQuote.quote.shipping
+</code></pre>
 <p>Every name in an expression&#39;s scope means one thing, so a fact can&#39;t repeat
 another, start with an input&#39;s name, or be a group too: <code>quote</code> and
-<code>quote.shipping</code> in one ruleset is refused. An overlay that targets a grouped
-fact&#39;s key quotes it, as JSONPath needs for any key with a dot:
+<code>quote.shipping</code> in one ruleset is refused. An overlay quotes a grouped
+fact&#39;s key, as JSONPath needs for any key with a dot:
 <code>$.rulesets.shippingQuote.outputs[&#39;quote.shipping&#39;]</code>.</p>
 <h3 id="facts-on-each-item-of-a-list">Facts on each item of a list</h3>
 <p>Some decisions are made once for each item of a list, then about the whole:
-what each parcel of an order weighs for billing, then how many parcels are
-over the limit. A <strong>list fact</strong> names its items with <code>as</code>, and a fact whose
-path is <code>LIST[].NAME</code> is computed once for each item:</p>
+what each parcel weighs for billing, then how many parcels are over the
+limit. A list fact names its items with <code>as</code>, and a fact whose path is
+<code>LIST[].NAME</code> is computed once for each item:</p>
 <pre><code class="language-yaml">facts:
-  - path: parcels
-    as: parcel
+  - path: parcels                  # a list fact
+    as: parcel                     # what a fact on its items calls each one
     expression: order.parcels
-  - path: parcels[].billableKg
+  - path: parcels[].billableKg     # once per parcel; parcel.weightKg is a field the caller sent
     expression: &quot;parcel.weightKg &gt; parcel.volumeCm3 / constants.volumetricDivisor ? parcel.weightKg : parcel.volumeCm3 / constants.volumetricDivisor&quot;
-  - path: parcels[].overweight
+  - path: parcels[].overweight     # parcel.billableKg is another fact on the item
     expression: parcel.billableKg &gt; constants.maxParcelKg
-  - path: overweightCount
+  - path: overweightCount          # outside, read the list with a macro; each item carries its facts as fields
     expression: size(parcels.filter(p, p.overweight))
-</code></pre>
-<p>Inside a fact on the items, the item is read by its <code>as</code> name: <code>parcel.weightKg</code>
-is a field the caller sent, and <code>parcel.billableKg</code> is another fact on the item.
-Outside, the list is read with a macro, and each item carries its facts as
-fields: <code>parcels.filter(p, p.overweight)</code>.</p>
-<p>Lists nest. A list fact on the items has its own <code>as</code>, and a fact inside it
-reads both items by name:</p>
-<pre><code class="language-yaml">  - path: parcels[].contents
+
+  # Lists nest: a list fact on the items has its own as, and a fact inside it
+  # reads both items by name
+  - path: parcels[].contents
     as: item
     expression: parcel.items
   - path: parcels[].contents[].shareOfWeight
     expression: item.weightKg / parcel.weightKg
 </code></pre>
 <p>A fact on the items can be an output. Its value has one entry per item, in
-the list&#39;s order, with <code>null</code> for an item that is unresolved, and one list per
-outer item when it is nested. Its <code>missing</code> names what those items need, at
+the list&#39;s order, with <code>null</code> for an item that is unresolved, and one list
+per outer item when nested. Its <code>missing</code> names what those items need at
 their position in what the caller sent, such as <code>$.order.parcels[1].weightKg</code>,
-so a form knows which parcel to ask about. When the list fact builds new items
-rather than keeping the caller&#39;s, as <code>order.parcels.map(p, {&quot;kg&quot;: p.weightKg})</code>
-does, there is no such position, and an item is named in the list fact:
-<code>parcels[0].kg</code>.</p>
+so a form can ask about the right parcel. When the list fact builds new
+items rather than keeping the caller&#39;s, as
+<code>order.parcels.map(p, {&quot;kg&quot;: p.weightKg})</code> does, there&#39;s no such position,
+and an item is named in the list fact: <code>parcels[0].kg</code>.</p>
 <p>An <code>as</code> name can&#39;t be an input, a fact, <code>constants</code>, or an enclosing list&#39;s
 <code>as</code>, and a fact on the items can&#39;t take the name of a field the items
 already have, so <code>parcel.weightKg</code> always means one thing.</p>
 <h2 id="types">Types</h2>
-<p>Two things about a declared type change the answers a ruleset gives.</p>
-<p><strong><code>integer</code> means integer arithmetic.</strong> Division truncates: a quantity of 7
-divided by 4 is 1, not 1.75. That is CEL&#39;s behavior for two integers and what
-the declaration asks for, but in a price calculation it is a business choice.
-A fact that wants real division converts explicitly: <code>double(x) / 4.0</code>.</p>
-<p><strong>Prefer <code>format: date</code> over <code>date-time</code></strong> unless a rule really depends on
-the time of day. Dates compare and subtract cleanly; instants carry time zone
-rules a decision rarely wants. Time of day belongs in SLA definitions and
-state machine transitions, which is where the blueprint already puts it.</p>
-<p>A date input reaches expressions as a timestamp, so there is no conversion
-to write: <code>order.placedOn.getFullYear()</code> works on an input declared
-<code>format: date</code>, and a bare date is read at UTC midnight:</p>
-<pre><code class="language-yaml">- path: placedThisYear
-  expression: &quot;order.placedOn.getFullYear() == 2026&quot;
+<p>Two things about a declared type change the answers a ruleset gives:</p>
+<pre><code class="language-yaml">inputs:
+  quantity:
+    type: integer   # integer arithmetic: 7 / 4 is 1, not 1.75, as CEL does for two integers.
+                    # In a price that&#39;s a business choice; for real division, double(quantity) / 4.0
+  placedOn:
+    type: string
+    format: date    # prefer date to date-time unless a rule depends on the time of day: dates
+                    # compare and subtract cleanly; instants carry time zone rules a decision
+                    # rarely wants. Time of day belongs in SLA definitions and state machine transitions
+
+facts:
+  - path: placedThisYear   # a date reaches expressions as a timestamp, read at UTC midnight,
+                           # so there&#39;s nothing to convert (timestamp() is harmless)
+    expression: &quot;placedOn.getFullYear() == 2026&quot;
 </code></pre>
-<p>Calling <code>timestamp()</code> on an input is unnecessary but harmless.</p>
-<p>Two consequences of that are worth knowing before writing a date rule.
-The <a href="https://github.com/google/cel-spec/blob/master/doc/langdef.md#datetime-functions">timestamp accessors</a> are CEL&#39;s, not ours, and mostly count
-from zero: <code>getMonth() == 3</code> is April, and <code>getDayOfMonth()</code> is a day behind
-<code>getDate()</code>. Nothing reports either as wrong, so check the spec rather than
-assume.</p>
-<p>The other is ours: because a bare date is read at UTC midnight, passing a
-time zone moves it. <code>getDate(&#39;America/Denver&#39;)</code> on <code>1989-03-13</code> returns <code>12</code>.
-Leave the zone off when the stored date is what the rule means, as it usually
-is for a date of birth or an order date, and pass it only when the rule
-really turns on a local calendar date.</p>
-<p>For money, <code>number</code> is evaluated in binary floating point, so <code>0.1 + 0.2</code> is
-not exactly <code>0.3</code>. That only changes an answer on exact-equality comparisons
-and long chains of sums, not on threshold tests. Where exactness matters,
-declare integer cents.</p>
+<p>Two consequences matter before writing a date rule. The
+<a href="https://github.com/google/cel-spec/blob/master/doc/langdef.md#datetime-functions">timestamp accessors</a> are CEL&#39;s and mostly count from zero:
+<code>getMonth() == 3</code> is April, and <code>getDayOfMonth()</code> is a day behind
+<code>getDate()</code>. Nothing reports either as wrong, so check the spec. And since a
+bare date is read at UTC midnight, passing a time zone moves it:
+<code>getDate(&#39;America/Denver&#39;)</code> on <code>1989-03-13</code> returns <code>12</code>. Leave the zone off
+when the stored date is what the rule means, as for a date of birth or an
+order date, and pass it only when the rule turns on a local calendar date.</p>
+<p>For money, <code>number</code> is binary floating point, so <code>0.1 + 0.2</code> isn&#39;t exactly
+<code>0.3</code>. That changes an answer only on exact-equality comparisons and long
+chains of sums, not on threshold tests. Where exactness matters, declare
+integer cents.</p>
 <h2 id="endpoints">Endpoints</h2>
-<p>Every ruleset is evaluated at a POST endpoint under its domain&#39;s address, at
-the path it declares:</p>
-<pre><code class="language-yaml">endpoint:
+<p>Every ruleset is evaluated at a POST endpoint under its domain&#39;s address. A
+ruleset in the blueprint is reachable through its API, the same as a
+resource or a state machine action:</p>
+<pre><code class="language-yaml">endpoint:                        # required: no default path, and no way to have none
   path: /orders/quote-shipping   # POST ${ORDERS_URL}/orders/quote-shipping
+  # One or more segments, no trailing slash, no parameters. Validation refuses
+  # a route another ruleset, composition, action or OpenAPI operation has.
+  # Nothing binds a path segment to the inputs, so a parameter would be
+  # accepted and ignored, and suggest a record lookup that doesn&#39;t happen:
+  # identifiers go in the request body with everything else.
 </code></pre>
-<p>The endpoint is required, and there is no default path and no way to have
-none. A ruleset defined in the blueprint is reachable through its API, the same
-as a resource or a state machine action. To evaluate a ruleset without the
-blueprint&#39;s APIs, give the graph the build compiles for it to the
+<p>The build documents the endpoints in an OpenAPI document beside the rules
+file, <code>orders-rules-openapi.yaml</code>, with the domain&#39;s server, <code>${ORDERS_URL}</code>;
+the API reference and the client generators read it like any other API. A
+rules file isn&#39;t merged into its domain&#39;s OpenAPI document, so a domain can
+have any number of documents, and a rules file needs none. To evaluate a
+ruleset without the blueprint&#39;s APIs, give its graph to the
 <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-rules-engine/README.md">rules engine</a>,
 <code>@codeforamerica/blueprint-rules-engine</code>.</p>
-<p>The path is one or more segments with no trailing slash, takes no parameters,
-and must not be a route anything else in the set already has. Validation
-refuses a path another ruleset, composition, action or OpenAPI operation
-claims.</p>
-<p>Path parameters are not allowed because nothing binds a path segment to the
-ruleset&#39;s inputs: a parameter would be accepted and ignored, and the path
-would suggest the endpoint looks up a record when it doesn&#39;t. A ruleset is
-evaluated against the inputs in the request body, so identifiers go there
-with everything else.</p>
-<p>The build documents the endpoints in an OpenAPI document beside the rules
-file, <code>orders-rules-openapi.yaml</code> beside <code>orders-rules.yaml</code>, with the
-domain&#39;s server, <code>${ORDERS_URL}</code>. The API reference and the client generators
-read it like any other API. A rules file is not merged into its domain&#39;s
-OpenAPI document, so a domain can have any number of documents, and a rules
-file needs none.</p>
-<p>The response is the ruleset&#39;s outputs only, keyed by output name, each with
-its state and what that state carries: <code>value</code> when complete or a
-placeholder, <code>missing</code> when inputs are absent, <code>message</code> on an error. A result
-is read by name, such as <code>#/quote.shipping/value</code>, and the generated response
-schema types each output&#39;s <code>value</code> as the ruleset declares it. For the
-shipping quote, with the parcel facts from
-<a href="#facts-on-each-item-of-a-list">Facts on each item of a list</a> among its
-outputs:</p>
+<p>The response is the outputs only, keyed by name, each with its state and
+what that carries: <code>value</code> when complete or a placeholder, <code>missing</code> when
+inputs are absent, <code>message</code> on an error. A result is read by name, such as
+<code>#/quote.shipping/value</code>, and the response schema types each <code>value</code> as the
+ruleset declares it. With these outputs and one parcel&#39;s weight not yet
+known:</p>
 <pre><code class="language-yaml">outputs:
   quote.shipping: { type: number }
   overweightCount: { type: integer }
   parcels[].billableKg: { type: number }
 </code></pre>
-<p>and one parcel&#39;s weight not yet known, the response is:</p>
 <pre><code class="language-json">{
   &quot;quote.shipping&quot;:       { &quot;state&quot;: &quot;complete&quot;, &quot;value&quot;: 0 },
   &quot;overweightCount&quot;:      { &quot;state&quot;: &quot;missing&quot;, &quot;value&quot;: null, &quot;missing&quot;: [&quot;$.order.parcels[1].weightKg&quot;] },
@@ -471,19 +478,18 @@ outputs:</p>
 }
 </code></pre>
 <h2 id="rulesets-that-flag-records">Rulesets that flag records</h2>
-<p>A ruleset can <strong>flag records</strong> a person should look into: an order item with
-no weight listed, an order below the minimum. Each flag is an output that
-returns the ids of the records it flags, empty when it flags none, rather
-than true or false. Use <code>filter</code> where a yes-or-no fact would use <code>exists</code>. A
-flag about the whole order returns the order&#39;s id, taken as an input. The
-output says what its ids are with <code>x-relationship</code>, as any id field does, and
-validation checks the resource exists.</p>
+<p>A ruleset can flag records a person should look into, such as an order item
+with no weight listed or an order below the minimum. The ruleset only flags:
+it says nothing about who looks at the records or how, so a screen, a
+report or another service can use the same flags.</p>
+<ol>
+<li><p>Add an output for each flag that returns the ids of the records it flags:</p>
 <pre><code class="language-yaml">rulesets:
   orderFlags:
     endpoint:
       path: /orders/evaluate-flags
     inputs:
-      orderId: { type: string }
+      orderId: { type: string }      # a flag about the whole order returns the order&#39;s id
       order:
         type: object
         properties:
@@ -498,21 +504,22 @@ validation checks the resource exists.</p>
     constants:
       minimumOrder: { value: 10 }
     outputs:
-      itemsWithoutWeight:
+      itemsWithoutWeight:            # ids, empty when it flags none, not true or false
         type: array
-        items: { type: string, x-relationship: { resource: OrderItem } }
+        items: { type: string, x-relationship: { resource: OrderItem } }   # validation checks the resource exists
       belowMinimum:
         type: array
         items: { type: string, x-relationship: { resource: Order } }
     facts:
-      - path: itemsWithoutWeight
+      - path: itemsWithoutWeight     # filter where a yes-or-no fact would use exists
         expression: &quot;order.items.filter(i, !has(i.weightKg)).map(i, i.id)&quot;
       - path: belowMinimum
         expression: &quot;order.subtotal &lt; constants.minimumOrder ? [orderId] : []&quot;
 </code></pre>
-<p>A flag may also carry what the ruleset worked out for each record it flags,
-such as an item&#39;s weight calculated from its size, as a list of objects
-rather than of ids:</p>
+<p>A flag may also carry what the ruleset worked out for each record, such
+as an item&#39;s weight calculated from its size, as a list of objects. A
+state machine can turn each into a suggestion to change that record to
+that value:</p>
 <pre><code class="language-yaml">    outputs:
       weightToCorrect:
         type: array
@@ -522,76 +529,55 @@ rather than of ids:</p>
             id: { type: string, x-relationship: { resource: OrderItem } }
             weightKg: { type: number }
 </code></pre>
-<p>A state machine can turn each into a suggestion to change that record to that
-value. A suggestion is a record, from the
-<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/docs/decision-support.md">decision-support package</a>,
-that puts something in front of a person to accept or dismiss.</p>
-<p>The ruleset only flags. It knows nothing about who looks at the records or how,
-so a screen, a report or another service can use the same flags.</p>
-<p><strong>Each flag has a category</strong>, the kind of thing a suggestion points out. The
-decision-support package declares the <code>suggestion-categories</code> registry with
-no entries, and a set adds its own in a registry file of its own, such as
-<code>orders-registry-suggestion-categories.yaml</code>. Each entry&#39;s description is
-what a person reads when the flag is put in front of them, and its
-<code>subjectType</code> the kind of record it&#39;s about, as the package&#39;s
-<code>suggestion-subjects</code> registry names it
+</li>
+<li><p>Give each flag a category, the kind of thing a suggestion points out, in a
+registry file of your own. A suggestion is a record from the
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/docs/decision-support.md">decision-support package</a>
+that puts something in front of a person to accept or dismiss; the package
+declares the <code>suggestion-categories</code> registry with no entries
 (<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/docs/decision-support.md#category">Category</a>):</p>
-<pre><code class="language-yaml">$schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
+<pre><code class="language-yaml"># contracts/orders-registry-suggestion-categories.yaml
+$schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
 domain: decision-support
 type: suggestion-categories
 
 entries:
-  item-without-weight:
-    description: An item has no weight listed. Weigh it, or ask the seller.
-    subjectType: order_item
+  item-without-weight:   # keep ids stable: a dismissed suggestion is matched by its category, so a
+                         # rename brings back everything dismissed under the old one. A flag can be renamed freely
+    description: An item has no weight listed. Weigh it, or ask the seller.   # what a person reads
+    subjectType: order_item   # the kind of record, as the package&#39;s suggestion-subjects registry names it
   order-below-minimum:
     description: The order is below the minimum. Ask whether the customer wants to add to it.
     subjectType: order
 </code></pre>
-<p>Keep category ids stable: a suggestion a person dismissed is matched by its
-category, so renaming one brings back everything dismissed under the old name.
-A flag can be renamed freely.</p>
-<p>How a state machine evaluates the ruleset and turns each flagged record into a
-suggestion is in <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/docs/decision-support.md#from-flags-to-suggestions">Decision Support</a>.</p>
-<h2 id="examples">Examples</h2>
-<p>A <code>DOMAIN-rules-examples.yaml</code> beside the rules file gives worked input sets:</p>
-<pre><code class="language-yaml">$schema: &quot;https://contracts.codeforamerica.org/core/schemas/rules-examples-schema.yaml&quot;
-domain: orders
-
-rulesets:
-  shippingQuote:
-    examples:
-      - description: A domestic order over the free-shipping line
-        inputs:
-          order:
-            subtotal: 80
-            weightKg: 2
-            destinationCountry: US
-</code></pre>
-<p><code>blueprint-evaluate</code> runs a ruleset&#39;s examples against the graph the build
-compiles for it, <code>DOMAIN-RULESET-graph.yaml</code>, which is how a ruleset gets
-tried without writing code. Build first, then evaluate:</p>
-<pre><code class="language-bash">npx blueprint-build --spec=./blueprint.yaml --out=./build
-npx blueprint-evaluate --spec=build/orders-shippingQuote-graph.yaml \
-                       --examples=build/orders-rules-examples.yaml
-</code></pre>
-<p>It prints one result per example, every fact with its state, and exits 1 naming any fact that came back
-as an error. Examples carry inputs only. Expected results are pinned in the rules
-engine&#39;s <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-rules-engine/tests/conformance/cases.json">conformance corpus</a>:
-graphs, inputs, and the results any engine that evaluates a graph must give.
-A second set of expectations would drift from it.</p>
-<p>Examples may be partial. One that leaves an input out shows what the
-ruleset reports as missing, which is usually the more interesting case.</p>
+</li>
+<li><p>Build your project.</p>
+</li>
+</ol>
+<p>How a state machine evaluates the ruleset and turns each flagged record into
+a suggestion is in
+<a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/decision-support/docs/decision-support.md#from-flags-to-suggestions">Decision Support</a>.</p>
 <h2 id="what-validation-checks">What validation checks</h2>
-<p><code>blueprint-validate</code> reports cycles, facts that are never used and not declared
-as outputs, CEL expressions that do not parse, and names that would mean two
-things: a fact
-declared twice, a fact starting with an input&#39;s name, a path that&#39;s both a
-fact and a group, an input named <code>constants</code> alongside a <code>constants</code> block, an
-<code>as</code> name already in use, and a fact on the items named like a field they
-have. It also refuses a fact on the items of something that isn&#39;t a list
-fact. It does not check that an expression computes the right answer: that is
-what examples and the conformance corpus are for.</p>
+<p><code>blueprint-validate</code>, and the build, report:</p>
+<ul>
+<li>cycles</li>
+<li>facts that are never used and not declared as outputs</li>
+<li>CEL expressions that don&#39;t parse</li>
+<li>names that would mean two things: a fact declared twice, a fact starting
+with an input&#39;s name, a path that&#39;s both a fact and a group, an input named
+<code>constants</code> alongside a <code>constants</code> block, an <code>as</code> name already in use, and
+a fact on the items named like a field they have</li>
+<li>a fact on the items of something that isn&#39;t a list fact</li>
+</ul>
+<p>It doesn&#39;t check that an expression computes the right answer: that&#39;s what
+examples and the conformance corpus are for.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://cel.dev/">CEL</a> and its <a href="https://github.com/google/cel-spec/blob/master/doc/langdef.md">language definition</a>: the expression
+language of facts</li>
+<li><a href="https://kubernetes.io/docs/reference/using-api/cel/#kubernetes-list-library">Kubernetes&#39; CEL list library</a>: the definition <code>sum()</code>
+follows</li>
+</ul>
 </div>
     </main>
   </div>

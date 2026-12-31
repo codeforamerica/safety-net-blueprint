@@ -115,7 +115,7 @@ export const getSuggestion = <ThrowOnError extends boolean = false>(options: Opt
  *
  * Say yes. For an operation suggestion, make its call — or the corrected one sent — as the person accepting.
  *
- * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+ * This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
  */
 export const acceptSuggestion = <ThrowOnError extends boolean = false>(options: Options<AcceptSuggestionData, ThrowOnError>) => (options.client ?? client).post<AcceptSuggestionResponses, AcceptSuggestionErrors, ThrowOnError>({
     requestValidator: async (data) => await zAcceptSuggestionData.parseAsync(data),

@@ -8,7 +8,7 @@ determination.applicationId: { type: uuid, relationship: Application, descriptio
 determination.status: { type: enum, values: [pending, completed], description: Current status of the eligibility determination. }
 determination.expedited: { type: boolean, description: Whether this household qualifies for expedited processing (7 CFR § 273.2(i)). }
 determination.determinedAt: { type: datetime, description: Timestamp when the determination was finalized. Null until complete. }
-determination.links: { type: object }
+determination.links: { type: object, description: Links to the records this one refers to. }
 determination.links.application: { type: string, description: Link to the related Application resource. }
 
 # ── Decision ────────────────────────────────────────────────────────────────────
@@ -20,5 +20,5 @@ determination.decisions[].program: { type: enum, values: [snap, medicaid, chip, 
 determination.decisions[].eligible: { type: boolean, description: Whether the household is eligible for this program. }
 determination.decisions[].reason: { type: [string, 'null'], description: Explanation of the eligibility decision. }
 determination.decisions[].benefitAmount: { type: [number, 'null'], description: Estimated monthly benefit amount if eligible (dollars). }
-determination.decisions[].links: { type: object }
+determination.decisions[].links: { type: object, description: Links to the records this one refers to. }
 determination.decisions[].links.determination: { type: string, description: Link to the related Determination resource. }

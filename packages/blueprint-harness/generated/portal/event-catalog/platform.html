@@ -159,6 +159,8 @@
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
@@ -210,7 +212,7 @@
     <div class="nav-section-label">timer</div>
     <a href="#event-platform.timer.cancelled" class="nav-link nav-op" title="Cancels a pending timer by its `timerId`. Does nothing if it has already fired.">
       <span class="nav-op-path">cancelled</span>
-    </a><a href="#event-platform.timer.requested" class="nav-link nav-op" title="Requests a timer. The scheduler registers it and publishes the callback event when the time comes.">
+    </a><a href="#event-platform.timer.requested" class="nav-link nav-op" title="Requests a timer. The timer service registers it and publishes the callback event when the time comes.">
       <span class="nav-op-path">requested</span>
     </a>
   </div></div><!-- /page menu --></div><!-- /site menu -->
@@ -256,13 +258,13 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">platform.timer.requested</code>
-        <span class="op-name">Requests a timer. The scheduler registers it and publishes the callback event when the time comes.</span>
+        <span class="op-name">Requests a timer. The timer service registers it and publishes the callback event when the time comes.</span>
       </span>
       <a href="#event-platform.timer.requested" class="permalink" title="Link to this event">#</a>
     </summary>
     <div class="op-body">
       <div class="op-docs">
-        <div class="op-section"><h4 class="op-h">Sent by</h4><div>A service, to start or cancel a timer</div></div>
+        <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">State machine:</span> Decision Support › Suggestion, when it receives <code>decision-support.suggestion.created</code></div></div>
         <div class="op-section"><h4 class="op-h">Received by</h4><div>The timer service</div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4><a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-timers-asyncapi.yaml">packages/@codeforamerica/blueprint-core/domains/platform/platform-timers-asyncapi.yaml</a></div>
       </div>

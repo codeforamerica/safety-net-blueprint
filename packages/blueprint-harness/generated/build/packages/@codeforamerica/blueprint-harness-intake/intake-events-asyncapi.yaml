@@ -209,7 +209,7 @@ components:
   messages:
     IntakeApplicationCreated:
       name: intake.application.created
-      summary: A Application was created. Carries the record as created.
+      summary: Application created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -235,7 +235,7 @@ components:
               updatedAt: "2026-02-01T09:15:00Z"
     IntakeApplicationUpdated:
       name: intake.application.updated
-      summary: A Application was changed. Carries each changed field, before and after.
+      summary: Application changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -258,7 +258,7 @@ components:
                   after: phone
     IntakeApplicationDeleted:
       name: intake.application.deleted
-      summary: A Application was deleted. The subject is the record's id.
+      summary: Application deleted. The subject is its id.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -277,7 +277,7 @@ components:
             data: {}
     IntakeIncomeVerificationCreated:
       name: intake.income_verification.created
-      summary: A IncomeVerification was created. Carries the record as created.
+      summary: Income verification created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -304,7 +304,7 @@ components:
               updatedAt: "2026-10-02T09:00:00Z"
     IntakeApplicationIncomeCreated:
       name: intake.application_income.created
-      summary: A ApplicationIncome was created. Carries the record as created.
+      summary: Application income created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -332,7 +332,7 @@ components:
               updatedAt: "2026-02-01T09:00:00Z"
     IntakeApplicationIncomeUpdated:
       name: intake.application_income.updated
-      summary: A ApplicationIncome was changed. Carries each changed field, before and after.
+      summary: Application income changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -355,7 +355,7 @@ components:
                   after: self_employment
     IntakeInterviewCreated:
       name: intake.interview.created
-      summary: A Interview was created. Carries the record as created.
+      summary: Interview created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -380,7 +380,7 @@ components:
               updatedAt: "2026-10-01T09:00:00Z"
     IntakeApplicationMemberCreated:
       name: intake.application_member.created
-      summary: A ApplicationMember was created. Carries the record as created.
+      summary: Application member created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -406,7 +406,7 @@ components:
               updatedAt: "2026-02-01T09:00:00Z"
     IntakeApplicationMemberUpdated:
       name: intake.application_member.updated
-      summary: A ApplicationMember was changed. Carries each changed field, before and after.
+      summary: Application member changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -429,7 +429,7 @@ components:
                   after: spouse
     IntakeApplicationMemberDeleted:
       name: intake.application_member.deleted
-      summary: A ApplicationMember was deleted. The subject is the record's id.
+      summary: Application member deleted. The subject is its id.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:

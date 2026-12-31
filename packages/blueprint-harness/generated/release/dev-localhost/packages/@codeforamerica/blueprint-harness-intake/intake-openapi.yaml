@@ -866,7 +866,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
@@ -913,7 +918,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
@@ -966,7 +976,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
@@ -1019,7 +1034,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
@@ -1071,7 +1091,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
@@ -1125,7 +1150,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
@@ -1178,7 +1208,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
       x-relationship:
@@ -1738,6 +1773,7 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/Conflict
           description: "The data changed since it was read: a test operation failed, or a record is in a state its change can't start from. Nothing was saved."
         "415":
+          $ref: ../blueprint-core/components/responses.yaml#/UnsupportedMediaType
           description: The request body is not application/json-patch+json.
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
@@ -1861,7 +1897,7 @@ components:
         links:
           type: object
           readOnly: true
-          description: Related resource links.
+          description: Links to the records this one refers to.
           properties:
             proofOfIncomeDocument:
               type: string
@@ -2107,7 +2143,7 @@ components:
             links:
               type: object
               readOnly: true
-              description: Related resource links.
+              description: Links to the records this one refers to.
               properties:
                 application:
                   type: string
@@ -2185,7 +2221,7 @@ components:
         links:
           type: object
           readOnly: true
-          description: Related resource links.
+          description: Links to the records this one refers to.
           properties:
             member:
               type: string
@@ -2227,7 +2263,7 @@ components:
             links:
               type: object
               readOnly: true
-              description: Related resource links.
+              description: Links to the records this one refers to.
               properties:
                 application:
                   type: string
@@ -2333,7 +2369,7 @@ components:
             links:
               type: object
               readOnly: true
-              description: Related resource links.
+              description: Links to the records this one refers to.
               properties:
                 application:
                   type: string

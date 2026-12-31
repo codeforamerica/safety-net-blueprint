@@ -227,7 +227,7 @@ components:
             links:
               type: object
               readOnly: true
-              description: Related resource links.
+              description: Links to the records this one refers to.
               properties:
                 latestVersion:
                   type: string
@@ -286,7 +286,7 @@ components:
         links:
           type: object
           readOnly: true
-          description: Related resource links.
+          description: Links to the records this one refers to.
           properties:
             document:
               type: string

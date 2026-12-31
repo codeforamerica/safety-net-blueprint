@@ -226,13 +226,23 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../../components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../../components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - GONE
         "501":
           description: This server doesn't stream events; poll listEvents instead.
           content:
             application/json:
               schema:
-                $ref: ../../components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../../components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - NOT_IMPLEMENTED
       x-codeSamples:
         - lang: curl
           source: |-

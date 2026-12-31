@@ -10,7 +10,7 @@ channels:
     messages:
       TranscriptionTranscriptCreated:
         name: transcription.transcript.created
-        summary: A Transcript was created. Carries the record as created.
+        summary: Transcript created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -342,7 +342,7 @@ channels:
     messages:
       TranscriptionTranscriptUpdated:
         name: transcription.transcript.updated
-        summary: A Transcript was changed. Carries each changed field, before and after.
+        summary: Transcript changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -495,7 +495,7 @@ channels:
     messages:
       TranscriptionTranscriptDeleted:
         name: transcription.transcript.deleted
-        summary: A Transcript was deleted. The subject is the record's id.
+        summary: Transcript deleted. The subject is its id.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -618,7 +618,7 @@ channels:
     messages:
       TranscriptionTranscriptEntryCreated:
         name: transcription.transcript_entry.created
-        summary: A TranscriptEntry was created. Carries the record as created.
+        summary: Transcript entry created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -812,7 +812,7 @@ channels:
                         links:
                           type: object
                           readOnly: true
-                          description: Related resource links.
+                          description: Links to the records this one refers to.
                           properties:
                             transcript:
                               type: string
@@ -846,7 +846,7 @@ channels:
     messages:
       TranscriptionTranscriptEntryUpdated:
         name: transcription.transcript_entry.updated
-        summary: A TranscriptEntry was changed. Carries each changed field, before and after.
+        summary: Transcript entry changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -999,7 +999,7 @@ channels:
     messages:
       TranscriptionTranscriptionProfileCreated:
         name: transcription.transcription_profile.created
-        summary: A TranscriptionProfile was created. Carries the record as created.
+        summary: Transcription profile created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -1214,7 +1214,7 @@ channels:
     messages:
       TranscriptionTranscriptionProfileUpdated:
         name: transcription.transcription_profile.updated
-        summary: A TranscriptionProfile was changed. Carries each changed field, before and after.
+        summary: Transcription profile changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -2152,7 +2152,7 @@ operations:
       messages:
         TranscriptionTranscriptCreated:
           name: transcription.transcript.created
-          summary: A Transcript was created. Carries the record as created.
+          summary: Transcript created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -2481,7 +2481,7 @@ operations:
                   updatedAt: "2026-10-11T14:00:00Z"
     messages:
       - name: transcription.transcript.created
-        summary: A Transcript was created. Carries the record as created.
+        summary: Transcript created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -2815,7 +2815,7 @@ operations:
       messages:
         TranscriptionTranscriptUpdated:
           name: transcription.transcript.updated
-          summary: A Transcript was changed. Carries each changed field, before and after.
+          summary: Transcript changed. Carries each changed field, before and after.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -2965,7 +2965,7 @@ operations:
                       after: example
     messages:
       - name: transcription.transcript.updated
-        summary: A Transcript was changed. Carries each changed field, before and after.
+        summary: Transcript changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -3120,7 +3120,7 @@ operations:
       messages:
         TranscriptionTranscriptDeleted:
           name: transcription.transcript.deleted
-          summary: A Transcript was deleted. The subject is the record's id.
+          summary: Transcript deleted. The subject is its id.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -3240,7 +3240,7 @@ operations:
                 data: {}
     messages:
       - name: transcription.transcript.deleted
-        summary: A Transcript was deleted. The subject is the record's id.
+        summary: Transcript deleted. The subject is its id.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -3365,7 +3365,7 @@ operations:
       messages:
         TranscriptionTranscriptEntryCreated:
           name: transcription.transcript_entry.created
-          summary: A TranscriptEntry was created. Carries the record as created.
+          summary: Transcript entry created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -3559,7 +3559,7 @@ operations:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               transcript:
                                 type: string
@@ -3590,7 +3590,7 @@ operations:
                   updatedAt: "2026-10-11T14:00:10Z"
     messages:
       - name: transcription.transcript_entry.created
-        summary: A TranscriptEntry was created. Carries the record as created.
+        summary: Transcript entry created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -3784,7 +3784,7 @@ operations:
                         links:
                           type: object
                           readOnly: true
-                          description: Related resource links.
+                          description: Links to the records this one refers to.
                           properties:
                             transcript:
                               type: string
@@ -3820,7 +3820,7 @@ operations:
       messages:
         TranscriptionTranscriptEntryUpdated:
           name: transcription.transcript_entry.updated
-          summary: A TranscriptEntry was changed. Carries each changed field, before and after.
+          summary: Transcript entry changed. Carries each changed field, before and after.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -3970,7 +3970,7 @@ operations:
                       after: example
     messages:
       - name: transcription.transcript_entry.updated
-        summary: A TranscriptEntry was changed. Carries each changed field, before and after.
+        summary: Transcript entry changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -4125,7 +4125,7 @@ operations:
       messages:
         TranscriptionTranscriptionProfileCreated:
           name: transcription.transcription_profile.created
-          summary: A TranscriptionProfile was created. Carries the record as created.
+          summary: Transcription profile created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -4337,7 +4337,7 @@ operations:
                 data: {}
     messages:
       - name: transcription.transcription_profile.created
-        summary: A TranscriptionProfile was created. Carries the record as created.
+        summary: Transcription profile created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -4554,7 +4554,7 @@ operations:
       messages:
         TranscriptionTranscriptionProfileUpdated:
           name: transcription.transcription_profile.updated
-          summary: A TranscriptionProfile was changed. Carries each changed field, before and after.
+          summary: Transcription profile changed. Carries each changed field, before and after.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -4701,7 +4701,7 @@ operations:
                   changes: []
     messages:
       - name: transcription.transcription_profile.updated
-        summary: A TranscriptionProfile was changed. Carries each changed field, before and after.
+        summary: Transcription profile changed. Carries each changed field, before and after.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -5528,7 +5528,7 @@ operations:
       messages:
         TranscriptionTranscriptCreated:
           name: transcription.transcript.created
-          summary: A Transcript was created. Carries the record as created.
+          summary: Transcript created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -5857,7 +5857,7 @@ operations:
                   updatedAt: "2026-10-11T14:00:00Z"
     messages:
       - name: transcription.transcript.created
-        summary: A Transcript was created. Carries the record as created.
+        summary: Transcript created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -6191,7 +6191,7 @@ operations:
       messages:
         TranscriptionTranscriptEntryCreated:
           name: transcription.transcript_entry.created
-          summary: A TranscriptEntry was created. Carries the record as created.
+          summary: Transcript entry created. Carries the record as created.
           payload:
             schemaFormat: application/vnd.oai.openapi;version=3.1.0
             schema:
@@ -6385,7 +6385,7 @@ operations:
                           links:
                             type: object
                             readOnly: true
-                            description: Related resource links.
+                            description: Links to the records this one refers to.
                             properties:
                               transcript:
                                 type: string
@@ -6416,7 +6416,7 @@ operations:
                   updatedAt: "2026-10-11T14:00:10Z"
     messages:
       - name: transcription.transcript_entry.created
-        summary: A TranscriptEntry was created. Carries the record as created.
+        summary: Transcript entry created. Carries the record as created.
         payload:
           schemaFormat: application/vnd.oai.openapi;version=3.1.0
           schema:
@@ -6610,7 +6610,7 @@ operations:
                         links:
                           type: object
                           readOnly: true
-                          description: Related resource links.
+                          description: Links to the records this one refers to.
                           properties:
                             transcript:
                               type: string
@@ -7532,7 +7532,7 @@ components:
   messages:
     TranscriptionTranscriptCreated:
       name: transcription.transcript.created
-      summary: A Transcript was created. Carries the record as created.
+      summary: Transcript created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -7861,7 +7861,7 @@ components:
               updatedAt: "2026-10-11T14:00:00Z"
     TranscriptionTranscriptUpdated:
       name: transcription.transcript.updated
-      summary: A Transcript was changed. Carries each changed field, before and after.
+      summary: Transcript changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -8011,7 +8011,7 @@ components:
                   after: example
     TranscriptionTranscriptDeleted:
       name: transcription.transcript.deleted
-      summary: A Transcript was deleted. The subject is the record's id.
+      summary: Transcript deleted. The subject is its id.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -8131,7 +8131,7 @@ components:
             data: {}
     TranscriptionTranscriptEntryCreated:
       name: transcription.transcript_entry.created
-      summary: A TranscriptEntry was created. Carries the record as created.
+      summary: Transcript entry created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -8325,7 +8325,7 @@ components:
                       links:
                         type: object
                         readOnly: true
-                        description: Related resource links.
+                        description: Links to the records this one refers to.
                         properties:
                           transcript:
                             type: string
@@ -8356,7 +8356,7 @@ components:
               updatedAt: "2026-10-11T14:00:10Z"
     TranscriptionTranscriptEntryUpdated:
       name: transcription.transcript_entry.updated
-      summary: A TranscriptEntry was changed. Carries each changed field, before and after.
+      summary: Transcript entry changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -8506,7 +8506,7 @@ components:
                   after: example
     TranscriptionTranscriptionProfileCreated:
       name: transcription.transcription_profile.created
-      summary: A TranscriptionProfile was created. Carries the record as created.
+      summary: Transcription profile created. Carries the record as created.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -8718,7 +8718,7 @@ components:
             data: {}
     TranscriptionTranscriptionProfileUpdated:
       name: transcription.transcription_profile.updated
-      summary: A TranscriptionProfile was changed. Carries each changed field, before and after.
+      summary: Transcription profile changed. Carries each changed field, before and after.
       payload:
         schemaFormat: application/vnd.oai.openapi;version=3.1.0
         schema:
@@ -10054,7 +10054,7 @@ components:
                   links:
                     type: object
                     readOnly: true
-                    description: Related resource links.
+                    description: Links to the records this one refers to.
                     properties:
                       transcript:
                         type: string

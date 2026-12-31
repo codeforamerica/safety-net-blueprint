@@ -159,6 +159,8 @@
   .resp-status.resp-ok { color: var(--ok); } .resp-status.resp-bad { color: var(--bad); }
   .resp-list > .field + .field { border-top: 1px solid var(--line); }
   .resp-example { margin: .3rem 0 0; }
+  .resp-codes { display: grid; grid-template-columns: max-content 1fr; gap: .25rem .75rem; margin: .3rem 0 0; }
+  .resp-codes dd { margin: 0; }
 
   
   .try-code { border: 1px solid #e3e1f5; border-radius: 4px; overflow: hidden; }
@@ -210,7 +212,7 @@
     <div class="nav-section-label">suggestion</div>
     <a href="#event-decision-support.suggestion.accepted" class="nav-link nav-op" title="A person said yes; for an operation suggestion, the call was made, and its own events name this one as their cause.">
       <span class="nav-op-path">accepted</span>
-    </a><a href="#event-decision-support.suggestion.created" class="nav-link nav-op" title="A Suggestion was created. Carries the record as created.">
+    </a><a href="#event-decision-support.suggestion.created" class="nav-link nav-op" title="Suggestion created. Carries the record as created.">
       <span class="nav-op-path">created</span>
     </a><a href="#event-decision-support.suggestion.dismissed" class="nav-link nav-op" title="A person said no, with a reason.">
       <span class="nav-op-path">dismissed</span>
@@ -261,14 +263,14 @@
       <span style="font-size:var(--text-xs);color:#aaa;width:10px;flex-shrink:0;" class="chevron">▶</span>
       <span class="op-line">
         <code class="op-path">decision-support.suggestion.created</code>
-        <span class="op-name">A Suggestion was created. Carries the record as created.</span>
+        <span class="op-name">Suggestion created. Carries the record as created.</span>
       </span>
       <a href="#event-decision-support.suggestion.created" class="permalink" title="Link to this event">#</a>
     </summary>
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div><span class="who-kind">Endpoint:</span> <a href="../api-reference/decision-support-suggestions.html#op-post-suggestions">Decision Support › POST /suggestions</a><p class="how" data-needs-environments>Send that call to see this event.</p></div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.created">Decision Support › Suggestion</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.created">Decision Support › Suggestion</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-decision-support/decision-support-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{
@@ -423,7 +425,7 @@
     <div class="op-body">
       <div class="op-docs">
         <div class="op-section"><h4 class="op-h">Sent by</h4><div>The timer service, when the timer fires</div></div>
-        <div class="op-section"><h4 class="op-h">Received by</h4><div><span class="who-kind">Received by:</span> <a href="../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.suggestion_expiry">Decision Support › Suggestion</a></div></div>
+        <div class="op-section"><h4 class="op-h">Received by</h4><div><a href="../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.suggestion_expiry">Decision Support › Suggestion</a></div></div>
         <div class="op-section"><h4 class="op-h">Defined in</h4>packages/@codeforamerica/contracts-decision-support/decision-support-events-asyncapi.yaml</div>
       </div>
       <aside class="op-side"><h4 class="op-h">Example</h4><pre class="event-example">{

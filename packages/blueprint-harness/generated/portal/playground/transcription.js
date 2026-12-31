@@ -1509,7 +1509,10 @@ var BlueprintDemo = (() => {
           $ref: "./components/responses.yaml#/Conflict",
           description: "The data changed since it was read: a test operation failed, or a record is in a state its change can't start from. Nothing was saved."
         },
-        "415": { description: "The request body is not application/json-patch+json." },
+        "415": {
+          $ref: "./components/responses.yaml#/UnsupportedMediaType",
+          description: "The request body is not application/json-patch+json."
+        },
         "422": {
           $ref: "./components/responses.yaml#/UnprocessableEntity",
           description: "The patch can't be applied: a path names nothing in the document, a change's own operation refuses it, such as one to a field marked readOnly, or a change moves a record to another root. Nothing was saved."
@@ -1808,7 +1811,7 @@ var BlueprintDemo = (() => {
     }
     return false;
   }
-  var CALL_FAILURE = "It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.";
+  var CALL_FAILURE = "This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.";
   function generateOverlay(stateMachine, endpointInfo) {
     const { itemPath, schemaRef, relativePath, spec, tags = [] } = endpointInfo;
     const apiSpecRef = relativePath || stateMachine.apiSpec;
@@ -1853,7 +1856,7 @@ ${CALL_FAILURE}` : described,
           "404": { $ref: "./components/responses.yaml#/NotFound" },
           "409": {
             description: "The record is in a state this action can't start from, or one of its guards isn't met.",
-            content: { "application/json": { schema: { $ref: "./components/responses.yaml#/Error" } } }
+            content: { "application/json": { schema: { allOf: [{ $ref: "./components/responses.yaml#/Error" }, { properties: { code: { enum: ["CONFLICT"] } } }] } } }
           },
           ...requestBody || calls ? { "422": { $ref: "./components/responses.yaml#/UnprocessableEntity" } } : {},
           "500": { $ref: "./components/responses.yaml#/InternalError" }
@@ -2015,12 +2018,13 @@ ${CALL_FAILURE}` : described,
     const events = [];
     for (const resource of api.model?.resources ?? []) {
       if (!resource.name || isEventSchema(schemas[resource.name])) continue;
+      const named = snakeCase(resource.name).replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
       const collection = paths[resource.paths.collection];
       const item = resource.paths.item ? paths[resource.paths.item] : null;
       if (collection?.post) {
         events.push({
           type: eventType(domain, resource.name, "created"),
-          summary: `A ${resource.name} was created. Carries the record as created.`,
+          summary: `${named} created. Carries the record as created.`,
           data: { $ref: `./${fileName}#/components/schemas/${resource.name}` },
           example: { kind: "created", object: resource.name }
         });
@@ -2028,7 +2032,7 @@ ${CALL_FAILURE}` : described,
       if (item?.patch) {
         events.push({
           type: eventType(domain, resource.name, "updated"),
-          summary: `A ${resource.name} was changed. Carries each changed field, before and after.`,
+          summary: `${named} changed. Carries each changed field, before and after.`,
           data: { $ref: `${BASE_EVENTS}#/$defs/ResourceUpdatedEvent` },
           example: { kind: "updated", object: resource.name }
         });
@@ -2036,7 +2040,7 @@ ${CALL_FAILURE}` : described,
       if (item?.delete) {
         events.push({
           type: eventType(domain, resource.name, "deleted"),
-          summary: `A ${resource.name} was deleted. The subject is the record's id.`,
+          summary: `${named} deleted. The subject is its id.`,
           data: { $ref: `${BASE_EVENTS}#/$defs/ResourceDeletedEvent` },
           example: { kind: "deleted", object: resource.name }
         });
@@ -2642,12 +2646,12 @@ An endpoint generated from another contract comes from that contract; remove it 
     ],
     typed: [
       {
-        what: "A typed message already knows who said it",
-        when: "Each message is kept as sent, with its sender, at once. There's no service working out the words or the speaker.",
+        what: "A typed message is saved as sent, with who sent it",
+        when: "At once, as it's sent. There's no service working out the words or the speaker.",
         how: "Send a message from each side and compare it with a spoken line."
       },
       {
-        what: "Off the record, nothing is kept",
+        what: "Off the record, nothing is saved",
         when: "From Pause until Resume. A message sent in between is refused, and the transcript marks the stretch.",
         how: "Pause, send a message, then Resume."
       },

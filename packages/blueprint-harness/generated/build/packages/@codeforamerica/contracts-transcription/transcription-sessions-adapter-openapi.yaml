@@ -329,7 +329,7 @@ components:
             links:
               type: object
               readOnly: true
-              description: Related resource links.
+              description: Links to the records this one refers to.
               properties:
                 session:
                   type: string
