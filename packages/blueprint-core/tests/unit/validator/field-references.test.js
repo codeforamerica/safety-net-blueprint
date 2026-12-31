@@ -69,6 +69,20 @@ test('a metric filter reading a field bare is refused, with the form to write', 
   assert.match(error.message, /reads "status" bare; the record is `item`\. Write `item\.status`, and `has\(item\.status\)`/);
 });
 
+const median = (value) => toDoc({
+  path: '/set/domains/workflow/workflow-metrics.yaml',
+  relativePath: 'domains/workflow/workflow-metrics.yaml',
+  type: 'metrics',
+  content: { version: '1.0', domain: 'workflow', metrics: [{ id: 'm', name: 'm', description: 'd', aggregate: 'median', source: { collection: 'tasks' }, value }] },
+});
+
+test("a median metric's value is checked against its source's fields, as a filter is", () => {
+  assert.deepEqual(findings(median('size(item.slaInfo)')), []);
+  const [error] = findings(median('item.waitSeconds'));
+  assert.equal(error.rule, 'unknown-field-reference');
+  assert.match(error.path, /workflow-metrics\.yaml#\/metrics\/0\/value$/);
+});
+
 const withDimensions = (dimensions) => toDoc({
   path: '/set/domains/workflow/workflow-metrics.yaml',
   relativePath: 'domains/workflow/workflow-metrics.yaml',
