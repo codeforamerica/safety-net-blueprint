@@ -21,13 +21,12 @@ packages:
     pages: authored
     home:
       tagline: "Diagrams, tools, and reference outputs for the Safety Net Blueprint — a shared contract layer for state benefits programs."
-      featured:
-        heading: "For state leadership"
-        links:
-          - label: "Executive Summary"
-            href: "authored/executive-summary.html"
-          - label: "Architecture Principles"
-            href: "authored/architecture-principles.html"
+      # For state leadership: buttons on the home page's banner.
+      links:
+        - label: "Executive Summary"
+          href: "authored/executive-summary.html"
+        - label: "Architecture Principles"
+          href: "authored/architecture-principles.html"
     menu:
       - autogenerate: domains
       - autogenerate: docs
