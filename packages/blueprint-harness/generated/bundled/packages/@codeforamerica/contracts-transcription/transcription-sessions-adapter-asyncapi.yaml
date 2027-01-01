@@ -2,7 +2,7 @@ asyncapi: 3.0.0
 x-relationship:
   type: external
 info:
-  title: Transcription session adapter
+  title: Transcription Session Adapter
   version: 0.1.0
   x-domain: transcription
   x-api: sessions
