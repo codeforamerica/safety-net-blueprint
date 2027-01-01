@@ -110,6 +110,31 @@ function getCollection(name, store) {
   return store.findAll(name, {}, { limit: null }).items;
 }
 
+/** The median of some numbers, or null for none. */
+function median(numbers) {
+  if (numbers.length === 0) return null;
+  const sorted = [...numbers].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 0 ? (sorted[mid - 1] + sorted[mid]) / 2 : sorted[mid];
+}
+
+/**
+ * A median metric's value for one record: its CEL expression's number, or a
+ * duration's seconds, as CEL writes one ("1.500s"). Null when it can't be
+ * worked out, such as for a record missing a field it reads.
+ */
+function valueOf(expression, record) {
+  let value;
+  try {
+    value = evaluateCEL(expression, { item: record });
+  } catch {
+    return null;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  const seconds = typeof value === 'string' ? value.match(/^(-?\d+(?:\.\d+)?)s$/) : null;
+  return seconds ? Number(seconds[1]) : null;
+}
+
 /**
  * Compute the scalar value for a metric.
  * @param {Object} metric - Metric definition
@@ -132,8 +157,15 @@ function computeScalar(metric, collections, queryFilters) {
       const totalCol = applyQueryFilters(collections[totalDefinition.collection] ?? [], queryFilters, totalDefinition.collection);
       const denominator = applyFilter(totalCol, totalDefinition.filter).length;
 
-      if (denominator === 0) return 0;
+      // Nothing to count yet is no value, not 0%.
+      if (denominator === 0) return null;
       return numerator / denominator;
+    }
+
+    case 'median': {
+      const col = applyQueryFilters(collections[metric.source.collection] ?? [], queryFilters, metric.source.collection);
+      const values = applyFilter(col, metric.source.filter).map((record) => valueOf(metric.value, record)).filter((v) => v !== null);
+      return median(values);
     }
 
     case 'duration': {
@@ -167,17 +199,9 @@ function computeScalar(metric, collections, queryFilters) {
         }
       }
 
-      if (durations.length === 0) return null;
-
-      // Median
-      durations.sort((a, b) => a - b);
-      const mid = Math.floor(durations.length / 2);
-      const medianMs = durations.length % 2 === 0
-        ? (durations[mid - 1] + durations[mid]) / 2
-        : durations[mid];
-
       // Return median in seconds
-      return Math.round(medianMs / 1000);
+      const medianMs = median(durations);
+      return medianMs === null ? null : Math.round(medianMs / 1000);
     }
 
     default:

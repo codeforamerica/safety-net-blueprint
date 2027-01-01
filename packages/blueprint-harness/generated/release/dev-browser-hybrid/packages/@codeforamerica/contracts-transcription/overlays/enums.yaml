@@ -1,0 +1,10 @@
+overlay: 1.0.0
+info:
+  title: Transcription enum extensions
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
+actions:
+  - target: $.$defs.MetricCollection.enum
+    description: Add sessions to MetricCollection
+    update:
+      - sessions

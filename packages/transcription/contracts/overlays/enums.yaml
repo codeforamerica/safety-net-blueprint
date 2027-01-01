@@ -1,0 +1,16 @@
+overlay: '1.0.0'
+info:
+  title: Transcription enum extensions
+  version: 1.0.0
+
+# What transcription adds to the framework's base enums, so a set that uses
+# transcription accepts its metrics' collection. It's appended, so the base
+# values and other packages' additions stay.
+
+extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
+
+actions:
+  # The collection transcription's metrics count, besides the base audit events.
+  - target: "$.$defs.MetricCollection.enum"
+    description: Add sessions to MetricCollection
+    update: [sessions]

@@ -22,6 +22,7 @@ $defs:
     enum:
       - events
       - applications
+      - sessions
       - determinations
   Frequency:
     title: Frequency

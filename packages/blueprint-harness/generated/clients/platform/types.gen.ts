@@ -174,13 +174,13 @@ export type Metric = {
     /**
      * How the value is computed.
      */
-    aggregate: 'count' | 'ratio' | 'duration';
+    aggregate: 'count' | 'ratio' | 'duration' | 'median';
     /**
      * The fields the metric can be filtered by (`q`) and grouped by (`groupBy`). Empty when it has none.
      */
     readonly dimensions: Array<string>;
     /**
-     * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
+     * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events; for `median`, the median of the metric's value, a duration in seconds. Null when `groupBy` is given, or when there's nothing to compute it from yet, such as a ratio with no records to divide by.
      *
      */
     readonly value: number | null;
@@ -263,13 +263,13 @@ export type MetricList = {
         /**
          * How the value is computed.
          */
-        aggregate: 'count' | 'ratio' | 'duration';
+        aggregate: 'count' | 'ratio' | 'duration' | 'median';
         /**
          * The fields the metric can be filtered by (`q`) and grouped by (`groupBy`). Empty when it has none.
          */
         readonly dimensions: Array<string>;
         /**
-         * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
+         * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events; for `median`, the median of the metric's value, a duration in seconds. Null when `groupBy` is given, or when there's nothing to compute it from yet, such as a ratio with no records to divide by.
          *
          */
         readonly value: number | null;
@@ -1426,13 +1426,13 @@ export type ListMetricsResponses = {
             /**
              * How the value is computed.
              */
-            aggregate: 'count' | 'ratio' | 'duration';
+            aggregate: 'count' | 'ratio' | 'duration' | 'median';
             /**
              * The fields the metric can be filtered by (`q`) and grouped by (`groupBy`). Empty when it has none.
              */
             readonly dimensions: Array<string>;
             /**
-             * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
+             * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events; for `median`, the median of the metric's value, a duration in seconds. Null when `groupBy` is given, or when there's nothing to compute it from yet, such as a ratio with no records to divide by.
              *
              */
             readonly value: number | null;
@@ -1610,13 +1610,13 @@ export type GetMetricResponses = {
         /**
          * How the value is computed.
          */
-        aggregate: 'count' | 'ratio' | 'duration';
+        aggregate: 'count' | 'ratio' | 'duration' | 'median';
         /**
          * The fields the metric can be filtered by (`q`) and grouped by (`groupBy`). Empty when it has none.
          */
         readonly dimensions: Array<string>;
         /**
-         * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.
+         * The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events; for `median`, the median of the metric's value, a duration in seconds. Null when `groupBy` is given, or when there's nothing to compute it from yet, such as a ratio with no records to divide by.
          *
          */
         readonly value: number | null;

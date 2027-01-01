@@ -71,6 +71,29 @@ test('a duration pairs events by the record they are about', async () => {
   assert.strictEqual(result.value, 3 * 24 * 60 * 60);
 });
 
+test("a median is the middle of its value, worked out from each record: a number, or a duration's seconds", async () => {
+  const store = createMemoryStore();
+  const line = (id, time, endedAt, confidence) => store.append('platform/events', { id, type: 'transcription.session.line_finished', time, data: { endedAt, confidence } });
+  line('l1', '2024-01-01T10:00:02Z', '2024-01-01T10:00:01Z', 0.9);
+  line('l2', '2024-01-01T10:00:05Z', '2024-01-01T10:00:02Z', 0.7);
+  line('l3', '2024-01-01T10:00:09.5Z', '2024-01-01T10:00:08Z', 0.8);
+  store.append('platform/events', { id: 'other', type: 'transcription.session.connected', time: '2024-01-01T10:00:00Z', data: {} });
+  const source = { collection: 'events', filter: 'item.type == "transcription.session.line_finished"' };
+
+  const lag = await compute({ id: 'lag', name: 'Lag', aggregate: 'median', source, value: 'timestamp(item.time) - timestamp(item.data.endedAt)' }, store);
+  assert.strictEqual(lag.value, 1.5, '1, 3 and 1.5 seconds');
+  const confidence = await compute({ id: 'confidence', name: 'Confidence', aggregate: 'median', source, value: 'item.data.confidence' }, store);
+  assert.strictEqual(confidence.value, 0.8);
+  const none = await compute({ id: 'missing', name: 'Missing', aggregate: 'median', source, value: 'item.data.wordCount' }, store);
+  assert.strictEqual(none.value, null, 'a value no record has is no value');
+});
+
+test('a ratio with nothing to count is no value, not 0', async () => {
+  const result = await compute({ id: 'failure_rate', name: 'Failure rate', aggregate: 'ratio',
+    source: { collection: 'events', filter: 'item.type == "x.failed"' }, total: { collection: 'events' } }, createMemoryStore());
+  assert.strictEqual(result.value, null);
+});
+
 test('a filter can ask whether any entry of a list matches', async () => {
   const store = createMemoryStore();
   store.insertResource('intake/applications', { id: 'a', slaInfo: [{ status: 'running' }, { status: 'breached' }] });

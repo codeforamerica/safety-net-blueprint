@@ -1,5 +1,5 @@
 /**
- * Check the fields SLA type conditions and metric filters read, and the fields
+ * Check the fields SLA type conditions, metric filters and a median metric's value read, and the fields
  * a metric lists as its dimensions, against real schemas, that composition filters read their records as `item`, and that
  * an `x-derived` field reads its record as `object`.
  *
@@ -92,6 +92,11 @@ export function validateMetricFields(doc, propertiesByCollection) {
       // schema to check against — a metric over the runtime event stream, say.
       const properties = propertiesByCollection.get(qualify(doc, clause.collection));
       errors.push(...checkExpression(clause.filter, properties, clause.collection, at(doc, 'metrics', i, key, 'filter'), 'item'));
+    }
+    // A median's value reads each record of its source, as a filter does.
+    if (typeof metric.value === 'string' && metric.source?.collection) {
+      const properties = propertiesByCollection.get(qualify(doc, metric.source.collection));
+      errors.push(...checkExpression(metric.value, properties, metric.source.collection, at(doc, 'metrics', i, 'value'), 'item'));
     }
 
     // A dimension filters and groups every collection the metric counts, so
