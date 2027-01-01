@@ -538,12 +538,6 @@ export function build(docs: Doc[], options?: BuildOptions): BuildResult;
 /** Check the document set. Every type is checked or reported as unchecked. */
 export function validate(docs: Doc[]): ValidationResult;
 
-/**
- * What a document of a contract type is, in a sentence, for a Doc's `type`;
- * undefined for a type core doesn't know. A `custom` contract's own schema
- * says what it is, in its title and description.
- */
-export function typeDescription(type: ContractType | string): string | undefined;
 
 // ---------------------------------------------------------------------------
 // Reads over an already-loaded document set.
@@ -655,18 +649,6 @@ export type RouteHandler = (
 ) => Response | Promise<Response>;
 
 /**
- * Check routing against its schema and against the contracts it routes:
- * every domain, API, operation and except it names exists, each field a match
- * names is in a request it routes with a value that field allows, and each
- * route has one answer. Warns when a single operation is routed apart from
- * its resource's other operations. Runs in a browser too.
- */
-export function validateRouting(
-  document: { routing: Route[] },
-  docs: Doc[],
-): { errors: string[]; warnings: string[] };
-
-/**
  * Release a build for one environment, without building again: the release
  * step of the Twelve-Factor App's build, release, run. Applies the
  * environment's overlay, which may change only how callers sign in
@@ -678,7 +660,10 @@ export function validateRouting(
  * release-phase generators. Generators are commands, so it runs in Node only.
  *
  * @throws When the overlay changes anything but how callers sign in, an
- *   action of it doesn't apply, or a `${VAR}` has no value
+ *   action of it doesn't apply, a `${VAR}` has no value, or the routing isn't
+ *   valid for the released contracts: a domain, API, operation or except it
+ *   names doesn't exist, a field a match names isn't in a request it routes,
+ *   or a route has no one answer
  */
 export function release(
   docs: Doc[],
@@ -689,6 +674,8 @@ export function release(
     envFile?: string;
     /** Values that override the env file's, for the names it declares, such as `process.env`. */
     env?: Record<string, string | undefined>;
+    /** Where its calls go (base-contracts/schemas/routing-schema.yaml), checked against the released contracts. */
+    routing?: { routing: Route[] };
   },
 ): ReleaseResult;
 

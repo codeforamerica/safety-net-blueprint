@@ -146,7 +146,7 @@ generates, and requires no sign-in on any API.
 
 ## Release
 
-`release(docs, { overlays, envFile, env })` releases a build for one
+`release(docs, { overlays, envFile, env, routing })` releases a build for one
 environment without building again, as `blueprint-release` does. It runs in
 Node only, since generators are commands:
 
@@ -156,6 +156,7 @@ const released = release(built.docs, {
               // (the framework's components/security-schemes.yaml); throws on anything else
   envFile,    // the text of its env file, NAME=value lines; it reads no file
   env,        // overrides a name the env file declares, such as process.env
+  routing,    // where its calls go, a routing document; throws when it doesn't fit the contracts
 });
 // A whole-value placeholder takes its value's type; one with no value throws.
 // Every domain API then requires the release's sign-in.
@@ -209,21 +210,15 @@ const docs = extract(JSON.parse(readFileSync('contracts.json', 'utf8')), 'docs')
 ## In a browser
 
 The `./browser` export is the functions that need no filesystem: `extract`,
-`generate`, `load`, `validateRouting` and `typeDescription`. In a page, import
+`generate` and `load`. In a page, import
 them from there, not from the main entry: a bundler follows every import of a
 module before dropping unused ones, so the main entry's `discover` fails a
 page's build even when the page imports only `extract`.
 
 ```js
-import { extract, generate, load, validateRouting, typeDescription } from '@codeforamerica/blueprint-core/browser';
+import { extract, generate, load } from '@codeforamerica/blueprint-core/browser';
 
 load({ ...doc, content });   // makes a Doc from content in hand; reads no file
-
-// Checks a routing file against the contract set: { errors, warnings, entries }.
-validateRouting({ routing: [{ domain: 'tickets', to: 'https://tickets.example.org' }] }, docs);
-
-typeDescription('state-machine');
-// "A resource's states, and what it does when acted on or when an event arrives."
 ```
 
 The main entry re-exports `./browser`, so the two have the same functions.

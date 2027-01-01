@@ -62,12 +62,6 @@ Options:
                     store the browser build uses. Note that --detach --store=memory
                     gives a background server whose data disappears with it.
                     Override with MOCK_STORE env var
-  --routing=<file>  YAML or JSON listing domains, APIs and operations a real
-                    service, or a module of handlers, answers instead of
-                    the mock, and the events its state machines receive. See
-                    blueprint-core's schemas/routing-schema.yaml. Without it,
-                    a release's own routing, which blueprint-release puts in
-                    its config/routing.yaml, when it has one
   --detach          Start server in the background (logs to mock-server.log)
   --log=<path>      Log file or directory for --detach output (default:
                     mock-server.log beside --spec)
@@ -99,8 +93,7 @@ function parseSpecDirs() {
     a !== '--help' && a !== '-h' &&
     a !== '--detach' && a !== '--stop' &&
     !a.startsWith('--spec=') && !a.startsWith('--seed=') &&
-    !a.startsWith('--log=') && !a.startsWith('--store=') &&
-    !a.startsWith('--routing=')
+    !a.startsWith('--log=') && !a.startsWith('--store=')
   );
   if (unknown.length > 0) {
     console.error(`Error: Unknown argument(s): ${unknown.join(', ')}`);
@@ -123,12 +116,11 @@ function parseSpecDirs() {
 
 
   // Routing is per-environment, so it is read from outside the contract set
-  // rather than declared in it (#283): the file given, or else the one a
-  // release carries in its config, as the Twelve-Factor App's release is the
+  // rather than declared in it (#283): the one a release carries in its
+  // config, checked when it was released, as the Twelve-Factor App's release is the
   // build and its environment's config. The file is loaded here; the server
   // itself takes data, because it also runs in a browser.
-  const routingArg = args.find(a => a.startsWith('--routing='));
-  const routingPath = routingArg ? resolve(routingArg.split('=')[1]) : releaseRouting(specDirs);
+  const routingPath = releaseRouting(specDirs);
   let routing = [];
   if (routingPath) {
     let parsed;
@@ -203,7 +195,7 @@ function contractsFromArtifactFile(path) {
 /**
  * Start the mock server
  * @param {string[]|null} specDirs - Spec directories to load. Defaults to parseSpecDirs() (from process.argv).
- * @param {Array|null} routing - Domains, APIs and operations a real service answers (#283, #520). Parsed from --routing.
+ * @param {Array|null} routing - Domains, APIs and operations a real service answers (#283, #520), from the release's config/routing.yaml.
  * @param {string|null} seedDir - Directory containing seed data files. Defaults to each specDir.
  * @param {'sqlite'|'memory'|null} storeKind - Where resources are held. Defaults to
  *   --store / MOCK_STORE, and to sqlite when neither is given.

@@ -28,9 +28,8 @@ schema, [`schemas/routing-schema.yaml`](../../base-contracts/schemas/routing-sch
 in blueprint-core, and validation against the contracts it routes. Every
 domain, OpenAPI document, operation and `except` it names must exist; a `match` must name a
 field of a request it routes, with a value that field allows; each entry has
-one answer. `blueprint-validate --spec=DIR --routing=FILE` runs the checks,
-and so do the mock server and the Explorer's build, with the same messages, so
-a typo fails before anything runs rather than on a call.
+one answer. Releasing an environment runs the checks, so a typo fails the
+release, before anything runs, rather than on a call.
 
 ## Who uses the format
 

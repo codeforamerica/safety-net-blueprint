@@ -57,7 +57,7 @@ describe('contextPages', () => {
     const html = packageDetails({ docs, config: { name: 'Test' }, domain: 'intake' });
     const files = html.slice(html.indexOf('<h2>Files</h2>'));
 
-    assert.match(files, /<tr id="file-intake-contracts-intake-openapi-yaml"><td class="ctx-file" style="padding-left:1\.1rem"><a href="https:\/\/github\.com\/example\/contracts\/blob\/[^"]*packages\/intake\/contracts\/intake-openapi\.yaml">intake-<wbr>openapi\.yaml<\/a><\/td><td class="ctx-about">An API[^<]*<\/td>/);
+    assert.match(files, /<tr id="file-intake-contracts-intake-openapi-yaml"><td class="ctx-file" style="padding-left:1\.1rem"><a href="https:\/\/github\.com\/example\/contracts\/blob\/[^"]*packages\/intake\/contracts\/intake-openapi\.yaml">intake-<wbr>openapi\.yaml<\/a><\/td><td class="ctx-about">OpenAPI<\/td>/);
     assert.match(files, /<tr id="file-intake-validators-checks-js">[\s\S]*?checks\.js[\s\S]*?<td class="ctx-about">Validator: Checks that each item is unique\.<\/td>/);
     assert.match(html, /<a href="#file-intake-validators-checks-js">validators\/checks\.js<\/a>: Checks that each item is unique\./);
   });

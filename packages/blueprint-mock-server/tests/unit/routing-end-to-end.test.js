@@ -253,12 +253,6 @@ describe('routing every domain', () => {
     mock.stopFollowing();
   });
 
-  test('its except names a domain, API or operation the contracts declare', async () => {
-    await assert.rejects(
-      boot({ routing: [{ domain: '*', to: 'https://server.test', except: [{ domain: 'no-such-domain' }] }] }),
-      /The routing entry for every domain excepts domain "no-such-domain", which declares no APIs/,
-    );
-  });
 });
 
 describe('the mock\'s own routes', () => {

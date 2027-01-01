@@ -9,7 +9,7 @@
  *
  * Fields, all optional but description:
  *   description  what a document of this type is, in a sentence, for people
- *             reading about contracts (typeDescription)
+ *             reading about contracts
  *   schema    basename of the blueprint schema a document of this type declares
  *   suffix    filename suffix identifying the type when content does not
  *   aliases   additional suffixes mapping to the same type
