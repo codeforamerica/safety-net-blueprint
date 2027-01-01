@@ -120,7 +120,7 @@ test('evidence names the change it backs up by its path, and a path no change ha
   const stray = await propose(newMember(crypto.randomUUID(), crypto.randomUUID(), 900),
     { evidence: [{ sourceType: 'transcript_entry', sourceId: LINE, path: '/members/nobody' }] });
   assert.strictEqual(stray.status, 409, JSON.stringify(stray.body));
-  assert.match(stray.body.message, /evidence path/);
+  assert.match(stray.body.detail, /evidence path/);
 });
 
 test('accepting saves every change in one call, as the person accepting, caused by the acceptance, with the suggestion\'s id as its key', async () => {

@@ -218,7 +218,7 @@ describe('a call by path to another record\'s action', () => {
     // `take` is from free, and Ben is busy.
     const claimed = await send('POST', `/fleet/jobs/${job.id}/claim`, {});
     assert.strictEqual(claimed.status, 409, JSON.stringify(claimed.body));
-    assert.match(claimed.body.message, /Can't take this driver/);
+    assert.match(claimed.body.detail, /Can't take this driver/);
     const after = (await send('GET', `/fleet/jobs/${job.id}`)).body;
     assert.strictEqual(after.status, 'open');
     assert.strictEqual(after.updatedAt, job.updatedAt, 'the job is as it was');
@@ -229,7 +229,7 @@ describe('a call by path to another record\'s action', () => {
     const driver = (await send('POST', '/fleet/drivers', { name: 'Cy' })).body;
     const signedOn = await send('POST', `/fleet/drivers/${driver.id}/sign-on`, {});
     assert.strictEqual(signedOn.status, 422, JSON.stringify(signedOn.body));
-    assert.deepStrictEqual({ code: signedOn.body.code, message: signedOn.body.message }, { code: 'VALIDATION_ERROR', message: 'A driver signs on with a licence.' });
+    assert.deepStrictEqual({ code: signedOn.body.code, detail: signedOn.body.detail }, { code: 'VALIDATION_ERROR', detail: 'A driver signs on with a licence.' });
     const after = (await send('GET', `/fleet/drivers/${driver.id}`)).body;
     assert.strictEqual(after.status, 'free');
     assert.strictEqual(after.stampedAt, undefined, 'the stamp before the fail is not kept');

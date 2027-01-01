@@ -322,7 +322,7 @@ async function transitionRecord({
       ...pendingAppends.map(({ path, body }) => ({ method: 'PATCH', path, body })),
     ], { stepCalls, store, instance, now: timestamp, traceparent, causationid: actionEventId });
     if (failed) {
-      return { success: false, status: failed.status, code: failed.code, error: failed.message, details: failed.details };
+      return { success: false, status: failed.status, code: failed.code, error: failed.detail, details: failed.details };
     }
   }
 
@@ -365,7 +365,7 @@ async function transitionRecord({
       success: false,
       status: failure.status,
       code: failure.body?.code,
-      error: failure.body?.message ?? `The call failed with ${failure.status}`,
+      error: failure.body?.detail ?? `The call failed with ${failure.status}`,
       details: [result],
     };
   }
@@ -431,10 +431,10 @@ export async function makePathCalls(calls, { stepCalls, store, instance, now, tr
         }),
       });
     } catch (e) {
-      return { call, status: 500, code: 'INTERNAL_ERROR', message: e.message };
+      return { call, status: 500, code: 'INTERNAL_ERROR', detail: e.message };
     }
     if (outcome?.success === false) {
-      return { call, status: outcome.status, code: outcome.code, message: outcome.error, details: outcome.details };
+      return { call, status: outcome.status, code: outcome.code, detail: outcome.error, details: outcome.details };
     }
   }
   return null;
@@ -446,7 +446,7 @@ function refusedBy(outcome) {
     success: false,
     status: outcome.status,
     code: outcome.body?.code,
-    error: outcome.body?.message ?? `The call failed with ${outcome.status}`,
+    error: outcome.body?.detail ?? `The call failed with ${outcome.status}`,
     details: outcome.body?.details,
   };
 }
@@ -482,7 +482,7 @@ export function performerFor(options) {
 
 function performCall(call, step, { callerId, callerRoles, caller = null, authorization = null, timestamp, traceparent, causationid, store, instance, stepCalls, idempotencyKey = null }) {
   if (!stepCalls) {
-    return Promise.resolve({ ok: false, status: 500, body: { code: 'INTERNAL_ERROR', message: 'This mock cannot make calls to operations.' } });
+    return Promise.resolve({ ok: false, status: 500, body: { code: 'INTERNAL_ERROR', detail: 'This mock cannot make calls to operations.' } });
   }
   return stepCalls.perform(call, {
     runAs: step.runAs ?? 'system',

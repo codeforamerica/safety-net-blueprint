@@ -31,6 +31,7 @@ import { stepsHtml, stateBadge, STEPS_CSS } from './state-machine-docs/steps-htm
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
 import { twoColumnPage, CONTENT_STYLE, restHtml } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
+import { PLATFORM } from './context-map/resolve-config.js';
 import { dereferenceDoc, nodeAt, MEANINGS } from './lib/dereference.js';
 import { OPERATION_STYLE, OPERATION_SCRIPT, renderCodeSamples } from './lib/operation-page.js';
 import { byFieldName, listItemOf } from './lib/schemas.js';
@@ -92,6 +93,8 @@ const sharedResponses = componentsWhere(v => v?.description && !v?.type);
 
 // Where each document's refs into the others of the set lead.
 const references = extract(docs, 'references');
+// What each error code is (Problem Details), for the platform's Errors page and the links to it.
+const problems = extract(docs, 'problems');
 const byPath = new Map(docs.map((d) => [d.path, d]));
 
 const specs = (
@@ -742,7 +745,7 @@ function renderResponses(responses, rawResponses = {}, about = {}, rawSchemas = 
     const example = media.example ?? Object.values(media.examples ?? {})[0]?.value;
     const codes = kind === 'bad' ? errorCodes(media.schema) : [];
     const codesHtml = codes.length
-      ? `<dl class="resp-codes">${codes.map(({ code, description }) => `<dt><code>${esc(code)}</code></dt><dd>${inlineMd(description)}</dd>`).join('')}</dl>`
+      ? `<dl class="resp-codes">${codes.map(({ code, description }) => `<dt>${about.errorHref ? `<a href="${about.errorHref(code)}"><code>${esc(code)}</code></a>` : `<code>${esc(code)}</code>`}</dt><dd>${inlineMd(description)}</dd>`).join('')}</dl>`
       : '';
     return fieldRow({
       head: `<span class="resp-status resp-${kind}">${esc(status)}</span>`,
@@ -969,7 +972,9 @@ function buildDomainPages(domain, entries) {
   // What the page says about each field: its entry in the data dictionary and its annotations.
   // Only the annotation fields the settings show (annotations), when they name some.
   // A record's fields' paths start with its prefix in the dictionary: session.subjectType.
-  const about = { domain, dataDictHref, validPaths: dictionary.fields, annotations: loadAnnotations(domain, docsByPath), show: shownAnnotation, prefixOf: (name) => dictionary.prefixOf(name) ?? slug };
+  const about = { domain, dataDictHref, validPaths: dictionary.fields, annotations: loadAnnotations(domain, docsByPath), show: shownAnnotation, prefixOf: (name) => dictionary.prefixOf(name) ?? slug,
+    // Where an error's code links to: its entry on the platform's Errors page.
+    errorHref: Object.keys(problems).length ? (code) => `${ERRORS_PAGE}.html#${problemAnchor(code)}` : null };
 
   // Merge spec-local and shared (external file) component parameters.
   // sharedParams covers SearchQueryParam, LimitParam, OffsetParam, SortParam which
@@ -1067,10 +1072,13 @@ function buildDomainPages(domain, entries) {
   };
 
   // Its resources, then its registries, as the site's menu lists them under Resources (site-menu.js).
+  // The platform's, last, its Errors: every problem an error can be.
+  const errorsPage = domain === PLATFORM && Object.keys(problems).length ? [{ label: 'Errors', page: `api-reference/${ERRORS_PAGE}.html` }] : [];
   const pages = [{
     file: `${domain}.json`,
-    html: JSON.stringify([...resources, ...registries].map((r) => ({ label: r.name, page: `api-reference/${r.page}.html`, ...(r.registry && { kind: 'registry' }) }))),
+    html: JSON.stringify([...[...resources, ...registries].map((r) => ({ label: r.name, page: `api-reference/${r.page}.html`, ...(r.registry && { kind: 'registry' }) })), ...errorsPage]),
   }];
+  if (errorsPage.length) pages.push({ file: `${ERRORS_PAGE}.html`, html: page({ title: 'Errors', main: errorsHtml(problems) }) });
 
   for (const api of apis) {
     for (const r of api.resources) {
@@ -1108,6 +1116,32 @@ function buildDomainPages(domain, entries) {
     pages.push({ file: `${r.page}.html`, html: page({ title: r.name, main: registryHtml(r, about) }) });
   }
   return pages;
+}
+
+/** The platform's page of every problem an error can be. */
+const ERRORS_PAGE = 'platform-errors';
+
+/** A problem's entry on the Errors page, by its code: NOT_FOUND → problem-not-found. */
+const problemAnchor = (code) => `problem-${code.toLowerCase().replace(/_/g, '-')}`;
+
+/**
+ * The Errors page: each problem an error can be (extract(docs, 'problems')),
+ * a line each with its code and title, that opens to what it means, the
+ * statuses it comes with, and its Problem Details type.
+ */
+function errorsHtml(problems) {
+  const all = Object.values(problems);
+  const rows = all.map((problem) => fieldRow({
+    id: problemAnchor(problem.code),
+    head: `<code class="field-name">${esc(problem.code)}</code>`,
+    first: `${problem.title}${problem.statuses.length ? ` · ${problem.statuses.join(', ')}` : ''}`,
+    opened: `<div class="fdesc">${inlineMd(problem.description)}</div>${problem.type ? `<div class="fdesc"><code>type</code>: <code>${esc(problem.type)}</code></div>` : ''}`,
+  })).join('');
+  return `<div class="resource">
+    <header class="api-header"><div class="api-about"><p>Every error is a Problem Details document (RFC 9457), <code>application/problem+json</code>, with a <code>code</code> to check in your code. Each call's error responses list the codes it can carry.</p></div></header>
+    <h2 class="resource-h" id="problems">Codes</h2>
+    <div class="resource-fields body-fields" ${nameColumn(all.map((problem) => problem.code))}>${rows}</div>
+  </div>`;
 }
 
 /**

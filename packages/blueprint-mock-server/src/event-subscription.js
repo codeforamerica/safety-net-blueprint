@@ -99,7 +99,7 @@ async function executePendingOperation({ path, body }, now, allStateMachines, al
       causationid,
       now,
     });
-    return result.success ? null : { status: result.status, code: result.code, message: result.error, details: result.details };
+    return result.success ? null : { status: result.status, code: result.code, detail: result.error, details: result.details };
   } catch (e) {
     return { status: 500, message: `"${operation}" on ${collection}/${resourceId} failed: ${e.message}` };
   }
@@ -400,14 +400,14 @@ export function registerEventSubscriptions(allStateMachines, allSlaTypes = [], a
         failed = true;
         restore();
         if (step.fail !== undefined) {
-          console.error(`Machine onEvent "${entry.type}": failed with ${outcome.status}: ${outcome.body?.message ?? ''} — nothing saved`);
+          console.error(`Machine onEvent "${entry.type}": failed with ${outcome.status}: ${outcome.body?.detail ?? ''} — nothing saved`);
           return;
         }
         const named = typeof step.call === 'string' ? step.call : step.call.operationId;
         // The fields at fault, when the API named them: "invalid data" alone
         // leaves whoever reads the log to reproduce the call to find out.
         const why = (outcome.body?.details ?? []).map((d) => `${d.field}: ${d.message}`).join('; ');
-        console.error(`Machine onEvent "${entry.type}": call ${named} failed with ${outcome.status}: ${outcome.body?.message ?? ''}${why ? ` (${why})` : ''} — nothing saved`);
+        console.error(`Machine onEvent "${entry.type}": call ${named} failed with ${outcome.status}: ${outcome.body?.detail ?? ''}${why ? ` (${why})` : ''} — nothing saved`);
       };
 
       stepsDid = openTransaction({ store, instance, domain: smEntry.domain, cause: event.id });

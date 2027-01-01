@@ -792,6 +792,20 @@ export interface Operations {
  */
 export function extract(docs: Doc[], type: 'operations'): Operations | null;
 
+/** A problem an error can be (RFC 9457 Problem Details), as the error schema defines its code. */
+export interface Problem {
+  code: string;
+  /** Its package's URL, `problems/` and the code in lowercase with hyphens; null when the error schema's document has no URL. */
+  type: string | null;
+  title: string;
+  description: string;
+  /** The statuses the set's responses carry it with. */
+  statuses: number[];
+}
+
+/** Each problem an error can be, by its code. */
+export function extract(docs: Doc[], type: 'problems'): Record<string, Problem>;
+
 /** A `$ref` that points into another document, with what it points at there. */
 export interface Reference {
   /** The `path` of the document the ref is in. */

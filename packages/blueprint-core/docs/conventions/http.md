@@ -12,25 +12,26 @@ has, see [REST Resource Patterns](resources.md); for how callers sign in, see
 
 ### Error body
 
-Answer every error with the framework's shared `Error` body, in
+Answer every error as Problem Details ([RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)),
+`application/problem+json`, with the framework's shared `Error` body, in
 `https://contracts.codeforamerica.org/core/components/responses.yaml#/Error`,
 by referring to one of the shared responses (see
-[Shared error responses](resources.md#shared-error-responses)). It has these
-fields and no others:
+[Shared error responses](resources.md#shared-error-responses)):
 
-- `code` (required): a machine-readable code in capitals, such as
-  `NOT_FOUND`.
-- `message` (required): what went wrong, for a person to read.
-- `details` (optional): an array of objects with more about the error, such
-  as one per field that failed, with `field` and `message`.
-
-```json
+```jsonc
 {
-  "code": "VALIDATION_ERROR",
-  "message": "The request contains invalid data: priority must be one of: low, normal, high.",
-  "details": [{ "field": "priority", "message": "must be one of: low, normal, high" }]
+  "type": "https://contracts.codeforamerica.org/core/problems/validation-error",  // the problem, by its URL
+  "title": "Not valid",                  // the problem, in words, the same every time
+  "status": 422,                          // the HTTP status
+  "detail": "The request contains invalid data: priority must be one of: low, normal, high.",  // this time
+  "code": "VALIDATION_ERROR",             // the code to check in your code
+  "details": [{ "field": "priority", "message": "must be one of: low, normal, high" }]  // optional, one per problem
 }
 ```
+
+Each code's `type` is its package's URL, `problems/`, and the code in
+lowercase with hyphens. Its title and meaning are beside it in the error
+schema, and `extract(docs, 'problems')` reads them out.
 
 ### Status codes
 

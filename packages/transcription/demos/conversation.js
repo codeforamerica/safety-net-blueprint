@@ -345,7 +345,7 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
     providers[mode] = provider;
     const change = async (patch) => {
       const changed = await send('PATCH', urlOf('updateTranscriptionProfile', id), patch);
-      if (!changed.ok) say(`Couldn't change the profile: ${changed.body?.message ?? changed.status}`);
+      if (!changed.ok) say(`Couldn't change the profile: ${changed.body?.detail ?? changed.status}`);
       drawProfile();
     };
     const choose = (label, options, current, onPick) => {
@@ -446,7 +446,7 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
         const at = new Date().toISOString();
         const added = await send('POST', urlOf('addTranscriptEntry', transcriptId),
           { kind: 'line', startedAt: at, endedAt: at, text, speaker }, { 'Idempotency-Key': crypto.randomUUID() });
-        refused.textContent = added.ok ? '' : `Not kept: ${added.body?.message ?? `refused with ${added.status}`}`;
+        refused.textContent = added.ok ? '' : `Not kept: ${added.body?.detail ?? `refused with ${added.status}`}`;
         if (added.ok) input.value = '';
         refresh();
       };
@@ -520,15 +520,15 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
         if (audio === 'recording' && ownFile && !file) { say('Choose an audio file first.'); return; }
         if (audio === 'recording' && !ownFile) await loadSample();
         const created = await send('POST', urlOf('createSession'), bodyFor('createSession', spoken, now));
-        if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
+        if (!created.ok) { say(`Couldn't start: ${created.body?.detail ?? created.status}`); return; }
         session = created.body.id;
         const started = await send('POST', urlOf('startSession', session), {});
-        if (!started.ok) { say(`Couldn't start: ${started.body?.message ?? started.status}`); return; }
+        if (!started.ok) { say(`Couldn't start: ${started.body?.detail ?? started.status}`); return; }
         transcriptId = started.body?.transcriptId ?? (await send('GET', urlOf('getSession', session))).body?.transcriptId;
       } else {
         session = null;
         const created = await send('POST', urlOf('createTranscript'), bodyFor('createTranscript', typed, now));
-        if (!created.ok) { say(`Couldn't start: ${created.body?.message ?? created.status}`); return; }
+        if (!created.ok) { say(`Couldn't start: ${created.body?.detail ?? created.status}`); return; }
         transcriptId = created.body.id;
       }
       showControls(true);
@@ -547,7 +547,7 @@ export function mountConversation(root, { fetch, apis, contracts, settings = {} 
     // Resuming states consent again; the visitor speaking is the one who gives it.
     const body = action === 'resume' ? { at: new Date().toISOString(), consentGiven: true } : { at: new Date().toISOString() };
     const done = await send('POST', path, body);
-    if (!done.ok) { say(`Couldn't ${action}: ${done.body?.message ?? done.status}`); return; }
+    if (!done.ok) { say(`Couldn't ${action}: ${done.body?.detail ?? done.status}`); return; }
     offTheRecord = !offTheRecord;
     showControls(true);
     refresh();

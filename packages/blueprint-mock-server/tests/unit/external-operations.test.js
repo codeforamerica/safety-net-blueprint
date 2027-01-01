@@ -66,7 +66,7 @@ test('an external operation is a 501 naming how to answer it, though its path is
     const { status, body: answer } = await send(method, '/decision-support/suggestions', method === 'POST' ? {} : undefined);
     assert.equal(status, 501);
     assert.equal(answer.code, 'NOT_IMPLEMENTED');
-    assert.match(answer.message, /answered outside the contracts .* Register an HTTP stub for it/);
+    assert.match(answer.detail, /answered outside the contracts .* Register an HTTP stub for it/);
   }
 });
 

@@ -45,7 +45,7 @@ const tryIt = (caught) => ({
 const handled = {
   to: 'refused',
   do: [
-    { set: { field: 'reason', value: '$error.message' } },
+    { set: { field: 'reason', value: '$error.detail' } },
     { emit: 'failed_try' },
   ],
 };
@@ -124,7 +124,7 @@ test('a corrected call naming another operation is refused', async () => {
 
   const { status, body } = await send('POST', `/decision-support/suggestions/${suggestion.id}/accept`, { call: other });
   assert.equal(status, 409, JSON.stringify(body));
-  assert.match(body.message, /names the suggestion's own operation/);
+  assert.match(body.detail, /names the suggestion's own operation/);
   const { body: after } = await send('GET', `/decision-support/suggestions/${suggestion.id}`);
   assert.equal(after.status, 'proposed');
 });
@@ -161,7 +161,7 @@ test('an accept that fails leaves the suggestion refused, its refused event carr
   const [refused] = await events('decision-support.suggestion.refused');
   assert.equal(refused.subject, suggestion.id);
   assert.deepEqual(refused.data.call, suggestion.call);
-  assert.equal(refused.data.error.message, first.body.message);
+  assert.equal(refused.data.error.detail, first.body.detail);
 
   const again = await send('POST', `/decision-support/suggestions/${suggestion.id}/accept`, {});
   assert.equal(again.status, 404);
@@ -208,7 +208,7 @@ test('a call that fails runs catch instead of the action\'s steps, and the actio
   assert.equal(record.id, suggestion.id);
   assert.equal(record.status, 'refused', 'ends where catch says');
   assert.notEqual(record.reason, 'before the call', 'the action\'s own steps are discarded');
-  assert.equal(record.reason, body.message, 'catch reads the failure');
+  assert.equal(record.reason, body.detail, 'catch reads the failure');
 
   assert.equal((await events('decision-support.suggestion.tried')).length, 0);
   assert.equal((await events('decision-support.suggestion.failed_try')).length, 1);
