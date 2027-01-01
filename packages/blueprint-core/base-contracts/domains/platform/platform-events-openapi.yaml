@@ -194,7 +194,7 @@ paths:
         "501":
           description: This server doesn't stream events; poll listEvents instead.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
@@ -203,7 +203,7 @@ paths:
         "410":
           description: The log no longer has the event named in `Last-Event-ID`, so the events after it can't be sent. Reconnect without it.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
