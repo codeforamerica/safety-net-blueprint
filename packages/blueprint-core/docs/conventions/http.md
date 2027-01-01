@@ -29,9 +29,12 @@ by referring to one of the shared responses (see
 }
 ```
 
-Each code's `type` is its package's URL, `problems/`, and the code in
-lowercase with hyphens. Its title and meaning are beside it in the error
-schema, and `extract(docs, 'problems')` reads them out.
+The codes are the platform's `problems` registry
+(`platform-registry-problems.yaml`), each with its title and what it means.
+A set adds its own with a registry file of that domain and type, or changes
+one with an overlay; a code's `type` is the URL of the package whose file
+defines it, `problems/`, and the code in lowercase with hyphens.
+`extract(docs, 'problems')` reads them all out.
 
 ### Status codes
 

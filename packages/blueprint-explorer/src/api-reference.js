@@ -711,23 +711,20 @@ function returnsHtml(name, rawSchemas, domain) {
 }
 
 /**
- * The codes an error response can carry, each with what it means: the values
- * its body narrows `code` to, described by the error schema's list of codes.
- * A response that doesn't narrow it lists none, rather than every code.
+ * The codes an error response can carry: the values its body narrows `code`
+ * to (the parts that list codes of their own, not the error schema's whole
+ * list, which comes from the problems registry). Under allOf a code must be
+ * allowed by every one. A response that doesn't narrow it lists none.
  *
  * @param {object|undefined} schema - The response body's schema
- * @returns {{ code: string, description: string }[]}
+ * @returns {string[]}
  */
 function errorCodes(schema) {
   const parts = schema?.allOf ?? [schema];
-  // The error schema's codes come with what each means (MEANINGS,
-  // lib/dereference.js); the parts that narrow them list them without. Under
-  // allOf a code must be allowed by every one.
-  const codes = parts.map((part) => part?.properties?.code).filter((code) => Array.isArray(code?.enum));
-  const lists = codes.filter((code) => !code[MEANINGS]).map((code) => code.enum);
-  const allowed = lists.length ? lists.reduce((kept, list) => kept.filter((code) => list.includes(code))) : [];
-  const meanings = Object.assign({}, ...codes.map((code) => code[MEANINGS] ?? {}));
-  return allowed.map((code) => ({ code, description: meanings[code] ?? '' }));
+  const lists = parts.map((part) => part?.properties?.code)
+    .filter((code) => Array.isArray(code?.enum) && !code['x-enum-source'])
+    .map((code) => code.enum);
+  return lists.length ? lists.reduce((kept, list) => kept.filter((code) => list.includes(code))) : [];
 }
 
 function renderResponses(responses, rawResponses = {}, about = {}, rawSchemas = null) {
@@ -745,7 +742,7 @@ function renderResponses(responses, rawResponses = {}, about = {}, rawSchemas = 
     const example = media.example ?? Object.values(media.examples ?? {})[0]?.value;
     const codes = kind === 'bad' ? errorCodes(media.schema) : [];
     const codesHtml = codes.length
-      ? `<dl class="resp-codes">${codes.map(({ code, description }) => `<dt>${about.errorHref ? `<a href="${about.errorHref(code)}"><code>${esc(code)}</code></a>` : `<code>${esc(code)}</code>`}</dt><dd>${inlineMd(description)}</dd>`).join('')}</dl>`
+      ? `<dl class="resp-codes">${codes.map((code) => `<dt>${about.problemHref ? `<a href="${about.problemHref(code)}"><code>${esc(code)}</code></a>` : `<code>${esc(code)}</code>`}</dt><dd>${inlineMd(problems[code]?.description ?? '')}</dd>`).join('')}</dl>`
       : '';
     return fieldRow({
       head: `<span class="resp-status resp-${kind}">${esc(status)}</span>`,
@@ -973,8 +970,8 @@ function buildDomainPages(domain, entries) {
   // Only the annotation fields the settings show (annotations), when they name some.
   // A record's fields' paths start with its prefix in the dictionary: session.subjectType.
   const about = { domain, dataDictHref, validPaths: dictionary.fields, annotations: loadAnnotations(domain, docsByPath), show: shownAnnotation, prefixOf: (name) => dictionary.prefixOf(name) ?? slug,
-    // Where an error's code links to: its entry on the platform's Errors page.
-    errorHref: Object.keys(problems).length ? (code) => `${ERRORS_PAGE}.html#${problemAnchor(code)}` : null };
+    // Where an error's code links to: its entry on the platform's problems registry page.
+    problemHref: Object.keys(problems).length ? (code) => `${registryPageHref('problems', PLATFORM, '.')}#${registryEntryAnchor(code)}` : null };
 
   // Merge spec-local and shared (external file) component parameters.
   // sharedParams covers SearchQueryParam, LimitParam, OffsetParam, SortParam which
@@ -1072,13 +1069,12 @@ function buildDomainPages(domain, entries) {
   };
 
   // Its resources, then its registries, as the site's menu lists them under Resources (site-menu.js).
-  // The platform's, last, its Errors: every problem an error can be.
-  const errorsPage = domain === PLATFORM && Object.keys(problems).length ? [{ label: 'Errors', page: `api-reference/${ERRORS_PAGE}.html` }] : [];
   const pages = [{
     file: `${domain}.json`,
-    html: JSON.stringify([...[...resources, ...registries].map((r) => ({ label: r.name, page: `api-reference/${r.page}.html`, ...(r.registry && { kind: 'registry' }) })), ...errorsPage]),
+    // In alphabetical order, as the site's menu lists them.
+    html: JSON.stringify([...resources, ...registries].map((r) => ({ label: r.name, page: `api-reference/${r.page}.html`, ...(r.registry && { kind: 'registry' }) }))
+      .sort((a, b) => a.label.localeCompare(b.label))),
   }];
-  if (errorsPage.length) pages.push({ file: `${ERRORS_PAGE}.html`, html: page({ title: 'Errors', main: errorsHtml(problems) }) });
 
   for (const api of apis) {
     for (const r of api.resources) {
@@ -1118,39 +1114,14 @@ function buildDomainPages(domain, entries) {
   return pages;
 }
 
-/** The platform's page of every problem an error can be. */
-const ERRORS_PAGE = 'platform-errors';
-
-/** A problem's entry on the Errors page, by its code: NOT_FOUND → problem-not-found. */
-const problemAnchor = (code) => `problem-${code.toLowerCase().replace(/_/g, '-')}`;
-
-/**
- * The Errors page: each problem an error can be (extract(docs, 'problems')),
- * a line each with its code and title, that opens to what it means, the
- * statuses it comes with, and its Problem Details type.
- */
-function errorsHtml(problems) {
-  const all = Object.values(problems);
-  const rows = all.map((problem) => fieldRow({
-    id: problemAnchor(problem.code),
-    head: `<code class="field-name">${esc(problem.code)}</code>`,
-    first: `${problem.title}${problem.statuses.length ? ` · ${problem.statuses.join(', ')}` : ''}`,
-    opened: `<div class="fdesc">${inlineMd(problem.description)}</div>${problem.type ? `<div class="fdesc"><code>type</code>: <code>${esc(problem.type)}</code></div>` : ''}`,
-  })).join('');
-  return `<div class="resource">
-    <header class="api-header"><div class="api-about"><p>Every error is a Problem Details document (RFC 9457), <code>application/problem+json</code>, with a <code>code</code> to check in your code. Each call's error responses list the codes it can carry.</p></div></header>
-    <h2 class="resource-h" id="problems">Codes</h2>
-    <div class="resource-fields body-fields" ${nameColumn(all.map((problem) => problem.code))}>${rows}</div>
-  </div>`;
-}
-
 /**
  * A registry's page: which fields take their values from it, then its
  * entries, a line each that opens to the rest of its description and its
  * annotations.
  */
 function registryHtml({ registry }, about) {
-  const entries = [...registry.entries];
+  // In alphabetical order, by id.
+  const entries = [...registry.entries].sort(([a], [b]) => a.localeCompare(b));
   const users = registryUsers(registry);
   const fields = [...new Set(users.map((user) => user.field))];
   const records = [...new Set(users.map((user) => user.record))];
@@ -1166,7 +1137,8 @@ function registryHtml({ registry }, about) {
     return fieldRow({
       id: registryEntryAnchor(id),
       head: `<code class="field-name">${esc(id)}</code>`,
-      first,
+      // An entry's title, when its type gives one, before what it is.
+      first: entry?.title ? `${entry.title}: ${first}` : first,
       opened: `${rest ? `<div class="fdesc">${inlineMd(rest)}</div>` : ''}${annotationsUnder(about.annotations, 'registry', `${registry.type}.${id}`, about.show)}`,
     });
   }).join('');

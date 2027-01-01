@@ -30,7 +30,8 @@
  *
  * The object form picks one machine's states; the string form takes every
  * machine's states in the document. The registry form takes the entry ids of
- * the domain's registry of that type, from every file of it, so a list several
+ * the domain's registry of that type (the platform's, for a document of no
+ * domain), from every file of it, so a list several
  * files contribute to — the framework's providers and a set's own — is
  * written nowhere as a list. `domains` is the domains the set defines —
  * those its OpenAPI, AsyncAPI and rules documents declare — so the Domain enum
@@ -41,6 +42,9 @@ import { definedDomains, extractDomain } from '../contract-types.js';
 import { load } from '../load.browser.js';
 
 const ANNOTATION = 'x-enum-source';
+
+/** The framework's domain, whose registries a document of no domain draws on. */
+const PLATFORM = 'platform';
 
 /** Keys whose values are maps of names, not of schema keywords. */
 const NAMING = new Set(['properties', 'patternProperties', '$defs', 'definitions']);
@@ -64,10 +68,12 @@ export function injectEnumSources(docs) {
     let count = 0;
 
     // States, SLA types and registries are the annotated document's own
-    // domain's, when it has one; domains are the set's.
+    // domain's, when it has one; domains are the set's. A document of no
+    // domain, such as the framework's shared components, draws on the
+    // platform's registries, as the error's code does on its problems.
     const domain = doc.domain ?? extractDomain(doc.content);
     const content = transform(doc.content, '', {
-      inDomain: (key) => index.get(domain ? `${key}@${domain}` : key),
+      inDomain: (key) => index.get(domain ? `${key}@${domain}` : key.startsWith('registry:') ? `${key}@${PLATFORM}` : key),
       inSet: (key) => index.get(key),
       onInjected: () => { count += 1; },
       onWarning: (message) => problems.push(`${message} (${where})`),

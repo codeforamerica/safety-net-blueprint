@@ -22,7 +22,7 @@ test('opens each error response to the codes it can carry, and only those', asyn
     const codesOf = (status) => [...rows.find((row) => row.startsWith(`${status}<`)).matchAll(/<dt>(?:<a [^>]*>)?<code>([A-Z_]+)<\/code>/g)].map(([, code]) => code);
     assert.deepEqual(codesOf('404'), ['NOT_FOUND']);
     assert.deepEqual(codesOf('400'), ['BAD_REQUEST', 'INVALID_SORT_FIELD', 'FIELD_NOT_SORTABLE', 'IDEMPOTENCY_KEY_MISSING']);
-    assert.match(page, /<dt><a href="platform-errors\.html#problem-not-found"><code>NOT_FOUND<\/code><\/a><\/dt><dd>The record or address doesn(?:'|&#39;)t exist\.<\/dd>/, 'each with what it means, linked to the Errors page');
+    assert.match(page, /<dt><a href="\.\/platform-problems-registry\.html#entry-not-found"><code>NOT_FOUND<\/code><\/a><\/dt><dd>The record or address doesn(?:'|&#39;)t exist\.<\/dd>/, 'each with what it means, linked to its entry in the problems registry');
   } finally {
     rmSync(contentDir, { recursive: true, force: true });
   }

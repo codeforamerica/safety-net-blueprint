@@ -166,8 +166,8 @@ maintainers add it here.
   with hyphens. Two members the RFC allows are added: `code`, the code to
   check in code, and `details`, such as one entry per field that failed.
 - `exception`: A `type` URL isn't served yet, since the contracts' domain
-  isn't hosted; the RFC treats it as an identifier, and each site's Errors
-  page says what each problem means.
+  isn't hosted; the RFC treats it as an identifier, and each site's page
+  for the platform's problems registry says what each problem means.
 - `details`: [Error body](http.md#error-body), [responses.yaml](../../base-contracts/components/responses.yaml) (`Error`)
 
 ## Borrowed

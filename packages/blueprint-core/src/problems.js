@@ -1,12 +1,13 @@
 /**
- * The problems an error can be, as the contracts define them: each code the
- * error schema (components/responses.yaml) lists, with its Problem Details
- * `type`, its `title` and what it means, and the statuses the set's responses
- * carry it with. Read out by `extract(docs, 'problems')`, for whatever writes
+ * The problems an error can be, as the contracts define them: each entry of
+ * the platform's problems registry, whose ids an error's `code` takes (from
+ * every file of it, a set's own included), with its Problem Details `type`,
+ * its `title` and what it means, and the statuses the set's responses carry
+ * it with. Read out by `extract(docs, 'problems')`, for whatever writes
  * an error or documents one.
  *
- * A problem's `type` is a URL under the URL of the package that defines the
- * error schema, followed by `problems/` and its code in lowercase with
+ * A problem's `type` is a URL under the URL of the package whose file defines
+ * it, followed by `problems/` and its code in lowercase with
  * hyphens: NOT_FOUND is https://contracts.codeforamerica.org/core/problems/not-found.
  */
 
@@ -22,16 +23,18 @@ function narrowedCodes(response) {
 /**
  * @param {import('../types.js').Doc[]} docs - A contract set
  * @returns {Record<string, { code: string, type: string|null, title: string, description: string, statuses: number[] }>}
- *   By code. `type` is null when the error schema's document has no URL.
+ *   By code, in code order. `type` is null when the file defining it is in no
+ *   package with a URL.
  */
 export function readProblems(docs) {
-  const source = docs.find((doc) => Array.isArray(doc.content?.Error?.properties?.code?.oneOf));
-  if (!source) return {};
-  const base = source.url ? new URL('../', source.url).href : null;
+  const files = docs.filter((doc) => doc.type === 'registry' && doc.content?.type === 'problems' && (doc.domain ?? doc.content?.domain) === 'platform');
+  if (!files.length) return {};
+  // Each package's URL, from its blueprint.yaml, for the problems its files define.
+  const urlOf = new Map(docs.filter((doc) => doc.type === 'package' && doc.content?.url).map((doc) => [doc.package, doc.content.url]));
 
   // The codes each shared response, such as NotFound, carries.
-  const shared = new Map(Object.entries(source.content)
-    .filter(([name]) => name !== 'Error')
+  const shared = new Map(docs.filter((doc) => doc.content?.Error?.properties?.code)
+    .flatMap((doc) => Object.entries(doc.content).filter(([name]) => name !== 'Error'))
     .map(([name, response]) => [name, narrowedCodes(response)]));
   // The statuses each code is carried with, from every API's responses.
   const statuses = new Map();
@@ -47,11 +50,18 @@ export function readProblems(docs) {
     }
   }
 
-  return Object.fromEntries(source.content.Error.properties.code.oneOf.map(({ const: code, title, description }) => [code, {
-    code,
-    type: base ? `${base}problems/${code.toLowerCase().replace(/_/g, '-')}` : null,
-    title: title ?? code,
-    description: description ?? '',
-    statuses: [...(statuses.get(code) ?? [])].sort((a, b) => a - b),
-  }]));
+  const problems = {};
+  for (const file of files) {
+    const base = urlOf.get(file.package) ?? null;
+    for (const [code, entry] of Object.entries(file.content.entries ?? {})) {
+      problems[code] = {
+        code,
+        type: base ? `${base}problems/${code.toLowerCase().replace(/_/g, '-')}` : null,
+        title: entry?.title ?? code,
+        description: entry?.description ?? '',
+        statuses: [...(statuses.get(code) ?? [])].sort((a, b) => a - b),
+      };
+    }
+  }
+  return Object.fromEntries(Object.entries(problems).sort(([a], [b]) => a.localeCompare(b)));
 }
