@@ -45,7 +45,6 @@ import { buildExamples } from './examples.js';
 import { docsFromArtifact } from './artifact.js';
 import { readOperations } from './operations.js';
 import { readReferences } from './references.js';
-import { readProblems } from './problems.js';
 
 /** What `extract` knows how to read. */
 const READERS = {
@@ -61,13 +60,12 @@ const READERS = {
   docs: docsFromArtifact,
   operations: readOperations,
   references: readReferences,
-  problems: readProblems,
 };
 
 /**
  * @param {import('../types.js').Doc[]|object} docs - A contract set, or an
  *   artifact when reading `docs`
- * @param {'relationships'|'state-machines'|'compositions'|'rules'|'sla-types'|'metrics'|'config'|'registries'|'examples'|'docs'|'operations'|'references'|'problems'} type - Which fact to read out
+ * @param {'relationships'|'state-machines'|'compositions'|'rules'|'sla-types'|'metrics'|'config'|'registries'|'examples'|'docs'|'operations'|'references'} type - Which fact to read out
  * @param {object} [options] - Passed to the reader that needs them
  * @returns {*} Whatever that fact is
  */

@@ -11,8 +11,15 @@ allOf:
 properties:
   entries:
     additionalProperties:
-      required: [title]
+      required: [type, title]
       properties:
+        type:
+          type: string
+          format: uri
+          description: >
+            The URL that identifies the problem, such as
+            https://contracts.codeforamerica.org/core/problems/not-found. An
+            error carries it as its `type`.
         title:
           type: string
           minLength: 1

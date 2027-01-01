@@ -30,7 +30,8 @@ by referring to one of the shared responses (see
 ```
 
 The codes are the platform's `problems` registry
-(`platform-registry-problems.yaml`), each with its title and what it means.
+(`platform-registry-problems.yaml`), each with its type, its title and what it
+means, as RFC 9457's own registry of problem types lists them.
 Add your own with a registry file of that domain and type, or change one with
 an overlay:
 
@@ -40,13 +41,15 @@ domain: platform
 type: problems
 entries:
   PAYMENT_DECLINED:                # the code, in capitals
+    type: https://example.org/permits/problems/payment-declined   # required: a full URL, the same from every API
     title: Payment declined        # required: the same every time
     description: The card issuer declined the payment.
 ```
 
-A code's `type` is the URL of the package whose file defines it, `problems/`,
-and the code in lowercase with hyphens. `extract(docs, 'problems')` reads them
-all out.
+Write `type` as a full URL. RFC 9457 resolves a relative one against the
+address that was called, so the same problem would get a different `type`
+from each API. `extract(docs, 'registries')` reads the problems as it does any
+registry.
 
 ### Status codes
 

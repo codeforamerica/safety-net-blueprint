@@ -15,8 +15,8 @@ Error:
       type: string
       format: uri
       description: >-
-        The kind of problem, as a URL: https://contracts.codeforamerica.org/core/problems/
-        followed by its code in lowercase with hyphens, such as `.../not-found`.
+        The kind of problem, as a URL: its code's `type` in the platform's
+        problems registry, such as `.../core/problems/not-found`.
       example: https://contracts.codeforamerica.org/core/problems/not-found
     title:
       type: string

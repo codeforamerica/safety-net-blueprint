@@ -75,8 +75,9 @@ export function assembleServer(
   // Every operation the set has, as core finds them: the events documents'
   // receive operations included, which routing a domain or operation covers.
   const operations = extract(docs, 'operations');
-  // What each error code is, as the contracts define it, for the answers the dispatcher writes.
-  const problems = extract(docs, 'problems');
+  // What each error code is, its type and title: the platform's problems
+  // registry, for the answers the dispatcher writes.
+  const problems = extract(docs, 'registries').platform?.problems ?? {};
   // Filled in once routing is applied, below, before the first request: the
   // received events that go elsewhere, so the reactions to them don't run here.
   const routedEvents = { receives: [] };

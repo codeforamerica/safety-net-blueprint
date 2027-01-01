@@ -93,12 +93,15 @@ const sharedResponses = componentsWhere(v => v?.description && !v?.type);
 
 // Where each document's refs into the others of the set lead.
 const references = extract(docs, 'references');
-// What each error code is (Problem Details), for the links from each error to its entry.
-const problems = extract(docs, 'problems');
-// The menu's heading for a domain's registries. A resource of the same name, the
-// platform's Registries API, is the same item: its page, with the registries under it.
+// What each error code is (Problem Details), the platform's problems registry, for the links from each error to its entry.
+const problems = extract(docs, 'registries')[PLATFORM]?.problems ?? {};
+// The menu's heading for a domain's registries, in a domain other than the
+// platform's, where they're under the Registries API's own resource.
 const REGISTRIES = 'Registries';
-// The path parameters that name one registry in the Registries API: /registry/{domain}/{type}.
+// The Registries API's calls on one registry (platform-registries-openapi.yaml), by
+// operationId, as the mock serves them: listing its entries, and getting one.
+const REGISTRY_CALLS = { list: 'listRegistryEntries', get: 'getRegistryEntry' };
+// The path parameters those calls name a registry by: /registry/{domain}/{type}.
 const REGISTRY_PARAMS = ['domain', 'type'];
 const byPath = new Map(docs.map((d) => [d.path, d]));
 
@@ -1097,7 +1100,8 @@ function buildDomainPages(domain, entries, registryCalls) {
   const listed = (r) => ({ label: r.name, page: `api-reference/${r.page}.html` });
   const byLabel = (a, b) => a.label.localeCompare(b.label);
   const items = resources.map(listed).sort(byLabel);
-  const registriesApi = items.find((item) => item.label === REGISTRIES);
+  // The resource the Registries API's calls are in: its page, with the registries under it.
+  const registriesApi = items.find((item) => registryCalls.ops.some((call) => domainName(call.entry.domain) === domainName(domain) && call.resource === item.label));
   const listing = registries.length
     ? [...items.filter((item) => item !== registriesApi), { ...(registriesApi ?? { label: REGISTRIES }), children: registries.map(listed).sort(byLabel) }]
     : items;
@@ -1206,7 +1210,7 @@ function registryHtml({ registry }, about, registryCalls) {
  */
 function entrySchema(registry, registryCalls) {
   // What getting one entry answers with: the call whose path ends in another parameter.
-  const get = registryCalls.ops.find((call) => !REGISTRY_PARAMS.some((name) => call.path.endsWith(`{${name}}`)));
+  const get = registryCalls.ops.find((call) => call.op.operationId === REGISTRY_CALLS.get);
   const answer = get?.op.responses?.['200']?.content?.['application/json']?.schema;
   if (!answer?.properties) return null;
   // The entry its files' schema describes, and each kind of one, as the record kinds' has two.
@@ -1440,12 +1444,12 @@ for (const entry of specs) {
   if (!byDomainPage.has(entry.domain)) byDomainPage.set(entry.domain, []);
   byDomainPage.get(entry.domain).push(entry);
 }
-// The Registries API's calls on one registry, those whose path takes its domain
-// and type, which each registry's page shows with them filled in.
+// The Registries API's calls on one registry, which each registry's page shows
+// with its domain and type filled in.
 const platformOps = domainOperations([...byDomainPage].find(([domain]) => domainName(domain) === domainName(PLATFORM))?.[1] ?? []);
 const registryCalls = {
   ...platformOps,
-  ops: platformOps.allOps.filter((op) => op.resource === REGISTRIES && REGISTRY_PARAMS.every((name) => op.path.includes(`{${name}}`))),
+  ops: platformOps.allOps.filter((op) => Object.values(REGISTRY_CALLS).includes(op.op.operationId)),
 };
 for (const [domain, entries] of byDomainPage) {
   for (const { file, html } of buildDomainPages(domain, entries, registryCalls)) {

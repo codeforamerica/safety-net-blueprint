@@ -247,7 +247,7 @@ const PROBLEM_JSON = 'application/problem+json';
  * is where it's given the shape the contracts describe, once for every route.
  *
  * @param {Response} response
- * @param {Record<string, { type: string|null, title: string }>} problems - From extract(docs, 'problems')
+ * @param {Record<string, { type: string, title: string }>} problems - The platform's problems registry, by code
  * @returns {Promise<Response>}
  */
 async function asProblem(response, problems) {
