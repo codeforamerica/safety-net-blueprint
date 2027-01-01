@@ -2,6 +2,7 @@
  * Shared HTML helpers for all explorer build scripts.
  */
 
+import pluralize from 'pluralize';
 import { COLORS, FONT } from './theme.js';
 import { POINTER } from './hidden-sections.js';
 import { registryEntryAnchor, registryPage } from './registries.js';
@@ -115,6 +116,13 @@ export function rulesetLabel(name) {
 export function titleCase(str) {
   return String(str ?? '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
+
+/**
+ * One of what a plural name names, as a title, such as a heading over one
+ * record's fields: Transcription Sessions → Transcription Session,
+ * transcript-subjects → Transcript Subject.
+ */
+export const singularTitle = (name) => pluralize.singular(titleCase(name));
 
 /** A name in words, capitalized as a sentence: transcription-services → Transcription services. */
 export function sentenceCase(str) {

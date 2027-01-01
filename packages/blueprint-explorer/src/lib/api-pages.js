@@ -2,7 +2,7 @@
  * Where the API reference documents each operation: on its resource's page.
  * A resource is what an operation's first tag names, as an API groups its
  * operations, and its page is its domain's and the tag's:
- * transcription's "Transcription sessions" tag is
+ * transcription's "Transcription Sessions" tag is
  * api-reference/transcription-transcription-sessions.html.
  *
  * Every page that links to an operation finds its page here, so a link and

@@ -32,7 +32,7 @@ tags:
       Use it to show or keep the record, or to build on it, such as notes or
       suggestions that cite what was said. Unlike a recording, it holds only
       text: the audio goes from the app to the speech service and isn't saved.
-  - name: Transcript entries
+  - name: Transcript Entries
     description: |
       An entry is one item on a transcript's timeline: a line someone said or
       typed, a gap where the connection dropped and nothing was captured, or a
@@ -40,7 +40,7 @@ tags:
       conversation, or fetch only the ones added since your last read. Unlike
       a session's events, which include lines still being transcribed, entries
       are only finished lines.
-  - name: Transcription profiles
+  - name: Transcription Profiles
     description: |
       A profile is the settings for a kind of conversation, such as a spoken
       interview in English: which speech service transcribes it, its
@@ -221,7 +221,7 @@ paths:
         after one that started later.
       operationId: listTranscriptEntries
       tags:
-        - Transcript entries
+        - Transcript Entries
       x-sortable:
         fields: [startedAt, createdAt]
         default: startedAt
@@ -261,7 +261,7 @@ paths:
         ends before it starts, or is a gap that overlaps a pause.
       operationId: addTranscriptEntry
       tags:
-        - Transcript entries
+        - Transcript Entries
       parameters:
         - $ref: "https://contracts.codeforamerica.org/core/components/parameters.yaml#/IdempotencyKeyParam"
       requestBody:
@@ -335,7 +335,7 @@ paths:
       description: Returns an entry by its id.
       operationId: getTranscriptEntry
       tags:
-        - Transcript entries
+        - Transcript Entries
       responses:
         "200":
           description: The entry.
@@ -355,7 +355,7 @@ paths:
         once it's written, and there is no way to delete an entry.
       operationId: updateTranscriptEntry
       tags:
-        - Transcript entries
+        - Transcript Entries
       requestBody:
         required: true
         content:
@@ -383,7 +383,7 @@ paths:
       description: Returns a paginated list of profiles, sorted by name.
       operationId: listTranscriptionProfiles
       tags:
-        - Transcription profiles
+        - Transcription Profiles
       x-sortable:
         fields: [name, createdAt]
         default: name
@@ -412,7 +412,7 @@ paths:
         `source: system`, so you can tell them apart.
       operationId: createTranscriptionProfile
       tags:
-        - Transcription profiles
+        - Transcription Profiles
       requestBody:
         required: true
         content:
@@ -448,7 +448,7 @@ paths:
       description: Returns a profile by its id.
       operationId: getTranscriptionProfile
       tags:
-        - Transcription profiles
+        - Transcription Profiles
       responses:
         "200":
           description: The profile.
@@ -473,7 +473,7 @@ paths:
         deleted.
       operationId: updateTranscriptionProfile
       tags:
-        - Transcription profiles
+        - Transcription Profiles
       requestBody:
         required: true
         content:

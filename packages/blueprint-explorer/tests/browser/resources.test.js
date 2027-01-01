@@ -287,7 +287,7 @@ test("a field whose values a registry keeps links to the registry's page, and th
   await page.locator('#field-session\\.subjectType summary').click();
   await page.getByRole('link', { name: 'The transcript-subjects registry' }).click();
   await page.waitForURL(/transcription-transcript-subjects-registry\.html$/);
-  assert.equal(await page.locator('h1').textContent(), 'Transcript subjects');
+  assert.equal(await page.locator('h1').textContent(), 'Transcript Subjects');
   await page.locator('#sidebar').getByRole('link', { name: 'Data dictionary' }).filter({ visible: true }).first().click();
   await page.waitForURL(/data-dictionaries\/transcription\.html$/);
   await page.close();

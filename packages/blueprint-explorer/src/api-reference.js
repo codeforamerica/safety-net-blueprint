@@ -18,7 +18,7 @@ import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { COLORS } from './lib/theme.js';
-import { esc, orList, titleCase, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, firstSentence } from './lib/html.js';
+import { esc, orList, titleCase, singularTitle, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, firstSentence } from './lib/html.js';
 import { HTTP_METHODS, apiPageIndex, documented, eventAnchor, eventPages, recordPages, resourceOf, resourcePage, domainOf, guidesMarker } from './lib/api-pages.js';
 import { domainName, slugOf, words } from './lib/names.js';
 import { hiddenResources, isHiddenResource } from './lib/config.js';
@@ -1040,7 +1040,7 @@ function buildDomainPages(domain, entries) {
   // Its registries, each a page listed with its resources.
   const registries = [...allRegistries.values()].filter((registry) => domainName(registry.domain) === domainName(domain))
     .sort((a, b) => a.type.localeCompare(b.type))
-    .map((registry) => ({ name: sentenceCase(registry.type), registry, page: registryPage(registry.domain, registry.type) }));
+    .map((registry) => ({ name: titleCase(registry.type), registry, page: registryPage(registry.domain, registry.type) }));
 
   // An API's header: its name, version and base URL, and what it's for.
   const apiMeta = (api) => {
@@ -1098,7 +1098,7 @@ function buildDomainPages(domain, entries) {
         ${states}
         <h2 class="resource-h" id="calls">Calls</h2>
         <div class="rows">${calls}</div>
-        ${fields ? `<h2 class="resource-h" id="fields">The ${esc(words(record.name))}</h2><div class="resource-fields body-fields" ${nameColumn(Object.keys(fieldsOf(record.schema)), fields)}>${fields}</div>` : ''}
+        ${fields ? `<h2 class="resource-h" id="fields">${esc(singularTitle(r.name))} Fields</h2><div class="resource-fields body-fields" ${nameColumn(Object.keys(fieldsOf(record.schema)), fields)}>${fields}</div>` : ''}
         ${events.html ? `<h2 class="resource-h" id="events">Events</h2><div class="rows">${events.html}</div>` : ''}
       </div>`;
       pages.push({ file: `${r.page}.html`, html: page({ title: r.name, main }) });
