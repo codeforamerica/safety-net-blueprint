@@ -538,12 +538,6 @@ export function build(docs: Doc[], options?: BuildOptions): BuildResult;
 /** Check the document set. Every type is checked or reported as unchecked. */
 export function validate(docs: Doc[]): ValidationResult;
 
-/**
- * What a document of a contract type is, in a sentence, for a Doc's `type`;
- * undefined for a type core doesn't know. A `custom` contract's own schema
- * says what it is, in its title and description.
- */
-export function typeDescription(type: ContractType | string): string | undefined;
 
 // ---------------------------------------------------------------------------
 // Reads over an already-loaded document set.

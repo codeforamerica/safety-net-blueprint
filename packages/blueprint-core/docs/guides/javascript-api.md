@@ -209,21 +209,18 @@ const docs = extract(JSON.parse(readFileSync('contracts.json', 'utf8')), 'docs')
 ## In a browser
 
 The `./browser` export is the functions that need no filesystem: `extract`,
-`generate`, `load`, `validateRouting` and `typeDescription`. In a page, import
+`generate`, `load` and `validateRouting`. In a page, import
 them from there, not from the main entry: a bundler follows every import of a
 module before dropping unused ones, so the main entry's `discover` fails a
 page's build even when the page imports only `extract`.
 
 ```js
-import { extract, generate, load, validateRouting, typeDescription } from '@codeforamerica/blueprint-core/browser';
+import { extract, generate, load, validateRouting } from '@codeforamerica/blueprint-core/browser';
 
 load({ ...doc, content });   // makes a Doc from content in hand; reads no file
 
 // Checks a routing file against the contract set: { errors, warnings, entries }.
 validateRouting({ routing: [{ domain: 'tickets', to: 'https://tickets.example.org' }] }, docs);
-
-typeDescription('state-machine');
-// "A resource's states, and what it does when acted on or when an event arrives."
 ```
 
 The main entry re-exports `./browser`, so the two have the same functions.

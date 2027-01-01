@@ -5,9 +5,8 @@
  * `x-domain` its documents declare.
  */
 
-import { typeDescription } from '@codeforamerica/blueprint-core';
 import { COLORS } from '../lib/theme.js';
-import { esc, firstSentence, registryPageHref, titleCase } from '../lib/html.js';
+import { esc, firstSentence, registryPageHref, sentenceCase, titleCase } from '../lib/html.js';
 import yaml from 'js-yaml';
 import { join, posix } from 'node:path';
 import { fileNameOf, sourceLink } from '../lib/paths.js';
@@ -202,6 +201,12 @@ const commandFile = (entry) => {
   return path && posix.normalize(path);
 };
 
+/** The standards' own names, which sentence case would spell wrong. */
+const PROPER_NAMES = { openapi: 'OpenAPI', asyncapi: 'AsyncAPI', arazzo: 'Arazzo', 'sla-types': 'SLA types' };
+
+/** A contract's kind, from its type: state-machine → State machine, openapi → OpenAPI. */
+const kindOf = (type) => PROPER_NAMES[type] ?? sentenceCase(type);
+
 /** Where a file is in the overview's tree of its package's files. */
 const fileAnchor = (name, path) => `file-${`${name}/${path}`.replace(/[^A-Za-z0-9_-]+/g, '-')}`;
 
@@ -212,9 +217,8 @@ const fileAnchor = (name, path) => `file-${`${name}/${path}`.replace(/[^A-Za-z0-
  * is in its repository when that's known and what it is; and how to name
  * one, linking to it in the tree.
  *
- * What a contract is, core says for its type (typeDescription), and for a
- * type a package defines, the schema it follows says, in its title and
- * description. A validator or generator says what it does in its entry in
+ * What a contract is, its type says, in words, and for a type a package
+ * defines, the schema it follows says, in its title and description. A validator or generator says what it does in its entry in
  * the package's blueprint.yaml.
  *
  * @returns {{ name: string, root: string|null, files: Map<string, { href: string|null, about: string }>, link: (path: string, text?: string) => string }}
@@ -229,7 +233,7 @@ function packageFiles(docs, name, domain) {
     if (doc.url && docs.some((d) => d.content?.$schema === doc.url)) return `Defines a contract type${followed(doc.url).title ? `, ${followed(doc.url).title}` : ''}, which other files follow.`;
     // Entries for another domain's registry, as the package adds them.
     if (doc.type === 'registry' && doc.domain && doc.domain !== domain) return `Adds entries to ${titleCase(doc.domain)}'s ${doc.content?.type ?? ''} registry.`;
-    if (doc.type !== 'custom') return typeDescription(doc.type) ?? '';
+    if (doc.type !== 'custom') return kindOf(doc.type);
     const schema = followed(doc.content?.$schema);
     return [schema.title, schema.description && firstSentence(schema.description)].filter(Boolean).join(': ');
   };
