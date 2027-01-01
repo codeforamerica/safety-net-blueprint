@@ -196,7 +196,7 @@ paths:
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: ../blueprint-core/components/responses.yaml#/Error
@@ -259,7 +259,7 @@ paths:
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: ../blueprint-core/components/responses.yaml#/Error
@@ -326,7 +326,7 @@ paths:
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: ../blueprint-core/components/responses.yaml#/Error
@@ -393,7 +393,7 @@ paths:
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: ../blueprint-core/components/responses.yaml#/Error

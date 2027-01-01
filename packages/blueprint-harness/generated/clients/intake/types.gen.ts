@@ -6072,13 +6072,25 @@ export type ListApplicationsErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -6093,13 +6105,25 @@ export type ListApplicationsErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -6745,13 +6769,25 @@ export type CreateApplicationErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -6766,13 +6802,25 @@ export type CreateApplicationErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -6787,13 +6835,25 @@ export type CreateApplicationErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -6808,13 +6868,25 @@ export type CreateApplicationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -7347,13 +7419,25 @@ export type DeleteApplicationErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -7368,13 +7452,25 @@ export type DeleteApplicationErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -7389,13 +7485,25 @@ export type DeleteApplicationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -7436,13 +7544,25 @@ export type GetApplicationErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -7457,13 +7577,25 @@ export type GetApplicationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8088,13 +8220,25 @@ export type UpdateApplicationErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8109,13 +8253,25 @@ export type UpdateApplicationErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8130,13 +8286,25 @@ export type UpdateApplicationErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8151,13 +8319,25 @@ export type UpdateApplicationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8732,13 +8912,25 @@ export type ListIncomeVerificationsErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8753,13 +8945,25 @@ export type ListIncomeVerificationsErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8879,13 +9083,25 @@ export type CreateIncomeVerificationErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8900,13 +9116,25 @@ export type CreateIncomeVerificationErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8921,13 +9149,25 @@ export type CreateIncomeVerificationErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8942,13 +9182,25 @@ export type CreateIncomeVerificationErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -8963,13 +9215,25 @@ export type CreateIncomeVerificationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9051,13 +9315,25 @@ export type GetIncomeVerificationErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9072,13 +9348,25 @@ export type GetIncomeVerificationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9201,13 +9489,25 @@ export type ListApplicationIncomesErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9222,13 +9522,25 @@ export type ListApplicationIncomesErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9352,13 +9664,25 @@ export type CreateApplicationIncomeErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9373,13 +9697,25 @@ export type CreateApplicationIncomeErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9394,13 +9730,25 @@ export type CreateApplicationIncomeErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9415,13 +9763,25 @@ export type CreateApplicationIncomeErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9436,13 +9796,25 @@ export type CreateApplicationIncomeErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9526,13 +9898,25 @@ export type GetApplicationIncomeErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9547,13 +9931,25 @@ export type GetApplicationIncomeErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9667,13 +10063,25 @@ export type UpdateApplicationIncomeErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9688,13 +10096,25 @@ export type UpdateApplicationIncomeErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9709,13 +10129,25 @@ export type UpdateApplicationIncomeErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9730,13 +10162,25 @@ export type UpdateApplicationIncomeErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9861,13 +10305,25 @@ export type ListApplicationInterviewsErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9882,13 +10338,25 @@ export type ListApplicationInterviewsErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9974,13 +10442,25 @@ export type CreateApplicationInterviewErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -9995,13 +10475,25 @@ export type CreateApplicationInterviewErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10016,13 +10508,25 @@ export type CreateApplicationInterviewErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10037,13 +10541,25 @@ export type CreateApplicationInterviewErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10058,13 +10574,25 @@ export type CreateApplicationInterviewErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10132,13 +10660,25 @@ export type GetApplicationInterviewErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10153,13 +10693,25 @@ export type GetApplicationInterviewErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10282,13 +10834,25 @@ export type ListApplicationMembersErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10303,13 +10867,25 @@ export type ListApplicationMembersErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10666,13 +11242,25 @@ export type CreateApplicationMemberErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10687,13 +11275,25 @@ export type CreateApplicationMemberErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10708,13 +11308,25 @@ export type CreateApplicationMemberErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10729,13 +11341,25 @@ export type CreateApplicationMemberErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10750,13 +11374,25 @@ export type CreateApplicationMemberErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10964,13 +11600,25 @@ export type DeleteApplicationMemberErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -10985,13 +11633,25 @@ export type DeleteApplicationMemberErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11006,13 +11666,25 @@ export type DeleteApplicationMemberErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11057,13 +11729,25 @@ export type GetApplicationMemberErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11078,13 +11762,25 @@ export type GetApplicationMemberErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11419,13 +12115,25 @@ export type UpdateApplicationMemberErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11440,13 +12148,25 @@ export type UpdateApplicationMemberErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11461,13 +12181,25 @@ export type UpdateApplicationMemberErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11482,13 +12214,25 @@ export type UpdateApplicationMemberErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11692,13 +12436,25 @@ export type SubmitApplicationErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11713,13 +12469,25 @@ export type SubmitApplicationErrors = {
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11734,13 +12502,25 @@ export type SubmitApplicationErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11755,13 +12535,25 @@ export type SubmitApplicationErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -11776,13 +12568,25 @@ export type SubmitApplicationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -12315,13 +13119,25 @@ export type OpenApplicationErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -12336,13 +13152,25 @@ export type OpenApplicationErrors = {
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -12357,13 +13185,25 @@ export type OpenApplicationErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -12378,13 +13218,25 @@ export type OpenApplicationErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -12399,13 +13251,25 @@ export type OpenApplicationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -12950,13 +13814,25 @@ export type CloseApplicationErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -12971,13 +13847,25 @@ export type CloseApplicationErrors = {
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -12992,13 +13880,25 @@ export type CloseApplicationErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -13013,13 +13913,25 @@ export type CloseApplicationErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -13034,13 +13946,25 @@ export type CloseApplicationErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -13055,13 +13979,25 @@ export type CloseApplicationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -13594,13 +14530,25 @@ export type WithdrawApplicationErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -13615,13 +14563,25 @@ export type WithdrawApplicationErrors = {
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -13636,13 +14596,25 @@ export type WithdrawApplicationErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -13657,13 +14629,25 @@ export type WithdrawApplicationErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -13678,13 +14662,25 @@ export type WithdrawApplicationErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14218,13 +15214,25 @@ export type StartInterviewErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14239,13 +15247,25 @@ export type StartInterviewErrors = {
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14260,13 +15280,25 @@ export type StartInterviewErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14281,13 +15313,25 @@ export type StartInterviewErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14302,13 +15346,25 @@ export type StartInterviewErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14376,13 +15432,25 @@ export type ProcessSuggestionsInterviewErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14397,13 +15465,25 @@ export type ProcessSuggestionsInterviewErrors = {
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14418,13 +15498,25 @@ export type ProcessSuggestionsInterviewErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14439,13 +15531,25 @@ export type ProcessSuggestionsInterviewErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14460,13 +15564,25 @@ export type ProcessSuggestionsInterviewErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14534,13 +15650,25 @@ export type CompleteInterviewErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14555,13 +15683,25 @@ export type CompleteInterviewErrors = {
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14576,13 +15716,25 @@ export type CompleteInterviewErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14597,13 +15749,25 @@ export type CompleteInterviewErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14618,13 +15782,25 @@ export type CompleteInterviewErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14691,13 +15867,25 @@ export type GetApplicationSummaryErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14712,13 +15900,25 @@ export type GetApplicationSummaryErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14761,13 +15961,25 @@ export type GetInterviewFlagsInputsErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14782,13 +15994,25 @@ export type GetInterviewFlagsInputsErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14873,13 +16097,25 @@ export type GetApplicationReviewErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14894,13 +16130,25 @@ export type GetApplicationReviewErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -14999,13 +16247,25 @@ export type GetApplicationReviewDemographicsSectionErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15020,13 +16280,25 @@ export type GetApplicationReviewDemographicsSectionErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15125,13 +16397,25 @@ export type GetApplicationReviewContactSectionErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15146,13 +16430,25 @@ export type GetApplicationReviewContactSectionErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15255,13 +16551,25 @@ export type ListReviewProgressBySectionErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15276,13 +16584,25 @@ export type ListReviewProgressBySectionErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15355,13 +16675,25 @@ export type UpdateReviewProgressBySectionErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15376,13 +16708,25 @@ export type UpdateReviewProgressBySectionErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15397,13 +16741,25 @@ export type UpdateReviewProgressBySectionErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15418,13 +16774,25 @@ export type UpdateReviewProgressBySectionErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15488,13 +16856,25 @@ export type ReplaceReviewProgressBySectionErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15509,13 +16889,25 @@ export type ReplaceReviewProgressBySectionErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15530,13 +16922,25 @@ export type ReplaceReviewProgressBySectionErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15551,13 +16955,25 @@ export type ReplaceReviewProgressBySectionErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15617,13 +17033,25 @@ export type GetReviewProgressByItemErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15638,13 +17066,25 @@ export type GetReviewProgressByItemErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15712,13 +17152,25 @@ export type UpdateReviewProgressByItemErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15733,13 +17185,25 @@ export type UpdateReviewProgressByItemErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15754,13 +17218,25 @@ export type UpdateReviewProgressByItemErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15775,13 +17251,25 @@ export type UpdateReviewProgressByItemErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15849,13 +17337,25 @@ export type ReplaceReviewProgressByItemErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15870,13 +17370,25 @@ export type ReplaceReviewProgressByItemErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15891,13 +17403,25 @@ export type ReplaceReviewProgressByItemErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15912,13 +17436,25 @@ export type ReplaceReviewProgressByItemErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15970,13 +17506,25 @@ export type GetApplicationDetailsErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -15991,13 +17539,25 @@ export type GetApplicationDetailsErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -16787,13 +18347,25 @@ export type UpdateApplicationDetailsErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -16808,13 +18380,25 @@ export type UpdateApplicationDetailsErrors = {
      */
     403: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -16829,13 +18413,25 @@ export type UpdateApplicationDetailsErrors = {
      */
     404: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -16850,13 +18446,25 @@ export type UpdateApplicationDetailsErrors = {
      */
     409: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -16871,13 +18479,25 @@ export type UpdateApplicationDetailsErrors = {
      */
     415: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -16892,13 +18512,25 @@ export type UpdateApplicationDetailsErrors = {
      */
     422: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -16913,13 +18545,25 @@ export type UpdateApplicationDetailsErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -17867,13 +19511,25 @@ export type EvaluateInterviewFlagsErrors = {
      */
     400: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */
@@ -17888,13 +19544,25 @@ export type EvaluateInterviewFlagsErrors = {
      */
     500: {
         /**
-         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         * The kind of problem, as a URL: its code's `type` in the platform's problems registry, such as `.../core/problems/not-found`.
          */
-        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        type: string;
         /**
-         * What went wrong, in words, for a person to read.
+         * The kind of problem, in words, the same every time it happens.
          */
-        message: string;
+        title: string;
+        /**
+         * The HTTP status, as the response has it.
+         */
+        status: number;
+        /**
+         * What went wrong this time, in words, for a person to read.
+         */
+        detail: string;
+        /**
+         * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
+         */
+        code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
         /**
          * Additional error details.
          */

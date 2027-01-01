@@ -361,12 +361,28 @@ It takes four forms:
   registry's values may come from several files, such as a package's and
   the set's, so they're written nowhere as one list. A contract set adds a
   value with a registry file of its own; don't edit the framework's file.
+  When the entries have a `title` or a `description`, the build writes the
+  values as a `oneOf` instead of an `enum`, each value's `const` with its
+  entry's `title` and `description`, so any OpenAPI tool shows what each
+  value means. The entries' other fields stay in the registry. A field in a
+  schema of no domain, such as the error's `code`, takes the platform's
+  registry.
+
+  ```yaml
+  # Written:   code: { type: string, x-enum-source: { registry: problems } }
+  # Built:
+  code:
+    type: string
+    oneOf:
+      - { const: NOT_FOUND, title: Not found, description: "The record or address doesn't exist." }
+    x-enum-source: { registry: problems }
+  ```
 - `domains`: the domains the set's OpenAPI, AsyncAPI and rules documents
   declare, sorted.
 
-In a schema that belongs to no domain, leave the field open, and list the
-values in each domain that uses it, as an `allOf` beside the `$ref` (the
-`slaInfo` example below).
+In a schema that belongs to no domain, leave a field of states or SLA types
+open, and list the values in each domain that uses it, as an `allOf` beside
+the `$ref` (the `slaInfo` example below).
 
 - `location`: schema property (a string field whose values come from
   another contract), or a named string schema such as `$defs.Domain`

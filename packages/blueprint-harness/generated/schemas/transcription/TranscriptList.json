@@ -27,9 +27,15 @@
               "subjectType": {
                 "type": "string",
                 "description": "The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.\n",
-                "enum": [
-                  "chat",
-                  "interview"
+                "oneOf": [
+                  {
+                    "const": "chat",
+                    "description": "A typed chat, held in a tool outside the contracts."
+                  },
+                  {
+                    "const": "interview",
+                    "description": "An intake interview, recorded while it happens."
+                  }
                 ]
               },
               "subjectId": {
@@ -130,22 +136,67 @@
                       "provider": {
                         "type": "string",
                         "description": "The transcription service: one of the services the Transcription\nservices registry lists. Use `none` when no service transcribes the\nconversation, such as a chat or lines a person types.\n",
-                        "enum": [
-                          "assemblyai",
-                          "aws-transcribe",
-                          "azure-speech",
-                          "deepgram",
-                          "elevenlabs-scribe",
-                          "fake-secured",
-                          "gladia",
-                          "google-cloud-speech",
-                          "google-gemini-live",
-                          "none",
-                          "openai-realtime",
-                          "soniox",
-                          "speechmatics",
-                          "unreachable",
-                          "whisper"
+                        "oneOf": [
+                          {
+                            "const": "assemblyai",
+                            "description": "AssemblyAI Universal-Streaming. The adapter connects with a temporary token."
+                          },
+                          {
+                            "const": "aws-transcribe",
+                            "description": "Amazon Transcribe streaming. The adapter connects to a presigned URL."
+                          },
+                          {
+                            "const": "azure-speech",
+                            "description": "Azure AI Speech. The adapter connects through Azure's Speech SDK with an authorization token, renewed during a session."
+                          },
+                          {
+                            "const": "deepgram",
+                            "description": "Deepgram streaming. The adapter connects with a temporary token."
+                          },
+                          {
+                            "const": "elevenlabs-scribe",
+                            "description": "ElevenLabs Scribe realtime. The adapter connects with a single-use token."
+                          },
+                          {
+                            "const": "fake-secured",
+                            "description": "A fake service behind sign-in, standing in for one an organization hosts: its credentials go only to a signed-in caller. Its adapter (adapters/fake-secured.js) sends a few set lines."
+                          },
+                          {
+                            "const": "gladia",
+                            "description": "Gladia live. The adapter connects to a session URL that includes its token."
+                          },
+                          {
+                            "const": "google-cloud-speech",
+                            "description": "Google Cloud Speech-to-Text. It accepts only gRPC, which a browser can't open, so its adapter streams through a server the organization runs."
+                          },
+                          {
+                            "const": "google-gemini-live",
+                            "description": "Google's Gemini Live API, used for transcription. The adapter connects with a short-lived token."
+                          },
+                          {
+                            "const": "none",
+                            "description": "No transcription service, for a chat or lines a person types. A transcript under it has no model."
+                          },
+                          {
+                            "const": "openai-realtime",
+                            "description": "OpenAI Realtime, used for transcription. The adapter connects over WebRTC or a WebSocket with a client secret."
+                          },
+                          {
+                            "const": "soniox",
+                            "description": "Soniox real-time. The adapter connects with a temporary key."
+                          },
+                          {
+                            "const": "speechmatics",
+                            "description": "Speechmatics real-time. The adapter connects with a temporary key."
+                          },
+                          {
+                            "const": "unreachable",
+                            "description": "An unreachable transcription service."
+                          },
+                          {
+                            "const": "whisper",
+                            "description": "OpenAI's Whisper model, run by the organization on its own servers or in the browser. Audio doesn't leave the organization."
+                          }
                         ]
                       },
                       "languages": {

@@ -9,8 +9,11 @@
     "sourceType": {
       "type": "string",
       "description": "What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.\n",
-      "enum": [
-        "transcript_entry"
+      "oneOf": [
+        {
+          "const": "transcript_entry",
+          "description": "A line, gap or pause in a transcript."
+        }
       ]
     },
     "sourceId": {

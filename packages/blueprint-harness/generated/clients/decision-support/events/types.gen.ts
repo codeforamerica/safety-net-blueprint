@@ -67,8 +67,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
          */
         evidence?: Array<{
             /**
-             * What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
-             *
+             * A line, gap or pause in a transcript.
              */
             sourceType: 'transcript_entry';
             /**
@@ -246,8 +245,7 @@ export type DecisionSupportSuggestionCreatedEvent = {
          */
         evidence?: Array<{
             /**
-             * What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
-             *
+             * A line, gap or pause in a transcript.
              */
             sourceType: 'transcript_entry';
             /**
@@ -527,7 +525,7 @@ export type DecisionSupportSuggestionRefusedEvent = {
         /**
          * CallError
          *
-         * Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
+         * Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, detail and details. What a state machine's catch binds, and what an event about a failed call carries.
          *
          */
         error: {
@@ -536,13 +534,13 @@ export type DecisionSupportSuggestionRefusedEvent = {
              */
             status: number;
             /**
-             * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+             * What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
              */
-            code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+            code: 'BAD_GATEWAY' | 'BAD_REQUEST' | 'CONFIG_MANAGED' | 'CONFLICT' | 'FIELD_NOT_SORTABLE' | 'FORBIDDEN' | 'GATEWAY_TIMEOUT' | 'GONE' | 'IDEMPOTENCY_KEY_MISSING' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'INVALID_SORT_FIELD' | 'METHOD_NOT_ALLOWED' | 'NOT_FOUND' | 'NOT_IMPLEMENTED' | 'SERVICE_UNAVAILABLE' | 'UNAUTHORIZED' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR';
             /**
-             * What went wrong, in words, for a person to read.
+             * What went wrong this time, in words, for a person to read.
              */
-            message: string;
+            detail: string;
             /**
              * Additional error details.
              */
@@ -834,8 +832,7 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
          */
         evidence?: Array<{
             /**
-             * What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
-             *
+             * A line, gap or pause in a transcript.
              */
             sourceType: 'transcript_entry';
             /**
@@ -933,8 +930,7 @@ export type DecisionSupportSuggestionCreatedEventWritable = {
          */
         evidence?: Array<{
             /**
-             * What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
-             *
+             * A line, gap or pause in a transcript.
              */
             sourceType: 'transcript_entry';
             /**

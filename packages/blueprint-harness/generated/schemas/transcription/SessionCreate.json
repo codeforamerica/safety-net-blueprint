@@ -36,9 +36,15 @@
         "subjectType": {
           "type": "string",
           "description": "The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.\n",
-          "enum": [
-            "chat",
-            "interview"
+          "oneOf": [
+            {
+              "const": "chat",
+              "description": "A typed chat, held in a tool outside the contracts."
+            },
+            {
+              "const": "interview",
+              "description": "An intake interview, recorded while it happens."
+            }
           ]
         },
         "subjectId": {

@@ -146,8 +146,9 @@ channels:
                                         description: |
                                           What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                         example: transcript_entry
-                                        enum:
-                                          - transcript_entry
+                                        oneOf:
+                                          - const: transcript_entry
+                                            description: A line, gap or pause in a transcript.
                                         x-enum-source:
                                           registry: suggestion-evidence-sources
                                       sourceId:
@@ -195,9 +196,11 @@ channels:
                                   type: string
                                   description: |
                                     What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                  enum:
-                                    - assistant_session
-                                    - interview
+                                  oneOf:
+                                    - const: assistant_session
+                                      description: An assistant's session, which runs outside the contracts.
+                                    - const: interview
+                                      description: An interview, whose state machine proposes a suggestion for each flag.
                                   x-enum-source:
                                     registry: suggestion-authors
                                 authorId:
@@ -288,11 +291,15 @@ channels:
                                     What kind of change it is — an entry of the
                                     `suggestion-categories` registry, which a contract set declares.
                                     Absent, it is uncategorized.
-                                  enum:
-                                    - cash-or-self-employment-income
-                                    - earned-income-varies
-                                    - missing-income
-                                    - name-mismatch
+                                  oneOf:
+                                    - const: cash-or-self-employment-income
+                                      description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                    - const: earned-income-varies
+                                      description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                    - const: missing-income
+                                      description: Income was mentioned that the record does not have.
+                                    - const: name-mismatch
+                                      description: A name said in the conversation differs from the one on the record.
                                   x-enum-source:
                                     registry: suggestion-categories
                             - type: object
@@ -413,8 +420,9 @@ channels:
                                         description: |
                                           What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                         example: transcript_entry
-                                        enum:
-                                          - transcript_entry
+                                        oneOf:
+                                          - const: transcript_entry
+                                            description: A line, gap or pause in a transcript.
                                         x-enum-source:
                                           registry: suggestion-evidence-sources
                                       sourceId:
@@ -462,9 +470,11 @@ channels:
                                   type: string
                                   description: |
                                     What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                  enum:
-                                    - assistant_session
-                                    - interview
+                                  oneOf:
+                                    - const: assistant_session
+                                      description: An assistant's session, which runs outside the contracts.
+                                    - const: interview
+                                      description: An interview, whose state machine proposes a suggestion for each flag.
                                   x-enum-source:
                                     registry: suggestion-authors
                                 authorId:
@@ -507,9 +517,11 @@ channels:
                                   type: string
                                   description: |
                                     What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                                  enum:
-                                    - application_income
-                                    - application_member
+                                  oneOf:
+                                    - const: application_income
+                                      description: An income of a member of the household on an application.
+                                    - const: application_member
+                                      description: A member of the household on an application.
                                   x-enum-source:
                                     registry: suggestion-subjects
                                 subjectId:
@@ -541,11 +553,15 @@ channels:
                                     Its description is what a person reads when there is no message.
                                     Absent, it is uncategorized: something no category covers yet,
                                     found with `q=kind:informing -category:*`.
-                                  enum:
-                                    - cash-or-self-employment-income
-                                    - earned-income-varies
-                                    - missing-income
-                                    - name-mismatch
+                                  oneOf:
+                                    - const: cash-or-self-employment-income
+                                      description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                    - const: earned-income-varies
+                                      description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                    - const: missing-income
+                                      description: Income was mentioned that the record does not have.
+                                    - const: name-mismatch
+                                      description: A name said in the conversation differs from the one on the record.
                                   x-enum-source:
                                     registry: suggestion-categories
                                 message:
@@ -909,60 +925,82 @@ channels:
                           title: CallError
                           type: object
                           description: |
-                            Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
+                            Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, detail and details. What a state machine's catch binds, and what an event about a failed call carries.
                           required:
                             - status
                             - code
-                            - message
+                            - detail
                           properties:
                             status:
                               type: integer
                               description: The HTTP status the call answered with.
                             code:
                               type: string
-                              description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                              description: What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
                               oneOf:
+                                - const: BAD_GATEWAY
+                                  title: Bad gateway
+                                  description: A service this call depends on couldn't be reached or gave an invalid response.
                                 - const: BAD_REQUEST
+                                  title: Bad request
                                   description: The request can't be read, such as a body that isn't valid JSON.
-                                - const: INVALID_SORT_FIELD
-                                  description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
-                                - const: FIELD_NOT_SORTABLE
-                                  description: "`sort` names a field this list can't be sorted by."
-                                - const: IDEMPOTENCY_KEY_MISSING
-                                  description: The operation requires an `Idempotency-Key` header and none was sent.
-                                - const: UNAUTHORIZED
-                                  description: The caller isn't signed in.
-                                - const: FORBIDDEN
-                                  description: The caller isn't allowed to do this. `message` says who is.
-                                - const: NOT_FOUND
-                                  description: The record or address doesn't exist.
-                                - const: METHOD_NOT_ALLOWED
-                                  description: The address doesn't accept this method, such as a write to a read-only list.
-                                - const: CONFLICT
-                                  description: The record's current state doesn't allow this. `message` says which rule wasn't met.
                                 - const: CONFIG_MANAGED
+                                  title: Set by configuration
                                   description: The record comes from the deployment's configuration and can't be deleted.
+                                - const: CONFLICT
+                                  title: Conflict
+                                  description: The record's current state doesn't allow this. `detail` says which rule wasn't met.
+                                - const: FIELD_NOT_SORTABLE
+                                  title: Field not sortable
+                                  description: "`sort` names a field this list can't be sorted by."
+                                - const: FORBIDDEN
+                                  title: Not allowed
+                                  description: The caller isn't allowed to do this. `detail` says who is.
+                                - const: GATEWAY_TIMEOUT
+                                  title: Gateway timeout
+                                  description: A service this call depends on didn't respond in time.
                                 - const: GONE
+                                  title: Gone
                                   description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
-                                - const: UNSUPPORTED_MEDIA_TYPE
-                                  description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
-                                - const: VALIDATION_ERROR
-                                  description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                                - const: IDEMPOTENCY_KEY_MISSING
+                                  title: Idempotency key missing
+                                  description: The operation requires an `Idempotency-Key` header and none was sent.
                                 - const: IDEMPOTENCY_KEY_REUSED
+                                  title: Idempotency key reused
                                   description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
                                 - const: INTERNAL_ERROR
+                                  title: Server error
                                   description: Something failed on the server.
+                                - const: INVALID_SORT_FIELD
+                                  title: Invalid sort
+                                  description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                                - const: METHOD_NOT_ALLOWED
+                                  title: Method not allowed
+                                  description: The address doesn't accept this method, such as a write to a read-only list.
+                                - const: NOT_FOUND
+                                  title: Not found
+                                  description: The record or address doesn't exist.
                                 - const: NOT_IMPLEMENTED
+                                  title: Not provided here
                                   description: This environment doesn't provide the operation.
-                                - const: BAD_GATEWAY
-                                  description: A service this call depends on couldn't be reached or gave an invalid response.
                                 - const: SERVICE_UNAVAILABLE
+                                  title: Unavailable
                                   description: The server is busy. Try again later.
-                                - const: GATEWAY_TIMEOUT
-                                  description: A service this call depends on didn't respond in time.
-                            message:
+                                - const: UNAUTHORIZED
+                                  title: Not signed in
+                                  description: The caller isn't signed in.
+                                - const: UNSUPPORTED_MEDIA_TYPE
+                                  title: Unsupported format
+                                  description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                                - const: VALIDATION_ERROR
+                                  title: Not valid
+                                  description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                              x-enum-source:
+                                registry: problems
+                            detail:
                               type: string
-                              description: What went wrong, in words, for a person to read.
+                              description: What went wrong this time, in words, for a person to read.
+                              example: Application 123 doesn't exist.
                             details:
                               type: array
                               description: Additional error details.
@@ -1499,8 +1537,9 @@ operations:
                                           description: |
                                             What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                           example: transcript_entry
-                                          enum:
-                                            - transcript_entry
+                                          oneOf:
+                                            - const: transcript_entry
+                                              description: A line, gap or pause in a transcript.
                                           x-enum-source:
                                             registry: suggestion-evidence-sources
                                         sourceId:
@@ -1548,9 +1587,11 @@ operations:
                                     type: string
                                     description: |
                                       What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                    enum:
-                                      - assistant_session
-                                      - interview
+                                    oneOf:
+                                      - const: assistant_session
+                                        description: An assistant's session, which runs outside the contracts.
+                                      - const: interview
+                                        description: An interview, whose state machine proposes a suggestion for each flag.
                                     x-enum-source:
                                       registry: suggestion-authors
                                   authorId:
@@ -1641,11 +1682,15 @@ operations:
                                       What kind of change it is — an entry of the
                                       `suggestion-categories` registry, which a contract set declares.
                                       Absent, it is uncategorized.
-                                    enum:
-                                      - cash-or-self-employment-income
-                                      - earned-income-varies
-                                      - missing-income
-                                      - name-mismatch
+                                    oneOf:
+                                      - const: cash-or-self-employment-income
+                                        description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                      - const: earned-income-varies
+                                        description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                      - const: missing-income
+                                        description: Income was mentioned that the record does not have.
+                                      - const: name-mismatch
+                                        description: A name said in the conversation differs from the one on the record.
                                     x-enum-source:
                                       registry: suggestion-categories
                               - type: object
@@ -1766,8 +1811,9 @@ operations:
                                           description: |
                                             What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                           example: transcript_entry
-                                          enum:
-                                            - transcript_entry
+                                          oneOf:
+                                            - const: transcript_entry
+                                              description: A line, gap or pause in a transcript.
                                           x-enum-source:
                                             registry: suggestion-evidence-sources
                                         sourceId:
@@ -1815,9 +1861,11 @@ operations:
                                     type: string
                                     description: |
                                       What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                    enum:
-                                      - assistant_session
-                                      - interview
+                                    oneOf:
+                                      - const: assistant_session
+                                        description: An assistant's session, which runs outside the contracts.
+                                      - const: interview
+                                        description: An interview, whose state machine proposes a suggestion for each flag.
                                     x-enum-source:
                                       registry: suggestion-authors
                                   authorId:
@@ -1860,9 +1908,11 @@ operations:
                                     type: string
                                     description: |
                                       What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                                    enum:
-                                      - application_income
-                                      - application_member
+                                    oneOf:
+                                      - const: application_income
+                                        description: An income of a member of the household on an application.
+                                      - const: application_member
+                                        description: A member of the household on an application.
                                     x-enum-source:
                                       registry: suggestion-subjects
                                   subjectId:
@@ -1894,11 +1944,15 @@ operations:
                                       Its description is what a person reads when there is no message.
                                       Absent, it is uncategorized: something no category covers yet,
                                       found with `q=kind:informing -category:*`.
-                                    enum:
-                                      - cash-or-self-employment-income
-                                      - earned-income-varies
-                                      - missing-income
-                                      - name-mismatch
+                                    oneOf:
+                                      - const: cash-or-self-employment-income
+                                        description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                      - const: earned-income-varies
+                                        description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                      - const: missing-income
+                                        description: Income was mentioned that the record does not have.
+                                      - const: name-mismatch
+                                        description: A name said in the conversation differs from the one on the record.
                                     x-enum-source:
                                       registry: suggestion-categories
                                   message:
@@ -2122,8 +2176,9 @@ operations:
                                         description: |
                                           What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                         example: transcript_entry
-                                        enum:
-                                          - transcript_entry
+                                        oneOf:
+                                          - const: transcript_entry
+                                            description: A line, gap or pause in a transcript.
                                         x-enum-source:
                                           registry: suggestion-evidence-sources
                                       sourceId:
@@ -2171,9 +2226,11 @@ operations:
                                   type: string
                                   description: |
                                     What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                  enum:
-                                    - assistant_session
-                                    - interview
+                                  oneOf:
+                                    - const: assistant_session
+                                      description: An assistant's session, which runs outside the contracts.
+                                    - const: interview
+                                      description: An interview, whose state machine proposes a suggestion for each flag.
                                   x-enum-source:
                                     registry: suggestion-authors
                                 authorId:
@@ -2264,11 +2321,15 @@ operations:
                                     What kind of change it is — an entry of the
                                     `suggestion-categories` registry, which a contract set declares.
                                     Absent, it is uncategorized.
-                                  enum:
-                                    - cash-or-self-employment-income
-                                    - earned-income-varies
-                                    - missing-income
-                                    - name-mismatch
+                                  oneOf:
+                                    - const: cash-or-self-employment-income
+                                      description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                    - const: earned-income-varies
+                                      description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                    - const: missing-income
+                                      description: Income was mentioned that the record does not have.
+                                    - const: name-mismatch
+                                      description: A name said in the conversation differs from the one on the record.
                                   x-enum-source:
                                     registry: suggestion-categories
                             - type: object
@@ -2389,8 +2450,9 @@ operations:
                                         description: |
                                           What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                         example: transcript_entry
-                                        enum:
-                                          - transcript_entry
+                                        oneOf:
+                                          - const: transcript_entry
+                                            description: A line, gap or pause in a transcript.
                                         x-enum-source:
                                           registry: suggestion-evidence-sources
                                       sourceId:
@@ -2438,9 +2500,11 @@ operations:
                                   type: string
                                   description: |
                                     What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                  enum:
-                                    - assistant_session
-                                    - interview
+                                  oneOf:
+                                    - const: assistant_session
+                                      description: An assistant's session, which runs outside the contracts.
+                                    - const: interview
+                                      description: An interview, whose state machine proposes a suggestion for each flag.
                                   x-enum-source:
                                     registry: suggestion-authors
                                 authorId:
@@ -2483,9 +2547,11 @@ operations:
                                   type: string
                                   description: |
                                     What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                                  enum:
-                                    - application_income
-                                    - application_member
+                                  oneOf:
+                                    - const: application_income
+                                      description: An income of a member of the household on an application.
+                                    - const: application_member
+                                      description: A member of the household on an application.
                                   x-enum-source:
                                     registry: suggestion-subjects
                                 subjectId:
@@ -2517,11 +2583,15 @@ operations:
                                     Its description is what a person reads when there is no message.
                                     Absent, it is uncategorized: something no category covers yet,
                                     found with `q=kind:informing -category:*`.
-                                  enum:
-                                    - cash-or-self-employment-income
-                                    - earned-income-varies
-                                    - missing-income
-                                    - name-mismatch
+                                  oneOf:
+                                    - const: cash-or-self-employment-income
+                                      description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                    - const: earned-income-varies
+                                      description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                    - const: missing-income
+                                      description: Income was mentioned that the record does not have.
+                                    - const: name-mismatch
+                                      description: A name said in the conversation differs from the one on the record.
                                   x-enum-source:
                                     registry: suggestion-categories
                                 message:
@@ -2999,60 +3069,82 @@ operations:
                             title: CallError
                             type: object
                             description: |
-                              Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
+                              Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, detail and details. What a state machine's catch binds, and what an event about a failed call carries.
                             required:
                               - status
                               - code
-                              - message
+                              - detail
                             properties:
                               status:
                                 type: integer
                                 description: The HTTP status the call answered with.
                               code:
                                 type: string
-                                description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                                description: What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
                                 oneOf:
+                                  - const: BAD_GATEWAY
+                                    title: Bad gateway
+                                    description: A service this call depends on couldn't be reached or gave an invalid response.
                                   - const: BAD_REQUEST
+                                    title: Bad request
                                     description: The request can't be read, such as a body that isn't valid JSON.
-                                  - const: INVALID_SORT_FIELD
-                                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
-                                  - const: FIELD_NOT_SORTABLE
-                                    description: "`sort` names a field this list can't be sorted by."
-                                  - const: IDEMPOTENCY_KEY_MISSING
-                                    description: The operation requires an `Idempotency-Key` header and none was sent.
-                                  - const: UNAUTHORIZED
-                                    description: The caller isn't signed in.
-                                  - const: FORBIDDEN
-                                    description: The caller isn't allowed to do this. `message` says who is.
-                                  - const: NOT_FOUND
-                                    description: The record or address doesn't exist.
-                                  - const: METHOD_NOT_ALLOWED
-                                    description: The address doesn't accept this method, such as a write to a read-only list.
-                                  - const: CONFLICT
-                                    description: The record's current state doesn't allow this. `message` says which rule wasn't met.
                                   - const: CONFIG_MANAGED
+                                    title: Set by configuration
                                     description: The record comes from the deployment's configuration and can't be deleted.
+                                  - const: CONFLICT
+                                    title: Conflict
+                                    description: The record's current state doesn't allow this. `detail` says which rule wasn't met.
+                                  - const: FIELD_NOT_SORTABLE
+                                    title: Field not sortable
+                                    description: "`sort` names a field this list can't be sorted by."
+                                  - const: FORBIDDEN
+                                    title: Not allowed
+                                    description: The caller isn't allowed to do this. `detail` says who is.
+                                  - const: GATEWAY_TIMEOUT
+                                    title: Gateway timeout
+                                    description: A service this call depends on didn't respond in time.
                                   - const: GONE
+                                    title: Gone
                                     description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
-                                  - const: UNSUPPORTED_MEDIA_TYPE
-                                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
-                                  - const: VALIDATION_ERROR
-                                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                                  - const: IDEMPOTENCY_KEY_MISSING
+                                    title: Idempotency key missing
+                                    description: The operation requires an `Idempotency-Key` header and none was sent.
                                   - const: IDEMPOTENCY_KEY_REUSED
+                                    title: Idempotency key reused
                                     description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
                                   - const: INTERNAL_ERROR
+                                    title: Server error
                                     description: Something failed on the server.
+                                  - const: INVALID_SORT_FIELD
+                                    title: Invalid sort
+                                    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                                  - const: METHOD_NOT_ALLOWED
+                                    title: Method not allowed
+                                    description: The address doesn't accept this method, such as a write to a read-only list.
+                                  - const: NOT_FOUND
+                                    title: Not found
+                                    description: The record or address doesn't exist.
                                   - const: NOT_IMPLEMENTED
+                                    title: Not provided here
                                     description: This environment doesn't provide the operation.
-                                  - const: BAD_GATEWAY
-                                    description: A service this call depends on couldn't be reached or gave an invalid response.
                                   - const: SERVICE_UNAVAILABLE
+                                    title: Unavailable
                                     description: The server is busy. Try again later.
-                                  - const: GATEWAY_TIMEOUT
-                                    description: A service this call depends on didn't respond in time.
-                              message:
+                                  - const: UNAUTHORIZED
+                                    title: Not signed in
+                                    description: The caller isn't signed in.
+                                  - const: UNSUPPORTED_MEDIA_TYPE
+                                    title: Unsupported format
+                                    description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                                  - const: VALIDATION_ERROR
+                                    title: Not valid
+                                    description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                                x-enum-source:
+                                  registry: problems
+                              detail:
                                 type: string
-                                description: What went wrong, in words, for a person to read.
+                                description: What went wrong this time, in words, for a person to read.
+                                example: Application 123 doesn't exist.
                               details:
                                 type: array
                                 description: Additional error details.
@@ -3243,60 +3335,82 @@ operations:
                           title: CallError
                           type: object
                           description: |
-                            Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
+                            Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, detail and details. What a state machine's catch binds, and what an event about a failed call carries.
                           required:
                             - status
                             - code
-                            - message
+                            - detail
                           properties:
                             status:
                               type: integer
                               description: The HTTP status the call answered with.
                             code:
                               type: string
-                              description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                              description: What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
                               oneOf:
+                                - const: BAD_GATEWAY
+                                  title: Bad gateway
+                                  description: A service this call depends on couldn't be reached or gave an invalid response.
                                 - const: BAD_REQUEST
+                                  title: Bad request
                                   description: The request can't be read, such as a body that isn't valid JSON.
-                                - const: INVALID_SORT_FIELD
-                                  description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
-                                - const: FIELD_NOT_SORTABLE
-                                  description: "`sort` names a field this list can't be sorted by."
-                                - const: IDEMPOTENCY_KEY_MISSING
-                                  description: The operation requires an `Idempotency-Key` header and none was sent.
-                                - const: UNAUTHORIZED
-                                  description: The caller isn't signed in.
-                                - const: FORBIDDEN
-                                  description: The caller isn't allowed to do this. `message` says who is.
-                                - const: NOT_FOUND
-                                  description: The record or address doesn't exist.
-                                - const: METHOD_NOT_ALLOWED
-                                  description: The address doesn't accept this method, such as a write to a read-only list.
-                                - const: CONFLICT
-                                  description: The record's current state doesn't allow this. `message` says which rule wasn't met.
                                 - const: CONFIG_MANAGED
+                                  title: Set by configuration
                                   description: The record comes from the deployment's configuration and can't be deleted.
+                                - const: CONFLICT
+                                  title: Conflict
+                                  description: The record's current state doesn't allow this. `detail` says which rule wasn't met.
+                                - const: FIELD_NOT_SORTABLE
+                                  title: Field not sortable
+                                  description: "`sort` names a field this list can't be sorted by."
+                                - const: FORBIDDEN
+                                  title: Not allowed
+                                  description: The caller isn't allowed to do this. `detail` says who is.
+                                - const: GATEWAY_TIMEOUT
+                                  title: Gateway timeout
+                                  description: A service this call depends on didn't respond in time.
                                 - const: GONE
+                                  title: Gone
                                   description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
-                                - const: UNSUPPORTED_MEDIA_TYPE
-                                  description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
-                                - const: VALIDATION_ERROR
-                                  description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                                - const: IDEMPOTENCY_KEY_MISSING
+                                  title: Idempotency key missing
+                                  description: The operation requires an `Idempotency-Key` header and none was sent.
                                 - const: IDEMPOTENCY_KEY_REUSED
+                                  title: Idempotency key reused
                                   description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
                                 - const: INTERNAL_ERROR
+                                  title: Server error
                                   description: Something failed on the server.
+                                - const: INVALID_SORT_FIELD
+                                  title: Invalid sort
+                                  description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                                - const: METHOD_NOT_ALLOWED
+                                  title: Method not allowed
+                                  description: The address doesn't accept this method, such as a write to a read-only list.
+                                - const: NOT_FOUND
+                                  title: Not found
+                                  description: The record or address doesn't exist.
                                 - const: NOT_IMPLEMENTED
+                                  title: Not provided here
                                   description: This environment doesn't provide the operation.
-                                - const: BAD_GATEWAY
-                                  description: A service this call depends on couldn't be reached or gave an invalid response.
                                 - const: SERVICE_UNAVAILABLE
+                                  title: Unavailable
                                   description: The server is busy. Try again later.
-                                - const: GATEWAY_TIMEOUT
-                                  description: A service this call depends on didn't respond in time.
-                            message:
+                                - const: UNAUTHORIZED
+                                  title: Not signed in
+                                  description: The caller isn't signed in.
+                                - const: UNSUPPORTED_MEDIA_TYPE
+                                  title: Unsupported format
+                                  description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                                - const: VALIDATION_ERROR
+                                  title: Not valid
+                                  description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                              x-enum-source:
+                                registry: problems
+                            detail:
                               type: string
-                              description: What went wrong, in words, for a person to read.
+                              description: What went wrong this time, in words, for a person to read.
+                              example: Application 123 doesn't exist.
                             details:
                               type: array
                               description: Additional error details.
@@ -3918,8 +4032,9 @@ operations:
                                           description: |
                                             What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                           example: transcript_entry
-                                          enum:
-                                            - transcript_entry
+                                          oneOf:
+                                            - const: transcript_entry
+                                              description: A line, gap or pause in a transcript.
                                           x-enum-source:
                                             registry: suggestion-evidence-sources
                                         sourceId:
@@ -3967,9 +4082,11 @@ operations:
                                     type: string
                                     description: |
                                       What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                    enum:
-                                      - assistant_session
-                                      - interview
+                                    oneOf:
+                                      - const: assistant_session
+                                        description: An assistant's session, which runs outside the contracts.
+                                      - const: interview
+                                        description: An interview, whose state machine proposes a suggestion for each flag.
                                     x-enum-source:
                                       registry: suggestion-authors
                                   authorId:
@@ -4060,11 +4177,15 @@ operations:
                                       What kind of change it is — an entry of the
                                       `suggestion-categories` registry, which a contract set declares.
                                       Absent, it is uncategorized.
-                                    enum:
-                                      - cash-or-self-employment-income
-                                      - earned-income-varies
-                                      - missing-income
-                                      - name-mismatch
+                                    oneOf:
+                                      - const: cash-or-self-employment-income
+                                        description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                      - const: earned-income-varies
+                                        description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                      - const: missing-income
+                                        description: Income was mentioned that the record does not have.
+                                      - const: name-mismatch
+                                        description: A name said in the conversation differs from the one on the record.
                                     x-enum-source:
                                       registry: suggestion-categories
                               - type: object
@@ -4185,8 +4306,9 @@ operations:
                                           description: |
                                             What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                           example: transcript_entry
-                                          enum:
-                                            - transcript_entry
+                                          oneOf:
+                                            - const: transcript_entry
+                                              description: A line, gap or pause in a transcript.
                                           x-enum-source:
                                             registry: suggestion-evidence-sources
                                         sourceId:
@@ -4234,9 +4356,11 @@ operations:
                                     type: string
                                     description: |
                                       What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                    enum:
-                                      - assistant_session
-                                      - interview
+                                    oneOf:
+                                      - const: assistant_session
+                                        description: An assistant's session, which runs outside the contracts.
+                                      - const: interview
+                                        description: An interview, whose state machine proposes a suggestion for each flag.
                                     x-enum-source:
                                       registry: suggestion-authors
                                   authorId:
@@ -4279,9 +4403,11 @@ operations:
                                     type: string
                                     description: |
                                       What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                                    enum:
-                                      - application_income
-                                      - application_member
+                                    oneOf:
+                                      - const: application_income
+                                        description: An income of a member of the household on an application.
+                                      - const: application_member
+                                        description: A member of the household on an application.
                                     x-enum-source:
                                       registry: suggestion-subjects
                                   subjectId:
@@ -4313,11 +4439,15 @@ operations:
                                       Its description is what a person reads when there is no message.
                                       Absent, it is uncategorized: something no category covers yet,
                                       found with `q=kind:informing -category:*`.
-                                    enum:
-                                      - cash-or-self-employment-income
-                                      - earned-income-varies
-                                      - missing-income
-                                      - name-mismatch
+                                    oneOf:
+                                      - const: cash-or-self-employment-income
+                                        description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                      - const: earned-income-varies
+                                        description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                      - const: missing-income
+                                        description: Income was mentioned that the record does not have.
+                                      - const: name-mismatch
+                                        description: A name said in the conversation differs from the one on the record.
                                     x-enum-source:
                                       registry: suggestion-categories
                                   message:
@@ -4541,8 +4671,9 @@ operations:
                                         description: |
                                           What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                         example: transcript_entry
-                                        enum:
-                                          - transcript_entry
+                                        oneOf:
+                                          - const: transcript_entry
+                                            description: A line, gap or pause in a transcript.
                                         x-enum-source:
                                           registry: suggestion-evidence-sources
                                       sourceId:
@@ -4590,9 +4721,11 @@ operations:
                                   type: string
                                   description: |
                                     What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                  enum:
-                                    - assistant_session
-                                    - interview
+                                  oneOf:
+                                    - const: assistant_session
+                                      description: An assistant's session, which runs outside the contracts.
+                                    - const: interview
+                                      description: An interview, whose state machine proposes a suggestion for each flag.
                                   x-enum-source:
                                     registry: suggestion-authors
                                 authorId:
@@ -4683,11 +4816,15 @@ operations:
                                     What kind of change it is — an entry of the
                                     `suggestion-categories` registry, which a contract set declares.
                                     Absent, it is uncategorized.
-                                  enum:
-                                    - cash-or-self-employment-income
-                                    - earned-income-varies
-                                    - missing-income
-                                    - name-mismatch
+                                  oneOf:
+                                    - const: cash-or-self-employment-income
+                                      description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                    - const: earned-income-varies
+                                      description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                    - const: missing-income
+                                      description: Income was mentioned that the record does not have.
+                                    - const: name-mismatch
+                                      description: A name said in the conversation differs from the one on the record.
                                   x-enum-source:
                                     registry: suggestion-categories
                             - type: object
@@ -4808,8 +4945,9 @@ operations:
                                         description: |
                                           What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                         example: transcript_entry
-                                        enum:
-                                          - transcript_entry
+                                        oneOf:
+                                          - const: transcript_entry
+                                            description: A line, gap or pause in a transcript.
                                         x-enum-source:
                                           registry: suggestion-evidence-sources
                                       sourceId:
@@ -4857,9 +4995,11 @@ operations:
                                   type: string
                                   description: |
                                     What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                  enum:
-                                    - assistant_session
-                                    - interview
+                                  oneOf:
+                                    - const: assistant_session
+                                      description: An assistant's session, which runs outside the contracts.
+                                    - const: interview
+                                      description: An interview, whose state machine proposes a suggestion for each flag.
                                   x-enum-source:
                                     registry: suggestion-authors
                                 authorId:
@@ -4902,9 +5042,11 @@ operations:
                                   type: string
                                   description: |
                                     What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                                  enum:
-                                    - application_income
-                                    - application_member
+                                  oneOf:
+                                    - const: application_income
+                                      description: An income of a member of the household on an application.
+                                    - const: application_member
+                                      description: A member of the household on an application.
                                   x-enum-source:
                                     registry: suggestion-subjects
                                 subjectId:
@@ -4936,11 +5078,15 @@ operations:
                                     Its description is what a person reads when there is no message.
                                     Absent, it is uncategorized: something no category covers yet,
                                     found with `q=kind:informing -category:*`.
-                                  enum:
-                                    - cash-or-self-employment-income
-                                    - earned-income-varies
-                                    - missing-income
-                                    - name-mismatch
+                                  oneOf:
+                                    - const: cash-or-self-employment-income
+                                      description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                    - const: earned-income-varies
+                                      description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                    - const: missing-income
+                                      description: Income was mentioned that the record does not have.
+                                    - const: name-mismatch
+                                      description: A name said in the conversation differs from the one on the record.
                                   x-enum-source:
                                     registry: suggestion-categories
                                 message:
@@ -5441,8 +5587,9 @@ components:
                                       description: |
                                         What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                       example: transcript_entry
-                                      enum:
-                                        - transcript_entry
+                                      oneOf:
+                                        - const: transcript_entry
+                                          description: A line, gap or pause in a transcript.
                                       x-enum-source:
                                         registry: suggestion-evidence-sources
                                     sourceId:
@@ -5490,9 +5637,11 @@ components:
                                 type: string
                                 description: |
                                   What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                enum:
-                                  - assistant_session
-                                  - interview
+                                oneOf:
+                                  - const: assistant_session
+                                    description: An assistant's session, which runs outside the contracts.
+                                  - const: interview
+                                    description: An interview, whose state machine proposes a suggestion for each flag.
                                 x-enum-source:
                                   registry: suggestion-authors
                               authorId:
@@ -5583,11 +5732,15 @@ components:
                                   What kind of change it is — an entry of the
                                   `suggestion-categories` registry, which a contract set declares.
                                   Absent, it is uncategorized.
-                                enum:
-                                  - cash-or-self-employment-income
-                                  - earned-income-varies
-                                  - missing-income
-                                  - name-mismatch
+                                oneOf:
+                                  - const: cash-or-self-employment-income
+                                    description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                  - const: earned-income-varies
+                                    description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                  - const: missing-income
+                                    description: Income was mentioned that the record does not have.
+                                  - const: name-mismatch
+                                    description: A name said in the conversation differs from the one on the record.
                                 x-enum-source:
                                   registry: suggestion-categories
                           - type: object
@@ -5708,8 +5861,9 @@ components:
                                       description: |
                                         What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                       example: transcript_entry
-                                      enum:
-                                        - transcript_entry
+                                      oneOf:
+                                        - const: transcript_entry
+                                          description: A line, gap or pause in a transcript.
                                       x-enum-source:
                                         registry: suggestion-evidence-sources
                                     sourceId:
@@ -5757,9 +5911,11 @@ components:
                                 type: string
                                 description: |
                                   What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                                enum:
-                                  - assistant_session
-                                  - interview
+                                oneOf:
+                                  - const: assistant_session
+                                    description: An assistant's session, which runs outside the contracts.
+                                  - const: interview
+                                    description: An interview, whose state machine proposes a suggestion for each flag.
                                 x-enum-source:
                                   registry: suggestion-authors
                               authorId:
@@ -5802,9 +5958,11 @@ components:
                                 type: string
                                 description: |
                                   What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                                enum:
-                                  - application_income
-                                  - application_member
+                                oneOf:
+                                  - const: application_income
+                                    description: An income of a member of the household on an application.
+                                  - const: application_member
+                                    description: A member of the household on an application.
                                 x-enum-source:
                                   registry: suggestion-subjects
                               subjectId:
@@ -5836,11 +5994,15 @@ components:
                                   Its description is what a person reads when there is no message.
                                   Absent, it is uncategorized: something no category covers yet,
                                   found with `q=kind:informing -category:*`.
-                                enum:
-                                  - cash-or-self-employment-income
-                                  - earned-income-varies
-                                  - missing-income
-                                  - name-mismatch
+                                oneOf:
+                                  - const: cash-or-self-employment-income
+                                    description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                                  - const: earned-income-varies
+                                    description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                                  - const: missing-income
+                                    description: Income was mentioned that the record does not have.
+                                  - const: name-mismatch
+                                    description: A name said in the conversation differs from the one on the record.
                                 x-enum-source:
                                   registry: suggestion-categories
                               message:
@@ -6198,60 +6360,82 @@ components:
                         title: CallError
                         type: object
                         description: |
-                          Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
+                          Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, detail and details. What a state machine's catch binds, and what an event about a failed call carries.
                         required:
                           - status
                           - code
-                          - message
+                          - detail
                         properties:
                           status:
                             type: integer
                             description: The HTTP status the call answered with.
                           code:
                             type: string
-                            description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                            description: What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
                             oneOf:
+                              - const: BAD_GATEWAY
+                                title: Bad gateway
+                                description: A service this call depends on couldn't be reached or gave an invalid response.
                               - const: BAD_REQUEST
+                                title: Bad request
                                 description: The request can't be read, such as a body that isn't valid JSON.
-                              - const: INVALID_SORT_FIELD
-                                description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
-                              - const: FIELD_NOT_SORTABLE
-                                description: "`sort` names a field this list can't be sorted by."
-                              - const: IDEMPOTENCY_KEY_MISSING
-                                description: The operation requires an `Idempotency-Key` header and none was sent.
-                              - const: UNAUTHORIZED
-                                description: The caller isn't signed in.
-                              - const: FORBIDDEN
-                                description: The caller isn't allowed to do this. `message` says who is.
-                              - const: NOT_FOUND
-                                description: The record or address doesn't exist.
-                              - const: METHOD_NOT_ALLOWED
-                                description: The address doesn't accept this method, such as a write to a read-only list.
-                              - const: CONFLICT
-                                description: The record's current state doesn't allow this. `message` says which rule wasn't met.
                               - const: CONFIG_MANAGED
+                                title: Set by configuration
                                 description: The record comes from the deployment's configuration and can't be deleted.
+                              - const: CONFLICT
+                                title: Conflict
+                                description: The record's current state doesn't allow this. `detail` says which rule wasn't met.
+                              - const: FIELD_NOT_SORTABLE
+                                title: Field not sortable
+                                description: "`sort` names a field this list can't be sorted by."
+                              - const: FORBIDDEN
+                                title: Not allowed
+                                description: The caller isn't allowed to do this. `detail` says who is.
+                              - const: GATEWAY_TIMEOUT
+                                title: Gateway timeout
+                                description: A service this call depends on didn't respond in time.
                               - const: GONE
+                                title: Gone
                                 description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
-                              - const: UNSUPPORTED_MEDIA_TYPE
-                                description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
-                              - const: VALIDATION_ERROR
-                                description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                              - const: IDEMPOTENCY_KEY_MISSING
+                                title: Idempotency key missing
+                                description: The operation requires an `Idempotency-Key` header and none was sent.
                               - const: IDEMPOTENCY_KEY_REUSED
+                                title: Idempotency key reused
                                 description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
                               - const: INTERNAL_ERROR
+                                title: Server error
                                 description: Something failed on the server.
+                              - const: INVALID_SORT_FIELD
+                                title: Invalid sort
+                                description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                              - const: METHOD_NOT_ALLOWED
+                                title: Method not allowed
+                                description: The address doesn't accept this method, such as a write to a read-only list.
+                              - const: NOT_FOUND
+                                title: Not found
+                                description: The record or address doesn't exist.
                               - const: NOT_IMPLEMENTED
+                                title: Not provided here
                                 description: This environment doesn't provide the operation.
-                              - const: BAD_GATEWAY
-                                description: A service this call depends on couldn't be reached or gave an invalid response.
                               - const: SERVICE_UNAVAILABLE
+                                title: Unavailable
                                 description: The server is busy. Try again later.
-                              - const: GATEWAY_TIMEOUT
-                                description: A service this call depends on didn't respond in time.
-                          message:
+                              - const: UNAUTHORIZED
+                                title: Not signed in
+                                description: The caller isn't signed in.
+                              - const: UNSUPPORTED_MEDIA_TYPE
+                                title: Unsupported format
+                                description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                              - const: VALIDATION_ERROR
+                                title: Not valid
+                                description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                            x-enum-source:
+                              registry: problems
+                          detail:
                             type: string
-                            description: What went wrong, in words, for a person to read.
+                            description: What went wrong this time, in words, for a person to read.
+                            example: Application 123 doesn't exist.
                           details:
                             type: array
                             description: Additional error details.
@@ -6769,8 +6953,9 @@ components:
                                   description: |
                                     What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                   example: transcript_entry
-                                  enum:
-                                    - transcript_entry
+                                  oneOf:
+                                    - const: transcript_entry
+                                      description: A line, gap or pause in a transcript.
                                   x-enum-source:
                                     registry: suggestion-evidence-sources
                                 sourceId:
@@ -6818,9 +7003,11 @@ components:
                             type: string
                             description: |
                               What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            enum:
-                              - assistant_session
-                              - interview
+                            oneOf:
+                              - const: assistant_session
+                                description: An assistant's session, which runs outside the contracts.
+                              - const: interview
+                                description: An interview, whose state machine proposes a suggestion for each flag.
                             x-enum-source:
                               registry: suggestion-authors
                           authorId:
@@ -6911,11 +7098,15 @@ components:
                               What kind of change it is — an entry of the
                               `suggestion-categories` registry, which a contract set declares.
                               Absent, it is uncategorized.
-                            enum:
-                              - cash-or-self-employment-income
-                              - earned-income-varies
-                              - missing-income
-                              - name-mismatch
+                            oneOf:
+                              - const: cash-or-self-employment-income
+                                description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                              - const: earned-income-varies
+                                description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                              - const: missing-income
+                                description: Income was mentioned that the record does not have.
+                              - const: name-mismatch
+                                description: A name said in the conversation differs from the one on the record.
                             x-enum-source:
                               registry: suggestion-categories
                       - type: object
@@ -7036,8 +7227,9 @@ components:
                                   description: |
                                     What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
                                   example: transcript_entry
-                                  enum:
-                                    - transcript_entry
+                                  oneOf:
+                                    - const: transcript_entry
+                                      description: A line, gap or pause in a transcript.
                                   x-enum-source:
                                     registry: suggestion-evidence-sources
                                 sourceId:
@@ -7085,9 +7277,11 @@ components:
                             type: string
                             description: |
                               What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-                            enum:
-                              - assistant_session
-                              - interview
+                            oneOf:
+                              - const: assistant_session
+                                description: An assistant's session, which runs outside the contracts.
+                              - const: interview
+                                description: An interview, whose state machine proposes a suggestion for each flag.
                             x-enum-source:
                               registry: suggestion-authors
                           authorId:
@@ -7130,9 +7324,11 @@ components:
                             type: string
                             description: |
                               What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-                            enum:
-                              - application_income
-                              - application_member
+                            oneOf:
+                              - const: application_income
+                                description: An income of a member of the household on an application.
+                              - const: application_member
+                                description: A member of the household on an application.
                             x-enum-source:
                               registry: suggestion-subjects
                           subjectId:
@@ -7164,11 +7360,15 @@ components:
                               Its description is what a person reads when there is no message.
                               Absent, it is uncategorized: something no category covers yet,
                               found with `q=kind:informing -category:*`.
-                            enum:
-                              - cash-or-self-employment-income
-                              - earned-income-varies
-                              - missing-income
-                              - name-mismatch
+                            oneOf:
+                              - const: cash-or-self-employment-income
+                                description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+                              - const: earned-income-varies
+                                description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+                              - const: missing-income
+                                description: Income was mentioned that the record does not have.
+                              - const: name-mismatch
+                                description: A name said in the conversation differs from the one on the record.
                             x-enum-source:
                               registry: suggestion-categories
                           message:
@@ -7474,60 +7674,82 @@ components:
                     title: CallError
                     type: object
                     description: |
-                      Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
+                      Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, detail and details. What a state machine's catch binds, and what an event about a failed call carries.
                     required:
                       - status
                       - code
-                      - message
+                      - detail
                     properties:
                       status:
                         type: integer
                         description: The HTTP status the call answered with.
                       code:
                         type: string
-                        description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                        description: What went wrong, as a fixed code to check in your code, from the platform's problems registry. Each response lists the codes it can carry.
                         oneOf:
+                          - const: BAD_GATEWAY
+                            title: Bad gateway
+                            description: A service this call depends on couldn't be reached or gave an invalid response.
                           - const: BAD_REQUEST
+                            title: Bad request
                             description: The request can't be read, such as a body that isn't valid JSON.
-                          - const: INVALID_SORT_FIELD
-                            description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
-                          - const: FIELD_NOT_SORTABLE
-                            description: "`sort` names a field this list can't be sorted by."
-                          - const: IDEMPOTENCY_KEY_MISSING
-                            description: The operation requires an `Idempotency-Key` header and none was sent.
-                          - const: UNAUTHORIZED
-                            description: The caller isn't signed in.
-                          - const: FORBIDDEN
-                            description: The caller isn't allowed to do this. `message` says who is.
-                          - const: NOT_FOUND
-                            description: The record or address doesn't exist.
-                          - const: METHOD_NOT_ALLOWED
-                            description: The address doesn't accept this method, such as a write to a read-only list.
-                          - const: CONFLICT
-                            description: The record's current state doesn't allow this. `message` says which rule wasn't met.
                           - const: CONFIG_MANAGED
+                            title: Set by configuration
                             description: The record comes from the deployment's configuration and can't be deleted.
+                          - const: CONFLICT
+                            title: Conflict
+                            description: The record's current state doesn't allow this. `detail` says which rule wasn't met.
+                          - const: FIELD_NOT_SORTABLE
+                            title: Field not sortable
+                            description: "`sort` names a field this list can't be sorted by."
+                          - const: FORBIDDEN
+                            title: Not allowed
+                            description: The caller isn't allowed to do this. `detail` says who is.
+                          - const: GATEWAY_TIMEOUT
+                            title: Gateway timeout
+                            description: A service this call depends on didn't respond in time.
                           - const: GONE
+                            title: Gone
                             description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
-                          - const: UNSUPPORTED_MEDIA_TYPE
-                            description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
-                          - const: VALIDATION_ERROR
-                            description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                          - const: IDEMPOTENCY_KEY_MISSING
+                            title: Idempotency key missing
+                            description: The operation requires an `Idempotency-Key` header and none was sent.
                           - const: IDEMPOTENCY_KEY_REUSED
+                            title: Idempotency key reused
                             description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
                           - const: INTERNAL_ERROR
+                            title: Server error
                             description: Something failed on the server.
+                          - const: INVALID_SORT_FIELD
+                            title: Invalid sort
+                            description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                          - const: METHOD_NOT_ALLOWED
+                            title: Method not allowed
+                            description: The address doesn't accept this method, such as a write to a read-only list.
+                          - const: NOT_FOUND
+                            title: Not found
+                            description: The record or address doesn't exist.
                           - const: NOT_IMPLEMENTED
+                            title: Not provided here
                             description: This environment doesn't provide the operation.
-                          - const: BAD_GATEWAY
-                            description: A service this call depends on couldn't be reached or gave an invalid response.
                           - const: SERVICE_UNAVAILABLE
+                            title: Unavailable
                             description: The server is busy. Try again later.
-                          - const: GATEWAY_TIMEOUT
-                            description: A service this call depends on didn't respond in time.
-                      message:
+                          - const: UNAUTHORIZED
+                            title: Not signed in
+                            description: The caller isn't signed in.
+                          - const: UNSUPPORTED_MEDIA_TYPE
+                            title: Unsupported format
+                            description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                          - const: VALIDATION_ERROR
+                            title: Not valid
+                            description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                        x-enum-source:
+                          registry: problems
+                      detail:
                         type: string
-                        description: What went wrong, in words, for a person to read.
+                        description: What went wrong this time, in words, for a person to read.
+                        example: Application 123 doesn't exist.
                       details:
                         type: array
                         description: Additional error details.
