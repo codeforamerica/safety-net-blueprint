@@ -635,6 +635,9 @@ function firstThenMore(description) {
   };
 }
 
+/** A path that breaks only after a slash when it wraps: /registry/<wbr>platform/<wbr>problems. */
+const wrappedPath = (path) => path.split('/').map((segment) => `<span>${esc(segment)}</span>`).join('/<wbr>');
+
 /** Where a parameter the page fills in keeps its value, on the page's copy of the operation. */
 const FIXED = 'x-explorer-value';
 
@@ -847,7 +850,7 @@ function renderEndpoint(path, method, op, rawOp = {}, paramNameByKey = new Map()
     className: `op-${esc(method.toLowerCase())}`,
     attrs: tryAttrs,
     lineHtml: `${methodBadge(method)}
-        <code class="op-path">${path.split('/').map((segment) => `<span>${esc(segment)}</span>`).join('/<wbr>')}</code>`,
+        <code class="op-path">${wrappedPath(path)}</code>`,
     nameHtml: op.summary ? `<span class="op-name">${esc(op.summary)}</span>` : '',
     idHtml: op.operationId ? `<code class="op-id" title="operationId">${esc(op.operationId)}</code>` : '',
     badgesHtml: `${op.deprecated ? '<span class="tag">deprecated</span>' : ''}${relBadge}`,
@@ -1062,8 +1065,6 @@ function buildDomainPages(domain, entries, registryCalls) {
     .filter((api) => api.resources.length);
   const apiTitle = (api) => api.entry.spec.info?.title ?? titleCase(domain);
 
-  // A path breaks only after a slash when it wraps.
-  const wrapped = (path) => path.split('/').map((segment) => `<span>${esc(segment)}</span>`).join('/<wbr>');
   // Its registries, each a page listed with its resources.
   const registries = [...allRegistries.values()].filter((registry) => domainName(registry.domain) === domainName(domain))
     .sort((a, b) => a.type.localeCompare(b.type))
@@ -1169,9 +1170,17 @@ function registryHtml({ registry }, about, registryCalls) {
   // it has, declared by its registry's schema or not, listed in a third.
   const others = ([, entry]) => Object.entries(entry ?? {}).filter(([name]) => name !== 'description').sort(([a], [b]) => a.localeCompare(b));
   const anyOthers = entries.some((each) => others(each).length);
-  const value = (field) => (typeof field === 'string' ? inlineMd(field)
-    : `<code>${esc(Array.isArray(field) || typeof field === 'object' ? JSON.stringify(field) : String(field))}</code>`);
-  const table = `<table><thead><tr><th>id</th><th>description</th>${anyOthers ? '<th>Other fields</th>' : ''}</tr></thead><tbody>${entries.map((each) => {
+  const value = (field) => {
+    // A URL, such as a problem's type, which names a problem rather than a page:
+    // as text, wrapping only after a slash.
+    if (typeof field === 'string' && /^https?:\/\//.test(field) && URL.canParse(field)) {
+      const url = new URL(field);
+      return `<span class="entry-url">${esc(url.origin)}${wrappedPath(field.slice(url.origin.length))}</span>`;
+    }
+    return typeof field === 'string' ? inlineMd(field)
+      : `<code>${esc(Array.isArray(field) || typeof field === 'object' ? JSON.stringify(field) : String(field))}</code>`;
+  };
+  const table = `<table${anyOthers ? ' class="with-others"' : ''}><thead><tr><th>id</th><th>description</th>${anyOthers ? '<th>Other fields</th>' : ''}</tr></thead><tbody>${entries.map((each) => {
     const [id, entry] = each;
     const listed = others(each).map(([name, field]) => `<div class="entry-field"><code>${esc(name)}</code>: ${value(field)}</div>`).join('');
     // Its annotations under what it is.
@@ -1402,7 +1411,10 @@ const API_STYLE = `
   .op-card > details > summary::-webkit-details-marker { display: none; }
   .op-row { display: grid; grid-template-columns: minmax(0, 26rem) minmax(10rem, 1fr); gap: .2rem 1rem; align-items: baseline; padding: .5rem 0; cursor: pointer; user-select: none; }
   .op-row:hover { background: #f7f9fc; }
-  .op-row .op-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; min-width: 0; }
+  /* The path beside its method, wrapping after a slash when it's long, not below it. */
+  .op-row .op-line { display: flex; align-items: baseline; gap: .4rem; min-width: 0; }
+  .op-row .op-line > * { flex-shrink: 0; }
+  .op-row .op-line > .op-path { flex-shrink: 1; min-width: 0; }
   .op-row .chevron { font-size: var(--text-xs); color: var(--faint); width: 1rem; flex-shrink: 0; }
   .op-row .op-path { font: 400 var(--code) var(--font-mono); color: var(--ink); }
   .op-row .op-name { font-size: var(--text); color: var(--ink); }
@@ -1432,6 +1444,10 @@ const API_STYLE = `
   ${tableStyle('.entries ')}
   .entries td code { white-space: nowrap; }
   .entries .entry-field + .entry-field { margin-top: .2rem; }
+  /* The id as wide as the longest; the description and the other fields sharing the rest. */
+  .entries th:first-child, .entries td:first-child { width: 1%; white-space: nowrap; }
+  .entries table.with-others th:not(:first-child), .entries table.with-others td:not(:first-child) { width: 50%; }
+  .entries .entry-url { overflow-wrap: normal; word-break: normal; }
   /* A parameter's value, where the page fills it in. */
   .param-value { background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 .3rem; }
 `;
