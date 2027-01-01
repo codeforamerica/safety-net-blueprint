@@ -404,7 +404,7 @@ SIGN_IN_URL=https://login.example.org/.well-known/openid-configuration
 <h3 id="what-uses-a-release">What uses a release</h3>
 <p>This follows the split the Twelve-Factor App calls build, release, run (<a href="https://12factor.net/build-release-run">https://12factor.net/build-release-run</a>): build once, release that build for each environment, and run only a release. Running the contracts in production is the implementer&#39;s application. The blueprint&#39;s own reference implementation is the mock, and like any runtime it takes a release:</p>
 <ul>
-<li><strong>The mock server</strong>, <code>blueprint-mock --spec=release/production</code>, uses the release&#39;s routing, <code>config/routing.yaml</code>, unless it&#39;s given <code>--routing</code>.</li>
+<li><strong>The mock server</strong>, <code>blueprint-mock --spec=release/production</code>, uses the release&#39;s routing, <code>config/routing.yaml</code>.</li>
 <li><strong>The Explorer&#39;s portal</strong>, <code>blueprint-portal --build=build --release=release/dev --release=release/prod --out=portal</code>, puts together the Explorer&#39;s site from the build with each release, so a reader can switch between them. See <a href="../../blueprint-explorer/guides/explorer-portal.html">Explorer Portal</a>.</li>
 </ul>
 <p>An environment&#39;s routing and adapters are for the runtime that environment runs in. An adapter written for a page, such as one that transcribes with Whisper in the browser, belongs to an environment that runs in a page.</p>

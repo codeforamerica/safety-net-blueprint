@@ -273,7 +273,7 @@ on response schemas, as each field&#39;s <code>x-relationship</code> and the set
 generators. It leaves every <code>${VAR}</code> as written, carries it into what it
 generates, and requires no sign-in on any API.</p>
 <h2 id="release">Release</h2>
-<p><code>release(docs, { overlays, envFile, env })</code> releases a build for one
+<p><code>release(docs, { overlays, envFile, env, routing })</code> releases a build for one
 environment without building again, as <code>blueprint-release</code> does. It runs in
 Node only, since generators are commands:</p>
 <pre><code class="language-js">const released = release(built.docs, {
@@ -281,6 +281,7 @@ Node only, since generators are commands:</p>
               // (the framework&#39;s components/security-schemes.yaml); throws on anything else
   envFile,    // the text of its env file, NAME=value lines; it reads no file
   env,        // overrides a name the env file declares, such as process.env
+  routing,    // where its calls go, a routing document; throws when it doesn&#39;t fit the contracts
 });
 // A whole-value placeholder takes its value&#39;s type; one with no value throws.
 // Every domain API then requires the release&#39;s sign-in.
@@ -323,19 +324,13 @@ const docs = extract(JSON.parse(readFileSync(&#39;contracts.json&#39;, &#39;utf8
 </code></pre>
 <h2 id="in-a-browser">In a browser</h2>
 <p>The <code>./browser</code> export is the functions that need no filesystem: <code>extract</code>,
-<code>generate</code>, <code>load</code>, <code>validateRouting</code> and <code>typeDescription</code>. In a page, import
+<code>generate</code> and <code>load</code>. In a page, import
 them from there, not from the main entry: a bundler follows every import of a
 module before dropping unused ones, so the main entry&#39;s <code>discover</code> fails a
 page&#39;s build even when the page imports only <code>extract</code>.</p>
-<pre><code class="language-js">import { extract, generate, load, validateRouting, typeDescription } from &#39;@codeforamerica/blueprint-core/browser&#39;;
+<pre><code class="language-js">import { extract, generate, load } from &#39;@codeforamerica/blueprint-core/browser&#39;;
 
 load({ ...doc, content });   // makes a Doc from content in hand; reads no file
-
-// Checks a routing file against the contract set: { errors, warnings, entries }.
-validateRouting({ routing: [{ domain: &#39;tickets&#39;, to: &#39;https://tickets.example.org&#39; }] }, docs);
-
-typeDescription(&#39;state-machine&#39;);
-// &quot;A resource&#39;s states, and what it does when acted on or when an event arrives.&quot;
 </code></pre>
 <p>The main entry re-exports <code>./browser</code>, so the two have the same functions.
 <code>build</code>, <code>release</code> and <code>validate</code> aren&#39;t in it, since they read files this
