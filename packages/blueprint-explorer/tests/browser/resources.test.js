@@ -352,7 +352,7 @@ test("a registry's page links to the fields that use it, and a link opens its fi
 test("a registry's entries are a row each, with the first sentence of what it is, opening to the rest", async () => {
   const page = await openPage(REGISTRY);
   const rows = page.locator('#entries + .resource-fields > .field');
-  assert.deepEqual(await rows.evaluateAll((all) => all.map((row) => row.id)), Object.keys(subjects.entries).map((id) => `entry-${id}`), 'a row for each entry, in the registry\'s order');
+  assert.deepEqual(await rows.evaluateAll((all) => all.map((row) => row.id)), Object.keys(subjects.entries).sort().map((id) => `entry-${id}`), 'a row for each entry, in alphabetical order');
   for (const [id, entry] of Object.entries(subjects.entries)) {
     const row = page.locator(`#entry-${id}`);
     const description = plain(entry.description);

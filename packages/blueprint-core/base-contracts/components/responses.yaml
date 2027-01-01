@@ -1,9 +1,9 @@
 # Common error responses used across multiple APIs. An error is a Problem
 # Details document (RFC 9457, application/problem+json), with the code callers
-# check as a member of its own.
+# check as a member of its own. It may carry more members, such as `instance`,
+# as RFC 9457 allows; a client ignores the ones it doesn't know.
 Error:
   type: object
-  additionalProperties: false
   required:
   - type
   - title

@@ -234,21 +234,23 @@ components:
           properties:
             id: { type: string }
             type: { type: string, const: http }
-    Error:
-      type: object
-      required: [code, message]
-      properties:
-        code: { type: string }
-        message: { type: string }
 
   responses:
     InvalidStub:
-      description: The stub does not match its schema. The message names every problem, one per line.
+      description: The stub does not match its schema. Its detail names every problem, one per line.
       content:
-        application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: 'https://contracts.codeforamerica.org/core/components/responses.yaml#/Error'
+              - properties:
+                  code: { enum: [VALIDATION_ERROR] }
     StubNotFound:
       description: No stub has that id, or it was already consumed.
       content:
-        application/json:
-          schema: { $ref: '#/components/schemas/Error' }
+        application/problem+json:
+          schema:
+            allOf:
+              - $ref: 'https://contracts.codeforamerica.org/core/components/responses.yaml#/Error'
+              - properties:
+                  code: { enum: [NOT_FOUND] }
