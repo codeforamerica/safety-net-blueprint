@@ -9,7 +9,7 @@
  * import a module; and its portal settings, the release's config/portal.yaml
  * (contracts/schemas/portal-settings.yaml): whether the page runs the mock,
  * and the OAuth client it signs in as. The routing is checked against the release
- * (core's validateRouting), so a mistake fails the portal, not a visitor's page.
+ * (core's release), so a mistake fails the release, not a visitor's page.
  *
  * environments.js lists the environments, by name, the first the default, as
  * a single-page app loads its configuration for the deployment it's in. Every
@@ -22,7 +22,7 @@ import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { basename, dirname, relative, resolve, sep } from 'path';
 import yaml from 'js-yaml';
 import { buildSync } from 'esbuild';
-import { generate, validateRouting } from '@codeforamerica/blueprint-core';
+import { generate } from '@codeforamerica/blueprint-core';
 import { pagesUnder } from './paths.js';
 import { inlineMd } from './markdown.js';
 import { fileURLToPath } from 'url';
@@ -51,19 +51,20 @@ export const NEEDS_ENVIRONMENTS = 'data-needs-environments';
  * @returns {{ imports: string[], routes: string, modules: number }}
  * @throws {Error} Naming every problem
  */
-function routingCode(file, named, docs, first) {
+function routingCode(file, named, first) {
   if (!existsSync(file)) throw new Error(`The Explorer's settings name routing: ${named}, but ${file} doesn't exist.`);
   const text = readFileSync(file, 'utf8');
   const document = file.endsWith('.json') ? JSON.parse(text) : yaml.load(text);
 
-  const { errors, warnings } = validateRouting(document, docs);
+  // Checked against the contracts when it was released (core's release); what's
+  // left is that each handler module it names is beside it.
+  const errors = [];
   const entries = Array.isArray(document?.routing) ? document.routing : [];
   for (const entry of entries) {
     if (typeof entry?.handler === 'string' && !existsSync(resolve(dirname(file), entry.handler))) {
       errors.push(`${named} names handler ${entry.handler}, which doesn't exist beside it`);
     }
   }
-  for (const warning of warnings) console.warn(`  Warning (${named}): ${warning}`);
   if (errors.length) throw new Error(`${named} is not valid:\n${errors.map((e) => `  ${e}`).join('\n')}`);
 
   // One import per module, and the entries as written, each module in place of its path.
@@ -88,16 +89,15 @@ function routingCode(file, named, docs, first) {
  *
  * @param {object} options
  * @param {string} options.name - The environment's name
- * @param {import('@codeforamerica/blueprint-core').Doc[]} options.docs - Its release, which the routing is checked against
  * @param {string|null} options.routing - Its routing file, or null for none
  * @param {{ mock?: boolean, oauth?: object }} options.settings - Its portal settings
  * @returns {Promise<string>}
  * @throws {Error} Naming every problem, when a module is missing or the routing is wrong
  */
-export async function routingScript({ name, docs, routing, settings }) {
+export async function routingScript({ name, routing, settings }) {
   // The page's routing types: mock, answered in the page, or env, sent to the release's addresses.
   const type = settings.mock === false ? 'env' : 'mock';
-  const code = routing ? routingCode(routing, basename(routing), docs, 0) : { imports: [], routes: '[]' };
+  const code = routing ? routingCode(routing, basename(routing), 0) : { imports: [], routes: '[]' };
   const configDir = routing ? dirname(routing) : process.cwd();
   const entry = `${code.imports.join('\n')}
 globalThis.BlueprintExplorer ??= {};

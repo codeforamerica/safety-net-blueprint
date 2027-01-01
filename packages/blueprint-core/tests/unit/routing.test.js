@@ -4,7 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { discover, load, validateRouting } from '../../src/index.js';
+import { discover, load } from '../../src/index.js';
+import { validateRouting } from '../../src/routing.js';
 import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const harness = releaseDir;
@@ -75,6 +76,7 @@ test('an except names a domain on *, and an operation in the entry\'s domain', (
   assert.deepEqual(check({ domain: 'transcription', to: 'https://x.example', except: [{ operation: 'createTranscript' }] }).errors, []);
   assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ domain: 'transcription' }] }).errors[0], /excepts domain "transcription", which isn't inside it/);
   assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ operation: 'createTranscript' }] }).errors[0], /excepts "createTranscript", which isn't inside it/);
+  assert.match(check({ domain: '*', to: 'https://x.example', except: [{ domain: 'no-such-domain' }] }).errors[0], /excepts domain "no-such-domain", which declares no APIs/);
 });
 
 test('an operation routed apart from its domain warns; an external one does not', () => {

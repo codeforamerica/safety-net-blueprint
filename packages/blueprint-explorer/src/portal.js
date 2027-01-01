@@ -107,7 +107,7 @@ export async function buildPortal({ build, releases, out }) {
   for (const { name, docs, routing, settings } of environments) {
     const file = join(out, environmentFile(name));
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, await routingScript({ name, docs, routing, settings }) + contractsScript({ name, docs }));
+    writeFileSync(file, await routingScript({ name, routing, settings }) + contractsScript({ name, docs }));
   }
   // Calls in an environment need someone signed in when its portal settings
   // name a sign-in client and its contracts say how.

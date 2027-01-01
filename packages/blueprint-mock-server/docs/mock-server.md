@@ -338,13 +338,7 @@ An environment's routing belongs in its folder, beside its `.env`, and `blueprin
 npx blueprint-mock --spec=./release/staging
 ```
 
-`--routing` gives a file in its place:
-
-```bash
-npx blueprint-mock --spec=./release/local --routing=routing.yaml
-```
-
-In a page, pass the same entries to `createMockServer({ contracts, routing })`, or to `createMockClient`, which keeps a page's own APIs and sends the rest to the server with a `*` entry ([A client and a server](#a-client-and-a-server)). Both are checked against [`schemas/routing-schema.yaml`](../../blueprint-core/base-contracts/schemas/routing-schema.yaml) in blueprint-core, and against the contracts, by core's `validateRouting`.
+In a page, pass the same entries to `createMockServer({ contracts, routing })`, or to `createMockClient`, which keeps a page's own APIs and sends the rest to the server with a `*` entry ([A client and a server](#a-client-and-a-server)). Entries follow [`schemas/routing-schema.yaml`](../../blueprint-core/base-contracts/schemas/routing-schema.yaml) in blueprint-core. A release's routing was checked against the contracts when it was released; entries given in code aren't, beyond each operation they name existing.
 
 | Field | |
 |---|---|
@@ -766,7 +760,6 @@ Options for starting the server:
 | `--spec=PATH` | A release or a `contracts.json` file (required). Repeatable: the mock serves every one given together. A release's `config/routing.yaml` is read only when one `--spec` is given |
 | `--seed=DIR` | Also load the `*-mock-data.yaml` files under `DIR` |
 | `--store=memory` | Hold resources in memory instead of SQLite — nothing written to disk, no native module |
-| `--routing=FILE` | Route domains, APIs or operations to a real service — see [Routing](#routing-to-a-real-service) |
 | `--detach` | Start in the background, logging to `mock-server.log` in the release's folder, or beside `contracts.json` |
 | `--log=PATH` | With `--detach`, the log file, or a folder to put `mock-server.log` in |
 
