@@ -40,5 +40,3 @@
 export { extract } from './extract.js';
 export { load } from './load.browser.js';
 export { generate } from './generate.js';
-export { validateRouting } from './routing.js';
-export { typeDescription } from './contract-types.js';

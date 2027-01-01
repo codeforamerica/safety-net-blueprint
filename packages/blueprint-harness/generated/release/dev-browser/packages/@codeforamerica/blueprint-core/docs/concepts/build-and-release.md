@@ -307,7 +307,7 @@ Everything released is published: the Explorer shows it, and clients are generat
 
 This follows the split the Twelve-Factor App calls build, release, run (https://12factor.net/build-release-run): build once, release that build for each environment, and run only a release. Running the contracts in production is the implementer's application. The blueprint's own reference implementation is the mock, and like any runtime it takes a release:
 
-- **The mock server**, `blueprint-mock --spec=release/production`, uses the release's routing, `config/routing.yaml`, unless it's given `--routing`.
+- **The mock server**, `blueprint-mock --spec=release/production`, uses the release's routing, `config/routing.yaml`.
 - **The Explorer's portal**, `blueprint-portal --build=build --release=release/dev --release=release/prod --out=portal`, puts together the Explorer's site from the build with each release, so a reader can switch between them. See [Explorer Portal](../../../blueprint-explorer/docs/guides/explorer-portal.md).
 
 An environment's routing and adapters are for the runtime that environment runs in. An adapter written for a page, such as one that transcribes with Whisper in the browser, belongs to an environment that runs in a page.

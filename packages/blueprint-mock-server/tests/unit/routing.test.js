@@ -282,32 +282,6 @@ test('forwardTo — answers 504 when the target is too slow', async () => {
 
 // ── Configuration ───────────────────────────────────────────────────────────
 
-test('planRouting — refuses a relative target', () => {
-  assert.throws(() => plan([{ operation: 'createApplication', to: '/elsewhere' }]), /"to" must match pattern/);
-});
-
-test('planRouting — refuses a target carrying a username or password', () => {
-  // The file is configuration, and is printed, logged and committed.
-  for (const to of ['https://user:secret@intake.example.gov', 'https://token@intake.example.gov/api']) {
-    assert.throws(() => plan([{ operation: 'createApplication', to }]), /"to" must match pattern/, to);
-  }
-  // An @ in the path is not a credential.
-  plan([{ operation: 'createApplication', to: 'https://intake.example.gov/@v1' }]);
-});
-
-test('planRouting — needs one of to and handler, and not both', () => {
-  assert.throws(() => plan([{ operation: 'createApplication' }]), /needs exactly one of "to" or "handler"/);
-  assert.throws(() => plan([{ operation: 'createApplication', to: 'https://x.test', handler: () => new Response() }]), /needs exactly one of "to" or "handler"/);
-  assert.throws(() => plan([{ operation: 'createApplication', handler: 42 }]), /handler/);
-});
-
-test('planRouting — needs exactly one of domain and operation, and an API its domain', () => {
-  assert.throws(() => plan([{ to: 'https://x.test' }]), /needs exactly one of "domain" or "operation"/);
-  assert.throws(() => plan([{ domain: 'intake', operation: 'createApplication', to: 'https://x.test' }]), /needs exactly one of "domain" or "operation"/);
-  assert.throws(() => plan([{ api: 'rules', to: 'https://x.test' }]), /names an API without its domain/);
-  assert.throws(() => plan([{ domain: 'intake', api: 'intake', to: 'https://x.test' }]), /intake declares no API "intake"\. APIs declared within it: none/);
-});
-
 test('planRouting — an API declared within a domain is routed apart from the domain\'s own', () => {
   // The rules operation's document declares an API of its own in intake.
   const declared = OPERATIONS.map((o) => (o.id === 'evaluateFlags' ? { ...o, api: 'rules' } : o));
@@ -320,34 +294,14 @@ test('planRouting — an API declared within a domain is routed apart from the d
   assert.equal(kept.has('POST /intake/applications'), true);
 });
 
-test('planRouting — refuses an unknown key rather than ignoring it', () => {
-  // `includeHeader` ignored would mean the header it names is quietly dropped.
-  assert.throws(() => plan([{ domain: 'intake', to: 'https://x.test', includeHeader: ['Authorization'] }]), /unknown key "includeHeader"/);
-  // Forwarding's `endpoint` is gone; naming one says so rather than routing nothing.
-  assert.throws(() => plan([{ endpoint: 'POST /intake/applications', to: 'https://x.test' }]), /unknown key "endpoint"/);
-});
-
-test('planRouting — refuses a timeout that is not a whole number', () => {
-  assert.throws(() => plan([{ domain: 'intake', to: 'https://x.test', timeoutMs: '5000' }]), /"timeoutMs" must be integer/);
-});
-
-test('planRouting — refuses the same domain, API or operation twice', () => {
-  for (const name of [{ domain: 'intake' }, { operation: 'createApplication' }, { operation: ['createApplication', 'getApplication'] }]) {
-    assert.throws(() => plan([{ ...name, to: 'https://a.test' }, { ...name, to: 'https://b.test' }]), /configured more than once/);
-  }
-});
-
-test('planRouting — refuses something that is not a list', () => {
-  assert.throws(() => plan({ domain: 'intake' }), /routing must be array/);
-});
-
-test('planRouting — refuses a name the contracts don\'t declare, naming the ones they do', () => {
-  assert.throws(() => plan([{ domain: 'intak', to: 'https://x.test' }]), /domain "intak" declares no APIs\. Domains the contracts declare: eligibility, intake, workflow/);
-  assert.throws(() => plan([{ operation: ['createApplication', 'createAplication'], to: 'https://x.test' }]), /"createAplication" names no operation the contracts declare/);
+test('planRouting — refuses an operation the contracts don\'t declare', () => {
+  // Routing in a release was checked when it was released; routing given in
+  // code still can't route an operation that isn't there.
+  assert.throws(() => plan([{ operation: ['createApplication', 'createAplication'], to: 'https://x.test' }]), /names no operation the contracts declare: "createAplication"/);
   assert.throws(() => plan([{ operation: 'createAplication', to: 'https://x.test' }]), /names no operation the contracts declare/);
 });
 
-test('planRouting — refuses an id two documents declare, naming both', () => {
+test('planRouting — refuses an id two documents declare', () => {
   // Which validation reports (duplicate-operation-id).
   const twice = [
     { domain: 'intake', id: 'search', kind: 'openapi', method: 'GET', path: '/intake/search', file: 'domains/intake/intake-openapi.yaml' },
@@ -355,17 +309,7 @@ test('planRouting — refuses an id two documents declare, naming both', () => {
   ];
   const shared = operationsOf([...OPERATIONS, ...twice]);
   assert.throws(() => planRouting([{ operation: 'search', to: 'https://x.test' }], { routes: table(), operations: shared }),
-    /"search" names more than one operation \(domains\/intake\/intake-openapi\.yaml, domains\/workflow\/workflow-openapi\.yaml\)/);
-});
-
-test('planRouting — refuses a send operation, which is the API\'s own to send', () => {
-  assert.throws(() => plan([{ operation: 'sendIntakeApplicationSubmitted', to: 'https://x.test' }]), /is a send operation/);
-});
-
-test('planRouting — refuses an except outside its entry, or on an operation', () => {
-  assert.throws(() => plan([{ domain: 'intake', except: [{ domain: 'workflow' }], to: 'https://x.test' }]), /excepts domain "workflow", which isn't inside it/);
-  assert.throws(() => plan([{ domain: 'intake', except: [{ operation: 'listTasks' }], to: 'https://x.test' }]), /excepts "listTasks", which isn't inside it/);
-  assert.throws(() => plan([{ operation: 'createApplication', except: [{ operation: 'listApplications' }], to: 'https://x.test' }]), /takes no except/);
+    /names more than one operation: "search"/);
 });
 
 test('planRouting — refuses a route the mock serves itself', () => {

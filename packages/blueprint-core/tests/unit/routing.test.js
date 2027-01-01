@@ -4,7 +4,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { discover, load, validateRouting } from '../../src/index.js';
+import { discover, load } from '../../src/index.js';
+import { validateRouting } from '../../src/routing.js';
 import { releaseDir } from '@codeforamerica/blueprint-harness/paths.js';
 
 const harness = releaseDir;
@@ -75,6 +76,7 @@ test('an except names a domain on *, and an operation in the entry\'s domain', (
   assert.deepEqual(check({ domain: 'transcription', to: 'https://x.example', except: [{ operation: 'createTranscript' }] }).errors, []);
   assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ domain: 'transcription' }] }).errors[0], /excepts domain "transcription", which isn't inside it/);
   assert.match(check({ domain: 'intake', to: 'https://x.example', except: [{ operation: 'createTranscript' }] }).errors[0], /excepts "createTranscript", which isn't inside it/);
+  assert.match(check({ domain: '*', to: 'https://x.example', except: [{ domain: 'no-such-domain' }] }).errors[0], /excepts domain "no-such-domain", which declares no APIs/);
 });
 
 test('an operation routed apart from its domain warns; an external one does not', () => {
@@ -89,4 +91,41 @@ test('an operation routed apart from its domain warns; an external one does not'
 test('a routing file can name its schema, for an editor', () => {
   const { errors } = validateRouting({ $schema: 'https://contracts.codeforamerica.org/core/schemas/routing-schema.yaml', routing: [{ domain: 'transcription', to: 'https://x.example' }] }, docs);
   assert.deepEqual(errors, []);
+});
+
+test('a target is an absolute URL with no username or password', () => {
+  assert.match(check({ operation: 'createTranscript', to: '/elsewhere' }).errors[0], /"to" must match pattern/);
+  // The file is configuration, and is printed, logged and committed.
+  for (const to of ['https://user:secret@transcription.example.gov', 'https://token@transcription.example.gov/api']) {
+    assert.match(check({ operation: 'createTranscript', to }).errors[0], /"to" must match pattern/, to);
+  }
+  // An @ in the path is not a credential.
+  assert.deepEqual(check({ operation: 'createTranscript', to: 'https://transcription.example.gov/@v1' }).errors, []);
+});
+
+test('an unknown key is an error, not ignored', () => {
+  // `includeHeader` ignored would mean the header it names is quietly dropped.
+  assert.match(check({ domain: 'transcription', to: 'https://x.example', includeHeader: ['Authorization'] }).errors[0], /unknown key "includeHeader"/);
+});
+
+test('a timeout is a whole number', () => {
+  assert.match(check({ domain: 'transcription', to: 'https://x.example', timeoutMs: '5000' }).errors[0], /"timeoutMs" must be integer/);
+});
+
+test('the same domain or operation twice is an error', () => {
+  for (const name of [{ domain: 'transcription' }, { operation: 'createTranscript' }, { operation: ['createTranscript', 'getTranscript'] }]) {
+    assert.match(check({ ...name, to: 'https://a.example' }, { ...name, to: 'https://b.example' }).errors.join('\n'), /configured more than once/);
+  }
+});
+
+test('routing that is not a list is an error', () => {
+  assert.match(validateRouting({ routing: { domain: 'transcription' } }, docs).errors[0], /routing must be array/);
+});
+
+test('a send operation is an error: an API sends its own events', () => {
+  assert.match(check({ operation: 'sendTranscriptionTranscriptCreated', to: 'https://x.example' }).errors[0], /is a send operation/);
+});
+
+test('an operation entry takes no except', () => {
+  assert.match(check({ operation: 'createTranscript', except: [{ operation: 'getTranscript' }], to: 'https://x.example' }).errors.join('\n'), /takes no except/);
 });

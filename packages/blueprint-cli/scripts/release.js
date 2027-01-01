@@ -145,7 +145,9 @@ async function main() {
     let released;
     try {
       // The process environment overrides a value the env file declares.
-      released = release(built, { overlays: environment.overlays, envFile: environment.envFile, env: process.env });
+      // Its routing is released with it, and checked against what's released.
+      const routing = environment.routing ? yaml.load(readFileSync(environment.routing, 'utf8')) : undefined;
+      released = release(built, { overlays: environment.overlays, envFile: environment.envFile, env: process.env, routing });
     } catch (error) {
       fail(error.message);
     }

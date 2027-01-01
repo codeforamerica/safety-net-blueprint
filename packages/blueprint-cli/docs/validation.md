@@ -26,7 +26,7 @@ Every finding says where it is: its document's path, then `#` and a JSON Pointer
       error   unknown-metric-dimension (at /metrics/0/dimensions/1): Metric m lists dimension "region", …
 ```
 
-`blueprint-validate` exits 1 when there's an error; a warning doesn't fail it. `--brief` prints only the counts, and `--routing=FILE` also checks an environment's routing file against the contracts.
+`blueprint-validate` exits 1 when there's an error; a warning doesn't fail it. `--brief` prints only the counts. An environment's routing is checked when it's released.
 
 ## Validating with overlays
 

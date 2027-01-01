@@ -96,10 +96,10 @@ Checks a build or a release in one pass, with `blueprint-core`'s validator: ever
 
 ```bash
 npx blueprint-validate --spec=./build
-npx blueprint-validate --spec=./release/production --routing=./environments/production/routing.yaml
 ```
 
-- `--routing=FILE` also checks an environment's routing file against the contracts, and that each adapter module its `handler` entries name exists beside it.
+An environment's routing is checked when you release it (`blueprint-release`), along with each adapter module its `handler` entries name.
+
 - `-b`, `--brief` prints the counts of errors and warnings, not each finding.
 
 ## `blueprint-generate-ts-clients`
