@@ -19,7 +19,7 @@ import { addSiteScript } from './lib/site-script.js';
 import { addEnvironmentsHook } from './lib/environment-script.js';
 import { buildSitePages } from './lib/site-pages.js';
 import { HERO_STYLE, siteTitle, siteHeader, siteFooter } from './lib/site-header.js';
-import { domainPages } from './lib/site-menu.js';
+import { domainPages, firstPage } from './lib/site-menu.js';
 import { domainDoc } from './package-docs.js';
 import { domainName } from './lib/names.js';
 import { COLORS } from './lib/theme.js';
@@ -81,7 +81,7 @@ const lowerFirst = (text) => text.charAt(0).toLowerCase() + text.slice(1);
 function waysIn(contentDir, domain) {
   const items = domainPages(contentDir, domain);
   return ['guides', 'playground', 'resources'].flatMap((part) => items.filter((item) => item.part === part)
-    .map((item) => ({ label: item.label, href: (item.children?.[0] ?? item).page })));
+    .map((item) => ({ label: item.label, href: firstPage(item) })));
 }
 
 /**

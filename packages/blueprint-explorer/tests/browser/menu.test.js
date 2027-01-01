@@ -23,18 +23,21 @@ after(async () => {
 /** The order of a domain's pages in the menu. */
 const DOMAIN_PAGES = ['Overview', 'Guides', 'Resources', 'Rules', 'Data dictionary', 'Playground', 'Docs'];
 
-/** The menu as the page has it: each top item, and for a fold, what's in it. */
-const menuOf = (page) => page.$$eval('.site-menu > *', (items) => items.map((item) => {
-  if (item.matches('a')) return { link: item.textContent.trim(), href: item.getAttribute('href') };
+/** The menu as the page has it: each top item, and for a fold, what's in it, folds in it too. */
+const menuOf = (page) => page.$$eval('.site-menu > *', (items) => {
   const own = (fold) => [...fold.children].filter((child) => !child.matches('summary, .nav-under'));
-  return {
-    fold: item.querySelector(':scope > summary').textContent.trim(),
-    open: item.open,
-    items: own(item).map((child) => (child.matches('details')
-      ? { fold: child.querySelector(':scope > summary').textContent.trim(), open: child.open, nested: child.querySelectorAll('details').length, items: own(child).map((link) => ({ link: link.textContent.trim(), href: link.getAttribute('href'), kind: link.querySelector('.nav-kind')?.textContent ?? null })) }
-      : { link: child.textContent.trim(), href: child.getAttribute('href') })),
+  const read = (item) => {
+    if (item.matches('a')) return { link: item.textContent.trim(), href: item.getAttribute('href') };
+    const heading = item.querySelector(':scope > summary > a');
+    return {
+      fold: item.querySelector(':scope > summary').textContent.trim(),
+      href: heading?.getAttribute('href') ?? null,
+      open: item.open,
+      items: own(item).map(read),
+    };
   };
-}));
+  return items.map(read);
+});
 
 const RESOURCE = 'api-reference/transcription-transcription-sessions.html';
 
@@ -82,21 +85,35 @@ test("a domain's Guides, Resources and Rules start open, and each opens and clos
   await page.close();
 });
 
-test("a domain's pages come in one order, with no Events and nothing under Resources but its resources", async () => {
+test("a domain's pages come in one order, with no Events, and under Resources its resources and, under Registries, its registries", async () => {
   const page = await site.open(RESOURCE);
-  for (const domain of (await menuOf(page)).filter((item) => item.fold && item.fold !== 'Docs')) {
+  const menu = await menuOf(page);
+  let nested = 0;
+  for (const domain of menu.filter((item) => item.fold && item.fold !== 'Docs')) {
     const names = domain.items.map((item) => item.fold ?? item.link);
     for (const name of names) assert.ok(DOMAIN_PAGES.includes(name), `${domain.fold}: ${name} is one of a domain's pages`);
     assert.deepEqual(names, DOMAIN_PAGES.filter((name) => names.includes(name)), `${domain.fold}: its pages in order`);
     assert.equal(names[0], 'Overview', `${domain.fold}: Overview first`);
     const resources = domain.items.find((item) => item.fold === 'Resources');
     if (!resources) continue;
-    assert.equal(resources.nested, 0, `${domain.fold}: Resources is one flat list`);
     for (const resource of resources.items) {
+      if (resource.items) {
+        nested += 1;
+        assert.equal(resource.fold, 'Registries', `${domain.fold}: the one fold under Resources is Registries`);
+        assert.equal(resource, resources.items.at(-1), `${domain.fold}: Registries comes after its resources`);
+        for (const registry of resource.items) assert.match(registry.href, /^\.\.\/api-reference\/.*-registry\.html$/, `${domain.fold}: ${registry.link} is a registry's page`);
+        continue;
+      }
       assert.match(resource.href, /^\.\.\/api-reference\//, `${domain.fold}: ${resource.link} is a resource's page`);
-      assert.equal(resource.kind, resource.href.endsWith('-registry.html') ? 'registry' : null, `${domain.fold}: ${resource.link} is tagged registry only if it is one`);
+      assert.doesNotMatch(resource.href, /-registry\.html$/, `${domain.fold}: ${resource.link} isn't a registry`);
     }
   }
+  assert.ok(nested > 1, "the harness's registries are under Registries in more than one domain");
+  // The platform's is the Registries API's own page, with its registries under it.
+  const platform = menu.find((item) => item.fold === 'Platform');
+  const registries = platform.items.find((item) => item.fold === 'Resources').items.find((item) => item.fold === 'Registries');
+  assert.equal(registries.href, '../api-reference/platform-registries.html', "the platform's Registries is the Registries API's page");
+  assert.ok(registries.items.some((item) => item.link === 'Problems'), 'with its registries under it');
   await page.close();
 });
 

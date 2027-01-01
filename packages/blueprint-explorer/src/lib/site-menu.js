@@ -6,8 +6,8 @@
  * - **One menu down the left,** the same on every page: the site's own pages;
  *   each domain, its name folding its pages open and closed, open on its own
  *   pages, with its Guides (its scenarios), its Resources (each resource's
- *   and registry's page) and its Rules (its rulesets) folding open and
- *   closed in it, the set's own domains first and the platform, the
+ *   page, and its registries' pages under Registries) and its Rules (its
+ *   rulesets) folding open and closed in it, the set's own domains first and the platform, the
  *   framework's, last; Docs; then the site's own pages in groups, a
  *   subfolder of its pages folder each. The page's own menu, such as an
  *   API's operations, goes under its item.
@@ -79,12 +79,10 @@ function docsFold(contentDir) {
 export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
   // The set's own domains first, then the platform.
   const ordered = [...contexts.filter((c) => c.id !== PLATFORM), ...contexts.filter((c) => c.id === PLATFORM)];
-  const shown = (item) => !hiddenLinks.includes(item.page);
+  const shown = (page) => !hiddenLinks.includes(page);
   const domains = ordered.map((context) => ({
     context,
-    items: domainPages(contentDir, context)
-      .map((item) => (item.children ? { ...item, children: item.children.filter(shown) } : item))
-      .filter((item) => (item.children ? item.children.length : shown(item))),
+    items: domainPages(contentDir, context).map((item) => keepPages(item, shown)).filter(Boolean),
   })).filter((d) => d.items.length);
   const ownPage = (name) => ({ label: titleOfPage(join(contentDir, settings.pages, `${name}.html`)), page: `${settings.pages}/${name}.html` });
 
@@ -93,7 +91,7 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
     if (typeof entry === 'string') return [ownPage(entry)];
     if (entry.label) return [{ group: entry.label, items: entry.items.map(ownPage) }];
     if (entry.autogenerate === 'domains') {
-      return domains.map(({ context, items }) => ({ label: context.label, page: (items[0].children?.[0] ?? items[0]).page, items, context }));
+      return domains.map(({ context, items }) => ({ label: context.label, page: firstPage(items[0]), items, context }));
     }
     if (entry.autogenerate === 'docs') return docsFold(contentDir);
     return [];
@@ -134,7 +132,7 @@ export function addSiteMenu(contentDir, contexts, settings, hiddenLinks = []) {
       const others = here.domain.items.filter((item) => item !== here.item);
       html = html.replace(CARDS, () => `<!-- domain cards -->${getStarted(others, root)}${cardsHtml(others.map((item) => ({
         label: item.label,
-        href: `${root}${(item.children?.[0] ?? item).page}`,
+        href: `${root}${firstPage(item)}`,
         about: item.about ?? '',
       })))}<!-- /domain cards -->`);
     }
@@ -179,7 +177,7 @@ function getStarted(items, root) {
 export function domainPages(contentDir, { id }) {
   const domain = domainName(id);
   const item = (part, label, page, about) => (existsSync(join(contentDir, page)) ? [{ part, label, page, ...(about ? { about } : {}) }] : []);
-  const fold = (part, label, children, about) => (children.length ? [{ part, label, about, children: children.map((child) => ({ ...child, parent: label })) }] : []);
+  const fold = (part, label, children, about) => (children.length ? [{ part, label, about, children: children.map((child) => placed(child, label)) }] : []);
   const rules = existsSync(join(contentDir, 'rules-docs'))
     ? readdirSync(join(contentDir, 'rules-docs')).filter((f) => f.startsWith(`${domain}-`) && f.endsWith('.html')).sort()
     : [];
@@ -196,7 +194,43 @@ export function domainPages(contentDir, { id }) {
 }
 
 /** Every page a domain's items lead to, those in its folds too. */
-export const pagesOfItems = (items) => items.flatMap((item) => (item.children ? item.children : [item])).map((item) => pageOf(item.page));
+export const pagesOfItems = (items) => items.flatMap(linksOf).map((item) => pageOf(item.page));
+
+/**
+ * An item and what's under it, as links: those with a page, at any depth. A
+ * fold with no page of its own, such as Resources, isn't one; a page with
+ * pages under it, such as the Registries API's, is.
+ */
+export const linksOf = (item) => [...(item.page ? [item] : []), ...(item.children ?? []).flatMap(linksOf)];
+
+/** The page an item opens: its own, else its first child's. */
+export const firstPage = (item) => item.page ?? firstPage(item.children[0]);
+
+/**
+ * A fold's child, under the fold's name, and its own children under both, so
+ * a registry's page has Resources and then Registries in its way back.
+ */
+const placed = (child, parent) => ({
+  ...child,
+  parent,
+  ...(child.children ? { children: child.children.map((each) => ({ ...each, parent, up: { label: child.label, page: child.page } })) } : {}),
+});
+
+/**
+ * An item with only the pages `keep` keeps, at any depth; null when it's left
+ * with none: no page of its own and nothing under it.
+ *
+ * @param {object} item
+ * @param {(page: string) => boolean} keep
+ * @returns {object|null}
+ */
+function keepPages(item, keep) {
+  const { page, children, ...rest } = item;
+  const under = children?.map((child) => keepPages(child, keep)).filter(Boolean) ?? [];
+  const own = page && keep(page) ? page : null;
+  if (!own && !under.length) return null;
+  return { ...rest, ...(own ? { page: own } : {}), ...(under.length ? { children: under } : {}) };
+}
 
 /** A menu item's page, without the place on it a link goes to. */
 const pageOf = (page) => page.split('#')[0];
@@ -225,7 +259,9 @@ function guidesOf(contentDir, domain) {
  */
 function referenceOf(contentDir, domain) {
   const list = join(contentDir, 'api-reference', `${domain}.json`);
-  return existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')).filter((item) => existsSync(join(contentDir, item.page))) : [];
+  return existsSync(list)
+    ? JSON.parse(readFileSync(list, 'utf8')).map((item) => keepPages(item, (page) => existsSync(join(contentDir, page)))).filter(Boolean)
+    : [];
 }
 
 /**
@@ -265,7 +301,7 @@ function whereIs(path, menu) {
   for (const top of flat) {
     if (top.items) {
       // A fold: a domain, or the Docs.
-      const item = top.items.flatMap((each) => each.children ?? [each]).find(under);
+      const item = top.items.flatMap(linksOf).find(under);
       if (item) return top.context ? { item, domain: top, top } : { item, top };
     } else if (under(top)) return { item: top };
   }
@@ -281,14 +317,17 @@ function whereIs(path, menu) {
  */
 function render(menu, here, root, pageMenu) {
   const nested = (html, where = 'nav-under') => `<div class="${where}"><!-- page menu -->${html}<!-- /page menu --></div>`;
-  const link = (item, className) => {
+  const anchor = (item, className) => {
     const current = here?.item === item;
-    const kind = item.kind ? ` <span class="nav-kind">${esc(item.kind)}</span>` : '';
-    return `<a class="nav-link ${className}${current ? ' nav-current' : ''}" href="${root}${item.page}"${current ? ' aria-current="page"' : ''}>${esc(item.label)}${kind}</a>${current && placed ? nested(pageMenu) : ''}`;
+    return `<a class="nav-link ${className}${current ? ' nav-current' : ''}" href="${root}${item.page}"${current ? ' aria-current="page"' : ''}>${esc(item.label)}</a>`;
   };
-  // A fold in a domain, such as Guides or Resources: open until it's closed.
-  const fold = (item) => `<details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">${esc(item.label)}</span></summary>`
-    + `${item.children.map((child) => link(child, 'nav-sub-item')).join('')}</details>`;
+  // The page's own menu under the link to it.
+  const under = (item) => (here?.item === item && placed ? nested(pageMenu) : '');
+  const link = (item, className) => `${anchor(item, className)}${under(item)}`;
+  // A fold in a domain, such as Guides or Resources, open until it's closed; and
+  // one among its pages, such as Registries, its name a link when it has a page.
+  const fold = (item, className = 'nav-group-item') => `<details class="nav-fold nav-sub" open><summary>${item.page ? anchor(item, className) : `<span class="nav-link ${className}">${esc(item.label)}</span>`}</summary>${item.page ? under(item) : ''}`
+    + `${item.children.map((child) => (child.children ? fold(child, 'nav-sub-item') : link(child, 'nav-sub-item'))).join('')}</details>`;
   // The page's own menu goes under its item, or after the site's when the menu has no item for it.
   const placed = Boolean(here);
   const html = menu.map((item) => {
@@ -317,6 +356,8 @@ function contextHeader(here, root, settings, end, own = null, titled = false) {
     `<a href="${root}${domain.page}">${esc(domain.label)}</a>`,
     // A page in a fold, under the fold's name, which isn't a page.
     ...(item.parent ? [`<span>${esc(item.parent)}</span>`] : []),
+    // A page under a fold among a fold's pages, such as a registry under Registries.
+    ...(item.up ? [item.up.page ? `<a href="${root}${item.up.page}">${esc(item.up.label)}</a>` : `<span>${esc(item.up.label)}</span>`] : []),
     own ? `<a href="${root}${item.page}">${esc(item.label)}</a>` : `<span>${esc(item.label)}</span>`,
     ...(own ? [`<span>${esc(own)}</span>`] : []),
   ];

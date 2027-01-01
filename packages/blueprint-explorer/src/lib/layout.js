@@ -426,8 +426,9 @@ export const MENU_STYLE = `
     details.nav-sub > summary { padding-left: 0.6rem; }
     details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
     a.nav-link.nav-sub-item { padding-left: 2.2rem; }
-    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
-    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A fold among a fold's pages, such as Registries among Resources: level with them, its pages under it */
+    details.nav-sub details.nav-sub > summary { padding-left: 1.1rem; }
+    details.nav-sub details.nav-sub > a.nav-link.nav-sub-item { padding-left: 3.3rem; }
     /* A group inside a section: indented under it, so it reads as part of the section */
     details.nav-subsection > summary { padding-left: 0.5rem; }
     .nav-link.nav-subgroup { font-weight: 600; }

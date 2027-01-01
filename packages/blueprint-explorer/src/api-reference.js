@@ -93,8 +93,11 @@ const sharedResponses = componentsWhere(v => v?.description && !v?.type);
 
 // Where each document's refs into the others of the set lead.
 const references = extract(docs, 'references');
-// What each error code is (Problem Details), for the platform's Errors page and the links to it.
+// What each error code is (Problem Details), for the links from each error to its entry.
 const problems = extract(docs, 'problems');
+// The menu's heading for a domain's registries. A resource of the same name, the
+// platform's Registries API, is the same item: its page, with the registries under it.
+const REGISTRIES = 'Registries';
 const byPath = new Map(docs.map((d) => [d.path, d]));
 
 const specs = (
@@ -1068,13 +1071,18 @@ function buildDomainPages(domain, entries) {
     return html.replace('</body>', () => `<script>${OPERATION_SCRIPT}</script>\n</body>`);
   };
 
-  // Its resources, then its registries, as the site's menu lists them under Resources (site-menu.js).
-  const pages = [{
-    file: `${domain}.json`,
-    // In alphabetical order, as the site's menu lists them.
-    html: JSON.stringify([...resources, ...registries].map((r) => ({ label: r.name, page: `api-reference/${r.page}.html`, ...(r.registry && { kind: 'registry' }) }))
-      .sort((a, b) => a.label.localeCompare(b.label))),
-  }];
+  // Its resources, as the site's menu lists them under Resources (site-menu.js), in
+  // alphabetical order, then its registries, under Registries, as the Registries API
+  // serves them, at /registry/DOMAIN/TYPE: the platform's under that API's own page,
+  // another domain's under a fold of that name.
+  const listed = (r) => ({ label: r.name, page: `api-reference/${r.page}.html` });
+  const byLabel = (a, b) => a.label.localeCompare(b.label);
+  const items = resources.map(listed).sort(byLabel);
+  const registriesApi = items.find((item) => item.label === REGISTRIES);
+  const listing = registries.length
+    ? [...items.filter((item) => item !== registriesApi), { ...(registriesApi ?? { label: REGISTRIES }), children: registries.map(listed).sort(byLabel) }]
+    : items;
+  const pages = [{ file: `${domain}.json`, html: JSON.stringify(listing) }];
 
   for (const api of apis) {
     for (const r of api.resources) {
