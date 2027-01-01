@@ -16,6 +16,7 @@
  * reports each, as an error or a warning (validator/polymorphic-validator.js).
  */
 
+import { valueList } from '../schema-values.js';
 import { load } from '../load.browser.js';
 import { readRegistries } from '../contract-readers.js';
 import { polymorphicReferences } from '../validator/polymorphic-validator.js';
@@ -46,8 +47,9 @@ export function resolvePolymorphicTypes(docs) {
         relationship.discriminator.mapping = { ...relationship.discriminator.mapping, ...mapping };
         count += 1;
       }
-      if (!(Array.isArray(type.enum) && type.enum.length > 0) && !type.not) {
+      if (!(valueList(type)?.length > 0) && !type.not) {
         delete type.enum;
+        delete type.oneOf;
         type.not = {};
         count += 1;
       }

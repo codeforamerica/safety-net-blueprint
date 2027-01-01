@@ -17,7 +17,7 @@ import { domainName } from './lib/names.js';
 import { pagesUnder, setRepository } from './lib/paths.js';
 import { packagesWithSettings, settingFiles } from './lib/package-settings.js';
 import { HIDDEN_SECTIONS_ID, unlinkHidden } from './lib/hidden-sections.js';
-import { addSiteMenu, domainPages, pagesOfItems } from './lib/site-menu.js';
+import { addSiteMenu, domainPages, linksOf, pagesOfItems } from './lib/site-menu.js';
 import { brokenLinks } from './lib/site-pages.js';
 import { domainsFromContracts } from './context-map/resolve-config.js';
 import { build as buildContextMap } from './context-map/build.js';
@@ -94,7 +94,7 @@ function hiddenOfDomains(outDir, docs, config, check) {
     for (const context of which) {
       const item = domainPages(outDir, context).find((each) => menuName(each.label) === page);
       if (!item) continue;
-      const under = inside ? (item.children ?? []).filter((child) => menuName(child.label) === inside) : [item, ...(item.children ?? [])];
+      const under = inside ? (item.children ?? []).flatMap(linksOf).filter((child) => menuName(child.label) === inside) : linksOf(item);
       for (const each of under) {
         if (!each.page) continue;
         matched = true;

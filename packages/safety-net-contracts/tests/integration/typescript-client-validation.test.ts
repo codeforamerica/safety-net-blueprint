@@ -1983,9 +1983,12 @@ describe('Error response shapes', () => {
   before(async () => { await fetch(`${BASE_URL}/mock/reset`, { method: 'POST' }); });
 
   function assertErrorShape(body: unknown, expectedCode: string) {
-    const b = body as { code?: string; message?: string; details?: unknown[] };
+    const b = body as { type?: string; title?: string; status?: number; detail?: string; code?: string; details?: unknown[] };
     assert.equal(b.code, expectedCode, `expected code=${expectedCode}, got ${b.code}`);
-    assert.equal(typeof b.message, 'string', 'message must be a string');
+    for (const field of ['type', 'title', 'detail'] as const) {
+      assert.equal(typeof b[field], 'string', `${field} must be a string`);
+    }
+    assert.equal(typeof b.status, 'number', 'status must be a number');
     if (b.details !== undefined) {
       assert.ok(Array.isArray(b.details), 'details must be an array when present');
     }

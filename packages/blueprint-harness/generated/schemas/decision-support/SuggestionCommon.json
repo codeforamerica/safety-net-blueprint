@@ -15,8 +15,11 @@
           "sourceType": {
             "type": "string",
             "description": "What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.\n",
-            "enum": [
-              "transcript_entry"
+            "oneOf": [
+              {
+                "const": "transcript_entry",
+                "description": "A line, gap or pause in a transcript."
+              }
             ]
           },
           "sourceId": {
@@ -53,9 +56,15 @@
     "authorType": {
       "type": "string",
       "description": "What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.\n",
-      "enum": [
-        "assistant_session",
-        "interview"
+      "oneOf": [
+        {
+          "const": "assistant_session",
+          "description": "An assistant's session, which runs outside the contracts."
+        },
+        {
+          "const": "interview",
+          "description": "An interview, whose state machine proposes a suggestion for each flag."
+        }
       ]
     },
     "authorId": {

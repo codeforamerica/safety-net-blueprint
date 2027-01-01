@@ -65,7 +65,7 @@ const READERS = {
 /**
  * @param {import('../types.js').Doc[]|object} docs - A contract set, or an
  *   artifact when reading `docs`
- * @param {'relationships'|'state-machines'|'compositions'|'rules'|'sla-types'|'metrics'|'config'|'registries'|'examples'|'docs'|'operations'} type - Which fact to read out
+ * @param {'relationships'|'state-machines'|'compositions'|'rules'|'sla-types'|'metrics'|'config'|'registries'|'examples'|'docs'|'operations'|'references'} type - Which fact to read out
  * @param {object} [options] - Passed to the reader that needs them
  * @returns {*} Whatever that fact is
  */

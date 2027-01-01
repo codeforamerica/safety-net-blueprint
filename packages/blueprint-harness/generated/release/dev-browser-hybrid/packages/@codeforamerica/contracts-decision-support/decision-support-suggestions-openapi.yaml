@@ -220,7 +220,7 @@ paths:
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: ../blueprint-core/components/responses.yaml#/Error
@@ -284,7 +284,7 @@ paths:
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: ../blueprint-core/components/responses.yaml#/Error
@@ -342,7 +342,7 @@ paths:
         "409":
           description: The record is in a state this action can't start from, or one of its guards isn't met.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: ../blueprint-core/components/responses.yaml#/Error
@@ -408,9 +408,11 @@ components:
           type: string
           description: |
             What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
-          enum:
-            - assistant_session
-            - interview
+          oneOf:
+            - const: assistant_session
+              description: An assistant's session, which runs outside the contracts.
+            - const: interview
+              description: An interview, whose state machine proposes a suggestion for each flag.
           x-enum-source:
             registry: suggestion-authors
         authorId:
@@ -452,11 +454,15 @@ components:
             What kind of change it is — an entry of the
             `suggestion-categories` registry, which a contract set declares.
             Absent, it is uncategorized.
-          enum:
-            - cash-or-self-employment-income
-            - earned-income-varies
-            - missing-income
-            - name-mismatch
+          oneOf:
+            - const: cash-or-self-employment-income
+              description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+            - const: earned-income-varies
+              description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+            - const: missing-income
+              description: Income was mentioned that the record does not have.
+            - const: name-mismatch
+              description: A name said in the conversation differs from the one on the record.
           x-enum-source:
             registry: suggestion-categories
     InformingSuggestionFields:
@@ -477,9 +483,11 @@ components:
           type: string
           description: |
             What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
-          enum:
-            - application_income
-            - application_member
+          oneOf:
+            - const: application_income
+              description: An income of a member of the household on an application.
+            - const: application_member
+              description: A member of the household on an application.
           x-enum-source:
             registry: suggestion-subjects
         subjectId:
@@ -511,11 +519,15 @@ components:
             Its description is what a person reads when there is no message.
             Absent, it is uncategorized: something no category covers yet,
             found with `q=kind:informing -category:*`.
-          enum:
-            - cash-or-self-employment-income
-            - earned-income-varies
-            - missing-income
-            - name-mismatch
+          oneOf:
+            - const: cash-or-self-employment-income
+              description: This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track.
+            - const: earned-income-varies
+              description: These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure.
+            - const: missing-income
+              description: Income was mentioned that the record does not have.
+            - const: name-mismatch
+              description: A name said in the conversation differs from the one on the record.
           x-enum-source:
             registry: suggestion-categories
         message:
@@ -578,8 +590,9 @@ components:
           description: |
             What kind of record it cites, e.g. `transcript_entry`. The kinds are the suggestion-evidence-sources registry's, which each package whose records evidence cites, or the set, adds to. With none, the build warns, and no evidence can be given.
           example: transcript_entry
-          enum:
-            - transcript_entry
+          oneOf:
+            - const: transcript_entry
+              description: A line, gap or pause in a transcript.
           x-enum-source:
             registry: suggestion-evidence-sources
         sourceId:

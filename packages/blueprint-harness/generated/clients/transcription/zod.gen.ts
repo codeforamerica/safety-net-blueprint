@@ -207,7 +207,10 @@ export const zSessionWritable = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid()),
     links: z.optional(z.object({
         transcript: z.optional(z.string()),
@@ -223,7 +226,10 @@ export const zSessionList = z.object({
         client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
         startedAt: z.optional(z.iso.datetime({ offset: true })),
         consentGiven: z.optional(z.literal(true)),
-        subjectType: z.optional(z.enum(['chat', 'interview'])),
+        subjectType: z.optional(z.union([
+            z.literal('chat'),
+            z.literal('interview')
+        ])),
         subjectId: z.optional(z.uuid()),
         links: z.optional(z.object({
             transcript: z.optional(z.string()),
@@ -261,7 +267,10 @@ export const zSession = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid()),
     links: z.optional(z.object({
         transcript: z.optional(z.string()),
@@ -291,7 +300,10 @@ export const zSessionCreate = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid()),
     links: z.optional(z.object({
         transcript: z.optional(z.string()),
@@ -821,7 +833,10 @@ export const zSessionWritableWritable = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid())
 });
 
@@ -833,7 +848,10 @@ export const zSessionListWritable = z.object({
         client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
         startedAt: z.optional(z.iso.datetime({ offset: true })),
         consentGiven: z.optional(z.literal(true)),
-        subjectType: z.optional(z.enum(['chat', 'interview'])),
+        subjectType: z.optional(z.union([
+            z.literal('chat'),
+            z.literal('interview')
+        ])),
         subjectId: z.optional(z.uuid())
     })),
     total: z.int().gte(0),
@@ -855,7 +873,10 @@ export const zSessionWritable2 = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid())
 });
 
@@ -866,7 +887,10 @@ export const zSessionCreateWritable = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid())
 }).and(z.object({
     id: z.optional(z.uuid())
@@ -1277,7 +1301,10 @@ export const zListSessionsResponse = z.object({
         client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
         startedAt: z.optional(z.iso.datetime({ offset: true })),
         consentGiven: z.optional(z.literal(true)),
-        subjectType: z.optional(z.enum(['chat', 'interview'])),
+        subjectType: z.optional(z.union([
+            z.literal('chat'),
+            z.literal('interview')
+        ])),
         subjectId: z.optional(z.uuid()),
         links: z.optional(z.object({
             transcript: z.optional(z.string()),
@@ -1313,7 +1340,10 @@ export const zCreateSessionData = z.object({
         client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
         startedAt: z.optional(z.iso.datetime({ offset: true })),
         consentGiven: z.optional(z.literal(true)),
-        subjectType: z.optional(z.enum(['chat', 'interview'])),
+        subjectType: z.optional(z.union([
+            z.literal('chat'),
+            z.literal('interview')
+        ])),
         subjectId: z.optional(z.uuid()),
         links: z.optional(z.object({
             transcript: z.optional(z.string()),
@@ -1336,7 +1366,10 @@ export const zCreateSessionResponse = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid()),
     links: z.optional(z.object({
         transcript: z.optional(z.string()),
@@ -1377,7 +1410,10 @@ export const zGetSessionResponse = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid()),
     links: z.optional(z.object({
         transcript: z.optional(z.string()),
@@ -1418,7 +1454,10 @@ export const zStartSessionResponse = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid()),
     links: z.optional(z.object({
         transcript: z.optional(z.string()),
@@ -1461,7 +1500,10 @@ export const zPauseSessionResponse = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid()),
     links: z.optional(z.object({
         transcript: z.optional(z.string()),
@@ -1505,7 +1547,10 @@ export const zResumeSessionResponse = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid()),
     links: z.optional(z.object({
         transcript: z.optional(z.string()),
@@ -1548,7 +1593,10 @@ export const zStopSessionResponse = z.object({
     client: z.optional(z.string().regex(/^[a-z0-9][a-z0-9.-]*\/[0-9A-Za-z.+-]+$/)),
     startedAt: z.optional(z.iso.datetime({ offset: true })),
     consentGiven: z.optional(z.literal(true)),
-    subjectType: z.optional(z.enum(['chat', 'interview'])),
+    subjectType: z.optional(z.union([
+        z.literal('chat'),
+        z.literal('interview')
+    ])),
     subjectId: z.optional(z.uuid()),
     links: z.optional(z.object({
         transcript: z.optional(z.string()),

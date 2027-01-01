@@ -219,10 +219,10 @@ describe('the explorer build of a set with one context', () => {
     assert.doesNotMatch(platform, /Other domains/);
   });
 
-  it("lists the context's registries with its resources, though no annotation cites them", () => {
+  it("lists the context's registries under Registries in its resources, though no annotation cites them", () => {
     const registry = readFileSync(join(contentDir, 'api-reference/intake-offices-registry.html'), 'utf8');
 
-    assert.match(menuOf(registry), /href="\.\.\/api-reference\/intake-offices-registry\.html"[^>]*>Offices <span class="nav-kind">registry<\/span>/);
+    assert.match(menuOf(registry), /Registries<\/span><\/summary><a class="nav-link nav-sub-item nav-current" href="\.\.\/api-reference\/intake-offices-registry\.html"[^>]*>Offices</);
     assert.match(registry, /The north office\./);
   });
 

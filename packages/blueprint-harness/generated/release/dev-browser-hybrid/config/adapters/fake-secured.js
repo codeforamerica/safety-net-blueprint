@@ -10,7 +10,7 @@ var running = /* @__PURE__ */ new Map();
 var transcripts = /* @__PURE__ */ new Map();
 var publisher = (context, sessionId) => async (event, data = {}) => {
   const answer = await context.publish(`session.${event}`, { transcriptId: transcripts.get(sessionId), ...data }, { subject: sessionId });
-  if (answer.status >= 400) throw new Error(`publishing ${event} answered ${answer.status}: ${answer.body?.message ?? ""}`.trim());
+  if (answer.status >= 400) throw new Error(`publishing ${event} answered ${answer.status}: ${answer.body?.detail ?? ""}`.trim());
 };
 var later = (work) => setTimeout(() => {
   work().catch((error) => console.warn(`fake-secured: ${error.message}`));
@@ -49,7 +49,7 @@ async function startStream(request, context) {
           protocols: ["websocket"]
         }
       });
-      if (credentials.status >= 400) throw new Error(`requestCredentials answered ${credentials.status}: ${credentials.body?.message ?? ""}`.trim());
+      if (credentials.status >= 400) throw new Error(`requestCredentials answered ${credentials.status}: ${credentials.body?.detail ?? ""}`.trim());
       await publish("connected", stream.lastActivityAt ? { gap: { startedAt: stream.lastActivityAt, endedAt: (/* @__PURE__ */ new Date()).toISOString() } } : {});
       sendLines(sessionId, publish);
     } catch (error) {

@@ -1,0 +1,86 @@
+# Each problem an error can be (RFC 9457 Problem Details), by the code callers
+# check. An error's `code` takes its values from here (components/responses.yaml).
+# A set adds its own with a file of this domain and type, or changes one with an
+# overlay. A problem's `type` is the URL that identifies it, as RFC 9457's own
+# registry of problem types gives each one.
+$schema: https://contracts.codeforamerica.org/core/schemas/problems-schema.yaml
+domain: platform
+type: problems
+
+entries:
+  BAD_REQUEST:
+    type: https://contracts.codeforamerica.org/core/problems/bad-request
+    title: Bad request
+    description: "The request can't be read, such as a body that isn't valid JSON."
+  INVALID_SORT_FIELD:
+    type: https://contracts.codeforamerica.org/core/problems/invalid-sort-field
+    title: Invalid sort
+    description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+  FIELD_NOT_SORTABLE:
+    type: https://contracts.codeforamerica.org/core/problems/field-not-sortable
+    title: Field not sortable
+    description: "`sort` names a field this list can't be sorted by."
+  IDEMPOTENCY_KEY_MISSING:
+    type: https://contracts.codeforamerica.org/core/problems/idempotency-key-missing
+    title: Idempotency key missing
+    description: "The operation requires an `Idempotency-Key` header and none was sent."
+  UNAUTHORIZED:
+    type: https://contracts.codeforamerica.org/core/problems/unauthorized
+    title: Not signed in
+    description: "The caller isn't signed in."
+  FORBIDDEN:
+    type: https://contracts.codeforamerica.org/core/problems/forbidden
+    title: Not allowed
+    description: "The caller isn't allowed to do this. `detail` says who is."
+  NOT_FOUND:
+    type: https://contracts.codeforamerica.org/core/problems/not-found
+    title: Not found
+    description: "The record or address doesn't exist."
+  METHOD_NOT_ALLOWED:
+    type: https://contracts.codeforamerica.org/core/problems/method-not-allowed
+    title: Method not allowed
+    description: "The address doesn't accept this method, such as a write to a read-only list."
+  CONFLICT:
+    type: https://contracts.codeforamerica.org/core/problems/conflict
+    title: Conflict
+    description: "The record's current state doesn't allow this. `detail` says which rule wasn't met."
+  CONFIG_MANAGED:
+    type: https://contracts.codeforamerica.org/core/problems/config-managed
+    title: Set by configuration
+    description: "The record comes from the deployment's configuration and can't be deleted."
+  GONE:
+    type: https://contracts.codeforamerica.org/core/problems/gone
+    title: Gone
+    description: "What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after."
+  UNSUPPORTED_MEDIA_TYPE:
+    type: https://contracts.codeforamerica.org/core/problems/unsupported-media-type
+    title: Unsupported format
+    description: "The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json."
+  VALIDATION_ERROR:
+    type: https://contracts.codeforamerica.org/core/problems/validation-error
+    title: Not valid
+    description: "The body doesn't match the schema, such as a missing required field. `details` lists each problem."
+  IDEMPOTENCY_KEY_REUSED:
+    type: https://contracts.codeforamerica.org/core/problems/idempotency-key-reused
+    title: Idempotency key reused
+    description: "The `Idempotency-Key` was already used for a different request. Use a new key for a new request."
+  INTERNAL_ERROR:
+    type: https://contracts.codeforamerica.org/core/problems/internal-error
+    title: Server error
+    description: "Something failed on the server."
+  NOT_IMPLEMENTED:
+    type: https://contracts.codeforamerica.org/core/problems/not-implemented
+    title: Not provided here
+    description: "This environment doesn't provide the operation."
+  BAD_GATEWAY:
+    type: https://contracts.codeforamerica.org/core/problems/bad-gateway
+    title: Bad gateway
+    description: "A service this call depends on couldn't be reached or gave an invalid response."
+  SERVICE_UNAVAILABLE:
+    type: https://contracts.codeforamerica.org/core/problems/service-unavailable
+    title: Unavailable
+    description: "The server is busy. Try again later."
+  GATEWAY_TIMEOUT:
+    type: https://contracts.codeforamerica.org/core/problems/gateway-timeout
+    title: Gateway timeout
+    description: "A service this call depends on didn't respond in time."

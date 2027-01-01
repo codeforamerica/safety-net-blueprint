@@ -24,9 +24,15 @@
     "subjectType": {
       "type": "string",
       "description": "What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.\n",
-      "enum": [
-        "application_income",
-        "application_member"
+      "oneOf": [
+        {
+          "const": "application_income",
+          "description": "An income of a member of the household on an application."
+        },
+        {
+          "const": "application_member",
+          "description": "A member of the household on an application."
+        }
       ]
     },
     "subjectId": {
@@ -42,11 +48,23 @@
     "category": {
       "type": "string",
       "description": "What kind of thing it points out — an entry of the\n`suggestion-categories` registry, which a contract set declares.\nIts description is what a person reads when there is no message.\nAbsent, it is uncategorized: something no category covers yet,\nfound with `q=kind:informing -category:*`.\n",
-      "enum": [
-        "cash-or-self-employment-income",
-        "earned-income-varies",
-        "missing-income",
-        "name-mismatch"
+      "oneOf": [
+        {
+          "const": "cash-or-self-employment-income",
+          "description": "This income is paid in cash or comes from self-employment, where errors are common. Ask how much comes in and how they keep track."
+        },
+        {
+          "const": "earned-income-varies",
+          "description": "These wages change from one payment to the next, or come irregularly. Ask about recent pay and hours to get a fair monthly figure."
+        },
+        {
+          "const": "missing-income",
+          "description": "Income was mentioned that the record does not have."
+        },
+        {
+          "const": "name-mismatch",
+          "description": "A name said in the conversation differs from the one on the record."
+        }
       ]
     },
     "message": {

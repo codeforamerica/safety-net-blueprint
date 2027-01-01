@@ -156,7 +156,7 @@ var running = /* @__PURE__ */ new Map();
 var transcripts = /* @__PURE__ */ new Map();
 var publisher = (context, sessionId) => async (event, data = {}) => {
   const answer = await context.publish(`session.${event}`, { transcriptId: transcripts.get(sessionId), ...data }, { subject: sessionId });
-  if (answer.status >= 400) throw new Error(`publishing ${event} answered ${answer.status}: ${answer.body?.message ?? ""}`.trim());
+  if (answer.status >= 400) throw new Error(`publishing ${event} answered ${answer.status}: ${answer.body?.detail ?? ""}`.trim());
 };
 var later = (work) => setTimeout(() => {
   work().catch((error) => console.warn(`Whisper in this page: ${error.message}`));

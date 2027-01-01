@@ -1856,7 +1856,7 @@ ${CALL_FAILURE}` : described,
           "404": { $ref: "./components/responses.yaml#/NotFound" },
           "409": {
             description: "The record is in a state this action can't start from, or one of its guards isn't met.",
-            content: { "application/json": { schema: { allOf: [{ $ref: "./components/responses.yaml#/Error" }, { properties: { code: { enum: ["CONFLICT"] } } }] } } }
+            content: { "application/problem+json": { schema: { allOf: [{ $ref: "./components/responses.yaml#/Error" }, { properties: { code: { enum: ["CONFLICT"] } } }] } } }
           },
           ...requestBody || calls ? { "422": { $ref: "./components/responses.yaml#/UnprocessableEntity" } } : {},
           "500": { $ref: "./components/responses.yaml#/InternalError" }
@@ -2845,7 +2845,7 @@ An endpoint generated from another contract comes from that contract; remove it 
       providers[mode] = provider;
       const change = async (patch) => {
         const changed = await send("PATCH", urlOf("updateTranscriptionProfile", id), patch);
-        if (!changed.ok) say(`Couldn't change the profile: ${changed.body?.message ?? changed.status}`);
+        if (!changed.ok) say(`Couldn't change the profile: ${changed.body?.detail ?? changed.status}`);
         drawProfile();
       };
       const choose = (label, options, current, onPick) => {
@@ -2957,7 +2957,7 @@ An endpoint generated from another contract comes from that contract; remove it 
             { kind: "line", startedAt: at, endedAt: at, text, speaker },
             { "Idempotency-Key": crypto.randomUUID() }
           );
-          refused.textContent = added.ok ? "" : `Not kept: ${added.body?.message ?? `refused with ${added.status}`}`;
+          refused.textContent = added.ok ? "" : `Not kept: ${added.body?.detail ?? `refused with ${added.status}`}`;
           if (added.ok) input.value = "";
           refresh();
         };
@@ -3026,13 +3026,13 @@ An endpoint generated from another contract comes from that contract; remove it 
           if (audio === "recording" && !ownFile) await loadSample();
           const created = await send("POST", urlOf("createSession"), bodyFor("createSession", spoken, now));
           if (!created.ok) {
-            say(`Couldn't start: ${created.body?.message ?? created.status}`);
+            say(`Couldn't start: ${created.body?.detail ?? created.status}`);
             return;
           }
           session = created.body.id;
           const started = await send("POST", urlOf("startSession", session), {});
           if (!started.ok) {
-            say(`Couldn't start: ${started.body?.message ?? started.status}`);
+            say(`Couldn't start: ${started.body?.detail ?? started.status}`);
             return;
           }
           transcriptId = started.body?.transcriptId ?? (await send("GET", urlOf("getSession", session))).body?.transcriptId;
@@ -3040,7 +3040,7 @@ An endpoint generated from another contract comes from that contract; remove it 
           session = null;
           const created = await send("POST", urlOf("createTranscript"), bodyFor("createTranscript", typed, now));
           if (!created.ok) {
-            say(`Couldn't start: ${created.body?.message ?? created.status}`);
+            say(`Couldn't start: ${created.body?.detail ?? created.status}`);
             return;
           }
           transcriptId = created.body.id;
@@ -3058,7 +3058,7 @@ An endpoint generated from another contract comes from that contract; remove it 
       const body = action === "resume" ? { at: (/* @__PURE__ */ new Date()).toISOString(), consentGiven: true } : { at: (/* @__PURE__ */ new Date()).toISOString() };
       const done = await send("POST", path, body);
       if (!done.ok) {
-        say(`Couldn't ${action}: ${done.body?.message ?? done.status}`);
+        say(`Couldn't ${action}: ${done.body?.detail ?? done.status}`);
         return;
       }
       offTheRecord = !offTheRecord;

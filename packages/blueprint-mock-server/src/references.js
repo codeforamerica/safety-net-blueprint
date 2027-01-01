@@ -21,6 +21,7 @@
 import { propertiesOf, resourceToCollection, extractExpandFields, typeResource } from './handlers/expand-utils.js';
 import { resourceIndex } from './spec-loader.js';
 import { eventDomainOf } from './collection-utils.js';
+import { resolveRefNode } from './schema-refs.js';
 
 const NOTHING_TO_FIND = new Set(['External', 'Polymorphic']);
 
@@ -199,6 +200,31 @@ function otherParent(record, resource, follow, { parents = {}, resources = [], s
 }
 
 /**
+ * The values a schema of the APIs allows, as core's model of each document
+ * lists them (Doc.model.schemas), whether the contract writes an `enum` or a
+ * `oneOf` of `const` values; null for a schema that allows any value. A `$ref`
+ * with keywords beside it is followed as a copy (schema-refs.js), which holds
+ * the same list, so the list is a key too.
+ *
+ * @param {object[]} apiSpecs
+ * @returns {(schema: object) => unknown[]|null}
+ */
+function schemaValues(apiSpecs) {
+  const byNode = new Map();
+  for (const { doc } of apiSpecs) {
+    for (const [pointer, { values }] of Object.entries(doc?.model?.schemas ?? {})) {
+      const node = resolveRefNode(pointer, doc);
+      if (!node || typeof node !== 'object') continue;
+      const list = values.map(({ value }) => value);
+      byNode.set(node, list);
+      const written = node.enum ?? node.oneOf;
+      if (written) byNode.set(written, list);
+    }
+  }
+  return (schema) => byNode.get(schema) ?? byNode.get(schema?.enum ?? schema?.oneOf) ?? null;
+}
+
+/**
  * Every field that names a record of another resource, by the resource it
  * names: which resource holds the field, where its records are kept, the path
  * to the field — through nested objects and lists, such as a suggestion's
@@ -219,6 +245,7 @@ function otherParent(record, resource, follow, { parents = {}, resources = [], s
 export function referencesByTarget(apiSpecs, resources = resourceIndex(apiSpecs)) {
   const byTarget = new Map();
   const seen = new Set();
+  const valuesOf = schemaValues(apiSpecs);
   const add = (named, entry) => {
     if (!byTarget.has(named)) byTarget.set(named, []);
     byTarget.get(named).push(entry);
@@ -242,7 +269,7 @@ export function referencesByTarget(apiSpecs, resources = resourceIndex(apiSpecs)
           if (seen.has(key)) continue;
           seen.add(key);
           const typeField = relationship.resource === 'Polymorphic' ? relationship.discriminator?.propertyName : null;
-          const values = typeField ? (follow(siblings[typeField])?.enum ?? []) : [null];
+          const values = typeField ? (valuesOf(follow(siblings[typeField])) ?? []) : [null];
           for (const value of values) {
             const named = typeField ? typeResource(relationship, value, domain) : target({ 'x-relationship': relationship }, domain);
             if (named) {

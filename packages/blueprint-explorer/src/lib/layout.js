@@ -426,8 +426,9 @@ export const MENU_STYLE = `
     details.nav-sub > summary { padding-left: 0.6rem; }
     details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
     a.nav-link.nav-sub-item { padding-left: 2.2rem; }
-    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
-    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A fold among a fold's pages, such as Registries among Resources: level with them, its pages under it */
+    details.nav-sub details.nav-sub > summary { padding-left: 1.1rem; }
+    details.nav-sub details.nav-sub > a.nav-link.nav-sub-item { padding-left: 3.3rem; }
     /* A group inside a section: indented under it, so it reads as part of the section */
     details.nav-subsection > summary { padding-left: 0.5rem; }
     .nav-link.nav-subgroup { font-weight: 600; }
@@ -474,12 +475,18 @@ export const moreHtml = (html) => `<details class="more rest"><summary>Show more
  */
 export const restHtml = (shown, rest, restHtml) => (rest.length > shown.length ? moreHtml(restHtml) : restHtml);
 
+/**
+ * A table's look: a line between rows, small capitals over the columns.
+ * Within `scope`, a selector, such as a registry's entries; every table when none.
+ */
+export const tableStyle = (scope = '') => `
+    ${scope}table { border-collapse: collapse; width: 100%; }
+    ${scope}th { color: var(--faint); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    ${scope}td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: var(--text); word-break: break-word; overflow-wrap: anywhere; }
+    ${scope}tr:last-child td { border-bottom: none; }
+    ${scope}tr:hover td { background: var(--soft); }`;
+
 export const CONTENT_STYLE = `
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code { font-family: var(--font-mono); font-size: .88em; color: inherit; }
-    table { border-collapse: collapse; width: 100%; }
-    th { color: var(--faint); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
-    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: var(--text); word-break: break-word; overflow-wrap: anywhere; }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: var(--soft); }`;
+    code { font-family: var(--font-mono); font-size: .88em; color: inherit; }${tableStyle()}`;

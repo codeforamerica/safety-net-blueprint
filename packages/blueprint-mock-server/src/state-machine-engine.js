@@ -823,12 +823,12 @@ export function caughtEntities(step, outcome, entities = {}) {
  *
  * @param {{ fail: { status: number, code?: string, message?: string } }} step
  * @param {Object} context
- * @returns {{ ok: false, status: number, body: { code: string, message: string } }}
+ * @returns {{ ok: false, status: number, body: { code: string, detail: string } }}
  */
 export function failureOf(step, context) {
   const { status = 409, code = 'CONFLICT', message } = step.fail ?? {};
   const said = message === undefined ? undefined : resolveBodyValue(message, context);
-  return { ok: false, status, body: { code, message: typeof said === 'string' ? said : `fail: step with status ${status}` } };
+  return { ok: false, status, body: { code, detail: typeof said === 'string' ? said : `fail: step with status ${status}` } };
 }
 
 /**
@@ -858,7 +858,7 @@ export async function applyStepsInOrder(steps, resource, context, store, perform
     const call = operationCallOf(step.call, at);
     const outcome = call
       ? await perform(call, step)
-      : { ok: false, status: 500, body: { code: 'INTERNAL_ERROR', message: `call: ${step.call} names no operation call` } };
+      : { ok: false, status: 500, body: { code: 'INTERNAL_ERROR', detail: `call: ${step.call} names no operation call` } };
     if (!outcome.ok) {
       walker.return();
       return { ...pending, failed: { step, call, outcome } };
@@ -923,7 +923,7 @@ export function applyStepsWithCalls(steps, resource, context, store, perform) {
       const call = operationCallOf(step.call, at);
       const outcome = call
         ? perform(call, step)
-        : Promise.resolve({ ok: false, status: 500, body: { code: 'INTERNAL_ERROR', message: `call: ${step.call} names no operation call` } });
+        : Promise.resolve({ ok: false, status: 500, body: { code: 'INTERNAL_ERROR', detail: `call: ${step.call} names no operation call` } });
       return outcome.then((result) => {
         if (result.ok) {
           bindOutcome(step, at, result);

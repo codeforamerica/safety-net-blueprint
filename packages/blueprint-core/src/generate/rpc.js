@@ -217,7 +217,7 @@ export function generateOverlay(stateMachine, endpointInfo) {
         '404': { $ref: './components/responses.yaml#/NotFound' },
         '409': {
           description: 'The record is in a state this action can\'t start from, or one of its guards isn\'t met.',
-          content: { 'application/json': { schema: { allOf: [{ $ref: './components/responses.yaml#/Error' }, { properties: { code: { enum: ['CONFLICT'] } } }] } } },
+          content: { 'application/problem+json': { schema: { allOf: [{ $ref: './components/responses.yaml#/Error' }, { properties: { code: { enum: ['CONFLICT'] } } }] } } },
         },
         ...(requestBody || calls ? { '422': { $ref: './components/responses.yaml#/UnprocessableEntity' } } : {}),
         '500': { $ref: './components/responses.yaml#/InternalError' }

@@ -94,8 +94,26 @@ own. Validation warns when a `400`, `404` or `500` isn't a `$ref`
 - `Forbidden` (403)
 - `NotFound` (404)
 - `Conflict` (409)
+- `UnsupportedMediaType` (415)
 - `UnprocessableEntity` (422)
+- `IdempotencyKeyReused` (422)
 - `InternalError` (500)
+
+Each lists the codes it can carry. An error response of your own, with its
+own description, refers to the shared `Error` and narrows its `code` the
+same way:
+
+```yaml
+"410":
+  description: The file was destroyed.
+  content:
+    application/problem+json:
+      schema:
+        allOf:
+          - $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
+          - properties:
+              code: {enum: [GONE]}   # the codes this response can carry
+```
 
 ```yaml
 responses:

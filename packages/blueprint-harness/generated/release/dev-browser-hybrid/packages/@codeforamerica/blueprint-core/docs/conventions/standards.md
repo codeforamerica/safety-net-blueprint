@@ -156,6 +156,20 @@ maintainers add it here.
   record take turns instead.
 - `details`: [One change at a time](http.md#one-change-at-a-time), [Idempotency](http.md#idempotency)
 
+### Problem Details for HTTP APIs
+
+- `version`: RFC 9457
+- `url`: [https://www.rfc-editor.org/rfc/rfc9457](https://www.rfc-editor.org/rfc/rfc9457)
+- `use`: Use it for every error: application/problem+json, with `type`,
+  `title`, `status` and `detail`. A problem's `type` is the URL of the
+  package that defines its code, `problems/`, and the code in lowercase
+  with hyphens. Two members the RFC allows are added: `code`, the code to
+  check in code, and `details`, such as one entry per field that failed.
+- `exception`: A `type` URL isn't served yet, since the contracts' domain
+  isn't hosted; the RFC treats it as an identifier, and each site's page
+  for the platform's problems registry says what each problem means.
+- `details`: [Error body](http.md#error-body), [responses.yaml](../../base-contracts/components/responses.yaml) (`Error`)
+
 ## Borrowed
 
 Prior art to borrow from where no adopted standard fits. Take a name or a

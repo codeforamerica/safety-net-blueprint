@@ -7,6 +7,7 @@
  * restated against the pass API — the index and the scan are internal to it.
  */
 
+import { valueList } from '../../../src/schema-values.js';
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { injectEnumSources } from '../../../src/build/enum-sources.js';
@@ -345,8 +346,18 @@ describe('injectEnumSources — registry source', () => {
       api,
     ]);
 
-    assert.deepEqual(providers(result).enum, ['aws-transcribe', 'elevenlabs-scribe', 'state-vendor']);
+    assert.deepEqual(valueList(providers(result)), ['aws-transcribe', 'elevenlabs-scribe', 'state-vendor']);
     assert.deepEqual(providers(result)['x-enum-source'], { registry: 'transcription-services' });
+  });
+
+  test('writes each value with its entry\'s title and description, as JSON Schema describes values', () => {
+    const titled = doc(
+      { type: 'transcription-services', domain: 'communication', entries: { 'aws-transcribe': { title: 'Amazon Transcribe', description: 'Streaming.', region: 'us-east-1' } } },
+      { relativePath: 'a-registry-transcription-services.yaml', type: 'registry' }
+    );
+    const provider = providers(injectEnumSources([titled, api]));
+    assert.deepEqual(provider.oneOf, [{ const: 'aws-transcribe', title: 'Amazon Transcribe', description: 'Streaming.' }], 'not its other fields');
+    assert.equal(provider.enum, undefined);
   });
 
   test('takes only the named type', () => {
@@ -355,7 +366,7 @@ describe('injectEnumSources — registry source', () => {
       registry('a-registry-policies.yaml', 'policies', ['snap-clock']),
       api,
     ]);
-    assert.deepEqual(providers(result).enum, ['aws-transcribe']);
+    assert.deepEqual(valueList(providers(result)), ['aws-transcribe']);
   });
 
   test('another domain\'s registry of the type is not this one\'s', () => {
@@ -368,7 +379,7 @@ describe('injectEnumSources — registry source', () => {
       intake,
       api,
     ]);
-    assert.deepEqual(providers(result).enum, ['aws-transcribe']);
+    assert.deepEqual(valueList(providers(result)), ['aws-transcribe']);
   });
 
   test('a type no registry declares stops the build', () => {

@@ -27,7 +27,7 @@ function site(pages) {
 function reference(dir) {
   writeFileSync(join(dir, 'api-reference', 'intake.json'), JSON.stringify([
     { label: 'Applications', page: 'api-reference/intake-applications.html' },
-    { label: 'Offices', page: 'api-reference/intake-offices-registry.html', kind: 'registry' },
+    { label: 'Registries', children: [{ label: 'Offices', page: 'api-reference/intake-offices-registry.html' }] },
   ]));
   writeFileSync(join(dir, 'api-reference', 'intake-offices-registry.html'), '');
 }
@@ -84,13 +84,14 @@ describe('addSiteMenu', () => {
     const menu = menuOf(read(dir, 'api-reference/intake-applications.html'));
     const intake = menu.split('nav-group">Intake')[1].split('<details class="nav-fold nav-domain"')[0];
     // Its items, not the page's own menu under the one it's on.
-    const items = [...intake.matchAll(/href="([^"#][^"]*)"|nav-group-item">([^<]+)<\/span><\/summary>/g)].map(([, href, fold]) => href ?? fold);
+    const items = [...intake.matchAll(/href="([^"#][^"]*)"|nav-(?:group|sub)-item">([^<]+)<\/span><\/summary>/g)].map(([, href, fold]) => href ?? fold);
     assert.deepEqual(items, ['../context-map/domain_intake.html', 'Guides', '../scenarios/intake.html#tour=scenarios%2Fapply.arazzo.yaml',
-      'Resources', '../api-reference/intake-applications.html', '../api-reference/intake-offices-registry.html',
+      'Resources', '../api-reference/intake-applications.html', 'Registries', '../api-reference/intake-offices-registry.html',
       'Rules', '../rules-docs/intake-flags.html', '../rules-docs/intake-screening.html',
       '../data-dictionaries/intake.html', '../playground/intake.html']);
     assert.match(intake, /<details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</);
-    assert.match(intake, />Offices <span class="nav-kind">registry<\/span><\/a>/);
+    // A registry under Registries, a fold in Resources.
+    assert.match(intake, /<summary><span class="nav-link nav-sub-item">Registries<\/span><\/summary><a class="nav-link nav-sub-item" href="\.\.\/api-reference\/intake-offices-registry\.html">Offices<\/a>/);
     assert.match(menu, /<details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Intake</);
     assert.match(menu, /<details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Appeals</);
     assert.doesNotMatch(menuOf(read(dir, 'index.html')), /nav-domain" open/);

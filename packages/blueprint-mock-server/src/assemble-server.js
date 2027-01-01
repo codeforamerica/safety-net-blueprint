@@ -75,6 +75,9 @@ export function assembleServer(
   // Every operation the set has, as core finds them: the events documents'
   // receive operations included, which routing a domain or operation covers.
   const operations = extract(docs, 'operations');
+  // What each error code is, its type and title: the platform's problems
+  // registry, for the answers the dispatcher writes.
+  const problems = extract(docs, 'registries').platform?.problems ?? {};
   // Filled in once routing is applied, below, before the first request: the
   // received events that go elsewhere, so the reactions to them don't run here.
   const routedEvents = { receives: [] };
@@ -171,7 +174,7 @@ export function assembleServer(
   const identifying = (dispatch) => (request) => dispatch(identifyCaller(request));
 
   // An action calling an operation as its caller sends the call through here.
-  dispatcher = identifying(createDispatcher(routes, { unmatched }));
+  dispatcher = identifying(createDispatcher(routes, { unmatched, problems }));
   stepCalls.serve(dispatcher);
   // A client's write waits for the transactions open on its route's domain
   // (transaction.js); the mock's own calls, made inside one, go through the
@@ -189,7 +192,7 @@ export function assembleServer(
     });
     return Promise.race([settled.then(() => undefined), tooLong]).finally(() => clearTimeout(timer));
   };
-  return { routes, fetch: identifying(createDispatcher(routes, { basePath, unmatched, beforeHandling })), identifying, schemes, endpoints, rpcEndpoints, overridden, routed, receives, stopFollowing: following.stop, instance };
+  return { routes, fetch: identifying(createDispatcher(routes, { basePath, unmatched, beforeHandling, problems })), problems, identifying, schemes, endpoints, rpcEndpoints, overridden, routed, receives, stopFollowing: following.stop, instance };
 }
 
 /**

@@ -98,6 +98,6 @@ test('a collection with no item endpoint is named for what its create returns', 
 test('a POST to a path with no list and no item is a call: 501 naming the stub, nothing kept or emitted', async () => {
   const { status, body: answer } = await send('POST', '/evaluate/priority', { x: 1 });
   assert.strictEqual(status, 501);
-  assert.match(answer.message, /Register an HTTP stub/);
+  assert.match(answer.detail, /Register an HTTP stub/);
   assert.deepStrictEqual(types(), []);
 });

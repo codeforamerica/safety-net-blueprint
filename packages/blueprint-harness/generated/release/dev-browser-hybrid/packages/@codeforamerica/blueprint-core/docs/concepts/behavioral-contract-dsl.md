@@ -442,7 +442,7 @@ data, such as a call sent in the request body, with a value expression:
   catch:
     to: refused
     do:
-      - set: {field: reason, value: $error.message}
+      - set: {field: reason, value: $error.detail}
 
 - call: $request.call       # a call held in data
   runAs: caller
@@ -469,7 +469,7 @@ it by hand would be. A client can't make a call as the system: a role named
 `catch` says what happens when the call fails: its `do:` steps run instead of
 the action's, which are discarded, with what their calls changed in the
 domain put back, the failure readable as `$error` — its HTTP `status`
-alongside the shared Error shape's `code`, `message` and `details` — and the
+alongside the shared Error shape's `code`, `detail` and `details` — and the
 action ends in `to` rather than its transition's. `as` names the failure
 something else: `as: refusal` makes it `$refusal`. The action answers with the
 call's failure, the record as it now is in `details`. With no `catch`, a
@@ -528,8 +528,8 @@ event — or, in a reaction, the event reacted to.
 
 `fail` stops an action or a reaction with an error, when something is wrong
 that a guard can't see up front, such as an event whose data disagrees with
-the record it's about. It carries an HTTP `status` and the shared Error
-shape's `code` and `message`. An action answers with that error; a reaction
+the record it's about. It carries an HTTP `status`, a `code` and a `message`, which
+the error answers with as its `detail`. An action answers with that error; a reaction
 fails and the mock logs why. Either way, nothing it did is saved, as when a
 call fails. Test what's wrong with `if:` first:
 

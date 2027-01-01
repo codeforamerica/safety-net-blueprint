@@ -34,7 +34,7 @@ const transcripts = new Map();
 /** Publish one of a session's events, about the session, with its transcript. */
 const publisher = (context, sessionId) => async (event, data = {}) => {
   const answer = await context.publish(`session.${event}`, { transcriptId: transcripts.get(sessionId), ...data }, { subject: sessionId });
-  if (answer.status >= 400) throw new Error(`publishing ${event} answered ${answer.status}: ${answer.body?.message ?? ''}`.trim());
+  if (answer.status >= 400) throw new Error(`publishing ${event} answered ${answer.status}: ${answer.body?.detail ?? ''}`.trim());
 };
 
 /** Do the work after answering, reporting what goes wrong. */
@@ -78,7 +78,7 @@ export async function startStream(request, context) {
           protocols: ['websocket'],
         },
       });
-      if (credentials.status >= 400) throw new Error(`requestCredentials answered ${credentials.status}: ${credentials.body?.message ?? ''}`.trim());
+      if (credentials.status >= 400) throw new Error(`requestCredentials answered ${credentials.status}: ${credentials.body?.detail ?? ''}`.trim());
       // Carrying on a transcript still recording: what it last heard to now is a gap.
       await publish('connected', stream.lastActivityAt ? { gap: { startedAt: stream.lastActivityAt, endedAt: new Date().toISOString() } } : {});
       sendLines(sessionId, publish);

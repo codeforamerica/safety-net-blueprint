@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import { toDoc } from '../../../src/doc.js';
 import { injectEnumSources } from '../../../src/build/enum-sources.js';
 import { resolvePolymorphicTypes } from '../../../src/build/polymorphic-types.js';
+import { valueList } from '../../../src/schema-values.js';
 
 const api = (subjectType) => toDoc({
   relativePath: 'domains/notes/notes-openapi.yaml',
@@ -50,7 +51,7 @@ test('the values and the mapping come from every file of the registry, each entr
     kinds('domains/notes/intake-note-subjects.yaml', { application_member: { description: 'A member', resource: 'ApplicationMember', domain: 'intake' } }),
     kinds('domains/notes/chat-note-subjects.yaml', { chat: { description: 'A chat', external: true } }),
   ]);
-  assert.deepEqual(note.subjectType.enum, ['application_member', 'chat']);
+  assert.deepEqual(valueList(note.subjectType), ['application_member', 'chat']);
   assert.deepEqual(note.subjectId['x-relationship'].discriminator.mapping, {
     application_member: { resource: 'ApplicationMember', domain: 'intake' },
     chat: 'External',

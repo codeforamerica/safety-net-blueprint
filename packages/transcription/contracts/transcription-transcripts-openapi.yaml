@@ -318,7 +318,7 @@ paths:
             The entry isn't valid, or its `Idempotency-Key` was already used
             for a different request.
           content:
-            application/json:
+            application/problem+json:
               schema:
                 allOf:
                   - $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"

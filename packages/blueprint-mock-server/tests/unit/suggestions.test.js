@@ -131,7 +131,7 @@ test('an informing suggestion in a category the set declares is proposed', async
 test('a category alone is enough: its description is what a person reads', async () => {
   const { status, body } = await inform({ message: undefined });
   assert.strictEqual(status, 201, JSON.stringify(body));
-  assert.strictEqual(body.message, undefined);
+  assert.strictEqual(body.detail, undefined);
 });
 
 test('a message alone is an uncategorized suggestion, found by the category it lacks', async () => {
@@ -193,7 +193,7 @@ const INCOME = '11111111-1111-4111-8111-200000000001';
 test("one about a kind of record its category isn't about is refused, with 409", async () => {
   const response = await inform({ subjectType: 'application_income', subjectId: INCOME, path: undefined });
   assert.strictEqual(response.status, 409, JSON.stringify(response.body));
-  assert.match(response.body.message, /about the kind of record its category is/);
+  assert.match(response.body.detail, /about the kind of record its category is/);
 });
 
 test("one about the kind of record its category is, or with no category, isn't compared", async () => {
@@ -224,7 +224,7 @@ test('a call sent when accepting an informing suggestion is refused', async () =
   const { body: suggestion } = await inform();
   const { status, body } = await decide(suggestion.id, 'accept', { call: memberUpdate() });
   assert.strictEqual(status, 409, JSON.stringify(body));
-  assert.match(body.message, /only for an operation suggestion/);
+  assert.match(body.detail, /only for an operation suggestion/);
 });
 
 test('dismissing takes a reason, and keeps it', async () => {
@@ -345,7 +345,7 @@ test('proposing the same change again while it is open is refused, naming the op
   const { status, body } = await propose(memberUpdate());
   assert.strictEqual(status, 409, JSON.stringify(body));
   assert.deepStrictEqual(body.details, [{ id: first.id, status: 'proposed', fields: ['call'] }]);
-  assert.match(body.message, new RegExp(first.id));
+  assert.match(body.detail, new RegExp(first.id));
 });
 
 test('the same call differing only in case, spacing or the order of its parameters is the same', async () => {

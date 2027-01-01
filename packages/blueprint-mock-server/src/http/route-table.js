@@ -236,7 +236,41 @@ async function publicResponse(response) {
   });
 }
 
-export function createDispatcher(routes, { basePath = '', unmatched = null, beforeHandling = null } = {}) {
+/** The media type an error is answered with (RFC 9457). */
+const PROBLEM_JSON = 'application/problem+json';
+
+/**
+ * An error answer as Problem Details (RFC 9457): one carrying a code, and
+ * not already a problem, gets its `status` and its words as `detail`, and the
+ * `type` and `title` the contracts give its code, keeping `code` and
+ * `details`. What writes an error writes `{ code, message, details }`; this
+ * is where it's given the shape the contracts describe, once for every route.
+ *
+ * @param {Response} response
+ * @param {Record<string, { type: string, title: string }>} problems - The platform's problems registry, by code
+ * @returns {Promise<Response>}
+ */
+async function asProblem(response, problems) {
+  if (response.status < 400 || !response.headers.get('content-type')?.includes('json')) return response;
+  let body;
+  try { body = await response.clone().json(); } catch { return response; }
+  if (typeof body?.code !== 'string' || body.type) return response;
+  // Its type and title when the contracts define its code; every error has its status and detail.
+  const problem = problems[body.code] ?? {};
+  const { code, message, detail, details } = body;
+  const headers = new Headers(response.headers);
+  headers.set('content-type', PROBLEM_JSON);
+  return new Response(JSON.stringify({
+    ...(problem.type ? { type: problem.type } : {}),
+    ...(problem.title ? { title: problem.title } : {}),
+    status: response.status,
+    detail: detail ?? message ?? problem.title ?? code,
+    code,
+    ...(details ? { details } : {}),
+  }), { status: response.status, statusText: response.statusText, headers });
+}
+
+export function createDispatcher(routes, { basePath = '', unmatched = null, beforeHandling = null, problems = {} } = {}) {
   // A prefix the route table knows nothing about, stripped before matching.
   // A page served from a subdirectory — GitHub Pages puts a project site at
   // /<repo>/ — resolves `/intake/applications` to `/<repo>/intake/applications`,
@@ -246,6 +280,10 @@ export function createDispatcher(routes, { basePath = '', unmatched = null, befo
   const prefix = basePath.replace(/\/+$/, '');
 
   return async function fetch(request) {
+    return asProblem(await answer(request), problems);
+  };
+
+  async function answer(request) {
     const { pathname } = new URL(request.url);
     const routable = prefix && pathname.startsWith(prefix)
       ? pathname.slice(prefix.length) || '/'
