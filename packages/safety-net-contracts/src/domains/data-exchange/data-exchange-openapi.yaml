@@ -29,7 +29,7 @@ info:
 tags:
   - name: Services
     description: ExternalService catalog — the configured external data sources available in this deployment.
-  - name: ServiceCalls
+  - name: Service Calls
     description: External service call lifecycle — submission through resolution.
 
 paths:
@@ -98,7 +98,7 @@ paths:
       description: Retrieve a paginated list of external service calls.
       operationId: listServiceCalls
       tags:
-        - ServiceCalls
+        - Service Calls
       x-sortable:
         fields: [createdAt, updatedAt, status, serviceType, callMode]
         default: -createdAt
@@ -149,7 +149,7 @@ paths:
         existing call record rather than submitting a duplicate.
       operationId: createServiceCall
       tags:
-        - ServiceCalls
+        - Service Calls
       requestBody:
         required: true
         content:
@@ -193,7 +193,7 @@ paths:
       description: Retrieve a single service call by identifier.
       operationId: getServiceCall
       tags:
-        - ServiceCalls
+        - Service Calls
       responses:
         "200":
           description: Service call retrieved successfully.
@@ -229,7 +229,7 @@ paths:
         domains' namespaces are unaffected.
       operationId: setServiceCallMetadata
       tags:
-        - ServiceCalls
+        - Service Calls
       requestBody:
         required: true
         content:
@@ -259,7 +259,7 @@ paths:
       description: Remove the calling domain's entire metadata namespace from a service call.
       operationId: deleteServiceCallMetadata
       tags:
-        - ServiceCalls
+        - Service Calls
       responses:
         "204":
           description: Metadata removed successfully.
