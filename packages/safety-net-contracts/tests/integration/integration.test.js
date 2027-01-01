@@ -66,9 +66,9 @@ async function testApi(api, examples) {
   const apiName = api.name;
   const apiPath = api.baseResource || `/${apiName}`;
   const singularName = singularize(apiPath.slice(1));
-  const hasListEndpoint = api.endpoints.some(e => e.method === 'GET' && e.path === apiPath);
+  const listEndpoint = api.endpoints.find(e => e.method === 'GET' && e.path === apiPath);
 
-  if (!hasListEndpoint) {
+  if (!listEndpoint) {
     console.log(`\n${'='.repeat(70)}`);
     console.log(`Skipping API: ${apiName} (no list endpoint)`);
     console.log(`${'='.repeat(70)}`);
@@ -116,13 +116,14 @@ async function testApi(api, examples) {
     const limitOk = d1.limit === 1 && d1.items.length <= 1;
     const hasNextOk = d1.total <= 1 ? d1.hasNext === false : d1.hasNext === true;
 
-    // Verify offset skips: page 2 should differ from page 1 (when enough items exist)
+    // Verify offset skips: page 2 should differ from page 1 (when enough items exist).
+    // Items are compared whole, since not every list's items have an id.
     let offsetOk = true;
     if (d1.total >= 2) {
       const r2 = await fetch(`${BASE_URL}${apiPath}?limit=1&offset=1`);
       const d2 = await r2.json();
       offsetOk = d1.items.length > 0 && d2.items.length > 0 &&
-        d1.items[0].id !== d2.items[0].id;
+        JSON.stringify(d1.items[0]) !== JSON.stringify(d2.items[0]);
     }
 
     if (shapeOk && limitOk && hasNextOk && offsetOk) {
@@ -142,8 +143,11 @@ async function testApi(api, examples) {
     failed++;
   }
 
-  // Test 2b: sort — createdAt:desc should return items newest-first
-  try {
+  // Test 2b: sort — createdAt:desc should return items newest-first, on a list
+  // whose x-sortable includes createdAt
+  if (!listEndpoint.sortable?.fields?.includes('createdAt')) {
+    console.log(`\n  2b. GET ${apiPath}?sort=createdAt:desc - SKIPPED (createdAt not sortable)`);
+  } else try {
     console.log(`\n  2b. GET ${apiPath}?sort=createdAt:desc (sort order)`);
     const response = await fetch(`${BASE_URL}${apiPath}?sort=createdAt:desc&limit=10`);
     const data = await response.json();
