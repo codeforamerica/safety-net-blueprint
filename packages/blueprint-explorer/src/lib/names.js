@@ -5,7 +5,7 @@
  * leads to agree.
  */
 
-/** Lower case with dashes, for a page or an anchor: "Transcription sessions" → transcription-sessions. */
+/** Lower case with dashes, for a page or an anchor: "Transcription Sessions" → transcription-sessions. */
 export const slugOf = (text) => String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 /** A domain's name, as the settings and the site's pages use it: decision_support → decision-support. */

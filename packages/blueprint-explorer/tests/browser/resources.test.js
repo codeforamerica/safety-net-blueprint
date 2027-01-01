@@ -287,7 +287,7 @@ test("a field whose values a registry keeps links to the registry's page, and th
   await page.locator('#field-session\\.subjectType summary').click();
   await page.getByRole('link', { name: 'The transcript-subjects registry' }).click();
   await page.waitForURL(/transcription-transcript-subjects-registry\.html$/);
-  assert.equal(await page.locator('h1').textContent(), 'Transcript subjects');
+  assert.equal(await page.locator('h1').textContent(), 'Transcript Subjects');
   await page.locator('#sidebar').getByRole('link', { name: 'Data dictionary' }).filter({ visible: true }).first().click();
   await page.waitForURL(/data-dictionaries\/transcription\.html$/);
   await page.close();
@@ -349,20 +349,30 @@ test("a registry's page links to the fields that use it, and a link opens its fi
   await page.close();
 });
 
-test("a registry's entries are a row each, with the first sentence of what it is, opening to the rest", async () => {
+test("a registry's entries are a table, a row each in alphabetical order: its id, its description, and its other fields listed", async () => {
   const page = await openPage(REGISTRY);
-  const rows = page.locator('#entries + .resource-fields > .field');
+  const table = page.locator('#entries + .resource-fields table');
+  const rows = table.locator('tbody tr');
   assert.deepEqual(await rows.evaluateAll((all) => all.map((row) => row.id)), Object.keys(subjects.entries).sort().map((id) => `entry-${id}`), 'a row for each entry, in alphabetical order');
+  assert.deepEqual((await table.locator('thead th').allInnerTexts()).map((name) => name.toLowerCase()), ['id', 'description', 'other fields']);
   for (const [id, entry] of Object.entries(subjects.entries)) {
-    const row = page.locator(`#entry-${id}`);
-    const description = plain(entry.description);
-    const first = plain(await row.locator('.fdesc').first().textContent());
-    assert.ok(description.startsWith(first), `${id}: its line is the start of its description`);
-    if (first !== description) {
-      await row.locator('summary').click();
-      assert.ok(plain(await row.innerText()).includes(description.slice(first.length).trim()), `${id}: opened, the rest follows`);
+    const [idCell, description, other] = await page.locator(`#entry-${id} td`).allInnerTexts();
+    assert.equal(idCell.trim(), id);
+    assert.ok(plain(description).includes(plain(entry.description)), `${id}: its description`);
+    for (const [name, value] of Object.entries(entry).filter(([name]) => name !== 'description')) {
+      assert.ok(plain(other).includes(`${name}: ${value}`), `${id}: its ${name}, labeled, with the others`);
     }
   }
+  await page.close();
+});
+
+test("a registry's page has its calls, with its domain and type in the path and beside their names, filled in for Try it", async () => {
+  const page = await openPage(REGISTRY);
+  const paths = await page.locator('#calls + .rows .op-path').allInnerTexts();
+  assert.deepEqual(paths.map((path) => path.replace(/\s+/g, '')), ['/registry/transcription/transcript-subjects', '/registry/transcription/transcript-subjects/{entryId}']);
+  const filled = await page.locator('#calls + .rows .param[data-value]').evaluateAll((all) => all.map((param) => `${param.dataset.param}=${param.dataset.value}`));
+  assert.deepEqual([...new Set(filled)].sort(), ['domain=transcription', 'type=transcript-subjects'], 'its domain and type, each with its value beside its name, for Try it');
+  assert.deepEqual([...new Set(await page.locator('#calls + .rows .param[data-value] .param-value').evaluateAll((all) => all.map((value) => value.textContent.trim())))].sort(), ['transcript-subjects', 'transcription'], 'the values shown');
   await page.close();
 });
 

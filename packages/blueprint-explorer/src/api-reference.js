@@ -18,7 +18,7 @@ import { writeFileSync, readFileSync, readdirSync, mkdirSync, rmSync, existsSync
 import { resolve, dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { COLORS } from './lib/theme.js';
-import { esc, orList, titleCase, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, firstSentence } from './lib/html.js';
+import { esc, orList, titleCase, singularTitle, sentenceCase, splitFirstSentence, annotationsUnder, ANNOTATION_CSS, registryPageHref, eventCatalogHref, objectSlug, statusBadge, methodBadge, typeBadge, expandChip, fieldNameLink, rulesDocsHref, firstSentence } from './lib/html.js';
 import { HTTP_METHODS, apiPageIndex, documented, eventAnchor, eventPages, recordPages, resourceOf, resourcePage, domainOf, guidesMarker } from './lib/api-pages.js';
 import { domainName, slugOf, words } from './lib/names.js';
 import { hiddenResources, isHiddenResource } from './lib/config.js';
@@ -29,7 +29,7 @@ import { loadAnnotations } from './annotations.js';
 import { loadRegistries, registryEntryAnchor, registryPage } from './lib/registries.js';
 import { stepsHtml, stateBadge, STEPS_CSS } from './state-machine-docs/steps-html.js';
 import { inlineMd, renderMarkdown } from './lib/markdown.js';
-import { twoColumnPage, CONTENT_STYLE, restHtml } from './lib/layout.js';
+import { twoColumnPage, tableStyle, restHtml } from './lib/layout.js';
 import { extract } from '@codeforamerica/blueprint-core';
 import { PLATFORM } from './context-map/resolve-config.js';
 import { dereferenceDoc, nodeAt, MEANINGS } from './lib/dereference.js';
@@ -98,6 +98,8 @@ const problems = extract(docs, 'problems');
 // The menu's heading for a domain's registries. A resource of the same name, the
 // platform's Registries API, is the same item: its page, with the registries under it.
 const REGISTRIES = 'Registries';
+// The path parameters that name one registry in the Registries API: /registry/{domain}/{type}.
+const REGISTRY_PARAMS = ['domain', 'type'];
 const byPath = new Map(docs.map((d) => [d.path, d]));
 
 const specs = (
@@ -630,6 +632,9 @@ function firstThenMore(description) {
   };
 }
 
+/** Where a parameter the page fills in keeps its value, on the page's copy of the operation. */
+const FIXED = 'x-explorer-value';
+
 function renderParams(params, paramNameByKey = new Map(), rawParams = []) {
   if (!params?.length) return '';
 
@@ -641,9 +646,11 @@ function renderParams(params, paramNameByKey = new Map(), rawParams = []) {
     // A named schema by its name; the page has no section to link it to.
     const type    = refName ? `<span class="schema-name">${esc(refName)}</span>` : fieldType(typeStr(schema), schema.format);
     const { first, more } = firstThenMore(p.description);
-    return `<div class="param" data-param="${esc(p.name ?? '')}" data-in="${esc(p.in ?? '')}"${p.required ? ' data-required' : ''}>
+    // A value the page fills in, as a registry's page does its domain and type: beside its name, and in Try it.
+    const fixed = p[FIXED];
+    return `<div class="param" data-param="${esc(p.name ?? '')}" data-in="${esc(p.in ?? '')}"${p.required ? ' data-required' : ''}${fixed !== undefined ? ` data-value="${esc(fixed)}"` : ''}>
       <div class="field-head">
-        <code class="fname">${esc(p.name ?? '')}</code>
+        <code class="fname">${esc(p.name ?? '')}</code>${fixed !== undefined ? ` <code class="param-value">${esc(fixed)}</code>` : ''}
         ${type}
         ${p.required ? REQUIRED : ''}
       </div>
@@ -946,36 +953,13 @@ function readDictionary(inventoryPath) {
 }
 
 /**
- * A domain's API reference: a page for each of its resources and registries,
- * and its APIs' page, which lists the resources under each API's header. Its
- * own API's documents and any API declared within it are here, each operation
- * sent from the document that declares it; an adapter's aren't (documented,
- * api-pages.js).
+ * A domain's operations, each with the document it's in and its resource, and
+ * the name each parameter has among its documents' components.
  *
- * @param {string} domain
- * @param {Array<{ slug: string, spec: object, raw: object, fileMap: Map, doc: object|null }>} entries - Its documents
- * @returns {{ file: string, html: string }[]}
+ * @param {Array<{ spec: object, raw: object }>} entries - Its documents
+ * @returns {{ allOps: object[], paramNameByKey: Map<string, string> }}
  */
-function buildDomainPages(domain, entries) {
-  // The domain's own API first, then any declared within it.
-  const rank = (e) => (e.doc?.api ? 1 : 0);
-  entries = [...entries].sort((a, b) => rank(a) - rank(b));
-  const slug = domain;
-  // Only where there is one to link to. A data dictionary is built from a
-  // domain's annotations, so a domain with none gets no page — and every
-  // field on this page pointed into it regardless, which is hundreds of
-  // dead links per domain. Data dictionaries are built before this tool, so
-  // the answer is on disk by now.
-  const dataDictFile = resolve(contentDir, 'data-dictionaries', `${domain}.html`);
-  const dataDictHref = existsSync(dataDictFile) ? `../data-dictionaries/${domain}.html` : null;
-  const dictionary = readDictionary(resolve(contentDir, 'data-dictionaries', `${domain}-field-inventory.yaml`));
-  // What the page says about each field: its entry in the data dictionary and its annotations.
-  // Only the annotation fields the settings show (annotations), when they name some.
-  // A record's fields' paths start with its prefix in the dictionary: session.subjectType.
-  const about = { domain, dataDictHref, validPaths: dictionary.fields, annotations: loadAnnotations(domain, docsByPath), show: shownAnnotation, prefixOf: (name) => dictionary.prefixOf(name) ?? slug,
-    // Where an error's code links to: its entry on the platform's problems registry page.
-    problemHref: Object.keys(problems).length ? (code) => `${registryPageHref('problems', PLATFORM, '.')}#${registryEntryAnchor(code)}` : null };
-
+function domainOperations(entries) {
   // Merge spec-local and shared (external file) component parameters.
   // sharedParams covers SearchQueryParam, LimitParam, OffsetParam, SortParam which
   // are referenced via ./components/parameters.yaml#/Name and never bundled into components.parameters.
@@ -1024,6 +1008,41 @@ function buildDomainPages(domain, entries) {
       }
     }
   }
+  return { allOps, paramNameByKey };
+}
+
+/**
+ * A domain's API reference: a page for each of its resources and registries,
+ * and its APIs' page, which lists the resources under each API's header. Its
+ * own API's documents and any API declared within it are here, each operation
+ * sent from the document that declares it; an adapter's aren't (documented,
+ * api-pages.js).
+ *
+ * @param {string} domain
+ * @param {Array<{ slug: string, spec: object, raw: object, fileMap: Map, doc: object|null }>} entries - Its documents
+ * @returns {{ file: string, html: string }[]}
+ */
+function buildDomainPages(domain, entries, registryCalls) {
+  // The domain's own API first, then any declared within it.
+  const rank = (e) => (e.doc?.api ? 1 : 0);
+  entries = [...entries].sort((a, b) => rank(a) - rank(b));
+  const slug = domain;
+  // Only where there is one to link to. A data dictionary is built from a
+  // domain's annotations, so a domain with none gets no page — and every
+  // field on this page pointed into it regardless, which is hundreds of
+  // dead links per domain. Data dictionaries are built before this tool, so
+  // the answer is on disk by now.
+  const dataDictFile = resolve(contentDir, 'data-dictionaries', `${domain}.html`);
+  const dataDictHref = existsSync(dataDictFile) ? `../data-dictionaries/${domain}.html` : null;
+  const dictionary = readDictionary(resolve(contentDir, 'data-dictionaries', `${domain}-field-inventory.yaml`));
+  // What the page says about each field: its entry in the data dictionary and its annotations.
+  // Only the annotation fields the settings show (annotations), when they name some.
+  // A record's fields' paths start with its prefix in the dictionary: session.subjectType.
+  const about = { domain, dataDictHref, validPaths: dictionary.fields, annotations: loadAnnotations(domain, docsByPath), show: shownAnnotation, prefixOf: (name) => dictionary.prefixOf(name) ?? slug,
+    // Where an error's code links to: its entry on the platform's problems registry page.
+    problemHref: Object.keys(problems).length ? (code) => `${registryPageHref('problems', PLATFORM, '.')}#${registryEntryAnchor(code)}` : null };
+
+  const { allOps, paramNameByKey } = domainOperations(entries);
 
   // Each resource, a page, with its operations from whichever of the domain's
   // APIs have them: a resource is its domain's, so two APIs that tag
@@ -1045,7 +1064,7 @@ function buildDomainPages(domain, entries) {
   // Its registries, each a page listed with its resources.
   const registries = [...allRegistries.values()].filter((registry) => domainName(registry.domain) === domainName(domain))
     .sort((a, b) => a.type.localeCompare(b.type))
-    .map((registry) => ({ name: sentenceCase(registry.type), registry, page: registryPage(registry.domain, registry.type) }));
+    .map((registry) => ({ name: titleCase(registry.type), registry, page: registryPage(registry.domain, registry.type) }));
 
   // An API's header: its name, version and base URL, and what it's for.
   const apiMeta = (api) => {
@@ -1110,24 +1129,26 @@ function buildDomainPages(domain, entries) {
         ${states}
         <h2 class="resource-h" id="calls">Calls</h2>
         <div class="rows">${calls}</div>
-        ${fields ? `<h2 class="resource-h" id="fields">The ${esc(words(record.name))}</h2><div class="resource-fields body-fields" ${nameColumn(Object.keys(fieldsOf(record.schema)), fields)}>${fields}</div>` : ''}
+        ${fields ? `<h2 class="resource-h" id="fields">${esc(singularTitle(r.name))} Fields</h2><div class="resource-fields body-fields" ${nameColumn(Object.keys(fieldsOf(record.schema)), fields)}>${fields}</div>` : ''}
         ${events.html ? `<h2 class="resource-h" id="events">Events</h2><div class="rows">${events.html}</div>` : ''}
       </div>`;
       pages.push({ file: `${r.page}.html`, html: page({ title: r.name, main }) });
     }
   }
   for (const r of registries) {
-    pages.push({ file: `${r.page}.html`, html: page({ title: r.name, main: registryHtml(r, about) }) });
+    pages.push({ file: `${r.page}.html`, html: page({ title: r.name, main: registryHtml(r, about, registryCalls) }) });
   }
   return pages;
 }
 
 /**
- * A registry's page: which fields take their values from it, then its
- * entries, a line each that opens to the rest of its description and its
- * annotations.
+ * A registry's page, as any resource's: which fields take their values from
+ * it, its calls, the Registries API's with its domain and type filled in, with
+ * Try it; an entry's fields, the API's and those its registry's schema adds;
+ * then its entries, a line each that opens to the rest of its description and
+ * its annotations, where each value links to.
  */
-function registryHtml({ registry }, about) {
+function registryHtml({ registry }, about, registryCalls) {
   // In alphabetical order, by id.
   const entries = [...registry.entries].sort(([a], [b]) => a.localeCompare(b));
   const users = registryUsers(registry);
@@ -1140,22 +1161,66 @@ function registryHtml({ registry }, about) {
       return page ? `<a href="${page}.html#${fieldAnchor(`${about.prefixOf(record)}.${field}`)}">${esc(sentenceCase(resourceNames.get(page) ?? record).toLowerCase())}</a>` : esc(record);
     }).join(' and ')}.`
     : '';
-  const rows = entries.map(([id, entry]) => {
-    const { first, rest } = splitFirstSentence(entry?.description);
-    return fieldRow({
-      id: registryEntryAnchor(id),
-      head: `<code class="field-name">${esc(id)}</code>`,
-      // An entry's title, when its type gives one, before what it is.
-      first: entry?.title ? `${entry.title}: ${first}` : first,
-      opened: `${rest ? `<div class="fdesc">${inlineMd(rest)}</div>` : ''}${annotationsUnder(about.annotations, 'registry', `${registry.type}.${id}`, about.show)}`,
-    });
-  }).join('');
-  const main = `<div class="resource">
+  // Its id and description, which every entry has, as columns; any other field
+  // it has, declared by its registry's schema or not, listed in a third.
+  const others = ([, entry]) => Object.entries(entry ?? {}).filter(([name]) => name !== 'description').sort(([a], [b]) => a.localeCompare(b));
+  const anyOthers = entries.some((each) => others(each).length);
+  const value = (field) => (typeof field === 'string' ? inlineMd(field)
+    : `<code>${esc(Array.isArray(field) || typeof field === 'object' ? JSON.stringify(field) : String(field))}</code>`);
+  const table = `<table><thead><tr><th>id</th><th>description</th>${anyOthers ? '<th>Other fields</th>' : ''}</tr></thead><tbody>${entries.map((each) => {
+    const [id, entry] = each;
+    const listed = others(each).map(([name, field]) => `<div class="entry-field"><code>${esc(name)}</code>: ${value(field)}</div>`).join('');
+    // Its annotations under what it is.
+    return `<tr id="${registryEntryAnchor(id)}"><td><code>${esc(id)}</code></td>`
+      + `<td>${entry?.description ? inlineMd(entry.description) : ''}${annotationsUnder(about.annotations, 'registry', `${registry.type}.${id}`, about.show)}</td>`
+      + `${anyOthers ? `<td>${listed}</td>` : ''}</tr>`;
+  }).join('')}</tbody></table>`;
+
+  // Its calls, with its domain and type filled into the path, for Try it too.
+  const values = { domain: registry.domain, type: registry.type };
+  const calls = registryCalls.ops.map(({ path, method, op, rawOp, entry }) => renderEndpoint(
+    REGISTRY_PARAMS.reduce((filled, name) => filled.replace(`{${name}}`, values[name]), path),
+    method,
+    { ...op, parameters: op.parameters.map((p) => (p.in === 'path' && REGISTRY_PARAMS.includes(p.name) ? { ...p, [FIXED]: values[p.name] } : p)) },
+    rawOp, registryCalls.paramNameByKey, entry.raw?.components?.schemas ?? null, entry.fileMap ?? new Map(), about, about.domain, about.prefixOf,
+    entry.doc ? entry.doc.relativePath : null)).join('');
+  const entry = entrySchema(registry, registryCalls);
+  // One entry's name, as a resource's page names one record: problems → Problem.
+  const one = singularTitle(registry.type);
+  const entryFields = entry ? renderSchema(entry, null, null, null, registry.type, about) : '';
+
+  return `<div class="resource">
     <header class="api-header">${lede ? `<p class="api-about">${lede}</p>` : ''}</header>
-    <h2 class="resource-h" id="entries">Entries</h2>
-    ${entries.length ? `<div class="resource-fields body-fields" ${nameColumn(entries.map(([id]) => id))}>${rows}</div>` : '<p class="api-about">None yet.</p>'}
+    ${calls ? `<h2 class="resource-h" id="calls">Calls</h2><div class="rows">${calls}</div>` : ''}
+    ${entryFields ? `<h2 class="resource-h" id="fields">${esc(one)} Fields</h2><div class="resource-fields body-fields" ${nameColumn(Object.keys(entry.properties), entryFields)}>${entryFields}</div>` : ''}
+    <h2 class="resource-h" id="entries">${esc(one)} Entries</h2>
+    ${entries.length ? `<div class="resource-fields entries">${table}</div>` : '<p class="api-about">None yet.</p>'}
   </div>`;
-  return main;
+}
+
+/**
+ * A registry's entry, as its page lists its fields: the entry the Registries
+ * API answers with, and the fields the schema its files name adds, as the
+ * record kinds' schema adds resource and domain, and the problems' a title.
+ * Null when the API isn't in the set.
+ */
+function entrySchema(registry, registryCalls) {
+  // What getting one entry answers with: the call whose path ends in another parameter.
+  const get = registryCalls.ops.find((call) => !REGISTRY_PARAMS.some((name) => call.path.endsWith(`{${name}}`)));
+  const answer = get?.op.responses?.['200']?.content?.['application/json']?.schema;
+  if (!answer?.properties) return null;
+  // The entry its files' schema describes, and each kind of one, as the record kinds' has two.
+  const url = registry.files.map((file) => file.content?.$schema).find(Boolean);
+  const schema = docs.find((doc) => doc.url === url || doc.content?.$id === url)?.content;
+  const own = schema?.properties?.entries?.additionalProperties ?? {};
+  const kinds = [own, ...(own.oneOf ?? []), ...(own.anyOf ?? [])];
+  // A field a kind forbids (`resource: false`) isn't one.
+  const added = Object.fromEntries(kinds.flatMap((kind) => Object.entries(kind.properties ?? {})).filter(([, field]) => field && typeof field === 'object'));
+  return {
+    type: 'object',
+    properties: { ...answer.properties, ...added },
+    required: [...new Set([...(answer.required ?? []), ...(own.required ?? [])])],
+  };
 }
 
 /**
@@ -1358,6 +1423,13 @@ const API_STYLE = `
   .resource a:hover { text-decoration: underline; }
   .resource > .api-header .api-meta { font-size: var(--text-sm); color: var(--faint); }
   .resource-fields .field-more { background: var(--bg); border-radius: 4px; padding: .8rem 1rem; margin: 0 0 .6rem; }
+  /* A registry's entries, a column for each field. */
+  .resource-fields.entries { padding: 0; overflow-x: auto; }
+  ${tableStyle('.entries ')}
+  .entries td code { white-space: nowrap; }
+  .entries .entry-field + .entry-field { margin-top: .2rem; }
+  /* A parameter's value, where the page fills it in. */
+  .param-value { background: var(--soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 .3rem; }
 `;
 
 // ── Main ──────────────────────────────────────────────────────────────────
@@ -1368,8 +1440,15 @@ for (const entry of specs) {
   if (!byDomainPage.has(entry.domain)) byDomainPage.set(entry.domain, []);
   byDomainPage.get(entry.domain).push(entry);
 }
+// The Registries API's calls on one registry, those whose path takes its domain
+// and type, which each registry's page shows with them filled in.
+const platformOps = domainOperations([...byDomainPage].find(([domain]) => domainName(domain) === domainName(PLATFORM))?.[1] ?? []);
+const registryCalls = {
+  ...platformOps,
+  ops: platformOps.allOps.filter((op) => op.resource === REGISTRIES && REGISTRY_PARAMS.every((name) => op.path.includes(`{${name}}`))),
+};
 for (const [domain, entries] of byDomainPage) {
-  for (const { file, html } of buildDomainPages(domain, entries)) {
+  for (const { file, html } of buildDomainPages(domain, entries, registryCalls)) {
     writeFileSync(resolve(outDir, file), html, 'utf8');
     console.error(`  Written: ${file}`);
   }

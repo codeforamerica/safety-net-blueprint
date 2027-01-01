@@ -217,6 +217,10 @@ const STYLE = `
   .try-params label { font: 600 var(--code-sm) var(--font-mono); color: #333; }
   .try-params label span { font: 400 var(--text-xs) var(--font-sans); color: #888; margin-left: 4px; }
   .try-params input { font: var(--code-sm) var(--font-mono); padding: 4px 6px; border: 1px solid #c7c4ea; border-radius: 4px; width: 100%; box-sizing: border-box; background: #fff; }
+  /* A value the page sets, which can't be changed here. */
+  .try-params input[readonly] { background: #f3f3f3; border-color: #ddd; color: #555; cursor: not-allowed; }
+  .try-params .set-here { font: 400 var(--text-xs) var(--font-sans); color: #888; white-space: nowrap; }
+  .try-params .row:has(.set-here) { grid-template-columns: minmax(7rem, auto) 1fr auto; }
   .try-code .real { font: 600 var(--text-xs) var(--font-sans); color: #fff; background: #b45309; padding: 2px 8px; border-radius: 3px; }
   .sent-answer { margin: 0 0 .6rem; padding: 0 0 .6rem; border-bottom: 1px solid var(--line); }
   .sent-answer .sent-line { margin: 0 0 4px; } .sent-answer .sent-activity { font-size: var(--text-sm); color: #555; } .sent-answer .sent-activity a { color: var(--color-secondary); }
@@ -433,7 +437,13 @@ export async function mountSendPanels({ contracts, version, scope }) {
       const row = el('div', '', 'row');
       row.append(label, box);
       const constant = constants.get(`${param.dataset.in}:${param.dataset.param}`);
-      if (constant) {
+      if (param.dataset.value !== undefined) {
+        // A value the page fills in, as a registry's page does its domain and type: read-only, and saying so.
+        box.value = param.dataset.value;
+        box.readOnly = true;
+        box.title = 'This page is about one registry, so this call always sends this value.';
+        row.append(Object.assign(el('span', 'set by this page', 'set-here'), { title: box.title }));
+      } else if (constant) {
         // One of the enum's values, offered as they are.
         withPicker(row, box, () => constant.values.map((value) => ({ value, detail: '' })));
         box.placeholder = param.hasAttribute('data-required') ? 'type or pick one' : 'optional';

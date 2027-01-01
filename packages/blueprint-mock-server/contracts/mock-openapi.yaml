@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Mock server
+  title: Mock Server
   version: 1.0.0
   description: >
     The routes the mock server serves itself, which no contract declares:
@@ -11,9 +11,9 @@ servers:
   - url: http://localhost:1080
 tags:
   - name: Health
-  - name: Event stubs
+  - name: Event Stubs
     description: Answer a domain event with another event, once.
-  - name: HTTP stubs
+  - name: HTTP Stubs
     description: Intercept a request, once, before the mock or a forwarded service answers it.
   - name: State
 paths:
@@ -37,7 +37,7 @@ paths:
   /mock/stubs/events:
     post:
       operationId: registerEventStub
-      tags: [Event stubs]
+      tags: [Event Stubs]
       summary: Register an event stub
       description: >
         Answer the next event of type `on` whose envelope matches `match`, once.
@@ -87,7 +87,7 @@ paths:
           $ref: '#/components/responses/InvalidStub'
     get:
       operationId: listEventStubs
-      tags: [Event stubs]
+      tags: [Event Stubs]
       summary: List event stubs not yet consumed
       responses:
         '200':
@@ -102,7 +102,7 @@ paths:
                   total: { type: integer }
     delete:
       operationId: clearEventStubs
-      tags: [Event stubs]
+      tags: [Event Stubs]
       summary: Remove every event stub
       responses:
         '204': { description: Cleared. }
@@ -110,7 +110,7 @@ paths:
   /mock/stubs/events/{id}:
     delete:
       operationId: removeEventStub
-      tags: [Event stubs]
+      tags: [Event Stubs]
       summary: Remove one event stub
       parameters:
         - $ref: '#/components/parameters/StubId'
@@ -122,7 +122,7 @@ paths:
   /mock/stubs/http:
     post:
       operationId: registerHttpStub
-      tags: [HTTP stubs]
+      tags: [HTTP Stubs]
       summary: Register an HTTP stub
       requestBody:
         required: true
@@ -155,8 +155,8 @@ paths:
           $ref: '#/components/responses/InvalidStub'
     get:
       operationId: listHttpStubs
-      tags: [HTTP stubs]
-      summary: List HTTP stubs not yet consumed
+      tags: [HTTP Stubs]
+      summary: List HTTP Stubs not yet consumed
       responses:
         '200':
           description: The stubs, in the order they will be matched.
@@ -170,7 +170,7 @@ paths:
                   total: { type: integer }
     delete:
       operationId: clearHttpStubs
-      tags: [HTTP stubs]
+      tags: [HTTP Stubs]
       summary: Remove every HTTP stub
       responses:
         '204': { description: Cleared. }
@@ -178,7 +178,7 @@ paths:
   /mock/stubs/http/{id}:
     delete:
       operationId: removeHttpStub
-      tags: [HTTP stubs]
+      tags: [HTTP Stubs]
       summary: Remove one HTTP stub
       parameters:
         - $ref: '#/components/parameters/StubId'
