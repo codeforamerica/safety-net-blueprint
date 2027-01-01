@@ -151,7 +151,7 @@ a doc the site doesn't have goes to it in its package's repository.
 - **A domain** has no pages, its docs included, and no card on the home
   page.
 - **A resource** is named as its page is: its tag in lower case with dashes,
-  so "Transcription sessions" is `transcription-sessions`. It has no page or
+  so "Transcription Sessions" is `transcription-sessions`. It has no page or
   row in its domain's Resources, and links to its calls show as plain text. A
   developer portal for transcription might leave out Platform's Metrics, since
   transcription declares no metrics, and keep Events and Registries, which
