@@ -16,8 +16,10 @@
  *     x-enum-source: { registry: "transcription-services" }
  *     x-enum-source: domains
  *
- * The values are written as the field's `enum`, and the annotation stays
- * beside them, so the build still says where they come from: two
+ * The values are written as the field's `enum`, or for a registry whose
+ * entries say what they are, as a `oneOf` of each value's `const` with its
+ * entry's `title` and `description`, as JSON Schema describes values one by
+ * one. The annotation stays beside them, so the build still says where they come from: two
  * fields drawing on the same registry draw on the same list.
  *
  * An annotation that names no values stops the build, every one listed: a
@@ -73,7 +75,7 @@ export function injectEnumSources(docs) {
     // platform's registries, as the error's code does on its problems.
     const domain = doc.domain ?? extractDomain(doc.content);
     const content = transform(doc.content, '', {
-      inDomain: (key) => index.get(domain ? `${key}@${domain}` : key.startsWith('registry:') ? `${key}@${PLATFORM}` : key),
+      inDomain: (key) => index.get(domain ? `${key}@${domain}` : /^(described:)?registry:/.test(key) ? `${key}@${PLATFORM}` : key),
       inSet: (key) => index.get(key),
       onInjected: () => { count += 1; },
       onWarning: (message) => problems.push(`${message} (${where})`),
@@ -123,6 +125,12 @@ function buildIndex(docs) {
       const pooled = registries.get(key) ?? new Set();
       for (const id of Object.keys(doc.content.entries ?? {})) pooled.add(id);
       registries.set(key, pooled);
+      // What each entry is, in words, for the values written from it.
+      const described = index.get(`described:${key}`) ?? new Map();
+      for (const [id, entry] of Object.entries(doc.content.entries ?? {})) {
+        described.set(id, { ...(entry?.title ? { title: entry.title } : {}), ...(entry?.description ? { description: String(entry.description).trim() } : {}) });
+      }
+      index.set(`described:${key}`, described);
       continue;
     }
 
@@ -210,6 +218,12 @@ function transform(node, path, handlers, naming = false) {
   // The annotation stays beside the values, so a reader of the build
   // can still tell two fields draw on the same source.
   if (values.length === 0) return { ...children, not: {}, [ANNOTATION]: annotation };
+  // A registry's values, when its entries say what they are, as JSON Schema
+  // describes values one by one: a const each, with its title and description.
+  const words = values.described;
+  if (words && values.some((value) => Object.keys(words.get(value) ?? {}).length)) {
+    return { ...children, oneOf: values.map((value) => ({ const: value, ...(words.get(value) ?? {}) })), [ANNOTATION]: annotation };
+  }
   return { ...children, enum: values, [ANNOTATION]: annotation };
 }
 
@@ -227,7 +241,9 @@ function resolveAnnotation(annotation, path, handlers) {
       handlers.onWarning(`${ANNOTATION}: no registry of type "${type}" in this document's domain at #${path}`);
       return null;
     }
-    return values;
+    // Each with its entry's title and description, to write as a described value.
+    const described = handlers.inDomain(`described:registry:${type}`);
+    return Object.assign([...values], { described });
   }
 
   if (annotation === 'domains') {
