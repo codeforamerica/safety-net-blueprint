@@ -10,7 +10,7 @@
 # packages/transcription/docs/administer/architecture.md.
 openapi: 3.1.0
 info:
-  title: Transcription sessions
+  title: Transcription Sessions
   version: 0.1.0
   x-domain: transcription
   # An API of its own in transcription: the session runs where the
@@ -23,7 +23,7 @@ info:
     stop actions to control streaming. Finished lines are saved in the
     session's transcript.
 tags:
-  - name: Transcription sessions
+  - name: Transcription Sessions
     description: |
       A session is an app's live connection to a speech service for one
       spoken conversation, such as an interview on a staff member's computer.
@@ -43,7 +43,7 @@ paths:
         sessions.
       operationId: listSessions
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       x-sortable:
         fields: [createdAt]
         default: -createdAt
@@ -75,7 +75,7 @@ paths:
         give its `transcriptId` instead.
       operationId: createSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       requestBody:
         required: true
         content:
@@ -121,7 +121,7 @@ paths:
       description: Returns a session by its id.
       operationId: getSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       responses:
         "200":
           description: The session.

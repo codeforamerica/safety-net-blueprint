@@ -6,9 +6,9 @@ import { apiPages, apiPageIndex, operationHref, recordPages, resourceOf, resourc
 const doc = (domain, paths, resources = [], adapter = false) => ({ type: 'openapi', adapter, domain, content: { info: {}, paths }, model: { resources } });
 
 const sessions = doc('transcription', {
-  '/sessions': { get: { tags: ['Transcription sessions'] }, post: { tags: ['Transcription sessions'] } },
-  '/sessions/{sessionId}': { get: { tags: ['Transcription sessions'] } },
-  '/sessions/{sessionId}/start': { post: { tags: ['Transcription sessions'] } },
+  '/sessions': { get: { tags: ['Transcription Sessions'] }, post: { tags: ['Transcription Sessions'] } },
+  '/sessions/{sessionId}': { get: { tags: ['Transcription Sessions'] } },
+  '/sessions/{sessionId}/start': { post: { tags: ['Transcription Sessions'] } },
 }, [{ name: 'Session', paths: { collection: '/sessions', item: '/sessions/{sessionId}' } }]);
 const untagged = doc('intake', {
   '/applications/{applicationId}/review/sections': { get: {} },
@@ -39,7 +39,7 @@ describe('apiPages', () => {
     assert.deepEqual(Object.fromEntries(apiPageIndex([untagged])), { 'intake get /applications/{applicationId}/review/sections': 'intake-review' });
   });
   it("links an operation at its anchor on its page", () => {
-    assert.equal(operationHref(resourcePage('transcription', 'Transcription sessions'), 'post', '/sessions/{sessionId}/start'),
+    assert.equal(operationHref(resourcePage('transcription', 'Transcription Sessions'), 'post', '/sessions/{sessionId}/start'),
       '../api-reference/transcription-transcription-sessions.html#op-post-sessions-sessionId-start');
   });
 });

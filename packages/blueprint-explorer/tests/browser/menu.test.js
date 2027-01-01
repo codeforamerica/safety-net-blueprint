@@ -191,7 +191,7 @@ test("breadcrumbs follow the menu: the site, the domain, the fold's name as plai
     { text: brand, href: '../index.html' },
     { text: 'Transcription', href: '../context-map/domain_transcription.html' },
     { text: 'Resources', href: null },
-    { text: 'Transcription sessions', href: null },
+    { text: 'Transcription Sessions', href: null },
   ]);
   await page.close();
 });

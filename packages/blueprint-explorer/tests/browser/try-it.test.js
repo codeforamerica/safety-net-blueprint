@@ -172,7 +172,7 @@ test("a record Try it creates is there on the next page, going there from the me
   await create.locator('.sent-line').waitFor();
   const id = JSON.parse(await create.locator('pre.sent-body').textContent()).id;
   for (const round of [1, 2]) {
-    await page.locator('a', { hasText: /^Transcript entries$/ }).first().click();
+    await page.locator('a', { hasText: /^Transcript Entries$/ }).first().click();
     await page.waitForSelector('summary.op-row');
     await page.waitForFunction(() => document.documentElement.dataset.tryIt === 'on');
     // The second time, the page reopens the call it sent last.
