@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Transcription sessions
+  title: Transcription Sessions
   version: 0.1.0
   x-domain: transcription
   x-api: sessions
@@ -13,7 +13,7 @@ info:
 servers:
   - url: http://localhost:1080/transcription
 tags:
-  - name: Transcription sessions
+  - name: Transcription Sessions
     description: |
       A session is an app's live connection to a speech service for one
       spoken conversation, such as an interview on a staff member's computer.
@@ -33,7 +33,7 @@ paths:
         sessions.
       operationId: listSessions
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       x-sortable:
         fields:
           - createdAt
@@ -86,7 +86,7 @@ paths:
         give its `transcriptId` instead.
       operationId: createSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       requestBody:
         required: true
         content:
@@ -144,7 +144,7 @@ paths:
       description: Returns a session by its id.
       operationId: getSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       responses:
         "200":
           description: The session.
@@ -179,7 +179,7 @@ paths:
         This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
       operationId: startSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       responses:
         "200":
           description: Transition applied successfully.
@@ -236,7 +236,7 @@ paths:
         This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
       operationId: pauseSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       requestBody:
         required: true
         content:
@@ -303,7 +303,7 @@ paths:
         This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
       operationId: resumeSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       requestBody:
         required: true
         content:
@@ -370,7 +370,7 @@ paths:
         This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
       operationId: stopSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       requestBody:
         required: true
         content:
