@@ -1,0 +1,21 @@
+$schema: "https://json-schema.org/draft/2020-12/schema"
+$id: "https://contracts.codeforamerica.org/core/schemas/problems-schema.yaml"
+title: Problems
+description: >
+  The problems an error can be (RFC 9457, Problem Details for HTTP APIs): a
+  registry like any other, whose entry ids are the codes an error's `code`
+  takes, in capitals, such as NOT_FOUND. A set adds its own in a file of this
+  type in the platform domain, or changes one with an overlay.
+allOf:
+  - $ref: "https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml"
+properties:
+  entries:
+    additionalProperties:
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: >
+            The kind of problem, in words, the same every time it happens, such
+            as "Not found". An error carries it as its `title`.

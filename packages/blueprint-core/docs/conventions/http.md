@@ -31,10 +31,22 @@ by referring to one of the shared responses (see
 
 The codes are the platform's `problems` registry
 (`platform-registry-problems.yaml`), each with its title and what it means.
-A set adds its own with a registry file of that domain and type, or changes
-one with an overlay; a code's `type` is the URL of the package whose file
-defines it, `problems/`, and the code in lowercase with hyphens.
-`extract(docs, 'problems')` reads them all out.
+Add your own with a registry file of that domain and type, or change one with
+an overlay:
+
+```yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/problems-schema.yaml
+domain: platform
+type: problems
+entries:
+  PAYMENT_DECLINED:                # the code, in capitals
+    title: Payment declined        # required: the same every time
+    description: The card issuer declined the payment.
+```
+
+A code's `type` is the URL of the package whose file defines it, `problems/`,
+and the code in lowercase with hyphens. `extract(docs, 'problems')` reads them
+all out.
 
 ### Status codes
 

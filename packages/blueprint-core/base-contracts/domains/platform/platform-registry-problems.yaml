@@ -3,7 +3,7 @@
 # A set adds its own with a file of this domain and type, or changes one with an
 # overlay. A problem's `type` is its package's URL, `problems/`, and its code in
 # lowercase with hyphens.
-$schema: https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml
+$schema: https://contracts.codeforamerica.org/core/schemas/problems-schema.yaml
 domain: platform
 type: problems
 
