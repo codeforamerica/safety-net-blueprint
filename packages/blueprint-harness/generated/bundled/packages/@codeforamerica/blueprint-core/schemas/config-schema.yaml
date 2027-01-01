@@ -15,6 +15,7 @@ properties:
     description: |
       No longer read, and refused by validation (version-removed): $schema names the schema the document follows, by its URL.
   domain:
+    title: Domain
     type: string
     description: |
       Blueprint domain identifier. Used as the {domain} path parameter on metadata mutation endpoints and as the value type for x-domain annotations on domain OpenAPI specs. Its values are generated at build time: the domains the set's OpenAPI, AsyncAPI and rules documents declare.
@@ -27,6 +28,7 @@ properties:
       - transcription
     x-enum-source: domains
 additionalProperties:
+  title: Catalog
   type: object
   description: |
     Entries of one resource, seeded as records its API serves. The resource's schema declares `source`, the shared `ConfigSource`, which is `system` on these entries.
@@ -50,6 +52,7 @@ additionalProperties:
             type: string
 $defs:
   Catalog:
+    title: Catalog
     type: object
     description: |
       Entries of one resource, seeded as records its API serves. The resource's schema declares `source`, the shared `ConfigSource`, which is `system` on these entries.

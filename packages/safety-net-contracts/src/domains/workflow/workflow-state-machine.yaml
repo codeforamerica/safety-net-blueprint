@@ -3,14 +3,14 @@ domain: workflow
 machines:
   - object: Task
     states:
-      - {id: pending,               slaClock: running,  description: "Unassigned task awaiting a caseworker to claim it"}
-      - {id: in_progress,           slaClock: running,  description: "Task claimed and actively being worked by an assigned caseworker"}
-      - {id: completed,             slaClock: stopped,  description: "Task finished with an outcome recorded"}
-      - {id: escalated,             slaClock: running,  description: "Task flagged for supervisor attention due to complexity or urgency"}
-      - {id: cancelled,             slaClock: stopped,  description: "Task terminated before completion by a supervisor"}
-      - {id: awaiting_client,       slaClock: paused,   description: "Task paused while waiting for a response from the client"}
-      - {id: awaiting_verification, slaClock: paused,   description: "Task paused while waiting for a verification result"}
-      - {id: pending_review,        slaClock: running,  description: "Task submitted for supervisor review before completion"}
+      - {id: pending,               description: "Unassigned task awaiting a caseworker to claim it"}
+      - {id: in_progress,           description: "Task claimed and actively being worked by an assigned caseworker"}
+      - {id: completed,             description: "Task finished with an outcome recorded"}
+      - {id: escalated,             description: "Task flagged for supervisor attention due to complexity or urgency"}
+      - {id: cancelled,             description: "Task terminated before completion by a supervisor"}
+      - {id: awaiting_client,       description: "Task paused while waiting for a response from the client"}
+      - {id: awaiting_verification, description: "Task paused while waiting for a verification result"}
+      - {id: pending_review,        description: "Task submitted for supervisor review before completion"}
     initialState: pending
     emits:
       - id: claimed
@@ -220,7 +220,7 @@ machines:
           - call: assignToQueue
           - call: setPriority
       - id: escalate
-        description: "POST /tasks/{taskId}/escalate — Escalate a task; assigned workers can escalate in-progress tasks, supervisors can escalate from any state"
+        description: "POST /tasks/{taskId}/escalate — Escalate a pending or in-progress task; the assigned worker or a supervisor can escalate"
         guards:
           - actors: [case_worker, supervisor]
             conditions: [callerIsAssignedWorker]
@@ -246,7 +246,7 @@ machines:
           - call: setPriority
           - emit: {event: de_escalated, description: Emit a domain event recording the de-escalation}
       - id: cancel
-        description: "POST /tasks/{taskId}/cancel — Supervisor cancels a task from any active state"
+        description: "POST /tasks/{taskId}/cancel — A supervisor, or the system, cancels a pending, in-progress or escalated task"
         guards:
           - actors: [supervisor]
           - actors: [system]
@@ -632,6 +632,7 @@ procedures:
 
 $defs:
   ApproveTaskRequest:
+    title: ApproveTaskRequest
     type: object
     required:
       - outcome
@@ -644,6 +645,7 @@ $defs:
         description: Optional notes from the supervisor
 
   AssignTaskRequest:
+    title: AssignTaskRequest
     type: object
     required:
       - assignedToId
@@ -663,6 +665,7 @@ $defs:
           resource: Queue
 
   AwaitClientRequest:
+    title: AwaitClientRequest
     type: object
     properties:
       notes:
@@ -670,6 +673,7 @@ $defs:
         description: Optional context about what action is being awaited from the client
 
   AwaitVerificationRequest:
+    title: AwaitVerificationRequest
     type: object
     properties:
       notes:
@@ -677,6 +681,7 @@ $defs:
         description: Optional context about what external verification is pending
 
   CancelTaskRequest:
+    title: CancelTaskRequest
     type: object
     required:
       - reason
@@ -686,6 +691,7 @@ $defs:
         description: Why the task is being cancelled
 
   CompleteTaskRequest:
+    title: CompleteTaskRequest
     type: object
     required:
       - outcome
@@ -701,6 +707,7 @@ $defs:
         description: When true, a follow-up task is automatically created
 
   DeEscalateTaskRequest:
+    title: DeEscalateTaskRequest
     type: object
     properties:
       notes:
@@ -708,6 +715,7 @@ $defs:
         description: Optional notes about the de-escalation
 
   EscalateTaskRequest:
+    title: EscalateTaskRequest
     type: object
     required:
       - reason
@@ -717,6 +725,7 @@ $defs:
         description: Why the task is being escalated
 
   ReleaseTaskRequest:
+    title: ReleaseTaskRequest
     type: object
     required:
       - reason
@@ -726,6 +735,7 @@ $defs:
         description: Why the task is being released
 
   ReopenTaskRequest:
+    title: ReopenTaskRequest
     type: object
     required:
       - reason
@@ -735,6 +745,7 @@ $defs:
         description: Why the cancelled task is being reopened
 
   ReturnToWorkerRequest:
+    title: ReturnToWorkerRequest
     type: object
     required:
       - reason
@@ -744,6 +755,7 @@ $defs:
         description: Why the work is being returned for revision
 
   SetPriorityRequest:
+    title: SetPriorityRequest
     type: object
     required:
       - priority
@@ -758,6 +770,7 @@ $defs:
         description: Optional reason for the priority change
 
   SystemEscalateTaskRequest:
+    title: SystemEscalateTaskRequest
     type: object
     required:
       - reason
@@ -767,6 +780,7 @@ $defs:
         description: Why the task is being automatically escalated (deadline_exceeded, sla_deadline_approaching, sla_deadline_exceeded)
 
   SystemResumeTaskRequest:
+    title: SystemResumeTaskRequest
     type: object
     properties:
       causationid:

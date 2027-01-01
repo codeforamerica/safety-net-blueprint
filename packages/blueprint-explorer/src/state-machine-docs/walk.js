@@ -6,10 +6,6 @@
  * and walking is plain recursion. These helpers name the few structural
  * questions the renderers ask of that tree, so each renderer does not
  * rediscover them.
- *
- * Three copies of the authored-shape accessors used to exist — one in
- * blueprint-core, one here, one inside generate-html.js — and they drifted.
- * This is the only one.
  */
 
 /**

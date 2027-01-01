@@ -20,12 +20,12 @@ settingsSchema:
       pattern: "^[A-Z][A-Za-z0-9]*$"
       default: ApplicationWritable
       description: >
-        The schema in intake's API that each checklist's field of items
-        received goes on, such as ApplicationWritable, which the build's
-        generator (generators/checklist-fields.js) adds the field to.
+        The schema in intake's API that gets a field for each checklist,
+        listing the checklist's items received so far.
 
 validators:
   - command: [node, validators/checklists.js]
+    description: Checks that each item's id is unique within its checklist.
 
 # What intake adds to the build from the set's checklists, also commands in
 # any language, each run in the phase it names: after the build loads, a
@@ -35,5 +35,7 @@ validators:
 generators:
   - command: [node, generators/checklist-fields.js]
     phase: build:load
+    description: Adds a field to applications for each checklist, listing the checklist's items received so far.
   - command: [node, generators/checklist-page.js]
     phase: build:validate
+    description: Writes a printable page of each checklist, for someone to tick off its items.

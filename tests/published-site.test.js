@@ -71,7 +71,8 @@ describe('the published explorer', () => {
     const declared = readdirSync(domainsDir, { withFileTypes: true })
       .filter(d => d.isDirectory())
       .map(d => d.name.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase()));
-    const overview = readFileSync(join(site, 'context-map', 'domains.html'), 'utf8');
+    // The home page is the context map.
+    const overview = readFileSync(join(site, 'index.html'), 'utf8');
 
     const missing = declared.filter(label =>
       !label.split(' ').every(word => overview.includes(word)));

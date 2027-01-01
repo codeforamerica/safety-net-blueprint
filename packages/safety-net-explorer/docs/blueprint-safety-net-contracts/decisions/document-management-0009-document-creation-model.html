@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--ink:#1a1a1a;--muted:#555;--faint:#888;--line:#e2e2e2;--bg:#fafafa;--card:#fff;--soft:#f1f4f8;--current:#eef4fb;--accent:#2b6cb0;--ok:#2f7a3f;--bad:#b02b2b;--warm:#8a6d3b;--text:.88rem;--text-sm:.8rem;--text-xs:.7rem;--code:.82rem;--code-sm:.75rem;--text-lg:1.05rem;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Safety Net Blueprint — Document creation model</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; width: 100%; max-width: 86rem; margin: 0 auto; padding: 0 1.2rem; }
+    #sidebar {
+      width: 17rem;
+      min-width: 17rem;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      color: var(--ink);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.8rem 0.8rem 1rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 1.4rem 0 5rem 2rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    
+    /* Nav links: muted until hovered; the one for where you are, in the link color */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: .22rem .45rem; font-size: var(--text); line-height: 1.35; border-radius: 4px;
+      color: var(--muted); text-decoration: none;
+    }
+    a.nav-link:hover { background: var(--soft); color: var(--ink); }
+    a.nav-link.nav-active { background: var(--current); color: var(--accent); font-weight: 600; }
+    /* The site's menu (site-menu.js): its items, a domain's pages under it, the page it's on, and that page's own menu under it */
+    .site-menu { padding-bottom: 0.25rem; }
+    .site-menu a.nav-link.nav-current { background: var(--current); color: var(--accent); font-weight: 600; }
+    .nav-under { margin: 0.1rem 0 0.4rem 0.6rem; }
+    .nav-under:not(:has(a)) { display: none; }
+    .nav-apart { margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.25rem; }
+    .page-crumbs a { color: var(--accent); text-decoration: none; }
+    #sidebar a.nav-link code { color: inherit; background: transparent; border: none; font-size: var(--text-sm); }
+    .nav-section-label {
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--faint); padding: 0.7rem 0.45rem 0.1rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    .nav-link.nav-group { font-weight: 700; color: var(--ink); }
+    a.nav-link.nav-group-item { padding-left: 1.1rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 4px; }
+    details.nav-fold > summary:hover { background: var(--soft); }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: var(--faint); font-size: var(--text-sm); width: 1.1rem; text-align: center; }
+    details.nav-fold[open] > summary::before { content: '▾'; }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0; }
+    details.nav-fold > summary > .nav-link:hover { background: none; }
+    /* A fold in a domain, Guides or Reference: its name level with the domain's other items, its pages under it */
+    details.nav-sub > summary { padding-left: 0.6rem; }
+    details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
+    a.nav-link.nav-sub-item { padding-left: 2.2rem; }
+    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
+    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A group inside a section: indented under it, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; }
+
+    .nav-count {
+      font-size: var(--text-xs); font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { background: var(--card); }
+    .content-item > details > summary:hover { background: var(--soft); }
+    details summary:hover { background: var(--soft); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+    .field[id]:target > details > summary, .field[id]:target:not(:has(> details)) { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: var(--text-xs); text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: .88em; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { color: var(--faint); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: var(--text); word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--soft); }
+  .prose { font-size: var(--text); line-height: 1.65; max-width: 860px; }
+  .prose h1 { font-size: 1.5rem; font-weight: 800; color: var(--ink); margin: 0 0 1rem; }
+  .prose h2 { font-size: 1.15rem; font-weight: 800; color: var(--ink); margin: 2rem 0 0.6rem; }
+  .prose h3 { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 1.5rem 0 0.5rem; }
+  .prose h4 { font-size: var(--text); font-weight: 700; color: var(--ink); margin: 1.25rem 0 0.4rem; }
+  .prose p, .prose ul, .prose ol, .prose table, .prose pre, .prose blockquote { margin: 0 0 1rem; }
+  .prose ul, .prose ol { padding-left: 1.5rem; }
+  .prose li { margin: 0.2rem 0; }
+  .prose pre { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: var(--text-xs); }
+  .prose pre code { background: none; padding: 0; }
+  .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
+  .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
+  .prose img { max-width: 100%; }
+  .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
+
+  </style>
+</head>
+<body>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:1.2rem 0.8rem 0.2rem 0;flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.35rem 0.5rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font-size:var(--text-sm);outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../../../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Case Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_case_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/case-management-cases.html">Cases</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/case-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/case-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Client Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_client_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/client-management-persons.html">Persons</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/client-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/client-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Communication</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_communication.html">Overview</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/communication-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Data Exchange</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_data_exchange.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/data-exchange-services.html">Services</a><a class="nav-link nav-sub-item" href="../../../api-reference/data-exchange-service-calls.html">Service Calls</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/data-exchange.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/data-exchange-architecture.html">Docs</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documents.html">Documents</a><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-document-versions.html">Document Versions</a><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-document-types.html">Document Types</a><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-document-links.html">Document Links</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/document-management.html">Data dictionary</a><a class="nav-link nav-group-item nav-current" href="../../../docs/blueprint-safety-net-contracts/document-management-architecture.html" aria-current="page">Docs</a><div class="nav-under"><!-- page menu --><div class="page-nav"><details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Administer</span></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/administer/package-details.html">Package details</a></details><details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Decisions</span></summary><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0001-two-level-document-model.html">Two-level document model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0002-context-pass-through-model.html">Context pass-through model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0003-document-subject-association-model.html">Document-subject association model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0004-documenttype-as-config-managed-resource.html">DocumentType as config-managed resource</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0005-legal-hold-modeling.html">Legal hold modeling</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0006-file-retrieval-model.html">File retrieval model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0007-duplicate-detection.html">Duplicate detection</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0008-virus-scanning-model.html">Virus scanning model</a><a class="nav-link nav-group-item nav-active" href="../../blueprint-safety-net-contracts/decisions/document-management-0009-document-creation-model.html">Document creation model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0010-retention-trigger-evaluation-model.html">Retention trigger evaluation model</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0011-destruction-scope-and-metadata-retention.html">Destruction scope and metadata retention</a><a class="nav-link nav-group-item" href="../../blueprint-safety-net-contracts/decisions/document-management-0012-metadata-mutability-and-update-model.html">Metadata mutability and update model</a></details></div><!-- /page menu --></div></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/eligibility-determinations.html">Determinations</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/eligibility.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/eligibility-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Identity Access</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_identity_access.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/identity-access-users.html">Users</a><a class="nav-link nav-sub-item" href="../../../api-reference/identity-access-token.html">Token</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/identity-access.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/identity-access-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-members.html">Members</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-household-info.html">Household Info</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-tax-filers.html">Tax Filers</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-health-plans.html">Health Plans</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-health-enrollments.html">Health Enrollments</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-child-support.html">Child Support</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-contacts.html">Contacts</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-organizations.html">Organizations</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-person-relationships.html">Person Relationships</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-authorized-representatives.html">Authorized Representatives</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-signatures.html">Signatures</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-sponsors.html">Sponsors</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-jobs.html">Jobs</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-income.html">Income</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-assets.html">Assets</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-asset-disposals.html">Asset Disposals</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-expenses.html">Expenses</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-disability-benefits.html">Disability Benefits</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-deductions.html">Deductions</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-verifications.html">Verifications</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-interviews.html">Interviews</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-review-progress.html">Review Progress</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/intake.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/intake-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Scheduling</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_scheduling.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/scheduling-appointments.html">Appointments</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/scheduling.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/scheduling-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Workflow</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_workflow.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/workflow-queues.html">Queues</a><a class="nav-link nav-sub-item" href="../../../api-reference/workflow-tasks.html">Tasks</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/workflow.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/workflow-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-search.html">Search</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../../../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/patterns/README.html">Patterns</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-safety-net-contracts/search-architecture.html">Blueprint Safety Net Contracts</a></details></div><!-- /site menu -->
+        
+      </div>
+    </nav>
+    <main id="content">
+      <div class="page-head"><!-- crumbs --><!-- /crumbs --><!-- context header --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../../index.html">Safety Net Blueprint</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../context-map/domain_document_management.html">Document Management</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../docs/blueprint-safety-net-contracts/document-management-architecture.html">Docs</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Document creation model</span></div><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">Document Management decision</span><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Document creation model</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Document and first version are created atomically; upload is the creation event.</p></header></div>
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="prose"><h2 id="context-and-problem-statement">Context and Problem Statement</h2>
+<p>Whether uploading a file and creating the document record happen in one step or two, which determines whether a document can exist without any content and how many calls it takes to create a usable document.</p>
+<h2 id="decision-drivers">Decision Drivers</h2>
+<ul>
+<li>Box, SharePoint, Salesforce ContentDocument/ContentVersion, and Laserfiche all require file content at creation — a document object cannot exist without its first version. Modern ECM platforms converge on atomic creation.</li>
+<li>The legacy enterprise ECM model (Documentum SysObject, IBM FileNet document class) allows creating a stub document without content — useful for pre-registering documents before content arrives in batch ingest pipelines. No equivalent use case exists in safety net programs, where documents are always submitted with their content.</li>
+<li>Atomic creation means <code>active</code> is always a state with at least one version; no pre-active state is needed and the lifecycle is simpler.</li>
+</ul>
+<h2 id="considered-options">Considered Options</h2>
+<ul>
+<li><strong>(A)</strong> Separate operations — <code>POST /documents</code> creates a document record without content; a second call uploads the first version; an intermediate pre-active state is required</li>
+<li><strong>(B)</strong> ✓ Atomic creation — <code>POST /documents</code> accepts both file bytes and document metadata; creates <code>Document</code> and first <code>DocumentVersion</code> in one operation; document is <code>active</code> immediately</li>
+</ul>
+<h2 id="decision-outcome">Decision Outcome</h2>
+<p>Chosen option: B.</p>
+<h2 id="more-information">More Information</h2>
+<p>From <a href="../document-management-architecture.html">document-management-architecture</a>.</p>
+</div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar .page-nav a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .page-nav .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .page-nav .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar .page-nav details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .page-nav .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        // Any link to a place on this page, however its href is written.
+        const link = event.target.closest?.('a[href]');
+        if (content && link?.hash && link.origin === location.origin && link.pathname === location.pathname) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<!-- the site's environments -->
+<script src="../../../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+<!-- the mock: control panel -->
+<script>
+(() => {
+  let reloaded = false;
+  try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
+  const scope = new URL('../../../mock/', location.href).href;
+  try {
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
+      // A switch, not a reload: the records go on (try-it/records.js reads this).
+      document.documentElement.dataset.environmentSwitched = '';
+      return;
+    }
+  } catch { /* not switching */ }
+  if (!reloaded) return;
+  // Each environment's keys have its name after the scope (scope#name).
+  const ours = (key, kind) => key === `${kind}:${scope}` || key.startsWith(`${kind}:${scope}#`);
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (['blueprint-mock-records', 'blueprint-mock-stubs', 'blueprint-mock-server', 'blueprint-mock-sign-in', 'blueprint-mock-activity'].some((kind) => ours(key, kind))
+        || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
+    }
+  } catch { /* nothing saved */ }
+})();
+</script>
+</body>
+</html>

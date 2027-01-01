@@ -5,10 +5,11 @@
  * API of their domain, with its other operations, so routing names them by
  * their operations.
  *
- * On an API reference page in the mock, every adapter answers with its
- * contract's example response, so each operation is one request and one
- * response: a session's start returns with the session connecting, and
- * nothing connects it. In another environment, the site's routing answers it.
+ * On an API reference page in the site's first environment, every adapter
+ * answers with its contract's example response, so each operation is one
+ * request and one response: a session's start returns with the session
+ * connecting, and nothing connects it. In another environment, the site's
+ * routing answers it.
  */
 
 import { followedInto } from './references.js';
@@ -32,6 +33,8 @@ export function answeredFromExamples(routing, docs) {
   for (const doc of adapterDocs(docs)) {
     const handler = exampleHandlers(doc, docs);
     const ids = Object.keys(handler);
+    // An adapter with no operations, only schemas, has nothing to answer.
+    if (!ids.length) continue;
     const ofAdapter = (entry) => entry.operation !== undefined && [entry.operation].flat().some((id) => ids.includes(id));
     result = [...result.filter((entry) => !ofAdapter(entry)), { operation: ids, handler }];
   }

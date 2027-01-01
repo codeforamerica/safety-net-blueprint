@@ -21,7 +21,7 @@ export async function read() {
  */
 export function setFolder(docs) {
   const set = docs.find((doc) => doc.type === 'package' && doc.relativePath === 'blueprint.yaml');
-  if (!set) throw new Error("The explorer found no blueprint.yaml for the set, which the files its settings name are relative to.");
+  if (!set) throw new Error("The Explorer found no blueprint.yaml for the set, which the files its settings name are relative to.");
   return dirname(set.path);
 }
 

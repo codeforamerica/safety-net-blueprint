@@ -4,17 +4,17 @@
 # ── User ────────────────────────────────────────────────────────────────────────
 
 user.organizationId: { type: uuid, relationship: External }
-user.personId: { type: uuid, relationship: Person }
-user.caseWorkerId: { type: uuid, relationship: External }
-user.userId: { type: uuid }
-user.id: { type: uuid }
-user.idpSubject: { type: string }
-user.email: { type: email }
+user.personId: { type: uuid, relationship: Person, description: Link to Person record (for applicants). }
+user.caseWorkerId: { type: uuid, relationship: External, description: Link to CaseWorker record (for staff). }
+user.userId: { type: uuid, description: 'Alias for id, used in JWT claims context (BackendAuthContext.userId). Same value as id.' }
+user.id: { type: uuid, description: Unique identifier for the user. }
+user.idpSubject: { type: string, description: 'Subject identifier from the Identity Provider. Immutable after creation. Format varies by IdP (e.g., "auth0|507f1f77bcf86cd799439011").' }
+user.email: { type: email, description: User's email address (from IdP or manually set). }
 user.name: { type: string }
-user.roles: { type: object }
-user.roles.name: { type: enum, values: [applicant, case_worker, supervisor, county_admin, state_admin, partner_readonly, system] }
-user.roles.permissions[]: { type: string }
-user.status: { type: enum, values: [active, inactive, pending, suspended] }
-user.counties[]: { type: string }
-user.preferences: { type: object }
-user.ui: { type: object }
+user.roles: { type: Role, description: Role and permissions for authorization. }
+user.roles.name: { type: enum, values: [applicant, case_worker, supervisor, county_admin, state_admin, partner_readonly, system], description: 'Safety Net authorization roles. Extends the blueprint-core base RoleType enum with roles specific to safety net benefits programs. - applicant: Self-service access to own applications (scoped by personId) - case_worker: Process applications for assigned county - supervisor: Oversee case workers, approve determinations (may span counties) - county_admin: Administer county staff and configuration - state_admin: Statewide oversight and administration (all counties) - partner_readonly: External partner with limited read access - system: Automated service account for background and inter-service operations' }
+user.roles.permissions[]: { type: string, description: 'Permission strings in the format {resource}:{action}. Examples: applications:read, persons:update, users:create' }
+user.status: { type: enum, values: [active, inactive, pending, suspended], description: User account status. }
+user.counties[]: { type: string, description: County FIPS codes assigned to the user. }
+user.preferences: { type: object, description: 'User preferences for the application. Structure is flexible — states define their own fields via overlays. Example fields: timezone, dateFormat, itemsPerPage, language, theme, etc.' }
+user.ui: { type: object, description: 'Computed UI permissions and display data for frontend feature toggling. Backend computes these from role and permissions to provide a UI-friendly interface for showing/hiding features. Structure is flexible — states define their own fields via overlays. Example fields: name, availableModules, canApproveApplications, etc.' }

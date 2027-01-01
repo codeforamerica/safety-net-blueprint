@@ -14,6 +14,8 @@ export type ApplicationWritable = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -35,6 +37,8 @@ export type ApplicationWritable = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -72,6 +76,8 @@ export type ApplicationWritable = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -80,7 +86,7 @@ export type ApplicationWritable = {
      */
     countyCode?: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -103,6 +109,8 @@ export type Application = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -124,6 +132,8 @@ export type Application = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -161,6 +171,8 @@ export type Application = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -169,7 +181,7 @@ export type Application = {
      */
     countyCode?: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -187,6 +199,8 @@ export type Application = {
      */
     proofOfIncomeDocumentId?: string;
     /**
+     * Household
+     *
      * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
      *
      */
@@ -338,6 +352,8 @@ export type Application = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -389,6 +405,8 @@ export type Application = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -528,7 +546,7 @@ export type Application = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -585,6 +603,8 @@ export type ApplicationCreate = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -606,6 +626,8 @@ export type ApplicationCreate = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -643,6 +665,8 @@ export type ApplicationCreate = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -651,7 +675,7 @@ export type ApplicationCreate = {
      */
     countyCode?: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -661,7 +685,7 @@ export type ApplicationCreate = {
     };
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -676,6 +700,8 @@ export type ApplicationUpdate = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -697,6 +723,8 @@ export type ApplicationUpdate = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -734,6 +762,8 @@ export type ApplicationUpdate = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -742,7 +772,7 @@ export type ApplicationUpdate = {
      */
     countyCode?: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -812,7 +842,7 @@ export type IncomeVerification = {
     readonly createdAt: string;
     readonly updatedAt: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -850,7 +880,7 @@ export type IncomeVerificationCreate = {
     frequency?: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -890,7 +920,7 @@ export type IncomeVerificationList = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -925,7 +955,7 @@ export type ApplicationIncomeWritable = {
      */
     amountVaries?: boolean;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -955,7 +985,7 @@ export type ApplicationIncome = {
      */
     amountVaries?: boolean;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -969,7 +999,7 @@ export type ApplicationIncome = {
     readonly createdAt: string;
     readonly updatedAt: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -999,7 +1029,7 @@ export type ApplicationIncomeCreate = {
      */
     amountVaries?: boolean;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -1009,7 +1039,7 @@ export type ApplicationIncomeCreate = {
     };
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -1034,7 +1064,7 @@ export type ApplicationIncomeUpdate = {
      */
     amountVaries?: boolean;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -1065,7 +1095,7 @@ export type ApplicationIncomeList = {
          */
         amountVaries?: boolean;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1079,7 +1109,7 @@ export type ApplicationIncomeList = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1122,7 +1152,7 @@ export type Interview = {
     readonly createdAt: string;
     readonly updatedAt: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -1139,7 +1169,7 @@ export type InterviewCreate = {
     scheduledFor?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -1166,7 +1196,7 @@ export type InterviewList = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1195,6 +1225,8 @@ export type ApplicationList = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -1216,6 +1248,8 @@ export type ApplicationList = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -1253,6 +1287,8 @@ export type ApplicationList = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -1261,7 +1297,7 @@ export type ApplicationList = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1279,6 +1315,8 @@ export type ApplicationList = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -1430,6 +1468,8 @@ export type ApplicationList = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -1481,6 +1521,8 @@ export type ApplicationList = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -1620,7 +1662,7 @@ export type ApplicationList = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -1702,6 +1744,8 @@ export type ApplicationMemberWritable = {
      */
     relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -1753,6 +1797,8 @@ export type ApplicationMemberWritable = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -1828,6 +1874,8 @@ export type ApplicationMember = {
      */
     relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -1879,6 +1927,8 @@ export type ApplicationMember = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -1989,6 +2039,8 @@ export type ApplicationMemberCreate = {
      */
     relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -2040,6 +2092,8 @@ export type ApplicationMemberCreate = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -2094,7 +2148,7 @@ export type ApplicationMemberCreate = {
     };
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
@@ -2119,6 +2173,8 @@ export type ApplicationMemberUpdate = {
      */
     relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -2170,6 +2226,8 @@ export type ApplicationMemberUpdate = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -2248,6 +2306,8 @@ export type ApplicationMemberList = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -2299,6 +2359,8 @@ export type ApplicationMemberList = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -2434,6 +2496,8 @@ export type ElectronicVerification = {
 export type MailNotification = {
     channel: 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address: {
@@ -2479,6 +2543,9 @@ export type SmsNotification = {
     phone: string;
 };
 
+/**
+ * CloseRequest
+ */
 export type CloseRequest = {
     /**
      * Whether the application was approved or denied at close.
@@ -2596,6 +2663,8 @@ export type ApplicationDetailsResponse = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -2617,6 +2686,8 @@ export type ApplicationDetailsResponse = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -2654,6 +2725,8 @@ export type ApplicationDetailsResponse = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -2662,7 +2735,7 @@ export type ApplicationDetailsResponse = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -2680,6 +2753,8 @@ export type ApplicationDetailsResponse = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -2831,6 +2906,8 @@ export type ApplicationDetailsResponse = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -2882,6 +2959,8 @@ export type ApplicationDetailsResponse = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -3021,7 +3100,7 @@ export type ApplicationDetailsResponse = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3089,6 +3168,8 @@ export type ApplicationDetailsResponse = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -3140,6 +3221,8 @@ export type ApplicationDetailsResponse = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -3256,7 +3339,7 @@ export type ApplicationDetailsResponse = {
              */
             amountVaries?: boolean;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3270,7 +3353,7 @@ export type ApplicationDetailsResponse = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3287,6 +3370,8 @@ export type ApplicationDetailsResponse = {
  */
 export type InterviewFlagsRequest = {
     /**
+     * Household
+     *
      * A household's circumstances at one point in time.
      */
     current?: {
@@ -3363,6 +3448,8 @@ export type InterviewFlagsRequest = {
         }>;
     };
     /**
+     * Household
+     *
      * A household's circumstances at one point in time.
      */
     previous?: {
@@ -4162,6 +4249,8 @@ export type ApplicationWritableWritable = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -4183,6 +4272,8 @@ export type ApplicationWritableWritable = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -4220,6 +4311,8 @@ export type ApplicationWritableWritable = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4242,6 +4335,8 @@ export type ApplicationWritable2 = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -4263,6 +4358,8 @@ export type ApplicationWritable2 = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -4300,6 +4397,8 @@ export type ApplicationWritable2 = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4333,6 +4432,8 @@ export type ApplicationWritable2 = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -4384,6 +4485,8 @@ export type ApplicationWritable2 = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -4484,6 +4587,8 @@ export type ApplicationCreateWritable = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -4505,6 +4610,8 @@ export type ApplicationCreateWritable = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -4542,6 +4649,8 @@ export type ApplicationCreateWritable = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4551,7 +4660,7 @@ export type ApplicationCreateWritable = {
     countyCode?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -4566,6 +4675,8 @@ export type ApplicationUpdateWritable = {
      */
     channel?: 'online' | 'phone' | 'in_person' | 'mail';
     /**
+     * Address
+     *
      * Mailing or residential address.
      */
     address?: {
@@ -4587,6 +4698,8 @@ export type ApplicationUpdateWritable = {
         zip: string;
     };
     /**
+     * ContactInfo
+     *
      * Contact details for the primary applicant.
      */
     contactInfo?: {
@@ -4624,6 +4737,8 @@ export type ApplicationUpdateWritable = {
         [key: string]: string;
     };
     /**
+     * Received
+     *
      * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
      */
     applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4758,7 +4873,7 @@ export type ApplicationIncomeCreateWritable = {
     amountVaries?: boolean;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -4849,6 +4964,8 @@ export type ApplicationListWritable = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -4870,6 +4987,8 @@ export type ApplicationListWritable = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -4907,6 +5026,8 @@ export type ApplicationListWritable = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -4940,6 +5061,8 @@ export type ApplicationListWritable = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -4991,6 +5114,8 @@ export type ApplicationListWritable = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -5119,6 +5244,8 @@ export type ApplicationMemberWritable2 = {
      */
     relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
     /**
+     * IncomeSource
+     *
      * Income reported by a household member. Type discriminator determines the variant.
      */
     incomeSource?: {
@@ -5170,6 +5297,8 @@ export type ApplicationMemberWritable2 = {
     } | {
         channel: 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address: {
@@ -5260,6 +5389,8 @@ export type ApplicationMemberListWritable = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -5311,6 +5442,8 @@ export type ApplicationMemberListWritable = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -5439,6 +5572,8 @@ export type ApplicationDetailsResponseWritable = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -5460,6 +5595,8 @@ export type ApplicationDetailsResponseWritable = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -5497,6 +5634,8 @@ export type ApplicationDetailsResponseWritable = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -5530,6 +5669,8 @@ export type ApplicationDetailsResponseWritable = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -5581,6 +5722,8 @@ export type ApplicationDetailsResponseWritable = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -5692,6 +5835,8 @@ export type ApplicationDetailsResponseWritable = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -5743,6 +5888,8 @@ export type ApplicationDetailsResponseWritable = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -5853,81 +6000,35 @@ export type ListApplicationsData = {
     path?: never;
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -5940,44 +6041,16 @@ export type ListApplicationsData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -5995,15 +6068,15 @@ export type ListApplicationsData = {
 
 export type ListApplicationsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6012,17 +6085,19 @@ export type ListApplicationsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6031,6 +6106,8 @@ export type ListApplicationsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -6054,6 +6131,8 @@ export type ListApplicationsResponses = {
              */
             channel?: 'online' | 'phone' | 'in_person' | 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address?: {
@@ -6075,6 +6154,8 @@ export type ListApplicationsResponses = {
                 zip: string;
             };
             /**
+             * ContactInfo
+             *
              * Contact details for the primary applicant.
              */
             contactInfo?: {
@@ -6112,6 +6193,8 @@ export type ListApplicationsResponses = {
                 [key: string]: string;
             };
             /**
+             * Received
+             *
              * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
              */
             applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -6120,7 +6203,7 @@ export type ListApplicationsResponses = {
              */
             countyCode?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -6138,6 +6221,8 @@ export type ListApplicationsResponses = {
              */
             proofOfIncomeDocumentId?: string;
             /**
+             * Household
+             *
              * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
              *
              */
@@ -6289,6 +6374,8 @@ export type ListApplicationsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -6340,6 +6427,8 @@ export type ListApplicationsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -6479,7 +6568,7 @@ export type ListApplicationsResponses = {
                 readonly createdAt: string;
                 readonly updatedAt: string;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -6557,6 +6646,8 @@ export type CreateApplicationData = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -6578,6 +6669,8 @@ export type CreateApplicationData = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -6615,6 +6708,8 @@ export type CreateApplicationData = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -6623,7 +6718,7 @@ export type CreateApplicationData = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -6633,7 +6728,7 @@ export type CreateApplicationData = {
         };
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -6646,15 +6741,15 @@ export type CreateApplicationData = {
 
 export type CreateApplicationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6663,17 +6758,19 @@ export type CreateApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6682,17 +6779,19 @@ export type CreateApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6701,17 +6800,19 @@ export type CreateApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -6720,6 +6821,8 @@ export type CreateApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -6739,6 +6842,8 @@ export type CreateApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -6760,6 +6865,8 @@ export type CreateApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -6797,6 +6904,8 @@ export type CreateApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -6805,7 +6914,7 @@ export type CreateApplicationResponses = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -6823,6 +6932,8 @@ export type CreateApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -6974,6 +7085,8 @@ export type CreateApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -7025,6 +7138,8 @@ export type CreateApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -7164,7 +7279,7 @@ export type CreateApplicationResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -7232,11 +7347,11 @@ export type DeleteApplicationErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7245,17 +7360,19 @@ export type DeleteApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7264,17 +7381,19 @@ export type DeleteApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7283,6 +7402,8 @@ export type DeleteApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -7315,11 +7436,11 @@ export type GetApplicationErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7328,17 +7449,19 @@ export type GetApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7347,6 +7470,8 @@ export type GetApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -7366,6 +7491,8 @@ export type GetApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -7387,6 +7514,8 @@ export type GetApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -7424,6 +7553,8 @@ export type GetApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -7432,7 +7563,7 @@ export type GetApplicationResponses = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -7450,6 +7581,8 @@ export type GetApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -7601,6 +7734,8 @@ export type GetApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -7652,6 +7787,8 @@ export type GetApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -7791,7 +7928,7 @@ export type GetApplicationResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -7852,6 +7989,8 @@ export type UpdateApplicationData = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -7873,6 +8012,8 @@ export type UpdateApplicationData = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -7910,6 +8051,8 @@ export type UpdateApplicationData = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -7918,7 +8061,7 @@ export type UpdateApplicationData = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -7941,15 +8084,15 @@ export type UpdateApplicationData = {
 
 export type UpdateApplicationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7958,17 +8101,19 @@ export type UpdateApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7977,17 +8122,19 @@ export type UpdateApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -7996,17 +8143,19 @@ export type UpdateApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8015,6 +8164,8 @@ export type UpdateApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -8034,6 +8185,8 @@ export type UpdateApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -8055,6 +8208,8 @@ export type UpdateApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -8092,6 +8247,8 @@ export type UpdateApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -8100,7 +8257,7 @@ export type UpdateApplicationResponses = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -8118,6 +8275,8 @@ export type UpdateApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -8269,6 +8428,8 @@ export type UpdateApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -8320,6 +8481,8 @@ export type UpdateApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -8459,7 +8622,7 @@ export type UpdateApplicationResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -8519,81 +8682,35 @@ export type ListIncomeVerificationsData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -8615,11 +8732,11 @@ export type ListIncomeVerificationsErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8628,17 +8745,19 @@ export type ListIncomeVerificationsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8647,6 +8766,8 @@ export type ListIncomeVerificationsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -8689,7 +8810,7 @@ export type ListIncomeVerificationsResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -8736,7 +8857,7 @@ export type CreateIncomeVerificationData = {
         frequency?: 'weekly' | 'biweekly' | 'semimonthly' | 'monthly';
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -8754,15 +8875,15 @@ export type CreateIncomeVerificationData = {
 
 export type CreateIncomeVerificationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8771,17 +8892,19 @@ export type CreateIncomeVerificationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8790,17 +8913,19 @@ export type CreateIncomeVerificationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8809,17 +8934,19 @@ export type CreateIncomeVerificationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8828,17 +8955,19 @@ export type CreateIncomeVerificationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8847,6 +8976,8 @@ export type CreateIncomeVerificationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -8888,7 +9019,7 @@ export type CreateIncomeVerificationResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -8920,11 +9051,11 @@ export type GetIncomeVerificationErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8933,17 +9064,19 @@ export type GetIncomeVerificationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -8952,6 +9085,8 @@ export type GetIncomeVerificationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -8993,7 +9128,7 @@ export type GetIncomeVerificationResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -9016,81 +9151,35 @@ export type ListApplicationIncomesData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -9112,11 +9201,11 @@ export type ListApplicationIncomesErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9125,17 +9214,19 @@ export type ListApplicationIncomesErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9144,6 +9235,8 @@ export type ListApplicationIncomesErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -9174,7 +9267,7 @@ export type ListApplicationIncomesResponses = {
              */
             amountVaries?: boolean;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -9188,7 +9281,7 @@ export type ListApplicationIncomesResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -9227,7 +9320,7 @@ export type CreateApplicationIncomeData = {
          */
         amountVaries?: boolean;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -9237,7 +9330,7 @@ export type CreateApplicationIncomeData = {
         };
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -9255,15 +9348,15 @@ export type CreateApplicationIncomeData = {
 
 export type CreateApplicationIncomeErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9272,17 +9365,19 @@ export type CreateApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9291,17 +9386,19 @@ export type CreateApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9310,17 +9407,19 @@ export type CreateApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9329,17 +9428,19 @@ export type CreateApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9348,6 +9449,8 @@ export type CreateApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -9377,7 +9480,7 @@ export type CreateApplicationIncomeResponses = {
          */
         amountVaries?: boolean;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -9391,7 +9494,7 @@ export type CreateApplicationIncomeResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -9423,11 +9526,11 @@ export type GetApplicationIncomeErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9436,17 +9539,19 @@ export type GetApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9455,6 +9560,8 @@ export type GetApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -9484,7 +9591,7 @@ export type GetApplicationIncomeResponses = {
          */
         amountVaries?: boolean;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -9498,7 +9605,7 @@ export type GetApplicationIncomeResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -9532,7 +9639,7 @@ export type UpdateApplicationIncomeData = {
          */
         amountVaries?: boolean;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -9556,15 +9663,15 @@ export type UpdateApplicationIncomeData = {
 
 export type UpdateApplicationIncomeErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9573,17 +9680,19 @@ export type UpdateApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9592,17 +9701,19 @@ export type UpdateApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9611,17 +9722,19 @@ export type UpdateApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9630,6 +9743,8 @@ export type UpdateApplicationIncomeErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -9659,7 +9774,7 @@ export type UpdateApplicationIncomeResponses = {
          */
         amountVaries?: boolean;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -9673,7 +9788,7 @@ export type UpdateApplicationIncomeResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -9696,81 +9811,35 @@ export type ListApplicationInterviewsData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -9792,11 +9861,11 @@ export type ListApplicationInterviewsErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9805,17 +9874,19 @@ export type ListApplicationInterviewsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9824,6 +9895,8 @@ export type ListApplicationInterviewsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -9855,7 +9928,7 @@ export type ListApplicationInterviewsResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -9881,7 +9954,7 @@ export type CreateApplicationInterviewData = {
         scheduledFor?: string;
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     };
@@ -9897,15 +9970,15 @@ export type CreateApplicationInterviewData = {
 
 export type CreateApplicationInterviewErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9914,17 +9987,19 @@ export type CreateApplicationInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9933,17 +10008,19 @@ export type CreateApplicationInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9952,17 +10029,19 @@ export type CreateApplicationInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9971,17 +10050,19 @@ export type CreateApplicationInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -9990,6 +10071,8 @@ export type CreateApplicationInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -10017,7 +10100,7 @@ export type CreateApplicationInterviewResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -10049,11 +10132,11 @@ export type GetApplicationInterviewErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10062,17 +10145,19 @@ export type GetApplicationInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10081,6 +10166,8 @@ export type GetApplicationInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -10108,7 +10195,7 @@ export type GetApplicationInterviewResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -10131,81 +10218,35 @@ export type ListApplicationMembersData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -10218,44 +10259,16 @@ export type ListApplicationMembersData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -10269,11 +10282,11 @@ export type ListApplicationMembersErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10282,17 +10295,19 @@ export type ListApplicationMembersErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10301,6 +10316,8 @@ export type ListApplicationMembersErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -10332,6 +10349,8 @@ export type ListApplicationMembersResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -10383,6 +10402,8 @@ export type ListApplicationMembersResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -10514,6 +10535,8 @@ export type CreateApplicationMemberData = {
          */
         relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -10565,6 +10588,8 @@ export type CreateApplicationMemberData = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -10619,7 +10644,7 @@ export type CreateApplicationMemberData = {
         };
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -10637,15 +10662,15 @@ export type CreateApplicationMemberData = {
 
 export type CreateApplicationMemberErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10654,17 +10679,19 @@ export type CreateApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10673,17 +10700,19 @@ export type CreateApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10692,17 +10721,19 @@ export type CreateApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10711,17 +10742,19 @@ export type CreateApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10730,6 +10763,8 @@ export type CreateApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -10757,6 +10792,8 @@ export type CreateApplicationMemberResponses = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -10808,6 +10845,8 @@ export type CreateApplicationMemberResponses = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -10925,11 +10964,11 @@ export type DeleteApplicationMemberErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10938,17 +10977,19 @@ export type DeleteApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10957,17 +10998,19 @@ export type DeleteApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -10976,6 +11019,8 @@ export type DeleteApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -11012,11 +11057,11 @@ export type GetApplicationMemberErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11025,17 +11070,19 @@ export type GetApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11044,6 +11091,8 @@ export type GetApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -11071,6 +11120,8 @@ export type GetApplicationMemberResponses = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -11122,6 +11173,8 @@ export type GetApplicationMemberResponses = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -11236,6 +11289,8 @@ export type UpdateApplicationMemberData = {
          */
         relationship?: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -11287,6 +11342,8 @@ export type UpdateApplicationMemberData = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -11358,15 +11415,15 @@ export type UpdateApplicationMemberData = {
 
 export type UpdateApplicationMemberErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11375,17 +11432,19 @@ export type UpdateApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11394,17 +11453,19 @@ export type UpdateApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11413,17 +11474,19 @@ export type UpdateApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11432,6 +11495,8 @@ export type UpdateApplicationMemberErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -11459,6 +11524,8 @@ export type UpdateApplicationMemberResponses = {
          */
         relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
         /**
+         * IncomeSource
+         *
          * Income reported by a household member. Type discriminator determines the variant.
          */
         incomeSource?: {
@@ -11510,6 +11577,8 @@ export type UpdateApplicationMemberResponses = {
         } | {
             channel: 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address: {
@@ -11619,15 +11688,15 @@ export type SubmitApplicationData = {
 
 export type SubmitApplicationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11636,17 +11705,19 @@ export type SubmitApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11655,17 +11726,19 @@ export type SubmitApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11674,17 +11747,19 @@ export type SubmitApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11693,17 +11768,19 @@ export type SubmitApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -11712,6 +11789,8 @@ export type SubmitApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -11731,6 +11810,8 @@ export type SubmitApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -11752,6 +11833,8 @@ export type SubmitApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -11789,6 +11872,8 @@ export type SubmitApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -11797,7 +11882,7 @@ export type SubmitApplicationResponses = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -11815,6 +11900,8 @@ export type SubmitApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -11966,6 +12053,8 @@ export type SubmitApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -12017,6 +12106,8 @@ export type SubmitApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -12156,7 +12247,7 @@ export type SubmitApplicationResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -12220,15 +12311,15 @@ export type OpenApplicationData = {
 
 export type OpenApplicationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12237,17 +12328,19 @@ export type OpenApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12256,17 +12349,19 @@ export type OpenApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12275,17 +12370,19 @@ export type OpenApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12294,17 +12391,19 @@ export type OpenApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12313,6 +12412,8 @@ export type OpenApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -12332,6 +12433,8 @@ export type OpenApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -12353,6 +12456,8 @@ export type OpenApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -12390,6 +12495,8 @@ export type OpenApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -12398,7 +12505,7 @@ export type OpenApplicationResponses = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -12416,6 +12523,8 @@ export type OpenApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -12567,6 +12676,8 @@ export type OpenApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -12618,6 +12729,8 @@ export type OpenApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -12757,7 +12870,7 @@ export type OpenApplicationResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -12808,6 +12921,9 @@ export type OpenApplicationResponses = {
 export type OpenApplicationResponse = OpenApplicationResponses[keyof OpenApplicationResponses];
 
 export type CloseApplicationData = {
+    /**
+     * CloseRequest
+     */
     body: {
         /**
          * Whether the application was approved or denied at close.
@@ -12830,15 +12946,15 @@ export type CloseApplicationData = {
 
 export type CloseApplicationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12847,17 +12963,19 @@ export type CloseApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12866,17 +12984,19 @@ export type CloseApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12885,17 +13005,19 @@ export type CloseApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12904,17 +13026,19 @@ export type CloseApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12923,17 +13047,19 @@ export type CloseApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -12942,6 +13068,8 @@ export type CloseApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -12961,6 +13089,8 @@ export type CloseApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -12982,6 +13112,8 @@ export type CloseApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -13019,6 +13151,8 @@ export type CloseApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -13027,7 +13161,7 @@ export type CloseApplicationResponses = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -13045,6 +13179,8 @@ export type CloseApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -13196,6 +13332,8 @@ export type CloseApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -13247,6 +13385,8 @@ export type CloseApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -13386,7 +13526,7 @@ export type CloseApplicationResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -13450,15 +13590,15 @@ export type WithdrawApplicationData = {
 
 export type WithdrawApplicationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -13467,17 +13607,19 @@ export type WithdrawApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -13486,17 +13628,19 @@ export type WithdrawApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -13505,17 +13649,19 @@ export type WithdrawApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -13524,17 +13670,19 @@ export type WithdrawApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -13543,6 +13691,8 @@ export type WithdrawApplicationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -13562,6 +13712,8 @@ export type WithdrawApplicationResponses = {
          */
         channel?: 'online' | 'phone' | 'in_person' | 'mail';
         /**
+         * Address
+         *
          * Mailing or residential address.
          */
         address?: {
@@ -13583,6 +13735,8 @@ export type WithdrawApplicationResponses = {
             zip: string;
         };
         /**
+         * ContactInfo
+         *
          * Contact details for the primary applicant.
          */
         contactInfo?: {
@@ -13620,6 +13774,8 @@ export type WithdrawApplicationResponses = {
             [key: string]: string;
         };
         /**
+         * Received
+         *
          * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
          */
         applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -13628,7 +13784,7 @@ export type WithdrawApplicationResponses = {
          */
         countyCode?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -13646,6 +13802,8 @@ export type WithdrawApplicationResponses = {
          */
         proofOfIncomeDocumentId?: string;
         /**
+         * Household
+         *
          * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
          *
          */
@@ -13797,6 +13955,8 @@ export type WithdrawApplicationResponses = {
              */
             relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
             /**
+             * IncomeSource
+             *
              * Income reported by a household member. Type discriminator determines the variant.
              */
             incomeSource?: {
@@ -13848,6 +14008,8 @@ export type WithdrawApplicationResponses = {
             } | {
                 channel: 'mail';
                 /**
+                 * Address
+                 *
                  * Mailing or residential address.
                  */
                 address: {
@@ -13987,7 +14149,7 @@ export type WithdrawApplicationResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -14052,15 +14214,15 @@ export type StartInterviewData = {
 
 export type StartInterviewErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14069,17 +14231,19 @@ export type StartInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14088,17 +14252,19 @@ export type StartInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14107,17 +14273,19 @@ export type StartInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14126,17 +14294,19 @@ export type StartInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14145,6 +14315,8 @@ export type StartInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -14172,7 +14344,7 @@ export type StartInterviewResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -14200,15 +14372,15 @@ export type ProcessSuggestionsInterviewData = {
 
 export type ProcessSuggestionsInterviewErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14217,17 +14389,19 @@ export type ProcessSuggestionsInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14236,17 +14410,19 @@ export type ProcessSuggestionsInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14255,17 +14431,19 @@ export type ProcessSuggestionsInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14274,17 +14452,19 @@ export type ProcessSuggestionsInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14293,6 +14473,8 @@ export type ProcessSuggestionsInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -14320,7 +14502,7 @@ export type ProcessSuggestionsInterviewResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -14348,15 +14530,15 @@ export type CompleteInterviewData = {
 
 export type CompleteInterviewErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14365,17 +14547,19 @@ export type CompleteInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14384,17 +14568,19 @@ export type CompleteInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14403,17 +14589,19 @@ export type CompleteInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14422,17 +14610,19 @@ export type CompleteInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14441,6 +14631,8 @@ export type CompleteInterviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -14468,7 +14660,7 @@ export type CompleteInterviewResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -14499,11 +14691,11 @@ export type GetApplicationSummaryErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14512,17 +14704,19 @@ export type GetApplicationSummaryErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14531,6 +14725,8 @@ export type GetApplicationSummaryErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -14565,11 +14761,11 @@ export type GetInterviewFlagsInputsErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14578,17 +14774,19 @@ export type GetInterviewFlagsInputsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14597,6 +14795,8 @@ export type GetInterviewFlagsInputsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -14621,7 +14821,49 @@ export type GetApplicationReviewData = {
          */
         applicationId: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
+         *
+         * The examples use sample field names.
+         *
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
+         *
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
+         *
+         */
+        q?: string;
+        /**
+         * Maximum number of items to return (1-100).
+         */
+        limit?: number;
+        /**
+         * Number of items to skip before collecting results.
+         */
+        offset?: number;
+    };
     url: '/applications/{applicationId}/review';
 };
 
@@ -14631,11 +14873,11 @@ export type GetApplicationReviewErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14644,17 +14886,19 @@ export type GetApplicationReviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14663,6 +14907,8 @@ export type GetApplicationReviewErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -14689,81 +14935,35 @@ export type GetApplicationReviewDemographicsSectionData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -14776,44 +14976,16 @@ export type GetApplicationReviewDemographicsSectionData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -14827,11 +14999,11 @@ export type GetApplicationReviewDemographicsSectionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14840,17 +15012,19 @@ export type GetApplicationReviewDemographicsSectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -14859,6 +15033,8 @@ export type GetApplicationReviewDemographicsSectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -14885,81 +15061,35 @@ export type GetApplicationReviewContactSectionData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -14972,44 +15102,16 @@ export type GetApplicationReviewContactSectionData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -15023,11 +15125,11 @@ export type GetApplicationReviewContactSectionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15036,17 +15138,19 @@ export type GetApplicationReviewContactSectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15055,6 +15159,8 @@ export type GetApplicationReviewContactSectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -15085,81 +15191,35 @@ export type ListReviewProgressBySectionData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -15172,44 +15232,16 @@ export type ListReviewProgressBySectionData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -15223,11 +15255,11 @@ export type ListReviewProgressBySectionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15236,17 +15268,19 @@ export type ListReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15255,6 +15289,8 @@ export type ListReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -15315,15 +15351,15 @@ export type UpdateReviewProgressBySectionData = {
 
 export type UpdateReviewProgressBySectionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15332,17 +15368,19 @@ export type UpdateReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15351,17 +15389,19 @@ export type UpdateReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15370,17 +15410,19 @@ export type UpdateReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15389,6 +15431,8 @@ export type UpdateReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -15440,15 +15484,15 @@ export type ReplaceReviewProgressBySectionData = {
 
 export type ReplaceReviewProgressBySectionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15457,17 +15501,19 @@ export type ReplaceReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15476,17 +15522,19 @@ export type ReplaceReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15495,17 +15543,19 @@ export type ReplaceReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15514,6 +15564,8 @@ export type ReplaceReviewProgressBySectionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -15565,11 +15617,11 @@ export type GetReviewProgressByItemErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15578,17 +15630,19 @@ export type GetReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15597,6 +15651,8 @@ export type GetReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -15652,15 +15708,15 @@ export type UpdateReviewProgressByItemData = {
 
 export type UpdateReviewProgressByItemErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15669,17 +15725,19 @@ export type UpdateReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15688,17 +15746,19 @@ export type UpdateReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15707,17 +15767,19 @@ export type UpdateReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15726,6 +15788,8 @@ export type UpdateReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -15781,15 +15845,15 @@ export type ReplaceReviewProgressByItemData = {
 
 export type ReplaceReviewProgressByItemErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15798,17 +15862,19 @@ export type ReplaceReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15817,17 +15883,19 @@ export type ReplaceReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15836,17 +15904,19 @@ export type ReplaceReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15855,6 +15925,8 @@ export type ReplaceReviewProgressByItemErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -15898,11 +15970,11 @@ export type GetApplicationDetailsErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15911,17 +15983,19 @@ export type GetApplicationDetailsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -15930,6 +16004,8 @@ export type GetApplicationDetailsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -15953,6 +16029,8 @@ export type GetApplicationDetailsResponses = {
              */
             channel?: 'online' | 'phone' | 'in_person' | 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address?: {
@@ -15974,6 +16052,8 @@ export type GetApplicationDetailsResponses = {
                 zip: string;
             };
             /**
+             * ContactInfo
+             *
              * Contact details for the primary applicant.
              */
             contactInfo?: {
@@ -16011,6 +16091,8 @@ export type GetApplicationDetailsResponses = {
                 [key: string]: string;
             };
             /**
+             * Received
+             *
              * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
              */
             applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -16019,7 +16101,7 @@ export type GetApplicationDetailsResponses = {
              */
             countyCode?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -16037,6 +16119,8 @@ export type GetApplicationDetailsResponses = {
              */
             proofOfIncomeDocumentId?: string;
             /**
+             * Household
+             *
              * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
              *
              */
@@ -16188,6 +16272,8 @@ export type GetApplicationDetailsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -16239,6 +16325,8 @@ export type GetApplicationDetailsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -16378,7 +16466,7 @@ export type GetApplicationDetailsResponses = {
                 readonly createdAt: string;
                 readonly updatedAt: string;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -16446,6 +16534,8 @@ export type GetApplicationDetailsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -16497,6 +16587,8 @@ export type GetApplicationDetailsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -16613,7 +16705,7 @@ export type GetApplicationDetailsResponses = {
                  */
                 amountVaries?: boolean;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -16627,7 +16719,7 @@ export type GetApplicationDetailsResponses = {
                 readonly createdAt: string;
                 readonly updatedAt: string;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -16644,6 +16736,8 @@ export type GetApplicationDetailsResponse = GetApplicationDetailsResponses[keyof
 
 export type UpdateApplicationDetailsData = {
     /**
+     * JsonPatchOperation
+     *
      * One change in a JSON Patch.
      */
     body: Array<unknown & {
@@ -16653,7 +16747,7 @@ export type UpdateApplicationDetailsData = {
          */
         op: 'add' | 'remove' | 'replace' | 'move' | 'copy' | 'test';
         /**
-         * Where the change applies, e.g. `/incomes/{incomeId}/amount`.
+         * Where the change applies, e.g. `/comments/{commentId}/body`.
          */
         path: string;
         /**
@@ -16667,16 +16761,12 @@ export type UpdateApplicationDetailsData = {
     }>;
     headers: {
         /**
-         * A key the client makes for one request that creates or changes records,
-         * so a retry doesn't make them twice. Send the same key with every retry of
-         * the same request: the first is carried out, and a repeat gets the same
-         * response back. The same key with a
-         * different request is refused with 422. Keys are scoped to the caller.
-         *
-         * Any value unique to the operation works; a UUID is recommended. An
-         * operation that lists this parameter requires it. Follows the IETF HTTP API
-         * working group's `Idempotency-Key` header draft, and the convention Stripe
-         * and others use.
+         * A key you choose for one request that creates or changes records, so a
+         * retry doesn't do it twice. Send the same key with every retry of the same
+         * request: the first is carried out, and each repeat gets the same response
+         * back. Reusing a key for a different request is rejected with 422. Keys
+         * are scoped to the caller. Use any value unique to the operation, such as
+         * a UUID. Required by every operation that lists it.
          *
          */
         'Idempotency-Key': string;
@@ -16693,15 +16783,15 @@ export type UpdateApplicationDetailsData = {
 
 export type UpdateApplicationDetailsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -16710,17 +16800,19 @@ export type UpdateApplicationDetailsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -16729,17 +16821,19 @@ export type UpdateApplicationDetailsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -16748,17 +16842,19 @@ export type UpdateApplicationDetailsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -16767,21 +16863,19 @@ export type UpdateApplicationDetailsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
      * The request body is not application/json-patch+json.
      */
-    415: unknown;
-    /**
-     * The request was well-formed but contained semantic errors.
-     */
-    422: {
+    415: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -16790,17 +16884,40 @@ export type UpdateApplicationDetailsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'UNSUPPORTED_MEDIA_TYPE';
+    };
+    /**
+     * The request is well-formed, but its content isn't valid.
+     */
+    422: {
+        /**
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+         */
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
+        /**
+         * What went wrong, in words, for a person to read.
+         */
+        message: string;
+        /**
+         * Additional error details.
+         */
+        details?: Array<{
+            [key: string]: unknown;
+        }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -16809,6 +16926,8 @@ export type UpdateApplicationDetailsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -16832,6 +16951,8 @@ export type UpdateApplicationDetailsResponses = {
              */
             channel?: 'online' | 'phone' | 'in_person' | 'mail';
             /**
+             * Address
+             *
              * Mailing or residential address.
              */
             address?: {
@@ -16853,6 +16974,8 @@ export type UpdateApplicationDetailsResponses = {
                 zip: string;
             };
             /**
+             * ContactInfo
+             *
              * Contact details for the primary applicant.
              */
             contactInfo?: {
@@ -16890,6 +17013,8 @@ export type UpdateApplicationDetailsResponses = {
                 [key: string]: string;
             };
             /**
+             * Received
+             *
              * The items of the Application documents checklist received so far: identity, proof of identity for the person applying; income, pay stubs from the last 30 days for everyone who works; rent, a lease or rent receipt.
              */
             applicationDocumentsReceived?: Array<'identity' | 'income' | 'rent'>;
@@ -16898,7 +17023,7 @@ export type UpdateApplicationDetailsResponses = {
              */
             countyCode?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -16916,6 +17041,8 @@ export type UpdateApplicationDetailsResponses = {
              */
             proofOfIncomeDocumentId?: string;
             /**
+             * Household
+             *
              * The household on record before this application's interview: on a new application, the household as filed; on a renewal, the household as last certified, copied when the renewal is opened so the baseline holds still through the review.
              *
              */
@@ -17067,6 +17194,8 @@ export type UpdateApplicationDetailsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -17118,6 +17247,8 @@ export type UpdateApplicationDetailsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -17257,7 +17388,7 @@ export type UpdateApplicationDetailsResponses = {
                 readonly createdAt: string;
                 readonly updatedAt: string;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -17325,6 +17456,8 @@ export type UpdateApplicationDetailsResponses = {
                  */
                 relationship: 'self' | 'spouse' | 'child' | 'parent' | 'sibling' | 'other';
                 /**
+                 * IncomeSource
+                 *
                  * Income reported by a household member. Type discriminator determines the variant.
                  */
                 incomeSource?: {
@@ -17376,6 +17509,8 @@ export type UpdateApplicationDetailsResponses = {
                 } | {
                     channel: 'mail';
                     /**
+                     * Address
+                     *
                      * Mailing or residential address.
                      */
                     address: {
@@ -17492,7 +17627,7 @@ export type UpdateApplicationDetailsResponses = {
                  */
                 amountVaries?: boolean;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -17506,7 +17641,7 @@ export type UpdateApplicationDetailsResponses = {
                 readonly createdAt: string;
                 readonly updatedAt: string;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -17527,6 +17662,8 @@ export type EvaluateInterviewFlagsData = {
      */
     body: {
         /**
+         * Household
+         *
          * A household's circumstances at one point in time.
          */
         current?: {
@@ -17603,6 +17740,8 @@ export type EvaluateInterviewFlagsData = {
             }>;
         };
         /**
+         * Household
+         *
          * A household's circumstances at one point in time.
          */
         previous?: {
@@ -17724,15 +17863,15 @@ export type EvaluateInterviewFlagsData = {
 
 export type EvaluateInterviewFlagsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -17741,17 +17880,19 @@ export type EvaluateInterviewFlagsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -17760,6 +17901,8 @@ export type EvaluateInterviewFlagsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 

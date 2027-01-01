@@ -2,8 +2,10 @@ $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://contracts.codeforamerica.org/core/defs/rules-evaluation.yaml
 $defs:
   EvaluationFact:
+    title: EvaluationFact
     oneOf:
-      - type: object
+      - title: EvaluationFactComplete
+        type: object
         required:
           - state
           - value
@@ -14,7 +16,8 @@ $defs:
               - complete
           value:
             description: The computed value.
-      - type: object
+      - title: EvaluationFactPlaceholder
+        type: object
         required:
           - state
           - value
@@ -25,7 +28,8 @@ $defs:
               - placeholder
           value:
             description: The computed value, derived using one or more schema defaults.
-      - type: object
+      - title: EvaluationFactMissing
+        type: object
         required:
           - state
           - missing
@@ -42,7 +46,8 @@ $defs:
             description: Input paths required to resolve this fact.
             items:
               type: string
-      - type: object
+      - title: EvaluationFactError
+        type: object
         required:
           - state
           - message
@@ -60,6 +65,7 @@ $defs:
     discriminator:
       propertyName: state
   EvaluationFactComplete:
+    title: EvaluationFactComplete
     type: object
     required:
       - state
@@ -72,6 +78,7 @@ $defs:
       value:
         description: The computed value.
   EvaluationFactPlaceholder:
+    title: EvaluationFactPlaceholder
     type: object
     required:
       - state
@@ -84,6 +91,7 @@ $defs:
       value:
         description: The computed value, derived using one or more schema defaults.
   EvaluationFactMissing:
+    title: EvaluationFactMissing
     type: object
     required:
       - state
@@ -102,6 +110,7 @@ $defs:
         items:
           type: string
   EvaluationFactError:
+    title: EvaluationFactError
     type: object
     required:
       - state
@@ -118,12 +127,15 @@ $defs:
         type: string
         description: The reason evaluation failed.
   EvaluationResult:
+    title: EvaluationResult
     type: object
     description: |
-      The ruleset's output facts, keyed by output name, so a result is read by name — `#/eligible/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.
+      The ruleset's output facts, keyed by output name, so a result is read by name — `#/freeShipping/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.
     additionalProperties:
+      title: EvaluationFact
       oneOf:
-        - type: object
+        - title: EvaluationFactComplete
+          type: object
           required:
             - state
             - value
@@ -134,7 +146,8 @@ $defs:
                 - complete
             value:
               description: The computed value.
-        - type: object
+        - title: EvaluationFactPlaceholder
+          type: object
           required:
             - state
             - value
@@ -145,7 +158,8 @@ $defs:
                 - placeholder
             value:
               description: The computed value, derived using one or more schema defaults.
-        - type: object
+        - title: EvaluationFactMissing
+          type: object
           required:
             - state
             - missing
@@ -162,7 +176,8 @@ $defs:
               description: Input paths required to resolve this fact.
               items:
                 type: string
-        - type: object
+        - title: EvaluationFactError
+          type: object
           required:
             - state
             - message

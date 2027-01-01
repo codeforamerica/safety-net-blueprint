@@ -16,28 +16,28 @@ test('resolveTimeToken — $now returns reference instant', () => {
   assert.strictEqual(resolveTimeToken('$now', T), '2025-06-01T12:00:00.000Z');
 });
 
-test('resolveTimeToken — $now-30d subtracts 30 days', () => {
-  assert.strictEqual(resolveTimeToken('$now-30d', T), '2025-05-02T12:00:00.000Z');
+test('resolveTimeToken — $now-P30D subtracts 30 days', () => {
+  assert.strictEqual(resolveTimeToken('$now-P30D', T), '2025-05-02T12:00:00.000Z');
 });
 
-test('resolveTimeToken — $now+7d adds 7 days', () => {
-  assert.strictEqual(resolveTimeToken('$now+7d', T), '2025-06-08T12:00:00.000Z');
+test('resolveTimeToken — $now+P7D adds 7 days', () => {
+  assert.strictEqual(resolveTimeToken('$now+P7D', T), '2025-06-08T12:00:00.000Z');
 });
 
-test('resolveTimeToken — $now+8h adds 8 hours', () => {
-  assert.strictEqual(resolveTimeToken('$now+8h', T), '2025-06-01T20:00:00.000Z');
+test('resolveTimeToken — $now+PT8H adds 8 hours', () => {
+  assert.strictEqual(resolveTimeToken('$now+PT8H', T), '2025-06-01T20:00:00.000Z');
 });
 
-test('resolveTimeToken — $now-2h subtracts 2 hours', () => {
-  assert.strictEqual(resolveTimeToken('$now-2h', T), '2025-06-01T10:00:00.000Z');
+test('resolveTimeToken — $now-PT2H subtracts 2 hours', () => {
+  assert.strictEqual(resolveTimeToken('$now-PT2H', T), '2025-06-01T10:00:00.000Z');
 });
 
-test('resolveTimeToken — $now+1w adds 7 days', () => {
-  assert.strictEqual(resolveTimeToken('$now+1w', T), '2025-06-08T12:00:00.000Z');
+test('resolveTimeToken — $now+P1W adds 7 days', () => {
+  assert.strictEqual(resolveTimeToken('$now+P1W', T), '2025-06-08T12:00:00.000Z');
 });
 
-test('resolveTimeToken — $now+90m adds 90 minutes', () => {
-  assert.strictEqual(resolveTimeToken('$now+90m', T), '2025-06-01T13:30:00.000Z');
+test('resolveTimeToken — $now+PT90M adds 90 minutes', () => {
+  assert.strictEqual(resolveTimeToken('$now+PT90M', T), '2025-06-01T13:30:00.000Z');
 });
 
 // =============================================================================
@@ -52,8 +52,8 @@ test('resolveTimeToken — $now@09:30 pins time-of-day in local time', () => {
   assert.strictEqual(parsed.getSeconds(), 0);
 });
 
-test('resolveTimeToken — $now+2d@09:30 offsets then pins time-of-day', () => {
-  const result = resolveTimeToken('$now+2d@09:30', T);
+test('resolveTimeToken — $now+P2D@09:30 offsets then pins time-of-day', () => {
+  const result = resolveTimeToken('$now+P2D@09:30', T);
   const parsed = new Date(result);
   // Date should be 2 days after T
   const expected = new Date(T.getTime() + 2 * 86400000);
@@ -136,25 +136,25 @@ test('resolveTimeToken — $now-30x throws (unknown unit)', () => {
 // =============================================================================
 
 test('resolveTimeTokens — resolves tokens in object values', () => {
-  const result = resolveTimeTokens({ dueAt: '$now+7d', status: 'pending' }, T);
+  const result = resolveTimeTokens({ dueAt: '$now+P7D', status: 'pending' }, T);
   assert.strictEqual(result.dueAt, '2025-06-08T12:00:00.000Z');
   assert.strictEqual(result.status, 'pending');
 });
 
 test('resolveTimeTokens — resolves tokens in nested objects', () => {
-  const result = resolveTimeTokens({ sla: { deadline: '$now+30d' } }, T);
+  const result = resolveTimeTokens({ sla: { deadline: '$now+P30D' } }, T);
   assert.strictEqual(result.sla.deadline, '2025-07-01T12:00:00.000Z');
 });
 
 test('resolveTimeTokens — resolves tokens in arrays', () => {
-  const result = resolveTimeTokens(['$now-1d', 'literal', '$now+1d'], T);
+  const result = resolveTimeTokens(['$now-P1D', 'literal', '$now+P1D'], T);
   assert.strictEqual(result[0], '2025-05-31T12:00:00.000Z');
   assert.strictEqual(result[1], 'literal');
   assert.strictEqual(result[2], '2025-06-02T12:00:00.000Z');
 });
 
 test('resolveTimeTokens — all tokens see the same reference instant', () => {
-  const result = resolveTimeTokens({ a: '$now', b: '$now', c: '$now+0d' }, T);
+  const result = resolveTimeTokens({ a: '$now', b: '$now', c: '$now+P0D' }, T);
   assert.strictEqual(result.a, result.b);
   assert.strictEqual(result.a, result.c);
 });
@@ -203,16 +203,8 @@ test('resolveTimeToken — an ISO offset naming no amount, or a date unit after 
   }
 });
 
-test('resolveTimeToken — the old offset resolves as before, warning once with the ISO form', () => {
-  const warnings = [];
-  const warn = console.warn;
-  console.warn = (message) => warnings.push(message);
-  try {
-    assert.strictEqual(resolveTimeToken('$now+45m', T), resolveTimeToken('$now+PT45M', T));
-    resolveTimeToken('$now+45m', T);
-  } finally {
-    console.warn = warn;
+test('resolveTimeToken — the short offsets ($now+7d) are not tokens and throw', () => {
+  for (const token of ['$now+7d', '$now-8h', '$now+30m', '$now+1w', '$now+2d@09:30']) {
+    assert.throws(() => resolveTimeToken(token, T), /Invalid time token/, token);
   }
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /"\$now\+45m" is deprecated: write "\$now\+PT45M"/);
 });

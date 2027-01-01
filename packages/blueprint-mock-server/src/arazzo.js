@@ -64,6 +64,7 @@ import { query as jsonPath } from 'jsonpath-rfc9535';
 import parseJsonPath from 'jsonpath-rfc9535/parser';
 import { extract } from '@codeforamerica/blueprint-core/browser';
 import { CONTROL_OPERATIONS } from './platform-routes.js';
+import { sourceOf } from './emit-event.js';
 import { operationsOf } from './asyncapi-messages.js';
 
 /** The last part of a path or URL, for naming a document in a message. */
@@ -758,7 +759,12 @@ export function startScenario(scenario, { fetch, operations, inputs = {}, origin
     }
     const publish = operations.get('platform-events-openapi.yaml#publishEvent') ?? operations.get('publishEvent');
     if (!publish) throw new Error(`Step ${step.stepId} sends a message, but no API in the set declares publishEvent to send it by`);
-    const payload = { specversion: '1.0', source: 'arazzo', type: request.channel, ...request.body };
+    // A whole CloudEvents envelope, as a real publisher sends one, from the
+    // domain its type names ({domain}.{resource}.{event}), as the mock's own are (sourceOf).
+    const payload = {
+      specversion: '1.0', id: crypto.randomUUID(), type: request.channel, source: sourceOf(null, String(request.channel).split('.')[0]),
+      time: new Date().toISOString(), datacontenttype: 'application/json', ...request.body,
+    };
     const response = await fetch(new Request(`${origin}${publish.path}`, {
       method: publish.method, headers: { 'content-type': 'application/json', ...request.headers }, body: JSON.stringify(payload),
     }));

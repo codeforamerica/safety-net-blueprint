@@ -24,7 +24,7 @@ test("an OpenAPI document whose content can't be read as one", () => {
 });
 
 test('a document of a type with no model is not reported', () => {
-  const doc = toDoc({ path: '/set/x-schema.yaml', relativePath: 'x-schema.yaml', type: 'schema', content: { type: 'object' } });
+  const doc = toDoc({ path: '/set/x-rules.yaml', relativePath: 'x-rules.yaml', type: 'rules', content: { rules: [] } });
   assert.equal(doc.model, null);
   assert.ok(!rulesOf(doc).includes('unreadable-model'));
 });

@@ -45,7 +45,7 @@ const machine = (resources, guards = [{ id: 'recording', condition: 'object.stat
     $schema: 'https://contracts.codeforamerica.org/core/schemas/state-machine-schema.yaml',
     version: '1.0',
     domain: 'communication',
-    machines: [{ object: 'Transcript', states: [{ id: 'recording', slaClock: 'running' }], initialState: 'recording', guards, resources }],
+    machines: [{ object: 'Transcript', states: [{ id: 'recording' }], initialState: 'recording', guards, resources }],
   },
 });
 

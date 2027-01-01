@@ -6,7 +6,7 @@ info:
 # The profile the harness adds to the transcription package's catalog, seeded as a state
 # seeds its own: one naming the fake service behind sign-in, which the
 # explorer signs in to. The scenarios and the explorer otherwise use the
-# package's own profiles: `whisper` for a spoken conversation, which the
+# package's own profiles: `spoken` for a spoken conversation, which the
 # explorer runs in the page, and `typed` for a chat.
 
 x-domain: transcription
@@ -14,7 +14,7 @@ x-domain: transcription
 actions:
   - target: "$.profiles.entries"
     description: A profile whose service needs signing in
-    append:
+    update:
       - id: 7a1e0c2d-0000-4000-8000-0000000000f5
         name: fake-secured
         description: An interview in English, transcribed by the harness's fake service behind sign-in. Starting a session under it asks you to sign in first.

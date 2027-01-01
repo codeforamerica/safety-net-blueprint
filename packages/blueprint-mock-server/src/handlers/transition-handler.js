@@ -3,7 +3,7 @@
  */
 
 import { executeTransition } from '../state-machine-runner.js';
-import { extractCallerRoles, callerHeader, traceparentOf, causationOf } from '../auth-context.js';
+import { extractCallerRoles, callerHeader, callerOf, traceparentOf, causationOf } from '../auth-context.js';
 import { assertFetchShaped, jsonBody } from '../http/request.js';
 
 /**
@@ -51,6 +51,7 @@ export function createTransitionHandler(resourceName, stateMachine, trigger, par
       trigger,
       callerId,
       callerRoles,
+      caller: callerOf(request),
       now,
       stateMachine,
       machine,

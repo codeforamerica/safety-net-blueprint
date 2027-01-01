@@ -609,3 +609,48 @@ test('executeTransition — a payload can name a whole bound value', async () =>
   const result = await connect(connecting({ schema: { type: 'object' }, payload: '$connection' }), answering({ url: 'wss://x' }));
   assert.deepStrictEqual(result.result, { url: 'wss://x' });
 });
+
+// =============================================================================
+// The caller's other fields — those a scheme's x-caller names beyond id and
+// roles — reach guards and steps
+// =============================================================================
+
+test('executeTransition — a guard and a step read a caller field x-caller names', async () => {
+  store.insertResource('testresources', { id: 'res-team-1', status: 'open', team: 'north' });
+  const machine = makeMachine([{
+    id: 'close',
+    transition: { from: 'open', to: 'closed' },
+    guards: [{ conditions: ['callerOnTeam'] }],
+    steps: [{ set: { field: 'closedByTeams', value: '$caller.teams' } }],
+  }]);
+  const stateMachine = { ...makeStateMachine(), guards: [{ id: 'callerOnTeam', condition: 'object.team in caller.teams' }] };
+  const run = (id, teams) => executeTransition({
+    store, instance, resourceName: 'testresources', resourceId: id, trigger: 'close',
+    callerId: 'worker-1', callerRoles: [ROLES.CASE_WORKER], caller: { id: 'worker-1', teams },
+    stateMachine, machine,
+  });
+
+  assert.strictEqual((await run('res-team-1', ['south'])).status, 409);
+  assert.strictEqual((await run('res-team-1', ['north'])).success, true);
+  assert.deepStrictEqual(store.findById('testresources', 'res-team-1').closedByTeams, ['north']);
+});
+
+test('the action handler passes the caller\'s other fields on', async () => {
+  const { createTransitionHandler } = await import('../../src/handlers/transition-handler.js');
+  const { identify } = await import('../../src/auth-context.js');
+  store.insertResource('testresources', { id: 'res-team-2', status: 'open', team: 'north' });
+  const machine = makeMachine([{
+    id: 'close',
+    transition: { from: 'open', to: 'closed' },
+    guards: [{ conditions: ['callerOnTeam'] }],
+    steps: [],
+  }]);
+  const stateMachine = { ...makeStateMachine(), guards: [{ id: 'callerOnTeam', condition: 'object.team in caller.teams' }] };
+  const handler = createTransitionHandler('testresources', stateMachine, 'close', 'id', [], machine, { store, instance });
+  const request = identify(new Request('http://localhost/test/testresources/res-team-2/close', { method: 'POST' }),
+    { id: 'worker-1', roles: [ROLES.CASE_WORKER], teams: ['north'] });
+
+  const response = await handler(request, { params: { id: 'res-team-2' } });
+  assert.strictEqual(response.status, 200, await response.clone().text());
+  assert.strictEqual(store.findById('testresources', 'res-team-2').status, 'closed');
+});

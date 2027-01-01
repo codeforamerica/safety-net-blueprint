@@ -3,11 +3,11 @@
   "allOf": [
     {
       "type": "object",
-      "description": "Client-writable fields of a transcript.",
+      "description": "The fields a client can set on a transcript.",
       "properties": {
         "subjectType": {
           "type": "string",
-          "description": "What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.\n",
+          "description": "The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.\n",
           "enum": [
             "chat",
             "interview"
@@ -16,22 +16,22 @@
         "subjectId": {
           "type": "string",
           "format": "uuid",
-          "description": "The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind."
+          "description": "The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.\n"
         },
         "model": {
           "type": "string",
-          "description": "The transcription service's identifier for the model that produced\nits lines — e.g. `scribe_v2`. Services change the model behind the\nsame name, so this is what tells two transcripts made a month apart\napart. Where a service does not report a version, the model the\nclient requested — e.g. `standard`. Required unless the profile's\nservice is `none`.\n"
+          "description": "The transcription service's identifier for the model that\nproduced the lines, e.g. `scribe_v2`. Use the version the service\nreports, since services change the model behind a name over time.\nIf the service doesn't report one, use the model the client\nrequested, e.g. `standard`. Required unless the profile's service\nis `none`.\n"
         },
         "client": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$",
-          "description": "The software that wrote its lines, as `name/version` — a transcription client, or a chat."
+          "description": "The software that wrote the lines, as `name/version`, such as a transcription client or a chat app."
         }
       }
     },
     {
       "type": "object",
-      "description": "Payload to update one or more fields of a transcript. Partial\nupdates are supported; status is not one of them.\n",
+      "description": "Body to update a transcript. Send one or more fields; `status`\ncan't be changed here.\n",
       "minProperties": 1
     }
   ],

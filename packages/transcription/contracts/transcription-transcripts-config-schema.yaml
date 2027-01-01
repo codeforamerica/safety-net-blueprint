@@ -6,7 +6,7 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://contracts.codeforamerica.org/transcription/transcription-transcripts-config-schema.yaml"
 title: Transcription Config
 domain: transcription
-description: Schema for transcription-transcripts-config.yaml. Validates the profile catalog's entries.
+description: Validates transcription-transcripts-config.yaml, the profiles to seed.
 
 allOf:
   - $ref: "https://contracts.codeforamerica.org/core/schemas/config-schema.yaml"
@@ -21,9 +21,10 @@ properties:
   profiles:
     type: object
     description: >
-      Profile catalog: the transcription service and languages to use for each
-      kind of conversation. Seeded where they do not exist yet; afterwards they
-      are changed through the API, and never deleted.
+      The profiles to seed: the transcription service and languages to use
+      for each kind of conversation. A profile is created on deploy only if
+      it doesn't exist yet; after that, change it through the API. Profiles
+      are never deleted.
     required: [resource, entries]
     additionalProperties: false
     properties:
@@ -38,19 +39,20 @@ unevaluatedProperties: false
 
 $defs:
   ProfileConfig:
+    title: ProfileConfig
     type: object
-    description: A profile, as the TranscriptionProfile resource has it.
+    description: A profile, with the same fields as the TranscriptionProfile resource.
     required: [id, name, provider]
     additionalProperties: false
     properties:
       id:
         type: string
         format: uuid
-        description: Stable identifier, so overlays and transcripts can refer to it.
+        description: The profile's id. Keep it the same so overlays and transcripts can refer to it.
       name:
         type: string
         pattern: "^[a-z0-9]+(-[a-z0-9]+)*$"
-        description: A short handle people tell profiles apart by, e.g. `english-phone`.
+        description: A short name to tell profiles apart, e.g. `english-phone`.
       description:
         type: string
       provider:
@@ -65,4 +67,4 @@ $defs:
       idleTimeout:
         type: string
         format: duration
-        description: How long a recording transcript may go without activity before it closes itself.
+        description: How long a recording transcript can go without a new line or gap before it closes itself, as an ISO 8601 duration.

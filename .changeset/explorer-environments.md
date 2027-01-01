@@ -2,4 +2,4 @@
 "@codeforamerica/blueprint-explorer": minor
 ---
 
-Before, the explorer built a site from contracts resolved for one environment. Now it builds from what `blueprint-build` wrote and releases it for each environment `config.yaml` lists, with its overlay, `variables` for its `${VAR}`s, routing and sign-in, and with Try it on, a menu in the page's header switches between them, each keeping its own records and sign-in. (#473)
+Before, the Explorer built a site from contracts resolved for one environment. Now `blueprint-portal` makes a portal from a build and each of its releases, which a menu in the top bar of every page switches between, each sending calls where its release's routing says, with the handler modules it names bundled into the page; esbuild is now a dependency. (#473, #549)

@@ -4,7 +4,7 @@
  * A context can span files, and packages, but a resource's name means one
  * thing in it: a state machine finds the resource it governs by its context
  * and name, and the build names the resource's events for them
- * (`intake.application.created`). Two documents serving a resource of the same
+ * (`tickets.ticket.created`). Two documents serving a resource of the same
  * name would leave which one a machine governs, and whose events are whose, to
  * load order.
  */

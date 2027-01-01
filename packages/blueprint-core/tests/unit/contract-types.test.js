@@ -26,6 +26,7 @@ import {
   isAuthored,
   isDeprecated,
   protocolsOf,
+  typeDescription,
 } from '../../src/contract-types.js';
 import { toDoc } from '../../src/doc.js';
 
@@ -311,5 +312,15 @@ describe('doc.adapter', () => {
     const socket = toDoc({ relativePath: 'domains/x/x-socket-asyncapi.yaml', type: 'asyncapi', content: { 'x-relationship': { type: 'external' } } });
     const rules = toDoc({ relativePath: 'domains/x/x-rules.yaml', type: 'rules', content: { 'x-relationship': { type: 'external' } } });
     assert.deepEqual([adapter.adapter, api.adapter, socket.adapter, rules.adapter], [true, false, true, false]);
+  });
+});
+
+describe('typeDescription', () => {
+  test('says what every contract type is, and nothing for one core does not know', () => {
+    for (const type of Object.keys(CONTRACT_TYPES)) {
+      assert.match(typeDescription(type) ?? '', /^[A-Z].+\.$/, `${type} has a sentence`);
+    }
+    assert.equal(typeDescription('unknown'), undefined);
+    assert.equal(typeDescription('toString'), undefined);
   });
 });

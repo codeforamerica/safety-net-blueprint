@@ -9,8 +9,8 @@
  * validation, so it is caught for any implementation and not only when the
  * mock server boots, and caught between two endpoints in the same file too.
  *
- * Paths compare with their parameters' names ignored: `/applications/{id}` and
- * `/applications/{applicationId}` are one route.
+ * Paths compare with their parameters' names ignored: `/tickets/{id}` and
+ * `/tickets/{ticketId}` are one route.
  */
 
 import { isDeprecated } from '../contract-types.js';
@@ -22,7 +22,7 @@ const METHODS = ['get', 'put', 'post', 'patch', 'delete'];
 /**
  * What an API document's routes are served under: its server's path. In the
  * build, before release fills in its address, the placeholder itself
- * (`${INTAKE_URL}`): documents that share one share an address in every
+ * (`${TICKETS_URL}`): documents that share one share an address in every
  * release, and documents that don't may be anywhere.
  */
 const baseOf = (doc) => {

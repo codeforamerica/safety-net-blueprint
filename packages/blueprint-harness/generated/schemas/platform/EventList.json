@@ -40,48 +40,12 @@
         "items": {
           "type": "array",
           "items": {
+            "title": "Event",
             "allOf": [
-              {
-                "allOf": [
-                  {
-                    "type": "object",
-                    "required": [
-                      "type"
-                    ],
-                    "properties": {
-                      "type": {
-                        "type": "string",
-                        "description": "Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.\n"
-                      },
-                      "description": {
-                        "type": "string",
-                        "description": "Human-readable annotation for state machine authors. Not a CloudEvents field."
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "subject": {
-                        "type": "string",
-                        "description": "CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.\n"
-                      },
-                      "causationid": {
-                        "type": "string",
-                        "description": "CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).\n"
-                      },
-                      "data": {
-                        "type": "object",
-                        "additionalProperties": true,
-                        "description": "Event-specific payload. Field values are value expressions resolved at emit time."
-                      }
-                    }
-                  }
-                ]
-              },
               {
                 "type": "object",
                 "required": [
+                  "type",
                   "specversion",
                   "id",
                   "source",
@@ -90,6 +54,10 @@
                   "datacontenttype"
                 ],
                 "properties": {
+                  "type": {
+                    "type": "string",
+                    "description": "Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.\n"
+                  },
                   "specversion": {
                     "type": "string",
                     "const": "1.0",
@@ -102,7 +70,7 @@
                   },
                   "source": {
                     "type": "string",
-                    "description": "Domain base path that produced the event (e.g., /intake, /workflow)."
+                    "description": "Domain base path that produced the event (e.g., /tickets, /orders)."
                   },
                   "subject": {
                     "type": "string",
@@ -140,14 +108,14 @@
                       "null"
                     ],
                     "minLength": 1,
-                    "description": "CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.\n"
+                    "description": "CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.\n"
                   },
                   "authid": {
                     "type": [
                       "string",
                       "null"
                     ],
-                    "description": "CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.\n"
+                    "description": "CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.\n"
                   },
                   "authtype": {
                     "type": [
@@ -163,11 +131,11 @@
                       "unknown",
                       null
                     ],
-                    "description": "CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.\n"
+                    "description": "CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.\n"
                   },
                   "data": {
                     "type": "object",
-                    "description": "Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file."
+                    "description": "The event's own content, which depends on its type."
                   }
                 }
               }

@@ -2,11 +2,12 @@ $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://contracts.codeforamerica.org/core/defs/rules-evaluation.yaml"
 
 # Base schemas for rules evaluation results.
-# Returned by ruleset endpoints that assess eligibility, probes, or other rule-driven decisions.
-# States extend item schemas via overlay to add domain-specific fields or tighten types.
+# Returned by ruleset endpoints, such as one that quotes an order's shipping.
+# A set extends item schemas via overlay to add domain-specific fields or tighten types.
 
 $defs:
   EvaluationFact:
+    title: EvaluationFact
     oneOf:
       - $ref: '#/$defs/EvaluationFactComplete'
       - $ref: '#/$defs/EvaluationFactPlaceholder'
@@ -16,6 +17,7 @@ $defs:
       propertyName: state
 
   EvaluationFactComplete:
+    title: EvaluationFactComplete
     type: object
     required: [state, value]
     properties:
@@ -26,6 +28,7 @@ $defs:
         description: The computed value.
 
   EvaluationFactPlaceholder:
+    title: EvaluationFactPlaceholder
     type: object
     required: [state, value]
     properties:
@@ -36,6 +39,7 @@ $defs:
         description: The computed value, derived using one or more schema defaults.
 
   EvaluationFactMissing:
+    title: EvaluationFactMissing
     type: object
     required: [state, missing]
     properties:
@@ -52,6 +56,7 @@ $defs:
           type: string
 
   EvaluationFactError:
+    title: EvaluationFactError
     type: object
     required: [state, message]
     properties:
@@ -66,10 +71,11 @@ $defs:
         description: The reason evaluation failed.
 
   EvaluationResult:
+    title: EvaluationResult
     type: object
     description: >
       The ruleset's output facts, keyed by output name, so a result is read by
-      name — `#/eligible/value`. Only output facts are included; intermediate
+      name — `#/freeShipping/value`. Only output facts are included; intermediate
       facts are not returned. Each ruleset's response schema names its outputs
       and the type of each one's value.
     additionalProperties:

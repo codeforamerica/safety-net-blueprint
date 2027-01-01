@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--ink:#1a1a1a;--muted:#555;--faint:#888;--line:#e2e2e2;--bg:#fafafa;--card:#fff;--soft:#f1f4f8;--current:#eef4fb;--accent:#2b6cb0;--ok:#2f7a3f;--bad:#b02b2b;--warm:#8a6d3b;--text:.88rem;--text-sm:.8rem;--text-xs:.7rem;--code:.82rem;--code-sm:.75rem;--text-lg:1.05rem;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Blueprint Harness — Naming & Authoring Style</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; width: 100%; max-width: 86rem; margin: 0 auto; padding: 0 1.2rem; }
+    #sidebar {
+      width: 17rem;
+      min-width: 17rem;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      color: var(--ink);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.8rem 0.8rem 1rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 1.4rem 0 5rem 2rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    
+    /* Nav links: muted until hovered; the one for where you are, in the link color */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: .22rem .45rem; font-size: var(--text); line-height: 1.35; border-radius: 4px;
+      color: var(--muted); text-decoration: none;
+    }
+    a.nav-link:hover { background: var(--soft); color: var(--ink); }
+    a.nav-link.nav-active { background: var(--current); color: var(--accent); font-weight: 600; }
+    /* The site's menu (site-menu.js): its items, a domain's pages under it, the page it's on, and that page's own menu under it */
+    .site-menu { padding-bottom: 0.25rem; }
+    .site-menu a.nav-link.nav-current { background: var(--current); color: var(--accent); font-weight: 600; }
+    .nav-under { margin: 0.1rem 0 0.4rem 0.6rem; }
+    .nav-under:not(:has(a)) { display: none; }
+    .nav-apart { margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.25rem; }
+    .page-crumbs a { color: var(--accent); text-decoration: none; }
+    #sidebar a.nav-link code { color: inherit; background: transparent; border: none; font-size: var(--text-sm); }
+    .nav-section-label {
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--faint); padding: 0.7rem 0.45rem 0.1rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    .nav-link.nav-group { font-weight: 700; color: var(--ink); }
+    a.nav-link.nav-group-item { padding-left: 1.1rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 4px; }
+    details.nav-fold > summary:hover { background: var(--soft); }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: var(--faint); font-size: var(--text-sm); width: 1.1rem; text-align: center; }
+    details.nav-fold[open] > summary::before { content: '▾'; }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0; }
+    details.nav-fold > summary > .nav-link:hover { background: none; }
+    /* A fold in a domain, Guides or Reference: its name level with the domain's other items, its pages under it */
+    details.nav-sub > summary { padding-left: 0.6rem; }
+    details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
+    a.nav-link.nav-sub-item { padding-left: 2.2rem; }
+    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
+    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A group inside a section: indented under it, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; }
+
+    .nav-count {
+      font-size: var(--text-xs); font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { background: var(--card); }
+    .content-item > details > summary:hover { background: var(--soft); }
+    details summary:hover { background: var(--soft); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+    .field[id]:target > details > summary, .field[id]:target:not(:has(> details)) { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: var(--text-xs); text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: .88em; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { color: var(--faint); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: var(--text); word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--soft); }
+  .prose { font-size: var(--text); line-height: 1.65; max-width: 860px; }
+  .prose h1 { font-size: 1.5rem; font-weight: 800; color: var(--ink); margin: 0 0 1rem; }
+  .prose h2 { font-size: 1.15rem; font-weight: 800; color: var(--ink); margin: 2rem 0 0.6rem; }
+  .prose h3 { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 1.5rem 0 0.5rem; }
+  .prose h4 { font-size: var(--text); font-weight: 700; color: var(--ink); margin: 1.25rem 0 0.4rem; }
+  .prose p, .prose ul, .prose ol, .prose table, .prose pre, .prose blockquote { margin: 0 0 1rem; }
+  .prose ul, .prose ol { padding-left: 1.5rem; }
+  .prose li { margin: 0.2rem 0; }
+  .prose pre { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: var(--text-xs); }
+  .prose pre code { background: none; padding: 0; }
+  .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
+  .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
+  .prose img { max-width: 100%; }
+  .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
+
+  </style>
+</head>
+<body>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:1.2rem 0.8rem 0.2rem 0;flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.35rem 0.5rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font-size:var(--text-sm);outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../../../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Decision Support</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_decision_support.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/decision-support-suggestions.html">Suggestions</a><a class="nav-link nav-sub-item" href="../../../api-reference/decision-support-suggestion-authors-registry.html">Suggestion Authors <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../../../api-reference/decision-support-suggestion-categories-registry.html">Suggestion Categories <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../../../api-reference/decision-support-suggestion-evidence-sources-registry.html">Suggestion Evidence Sources <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../../../api-reference/decision-support-suggestion-subjects-registry.html">Suggestion Subjects <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/decision-support.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/contracts-decision-support/decision-support.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/document-management-documents.html">Documents</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/document-management.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/eligibility-determinations.html">Determinations</a><a class="nav-link nav-sub-item" href="../../../api-reference/eligibility-decisions.html">Decisions</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../../../rules-docs/eligibility-expeditedSnap.html">Expedited snap</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/eligibility.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-household-members.html">Household Members</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../../../api-reference/intake-review-progress.html">Review Progress</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../../../rules-docs/intake-interviewFlags.html">Interview flags</a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/intake.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Transcription</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_transcription.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/transcription-transcripts.html">Transcripts</a><a class="nav-link nav-sub-item" href="../../../api-reference/transcription-transcript-entries.html">Transcript Entries</a><a class="nav-link nav-sub-item" href="../../../api-reference/transcription-transcription-profiles.html">Transcription Profiles</a><a class="nav-link nav-sub-item" href="../../../api-reference/transcription-transcription-sessions.html">Transcription Sessions</a><a class="nav-link nav-sub-item" href="../../../api-reference/transcription-transcript-subjects-registry.html">Transcript Subjects <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../../../api-reference/transcription-transcription-services-registry.html">Transcription Services <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/transcription.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/contracts-transcription/transcription.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../../../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-patterns-registry.html">Patterns <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../../../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../../../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../../../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item nav-current" href="../../../docs/blueprint-core/conventions/README.html" aria-current="page">Conventions</a><div class="nav-under"><!-- page menu --><div class="page-nav"><details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Conventions</span></summary><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/README.html">Overview</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/contract-files.html">Contract Files, Packages and Docs</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/docs.html">Docs</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/events.html">Events</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/extensions.html">Extensions</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/http.html">HTTP Conventions</a><a class="nav-link nav-group-item nav-active" href="../../blueprint-core/conventions/naming.html">Naming &amp; Authoring Style</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/resources.html">REST Resource Patterns</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/rpc.html">RPC &amp; Behavioral Contracts</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/security.html">Security</a><a class="nav-link nav-group-item" href="../../blueprint-core/conventions/standards.html">Standards</a></details></div><!-- /page menu --></div><a class="nav-link nav-group-item" href="../../../docs/blueprint-core/patterns/README.html">Patterns</a></details></div><!-- /site menu -->
+        
+      </div>
+    </nav>
+    <main id="content">
+      <div class="page-head"><!-- crumbs --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../../docs/index.html">Docs</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Conventions</span></div><!-- /crumbs --><!-- context header --><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><span style="display:block;font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--faint);margin-bottom:.15rem;">Conventions</span><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Naming &amp; Authoring Style</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">How to name paths, operations, schemas, fields, files, events and domains, where to define schemas, and how to write a spec.</p></header></div>
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="prose"><p>How to name what a contract declares, where to define schemas, and how to
+write a spec.</p>
+<h2 id="naming">Naming</h2>
+<h3 id="casing">Casing</h3>
+<p>Pick a name&#39;s casing by what kind of name it is, so the casing tells a
+reader what they&#39;re looking at.</p>
+<ul>
+<li>A type name: PascalCase. Code generators turn schemas into classes,
+which every mainstream language names in PascalCase.</li>
+<li>A JSON field or a name code calls: camelCase, the default in JavaScript
+and most JSON APIs.</li>
+<li>A name that ends up in a URL or a file name: kebab-case, the usual form
+for both.</li>
+<li>A value a contract set defines, such as an enum value, a state id or the
+id of an entry in a registry, a named list other contracts cite:
+snake_case, the most common casing for JSON values
+(GitHub, Stripe). Values are stored and compared in rules, so they keep
+one casing.</li>
+<li>A keyword the framework defines, which you write but don&#39;t choose, such
+as <code>state-machine-action</code> or <code>links-only</code>: kebab-case, as the framework
+declares it.</li>
+</ul>
+<p>Write a reference to a name as the name is declared.</p>
+<h3 id="paths">Paths</h3>
+<p>URL path segments: kebab-case.</p>
+<p>REST example: <code>/user-profiles</code>, <code>/order-items</code></p>
+<p>RPC example: <code>/tickets/{ticketId}/resolve</code></p>
+<h3 id="path-parameters">Path parameters</h3>
+<p>Path parameters: camelCase inside braces.</p>
+<p>Example: <code>/users/{userId}</code>, <code>/orders/{orderId}</code></p>
+<h3 id="query-parameters">Query parameters</h3>
+<p>Query parameters: camelCase.</p>
+<p>Example: <code>?limit=10</code>, <code>?sort=-createdAt</code></p>
+<p>Exception: the event log&#39;s filters named for CloudEvents attributes are
+lowercase, as CloudEvents names them: <code>traceid</code>, <code>causationid</code>.</p>
+<h3 id="operation-ids">Operation IDs</h3>
+<p>Operation IDs: camelCase, a verb and a noun.</p>
+<p>REST example: <code>listTickets</code>, <code>createTicket</code>, <code>getTicket</code></p>
+<p>RPC example: <code>resolveTicket</code>, <code>reopenTicket</code>. The build names an action&#39;s
+operation for the action and its resource: <code>resolve</code> on <code>Ticket</code> is
+<code>resolveTicket</code>.</p>
+<p>AsyncAPI operations the build generates: <code>send</code> and the event, for the one
+API that sends it (<code>sendTicketsTicketResolved</code>), and for each API that
+receives it, the API&#39;s name, <code>Receives</code> and the event
+(<code>notificationsReceivesTicketsTicketResolved</code>), so every id is unique.</p>
+<p>A running adapter&#39;s operations: what the resource asks of it, a verb and
+the work, such as <code>startStream</code>, <code>pauseStream</code>, <code>stopStream</code>
+(<a href="../patterns/adapter.html">Adapter</a>).</p>
+<h3 id="operation-references">Operation references</h3>
+<p>To name an operation from a state machine call, a routing entry or any
+other contract, use its id, which is unique in the contract set; validation
+refuses one two documents declare (<code>duplicate-operation-id</code>). An Arazzo step
+writes <code>$sourceDescriptions.NAME.ID</code>, as Arazzo requires once it has more
+than one source.</p>
+<p>Example: <code>notificationsReceivesTicketsTicketResolved</code></p>
+<h3 id="schemas">Schemas</h3>
+<p>Schema and component names: PascalCase.</p>
+<p>Example: <code>Ticket</code>, <code>TicketCreate</code>, <code>TicketList</code></p>
+<h3 id="resource-references">Resource references</h3>
+<p>To name a resource from another contract, use the schema its endpoints
+return, as declared. <code>x-relationship</code>&#39;s <code>resource</code>, a state machine&#39;s
+<code>object</code>, a config catalog&#39;s <code>resource</code> and a composition&#39;s <code>resource</code> all
+name it this way. Not the path segment (<code>comments</code>) and not a storage name
+(<code>ticket-comments</code>): one resource has one name everywhere. A step that
+addresses records by location, such as a call&#39;s
+<code>PATCH: tickets/comments/$comment.id</code>, writes a path instead.</p>
+<p>Example: <code>resource: TicketComment</code></p>
+<h3 id="schema-properties">Schema properties</h3>
+<p>Schema property names (field names): camelCase, everywhere you write one:
+OpenAPI schemas, overlay additions and annotation keys.</p>
+<p>Example: <code>ticketId</code>, <code>dueDate</code>, <code>resolvedAt</code></p>
+<h3 id="field-paths">Field paths</h3>
+<p>To name a field, write <code>$</code>, then each property name from the root after a
+dot, with <code>[*]</code> after each list. Each name is a valid CEL identifier. That&#39;s
+RFC 9535 JSONPath limited to those segments, so any JSONPath library reads
+it, and CEL reads <code>$.ticket.priority</code> as <code>ticket.priority</code>.</p>
+<p>Example: <code>$.ticket.comments[*].author.email</code></p>
+<p>Annotation keys and rules input paths use another form, with no <code>$</code> and <code>[]</code> for <code>[*]</code> (<code>ticket.comments[].body</code>). Write that
+form there, and field paths everywhere else.</p>
+<p>Not field paths: the name of a fact, a value a ruleset works out
+(<a href="../guides/rules-guide.html#facts">Rules Guide</a>), which is a CEL name
+(<code>freeShipping</code>), and a search field, which is a name in the
+<a href="resources.html#search-syntax">search syntax</a> (<code>author.email</code>).</p>
+<h3 id="files">Files</h3>
+<p>File names: kebab-case.</p>
+<p>Example: <code>tickets-openapi.yaml</code>, <code>tickets-state-machine.yaml</code></p>
+<h3 id="domains">Domains</h3>
+<p>Domains: kebab-case; a domain is a URL and file name segment.</p>
+<p>Example: <code>tickets</code>, <code>decision-support</code></p>
+<h3 id="action-ids">Action IDs</h3>
+<p>State machine action ids: kebab-case; each becomes an RPC path segment.</p>
+<p>Example: <code>request-review</code> → <code>POST /tickets/{ticketId}/request-review</code>,
+operation <code>requestReviewTicket</code></p>
+<h3 id="registry-types">Registry types</h3>
+<p>Registry types: kebab-case. A registry file gives its type in its <code>type:</code>
+field, and its file name ends with it.</p>
+<p>Example: <code>tickets-registry-ticket-categories.yaml</code> has
+<code>type: ticket-categories</code></p>
+<p>A reference to one is written as declared:
+<code>x-enum-source: {registry: ticket-categories}</code></p>
+<h3 id="values">Values</h3>
+<p>Values: snake_case. That covers enum values, state ids, SLA type ids and
+registry entry ids.</p>
+<p>Example: <code>in_progress</code>, <code>waiting_on_customer</code>, <code>first_response_deadline</code></p>
+<p>The registry schema also accepts kebab-case entry ids; write new ones in
+snake_case.</p>
+<h3 id="event-types">Event types</h3>
+<p>CloudEvents types: <code>{domain}.{resource}.{event}</code>.</p>
+<p>Example: <code>tickets.ticket_comment.created</code></p>
+<p>The domain as it is declared (kebab-case, as everywhere else); the resource
+as its schema is named, in snake_case (<code>TicketComment</code> → <code>ticket_comment</code>);
+the event in snake_case (<code>created</code>, <code>paused</code>, <code>approval_needed</code>). An event is
+always named for the resource that sends it. The type is the same in every
+deployment; which deployment sent one is its <code>source</code>
+(<a href="events.html#type-naming">Type naming</a>).</p>
+<h3 id="state-machine-names">State machine names</h3>
+<p>Use these rules to name a machine&#39;s actions, the states they lead to, and
+the events they send, in any machine.</p>
+<h4 id="rules">Rules</h4>
+<ul>
+<li>Name an action for what happens, as an imperative verb, in kebab-case
+(<a href="#action-ids">Action IDs</a>): <code>start</code>, <code>pause</code>, <code>process-suggestions</code>.</li>
+<li>An action that changes the state leads to the state of the same word,
+and sends the event named for the state it enters: <code>pause</code> leads to
+<code>paused</code> and sends <code>paused</code>; <code>stop</code> leads to <code>stopping</code> and sends
+<code>stopping</code>. A developer who knows one knows the others, and the event and
+the state can&#39;t disagree.</li>
+<li>An action that doesn&#39;t change the state sends an event named for what
+happened, in the past tense.</li>
+<li>Take a state&#39;s name from a standard where one names the same thing, such
+as WebRTC&#39;s for a connection&#39;s states, and keep it where it agrees with
+the action; where it doesn&#39;t, use the word that agrees.</li>
+<li>A resource&#39;s created event is generated and always named <code>created</code>, so
+name a machine&#39;s initial state <code>created</code> when nothing else fits better.</li>
+</ul>
+<h4 id="example">Example</h4>
+<pre><code class="language-text">The transcription session: pause → paused, stop → stopping, each sending
+the event of its state&#39;s name; start → connecting, since starting
+connects. Its adapter publishes connected and ended, and the session
+follows them to connected and closed.
+</code></pre>
+<h3 id="domain-names">Domain names</h3>
+<p>Use these rules to name a new domain (its <code>x-domain</code> and package), or a
+resource in one. The name is in every path and event type, so it&#39;s costly
+to change.</p>
+<h4 id="rules-1">Rules</h4>
+<ul>
+<li>Name a domain for the model it owns: its records and the words it uses
+for them. Not for its first user, the product behind it, or how it
+works. Transcription, not call-transcripts; decision-support, not
+suggestions. Name it for what it is, not how it works: using AI is how
+something works, not what it is.</li>
+<li>Check that someone with another purpose, who has never heard of the
+first user, would recognize the name as what they need. A
+word from the first user&#39;s world, such as support call or customer,
+belongs to that user&#39;s domain.</li>
+<li>Put a use in the domain of whoever uses it, not in the shared one: a
+support call&#39;s transcript is the support desk&#39;s use of transcription.</li>
+<li>Name a resource plainly, never prefixed with its domain: <code>Session</code> in
+transcription, not <code>TranscriptionSession</code>.</li>
+<li>Write out one path, <code>/domain/collection</code>, and one event type,
+<code>domain.resource.event</code>. When a word repeats, rename the resource, not
+the domain.</li>
+<li>Before naming a domain for a product or a service, check whether it
+produces another domain&#39;s records. If so, it&#39;s that domain&#39;s
+<a href="../patterns/adapter.html">adapter</a>: a model behind decision support&#39;s
+adapter, not a domain of its own.</li>
+</ul>
+<h4 id="example-1">Example</h4>
+<pre><code class="language-text">transcription owns Transcript and Session (/transcription/sessions,
+transcription.session.paused); decision-support owns Suggestion
+(/decision-support/suggestions), and an assistant proposing them is a
+model behind its adapter.
+</code></pre>
+<h2 id="authoring-style">Authoring style</h2>
+<h3 id="examples-over-prose">Examples over prose</h3>
+<p>Usage examples communicate intent faster than long descriptions.</p>
+<p>Add a comment block with a usage example above each type definition that
+has non-obvious structure or multiple valid forms, directly above the
+definition it illustrates, not inside it. Trim the prose once the example
+makes the point.</p>
+<h3 id="omit-defaults">Omit defaults</h3>
+<p>Don&#39;t write OpenAPI fields whose values are already the default. It keeps
+specs short and consistent. Defaults to leave out:</p>
+<ul>
+<li><code>style: form</code> (the default for query parameters)</li>
+<li><code>explode: true</code> (the default for <code>style: form</code>)</li>
+<li><code>required: false</code> (the default for parameters)</li>
+</ul>
+<h3 id="schema-titles">Schema titles</h3>
+<p>Give every named schema in a <code>$defs</code> block a <code>title</code> equal to its key. Code
+generators, data model diagrams and documentation tools use the title as
+the type&#39;s name; without it, they show <code>{ type: object }</code> instead.
+Validation warns about a named schema without one (<code>schema-title-missing</code>).</p>
+<h4 id="example-2">Example</h4>
+<pre><code class="language-yaml">$defs:
+  TicketComment:
+    title: TicketComment
+    type: object
+    properties:
+      ...
+</code></pre>
+<h3 id="schema-locations">Schema locations</h3>
+<p>Define a resource&#39;s schemas in its OpenAPI document&#39;s
+<code>components/schemas</code>, as <code>blueprint-scaffold domain</code> and
+<code>blueprint-scaffold resource</code> write them:</p>
+<ul>
+<li><code>{Resource}Writable</code>: the fields a client can set. No <code>id</code>,
+<code>createdAt</code>, <code>updatedAt</code> or other server-managed field.</li>
+<li><code>{Resource}</code>: <code>allOf</code> the writable schema and the server-managed fields
+(<code>id</code>, <code>createdAt</code>, <code>updatedAt</code>, each <code>readOnly</code>). Endpoints return it.</li>
+<li><code>{Resource}Create</code>: <code>allOf</code> the writable schema, the framework&#39;s <code>NewId</code>,
+which lets a caller choose the new record&#39;s id, and the fields a create
+requires.</li>
+<li><code>{Resource}Update</code>: <code>allOf</code> the writable schema and <code>minProperties: 1</code>.</li>
+<li><code>{Resource}List</code>: the list envelope, <code>items</code> of the resource, with
+<code>total</code>, <code>limit</code>, <code>offset</code> and <code>hasNext</code>.</li>
+</ul>
+<p>Keep the server-managed fields out of the writable schema. They&#39;re API
+mechanics, set by the server, not domain knowledge, and keeping them out
+lets the create and update schemas extend the writable schema without
+inheriting read-only fields. See
+<a href="resources.html#schema-variants">Schema variants</a>.</p>
+<p>Define a schema several documents or packages use, such as a value type
+with no foreign keys to any one domain, in a JSON Schema file of its own,
+with <code>$schema</code>, an <code>$id</code> giving its URL, and a <code>$defs</code> map, as the
+framework&#39;s <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs">defs/</a> files are written. Refer to
+it by URL. Before sharing one between domains, check that it belongs to
+none of them (<a href="contract-files.html#share-schemas">Share schemas</a>).</p>
+<h4 id="example-3">Example</h4>
+<pre><code class="language-yaml"># tickets-openapi.yaml, components/schemas
+TicketWritable:                # client-writable fields only
+  type: object
+  properties:
+    name: { type: string, minLength: 1, maxLength: 200 }
+    description: { type: string, maxLength: 1000 }
+
+Ticket:                        # what endpoints return
+  unevaluatedProperties: false
+  required: [id, name, createdAt, updatedAt]
+  allOf:
+    - $ref: &quot;#/components/schemas/TicketWritable&quot;
+    - type: object
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        createdAt: { type: string, format: date-time, readOnly: true }
+        updatedAt: { type: string, format: date-time, readOnly: true }
+
+TicketCreate:                  # POST body
+  allOf:
+    - $ref: &quot;#/components/schemas/TicketWritable&quot;
+    - $ref: &quot;https://contracts.codeforamerica.org/core/defs/operations.yaml#/$defs/NewId&quot;
+    - type: object
+      required: [name]
+
+TicketUpdate:                  # PATCH body
+  allOf:
+    - $ref: &quot;#/components/schemas/TicketWritable&quot;
+    - type: object
+      minProperties: 1
+</code></pre>
+</div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar .page-nav a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .page-nav .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .page-nav .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar .page-nav details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .page-nav .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        // Any link to a place on this page, however its href is written.
+        const link = event.target.closest?.('a[href]');
+        if (content && link?.hash && link.origin === location.origin && link.pathname === location.pathname) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+</body>
+</html>

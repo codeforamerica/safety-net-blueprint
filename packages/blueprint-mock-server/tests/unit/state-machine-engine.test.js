@@ -532,6 +532,15 @@ test('applySteps — emit step queues pendingEvent with resolved data', () => {
   assert.strictEqual(pendingEvents[0].data.appId, 'app-1');
 });
 
+test('applySteps — emit fills value expressions nested in its data, such as a timer callback', () => {
+  const resource = { id: 'app-1' };
+  const context = { object: resource, request: {}, now: '2025-01-01T00:00:00Z' };
+  const { pendingEvents } = applySteps([{
+    emit: { type: 'platform.timer.requested', data: { callback: { event: 'intake.application.idle', data: { since: '$now', appId: '$object.id' } } } }
+  }], resource, context, store);
+  assert.deepStrictEqual(pendingEvents[0].data.callback, { event: 'intake.application.idle', data: { since: '2025-01-01T00:00:00Z', appId: 'app-1' } });
+});
+
 // =============================================================================
 // applySteps — evaluate
 // =============================================================================

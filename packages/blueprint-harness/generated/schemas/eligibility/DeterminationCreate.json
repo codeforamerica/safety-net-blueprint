@@ -11,7 +11,7 @@
         "links": {
           "type": "object",
           "readOnly": true,
-          "description": "Related resource links.",
+          "description": "Links to the records this one refers to.",
           "properties": {
             "application": {
               "type": "string",
@@ -23,13 +23,14 @@
       }
     },
     {
+      "title": "NewId",
       "type": "object",
       "description": "The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.\n",
       "properties": {
         "id": {
           "type": "string",
           "format": "uuid",
-          "description": "The new record's id, a UUID (RFC 9562)."
+          "description": "The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one."
         }
       }
     },

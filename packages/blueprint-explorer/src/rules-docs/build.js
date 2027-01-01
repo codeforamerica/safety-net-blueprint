@@ -11,12 +11,13 @@
  */
 
 import { readdirSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'fs';
-import { dirname, join, relative } from 'path';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 import { extract } from '@codeforamerica/blueprint-core';
 import { citedRegistries } from '../annotations.js';
-import { generateRulesetHtml, generateIndexHtml } from './generate-html.js';
+import { apiPages } from '../lib/api-pages.js';
+import { generateRulesetHtml } from './generate-html.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -26,7 +27,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
  */
 export function build({ contentDir, docs }) {
 const outputDir  = join(contentDir, 'rules-docs');
-const hubHref    = relative(outputDir, join(contentDir, 'index.html'));
 
 mkdirSync(outputDir, { recursive: true });
 readdirSync(outputDir).filter(f => f.endsWith('.html') || f === 'rules-engine.js')
@@ -105,9 +105,8 @@ for (const doc of contentsEndingWith('-annotations.yaml')) {
 const openapiDocs = docs.filter((doc) => doc.type === 'openapi');
 const endpointIndex = extract(openapiDocs, 'relationships');
 
-// The API reference has a page per domain, with all of its documents, the
-// rules document among them.
-const apiPageFor = (domain) => domain;
+// The API reference page with the ruleset's endpoint.
+const pageOf = apiPages(openapiDocs);
 const fileMap = new Map(docs.map((doc) => [doc.path, doc]));
 
 // ── Copy browser bundle ───────────────────────────────────────────────────────
@@ -120,7 +119,6 @@ copyFileSync(bundleSrc, join(outputDir, 'rules-engine.js'));
 
 console.error(`Generating rules docs for ${graphFiles.length} graph(s)...`);
 
-const allRulesets = [];
 for (const graph of graphFiles) {
   if (!graph?.ruleset || !graph?.domain) continue;
 
@@ -139,16 +137,14 @@ for (const graph of graphFiles) {
   const rulesetInputs = rulesetInputsByDomainRuleset[domain]?.[rulesetName] ?? {};
   const slug = `${domain}-${rulesetName}`;
   const endpoint = endpointIndex.get(`ruleset:${domain}:${rulesetName}`);
-  const endpointInfo = endpoint && { ...endpoint, page: apiPageFor(domain, endpoint) };
+  const endpointInfo = endpoint && { ...endpoint, page: pageOf(endpoint.domain ?? domain, endpoint.method, endpoint.path) };
   // The registries this domain's annotations cite, each its own domain's.
   const cited = citedRegistries(domain, fileMap);
   const citedEntries = Object.fromEntries([...cited].map(([field, from]) => [field, registries[from]?.[field] ?? {}]));
-  const html = generateRulesetHtml(graph, annotations, citedEntries, examples, rulesetInputs, { hubHref, outputDir, endpointInfo, registryDomains: cited });
+  const html = generateRulesetHtml(graph, annotations, citedEntries, examples, rulesetInputs, { outputDir, endpointInfo, registryDomains: cited });
   writeFileSync(join(outputDir, `${slug}.html`), html);
-  allRulesets.push({ domain, rulesetName, slug });
   console.error(`  ✓ ${domain}/${rulesetName}`);
 }
 
-generateIndexHtml(allRulesets, outputDir, hubHref);
 console.error('Done.');
 } // end build()

@@ -542,7 +542,7 @@ components:
     # ParentCreate/ParentUpdate reference ParentWritable so the expand
     # transformation does not affect write payloads.
     # Note: with the Writable pattern, both ownerId (from ParentWritable) and
-    # owner (expanded) will coexist on GET responses — see x-extensions.md.
+    # owner (expanded) will coexist on GET responses — see packages/blueprint-core/docs/conventions/extensions.md.
     # ---------------------------------------------------------------------------
     ParentWritable:
       type: object

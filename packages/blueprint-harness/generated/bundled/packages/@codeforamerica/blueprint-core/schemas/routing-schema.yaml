@@ -1,7 +1,7 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://contracts.codeforamerica.org/core/schemas/routing-schema.yaml
 title: Routing
-description: "Where each domain, API declared within a domain, and operation is answered in one deployment, when something other than the blueprint's own runtime answers it: a service at a URL, or code. Per-environment configuration, read when the runtime starts; never part of a contract set. See docs/conventions/patterns/routing.yaml."
+description: "Where each domain, API declared within a domain, and operation is answered in one deployment, when something other than the blueprint's own runtime answers it: a service at a URL, or code. Per-environment configuration, read when the runtime starts; never part of a contract set. See packages/blueprint-core/docs/patterns/routing.md."
 type: object
 required:
   - routing
@@ -13,6 +13,7 @@ properties:
   routing:
     type: array
     items:
+      title: Route
       description: "A domain, an API declared within one, or operations, and who answers them: exactly one of domain and operation, with api beside domain for an API declared within it; and exactly one of to and handler. A domain's documents are its API, so a part of it with no API of its own, such as its adapter's operations, is routed by naming its operations. With match, only the requests it matches: one of several implementations of the same operations, such as one session adapter per transcription service."
       type: object
       oneOf:
@@ -35,8 +36,8 @@ properties:
           type: string
           pattern: ^([a-z0-9-]+|\*)$
           examples:
-            - intake
-            - document-management
+            - tickets
+            - orders
             - "*"
         api:
           description: An API declared within the domain beside it, by the name its documents give it in info.x-api. Every route it declares, and every event its state machines receive, is routed. Overrides a domain entry for that API. A domain's own API is routed by naming the domain.
@@ -45,7 +46,7 @@ properties:
           examples:
             - sessions
         operation:
-          description: "An operation, or several, by id, which is unique in the contract set: an OpenAPI operationId, or an AsyncAPI receive operation's, which the build names for its domain and event (workflowReceivesIntakeApplicationSubmitted). Overrides a domain or API entry for those operations."
+          description: "An operation, or several, by id, which is unique in the contract set: an OpenAPI operationId, or an AsyncAPI receive operation's, which the build names for its domain and event (ordersReceivesTicketsTicketOpened). Overrides a domain or API entry for those operations."
           oneOf:
             - type: string
               minLength: 1
@@ -129,6 +130,7 @@ properties:
               - operation
 $defs:
   Route:
+    title: Route
     description: "A domain, an API declared within one, or operations, and who answers them: exactly one of domain and operation, with api beside domain for an API declared within it; and exactly one of to and handler. A domain's documents are its API, so a part of it with no API of its own, such as its adapter's operations, is routed by naming its operations. With match, only the requests it matches: one of several implementations of the same operations, such as one session adapter per transcription service."
     type: object
     oneOf:
@@ -151,8 +153,8 @@ $defs:
         type: string
         pattern: ^([a-z0-9-]+|\*)$
         examples:
-          - intake
-          - document-management
+          - tickets
+          - orders
           - "*"
       api:
         description: An API declared within the domain beside it, by the name its documents give it in info.x-api. Every route it declares, and every event its state machines receive, is routed. Overrides a domain entry for that API. A domain's own API is routed by naming the domain.
@@ -161,7 +163,7 @@ $defs:
         examples:
           - sessions
       operation:
-        description: "An operation, or several, by id, which is unique in the contract set: an OpenAPI operationId, or an AsyncAPI receive operation's, which the build names for its domain and event (workflowReceivesIntakeApplicationSubmitted). Overrides a domain or API entry for those operations."
+        description: "An operation, or several, by id, which is unique in the contract set: an OpenAPI operationId, or an AsyncAPI receive operation's, which the build names for its domain and event (ordersReceivesTicketsTicketOpened). Overrides a domain or API entry for those operations."
         oneOf:
           - type: string
             minLength: 1

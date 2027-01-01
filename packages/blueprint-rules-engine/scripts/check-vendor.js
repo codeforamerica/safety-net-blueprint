@@ -11,7 +11,7 @@
  *
  * Git already shows that the file changed. What this adds is that the file and
  * the metadata about it have to move together: the upstream commit in the
- * header of vendor/fg.js, the hash below, and the results in CONFORMANCE.md
+ * header of vendor/fg.js, the hash below, and the results in docs/conformance.md
  * all describe a specific build, and a silent swap would leave all three
  * describing bytes that are no longer there.
  *
@@ -62,8 +62,8 @@ if (actual === RECORDED_SHA) {
   console.warn(`${YELLOW}    If the file was replaced on purpose, update all three so they agree:${RESET}`);
   console.warn(`${YELLOW}      1. the commit, path and SHA-256 in the header of vendor/fg.js${RESET}`);
   console.warn(`${YELLOW}      2. RECORDED_SHA and RECORDED_COMMIT in this file${RESET}`);
-  console.warn(`${YELLOW}      3. CONFORMANCE.md — regenerate it, since its results describe the old build${RESET}`);
-  console.warn(`${YELLOW}         node packages/blueprint-rules-engine/tools/conformance-report.js > packages/blueprint-rules-engine/CONFORMANCE.md${RESET}`);
+  console.warn(`${YELLOW}      3. docs/conformance.md — regenerate it, since its results describe the old build${RESET}`);
+  console.warn(`${YELLOW}         node packages/blueprint-rules-engine/tools/conformance-report.js > packages/blueprint-rules-engine/docs/conformance.md${RESET}`);
 }
 
 process.exit(0);

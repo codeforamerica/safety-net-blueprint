@@ -421,10 +421,11 @@ test('generateOverlay — an action lists the errors it can answer with', () => 
 
   assert.deepStrictEqual(Object.keys(op('plain').responses), ['200', '400', '403', '404', '409', '500']);
   assert.match(op('plain').responses['409'].description, /a state this action can't start from, or one of its guards isn't met/);
+  assert.deepStrictEqual(op('plain').responses['409'].content['application/json'].schema.allOf[1], { properties: { code: { enum: ['CONFLICT'] } } }, 'carries only CONFLICT');
   assert.ok(op('noted').responses['422'], 'an action that takes a body can refuse it');
   assert.ok(op('calling').responses['422'], 'an action that calls another operation can pass on its 422');
-  assert.match(op('calling').description, /When that call fails, the action answers with the call's own status and error/);
-  assert.doesNotMatch(op('plain').description, /calls another operation/);
+  assert.match(op('calling').description, /If that call fails, the action answers with its status and error/);
+  assert.doesNotMatch(op('plain').description, /makes another call/);
 
   assert.strictEqual(op('noted').requestBody.required, undefined, 'a body whose schema requires nothing may be left out');
   assert.strictEqual(op('reasoned').requestBody.required, true);

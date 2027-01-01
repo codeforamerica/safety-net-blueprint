@@ -1,7 +1,7 @@
 # The timer events every contract set gets from the framework: how a state
 # machine asks for a time-based callback, and cancels one. Whatever provides
-# scheduling — each state's own infrastructure — answers them
-# (docs/architecture/cross-cutting/timers.md). The payloads are in
+# scheduling — each deployment's own infrastructure — answers them
+# (packages/blueprint-core/docs/concepts/timers.md). The payloads are in
 # the framework's defs/events.yaml.
 asyncapi: 3.0.0
 info:
@@ -10,10 +10,10 @@ info:
   x-status: alpha
   x-domain: platform
   description: |
-    A state machine asks for a time-based callback by publishing
-    `platform.timer.requested`, with the event to deliver when the time comes,
-    and cancels one with `platform.timer.cancelled`. The scheduler that answers
-    is not part of the blueprint.
+    To get a callback event at a later time, a state machine publishes
+    `platform.timer.requested` with the event to deliver when the time comes.
+    To cancel it, it publishes `platform.timer.cancelled`. Each deployment
+    runs its own timer service to handle these events.
 channels:
   platform.timer.cancelled:
     address: platform.timer.cancelled
@@ -30,7 +30,7 @@ components:
     TimerCancelledMessage:
       name: platform.timer.cancelled
       summary: >-
-        Cancels a pending timer; a no-op if it has already fired.
+        Cancels a pending timer by its `timerId`. Does nothing if it has already fired.
       payload:
         $ref: '#/components/schemas/TimerCancelledEvent'
       examples:
@@ -39,35 +39,35 @@ components:
           payload:
             specversion: '1.0'
             id: 00000000-0000-4000-8000-000000000002
-            source: /decision-support
+            source: /tickets
             type: platform.timer.cancelled
             subject: 00000000-0000-4000-8000-000000000001
             time: '2024-01-01T00:00:00Z'
             datacontenttype: application/json
             data:
-              timerId: decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001
+              timerId: tickets.response_due.00000000-0000-4000-8000-000000000001
     TimerRequestedMessage:
       name: platform.timer.requested
       summary: >-
-        Asks for a timer; the scheduler registers it and publishes the callback event when it fires.
+        Requests a timer. The timer service registers it and publishes the callback event when the time comes.
       payload:
         $ref: '#/components/schemas/TimerRequestedEvent'
       examples:
         - name: Example
-          summary: Asks for decision-support.suggestion.suggestion_expiry to be sent about a suggestion when it expires.
+          summary: Asks for tickets.ticket.response_due to be sent about a ticket when its response is due.
           payload:
             specversion: '1.0'
             id: 00000000-0000-4000-8000-000000000000
-            source: /decision-support
+            source: /tickets
             type: platform.timer.requested
             subject: 00000000-0000-4000-8000-000000000001
             time: '2024-01-01T00:00:00Z'
             datacontenttype: application/json
             data:
-              timerId: decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001
+              timerId: tickets.response_due.00000000-0000-4000-8000-000000000001
               fireAt: '2024-01-02T00:00:00Z'
               callback:
-                event: decision-support.suggestion.suggestion_expiry
+                event: tickets.ticket.response_due
                 data: {}
   schemas:
     TimerCancelledEvent:

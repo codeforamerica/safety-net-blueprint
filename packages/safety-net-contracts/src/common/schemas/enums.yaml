@@ -17,6 +17,7 @@ $defs:
     $ref: "https://contracts.codeforamerica.org/core/defs/enums.yaml#/$defs/RoleType"
 
   Program:
+    title: Program
     type: string
     enum:
       - snap          # Supplemental Nutrition Assistance Program

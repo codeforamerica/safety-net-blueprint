@@ -7,11 +7,12 @@ description: >
   language, each reading an Input as JSON on stdin and writing an Output as
   JSON on stdout. Validation runs every installed package's validators and
   checks each one's Output against this file. Core's own checks across the
-  set are a validator of the same kind. See docs/guides/contract-types.md,
+  set are a validator of the same kind. See packages/blueprint-core/docs/guides/contract-types.md,
   "Checks across contracts".
 
 $defs:
   Input:
+    title: Input
     description: What a validator is given.
     type: object
     required: [docs, extracts]
@@ -26,12 +27,13 @@ $defs:
         $ref: "#/$defs/Extracts"
 
   Document:
+    title: Document
     description: >
       One document of the contract set: a Doc exactly as core's own code has it
       (types.d.ts), which is plain data, so a validator in any language reads
       what core does.
     type: object
-    required: [path, relativePath, url, package, type, domain, api, protocols, adapter, content, refs, model]
+    required: [path, relativePath, url, package, repository, type, domain, api, protocols, adapter, content, refs, model]
     properties:
       path:
         type: string
@@ -45,6 +47,17 @@ $defs:
       package:
         type: [string, "null"]
         description: The npm name of the package it comes from, or null.
+      repository:
+        type: [object, "null"]
+        description: >-
+          Where it is in its package's repository, from the package.json's repository: the
+          repository's web address and the file's path in it. Null when it's in none, such as a
+          file a generator added.
+        required: [url, path]
+        additionalProperties: false
+        properties:
+          url: { type: string }
+          path: { type: string }
       type:
         type: string
         description: >
@@ -81,6 +94,7 @@ $defs:
           for anything else, or for content too malformed to read.
 
   Ref:
+    title: Ref
     description: One $ref in a document, and what it points at within it.
     type: object
     required: [ref, pointer, external, file, name, resolved, target]
@@ -90,7 +104,7 @@ $defs:
         description: The ref, as written.
       pointer:
         type: string
-        description: Its fragment, such as `/components/schemas/Application`.
+        description: Its fragment, such as `/components/schemas/Ticket`.
       external:
         type: boolean
         description: Whether it names another file.
@@ -109,6 +123,7 @@ $defs:
         description: What it points at within the document, or null.
 
   Extracts:
+    title: Extracts
     description: >
       What core's extract() reads out of the whole set, one entry for each of
       its types but `docs`, as types.d.ts describes them; each is null when
@@ -148,12 +163,14 @@ $defs:
             target: { description: "What it points at, or null." }
 
   Output:
+    title: Output
     description: What a validator returns. Empty when it finds nothing.
     type: array
     items:
       $ref: "#/$defs/Finding"
 
   Finding:
+    title: Finding
     description: One problem a validator found in one document.
     type: object
     required: [rule, message, path]

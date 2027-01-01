@@ -69,7 +69,7 @@ const ENDPOINT_INDEX_METHODS = ['get', 'post', 'put', 'patch', 'delete'];
  * Uses the first static (non-parameter) path segment, title-cased.
  *
  * "/applications/{applicationId}/summary" → "Applications"
- * "/case-workers/{id}/tasks"              → "Case Workers"
+ * "/support-agents/{id}/tasks"            → "Support Agents"
  *
  * @param {string} path
  * @returns {string}
@@ -112,7 +112,8 @@ export function buildPathEntry(path, method, operation, paramIndex = new Map(), 
 }
 
 /**
- * Capitalize the first character.
+ * Capitalize each word, joined: `health-coverage` and `health_coverage` are
+ * `HealthCoverage`, and `applicationReview` is `ApplicationReview`.
  *
  * The rules and compositions generators both build schema and operation names
  * from contract identifiers, and each carried its own copy of this.
@@ -121,7 +122,7 @@ export function buildPathEntry(path, method, operation, paramIndex = new Map(), 
  * @returns {string}
  */
 export function toPascalCase(name) {
-  return name.charAt(0).toUpperCase() + name.slice(1);
+  return name.split(/[-_]+/).map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join('');
 }
 
 /**

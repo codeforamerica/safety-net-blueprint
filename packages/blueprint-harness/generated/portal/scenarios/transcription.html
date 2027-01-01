@@ -1,0 +1,1829 @@
+<!doctype html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--ink:#1a1a1a;--muted:#555;--faint:#888;--line:#e2e2e2;--bg:#fafafa;--card:#fff;--soft:#f1f4f8;--current:#eef4fb;--accent:#2b6cb0;--ok:#2f7a3f;--bad:#b02b2b;--warm:#8a6d3b;--text:.88rem;--text-sm:.8rem;--text-xs:.7rem;--code:.82rem;--code-sm:.75rem;--text-lg:1.05rem;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blueprint Harness — Guides</title>
+<!--
+  A playground over the browser mock, rather than a tour of it.
+
+  The page is generated from the contracts twice over: the server is, and so
+  is this. Which operations exist, what kind of thing each one is, what a
+  sensible body looks like, which records you can act on and which moves are
+  legal from where they are — every one of those comes out of the contract
+  set, which is why this can do things a generic API client cannot. Postman
+  hands you a box and wishes you luck.
+
+  Operations are grouped in dependency order, and the order is real rather
+  than pedagogical: a composition needs a record to project, a transition
+  needs a record already in a particular state. Resources first is not a
+  teaching conceit, it is what has to happen.
+-->
+<style>
+  /* Its colors, --ink, --line, --accent and the rest, are every page's (theme.js, SURFACES). */
+  * { box-sizing: border-box; }
+  /* Any `display` on a rule beats the user agent's `[hidden] { display: none }`,
+     so an element given a layout and then hidden in script stays on screen.
+     That has now produced two bugs — an empty bordered box, and a Next button
+     offering to skip a step nobody had run. Settled here instead of per rule. */
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; padding: 0 0 5rem; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 var(--font-sans);
+  }
+  h1 { font-size: 1.4rem; margin: 0; }
+  code { font-family: var(--font-mono); font-size: .88em; }
+
+  #masthead { max-width: 60rem; margin: 0 auto; padding: 1.4rem 2rem 0; }
+  #masthead:empty { display: none; }
+
+  /* The site's menu down the left, as on every page (site-menu.js), then the scenario. */
+  #page { display: grid; grid-template-columns: 17rem minmax(0, 1fr); min-height: 100vh; }
+  #site-nav { background: var(--bg); color: var(--ink); padding: 1.2rem 0.8rem 1rem 1.2rem; border-right: 1px solid var(--line); }
+  #site-nav-inner { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; }
+  #site-nav a.nav-workflow { padding-left: 3rem; font-size: .85em; }
+  #site-nav details.nav-others > summary { padding-left: 2.4rem; }
+  #site-nav details.nav-others a.nav-workflow { padding-left: 3.6rem; }
+  #site-nav .nav-branch { font-size: var(--text-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  #site-nav .count { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); margin-left: .3rem; }
+
+  /* A scenario's page, as the mockup lays it out: its title and what it is,
+     who's involved, the bar of runs, then the main path's workflows, each a
+     run of step cards, and the other situations folded. */
+  #stage { max-width: 60rem; margin: 0 auto; padding: .6rem 2rem 0; }
+  #stage > h1 { font-size: 1.4rem; margin: .2rem 0 .5rem; }
+  .lede { color: var(--muted); margin: 0 0 1.2rem; max-width: 46rem; font-size: .95rem; }
+  ul.lede { padding-left: 1.1rem; }
+  .small { font-size: var(--text); }
+  .muted { color: var(--muted); }
+  #stage a { color: var(--accent); text-decoration: none; }
+  #stage a:hover { text-decoration: underline; }
+  .wfsec h2, h2.situations-h { font-size: 1.1rem; margin: 2rem 0 .3rem; }
+  h2.situations-h { margin-top: 2.4rem; }
+  h2 .count, summary .count { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); font-weight: 400; margin-left: .3rem; }
+  details.flow-fold { margin: .6rem 0; }
+  details.flow-fold > summary { cursor: pointer; font-weight: 600; padding: .5rem .2rem; list-style: none; }
+  details.flow-fold > summary::-webkit-details-marker { display: none; }
+  details.flow-fold > summary::before { content: '▸ '; color: var(--faint); }
+  details.flow-fold[open] > summary::before { content: '▾ '; }
+  table.who { border-collapse: collapse; width: 100%; font-size: var(--text); }
+  table.who td { padding: .5rem .8rem .5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.who tr:last-child td { border-bottom: none; }
+  table.who td.k { white-space: nowrap; width: 1%; }
+  .toolbar { position: sticky; top: 0; z-index: 3; display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; background: var(--bg); padding: .6rem 0; margin: .6rem 0 .4rem; border-bottom: 1px solid var(--line); }
+  label.every { font-size: var(--text); color: var(--muted); display: flex; align-items: center; gap: .35rem; margin-left: .4rem; cursor: pointer; }
+  label.every[hidden] { display: none; }
+  .step-n { font-family: var(--font-mono); font-size: var(--code-sm); color: var(--faint); margin-right: .4rem; }
+  .panel.step h3 { font-size: 1.05rem; margin: 0 0 .2rem; }
+  .panel.step.passed .kindline::after { content: ' ✓'; color: var(--ok); }
+  .panel.step.failed .kindline::after { content: ' ✗'; color: var(--bad); }
+  .actor { display: inline-block; padding: .12rem .55rem; border-radius: 999px; font-size: var(--text-sm); font-weight: 600; background: var(--actor-bg); color: var(--actor-ink); border: 1px solid var(--actor-line); cursor: help; }
+  .actors { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: .1rem 0 .55rem; }
+  .actors .then { color: var(--faint); font-size: var(--text); }
+  .actor-0 { --actor-bg: #e6f0fb; --actor-ink: #1f4f86; --actor-line: #b9d2ef; }
+  .actor-1 { --actor-bg: #e7f4ea; --actor-ink: #24613a; --actor-line: #bcdcc5; }
+  .actor-2 { --actor-bg: #f6ecdf; --actor-ink: #7a4f17; --actor-line: #e6cfac; }
+  .actor-3 { --actor-bg: #f1e8f6; --actor-ink: #5d2f7a; --actor-line: #d7c2e4; }
+  .actor-4 { --actor-bg: #fbe9e9; --actor-ink: #8a2a2a; --actor-line: #efc4c4; }
+  .actor-5 { --actor-bg: #e9f3f4; --actor-ink: #205a60; --actor-line: #bddadd; }
+  /* Internal steps: folded together where they come, opened one group at a time or all at once. */
+  .hsteps { display: none; }
+  .hgroup.open .hsteps { display: block; }
+  .panel.behind { opacity: .9; }
+  button.hidden-steps { display: block; width: 100%; margin: -.4rem 0 .8rem; padding: .45rem .8rem; font: inherit; font-size: var(--text); font-weight: 600; color: var(--accent); background: #eef4fb; border: 1px solid #b9d2ef; border-radius: 4px; cursor: pointer; text-align: left; }
+  button.hidden-steps::before { content: '+ '; }
+  button.hidden-steps:hover { border-color: var(--accent); }
+  .hgroup.open > button.hidden-steps::before { content: '− '; }
+  .hgroup:not(.open) > button.hidden-steps .when-open,
+  .hgroup.open > button.hidden-steps .when-shut { display: none; }
+  .via { font-family: var(--font-mono); font-size: var(--code-sm); font-weight: 600; padding: 0 .3rem; border-radius: 3px; border: 1px solid; line-height: 1.5; margin-left: .4rem; letter-spacing: 0; text-transform: none; }
+  .via-gap { color: #8a5a00; background: #fdf3dc; border-color: #ecd49a; }
+  .panel .watch {
+    margin: 1rem 0 0; padding: .8rem 1rem .9rem; font-size: var(--text); color: var(--ink);
+    background: #f4f9f4; border: 1px solid #d6e8d6; border-radius: 4px; max-width: 48rem;
+  }
+  .watch-title {
+    margin: 0 0 .5rem; font-size: var(--text-xs); letter-spacing: .06em; text-transform: uppercase;
+    font-weight: 700; color: var(--ok);
+  }
+  .panel .watch ul { margin: 0; padding-left: 1.1rem; }
+  .panel .watch li { margin: 0 0 .45rem; line-height: 1.55; position: relative; }
+  .panel .watch li:last-child { margin-bottom: 0; }
+  .panel .watch code { background: #e4efe4; padding: .08em .3em; border-radius: 3px; }
+  li:has(> .ref) { position: relative; }
+  .ref > code { border-bottom: 1px dotted var(--ok); cursor: help; outline: none; }
+  .ref > code:hover, .ref > code:focus { background: #cfe4cf; }
+  .ref .card {
+    display: none; position: absolute; left: 0; right: 0; top: calc(100% + .25rem);
+    z-index: 5; background: var(--card); border: 1px solid #cfd6de; border-radius: 4px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .13); padding: .55rem .7rem .6rem;
+  }
+  .ref:hover .card, .ref:focus-within .card { display: block; }
+  .ref .card .excerpt { margin: 0; background: #fcfbf7; border-color: #e6ded0; border-left: 3px solid var(--warm); max-height: 18rem; font-size: var(--text-xs); }
+  .ref .card .whole { display: inline-block; margin: .45rem 0 0; font-family: var(--font-mono); font-size: var(--code-sm); color: var(--accent); text-decoration: none; border-bottom: 1px dotted currentColor; }
+  .ref .card code { background: none; padding: 0; }
+  button.run-all {
+    font: inherit; font-size: var(--text-sm); cursor: pointer; padding: .4rem .8rem;
+    border-radius: 4px; border: 1px dashed #c3cdd8; background: var(--card); color: var(--muted);
+  }
+  button.run-all:hover { color: var(--accent); border-color: var(--accent); border-style: solid; }
+  button.run-all:disabled { opacity: .6; cursor: progress; }
+  .panel .runs { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px;
+    padding: 1.1rem 1.2rem; margin: 0 0 1.2rem;
+  }
+  .panel .kindline {
+    font-size: var(--text-xs); letter-spacing: .05em; text-transform: uppercase;
+    font-weight: 700; color: var(--accent); margin: 0 0 .25rem;
+  }
+  .panel .path { font-family: var(--font-mono); font-size: var(--code); color: var(--accent); margin: 0 0 .7rem; }
+
+  button.primary {
+    font: inherit; font-size: var(--text); cursor: pointer; padding: .4rem 1rem;
+    border-radius: 4px; border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  }
+  button.primary:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary:disabled[data-done] { opacity: .6; }
+
+  pre {
+    margin: .8rem 0 0; padding: .7rem .8rem; max-height: 26rem; overflow: auto;
+    background: #f7f9fc; border: 1px solid #dbe4f0; border-radius: 4px;
+    font-family: var(--font-mono); font-size: var(--code-sm); line-height: 1.5; white-space: pre-wrap;
+  }
+  pre .label {
+    display: block; font-family: inherit; font-size: var(--text-xs); letter-spacing: .04em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: .35rem; font-weight: 600;
+  }
+  pre .label code { font-family: var(--font-mono); text-transform: none; letter-spacing: 0; }
+  pre .label a { color: inherit; text-transform: none; letter-spacing: 0; border-bottom: 1px dotted currentColor; text-decoration: none; }
+  pre.bad { background: #fdf6f6; border-color: #eccfcf; }
+  /* A scenario's steps: what each called, what came back, what it checked. */
+  ul.checks { list-style: none; padding: 0; margin: .5rem 0 0; font-family: var(--font-mono); font-size: var(--code-sm); }
+  ul.checks .passed { color: var(--ok); }
+  ul.checks .failed { color: var(--bad); }
+  pre.bad .label { color: var(--bad); }
+
+  .empty { color: var(--faint); font-size: var(--text); }
+  @media (max-width: 60rem) {
+    #page { grid-template-columns: 1fr; }
+  }
+
+    /* Nav links: muted until hovered; the one for where you are, in the link color */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: .22rem .45rem; font-size: var(--text); line-height: 1.35; border-radius: 4px;
+      color: var(--muted); text-decoration: none;
+    }
+    a.nav-link:hover { background: var(--soft); color: var(--ink); }
+    a.nav-link.nav-active { background: var(--current); color: var(--accent); font-weight: 600; }
+    /* The site's menu (site-menu.js): its items, a domain's pages under it, the page it's on, and that page's own menu under it */
+    .site-menu { padding-bottom: 0.25rem; }
+    .site-menu a.nav-link.nav-current { background: var(--current); color: var(--accent); font-weight: 600; }
+    .nav-under { margin: 0.1rem 0 0.4rem 0.6rem; }
+    .nav-under:not(:has(a)) { display: none; }
+    .nav-apart { margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.25rem; }
+    .page-crumbs a { color: var(--accent); text-decoration: none; }
+    #sidebar a.nav-link code { color: inherit; background: transparent; border: none; font-size: var(--text-sm); }
+    .nav-section-label {
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--faint); padding: 0.7rem 0.45rem 0.1rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    .nav-link.nav-group { font-weight: 700; color: var(--ink); }
+    a.nav-link.nav-group-item { padding-left: 1.1rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 4px; }
+    details.nav-fold > summary:hover { background: var(--soft); }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: var(--faint); font-size: var(--text-sm); width: 1.1rem; text-align: center; }
+    details.nav-fold[open] > summary::before { content: '▾'; }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0; }
+    details.nav-fold > summary > .nav-link:hover { background: none; }
+    /* A fold in a domain, Guides or Reference: its name level with the domain's other items, its pages under it */
+    details.nav-sub > summary { padding-left: 0.6rem; }
+    details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
+    a.nav-link.nav-sub-item { padding-left: 2.2rem; }
+    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
+    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A group inside a section: indented under it, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; }
+
+</style>
+</head>
+<body>
+<!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar -->
+<div id="page">
+<nav id="site-nav" aria-label="Site"><div id="site-nav-inner"><!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Decision Support</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_decision_support.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Guides</span></summary><a class="nav-link nav-sub-item" href="../scenarios/decision-support.html#tour=scenarios%2Fsuggestion-lifecycle.arazzo.yaml">A suggestion, from proposal to decision</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestions.html">Suggestions</a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-authors-registry.html">Suggestion Authors <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-categories-registry.html">Suggestion Categories <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-evidence-sources-registry.html">Suggestion Evidence Sources <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-subjects-registry.html">Suggestion Subjects <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/decision-support.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/contracts-decision-support/decision-support.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/document-management-documents.html">Documents</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/document-management.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/eligibility-determinations.html">Determinations</a><a class="nav-link nav-sub-item" href="../api-reference/eligibility-decisions.html">Decisions</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../rules-docs/eligibility-expeditedSnap.html">Expedited snap</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/eligibility.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../api-reference/intake-household-members.html">Household Members</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review-progress.html">Review Progress</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../rules-docs/intake-interviewFlags.html">Interview flags</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/intake.html">Data dictionary</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Transcription</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_transcription.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Guides</span></summary><a class="nav-link nav-sub-item nav-current" href="../scenarios/transcription.html#tour=packages%2F%40codeforamerica%2Fcontracts-transcription%2Fscenarios%2Ftranscription-chat.arazzo.yaml" aria-current="page">Transcribing a typed conversation (a chat)</a><div class="nav-under"><!-- page menu --><!-- /page menu --></div><a class="nav-link nav-sub-item" href="../scenarios/transcription.html#tour=packages%2F%40codeforamerica%2Fcontracts-transcription%2Fscenarios%2Ftranscription.arazzo.yaml">Transcribing a spoken conversation</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcripts.html">Transcripts</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-entries.html">Transcript Entries</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-profiles.html">Transcription Profiles</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-sessions.html">Transcription Sessions</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-subjects-registry.html">Transcript Subjects <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-services-registry.html">Transcription Services <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/transcription.html">Data dictionary</a><a class="nav-link nav-group-item" href="../playground/transcription.html">Playground</a><a class="nav-link nav-group-item" href="../docs/contracts-transcription/transcription.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../api-reference/platform-patterns-registry.html">Patterns <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/patterns/README.html">Patterns</a></details></div><!-- /site menu --></div></nav>
+<div>
+<header id="masthead"><!-- crumbs --><!-- /crumbs --><!-- context header --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../context-map/domain_transcription.html">Transcription</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Guides</span><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Transcribing a typed conversation (a chat)</span></div><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Transcribing a typed conversation (a chat)</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"><!-- end --><!-- /end --></span></div></header><!-- /context header --></header>
+<main id="stage"></main>
+</div>
+</div>
+
+<script type="application/json" id="page-config">{"sourceLinks":{"blueprint.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/blueprint.yaml","domains/decision-support/decision-support-registry-suggestion-authors.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/decision-support/decision-support-registry-suggestion-authors.yaml","domains/decision-support/decision-support-registry-suggestion-categories.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/decision-support/decision-support-registry-suggestion-categories.yaml","domains/decision-support/decision-support-registry-suggestion-evidence-sources.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/decision-support/decision-support-registry-suggestion-evidence-sources.yaml","domains/eligibility/eligibility-annotations.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-annotations.yaml","domains/eligibility/eligibility-metrics.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-metrics.yaml","domains/eligibility/eligibility-mock-data.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-mock-data.yaml","domains/eligibility/eligibility-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-openapi.yaml","domains/eligibility/eligibility-rules-examples.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-rules-examples.yaml","domains/eligibility/eligibility-rules.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-rules.yaml","domains/eligibility/eligibility-sla-types.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-sla-types.yaml","domains/eligibility/eligibility-state-machine.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/eligibility/eligibility-state-machine.yaml","domains/intake/intake-document-checklist.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/intake/intake-document-checklist.yaml","domains/transcription/transcription-annotations.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/transcription/transcription-annotations.yaml","domains/transcription/transcription-registry-transcript-subjects.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/transcription/transcription-registry-transcript-subjects.yaml","domains/transcription/transcription-transcripts-mock-data.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/transcription/transcription-transcripts-mock-data.yaml","domains/transcription/transcription-transcripts-registry-transcription-services.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/domains/transcription/transcription-transcripts-registry-transcription-services.yaml","packages/@codeforamerica/blueprint-core/blueprint.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/blueprint.yaml","packages/@codeforamerica/blueprint-core/components/adapter.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/components/adapter.yaml","packages/@codeforamerica/blueprint-core/components/headers.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/components/headers.yaml","packages/@codeforamerica/blueprint-core/components/pagination.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/components/pagination.yaml","packages/@codeforamerica/blueprint-core/components/parameters.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/components/parameters.yaml","packages/@codeforamerica/blueprint-core/components/responses.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/components/responses.yaml","packages/@codeforamerica/blueprint-core/components/security-schemes.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/components/security-schemes.yaml","packages/@codeforamerica/blueprint-core/components/sla.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/components/sla.yaml","packages/@codeforamerica/blueprint-core/defs/auth.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/auth.yaml","packages/@codeforamerica/blueprint-core/defs/enums.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/enums.yaml","packages/@codeforamerica/blueprint-core/defs/events.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/events.yaml","packages/@codeforamerica/blueprint-core/defs/extensions.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/extensions.yaml","packages/@codeforamerica/blueprint-core/defs/generators.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/generators.yaml","packages/@codeforamerica/blueprint-core/defs/identity.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/identity.yaml","packages/@codeforamerica/blueprint-core/defs/operations.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/operations.yaml","packages/@codeforamerica/blueprint-core/defs/rules-evaluation.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/rules-evaluation.yaml","packages/@codeforamerica/blueprint-core/defs/sla.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/sla.yaml","packages/@codeforamerica/blueprint-core/defs/validators.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/defs/validators.yaml","packages/@codeforamerica/blueprint-core/domains/platform/platform-events-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-events-openapi.yaml","packages/@codeforamerica/blueprint-core/domains/platform/platform-metrics-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-metrics-openapi.yaml","packages/@codeforamerica/blueprint-core/domains/platform/platform-registries-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-registries-openapi.yaml","packages/@codeforamerica/blueprint-core/domains/platform/platform-state-machine.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-state-machine.yaml","packages/@codeforamerica/blueprint-core/domains/platform/platform-timers-asyncapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/domains/platform/platform-timers-asyncapi.yaml","packages/@codeforamerica/blueprint-core/schemas/annotations-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/annotations-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/blueprint-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/blueprint-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/compositions-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/compositions-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/config-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/config-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/graph-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/graph-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/metrics-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/metrics-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/record-kinds-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/record-kinds-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/registry-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/registry-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/routing-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/routing-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/rules-examples-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/rules-examples-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/rules-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/rules-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/sla-types-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/sla-types-schema.yaml","packages/@codeforamerica/blueprint-core/schemas/state-machine-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-core/base-contracts/schemas/state-machine-schema.yaml","packages/@codeforamerica/blueprint-explorer/blueprint.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-explorer/blueprint.yaml","packages/@codeforamerica/blueprint-explorer/schemas/portal-settings.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-explorer/contracts/schemas/portal-settings.yaml","packages/@codeforamerica/blueprint-harness-document-management/blueprint.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/document-management/blueprint.yaml","packages/@codeforamerica/blueprint-harness-document-management/document-management-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/document-management/contracts/document-management-openapi.yaml","packages/@codeforamerica/blueprint-harness-intake/blueprint.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/blueprint.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-annotations.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-annotations.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-compositions.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-compositions.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-metrics.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-metrics.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-mock-data.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-mock-data.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-openapi.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-registry-suggestion-authors.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-registry-suggestion-authors.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-registry-suggestion-categories.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-registry-suggestion-categories.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-registry-suggestion-subjects.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-registry-suggestion-subjects.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-rules-examples.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-rules-examples.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-rules.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-rules.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-schemas.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-schemas.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-sla-types.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-sla-types.yaml","packages/@codeforamerica/blueprint-harness-intake/intake-state-machine.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/intake-state-machine.yaml","packages/@codeforamerica/blueprint-harness-intake/overlays/enums.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/overlays/enums.yaml","packages/@codeforamerica/blueprint-harness-intake/schemas/checklist-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/schemas/checklist-schema.yaml","packages/@codeforamerica/blueprint-harness-intake/schemas/household.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/schemas/household.yaml","packages/@codeforamerica/blueprint-harness-intake/schemas/shared.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/intake/contracts/schemas/shared.yaml","packages/@codeforamerica/blueprint-harness-registries/blueprint.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/registries/blueprint.yaml","packages/@codeforamerica/blueprint-harness-registries/platform-registry-patterns.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/registries/contracts/platform-registry-patterns.yaml","packages/@codeforamerica/blueprint-harness-registries/platform-registry-policies.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/registries/contracts/platform-registry-policies.yaml","packages/@codeforamerica/blueprint-harness-registries/schemas/policies-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/packages/registries/contracts/schemas/policies-schema.yaml","packages/@codeforamerica/contracts-decision-support/blueprint.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/blueprint.yaml","packages/@codeforamerica/contracts-decision-support/decision-support-registry-suggestion-authors.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/decision-support-registry-suggestion-authors.yaml","packages/@codeforamerica/contracts-decision-support/decision-support-registry-suggestion-categories.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/decision-support-registry-suggestion-categories.yaml","packages/@codeforamerica/contracts-decision-support/decision-support-registry-suggestion-evidence-sources.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/decision-support-registry-suggestion-evidence-sources.yaml","packages/@codeforamerica/contracts-decision-support/decision-support-registry-suggestion-subjects.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/decision-support-registry-suggestion-subjects.yaml","packages/@codeforamerica/contracts-decision-support/decision-support-suggestions-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/decision-support-suggestions-openapi.yaml","packages/@codeforamerica/contracts-decision-support/decision-support-suggestions-state-machine.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/decision-support-suggestions-state-machine.yaml","packages/@codeforamerica/contracts-decision-support/schemas/suggestion-categories-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/decision-support/contracts/schemas/suggestion-categories-schema.yaml","packages/@codeforamerica/contracts-transcription/blueprint.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/blueprint.yaml","packages/@codeforamerica/contracts-transcription/scenarios/transcription-chat.arazzo.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/scenarios/transcription-chat.arazzo.yaml","packages/@codeforamerica/contracts-transcription/scenarios/transcription.arazzo.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/scenarios/transcription.arazzo.yaml","packages/@codeforamerica/contracts-transcription/transcription-annotations.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-annotations.yaml","packages/@codeforamerica/contracts-transcription/transcription-registry-transcript-subjects.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-registry-transcript-subjects.yaml","packages/@codeforamerica/contracts-transcription/transcription-sessions-adapter-asyncapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-asyncapi.yaml","packages/@codeforamerica/contracts-transcription/transcription-sessions-adapter-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-adapter-openapi.yaml","packages/@codeforamerica/contracts-transcription/transcription-sessions-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-openapi.yaml","packages/@codeforamerica/contracts-transcription/transcription-sessions-state-machine.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-sessions-state-machine.yaml","packages/@codeforamerica/contracts-transcription/transcription-transcripts-config-schema.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-transcripts-config-schema.yaml","packages/@codeforamerica/contracts-transcription/transcription-transcripts-config.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-transcripts-config.yaml","packages/@codeforamerica/contracts-transcription/transcription-transcripts-openapi.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-transcripts-openapi.yaml","packages/@codeforamerica/contracts-transcription/transcription-transcripts-registry-transcription-services.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-transcripts-registry-transcription-services.yaml","packages/@codeforamerica/contracts-transcription/transcription-transcripts-state-machine.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/transcription/contracts/transcription-transcripts-state-machine.yaml","scenarios/framework-features.arazzo.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/scenarios/framework-features.arazzo.yaml","scenarios/suggestion-lifecycle.arazzo.yaml":"https://github.com/codeforamerica/safety-net-blueprint/blob/HEAD/packages/blueprint-harness/contracts/scenarios/suggestion-lifecycle.arazzo.yaml"},"firstTour":"packages/@codeforamerica/contracts-transcription/scenarios/transcription-chat.arazzo.yaml","apiPages":{"eligibility get /determinations":"eligibility-determinations","eligibility post /determinations":"eligibility-determinations","eligibility get /determinations/{determinationId}":"eligibility-determinations","eligibility patch /determinations/{determinationId}":"eligibility-determinations","eligibility get /determinations/{determinationId}/decisions":"eligibility-decisions","eligibility get /determinations/{determinationId}/decisions/{decisionId}":"eligibility-decisions","eligibility post /determinations/{determinationId}/complete":"eligibility-determinations","eligibility post /determinations/evaluate-expedited-snap":"eligibility-determinations","platform get /events":"platform-events","platform post /events":"platform-events","platform get /events/stream":"platform-events","platform get /events/{eventId}":"platform-events","platform get /metrics":"platform-metrics","platform get /metrics/{domain}/{metricId}":"platform-metrics","platform get /registry":"platform-registries","platform get /registry/{domain}/{type}":"platform-registries","platform get /registry/{domain}/{type}/{entryId}":"platform-registries","document-management get /documents":"document-management-documents","document-management post /documents":"document-management-documents","document-management get /documents/{documentId}":"document-management-documents","intake get /applications":"intake-applications","intake post /applications":"intake-applications","intake get /applications/{applicationId}":"intake-applications","intake patch /applications/{applicationId}":"intake-applications","intake delete /applications/{applicationId}":"intake-applications","intake get /applications/{applicationId}/income-verifications":"intake-applications","intake post /applications/{applicationId}/income-verifications":"intake-applications","intake get /applications/{applicationId}/income-verifications/{incomeVerificationId}":"intake-applications","intake get /applications/{applicationId}/incomes":"intake-applications","intake post /applications/{applicationId}/incomes":"intake-applications","intake get /applications/{applicationId}/incomes/{incomeId}":"intake-applications","intake patch /applications/{applicationId}/incomes/{incomeId}":"intake-applications","intake get /applications/{applicationId}/interviews":"intake-applications","intake post /applications/{applicationId}/interviews":"intake-applications","intake get /applications/{applicationId}/interviews/{interviewId}":"intake-applications","intake get /applications/{applicationId}/members":"intake-household-members","intake post /applications/{applicationId}/members":"intake-household-members","intake get /applications/{applicationId}/members/{memberId}":"intake-household-members","intake patch /applications/{applicationId}/members/{memberId}":"intake-household-members","intake delete /applications/{applicationId}/members/{memberId}":"intake-household-members","intake post /applications/{applicationId}/submit":"intake-applications","intake post /applications/{applicationId}/open":"intake-applications","intake post /applications/{applicationId}/close":"intake-applications","intake post /applications/{applicationId}/withdraw":"intake-applications","intake post /applications/{applicationId}/interviews/{interviewId}/start":"intake-applications","intake post /applications/{applicationId}/interviews/{interviewId}/process-suggestions":"intake-applications","intake post /applications/{applicationId}/interviews/{interviewId}/complete":"intake-applications","intake get /applications/{applicationId}/summary":"intake-applications","intake get /applications/{applicationId}/interview-flags-inputs":"intake-applications","intake get /applications/{applicationId}/review":"intake-applications","intake get /applications/{applicationId}/review/demographics":"intake-review","intake get /applications/{applicationId}/review/contact":"intake-review","intake get /applications/{applicationId}/review-progress/{section}":"intake-review-progress","intake put /applications/{applicationId}/review-progress/{section}":"intake-review-progress","intake patch /applications/{applicationId}/review-progress/{section}":"intake-review-progress","intake get /applications/{applicationId}/review-progress/{section}/{itemId}":"intake-review-progress","intake put /applications/{applicationId}/review-progress/{section}/{itemId}":"intake-review-progress","intake patch /applications/{applicationId}/review-progress/{section}/{itemId}":"intake-review-progress","intake get /applications/{applicationId}/details":"intake-applications","intake patch /applications/{applicationId}/details":"intake-applications","intake post /applications/evaluate-interview-flags":"intake-applications","decision-support get /suggestions":"decision-support-suggestions","decision-support post /suggestions":"decision-support-suggestions","decision-support get /suggestions/{suggestionId}":"decision-support-suggestions","decision-support post /suggestions/{suggestionId}/accept":"decision-support-suggestions","decision-support post /suggestions/{suggestionId}/dismiss":"decision-support-suggestions","decision-support post /suggestions/{suggestionId}/expire":"decision-support-suggestions","transcription get /sessions":"transcription-transcription-sessions","transcription post /sessions":"transcription-transcription-sessions","transcription get /sessions/{sessionId}":"transcription-transcription-sessions","transcription post /sessions/{sessionId}/start":"transcription-transcription-sessions","transcription post /sessions/{sessionId}/pause":"transcription-transcription-sessions","transcription post /sessions/{sessionId}/resume":"transcription-transcription-sessions","transcription post /sessions/{sessionId}/stop":"transcription-transcription-sessions","transcription get /transcripts":"transcription-transcripts","transcription post /transcripts":"transcription-transcripts","transcription get /transcripts/{transcriptId}":"transcription-transcripts","transcription patch /transcripts/{transcriptId}":"transcription-transcripts","transcription delete /transcripts/{transcriptId}":"transcription-transcripts","transcription get /transcripts/{transcriptId}/entries":"transcription-transcript-entries","transcription post /transcripts/{transcriptId}/entries":"transcription-transcript-entries","transcription get /transcripts/{transcriptId}/entries/{entryId}":"transcription-transcript-entries","transcription patch /transcripts/{transcriptId}/entries/{entryId}":"transcription-transcript-entries","transcription get /profiles":"transcription-transcription-profiles","transcription post /profiles":"transcription-transcription-profiles","transcription get /profiles/{profileId}":"transcription-transcription-profiles","transcription patch /profiles/{profileId}":"transcription-transcription-profiles","transcription post /transcripts/{transcriptId}/pause":"transcription-transcripts","transcription post /transcripts/{transcriptId}/resume":"transcription-transcripts","transcription post /transcripts/{transcriptId}/close":"transcription-transcripts"},"eventPages":{"eligibility.determination.created":"../api-reference/eligibility-determinations.html#event-eligibility.determination.created","eligibility.determination.updated":"../api-reference/eligibility-determinations.html#event-eligibility.determination.updated","eligibility.determination.complete":"../api-reference/eligibility-determinations.html#event-eligibility.determination.complete","document-management.document.created":"../api-reference/document-management-documents.html#event-document-management.document.created","intake.application.created":"../api-reference/intake-applications.html#event-intake.application.created","intake.application.updated":"../api-reference/intake-applications.html#event-intake.application.updated","intake.application.deleted":"../api-reference/intake-applications.html#event-intake.application.deleted","intake.income_verification.created":"../api-reference/intake-applications.html#event-intake.income_verification.created","intake.application_income.created":"../api-reference/intake-applications.html#event-intake.application_income.created","intake.application_income.updated":"../api-reference/intake-applications.html#event-intake.application_income.updated","intake.interview.created":"../api-reference/intake-applications.html#event-intake.interview.created","intake.application_member.created":"../api-reference/intake-household-members.html#event-intake.application_member.created","intake.application_member.updated":"../api-reference/intake-household-members.html#event-intake.application_member.updated","intake.application_member.deleted":"../api-reference/intake-household-members.html#event-intake.application_member.deleted","intake.application.submitted":"../api-reference/intake-applications.html#event-intake.application.submitted","intake.application.closed":"../api-reference/intake-applications.html#event-intake.application.closed","intake.application.withdrawn":"../api-reference/intake-applications.html#event-intake.application.withdrawn","intake.application.review_overdue":"../api-reference/intake-applications.html#event-intake.application.review_overdue","intake.application.review_reminder":"../api-reference/intake-applications.html#event-intake.application.review_reminder","intake.interview.started":"../api-reference/intake-applications.html#event-intake.interview.started","intake.interview.completed":"../api-reference/intake-applications.html#event-intake.interview.completed","decision-support.suggestion.created":"../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.created","decision-support.suggestion.accepted":"../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.accepted","decision-support.suggestion.refused":"../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.refused","decision-support.suggestion.dismissed":"../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.dismissed","decision-support.suggestion.expired":"../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.expired","decision-support.suggestion.suggestion_expiry":"../api-reference/decision-support-suggestions.html#event-decision-support.suggestion.suggestion_expiry","transcription.transcript.created":"../api-reference/transcription-transcripts.html#event-transcription.transcript.created","transcription.transcript.updated":"../api-reference/transcription-transcripts.html#event-transcription.transcript.updated","transcription.transcript.deleted":"../api-reference/transcription-transcripts.html#event-transcription.transcript.deleted","transcription.transcript_entry.created":"../api-reference/transcription-transcript-entries.html#event-transcription.transcript_entry.created","transcription.transcript_entry.updated":"../api-reference/transcription-transcript-entries.html#event-transcription.transcript_entry.updated","transcription.transcription_profile.created":"../api-reference/transcription-transcription-profiles.html#event-transcription.transcription_profile.created","transcription.transcription_profile.updated":"../api-reference/transcription-transcription-profiles.html#event-transcription.transcription_profile.updated","transcription.transcript.paused":"../api-reference/transcription-transcripts.html#event-transcription.transcript.paused","transcription.transcript.resumed":"../api-reference/transcription-transcripts.html#event-transcription.transcript.resumed","transcription.transcript.closed":"../api-reference/transcription-transcripts.html#event-transcription.transcript.closed","transcription.transcript.idle_check":"../api-reference/transcription-transcripts.html#event-transcription.transcript.idle_check","transcription.session.created":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.created","transcription.session.connecting":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.connecting","transcription.session.connected":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.connected","transcription.session.disconnected":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.disconnected","transcription.session.failed":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.failed","transcription.session.line_updated":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.line_updated","transcription.session.line_finished":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.line_finished","transcription.session.ended":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.ended","transcription.session.paused":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.paused","transcription.session.stopping":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.stopping","transcription.session.closed":"../api-reference/transcription-transcription-sessions.html#event-transcription.session.closed"},"docsPages":{"decision-support":{"label":"Decision Support docs","href":"../docs/contracts-decision-support/decision-support.html"},"transcription":{"label":"Transcription docs","href":"../docs/contracts-transcription/transcription.html"},"platform":{"label":"Platform docs","href":"../docs/blueprint-core/platform.html"}},"only":["packages/@codeforamerica/contracts-transcription/scenarios/transcription-chat.arazzo.yaml","packages/@codeforamerica/contracts-transcription/scenarios/transcription.arazzo.yaml"]}</script>
+<script src="../mock/mock.js"></script>
+<script type="module">
+// Classic scripts beside the page define both, so it works opened from disk.
+const { startMock, extract, generate, startScenario, operationIndex, controlOperations, awayFrom, inEnvironment, asYaml,
+  essential, INTERNAL_STEPS } = globalThis.BlueprintMock;
+
+// The site as the picked environment has it (environments.js), and where this
+// explorer keeps the mock's records between its pages: under the mock's own
+// folder, which every page that runs it shares, apart for each environment.
+// Scenarios run against the mock, so always in the site's first environment, the sandbox.
+const site = await inEnvironment({ scope: new URL('../mock/', location.href).href }, { first: true });
+// What each step set off shows in each step's card, so it keeps no Activity log.
+const records = { scope: site.scope, version: site.version };
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, text = '', className = '') => {
+  const node = document.createElement(tag);
+  if (text !== '') node.textContent = text;
+  if (className) node.className = className;
+  return node;
+};
+
+/** Everything below the directory this page is served from. */
+const basePath = location.pathname.replace(/\/[^/]*$/, '');
+
+/** Where this checkout's contracts are browsable, if the build knew. */
+const pageConfig = (() => {
+  const tag = document.getElementById('page-config');
+  try { return tag ? JSON.parse(tag.textContent) : {}; } catch { return {}; }
+})();
+
+let docs;          // every document in the set
+let mock;          // the server derived from them
+let callable;      // every operation a scenario can call, the contracts' and the mock's own, by operationId
+// What the page is showing: the application walk-through, or one of the
+// contract set's Arazzo scenarios by path — which step of it, and what its
+// last run answered, by workflow and step.
+let tour = null;
+let tourRunner = null;          // the run in progress, a step at a time on this server
+const tourResults = new Map();  // workflow/step → what it answered
+// A scenario whose workflows say which branch they're on (`x-branch`) is
+// walked one branch at a time: the main path, or the other situations.
+let tourBranch = 'main';
+let tourScope = null;           // the workflows the run covers, when it started partway in
+let tourLast = null;            // the last step this run ran, by workflow/step
+
+/** The contract set, as released for the site's first environment. */
+const loadContracts = async () => site.contracts;
+
+// ── Reading the contracts ───────────────────────────────────────────────────
+
+const openapiDocs = () => docs.filter((doc) => doc.type === 'openapi');
+
+/** The server prefix an OpenAPI document's paths hang off: its server's, which the build gives it. */
+const prefixOf = (doc) => doc.model.servers[0]?.base ?? '';
+
+/**
+ * Every operation the loaded documents declare, with where it came from.
+ *
+ * Read off the documents rather than the server's route table: the table
+ * registers four extra methods on a read-only projection purely so they can
+ * answer 405, and offering those is offering four ways to be told no.
+ */
+const operations = () => {
+  const found = [];
+  for (const doc of openapiDocs()) {
+    const prefix = prefixOf(doc);
+    for (const [declared, item] of Object.entries(doc.content?.paths ?? {})) {
+      for (const [method, operation] of Object.entries(item ?? {})) {
+        if (!/^(get|post|put|patch|delete)$/.test(method)) continue;
+        found.push({
+          method: method.toUpperCase(),
+          path: prefix + declared,
+          template: declared,
+          operation,
+          doc,
+          domain: doc.domain ?? doc.content?.info?.['x-domain'] ?? 'other',
+          summary: operation.summary ?? operation.operationId ?? `${method.toUpperCase()} ${declared}`,
+        });
+      }
+    }
+  }
+  return found;
+};
+
+/** The context a document belongs to. */
+const contextOf = (doc) => doc.domain ?? doc.content?.domain ?? doc.content?.info?.['x-domain'];
+
+/** The framework's procedures, which every state machine has. */
+const FRAMEWORK_PROCEDURES = 'https://contracts.codeforamerica.org/core/domains/platform/platform-state-machine.yaml';
+
+/**
+ * A context's state machine documents, and the framework's, whose procedures
+ * every machine inherits: what a step in that context can name.
+ */
+const machineDocsOf = (context) => {
+  const own = docs.filter((d) => d.type === 'state-machine' && contextOf(d) === context);
+  const framework = docs.find((d) => d.url === FRAMEWORK_PROCEDURES);
+  return framework ? [...own, framework] : own;
+};
+
+/**
+ * The state machine action an operation is, from the marker the build puts on
+ * it: the action's context, the resource its machine governs, and its id. Two
+ * machines, or two contexts, can each have a `submit`.
+ */
+const actionOf = (operation) => {
+  const marker = operation?.['x-relationship'];
+  if (marker?.type !== 'state-machine-action') return null;
+  for (const doc of docs.filter((d) => d.type === 'state-machine' && contextOf(d) === marker.domain)) {
+    const machine = (doc.content?.machines ?? []).find((one) => one.object === marker.resource);
+    const action = (machine?.actions ?? []).find((one) => one.id === marker.id);
+    if (!action) continue;
+    const from = action.transition?.from;
+    return {
+      id: action.id,
+      object: machine.object,
+      from: Array.isArray(from) ? from : String(from ?? '').split(',').map((s) => s.trim()),
+      to: action.transition?.to,
+      // What the move does on the way through, which is how one
+      // transition differs from the next. Without these every move in a
+      // lifecycle has the same thing said about it.
+      steps: action.steps ?? [],
+      doc: doc.relativePath,
+      declared: action,
+      machine,
+    };
+  }
+  return null;
+};
+
+/**
+ * The paths every declared composition owns, including the ones it generates
+ * beneath itself — section panels and the per-section review state.
+ *
+ * Without this they classify as ordinary item routes, and nineteen of them
+ * pile into Resources, which is both wrong and the exact overwhelm this page
+ * is supposed to avoid.
+ */
+const compositionPaths = () => {
+  // Keyed by context and path: two contexts can each serve `/applications/{applicationId}/review`.
+  const owned = new Map();
+  for (const doc of docs.filter((d) => d.type === 'compositions')) {
+    const own = (path, entry) => owned.set(`${contextOf(doc)} ${path}`, entry);
+    for (const [name, declared] of Object.entries(doc.content?.compositions ?? {})) {
+      const base = declared.endpoint?.path;
+      if (!base) continue;
+      own(base, { name, doc: doc.relativePath });
+      // A sectioned composition serves a panel per section and a progress
+      // resource alongside it; both hang off the same declared path.
+      for (const suffix of ['/{section}', '/{section}/{itemId}']) {
+        own(base + suffix, { name, doc: doc.relativePath });
+      }
+      const progress = base.replace(/\/[^/]+$/, '/review-progress');
+      for (const suffix of ['/{section}', '/{section}/{itemId}']) {
+        own(progress + suffix, { name, doc: doc.relativePath });
+      }
+      for (const section of Object.keys(declared.sections ?? {})) {
+        own(`${base}/${section}`, { name, doc: doc.relativePath });
+      }
+    }
+  }
+  return owned;
+};
+
+/** The rulesets the loaded documents declare, with their context, and the examples for each. */
+const rulesets = () => {
+  // A ruleset's name is a name in its context, so its examples are its context's.
+  const examples = new Map();
+  for (const doc of docs.filter((d) => d.type === 'rules-examples')) {
+    for (const [name, declared] of Object.entries(doc.content?.rulesets ?? {})) {
+      examples.set(`${contextOf(doc)}/${name}`, declared.examples ?? []);
+    }
+  }
+  const found = [];
+  for (const doc of docs.filter((d) => d.type === 'rules')) {
+    const domain = contextOf(doc);
+    for (const [name, declared] of Object.entries(doc.content?.rulesets ?? {})) {
+      found.push({ name, domain, ruleset: declared, doc: doc.relativePath, examples: examples.get(`${domain}/${name}`) ?? [] });
+    }
+  }
+  return found;
+};
+
+/**
+ * What kind of thing an operation is.
+ *
+ * The affordance a reader needs differs completely between these, and the
+ * contracts are what say which is which — a transition is only a transition
+ * because a state machine declares an action whose endpoint this is.
+ */
+const classify = (op) => {
+  // What the build marked the operation as: an action, or a ruleset's endpoint.
+  const marker = op.operation?.['x-relationship'];
+  const act = op.method === 'POST' ? actionOf(op.operation) : null;
+  if (act) return { kind: 'transition', action: act };
+  if (op.method === 'POST' && marker?.type === 'ruleset') {
+    return { kind: 'rules', ruleset: rulesets().find((r) => r.domain === marker.domain && r.name === marker.id) ?? null };
+  }
+  const composed = compositionPaths().get(`${op.domain} ${op.template}`);
+  if (composed) return { kind: 'composition', composition: composed };
+  if (op.operation.requestBody?.content?.['multipart/form-data']) return { kind: 'upload' };
+  if (/\/stream$/.test(op.template)) return { kind: 'stream' };
+  if (op.template.includes('{')) return { kind: 'item' };
+  return { kind: op.method === 'POST' ? 'create' : 'collection' };
+};
+
+// ── Example bodies ──────────────────────────────────────────────────────────
+
+/** The schema an operation's JSON request body points at, dereferenced. */
+const requestSchema = (op) => {
+  const schema = op.operation.requestBody?.content?.['application/json']?.schema;
+  return schema ? deref(schema, op.doc) : null;
+};
+
+/** A relative path, from the document at `from`: dirname, then each segment, with `..` going up. */
+const resolveRelative = (from, relative) => {
+  const parts = from.split('/').slice(0, -1);
+  for (const segment of relative.split('/')) {
+    if (segment === '..') parts.pop();
+    else if (segment !== '.' && segment !== '') parts.push(segment);
+  }
+  return parts.join('/');
+};
+
+const deref = (node, doc, seen = 0) => {
+  if (!node || typeof node !== 'object' || seen > 8) return node;
+  if (typeof node.$ref !== 'string') return node;
+
+  const [file, fragment = ''] = node.$ref.split('#');
+  // Same document.
+  if (file === '') {
+    const target = fragment.replace(/^\//, '').split('/').reduce((at, key) => at?.[key], doc.content);
+    return deref(target, doc, seen + 1);
+  }
+
+  // Another one. A relative reference resolves against the document it is
+  // written in — `../../components/parameters.yaml` from
+  // domains/intake/ is components/parameters.yaml. One written as a
+  // URL names the document with that URL.
+  const isUrl = /^[a-z]+:/i.test(file);
+  const relative = !isUrl && doc.relativePath ? resolveRelative(doc.relativePath, file) : null;
+  const other = docs.find((candidate) => isUrl
+    ? candidate.url === file
+    : candidate.relativePath && candidate.relativePath === relative);
+  if (!other) return node;
+  const target = fragment
+    ? fragment.replace(/^\//, '').split('/').reduce((at, key) => at?.[key], other.content)
+    : other.content;
+  return deref(target, other, seen + 1);
+};
+
+/**
+ * Every property on a schema, following allOf, and oneOf and anyOf: a
+ * suggestion is one of two kinds, and `status` is a field of both.
+ */
+const collectProperties = (schema, doc, out = {}, seen = new Set()) => {
+  const resolved = deref(schema, doc);
+  if (!resolved || typeof resolved !== 'object' || seen.has(resolved)) return out;
+  seen.add(resolved);
+  Object.assign(out, resolved.properties ?? {});
+  for (const part of [...(resolved.allOf ?? []), ...(resolved.oneOf ?? []), ...(resolved.anyOf ?? [])]) {
+    collectProperties(part, doc, out, seen);
+  }
+  return out;
+};
+
+/**
+ * Every field a schema reaches, with the schema it is declared on and the
+ * path to it: its own, then those of the records it holds in a property, a
+ * list or a map. A map or list adds nothing to the path, so `incomes.amount`
+ * is the amount of any income.
+ */
+const fieldsReached = (schema, doc, owner, out = [], seen = new Set(), via = '') => {
+  const resolved = deref(schema, doc);
+  if (!resolved || typeof resolved !== 'object' || seen.has(resolved)) return out;
+  seen.add(resolved);
+  // One of several shapes, told apart by a field: a rules fact's `state`
+  // says which kind of answer it is.
+  for (const part of [resolved, ...(resolved.allOf ?? []).map((one) => deref(one, doc))]) {
+    const name = part?.discriminator?.propertyName;
+    if (!name || !Array.isArray(part.oneOf)) continue;
+    const declared = { discriminator: part.discriminator, oneOf: part.oneOf.map((one) => refName(one) ?? one) };
+    out.push({ owner, name, declared, path: via ? `${via}.${name}` : name });
+  }
+  for (const [name, declared] of Object.entries(collectProperties(resolved, doc))) {
+    const path = via ? `${via}.${name}` : name;
+    out.push({ owner, name, declared, path });
+    const field = deref(declared, doc);
+    for (const inner of [field, deref(field?.items, doc), deref(field?.additionalProperties, doc)]) {
+      if (inner && typeof inner === 'object' && (inner.properties || inner.allOf || inner.oneOf || inner.anyOf)) {
+        const named = [declared, field?.items, field?.additionalProperties].map(refName).find(Boolean);
+        fieldsReached(inner, doc, named ?? name, out, seen, path);
+      }
+    }
+  }
+  return out;
+};
+
+/** A plausible value for each required property, taking enums seriously. */
+const fromSchema = (schema, doc) => {
+  // One of several shapes — a line or a gap — is shown as the first.
+  const resolved = deref(schema, doc);
+  if (Array.isArray(resolved?.oneOf) && resolved.oneOf.length > 0) return fromSchema(deref(resolved.oneOf[0], doc), doc);
+  const properties = collectProperties(schema, doc);
+  const required = new Set([
+    ...(schema?.required ?? []),
+    ...(schema?.allOf ?? []).flatMap((part) => deref(part, doc)?.required ?? []),
+  ]);
+  const body = {};
+  for (const [name, declared] of Object.entries(properties)) {
+    if (!required.has(name)) continue;
+    body[name] = valueFor(deref(declared, doc), doc);
+  }
+  return Object.keys(body).length > 0 ? body : {};
+};
+
+const valueFor = (declared, doc) => {
+  if (!declared) return null;
+  if ('const' in declared) return declared.const;
+  if (Array.isArray(declared.enum)) return declared.enum[0];
+  switch (declared.type) {
+    case 'integer': case 'number': return 0;
+    case 'boolean': return false;
+    case 'array': {
+      const items = deref(declared.items, doc);
+      return items ? [valueFor(items, doc)] : [];
+    }
+    case 'object': return fromSchema(declared, doc);
+    default:
+      if (declared.format === 'date-time') return new Date().toISOString();
+      return declared.minLength > 0 ? 'example' : '';
+  }
+};
+
+// ── Records, for the pickers ────────────────────────────────────────────────
+
+// ── Boot ────────────────────────────────────────────────────────────────────
+
+/**
+ * Throw the server away and derive it again from the documents.
+ *
+ * Not a reset of the data — a rebuild of the system. The route table, the
+ * validators, the state machines and the rules are all produced again from
+ * the contract set, and the time it takes is printed because it is the
+ * claim: an entire backend, in about as long as a keystroke.
+ */
+const derive = async ({ seed = true } = {}) => {
+  const set = contracts;
+  docs = extract(set, 'docs');
+  // A mock of the page's own, fresh each time: nothing from the API reference
+  // pages' mock comes in, and nothing this one does goes back to them.
+  const started = await startMock({ contracts: set, ...records, seed, basePath, shared: false });
+  ({ mock } = started);
+  // Once here, not per step: drawing a guide looks up every step's.
+  callable = new Map([...operationIndex(docs), ...controlOperations(mock)]);
+
+  // The system is new, so nothing the walk did to the old one still holds:
+  // the records it made are gone with the store that held them.
+  resetTour();
+  render();
+};
+
+/** The schema an operation answers with, dereferenced. */
+const responseSchema = (op) => {
+  const answers = op.operation.responses ?? {};
+  const ok = answers['200'] ?? answers['201'] ?? answers['202'];
+  let schema = ok?.content?.['application/json']?.schema;
+  schema = schema ? deref(schema, op.doc) : null;
+  // A collection answers with an envelope; the interesting shape is inside.
+  const items = schema?.properties?.items;
+  return items ? deref(deref(items, op.doc).items, op.doc) : schema;
+};
+
+
+/** The name a schema is declared under, from a `$ref`. */
+const refName = (node) => (typeof node?.$ref === 'string' ? node.$ref.split('/').pop() : null);
+
+
+
+// ── Tours ───────────────────────────────────────────────────────────────────
+//
+// The page is a choice of tours, and every tour is one of the contract
+// set's Arazzo scenarios — the application walk-through included. Each step
+// is drawn the same way: what it sends, which schemas say so, what came back,
+// and what to notice, revealed as it is run.
+
+/** The file name a path or URL ends in. */
+const fileNameOf = (path) => String(path ?? '').split(/[?#]/)[0].split('/').pop();
+
+/** The set's Arazzo documents, found by contract type. */
+const arazzoDocs = () => docs.filter((doc) => doc.type === 'arazzo');
+
+/**
+ * The set's Arazzo scenarios: every Arazzo document but one that others name
+ * as a source of type arazzo, which holds workflows they run, and runs inside
+ * them, not on its own.
+ */
+const scenarios = () => {
+  const all = arazzoDocs();
+  const runIn = new Set(all.flatMap((doc) => (doc.content.sourceDescriptions ?? [])
+    .filter((source) => source.type === 'arazzo').map((source) => fileNameOf(source.url))));
+  // A context's page offers only the scenarios about it (build.js toursAbout).
+  return all.filter((doc) => !runIn.has(fileNameOf(doc.relativePath)) && (!pageConfig.only || pageConfig.only.includes(doc.relativePath)));
+};
+
+/** The tour the page is on: the one picked, else the one the page was built to open with, else the first. */
+const currentScenario = () => {
+  const all = scenarios();
+  return all.find((doc) => doc.relativePath === tour)
+    ?? all.find((doc) => doc.relativePath === pageConfig.firstTour)
+    ?? all[0] ?? null;
+};
+
+/**
+ * A URL with its query as a person writes it — `q=status:proposed -category:*`
+ * — not as it's encoded to send, `q=status%3Aproposed+-category%3A*`. The
+ * request itself is sent encoded.
+ */
+const asWritten = (url) => {
+  const at = url.indexOf('?');
+  if (at === -1) return url;
+  const query = [...new URLSearchParams(url.slice(at + 1))].map(([name, value]) => `${name}=${value}`).join('&');
+  return `${url.slice(0, at)}?${query}`;
+};
+
+/** A section's name: its workflow's summary, or its id. */
+const sectionOf = (workflow) => workflow.summary ?? workflow.workflowId;
+
+/**
+ * Every step of a scenario, in order, across its workflows — but for a
+ * workflow another step runs (`workflowId`), which shows inside that step.
+ */
+const calledWorkflows = (doc) => new Set((doc.content.workflows ?? []).flatMap((workflow) => (workflow.steps ?? []).map((step) => step.workflowId).filter(Boolean)));
+const tourWorkflows = (doc) => {
+  const called = calledWorkflows(doc);
+  return (doc.content.workflows ?? []).filter((workflow) => !called.has(workflow.workflowId));
+};
+
+/**
+ * The workflows a scenario walks. One whose workflows say which branch
+ * they're on (`x-branch: main` or `other`) has two lists: the main path, and
+ * the other situations. A workflow on a branch is walked even when a step runs
+ * it too — the main path's opening, which each other situation starts with.
+ * Another scenario has one list: every workflow no step runs.
+ */
+const isBranched = (doc) => (doc.content.workflows ?? []).some((workflow) => workflow['x-branch']);
+const workflowsOn = (doc, branch) => (isBranched(doc)
+  ? (doc.content.workflows ?? []).filter((workflow) => workflow['x-branch'] === branch)
+  : tourWorkflows(doc));
+const workflowsOf = (doc) => workflowsOn(doc, tourBranch);
+
+const scenarioSteps = (doc) => workflowsOf(doc).flatMap((workflow) =>
+  (workflow.steps ?? []).map((step) => ({ workflow, step, key: `${workflow.workflowId}/${step.stepId}` })));
+
+/** The workflows a run of these runs: them and what they depend on, in the document's order. */
+const runOrder = (doc, ids) => {
+  const all = doc.content.workflows ?? [];
+  const wanted = new Set();
+  const want = (id) => {
+    if (wanted.has(id)) return;
+    wanted.add(id);
+    for (const dependency of all.find((workflow) => workflow.workflowId === id)?.dependsOn ?? []) want(dependency);
+  };
+  ids.forEach(want);
+  return all.filter((workflow) => wanted.has(workflow.workflowId));
+};
+
+/**
+ * A step's title and key points, from its description: the first paragraph is
+ * the title, and the bullets after it are what to notice. Standard Arazzo — a
+ * description is CommonMark — so any tool shows the same text.
+ */
+const describe = (step) => {
+  const [first = '', ...rest] = String(step.description ?? '').split(/\n\s*\n/);
+  const points = rest.join('\n\n').split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('- '))
+    .map((line) => line.slice(2));
+  return { title: first.trim().replace(/\s+/g, ' ') || step.stepId, points };
+};
+
+/** How a step travels: `event` for a message on the event stream; `http` for a call. */
+const transportOf = (step) => {
+  if (step.workflowId !== undefined) return 'workflow';
+  if (step.action === undefined && step.channelPath === undefined) return 'http';
+  return 'event';
+};
+
+/**
+ * The workflow a step runs, and the document it's in: the scenario's own, by
+ * its id, or another Arazzo document's, by `$sourceDescriptions.<name>.<id>`.
+ */
+const workflowFor = (doc, id) => {
+  const named = /^\$sourceDescriptions\.([^.]+)\.(.+)$/.exec(String(id));
+  const source = named && (doc.content.sourceDescriptions ?? []).find((candidate) => candidate.name === named[1]);
+  const home = named ? arazzoDocs().find((other) => source && fileNameOf(other.relativePath) === fileNameOf(source.url)) : doc;
+  const workflow = (home?.content.workflows ?? []).find((candidate) => candidate.workflowId === (named ? named[2] : id));
+  return workflow ? { workflow, doc: home } : { workflow: null, doc };
+};
+
+/** What a step can't show: its description's bullets that start "Not shown:". */
+const notShown = (step) => describe(step).points.filter((point) => /^Not shown:/.test(point));
+const gapTag = (step) => {
+  const gaps = notShown(step);
+  if (gaps.length === 0) return null;
+  const tag = el('span', 'Gap', 'via via-gap');
+  tag.title = gaps.join('\n');
+  return tag;
+};
+
+/** Whether a step calls the mock's own routes, as one standing in for an adapter or a service does. */
+const isStub = (doc, step) => {
+  const named = /^\$sourceDescriptions\.([^.]+)\./.exec(step.operationId ?? '');
+  const source = named && (doc.content.sourceDescriptions ?? []).find((candidate) => candidate.name === named[1]);
+  return Boolean(source && /\/mock\/mock-openapi\.yaml$/.test(String(source.url)));
+};
+
+/** The page's own reading of the operation a step calls, for its group, schemas and links. */
+/**
+ * Where an operation is on the API reference: its resource's page, at the
+ * operation, as lib/api-pages.js names them. The anchor is named after the
+ * method and declared path, the way api-reference.js names them. Null when
+ * the explorer built no page for it.
+ */
+const apiReferenceHref = (op) => {
+  const slug = (pageConfig.apiPages ?? {})[`${op.domain} ${op.method.toLowerCase()} ${op.template}`];
+  if (!slug) return null;
+  const anchor = `op-${op.method.toLowerCase()}-${op.template.replace(/\//g, '-').replace(/[{}]/g, '').replace(/--+/g, '-').replace(/^-|-$/g, '')}`;
+  return `../api-reference/${slug}.html#${anchor}`;
+};
+
+const operationFor = (step) => {
+  const ref = callable.get(String(step.operationId).replace(/^\$sourceDescriptions\.[^.]+\./, ''));
+  if (!ref) return { ref: null, op: null };
+  const op = operations().find((candidate) => candidate.method === ref.method && candidate.path === ref.path);
+  return { ref, op: op ? { ...op, ...classify(op) } : null };
+};
+
+/**
+ * Who acts in a scenario, from its `info.x-actors`: each an id, a name and a
+ * description. A step names its own in `x-actors` in the order they act,
+ * and the page shows them in that order, A → B, each name
+ * hovering its description.
+ */
+const actorsOf = (doc) => new Map((doc.content.info?.['x-actors'] ?? []).map((actor) => [actor.id, actor]));
+
+/**
+ * A section's introduction, from its workflow's description: what happens in
+ * it, as a sentence or bullets. Standard Arazzo, like a step's description.
+ */
+const sectionIntroOf = (workflow) => {
+  const text = String(workflow.description ?? '').trim();
+  if (!text) return [];
+  const points = text.split('\n').map((line) => line.trim()).filter((line) => line.startsWith('- ')).map((line) => line.slice(2));
+  if (points.length === 0) return [el('p', text.replace(/\s+/g, ' '), 'note')];
+  const list = noticeList(points, null);
+  list.className = 'note';
+  return [list];
+};
+
+/** The run of the tour on this server, started at its first step. */
+const runnerFor = (doc) => {
+  if (!tourRunner) {
+    // Each step's request, to this page's mock.
+    const fetchHere = (input, init) => {
+      const request = new Request(input, init);
+      const { pathname, search } = new URL(request.url);
+      return mock.fetch(new Request(new URL(basePath + pathname + search, location.origin), request));
+    };
+    // A branched scenario runs one branch's workflows, from where the run
+    // started; another runs every workflow no step runs.
+    const workflows = isBranched(doc) ? (tourScope ?? workflowsOf(doc).map((workflow) => workflow.workflowId)) : undefined;
+    tourRunner = startScenario(doc, { fetch: fetchHere, operations: callable, documents: arazzoDocs(), workflows });
+    tourLast = null;
+  }
+  return tourRunner;
+};
+
+/**
+ * Start the run again at a workflow, on the same server: first running,
+ * without stopping, whatever it depends on, then waiting at its first step.
+ */
+const restartAt = async (doc, workflow, say) => {
+  tourRunner?.close();
+  tourRunner = null;
+  const ids = workflowsOf(doc).map((other) => other.workflowId);
+  tourScope = ids.slice(ids.indexOf(workflow.workflowId));
+  const before = runOrder(doc, tourScope);
+  const needed = before.slice(0, before.indexOf(workflow)).filter((other) => (other.steps ?? []).length > 0);
+  const last = needed.at(-1);
+  if (last) await runOn(doc, { workflowId: last.workflowId, stepId: last.steps.at(-1).stepId }, say);
+  else runnerFor(doc);
+};
+
+/**
+ * Make sure running on reaches a step from within its own workflow. A run
+ * that stopped (on a switch of branch), or that is in another workflow,
+ * would get there through the workflows before it — other situations, say —
+ * so it starts again at this one.
+ */
+const runTo = async (doc, index, say) => {
+  const entries = scenarioSteps(doc);
+  const { workflow } = entries[index];
+  const start = entries.findIndex((entry) => entry.workflow === workflow);
+  const last = tourLast ? entries.findIndex((entry) => entry.key === tourLast) : -1;
+  const onTheWay = tourRunner && (last === -1 ? tourScope?.[0] === workflow.workflowId : last >= start - 1 && last < index);
+  if (!onTheWay) await restartAt(doc, workflow, say);
+  await runOn(doc, { workflowId: workflow.workflowId, stepId: entries[index].step.stepId }, say);
+};
+
+/** Forget a scenario's run, as a new server does. */
+const resetTour = () => {
+  // Stop listening for the old run's events.
+  tourRunner?.close();
+  tourRunner = null;
+  tourResults.clear();
+  tourScope = null;
+  tourLast = null;
+};
+
+// The servers away from this machine a run was allowed to change, asked once each.
+const allowedAway = new Set();
+
+/**
+ * Whether a run may go on: asked once, before a scenario sends calls to a
+ * server chosen in the control panel that isn't this machine, since each
+ * step creates and changes what's there.
+ */
+const mayRun = () => {
+  const away = awayFrom(docs);
+  if (!away || allowedAway.has(away)) return true;
+  const ok = confirm(`This scenario's calls will go to ${away}, as the control panel says, and create and change records there. Run it?`);
+  if (ok) allowedAway.add(away);
+  return ok;
+};
+
+/** Run on, through the given step or to the end, remembering each answer. */
+const runOn = async (doc, until, say) => {
+  if (!mayRun()) return 0;
+  const runner = runnerFor(doc);
+  const entries = scenarioSteps(doc);
+  let count = 0;
+  let result;
+  while ((result = await runner.next())) {
+    count += 1;
+    tourResults.set(`${result.workflowId}/${result.stepId}`, result);
+    tourLast = `${result.workflowId}/${result.stepId}`;
+    const at = entries.findIndex((entry) => entry.key === `${result.workflowId}/${result.stepId}`);
+    say?.(`Running… ${at + 2 > entries.length ? entries.length : at + 2} of ${entries.length}`);
+    if (until && result.workflowId === until.workflowId && result.stepId === until.stepId) break;
+    // A step that failed stops the run rather than carrying on into the ones
+    // that needed it. One may be meant to be refused — its checks say so.
+    if (!result.passed) break;
+  }
+  return count;
+};
+
+/**
+ * Walk a branch: the main path or the other situations, or, for a scenario
+ * without branches, its one list. Switching starts the run again there, on
+ * the same server.
+ */
+const onBranch = (branch) => {
+  if (branch === tourBranch) return;
+  tourRunner?.close();
+  tourRunner = null;
+  tourScope = null;
+  tourLast = null;
+  tourBranch = branch;
+};
+
+/**
+ * Run the whole main path — or all of a scenario without branches — from the
+ * top. A run that started partway into it would leave out the workflows
+ * before, so that one starts again from the first, on the same server.
+ */
+const runAll = async (doc, say) => {
+  onBranch('main');
+  const skipped = tourScope && scenarioSteps(doc)
+    .some((entry) => !tourScope.includes(entry.workflow.workflowId) && !tourResults.has(entry.key));
+  if (skipped) {
+    tourRunner?.close();
+    tourRunner = null;
+    tourScope = null;
+  }
+  await runOn(doc, null, say);
+};
+
+/** Run on to one step, on its own branch, first running what it needs. */
+const runStep = async (doc, workflow, step) => {
+  onBranch(workflow['x-branch'] ?? tourBranch);
+  const index = scenarioSteps(doc).findIndex((entry) => entry.workflow === workflow && entry.step === step);
+  await runTo(doc, index);
+};
+
+// ── The scenario page ───────────────────────────────────────────────────────
+//
+// One page per scenario: who's involved, then the main path, a workflow at a
+// time, each step a card that runs it; the other situations folded under it.
+// A step an app does or hears — a call to the service's own API, an event,
+// another workflow it starts from — shows; the rest, an adapter's calls and
+// a stand-in's stubs, fold into "internal steps" until asked for.
+
+/**
+ * Key points as a list, where each backticked name the page can find in the
+ * step's operation carries its declaration underneath: hovering shows the
+ * lines, and the file is a link inside them. Shared by every tour.
+ */
+const noticeList = (points, op) => {
+  const list = el('ul');
+  for (const line of points) {
+    const item = el('li');
+    for (const [index, part] of line.split('`').entries()) {
+      if (part === '') continue;
+      if (index % 2 === 0) { item.append(el('span', part)); continue; }
+      // A step with no operation of the set's own — one of the mock's
+      // controls — still names things declared in it.
+      const found = locate(part, op ?? {});
+      if (!found) { item.append(el('code', part)); continue; }
+      const chipped = el('span', '', 'ref');
+      const chip = el('code', part);
+      // Reachable without a mouse, and on a touch screen, where there is no
+      // hover at all and focus is the only thing a tap can produce.
+      chip.tabIndex = 0;
+      const card = el('span', '', 'card');
+      if (found.yaml) card.append(el('pre', found.yaml, 'excerpt'));
+      for (const where of found.paths ?? [found.path]) card.append(openLink(where));
+      chipped.append(chip, card);
+      item.append(chipped);
+    }
+    list.append(item);
+  }
+  return list;
+};
+
+/** The headers a step sends that matter to it — an Idempotency-Key, say; not who is calling. */
+const headersWorthShowing = (headers) => Object.entries(headers ?? {})
+  .filter(([name]) => !/^(content-type|x-caller-id|x-caller-roles)$/i.test(name))
+  .map(([name, value]) => `${name}: ${value}`);
+
+/** How a step travels, as its card names it. */
+const KIND_LABELS = { http: 'HTTP', event: 'Event', workflow: 'Starts from', stub: 'Stand-in' };
+
+/** Whether a step is one an app does or hears, rather than an internal one. */
+const isAppStep = (doc, step) => {
+  if (isStub(doc, step)) return false;
+  if (transportOf(step) !== 'http') return true;
+  const { op } = operationFor(step);
+  return Boolean(op && !op.doc.adapter);
+};
+
+// What stays as it was when the page is drawn again: behind-the-scenes steps
+// shown, the groups of them opened one at a time, and the folds opened.
+let showBehind = false;
+const openGroups = new Set();
+const openFolds = new Set();
+
+/** Who acts in a step, in order, each a name in its own color, its description on hover. */
+const actorPills = (doc, ids) => {
+  const known = actorsOf(doc);
+  const order = [...known.keys()];
+  const named = (ids ?? []).filter((id) => known.has(id));
+  if (named.length === 0) return null;
+  const line = el('div', '', 'actors');
+  named.forEach((id, i) => {
+    if (i > 0) line.append(el('span', '→', 'then'));
+    const pill = el('span', known.get(id).name, `actor actor-${order.indexOf(id) % 6}`);
+    pill.title = known.get(id).description ?? '';
+    line.append(pill);
+  });
+  return line;
+};
+
+/**
+ * What a step calls or hears, linked to where the API reference documents it:
+ * the call as it was sent once it has run, its declared path before, when the
+ * ids it fills in aren't known yet.
+ */
+const stepTarget = (doc, step, op, sending, ran) => {
+  const line = el('p', '', 'path');
+  if (step.workflowId !== undefined) {
+    line.textContent = workflowFor(doc, step.workflowId).workflow?.summary ?? step.workflowId;
+    return line;
+  }
+  const messaging = step.action !== undefined || step.channelPath !== undefined;
+  const text = messaging ? sending?.message ?? sending?.channel ?? step.channelPath ?? step.operationId
+    : ran && sending ? `${sending.method} ${asWritten(sending.url)}`
+      : op ? `${op.method} ${op.path}` : sending ? `${sending.method} ${asWritten(sending.url)}` : step.operationId;
+  const href = messaging ? (pageConfig.eventPages ?? {})[text] : op && apiReferenceHref(op);
+  if (!href) { line.textContent = text; return line; }
+  const link = el('a', text);
+  link.href = href;
+  line.append(link);
+  return line;
+};
+
+/** One step's card: what it is, who's in it, what to notice, what it sends, and, once run, what came back. */
+const stepCard = (doc, workflow, step, n, total) => {
+  const key = `${workflow.workflowId}/${step.stepId}`;
+  const result = tourResults.get(key);
+  const { title, points } = describe(step);
+  const { op } = operationFor(step);
+  const kind = isStub(doc, step) ? 'stub' : transportOf(step);
+  const panel = el('div', '', `panel step${isAppStep(doc, step) ? '' : ' behind'}${result ? (result.passed ? ' passed' : ' failed') : ''}`);
+  panel.id = `step-${workflow.workflowId}-${step.stepId}`;
+
+  const kindline = el('p', '', 'kindline');
+  kindline.append(el('span', `${n}/${total}`, 'step-n'), KIND_LABELS[kind]);
+  const gap = gapTag(step);
+  if (gap) kindline.append(gap);
+  panel.append(kindline);
+  const acting = actorPills(doc, step['x-actors']);
+  if (acting) panel.append(acting);
+  panel.append(el('h3', title));
+
+  let sending = result?.request;
+  if (!sending) {
+    try { sending = runnerFor(doc).preview(workflow.workflowId, step); } catch { sending = null; }
+  }
+  panel.append(stepTarget(doc, step, op, sending, Boolean(result)));
+
+  const notice = points.filter((point) => !/^Not shown:/.test(point));
+  if (notice.length > 0) {
+    const watch = el('div', '', 'watch');
+    watch.append(el('p', 'What to notice', 'watch-title'), noticeList(notice, op));
+    panel.append(watch);
+  }
+
+  const headers = headersWorthShowing(sending?.headers);
+  if (sending?.body !== undefined || headers.length > 0) {
+    const request = el('pre');
+    request.append(el('span', 'Request', 'label'), document.createTextNode([
+      ...headers,
+      ...(sending?.body !== undefined ? [JSON.stringify(sending.body, null, 2)] : []),
+    ].join('\n')));
+    panel.append(request);
+  }
+
+  if (result?.response) {
+    const answer = el('pre', '', result.response.status >= 400 ? 'bad' : '');
+    // The response headers the step checks, which are what it is about —
+    // Idempotent-Replayed on a retry, say.
+    const checked = [...new Set((step.successCriteria ?? [])
+      .flatMap((criterion) => [...String(criterion.condition).matchAll(/\$response\.header\.([A-Za-z0-9-]+)/g)].map((m) => m[1])))];
+    const headerLines = checked.map((name) => `${name}: ${result.response.headers?.[name.toLowerCase()] ?? '(not sent)'}\n`).join('');
+    answer.append(el('span', `${result.response.status} ${result.response.statusText ?? ''}`.trim(), 'label'),
+      document.createTextNode(headerLines + (headerLines ? '\n' : '') + JSON.stringify(result.response.body, null, 2)));
+    panel.append(answer);
+  } else if (result && step.action !== 'send' && step.workflowId === undefined) {
+    // A message received: the event, as it arrived.
+    const heard = el('pre', '', result.passed ? '' : 'bad');
+    heard.append(el('span', result.message ? 'Received' : 'Nothing received', 'label'),
+      document.createTextNode(result.message ? JSON.stringify(result.message.payload, null, 2) : ''));
+    panel.append(heard);
+  }
+  if (result && !result.passed) {
+    const checks = el('ul', '', 'checks');
+    for (const check of result.checks) checks.append(el('li', `${check.passed ? '✓' : '✗'} ${check.condition}`, check.passed ? 'passed' : 'failed'));
+    panel.append(checks);
+  }
+
+  // Once it has passed, there's nothing left to press.
+  if (!result?.passed) {
+    const runs = el('div', '', 'runs');
+    const run = el('button', result ? 'Try again' : 'Run this step', 'primary');
+    run.title = 'Runs the earlier steps first';
+    run.onclick = async () => {
+      run.disabled = true;
+      run.textContent = 'Working…';
+      // A failed step is tried again on fresh data, from the start: the run
+      // cannot step back, and the steps before it are what it acts on.
+      if (result) await derive({ seed: true });
+      await runStep(doc, workflow, step);
+      render();
+    };
+    runs.append(run);
+    panel.append(runs);
+  }
+  return panel;
+};
+
+/** A workflow's steps as cards, its behind-the-scenes ones folded together where they come. */
+const stepCards = (doc, workflow) => {
+  const steps = workflow.steps ?? [];
+  const out = [];
+  let held = [];
+  const fold = () => {
+    if (held.length === 0) return;
+    const id = held[0].id;
+    const group = el('div', '', `hgroup${showBehind || openGroups.has(id) ? ' open' : ''}`);
+    group.dataset.steps = String(held.length);
+    group.dataset.id = id;
+    const toggle = el('button', '', 'hidden-steps');
+    toggle.innerHTML = INTERNAL_STEPS.html(held.length);
+    toggle.type = 'button';
+    toggle.title = INTERNAL_STEPS.title;
+    toggle.onclick = () => {
+      group.classList.toggle('open');
+      if (group.classList.contains('open')) openGroups.add(id); else openGroups.delete(id);
+      showInternal();
+    };
+    const inner = el('div', '', 'hsteps');
+    inner.append(...held);
+    group.append(toggle, inner);
+    out.push(group);
+    held = [];
+  };
+  steps.forEach((step, i) => {
+    const card = stepCard(doc, workflow, step, i + 1, steps.length);
+    if (isAppStep(doc, step)) { fold(); out.push(card); } else held.push(card);
+  });
+  fold();
+  return out;
+};
+
+/** A workflow's step count, filled in by showInternal. */
+const stepsCount = (workflow) => {
+  const count = el('span', '', 'count');
+  count.dataset.steps = String((workflow.steps ?? []).length);
+  return count;
+};
+
+/**
+ * Bring what tells of the internal steps up to date with which groups are
+ * open. Run again whenever a group opens or closes.
+ *
+ * Each section's step count says how many of its internal steps are folded
+ * away: "6 steps (2 internal hidden)". The Show internal steps box is ticked
+ * when every group is open, partly ticked when some are, and not there when
+ * the page has none.
+ */
+const showInternal = () => {
+  const groups = [...document.querySelectorAll('#stage .hgroup')];
+  const open = groups.filter((group) => group.classList.contains('open')).length;
+  const box = document.querySelector('#stage .toolbar label.every input');
+  if (box) {
+    box.closest('label').hidden = groups.length === 0;
+    box.checked = groups.length > 0 && open === groups.length;
+    box.indeterminate = open > 0 && open < groups.length;
+    showBehind = box.checked;
+  }
+  for (const count of document.querySelectorAll('#stage .count[data-steps]')) {
+    const total = Number(count.dataset.steps);
+    const section = count.closest('.wfsec, details.flow-fold');
+    const hidden = [...section.querySelectorAll('.hgroup:not(.open)')].reduce((sum, group) => sum + Number(group.dataset.steps), 0);
+    count.textContent = `${total} step${total === 1 ? '' : 's'}${hidden ? ` (${hidden} internal hidden)` : ''}`;
+  }
+};
+
+/** A workflow's section: its name, what happens in it, and its steps. Folded, for another situation. */
+const workflowSection = (doc, workflow, { folded = false } = {}) => {
+  const body = el('div', '', 'wfsec');
+  const heading = el('h2', sectionOf(workflow));
+  heading.id = `wf-${workflow.workflowId}`;
+  heading.append(stepsCount(workflow));
+  body.append(heading);
+  for (const part of sectionIntroOf(workflow)) { part.classList.add('lede'); body.append(part); }
+  const deps = workflow.dependsOn ?? [];
+  if (folded && deps.length > 0) {
+    const names = deps.map((id) => sectionOf((doc.content.workflows ?? []).find((other) => other.workflowId === id) ?? { workflowId: id }));
+    body.append(el('p', `Runs ${names.join(', ')} first.`, 'small muted'));
+  }
+  body.append(...stepCards(doc, workflow));
+  if (!folded) return body;
+  const box = el('details', '', 'flow-fold');
+  box.open = openFolds.has(workflow.workflowId);
+  box.ontoggle = () => { if (box.open) openFolds.add(workflow.workflowId); else openFolds.delete(workflow.workflowId); };
+  const summary = el('summary', sectionOf(workflow));
+  summary.id = `fold-${workflow.workflowId}`;
+  summary.append(stepsCount(workflow));
+  box.append(summary, body);
+  return box;
+};
+
+/** A scenario's people and parts, a row each: the name in its color, what it is. */
+const whoFold = (doc) => {
+  const actors = [...actorsOf(doc).values()];
+  if (actors.length === 0) return null;
+  const box = el('details', '', 'flow-fold');
+  box.open = !openFolds.has('who-closed');
+  box.ontoggle = () => { if (box.open) openFolds.delete('who-closed'); else openFolds.add('who-closed'); };
+  box.append(el('summary', "Who's involved"));
+  const panel = el('div', '', 'panel');
+  const table = el('table', '', 'who');
+  actors.forEach((actor, i) => {
+    const row = el('tr');
+    const name = el('td', '', 'k');
+    name.append(el('span', actor.name, `actor actor-${i % 6}`));
+    row.append(name, el('td', String(actor.description ?? '').trim()));
+    table.append(row);
+  });
+  panel.append(table);
+  box.append(panel);
+  return box;
+};
+
+/** The bar that stays at the top: run it all, start over, show internal steps. */
+const toolbar = (doc) => {
+  const bar = el('div', '', 'toolbar');
+  const all = el('button', 'Run all', 'primary');
+  all.title = 'Runs the main path, every step';
+  all.onclick = async () => {
+    all.disabled = true;
+    await runAll(doc, (saying) => { all.textContent = saying; });
+    render();
+  };
+  const over = el('button', 'Start over', 'run-all');
+  over.title = 'Back to the first step, with fresh data';
+  over.onclick = async () => { over.disabled = true; await derive({ seed: true }); };
+  const every = el('label', '', 'every');
+  const box = el('input');
+  box.type = 'checkbox';
+  box.checked = showBehind;
+  box.onchange = () => {
+    for (const group of document.querySelectorAll('#stage .hgroup')) {
+      group.classList.toggle('open', box.checked);
+      if (box.checked) openGroups.add(group.dataset.id); else openGroups.delete(group.dataset.id);
+    }
+    showInternal();
+  };
+  every.append(box, ' Show internal steps');
+  bar.append(all, over, every);
+  return bar;
+};
+
+/** The scenario's page. */
+const renderStage = () => {
+  const stage = $('stage');
+  stage.replaceChildren();
+  const doc = currentScenario();
+  if (!doc) { stage.append(el('p', 'This contract set has no scenarios.', 'note')); return; }
+  const { title, points } = describe({ description: doc.content.info?.description, stepId: '' });
+  // The scenario's name is the page's, in the header every page has (site-menu.js).
+  const name = doc.content.info?.title ?? doc.relativePath;
+  const heading = document.querySelector('#masthead .title-band h1');
+  if (heading) heading.textContent = name; else stage.append(el('h1', name));
+  const crumb = document.querySelector('#masthead .page-crumbs > span:last-child');
+  if (crumb) crumb.textContent = name;
+  document.title = document.title.replace(/[^—]*$/, ` ${name}`);
+  // Its whole description: each paragraph, a numbered list as one, then any bullets.
+  const blocks = String(doc.content.info?.description ?? '').split(/\n\s*\n/).map((block) => block.trim())
+    .filter((block) => block && !block.startsWith('- '));
+  for (const block of blocks.length ? blocks : [title]) {
+    const numbered = block.split('\n').filter((line) => line.trim());
+    if (numbered.every((line) => /^\d+\.\s/.test(line.trim()))) {
+      const list = el('ol', '', 'lede');
+      for (const line of numbered) list.append(el('li', line.trim().replace(/^\d+\.\s+/, '')));
+      stage.append(list);
+    } else stage.append(el('p', block.replace(/\s+/g, ' '), 'lede'));
+  }
+  if (points.length > 0) { const list = noticeList(points, null); list.className = 'lede'; stage.append(list); }
+  const docsPage = (pageConfig.docsPages ?? {})[doc.content.info?.['x-domain']];
+  if (docsPage) {
+    const how = el('p', 'Learn more: ', 'small');
+    const link = el('a', docsPage.label);
+    link.href = docsPage.href;
+    how.append(link);
+    stage.append(how);
+  }
+  const who = whoFold(doc);
+  if (who) stage.append(who);
+  stage.append(toolbar(doc));
+  const branched = isBranched(doc);
+  for (const workflow of workflowsOn(doc, 'main')) stage.append(workflowSection(doc, workflow));
+  if (branched) {
+    const others = workflowsOn(doc, 'other');
+    if (others.length > 0) {
+      stage.append(el('h2', 'Other situations', 'situations-h'));
+      for (const workflow of others) stage.append(workflowSection(doc, workflow, { folded: true }));
+    }
+  }
+  showInternal();
+};
+
+/**
+ * The scenario showing, in the site's menu: its link under Guides marked, with
+ * its workflows under it, the main path's and, folded, the other situations'.
+ */
+const renderNav = () => {
+  const showing = currentScenario();
+  const links = [...document.querySelectorAll('#site-nav a.nav-link[href*="#tour="]')];
+  for (const old of document.querySelectorAll('#site-nav .scenario-under, #site-nav .nav-under')) old.remove();
+  const own = links.find((a) => new URLSearchParams(a.hash.slice(1)).get('tour') === showing?.relativePath);
+  for (const a of links) {
+    a.classList.toggle('nav-current', a === own);
+    if (a === own) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  if (!own) return;
+  const link = (text, href) => Object.assign(el('a', text, 'nav-link nav-sub-item nav-workflow'), { href });
+  const sub = el('div', '', 'scenario-under');
+  for (const workflow of workflowsOn(showing, 'main')) sub.append(link(sectionOf(workflow), `#wf-${workflow.workflowId}`));
+  const others = isBranched(showing) ? workflowsOn(showing, 'other') : [];
+  if (others.length > 0) {
+    const box = el('details', '', 'nav-fold nav-others');
+    const summary = el('summary');
+    summary.append(el('span', 'Other situations', 'nav-link nav-branch'), el('span', String(others.length), 'count'));
+    box.append(summary);
+    for (const workflow of others) {
+      const to = link(sectionOf(workflow), `#fold-${workflow.workflowId}`);
+      // Its fold opens, so it's there to go to.
+      to.onclick = () => {
+        const fold = document.getElementById(`fold-${workflow.workflowId}`)?.parentElement;
+        if (fold) fold.open = true;
+      };
+      box.append(to);
+    }
+    sub.append(box);
+  }
+  own.after(sub);
+};
+
+/** Draw the page and its menu again, as the run has left them. */
+const render = () => {
+  renderStage();
+  renderNav();
+};
+
+/**
+ * Go to the section a link into the page names, `#tour=<path>&section=<workflowId>`,
+ * as "In the guides" on a call's page does: an other situation's fold is
+ * opened first.
+ */
+const goToSection = () => {
+  const section = new URLSearchParams(location.hash.slice(1)).get('section');
+  if (!section) return false;
+  const fold = document.getElementById(`fold-${section}`);
+  if (fold) { fold.parentElement.open = true; openFolds.add(section); }
+  const to = fold ?? document.getElementById(`wf-${section}`);
+  to?.scrollIntoView();
+  return Boolean(to);
+};
+
+// Another scenario, picked in the menu, starts on fresh data, so nothing the
+// last one made is in its way.
+window.addEventListener('hashchange', async () => {
+  const picked = new URLSearchParams(location.hash.slice(1)).get('tour');
+  if (!picked) return;
+  if (picked === currentScenario()?.relativePath) { goToSection(); return; }
+  tour = picked;
+  tourBranch = 'main';
+  openFolds.clear();
+  openGroups.clear();
+  await derive({ seed: true });
+  if (!goToSection()) window.scrollTo(0, 0);
+});
+
+// ── Showing a contract ──────────────────────────────────────────────────────
+
+/**
+ * A schema with its `allOf` parts folded in.
+ *
+ * Printed as written, the interesting schemas are three lines of `allOf`
+ * and a `$ref`, which tells a reader to go and look somewhere else — the
+ * thing opening it in place was meant to avoid. Composition is how these
+ * documents are written, so the excerpt assembles what the reader would
+ * have assembled by hand.
+ */
+const flattened = (schema, doc) => {
+  if (!schema) return null;
+  const folded = (schema.allOf ?? []).length > 0;
+  const parts = [schema, ...(schema.allOf ?? [])].map((part) => deref(part, doc));
+  const merged = { properties: {} };
+  for (const part of parts) {
+    for (const [key, value] of Object.entries(part ?? {})) {
+      if (key === 'allOf') continue;
+      if (key === 'properties') Object.assign(merged.properties, value);
+      else if (key === 'required') merged.required = [...(merged.required ?? []), ...value];
+      else merged[key] = value;
+    }
+  }
+  if (Object.keys(merged.properties).length === 0) delete merged.properties;
+  return { schema: merged, folded };
+};
+
+/**
+ * A link to the whole file, where it's in a repository, by its file name: the
+ * path the set keys it by is the build's, not the repository's.
+ */
+const openLink = (path) => {
+  if (!pageConfig.sourceLinks[path]) return el('span', fileNameOf(path), 'whole');
+  const link = el('a', `open ${fileNameOf(path)}`, 'whole');
+  link.href = pageConfig.sourceLinks[path];
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+};
+
+/** A `$ref`'s file, as the set keys it: relative paths are written from a document. */
+const fileNamed = (where, from) => {
+  if (!where || !where.startsWith('.')) return where || from.relativePath;
+  const tail = where.replace(/^(\.\.\/)+/, '');
+  return docs.find((doc) => doc.relativePath?.endsWith(tail))?.relativePath ?? from.relativePath;
+};
+
+/** `programCount:\n  type: integer`, printed the way the file has it. */
+const snippet = (name, node, { prose = false } = {}) =>
+  asYaml(prose ? { [name]: node } : essential({ [name]: node })).replace(/^\n/, '').trimEnd();
+
+/**
+ * One entry of a list, printed as one.
+ *
+ * An action and a fact are both items in a sequence and both carry their own
+ * `id` or `path`. Printed under that name as a key they appear to say it
+ * twice, which is not what the file looks like.
+ */
+const asList = (node) => asYaml([node]).replace(/^\n/, '').trimEnd();
+
+/**
+ * Where a name in the notes is declared, and what it says there.
+ *
+ * The notes are full of things a reader might want to look at — a field, an
+ * extension, a policy id, a procedure, a status code — and naming one in
+ * backticks and then leaving it inert asks a question the page could have
+ * answered. Only schema names used to resolve, which meant the two names
+ * with an excerpt already open above them were linked and nothing else was.
+ *
+ * Order matters: a token is looked for in this operation first, because the
+ * same word can be a query parameter here and a column somewhere else, and
+ * the one a reader means is the one on the screen in front of them.
+ */
+const locate = (token, op) => {
+  const doc = op.doc;
+  const here = doc?.relativePath;
+
+  // A parameter this operation declares. The shared ones live in a base
+  // components file, which is the more interesting answer: `limit` is
+  // declared once for every list endpoint in every domain.
+  for (const parameter of op.operation?.parameters ?? []) {
+    const resolved = deref(parameter, doc);
+    if (resolved?.name !== token) continue;
+    const from = typeof parameter.$ref === 'string' ? parameter.$ref.split('#')[0] : null;
+    return { path: fileNamed(from, doc), yaml: snippet(token, resolved) };
+  }
+
+  // A field of what this operation takes or gives back — including the page
+  // envelope, whose `items`/`total`/`limit` are a declared shape rather than
+  // a convention the mock settled on.
+  const answers = op.operation?.responses ?? {};
+  const envelope = deref((answers['200'] ?? answers['201'] ?? answers['202'])
+    ?.content?.['application/json']?.schema, doc);
+  // The body that is not JSON counts as a source too: `file` is declared in
+  // a multipart schema, which `requestSchema` does not look at.
+  const multipart = op.operation?.requestBody?.content?.['multipart/form-data']?.schema;
+  if (token === 'multipart/form-data' && multipart) {
+    return { path: here, yaml: snippet(token, deref(multipart, doc)) };
+  }
+  const sources = op.operation
+    ? [envelope, responseSchema(op), requestSchema(op), multipart && deref(multipart, doc)].filter(Boolean)
+    : [];
+  const asProperty = (name, declared) => {
+    // Printed as authored: a property that is nothing but a `$ref` says
+    // nothing, so that one is followed, and one carrying its own keywords
+    // is left alone — the keywords are why it was named.
+    const only = Object.keys(declared).length === 1 && declared.$ref;
+    return { path: here, yaml: snippet(name, only ? deref(declared, doc) : declared) };
+  };
+  for (const schema of sources) {
+    for (const [name, declared] of Object.entries(collectProperties(schema, doc))) {
+      // By name, or by the expression it declares: the notes quote
+      // `object.programsAppliedFor.size()` on its own, and the thing a reader
+      // wants when they read that is the field it was written on.
+      if (name === token || deref(declared, doc)?.['x-derived'] === token) {
+        return asProperty(name, declared);
+      }
+    }
+  }
+
+  // Things declared under an id of their own, looked for before the guard
+  // below: `snap_standard` is a value of the `slaTypeCode` enum *and* the
+  // name of an SLA document, and the SLA is what a reader wants.
+  for (const candidate of docs.filter((d) => d.type === 'sla-types')) {
+    const sla = (candidate.content?.slaTypes ?? []).find((one) => one.id === token);
+    if (sla) return { path: candidate.relativePath, yaml: asList(essential(sla)) };
+  }
+  for (const candidate of docs.filter((d) => d.type === 'registry')) {
+    const entry = candidate.content?.entries?.[token];
+    if (entry) return { path: candidate.relativePath, yaml: snippet(token, entry, { prose: true }) };
+  }
+
+  // A value one of those fields may hold is not a reference to anything, and
+  // looking further finds coincidences: `phone` is a channel here and a
+  // contact detail two schemas over. Stop rather than point at the wrong one.
+  for (const schema of sources) {
+    for (const declared of Object.values(collectProperties(schema, doc))) {
+      const resolved = deref(declared, doc);
+      const values = resolved?.enum ?? deref(resolved?.items, doc)?.enum;
+      if (Array.isArray(values) && values.includes(token)) return null;
+    }
+  }
+
+  // A field of a record held inside the response: a composition answers with
+  // its members and incomes, and `memberId` is the income's. Named alone, by
+  // its path (`links.proofOfIncomeDocument`), or by a patch's pointer to it
+  // (`/incomes/{incomeId}/amount`, whose `{incomeId}` is any income).
+  if (op.operation) {
+    const reached = [responseSchema(op), requestSchema(op)].filter(Boolean)
+      .flatMap((schema) => fieldsReached(schema, doc, null));
+    const wanted = token.startsWith('/')
+      ? token.split('/').filter((part) => part && !/^\{.*\}$/.test(part)).join('.')
+      : token;
+    const nested = reached.find((hit) => hit.name === wanted || hit.path === wanted);
+    if (nested) return asProperty(nested.owner ? `${nested.owner}.${nested.name}` : nested.path, nested.declared);
+    // A group of answers named by what comes before the dot: `risks` is every
+    // `risks.*` a ruleset gives back.
+    const group = reached.filter((hit) => hit.name.startsWith(`${token}.`));
+    if (group.length > 0) {
+      return { path: here, yaml: snippet(token, group.map((hit) => hit.name.slice(token.length + 1)), { prose: true }) };
+    }
+  }
+
+  // An extension keyword: on the operation, or on one of its fields.
+  if (token.startsWith('x-')) {
+    if (op.operation?.[token]) return { path: here, yaml: snippet(token, op.operation[token]) };
+    for (const schema of sources) {
+      for (const [name, declared] of Object.entries(collectProperties(schema, doc))) {
+        const carrying = declared[token] ?? deref(declared, doc)?.[token];
+        if (carrying === undefined) continue;
+        return { path: here, yaml: snippet(name, { [token]: carrying }) };
+      }
+    }
+  }
+
+  // A declared status, which is a `$ref` to the shared response for every
+  // way of failing. Its description is the whole of what it says.
+  if (/^\d{3}$/.test(token) && op.operation?.responses?.[token]) {
+    return { path: here, yaml: snippet(token, op.operation.responses[token], { prose: true }) };
+  }
+
+  // A header one of this operation's responses declares, matched the way
+  // HTTP matches header names.
+  for (const response of Object.values(op.operation?.responses ?? {})) {
+    for (const [name, header] of Object.entries(deref(response, doc)?.headers ?? {})) {
+      if (name.toLowerCase() !== token.toLowerCase()) continue;
+      return { path: here, yaml: snippet(name, deref(header, doc), { prose: true }) };
+    }
+  }
+
+  // The move this operation is, in the document that declares it: the action
+  // by name, the states it joins, or whichever of its steps mentions the
+  // token — which is how `intake.application.review_reminder` leads to the `timerId` it
+  // was assembled from rather than to nothing at all.
+  if (op.action) {
+    const { declared, doc: at } = op.action;
+    if (token === declared.id || token.includes('→')) {
+      return { path: at, yaml: asList(essential({ ...declared, steps: undefined })) };
+    }
+    // Against the declaration rather than the prose around it: every one
+    // of these steps carries a sentence explaining itself, and matching
+    // inside those turns a number quoted in a note into a false lead.
+    for (const step of declared.steps ?? []) {
+      const bare = essential(step);
+      // Or as the notes write a `set`: `set: openedAt = $now`.
+      const written = bare.set ? `set: ${bare.set.field} = ${bare.set.value}` : null;
+      if (written === token || JSON.stringify(bare).includes(token)) return { path: at, yaml: asList(bare) };
+    }
+  }
+
+  // The rest a step or a note can name is this operation's context's, or
+  // inherited from a document its state machines extend: another context's
+  // procedure, composition or ruleset of the same name is never the one meant.
+  const machineDocs = machineDocsOf(op.domain);
+  const ownRulesets = rulesets().filter((r) => r.domain === op.domain);
+
+  // A composition, reached from one of its own parts: the path it serves, or
+  // a flag on the endpoint it declares.
+  for (const candidate of docs.filter((d) => d.type === 'compositions' && contextOf(d) === op.domain)) {
+    for (const [name, declared] of Object.entries(candidate.content?.compositions ?? {})) {
+      const endpoint = declared.endpoint ?? {};
+      // A field it selects, as written (`interviewDate as asOf`) or by its
+      // alias (`asOf`).
+      const selects = (declared.fields ?? []).some((field) => field === token || field.endsWith(` as ${token}`));
+      const mine = token === name
+        || (typeof endpoint.path === 'string' && endpoint.path.endsWith(token))
+        || endpoint[token] !== undefined
+        || declared.include?.[token] !== undefined
+        || selects;
+      if (!mine) continue;
+      let node = essential(declared);
+      if (selects) node = { resource: declared.resource, fields: declared.fields };
+      if (endpoint[token] !== undefined) node = { endpoint };
+      if (declared.include?.[token] !== undefined) node = { include: { [token]: declared.include[token] } };
+      return { path: candidate.relativePath, yaml: snippet(name, node) };
+    }
+  }
+
+  // A file, named the way the set names a family of them. There is nothing
+  // to excerpt — the answer is which files those are.
+  if (token.includes('*')) {
+    const pattern = new RegExp(`${token.split('*').map((part) =>
+      part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+    const matched = docs.filter((candidate) => pattern.test(candidate.relativePath ?? ''));
+    if (matched.length > 0) return { paths: matched.map((candidate) => candidate.relativePath) };
+  }
+
+  // A fact in the ruleset this operation evaluates. The notes quote one as
+  // `path = expression`; what is wanted is the declaration behind it.
+  const factPath = token.split(' = ')[0];
+  for (const fact of op.ruleset?.ruleset?.facts ?? []) {
+    if (fact.path !== factPath) continue;
+    return { path: op.ruleset.doc, yaml: asList(essential(fact)) };
+  }
+  for (const [name, declared] of Object.entries(op.ruleset?.ruleset?.inputs?.policy?.properties ?? {})) {
+    if (name !== token) continue;
+    return { path: op.ruleset.doc, yaml: snippet(name, declared, { prose: true }) };
+  }
+
+  // A procedure, by its id: what an action's `call: suggestFlags` runs. An
+  // action's machine's own come first, then its document's, then those it
+  // inherits, as a call resolves them.
+  const ownMachine = op.action?.machine;
+  if (ownMachine) {
+    const procedure = (ownMachine.procedures ?? []).find((one) => one.id === token);
+    if (procedure) return { path: op.action.doc, yaml: asList(essential(procedure)) };
+  }
+  for (const candidate of machineDocs) {
+    const procedures = [
+      ...(candidate.content?.procedures ?? []),
+      ...(candidate.content?.machines ?? []).flatMap((machine) => machine.procedures ?? []),
+    ];
+    const procedure = procedures.find((one) => one.id === token);
+    if (procedure) return { path: candidate.relativePath, yaml: asList(essential(procedure)) };
+  }
+
+  // An action, by its id, from a step that isn't that action: the scheduler's
+  // stand-in names the `submit` that asks for a timer.
+  for (const candidate of machineDocs) {
+    for (const machine of candidate.content?.machines ?? []) {
+      const action = (machine.actions ?? []).find((one) => one.id === token);
+      if (action) return { path: candidate.relativePath, yaml: asList(essential({ ...action, steps: undefined })) };
+    }
+  }
+
+  // An event, by its type: the channel an AsyncAPI document declares for it.
+  for (const candidate of docs.filter((d) => d.type === 'asyncapi')) {
+    const channel = candidate.content?.channels?.[token];
+    if (!channel) continue;
+    const messages = Object.values(channel.messages ?? {}).map((message) => deref(message, candidate));
+    return {
+      path: candidate.relativePath,
+      yaml: snippet(token, { messages: messages.map(({ name, summary }) => ({ name, summary })) }, { prose: true }),
+    };
+  }
+
+  // A reaction, by the event it reacts to: `on: intake.application_income.updated`.
+  for (const candidate of machineDocs) {
+    for (const machine of candidate.content?.machines ?? []) {
+      const reaction = (machine.on ?? []).find((one) => one.type === token);
+      if (reaction) return { path: candidate.relativePath, yaml: snippet(`${machine.object} on`, [essential(reaction)]) };
+    }
+  }
+
+  // A ruleset, by its name: what it takes and what it gives back. Its facts
+  // are found one at a time below.
+  for (const { name, ruleset, doc: at } of ownRulesets) {
+    if (name !== token) continue;
+    return {
+      path: at,
+      yaml: snippet(name, { inputs: Object.keys(ruleset.inputs ?? {}), outputs: Object.keys(ruleset.outputs ?? {}) }),
+    };
+  }
+
+  // A fact in any ruleset, by its path, for an operation that isn't a rules
+  // endpoint itself: a state machine evaluates one and acts on what it says.
+  if (!op.ruleset) {
+    for (const { ruleset, doc: at } of ownRulesets) {
+      const fact = (ruleset.facts ?? []).find((one) => one.path === factPath);
+      if (fact) return { path: at, yaml: asList(essential(fact)) };
+    }
+  }
+
+  // An operation anywhere in the set, by its operationId: the notes name the
+  // record's own operation a composition's patch runs through.
+  const called = operations().find((one) => one.operation?.operationId === token);
+  if (called) {
+    const { summary, description } = called.operation;
+    const said = Object.fromEntries(Object.entries({ operationId: token, summary, description })
+      .filter(([, value]) => value !== undefined));
+    return {
+      path: called.doc.relativePath,
+      yaml: snippet(called.template, { [called.method.toLowerCase()]: said }, { prose: true }),
+    };
+  }
+
+  // A schema anywhere in the set.
+  for (const candidate of docs) {
+    const schema = candidate.content?.components?.schemas?.[token];
+    if (!schema) continue;
+    const node = flattened(schema, candidate);
+    const body = asYaml(essential({ [token]: node.schema })).replace(/^\n/, '');
+    return {
+      path: candidate.relativePath,
+      yaml: node.folded ? `# allOf folded in, for reading\n${body}` : body,
+    };
+  }
+
+  // A field of something else this document declares. A composition names
+  // fields of the record it projects, and those are not on the shape the
+  // composition answers with — they are on the resource it reads them off.
+  for (const [name, schema] of Object.entries(doc?.content?.components?.schemas ?? {})) {
+    const declared = collectProperties(schema, doc)[token];
+    if (!declared) continue;
+    return { path: here, yaml: `# ${name}\n${snippet(token, declared)}` };
+  }
+
+  // Something a state machine declares under an id of its own: a guard — the
+  // condition a refusal names — a procedure it calls, or a timer it asks for.
+  // An action's own machine is looked at first; then its context's, and what
+  // they inherit. A machine's own come before the file's, which every machine
+  // in it shares.
+  const machines = op.action?.machine
+    ? [{ content: { machines: [op.action.machine] }, relativePath: op.action.doc }, ...machineDocs]
+    : machineDocs;
+  for (const candidate of machines) {
+    for (const holder of [...(candidate.content?.machines ?? []), candidate.content ?? {}]) {
+      for (const list of ['guards', 'procedures', 'timers']) {
+        const declared = (holder[list] ?? []).find((one) => one.id === token);
+        if (declared) return { path: candidate.relativePath, yaml: asList(essential(declared)) };
+      }
+    }
+  }
+
+  // An event type, as a channel — generated beside the API that emits it, or written by hand.
+  for (const candidate of docs) {
+    const channel = candidate.content?.channels?.[token];
+    if (channel) {
+      return { path: candidate.relativePath, yaml: snippet(token, channel, { prose: true }) };
+    }
+  }
+
+  // An annotation, keyed by the object and field it is about, in this context.
+  for (const candidate of docs.filter((d) => d.type === 'annotations' && contextOf(d) === op.domain)) {
+    const declared = candidate.content?.schema?.[token]
+      ?? candidate.content?.facts?.[token]
+      ?? candidate.content?.operations?.[token];
+    if (declared) {
+      return { path: candidate.relativePath, yaml: snippet(token, declared, { prose: true }) };
+    }
+  }
+
+  // A field with the value it holds, as the notes write one: `paidInCash:
+  // true` is about the field, so it's looked up by its name.
+  const pair = /^([\w.$-]+): \S/.exec(token);
+  if (pair) return locate(pair[1], op);
+
+  return null;
+};
+
+// ── The stage ───────────────────────────────────────────────────────────────
+
+
+let contracts;
+
+const boot = async () => {
+  contracts = await loadContracts();
+  // Where a link into the page asks to start: `#tour=<path>` opens that scenario.
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.has('tour')) tour = hash.get('tour');
+
+  await derive({ seed: true });
+  // After the first derive, never before: this renders, and there is
+  // nothing to render until the server exists.
+  render();
+  goToSection();
+  window.mock = mock;
+};
+
+boot().catch((error) => {
+  $('stage').textContent = `The mock failed to start: ${error.message}`;
+  console.error(error);
+});
+</script>
+<!-- the mock: control panel -->
+<script>
+(() => {
+  let reloaded = false;
+  try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
+  const scope = new URL('../mock/', location.href).href;
+  try {
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
+      // A switch, not a reload: the records go on (try-it/records.js reads this).
+      document.documentElement.dataset.environmentSwitched = '';
+      return;
+    }
+  } catch { /* not switching */ }
+  if (!reloaded) return;
+  // Each environment's keys have its name after the scope (scope#name).
+  const ours = (key, kind) => key === `${kind}:${scope}` || key.startsWith(`${kind}:${scope}#`);
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (['blueprint-mock-records', 'blueprint-mock-stubs', 'blueprint-mock-server', 'blueprint-mock-sign-in', 'blueprint-mock-activity'].some((kind) => ours(key, kind))
+        || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
+    }
+  } catch { /* nothing saved */ }
+})();
+</script>
+<!-- the site's environments -->
+<script src="../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+</body>
+</html>

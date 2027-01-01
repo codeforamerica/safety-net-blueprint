@@ -47,7 +47,7 @@ properties:
   domain:
     type: string
     description: |
-      Domain namespace (e.g., workflow, eligibility). Required of any document declaring machines; omitted by the framework's library, which every domain inherits.
+      Domain namespace (e.g., tickets, orders). Required of any document declaring machines; omitted by the framework's library, which every domain inherits.
   apiSpec:
     type: string
     deprecated: true
@@ -83,12 +83,13 @@ properties:
       type: object
 $defs:
   Machine:
+    title: Machine
     type: object
     description: |
       A state machine for one governed entity type.
 
       Machine structure:
-        object       — the entity type this machine governs (e.g., Task, Application).
+        object       — the entity type this machine governs (e.g., Task, Ticket).
         states       — the valid lifecycle states for this entity type.
         initialState — the state assigned on creation.
         context      — stable data available to all events, actions, and procedures
@@ -171,30 +172,24 @@ $defs:
         items:
           $ref: "#/$defs/Procedure"
   State:
+    title: State
     type: object
     description: Configuration for a single state.
     required:
       - id
-      - slaClock
     additionalProperties: true
     properties:
       id:
         type: string
         pattern: ^[a-z][a-z0-9]*(_[a-z0-9]+)*$
         description: State identifier (snake_case), used as the status value on the resource.
-      slaClock:
-        type: string
-        enum:
-          - running
-          - stopped
-          - paused
-        description: SLA clock behavior while the object is in this state.
   OnEvent:
+    title: OnEvent
     description: |
       A reaction to an external domain event arriving on a subscription. Typed as EventRef — type identifies which event to subscribe to; description annotates what the handler does. Handler-specific fields (transition, guards, context, steps) are additive.
 
       onEvent structure:
-        type        — fully qualified event type (e.g., intake.application.submitted).
+        type        — fully qualified event type (e.g., tickets.ticket.resolved).
         description — human-readable summary of what this subscription does.
         transition  — if present, the handler acts on the machine's record whose id is
                       the event's subject, which must exist; from limits source states.
@@ -235,6 +230,7 @@ $defs:
               $ref: "#/$defs/StepItem"
     unevaluatedProperties: false
   Transition:
+    title: Transition
     type: object
     description: |
       An actor- or system-triggered action. Becomes a POST /{resource}/{id}/{actionId} endpoint.
@@ -246,10 +242,14 @@ $defs:
         transition  — source and target states; omit for in-place actions.
         guards      — array of guard clauses; caller passes if ANY clause satisfies (actors AND conditions within a clause, OR across clauses).
         context     — data available to all steps; inherits machine context.
-        steps       — steps to execute.
+        steps       — steps to execute; omit when moving between states is all the action does.
     required:
       - id
-      - steps
+    anyOf:
+      - required:
+          - transition
+      - required:
+          - steps
     additionalProperties: false
     properties:
       id:
@@ -300,8 +300,9 @@ $defs:
             additionalProperties: true
           payload:
             description: |
-              The response body, as value expressions — an object of them, or one naming the whole value. What an expression finds nothing for is left out, and a null too where `schema` doesn't accept one (docs/conventions/resources.yaml, null_and_absent).
+              The response body, as value expressions — an object of them, or one naming the whole value. What an expression finds nothing for is left out, and a null too where `schema` doesn't accept one (packages/blueprint-core/docs/conventions/resources.md, null_and_absent).
   GovernedResource:
+    title: GovernedResource
     type: object
     description: What a machine decides about its own object, or one resource nested under it.
     additionalProperties: false
@@ -316,6 +317,7 @@ $defs:
         description: |
           When one may be updated; `request` is the change. A step's own update is the machine's, and is not held to these guards.
   GovernedOperation:
+    title: GovernedOperation
     type: object
     description: |
       Guards work as they do on an action: the caller passes if ANY clause is satisfied, and a refusal answers 403 for actors or 409 for conditions.
@@ -328,6 +330,7 @@ $defs:
       context:
         $ref: "#/$defs/ContextProperty"
   TransitionBlock:
+    title: TransitionBlock
     type: object
     description: |
       Groups state change information for a handler. Presence means an existing instance is required. to absent means in-place (state does not change).
@@ -346,12 +349,14 @@ $defs:
         type: string
         description: Target state. Omit for in-place operations.
   Guards:
+    title: Guards
     type: array
     description: |
       Array of guard items. Each item specifies actors and conditions that must pass. Written compactly as: - actors: [role1, role2]\n  conditions: [guard1]
     items:
       $ref: "#/$defs/GuardItem"
   GuardItem:
+    title: GuardItem
     type: object
     description: A single guard — specifies actor roles and named conditions.
     additionalProperties: false
@@ -387,6 +392,7 @@ $defs:
                   description: All of these named guards must pass (AND).
               additionalProperties: false
   StepItem:
+    title: StepItem
     description: |
       A single step in a then: list. One of: SetStep, EmitStep, CallStep, FailStep, EvaluateStep, IfStep, MatchStep, ForEachStep. All step types accept an optional description:.
     oneOf:
@@ -399,6 +405,7 @@ $defs:
       - $ref: "#/$defs/MatchStep"
       - $ref: "#/$defs/ForEachStep"
   FailStep:
+    title: FailStep
     type: object
     description: Stop the action or reaction with an error; nothing it did is saved.
     required:
@@ -427,6 +434,7 @@ $defs:
       description:
         type: string
   SetStep:
+    title: SetStep
     type: object
     description: Set a field on the governed object.
     required:
@@ -448,6 +456,7 @@ $defs:
           description:
             type: string
   EmitStep:
+    title: EmitStep
     type: object
     description: Send an event — one its machine declares under emits, by id.
     required:
@@ -488,6 +497,7 @@ $defs:
               description:
                 type: string
   EmittedEvent:
+    title: EmittedEvent
     type: object
     description: An event a machine's resource sends.
     required:
@@ -506,6 +516,7 @@ $defs:
         additionalProperties: true
         description: JSON Schema for the event's data. Absent when the event carries none.
   CallStep:
+    title: CallStep
     type: object
     description: |
       Call a named procedure (string), make an HTTP API call (object with a POST/PATCH/GET/DELETE key), or call an operation by its operationId (object with operationId, or a value expression holding one, such as $request.call). A call to an operation is made where it stands: a step after it runs after it.
@@ -524,7 +535,7 @@ $defs:
               A value expression holding a call to an operation, in the OperationCall shape — `$request.call`.
           - $ref: ../defs/operations.yaml#/$defs/OperationCall
             description: |
-              A call to an operation by its operationId, as an Arazzo step names one. Parameter values and the payload are value expressions. What an expression finds nothing for is left out, and a null too where the operation's request schema doesn't accept one (docs/conventions/resources.yaml, null_and_absent).
+              A call to an operation by its operationId, as an Arazzo step names one. Parameter values and the payload are value expressions. What an expression finds nothing for is left out, and a null too where the operation's request schema doesn't accept one (packages/blueprint-core/docs/conventions/resources.md, null_and_absent).
           - type: object
             description: |
               HTTP call — one key is the method (POST, PATCH, GET, DELETE) and its value is the path; optional requestBody:. Exactly one method, and no other keys: a step written as `path:` and `method:` used to pass validation and then do nothing.
@@ -603,6 +614,7 @@ $defs:
       description:
         type: string
   EvaluateStep:
+    title: EvaluateStep
     type: object
     description: |
       Evaluate a ruleset (same domain) against mapped inputs; bind the result to a variable for use in subsequent steps. The bound variable is a flat map of fact names to typed nodes ({ type, state, value, missing?, message? }).
@@ -632,6 +644,7 @@ $defs:
       description:
         type: string
   IfStep:
+    title: IfStep
     type: object
     description: "Conditional branch — evaluates a CEL expression; runs then: on true, else: on false."
     required:
@@ -655,6 +668,7 @@ $defs:
       description:
         type: string
   MatchStep:
+    title: MatchStep
     type: object
     description: Dispatch on a single value — evaluates a CEL expression and routes to the matching branch in when:.
     required:
@@ -675,6 +689,7 @@ $defs:
       description:
         type: string
   ForEachStep:
+    title: ForEachStep
     type: object
     description: "Query a collection (from:/where:) or iterate an array (in:); run do: steps once per item."
     required:
@@ -690,7 +705,7 @@ $defs:
         properties:
           from:
             type: string
-            description: Collection path to query (e.g., intake/application-members).
+            description: Collection path to query (e.g., tickets/comments).
           where:
             description: |
               Filter condition — field-value equality pairs or a CEL string, as a ContextBinding's where: takes. With none, every record.
@@ -703,7 +718,7 @@ $defs:
                 description: A CEL expression, true for each record to iterate over.
           in:
             type: string
-            description: "Array value expression to iterate over instead of from:/where: (e.g., $params.memberCategories)."
+            description: "Array value expression to iterate over instead of from:/where: (e.g., $params.categories)."
           as:
             type: string
             description: Alias name for each item; referenced as $alias.field in steps.
@@ -715,6 +730,7 @@ $defs:
       description:
         type: string
   Guard:
+    title: Guard
     type: object
     description: A named boolean condition evaluated against the object or caller context.
     required:
@@ -733,8 +749,9 @@ $defs:
       condition:
         type: string
         description: |
-          CEL expression that must evaluate to true for the guard to pass. Reference caller attributes as caller.roles and object fields as object.field, with no $ prefix, and ask whether a field is present with has(object.field). Example: '"applicant" in caller.roles'
+          CEL expression that must evaluate to true for the guard to pass. Reference caller attributes as caller.roles and object fields as object.field, with no $ prefix, and ask whether a field is present with has(object.field). Example: '"agent" in caller.roles'
   Procedure:
+    title: Procedure
     type: object
     description: |
       A named reusable step sequence called with call: procedure-id. Inherits all context in scope at the call site (machine + trigger/operation). Parameterized procedures accept arguments via with: at the call site; parameters are referenced as $params.name in step values and as params.name in CEL conditions.
@@ -770,6 +787,7 @@ $defs:
         description: |
           Steps to execute (multi-step form). Omit when using the single-step form with a step key directly on the procedure object.
   TimerDeclaration:
+    title: TimerDeclaration
     type: object
     description: |
       Declares a timer type used by a machine. The full callback event name is "{domain}.{resource}.{id}", like every other event the resource sends (e.g., "workflow.task.creation_deadline" for id: creation_deadline on the workflow domain's Task machine). The scheduling service fires this event when the timer expires.
@@ -786,12 +804,14 @@ $defs:
         type: string
         description: Human-readable explanation of what this timer is for.
   ContextProperty:
+    title: ContextProperty
     type: array
     description: |
-      List of ContextBinding objects. Each item is a single-key object where the key is the alias name and the value is a lookup (from: + where:). See the comment block above for a concrete example and the four scope levels. See ContextBinding for where: syntax options.
+      List of ContextBinding objects. Each item is a single-key object where the key is the alias name and the value is a lookup (from: + where:). See the comment block above for a concrete example and the three scope levels. See ContextBinding for where: syntax options.
     items:
       $ref: "#/$defs/ContextBinding"
   ContextBinding:
+    title: ContextBinding
     type: object
     description: |
       A single data lookup keyed by alias name. The alias becomes $alias in step expressions and alias in CEL conditions. ContextBinding properties:
@@ -808,7 +828,7 @@ $defs:
         from:
           type: string
           description: |
-            Collection path to query: any collection the set serves, such as intake/applications, intake/application-members or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
+            Collection path to query: any collection the set serves, such as tickets/tickets, tickets/comments or workflow/tasks, or a registry's entries, platform/registry/{domain}/{type}, each with its id.
         where:
           description: |
             Filter condition — field-value equality pairs or a CEL string. See ContextBinding comment block for full syntax. Always returns the first matching record. Use forEach: to iterate over all matches.

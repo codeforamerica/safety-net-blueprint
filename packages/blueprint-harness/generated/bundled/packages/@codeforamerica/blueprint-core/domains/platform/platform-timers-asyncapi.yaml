@@ -5,48 +5,24 @@ info:
   x-status: alpha
   x-domain: platform
   description: |
-    A state machine asks for a time-based callback by publishing
-    `platform.timer.requested`, with the event to deliver when the time comes,
-    and cancels one with `platform.timer.cancelled`. The scheduler that answers
-    is not part of the blueprint.
+    To get a callback event at a later time, a state machine publishes
+    `platform.timer.requested` with the event to deliver when the time comes.
+    To cancel it, it publishes `platform.timer.cancelled`. Each deployment
+    runs its own timer service to handle these events.
 channels:
   platform.timer.cancelled:
     address: platform.timer.cancelled
     messages:
       timerCancelled:
         name: platform.timer.cancelled
-        summary: Cancels a pending timer; a no-op if it has already fired.
+        summary: Cancels a pending timer by its `timerId`. Does nothing if it has already fired.
         payload:
           allOf:
-            - allOf:
-                - allOf:
-                    - type: object
-                      required:
-                        - type
-                      properties:
-                        type:
-                          type: string
-                          description: |
-                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
-                        description:
-                          type: string
-                          description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                    - type: object
-                      properties:
-                        subject:
-                          type: string
-                          description: |
-                            CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                        causationid:
-                          type: string
-                          description: |
-                            CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                        data:
-                          type: object
-                          additionalProperties: true
-                          description: Event-specific payload. Field values are value expressions resolved at emit time.
+            - title: Event
+              allOf:
                 - type: object
                   required:
+                    - type
                     - specversion
                     - id
                     - source
@@ -54,6 +30,10 @@ channels:
                     - time
                     - datacontenttype
                   properties:
+                    type:
+                      type: string
+                      description: |
+                        Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                     specversion:
                       type: string
                       const: "1.0"
@@ -64,8 +44,8 @@ channels:
                       description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                     source:
                       type: string
-                      description: Domain base path that produced the event (e.g., /intake, /workflow).
-                      example: /intake
+                      description: Domain base path that produced the event (e.g., /tickets, /orders).
+                      example: /tickets
                     subject:
                       type: string
                       format: uuid
@@ -97,13 +77,13 @@ channels:
                         - "null"
                       minLength: 1
                       description: |
-                        CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                        CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                     authid:
                       type:
                         - string
                         - "null"
                       description: |
-                        CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                        CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                     authtype:
                       type:
                         - string
@@ -117,16 +97,17 @@ channels:
                         - unknown
                         - null
                       description: |
-                        CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                        CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                     data:
                       type: object
-                      description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                      description: The event's own content, which depends on its type.
             - type: object
               properties:
                 type:
                   type: string
                   const: platform.timer.cancelled
                 data:
+                  title: TimerCancelledEvent
                   type: object
                   description: |
                     Payload for a timer cancellation request sent to the timer service.
@@ -143,50 +124,26 @@ channels:
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000002
-              source: /decision-support
+              source: /tickets
               type: platform.timer.cancelled
               subject: 00000000-0000-4000-8000-000000000001
               time: "2024-01-01T00:00:00Z"
               datacontenttype: application/json
               data:
-                timerId: decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001
+                timerId: tickets.response_due.00000000-0000-4000-8000-000000000001
   platform.timer.requested:
     address: platform.timer.requested
     messages:
       timerRequested:
         name: platform.timer.requested
-        summary: Asks for a timer; the scheduler registers it and publishes the callback event when it fires.
+        summary: Requests a timer. The timer service registers it and publishes the callback event when the time comes.
         payload:
           allOf:
-            - allOf:
-                - allOf:
-                    - type: object
-                      required:
-                        - type
-                      properties:
-                        type:
-                          type: string
-                          description: |
-                            Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
-                        description:
-                          type: string
-                          description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                    - type: object
-                      properties:
-                        subject:
-                          type: string
-                          description: |
-                            CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                        causationid:
-                          type: string
-                          description: |
-                            CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                        data:
-                          type: object
-                          additionalProperties: true
-                          description: Event-specific payload. Field values are value expressions resolved at emit time.
+            - title: Event
+              allOf:
                 - type: object
                   required:
+                    - type
                     - specversion
                     - id
                     - source
@@ -194,6 +151,10 @@ channels:
                     - time
                     - datacontenttype
                   properties:
+                    type:
+                      type: string
+                      description: |
+                        Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                     specversion:
                       type: string
                       const: "1.0"
@@ -204,8 +165,8 @@ channels:
                       description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                     source:
                       type: string
-                      description: Domain base path that produced the event (e.g., /intake, /workflow).
-                      example: /intake
+                      description: Domain base path that produced the event (e.g., /tickets, /orders).
+                      example: /tickets
                     subject:
                       type: string
                       format: uuid
@@ -237,13 +198,13 @@ channels:
                         - "null"
                       minLength: 1
                       description: |
-                        CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                        CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                     authid:
                       type:
                         - string
                         - "null"
                       description: |
-                        CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                        CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                     authtype:
                       type:
                         - string
@@ -257,16 +218,17 @@ channels:
                         - unknown
                         - null
                       description: |
-                        CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                        CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                     data:
                       type: object
-                      description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                      description: The event's own content, which depends on its type.
             - type: object
               properties:
                 type:
                   type: string
                   const: platform.timer.requested
                 data:
+                  title: TimerRequestedEvent
                   type: object
                   description: |
                     Payload for a timer request sent to the timer service. The timer
@@ -284,7 +246,7 @@ channels:
                     timerId:
                       type: string
                       description: |
-                        Deterministic timer identifier in the form domain.timerType.objectId (e.g., workflow.creation_deadline.task-123). Used as the cancellation key — safe to register idempotently with the same ID.
+                        Deterministic timer identifier in the form domain.timerType.objectId (e.g., tickets.response_deadline.ticket-123). Used as the cancellation key — safe to register idempotently with the same ID.
                     fireAfter:
                       type: string
                       format: duration
@@ -313,64 +275,40 @@ channels:
                         event:
                           type: string
                           description: |
-                            CloudEvents type of the domain-specific event to emit when the timer expires (e.g., workflow.task.creation_deadline). The timer service passes this through unchanged — it does not derive or modify the event name.
+                            CloudEvents type of the domain-specific event to emit when the timer expires (e.g., tickets.ticket.response_deadline). The timer service passes this through unchanged — it does not derive or modify the event name.
                         data:
                           type: object
                           description: Payload to include in the callback event, passed through unchanged. The timer service adds timerId to this payload before delivery.
                           additionalProperties: true
         examples:
           - name: Example
-            summary: Asks for decision-support.suggestion.suggestion_expiry to be sent about a suggestion when it expires.
+            summary: Asks for tickets.ticket.response_due to be sent about a ticket when its response is due.
             payload:
               specversion: "1.0"
               id: 00000000-0000-4000-8000-000000000000
-              source: /decision-support
+              source: /tickets
               type: platform.timer.requested
               subject: 00000000-0000-4000-8000-000000000001
               time: "2024-01-01T00:00:00Z"
               datacontenttype: application/json
               data:
-                timerId: decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001
+                timerId: tickets.response_due.00000000-0000-4000-8000-000000000001
                 fireAt: "2024-01-02T00:00:00Z"
                 callback:
-                  event: decision-support.suggestion.suggestion_expiry
+                  event: tickets.ticket.response_due
                   data: {}
 components:
   messages:
     TimerCancelledMessage:
       name: platform.timer.cancelled
-      summary: Cancels a pending timer; a no-op if it has already fired.
+      summary: Cancels a pending timer by its `timerId`. Does nothing if it has already fired.
       payload:
         allOf:
-          - allOf:
-              - allOf:
-                  - type: object
-                    required:
-                      - type
-                    properties:
-                      type:
-                        type: string
-                        description: |
-                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
-                      description:
-                        type: string
-                        description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                  - type: object
-                    properties:
-                      subject:
-                        type: string
-                        description: |
-                          CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                      causationid:
-                        type: string
-                        description: |
-                          CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                      data:
-                        type: object
-                        additionalProperties: true
-                        description: Event-specific payload. Field values are value expressions resolved at emit time.
+          - title: Event
+            allOf:
               - type: object
                 required:
+                  - type
                   - specversion
                   - id
                   - source
@@ -378,6 +316,10 @@ components:
                   - time
                   - datacontenttype
                 properties:
+                  type:
+                    type: string
+                    description: |
+                      Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                   specversion:
                     type: string
                     const: "1.0"
@@ -388,8 +330,8 @@ components:
                     description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                   source:
                     type: string
-                    description: Domain base path that produced the event (e.g., /intake, /workflow).
-                    example: /intake
+                    description: Domain base path that produced the event (e.g., /tickets, /orders).
+                    example: /tickets
                   subject:
                     type: string
                     format: uuid
@@ -421,13 +363,13 @@ components:
                       - "null"
                     minLength: 1
                     description: |
-                      CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                      CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                   authid:
                     type:
                       - string
                       - "null"
                     description: |
-                      CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                      CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                   authtype:
                     type:
                       - string
@@ -441,16 +383,17 @@ components:
                       - unknown
                       - null
                     description: |
-                      CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                      CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                   data:
                     type: object
-                    description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                    description: The event's own content, which depends on its type.
           - type: object
             properties:
               type:
                 type: string
                 const: platform.timer.cancelled
               data:
+                title: TimerCancelledEvent
                 type: object
                 description: |
                   Payload for a timer cancellation request sent to the timer service.
@@ -467,47 +410,23 @@ components:
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000002
-            source: /decision-support
+            source: /tickets
             type: platform.timer.cancelled
             subject: 00000000-0000-4000-8000-000000000001
             time: "2024-01-01T00:00:00Z"
             datacontenttype: application/json
             data:
-              timerId: decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001
+              timerId: tickets.response_due.00000000-0000-4000-8000-000000000001
     TimerRequestedMessage:
       name: platform.timer.requested
-      summary: Asks for a timer; the scheduler registers it and publishes the callback event when it fires.
+      summary: Requests a timer. The timer service registers it and publishes the callback event when the time comes.
       payload:
         allOf:
-          - allOf:
-              - allOf:
-                  - type: object
-                    required:
-                      - type
-                    properties:
-                      type:
-                        type: string
-                        description: |
-                          Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
-                      description:
-                        type: string
-                        description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                  - type: object
-                    properties:
-                      subject:
-                        type: string
-                        description: |
-                          CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                      causationid:
-                        type: string
-                        description: |
-                          CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                      data:
-                        type: object
-                        additionalProperties: true
-                        description: Event-specific payload. Field values are value expressions resolved at emit time.
+          - title: Event
+            allOf:
               - type: object
                 required:
+                  - type
                   - specversion
                   - id
                   - source
@@ -515,6 +434,10 @@ components:
                   - time
                   - datacontenttype
                 properties:
+                  type:
+                    type: string
+                    description: |
+                      Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                   specversion:
                     type: string
                     const: "1.0"
@@ -525,8 +448,8 @@ components:
                     description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                   source:
                     type: string
-                    description: Domain base path that produced the event (e.g., /intake, /workflow).
-                    example: /intake
+                    description: Domain base path that produced the event (e.g., /tickets, /orders).
+                    example: /tickets
                   subject:
                     type: string
                     format: uuid
@@ -558,13 +481,13 @@ components:
                       - "null"
                     minLength: 1
                     description: |
-                      CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                      CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                   authid:
                     type:
                       - string
                       - "null"
                     description: |
-                      CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                      CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                   authtype:
                     type:
                       - string
@@ -578,16 +501,17 @@ components:
                       - unknown
                       - null
                     description: |
-                      CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                      CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                   data:
                     type: object
-                    description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                    description: The event's own content, which depends on its type.
           - type: object
             properties:
               type:
                 type: string
                 const: platform.timer.requested
               data:
+                title: TimerRequestedEvent
                 type: object
                 description: |
                   Payload for a timer request sent to the timer service. The timer
@@ -605,7 +529,7 @@ components:
                   timerId:
                     type: string
                     description: |
-                      Deterministic timer identifier in the form domain.timerType.objectId (e.g., workflow.creation_deadline.task-123). Used as the cancellation key — safe to register idempotently with the same ID.
+                      Deterministic timer identifier in the form domain.timerType.objectId (e.g., tickets.response_deadline.ticket-123). Used as the cancellation key — safe to register idempotently with the same ID.
                   fireAfter:
                     type: string
                     format: duration
@@ -634,60 +558,36 @@ components:
                       event:
                         type: string
                         description: |
-                          CloudEvents type of the domain-specific event to emit when the timer expires (e.g., workflow.task.creation_deadline). The timer service passes this through unchanged — it does not derive or modify the event name.
+                          CloudEvents type of the domain-specific event to emit when the timer expires (e.g., tickets.ticket.response_deadline). The timer service passes this through unchanged — it does not derive or modify the event name.
                       data:
                         type: object
                         description: Payload to include in the callback event, passed through unchanged. The timer service adds timerId to this payload before delivery.
                         additionalProperties: true
       examples:
         - name: Example
-          summary: Asks for decision-support.suggestion.suggestion_expiry to be sent about a suggestion when it expires.
+          summary: Asks for tickets.ticket.response_due to be sent about a ticket when its response is due.
           payload:
             specversion: "1.0"
             id: 00000000-0000-4000-8000-000000000000
-            source: /decision-support
+            source: /tickets
             type: platform.timer.requested
             subject: 00000000-0000-4000-8000-000000000001
             time: "2024-01-01T00:00:00Z"
             datacontenttype: application/json
             data:
-              timerId: decision-support.suggestion_expiry.00000000-0000-4000-8000-000000000001
+              timerId: tickets.response_due.00000000-0000-4000-8000-000000000001
               fireAt: "2024-01-02T00:00:00Z"
               callback:
-                event: decision-support.suggestion.suggestion_expiry
+                event: tickets.ticket.response_due
                 data: {}
   schemas:
     TimerCancelledEvent:
       allOf:
-        - allOf:
-            - allOf:
-                - type: object
-                  required:
-                    - type
-                  properties:
-                    type:
-                      type: string
-                      description: |
-                        Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
-                    description:
-                      type: string
-                      description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                - type: object
-                  properties:
-                    subject:
-                      type: string
-                      description: |
-                        CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                    causationid:
-                      type: string
-                      description: |
-                        CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                    data:
-                      type: object
-                      additionalProperties: true
-                      description: Event-specific payload. Field values are value expressions resolved at emit time.
+        - title: Event
+          allOf:
             - type: object
               required:
+                - type
                 - specversion
                 - id
                 - source
@@ -695,6 +595,10 @@ components:
                 - time
                 - datacontenttype
               properties:
+                type:
+                  type: string
+                  description: |
+                    Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                 specversion:
                   type: string
                   const: "1.0"
@@ -705,8 +609,8 @@ components:
                   description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                 source:
                   type: string
-                  description: Domain base path that produced the event (e.g., /intake, /workflow).
-                  example: /intake
+                  description: Domain base path that produced the event (e.g., /tickets, /orders).
+                  example: /tickets
                 subject:
                   type: string
                   format: uuid
@@ -738,13 +642,13 @@ components:
                     - "null"
                   minLength: 1
                   description: |
-                    CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                    CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                 authid:
                   type:
                     - string
                     - "null"
                   description: |
-                    CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                    CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                 authtype:
                   type:
                     - string
@@ -758,16 +662,17 @@ components:
                     - unknown
                     - null
                   description: |
-                    CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                    CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                 data:
                   type: object
-                  description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                  description: The event's own content, which depends on its type.
         - type: object
           properties:
             type:
               type: string
               const: platform.timer.cancelled
             data:
+              title: TimerCancelledEvent
               type: object
               description: |
                 Payload for a timer cancellation request sent to the timer service.
@@ -780,35 +685,11 @@ components:
                   description: The timer to cancel.
     TimerRequestedEvent:
       allOf:
-        - allOf:
-            - allOf:
-                - type: object
-                  required:
-                    - type
-                  properties:
-                    type:
-                      type: string
-                      description: |
-                        Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
-                    description:
-                      type: string
-                      description: Human-readable annotation for state machine authors. Not a CloudEvents field.
-                - type: object
-                  properties:
-                    subject:
-                      type: string
-                      description: |
-                        CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-                    causationid:
-                      type: string
-                      description: |
-                        CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-                    data:
-                      type: object
-                      additionalProperties: true
-                      description: Event-specific payload. Field values are value expressions resolved at emit time.
+        - title: Event
+          allOf:
             - type: object
               required:
+                - type
                 - specversion
                 - id
                 - source
@@ -816,6 +697,10 @@ components:
                 - time
                 - datacontenttype
               properties:
+                type:
+                  type: string
+                  description: |
+                    Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
                 specversion:
                   type: string
                   const: "1.0"
@@ -826,8 +711,8 @@ components:
                   description: Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).
                 source:
                   type: string
-                  description: Domain base path that produced the event (e.g., /intake, /workflow).
-                  example: /intake
+                  description: Domain base path that produced the event (e.g., /tickets, /orders).
+                  example: /tickets
                 subject:
                   type: string
                   format: uuid
@@ -859,13 +744,13 @@ components:
                     - "null"
                   minLength: 1
                   description: |
-                    CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+                    CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
                 authid:
                   type:
                     - string
                     - "null"
                   description: |
-                    CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+                    CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
                 authtype:
                   type:
                     - string
@@ -879,16 +764,17 @@ components:
                     - unknown
                     - null
                   description: |
-                    CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+                    CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
                 data:
                   type: object
-                  description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+                  description: The event's own content, which depends on its type.
         - type: object
           properties:
             type:
               type: string
               const: platform.timer.requested
             data:
+              title: TimerRequestedEvent
               type: object
               description: |
                 Payload for a timer request sent to the timer service. The timer
@@ -906,7 +792,7 @@ components:
                 timerId:
                   type: string
                   description: |
-                    Deterministic timer identifier in the form domain.timerType.objectId (e.g., workflow.creation_deadline.task-123). Used as the cancellation key — safe to register idempotently with the same ID.
+                    Deterministic timer identifier in the form domain.timerType.objectId (e.g., tickets.response_deadline.ticket-123). Used as the cancellation key — safe to register idempotently with the same ID.
                 fireAfter:
                   type: string
                   format: duration
@@ -935,7 +821,7 @@ components:
                     event:
                       type: string
                       description: |
-                        CloudEvents type of the domain-specific event to emit when the timer expires (e.g., workflow.task.creation_deadline). The timer service passes this through unchanged — it does not derive or modify the event name.
+                        CloudEvents type of the domain-specific event to emit when the timer expires (e.g., tickets.ticket.response_deadline). The timer service passes this through unchanged — it does not derive or modify the event name.
                     data:
                       type: object
                       description: Payload to include in the callback event, passed through unchanged. The timer service adds timerId to this payload before delivery.

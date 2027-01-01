@@ -12,6 +12,7 @@
       ]
     },
     "address": {
+      "title": "Address",
       "type": "object",
       "description": "Mailing or residential address.",
       "required": [

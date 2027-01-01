@@ -13,7 +13,10 @@ $defs:
     $ref: "https://contracts.codeforamerica.org/core/defs/identity.yaml#/$defs/Name"
 
   SocialSecurityNumber:
-    $ref: "https://contracts.codeforamerica.org/core/defs/identity.yaml#/$defs/SocialSecurityNumber"
+    title: SocialSecurityNumber
+    type: string
+    description: Social Security Number for identity verification.
+    pattern: "^\\d{3}-\\d{2}-\\d{4}$"
 
   ImmigrationInfo:
     title: ImmigrationInfo

@@ -201,7 +201,7 @@ function resolveBody(body, context) {
 /**
  * Fill in a value from a value expression: what it finds, a null it finds, or
  * undefined when it finds nothing — which the caller leaves out
- * (docs/conventions/resources.yaml, null_and_absent).
+ * (packages/blueprint-core/docs/conventions/resources.md, null_and_absent).
  *
  * @param {*} value
  * @param {Object} context
@@ -219,14 +219,9 @@ function fitBody(method, path, body, context) {
   return context.schemas?.body(method, path, body) ?? body;
 }
 
-/** An object of value expressions filled in, leaving out what found nothing. */
+/** An object of value expressions filled in, at any depth, leaving out what found nothing. */
 function fillFields(fields, context) {
-  const result = {};
-  for (const [key, value] of Object.entries(fields ?? {})) {
-    const filled = fillValue(value, context);
-    if (filled !== undefined) result[key] = filled;
-  }
-  return result;
+  return resolveBodyValue(fields ?? {}, context);
 }
 
 /**

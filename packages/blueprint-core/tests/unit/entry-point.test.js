@@ -13,7 +13,7 @@ import { join } from 'path';
 import { tmpdir } from 'os';
 import yaml from 'js-yaml';
 
-import { discover, load, generate, extract, build, resolve, validate, release } from '../../src/index.js';
+import { discover, load, generate, extract, build, validate, release } from '../../src/index.js';
 import { ownFiles } from '../helpers/own-files.js';
 
 /**
@@ -381,16 +381,6 @@ describe('the pipeline end to end', () => {
       assert.equal(released.docs[0].refs.length, 0);
 
       assert.equal(typeof validate(released.docs).ok, 'boolean');
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
-    }
-  });
-
-  test('resolve, build\'s deprecated former name, builds the same', () => {
-    const dir = contractsIn({ 'domains/intake/intake-openapi.yaml': openapi({}) });
-    try {
-      const docs = ownFiles(dir).map(load);
-      assert.deepEqual(resolve(docs).docs.map((doc) => doc.content), build(docs).docs.map((doc) => doc.content));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

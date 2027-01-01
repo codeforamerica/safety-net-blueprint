@@ -3,24 +3,24 @@
 
 # ── Determination ───────────────────────────────────────────────────────────────
 
-determination.id: { type: uuid }
-determination.applicationId: { type: uuid, relationship: Application }
-determination.status: { type: enum, values: [pending, in_progress, completed, withdrawn] }
-determination.expeditedFlagged: { type: boolean }
+determination.id: { type: uuid, description: Unique identifier for the determination. }
+determination.applicationId: { type: uuid, relationship: Application, description: The application this determination belongs to. }
+determination.status: { type: enum, values: [pending, in_progress, completed, withdrawn], description: 'Lifecycle status of the determination. `pending` — created at submission, awaiting processing. `in_progress` — at least one Decision has been resolved. `completed` — all Decisions have reached a terminal state. `withdrawn` — the application was withdrawn before determination completed.' }
+determination.expeditedFlagged: { type: boolean, description: Whether the application was flagged for expedited SNAP processing (7 CFR § 273.2(i)). Set at submission based on the rules engine expedited screening call. }
 
 # ── Decision ────────────────────────────────────────────────────────────────────
 
-determination.decisions[]: { type: list(Decision) }
-determination.decisions[].id: { type: uuid }
-determination.decisions[].determinationId: { type: uuid, relationship: Determination }
-determination.decisions[].applicationId: { type: uuid, relationship: Application }
-determination.decisions[].memberId: { type: uuid, relationship: ApplicationMember }
-determination.decisions[].program: { type: enum, values: [snap, medicaid, chip, tanf, aca] }
-determination.decisions[].status: { type: enum, values: [pending, approved, denied, ineligible] }
-determination.decisions[].path: { type: enum, values: [auto, manual] }
-determination.decisions[].decidedAt: { type: datetime }
-determination.decisions[].denialReasonCode: { type: string }
-determination.decisions[].electronicChecks[]: { type: list(ElectronicCheckSummary) }
-determination.decisions[].electronicChecks[].serviceType: { type: string }
-determination.decisions[].electronicChecks[].result: { type: string }
-determination.decisions[].electronicChecks[].checkedAt: { type: datetime }
+determination.decisions[]: { type: list(Decision), description: A single program eligibility decision for one household member. One Decision is created per member per applied program at submission. Decisions are resolved automatically (via electronic checks and rules engine) or manually by a caseworker. }
+determination.decisions[].id: { type: uuid, description: Unique identifier for the decision. }
+determination.decisions[].determinationId: { type: uuid, relationship: Determination, description: The determination this decision belongs to. }
+determination.decisions[].applicationId: { type: uuid, relationship: Application, description: The application this decision belongs to. }
+determination.decisions[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member this decision covers. }
+determination.decisions[].program: { type: enum, values: [snap, medicaid, chip, tanf, aca], description: The program this decision covers. }
+determination.decisions[].status: { type: enum, values: [pending, approved, denied, ineligible], description: 'Outcome status of a single program eligibility decision. `pending` — not yet evaluated, or deferred to caseworker review by the rules engine. `approved` — member meets program requirements. `denied` — member does not meet requirements based on provided information. `ineligible` — member cannot qualify for this program (e.g., citizenship bar, age limit).' }
+determination.decisions[].path: { type: enum, values: [auto, manual], description: Whether the decision was made automatically or by a caseworker. }
+determination.decisions[].decidedAt: { type: datetime, description: When the decision reached a terminal state. }
+determination.decisions[].denialReasonCode: { type: string, description: Machine-readable reason code when status is denied or ineligible. }
+determination.decisions[].electronicChecks[]: { type: list(ElectronicCheckSummary), description: Summary of electronic checks that informed this decision. }
+determination.decisions[].electronicChecks[].serviceType: { type: string, description: The data exchange service that performed the check. }
+determination.decisions[].electronicChecks[].result: { type: string, description: 'The outcome of the check (e.g., conclusive, inconclusive).' }
+determination.decisions[].electronicChecks[].checkedAt: { type: datetime, description: When the check result was received. }

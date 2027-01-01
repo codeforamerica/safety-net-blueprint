@@ -7,7 +7,7 @@ info:
 # provider, enriched at sign-in with the user's id, roles and counties from
 # identity-access's GET /token/claims/{sub}. It replaces the framework's
 # X-Caller-Id header, so every domain API requires it, and guards read the
-# caller from its claims. See docs/architecture/cross-cutting/identity-access.md.
+# caller from its claims. See packages/blueprint-core/docs/concepts/identity-access.md.
 
 extends: https://contracts.codeforamerica.org/core/components/security-schemes.yaml
 

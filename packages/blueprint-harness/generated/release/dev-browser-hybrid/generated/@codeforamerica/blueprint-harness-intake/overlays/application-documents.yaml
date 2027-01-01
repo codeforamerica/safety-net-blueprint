@@ -7,6 +7,7 @@ actions:
   - target: $.components.schemas.ApplicationWritable.properties.applicationDocumentsReceived
     description: What's been received of the Application documents checklist
     add:
+      title: Received
       type: array
       uniqueItems: true
       items:

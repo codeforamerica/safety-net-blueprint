@@ -33,11 +33,12 @@
  * record where the record has it, and from the schema where it doesn't.
  */
 
-import { eventType } from '../event-names.js';
+import { eventType, snakeCase } from '../event-names.js';
 import { readStateMachines } from '../contract-readers.js';
 import { extractDomain, extractApi } from '../contract-types.js';
 import { buildExamples } from '../examples.js';
 import { relativeFile } from '../ref-lookup.js';
+import { valueList } from '../schema-values.js';
 
 const BASE_EVENTS = 'https://contracts.codeforamerica.org/core/defs/events.yaml';
 
@@ -73,7 +74,8 @@ function sampleValue(schema, name, record) {
   if (schema.example !== undefined) return schema.example;
   if (Array.isArray(schema.examples) && schema.examples.length) return schema.examples[0];
   if (schema.default !== undefined) return schema.default;
-  if (Array.isArray(schema.enum) && schema.enum.length) return schema.enum[0];
+  const values = valueList(schema);
+  if (values?.length) return values[0];
   const type = typeOf(schema);
   if (type === 'object' || schema.properties) return sampleData(schema, null);
   if (type === 'array') return [];
@@ -107,10 +109,10 @@ function propertiesOf(schema, schemas, seen = new Set()) {
  */
 function sampleChange(record, properties) {
   const fields = Object.entries(properties).filter(([name, schema]) => !MANAGED_FIELDS.has(name) && !schema?.readOnly && name in record);
-  const listed = fields.find(([name, schema]) => Array.isArray(schema?.enum) && schema.enum.some((v) => v !== record[name]));
+  const listed = fields.find(([name, schema]) => valueList(schema)?.some((v) => v !== record[name]));
   if (listed) {
     const [name, schema] = listed;
-    return { field: name, before: record[name], after: schema.enum.find((v) => v !== record[name]) };
+    return { field: name, before: record[name], after: valueList(schema).find((v) => v !== record[name]) };
   }
   const text = fields.find(([name]) => typeof record[name] === 'string');
   return text ? { field: text[0], before: record[text[0]], after: 'example' } : null;
@@ -138,16 +140,16 @@ function exampleEvent({ type, kind, dataSchema, timerId }, { domain, record, pro
   };
 }
 
-/** `intake.application_member.created` → `IntakeApplicationMemberCreated`. */
+/** `tickets.ticket_comment.created` → `TicketsTicketCommentCreated`. */
 const pascal = (type) => type.split(/[._-]/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 
 /**
  * The id of an API's operation receiving an event, named for the API as well
  * as the event, since every API that reacts to one receives it: a domain's own
- * by the domain, `workflowReceivesIntakeApplicationSubmitted`, and one declared
+ * by the domain, `ordersReceivesTicketsTicketOpened`, and one declared
  * within it by both, `transcriptionSessionsReceives…`. An event
  * has one sender, so its send operation needs only the event:
- * `sendIntakeApplicationSubmitted`.
+ * `sendTicketsTicketOpened`.
  */
 const receiveId = (domain, api, type) => {
   const name = pascal(api ? `${domain}-${api}` : domain);
@@ -176,12 +178,14 @@ function eventsOf(api, machines) {
 
   for (const resource of api.model?.resources ?? []) {
     if (!resource.name || isEventSchema(schemas[resource.name])) continue;
+    // Its name in words, as a reader says it: TranscriptEntry → Transcript entry.
+    const named = snakeCase(resource.name).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
     const collection = paths[resource.paths.collection];
     const item = resource.paths.item ? paths[resource.paths.item] : null;
     if (collection?.post) {
       events.push({
         type: eventType(domain, resource.name, 'created'),
-        summary: `A ${resource.name} was created. Carries the record as created.`,
+        summary: `${named} created. Carries the record as created.`,
         data: { $ref: `./${fileName}#/components/schemas/${resource.name}` },
         example: { kind: 'created', object: resource.name },
       });
@@ -189,7 +193,7 @@ function eventsOf(api, machines) {
     if (item?.patch) {
       events.push({
         type: eventType(domain, resource.name, 'updated'),
-        summary: `A ${resource.name} was changed. Carries each changed field, before and after.`,
+        summary: `${named} changed. Carries each changed field, before and after.`,
         data: { $ref: `${BASE_EVENTS}#/$defs/ResourceUpdatedEvent` },
         example: { kind: 'updated', object: resource.name },
       });
@@ -197,7 +201,7 @@ function eventsOf(api, machines) {
     if (item?.delete) {
       events.push({
         type: eventType(domain, resource.name, 'deleted'),
-        summary: `A ${resource.name} was deleted. The subject is the record's id.`,
+        summary: `${named} deleted. The subject is its id.`,
         data: { $ref: `${BASE_EVENTS}#/$defs/ResourceDeletedEvent` },
         example: { kind: 'deleted', object: resource.name },
       });
@@ -344,7 +348,7 @@ export function buildEventCatalogs(positioned) {
           version: first.content?.info?.version ?? '0.0.0',
           'x-domain': domain,
           ...(declared ? { 'x-api': declared } : {}),
-          description: `The events ${declared ? `${domain}'s ${declared} API` : `${domain}'s API`} and the state machines attached to its resources send, and the events those machines receive. Generated by resolve; not edited by hand.`,
+          description: `The events ${declared ? `${domain}'s ${declared} API` : `${domain}'s API`} and the state machines attached to its resources send, and the events those machines receive. Generated by build; not edited by hand.`,
         },
         channels,
         operations,

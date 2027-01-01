@@ -1,12 +1,13 @@
 /**
- * Links into the sections a site hides (the settings' `hide`), since those
- * sections aren't built. A link whose text means something on its own, such
- * as a field name or an event type, is shown as plain text. An element marked
+ * Links into what a site hides, the sections (sections.NAME.hide in the
+ * settings) and the pages of hidden domains and resources (domains), since those aren't in
+ * it. A link whose text means something on its own, such as a field name or
+ * an event type, is shown as plain text. An element marked
  * with POINTER, a link or a phrase that only points somewhere, such as
  * "State machine →" or "See it work: …", is removed whole when it links into
  * a hidden section. Used by the build, on every page once every section is
  * written (site.js), and in the page, on what it draws itself
- * (try-it/what-ran.js, playground/conversation.js). Runs in Node and in the
+ * (try-it/what-ran.js, playground/build.js). Runs in Node and in the
  * browser: it uses only URL.
  */
 
@@ -22,15 +23,16 @@ export const POINTER = 'data-pointer';
  * @param {string} href - The link as written
  * @param {string} pageUrl - The page it's on
  * @param {string} rootUrl - The site's root folder, ending in /
- * @param {string[]} hidden - The hidden sections
+ * @param {string[]} hidden - The hidden sections' folders, and hidden pages, by their paths in the site
  */
 export function linksIntoHidden(href, pageUrl, rootUrl, hidden) {
   if (!hidden.length || !href || href.startsWith('#')) return false;
   let url;
   try { url = new URL(href, pageUrl); } catch { return false; }
   if (!url.href.startsWith(rootUrl)) return false;
-  const section = decodeURIComponent(url.pathname.slice(new URL(rootUrl).pathname.length)).split('/')[0];
-  return hidden.includes(section);
+  // A hidden section is a folder; a hidden domain's page, a file.
+  const path = decodeURIComponent(url.pathname.slice(new URL(rootUrl).pathname.length));
+  return hidden.some((each) => path === each || path.startsWith(`${each}/`));
 }
 
 /** An attribute's value in an HTML start tag, with the entities esc() writes undone. */

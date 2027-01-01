@@ -7,7 +7,6 @@
  *   generate(docs, type)  derive an artifact: 'graph', 'postman', 'artifact'
  *   extract(docs, type)   read out a fact the documents already state
  *   build(docs, opts)     the build: apply overlays, generate, resolve relationships
- *                         (resolve, its former name, is deprecated)
  *   validate(docs)        check contracts against their schemas
  *   release(docs, env)    release a build for one environment: validate the
  *                         release and run release-phase generators
@@ -27,7 +26,7 @@ export { discover } from './discover.js';
 // Node's load also reads a file by its path; it takes the place of the
 // browser's, which export * would otherwise bring in.
 export { load } from './load.js';
-export { build, resolve } from './build.js';
+export { build } from './build.js';
 // A release validates and runs packages' release-phase generators, which are
 // commands, so it's Node's alone.
 export { release } from './release.js';

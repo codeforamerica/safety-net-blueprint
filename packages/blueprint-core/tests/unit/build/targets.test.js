@@ -133,7 +133,7 @@ describe('resolveActionTargets — neither', () => {
     assert.match(errors[0], /exists in 2 files/);
     assert.match(errors[0], /intake-openapi\.yaml/);
     assert.match(errors[0], /eligibility-openapi\.yaml/);
-    assert.match(errors[0], /Name the context the overlay changes with x-domain, or the one file with extends/);
+    assert.match(errors[0], /Name the domain the overlay changes with x-domain, or the one file with extends/);
   });
 
   test('no match at all is an error saying the target exists nowhere', () => {

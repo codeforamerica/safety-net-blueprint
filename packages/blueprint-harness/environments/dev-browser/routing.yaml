@@ -1,5 +1,5 @@
 $schema: https://contracts.codeforamerica.org/core/schemas/routing-schema.yaml
-# Mock's routing: sessions under the whisper profile transcribe in the page,
+# Mock's routing: sessions whose service is Whisper transcribe in the page,
 # with Whisper (adapters/whisper.js).
 routing:
   # The sessions' adapter: its operations, routed by name.

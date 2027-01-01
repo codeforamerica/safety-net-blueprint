@@ -215,3 +215,54 @@ describe('generate(docs, "postman") — two contexts with one resource name', ()
     assert.equal(other.request.header.find((h) => h.key === 'X-Caller-Id').value, '{{eligibility.callerId}}');
   });
 });
+
+describe('generate(docs, "postman") — a resource named like its API', () => {
+  // OpenAPI paths are relative to the server's address, so the tickets API's
+  // `/tickets` is at `/tickets/tickets`, not at the base path alone.
+  const FILES = {
+    'tickets-openapi.yaml': {
+      openapi: '3.1.0',
+      info: { title: 'Tickets', version: '1.0.0', 'x-domain': 'tickets' },
+      servers: [{ url: 'http://localhost:1080/tickets' }],
+      paths: {
+        '/tickets': { get: { responses: { 200: json(ref('TicketList')) } } },
+        '/tickets/{ticketId}': { get: { responses: { 200: json(ref('Ticket')) } } },
+      },
+      components: {
+        schemas: {
+          Ticket: { type: 'object', properties: { id: { type: 'string' } } },
+          TicketList: list('Ticket'),
+        },
+      },
+    },
+    'tickets-mock-data.yaml': { domain: 'tickets', TicketExample1: { id: 'k1' } },
+  };
+
+  let dir;
+  before(() => {
+    dir = mkdtempSync(join(tmpdir(), 'postman-'));
+    for (const [name, content] of Object.entries(FILES)) writeFileSync(join(dir, name), yaml.dump(content));
+  });
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  test("every path gets the API's base path once", () => {
+    const collection = generate(ownFiles(dir).map(load), 'postman', { baseUrl: 'http://example.test' });
+    const raws = JSON.stringify(collection).match(/\{\{baseUrl\}\}[^"]*/g);
+    assert.ok(raws.includes('{{baseUrl}}/tickets/tickets'));
+    assert.ok(raws.includes('{{baseUrl}}/tickets/tickets/k1'));
+    assert.ok(!raws.some((raw) => /^\{\{baseUrl\}\}\/tickets(\/k1)?(\?|$)/.test(raw)),
+      'no request leaves out the base path');
+  });
+
+  test('a set with no package name is called API Collection', () => {
+    const collection = generate(ownFiles(dir).map(load), 'postman');
+    assert.equal(collection.info.name, 'API Collection');
+  });
+
+  test("a set is named by its package's name", () => {
+    const docs = ownFiles(dir).map(load);
+    const manifest = load({ path: join(dir, 'blueprint.yaml'), relativePath: 'blueprint.yaml', package: '@your-org/tickets', type: 'package', content: { sources: ['.'] } });
+    const collection = generate([manifest, ...docs], 'postman');
+    assert.equal(collection.info.name, '@your-org/tickets API Collection');
+  });
+});

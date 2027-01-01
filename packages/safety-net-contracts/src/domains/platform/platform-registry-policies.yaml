@@ -117,7 +117,7 @@ entries:
     programs: [snap]
 
   snap-residency-verification:
-    citation: "7 CFR § 273.2(f)(1)(iii)"
+    citation: "7 CFR § 273.2(f)(1)(vi)"
     citationUrl: "https://www.ecfr.gov/current/title-7/section-273.2"
     description: >
       Residency must be verified; applicants may not be required to show a
@@ -163,7 +163,7 @@ entries:
     programs: [snap, medicaid]
 
   medicaid-citizenship-electronic-check:
-    citation: "42 CFR § 435.956(b)"
+    citation: "42 CFR § 435.956(a)(1)"
     citationUrl: "https://www.ecfr.gov/current/title-42/section-435.956"
     description: >
       States must use electronic data sources to verify citizenship before
@@ -172,7 +172,7 @@ entries:
     programs: [medicaid]
 
   medicaid-immigration-electronic-check:
-    citation: "42 CFR § 435.956(c)"
+    citation: "42 CFR § 435.956(a)(2)"
     citationUrl: "https://www.ecfr.gov/current/title-42/section-435.956"
     description: >
       States must use electronic data sources to verify immigration status before
@@ -309,8 +309,8 @@ entries:
   # ── Notice of eligibility decision ───────────────────────────────────────────
 
   snap-notice-of-eligibility:
-    citation: "7 CFR § 273.2(h)"
-    citationUrl: "https://www.ecfr.gov/current/title-7/section-273.2"
+    citation: "7 CFR § 273.10(g)(1)"
+    citationUrl: "https://www.ecfr.gov/current/title-7/section-273.10"
     description: >
       Written notice of eligibility or denial must be sent to each applicant
       household within the 30-day processing deadline (7 days for expedited).

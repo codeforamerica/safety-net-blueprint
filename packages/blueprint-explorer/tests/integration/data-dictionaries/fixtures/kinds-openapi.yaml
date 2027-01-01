@@ -1,0 +1,45 @@
+openapi: 3.1.0
+info:
+  title: Kinds fixture
+  version: 1.0.0
+  x-domain: kinds-domain
+paths:
+  /notices/{noticeId}:
+    get:
+      responses:
+        "200":
+          description: One notice, of either kind
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notice"
+components:
+  schemas:
+    Notice:
+      oneOf:
+        - $ref: "#/components/schemas/LetterNotice"
+        - $ref: "#/components/schemas/TextNotice"
+      discriminator:
+        propertyName: kind
+        mapping:
+          letter: "#/components/schemas/LetterNotice"
+          text: "#/components/schemas/TextNotice"
+    NoticeCommon:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        sentAt: { type: string, format: date-time }
+    LetterNotice:
+      allOf:
+        - $ref: "#/components/schemas/NoticeCommon"
+        - type: object
+          properties:
+            kind: { type: string, enum: [letter] }
+            mailingAddress: { type: string }
+    TextNotice:
+      allOf:
+        - $ref: "#/components/schemas/NoticeCommon"
+        - type: object
+          properties:
+            kind: { type: string, enum: [text] }
+            phone: { type: string }

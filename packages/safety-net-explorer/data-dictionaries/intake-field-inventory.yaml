@@ -3,536 +3,536 @@
 
 # ── Application ─────────────────────────────────────────────────────────────────
 
-application.id: { type: uuid }
-application.programsAppliedFor[]: { type: enum, values: [snap, medicaid, chip, tanf] }
-application.channel: { type: enum, values: [online, in_person, phone, mail] }
-application.ebt: { type: Ebt }
-application.ebt.needsCard: { type: boolean }
-application.ebt.deliveryPreference: { type: enum, values: [by_mail, in_person] }
-application.registerToVote: { type: boolean }
-application.deniesIevsConsent: { type: boolean }
-application.expeditedSnap: { type: ExpeditedSnap }
-application.expeditedSnap.totalMoneyExpectedThisMonth: { type: number }
-application.expeditedSnap.totalCashOnHand: { type: number }
-application.expeditedSnap.monthlyMortgage: { type: number }
-application.expeditedSnap.monthlyRent: { type: number }
-application.expeditedSnap.monthlyUtilities: { type: number }
-application.expeditedSnap.receivedSnapInLast30Days: { type: boolean }
-application.utilities: { type: Utilities }
-application.utilities.heatCoolMethod: { type: enum, values: [gas, electric, oil, propane, other] }
-application.utilities.heatCoolMethodOther: { type: string }
-application.utilities.receivesLiheap: { type: boolean }
-application.status: { type: enum, values: [draft, submitted, under_review, pending_approval, withdrawn, closed] }
-application.isExpedited: { type: [boolean, 'null'] }
-application.submittedAt: { type: datetime }
-application.withdrawnAt: { type: datetime }
-application.closedAt: { type: datetime }
+application.id: { type: uuid, description: Unique identifier for the application. }
+application.programsAppliedFor[]: { type: enum, values: [snap, medicaid, chip, tanf], description: Programs the household is applying for. At least one required at submission. }
+application.channel: { type: enum, values: [online, in_person, phone, mail], description: How the application was filed. }
+application.ebt: { type: Ebt, description: EBT card preferences collected at the application level. }
+application.ebt.needsCard: { type: boolean, description: Whether the household needs a new EBT card issued. }
+application.ebt.deliveryPreference: { type: enum, values: [by_mail, in_person], description: How the household prefers to receive their EBT card. }
+application.registerToVote: { type: boolean, description: Whether any household member would like to register to vote. }
+application.deniesIevsConsent: { type: boolean, description: Whether the household denies consent for IEVS income verification. }
+application.expeditedSnap: { type: ExpeditedSnap, description: Financial information used for the SNAP expedited processing screening at application submission (7 CFR § 273.2(i)). This data is collected once and passed to the eligibility adapter; it is not updated during caseworker review. }
+application.expeditedSnap.totalMoneyExpectedThisMonth: { type: number, description: Total money the household expects to receive this month from all sources. }
+application.expeditedSnap.totalCashOnHand: { type: number, description: Total cash on hand and in bank accounts available to the household. }
+application.expeditedSnap.monthlyMortgage: { type: number, description: Monthly mortgage payment. Used in the expedited screening shelter cost calculation. }
+application.expeditedSnap.monthlyRent: { type: number, description: Monthly rent payment. Used in the expedited screening shelter cost calculation. }
+application.expeditedSnap.monthlyUtilities: { type: number, description: Monthly utility costs. Used in the expedited screening shelter cost calculation. }
+application.expeditedSnap.receivedSnapInLast30Days: { type: boolean, description: Whether the household received SNAP benefits in the last 30 days. Affects expedited eligibility under 7 CFR § 273.2(i). }
+application.utilities: { type: Utilities, description: Utility information at the application level. Used to determine which SNAP standard utility allowance (SUA) applies. States set their own SUA amounts; the method of heating/cooling determines which SUA tier the household qualifies for (7 CFR § 273.9(d)(6)). }
+application.utilities.heatCoolMethod: { type: enum, values: [gas, electric, oil, propane, other], description: Primary method used to heat or cool the home. Determines which utility standard applies. }
+application.utilities.heatCoolMethodOther: { type: string, description: Free-text description when heatCoolMethod is other. }
+application.utilities.receivesLiheap: { type: boolean, description: Whether the household receives Low Income Home Energy Assistance Program (LIHEAP) benefits. Households receiving LIHEAP may be eligible for the full SUA. }
+application.status: { type: enum, values: [draft, submitted, under_review, pending_approval, withdrawn, closed], description: Current lifecycle status of the application. }
+application.isExpedited: { type: [boolean, 'null'], description: 'Whether the application qualifies for expedited processing (e.g., SNAP 7-day track). Set during caseworker expedited screening after submission. Null until screening is complete.' }
+application.submittedAt: { type: datetime, description: When the application was formally submitted. Null until submitted. }
+application.withdrawnAt: { type: datetime, description: When the application was withdrawn. Null unless withdrawn. }
+application.closedAt: { type: datetime, description: When the intake phase closed. Null until closed. }
 
 # ── ApplicationMember ───────────────────────────────────────────────────────────
 
-application.members[]: { type: list(ApplicationMember) }
-application.members[].personId: { type: uuid, relationship: Person }
+application.members[]: { type: list(ApplicationMember), description: 'A person linked to an application. May be the primary applicant, a household member applying for benefits, a member counted but not applying (their income and resources still count toward the household), or an authorized representative. SNAP requires all household members to be listed regardless of individual eligibility (7 CFR § 273.1).' }
+application.members[].personId: { type: uuid, relationship: Person, description: Resolved person record ID. Auto-set on a confirmed match; caseworker can set it manually when selecting from match candidates or correcting a bad link. }
 application.members[].id: { type: uuid }
 application.members[].applicationId: { type: uuid, relationship: Application }
-application.members[].roles[]: { type: enum, values: [primary_applicant, household_member, non_applying_member, authorized_representative, absent_parent] }
-application.members[].programsAppliedFor[]: { type: enum, values: [snap, medicaid, chip, tanf] }
-application.members[].purchasesAndPreparesFood: { type: boolean }
-application.members[].isMigrantFarmWorker: { type: boolean }
-application.members[].hasThirdPartyLiabilityClaim: { type: boolean }
-application.members[].personalInformation: { type: PersonalInformation }
-application.members[].personalInformation.ssn: { type: string }
-application.members[].personalInformation.dateOfBirth: { type: date }
-application.members[].personalInformation.sexAssignedAtBirth: { type: enum, values: [male, female, intersex, unknown] }
-application.members[].personalInformation.genderIdentity: { type: enum, values: [man, woman, non_binary, transgender_man, transgender_woman, prefer_not_to_answer, other] }
-application.members[].personalInformation.maritalStatus: { type: enum, values: [single, married, divorced, separated, widowed, civil_union, domestic_partnership] }
-application.members[].personalInformation.races[]: { type: enum, values: [american_indian_alaskan_native, asian, black_african_american, native_hawaiian_pacific_islander, white] }
-application.members[].personalInformation.isHispanicOrLatino: { type: boolean }
-application.members[].personalInformation.preferredSpokenLanguage: { type: string }
-application.members[].personalInformation.preferredWrittenLanguage: { type: string }
-application.members[].contact: { type: MemberContact }
-application.members[].contact.name: { type: Name }
-application.members[].contact.name.firstName: { type: string }
-application.members[].contact.name.middleName: { type: string }
-application.members[].contact.name.middleInitial: { type: string }
-application.members[].contact.name.lastName: { type: string }
-application.members[].contact.name.maidenName: { type: string }
-application.members[].contact.name.suffix: { type: string }
-application.members[].contact.primaryAddress: { type: Address }
-application.members[].contact.primaryAddress.addressLine1: { type: string }
-application.members[].contact.primaryAddress.addressLine2: { type: string }
-application.members[].contact.primaryAddress.city: { type: string }
-application.members[].contact.primaryAddress.state: { type: string }
-application.members[].contact.primaryAddress.zip: { type: string }
-application.members[].contact.primaryAddress.county: { type: string }
-application.members[].contact.primaryPhone: { type: string }
-application.members[].contact.email: { type: email }
-application.members[].contact.mailingAddress: { type: Address }
-application.members[].contact.mailingAddress.addressLine1: { type: string }
-application.members[].contact.mailingAddress.addressLine2: { type: string }
-application.members[].contact.mailingAddress.city: { type: string }
-application.members[].contact.mailingAddress.state: { type: string }
-application.members[].contact.mailingAddress.zip: { type: string }
-application.members[].contact.mailingAddress.county: { type: string }
-application.members[].contact.alternatePhone: { type: string }
-application.members[].contact.isExperiencingHomelessness: { type: boolean }
-application.members[].contact.noticePreference: { type: enum, values: [paper, email, both] }
-application.members[].contact.alternateNoticeAddress: { type: Address }
-application.members[].contact.alternateNoticeAddress.addressLine1: { type: string }
-application.members[].contact.alternateNoticeAddress.addressLine2: { type: string }
-application.members[].contact.alternateNoticeAddress.city: { type: string }
-application.members[].contact.alternateNoticeAddress.state: { type: string }
-application.members[].contact.alternateNoticeAddress.zip: { type: string }
-application.members[].contact.alternateNoticeAddress.county: { type: string }
-application.members[].residency: { type: Residency }
-application.members[].residency.isStateResident: { type: boolean }
-application.members[].residency.stateResidencyDate: { type: date }
-application.members[].citizenship: { type: Citizenship }
-application.members[].citizenship.citizenshipStatus: { type: enum, values: [us_citizen, us_national, non_citizen] }
-application.members[].citizenship.certificateNumber: { type: string }
-application.members[].citizenship.immigrantStatus: { type: enum, values: [lawful_permanent_resident, refugee, asylee, deportation_withheld, parolee, conditional_entrant, cuban_haitian_entrant, amerasian, battered_non_citizen, trafficking_victim, temporary_protected_status, other] }
-application.members[].citizenship.uscisNumberOrI94: { type: string }
-application.members[].citizenship.document: { type: Document }
-application.members[].citizenship.document.type: { type: enum, values: [i_551, i_766, i_94, i_327, i_571, foreign_passport, machine_readable_immigrant_visa, other] }
-application.members[].citizenship.document.number: { type: string }
-application.members[].citizenship.document.expirationDate: { type: date }
-application.members[].citizenship.document.countryOfIssuance: { type: string }
-application.members[].citizenship.residedInUsSince1996: { type: boolean }
-application.members[].citizenship.hasQualifyingMilitaryConnection: { type: boolean }
-application.members[].citizenship.sponsored: { type: Sponsored }
-application.members[].citizenship.sponsored.hasBeenAbandonedBySponsor: { type: boolean }
-application.members[].citizenship.sponsored.hasBeenMistreatedBySponsor: { type: boolean }
-application.members[].citizenship.sponsored.qualifiesForSponsorDeemingException: { type: boolean }
-application.members[].citizenship.sponsored.receivesInKindSupport: { type: boolean }
-application.members[].retroactiveMedicalCoverage: { type: RetroactiveMedicalCoverage }
-application.members[].retroactiveMedicalCoverage.isRequested: { type: boolean }
-application.members[].retroactiveMedicalCoverage.periods[]: { type: list(Period) }
-application.members[].retroactiveMedicalCoverage.periods[].month: { type: string }
-application.members[].retroactiveMedicalCoverage.periods[].householdIncome: { type: number }
-application.members[].disability: { type: Disability }
-application.members[].disability.isDisabled: { type: boolean }
-application.members[].disability.hasLongTermCondition: { type: boolean }
-application.members[].disability.hasPhysicalDisability: { type: boolean }
-application.members[].disability.hasMentalDisability: { type: boolean }
-application.members[].disability.needsHelpWithSelfCare: { type: boolean }
-application.members[].studentStatus: { type: StudentStatus }
-application.members[].studentStatus.enrollmentStatus: { type: enum, values: [full_time, part_time, not_enrolled] }
-application.members[].studentStatus.institutionType: { type: enum, values: [higher_education, vocational, other] }
-application.members[].studentStatus.schoolName: { type: string }
-application.members[].studentStatus.isParticipatingInWorkStudy: { type: boolean }
-application.members[].pregnancy: { type: Pregnancy }
-application.members[].pregnancy.isPregnant: { type: boolean }
-application.members[].pregnancy.dueDate: { type: date }
-application.members[].pregnancy.numberOfBabiesExpected: { type: integer }
-application.members[].fosterCare: { type: FosterCare }
-application.members[].fosterCare.startDate: { type: date }
-application.members[].fosterCare.endDate: { type: date }
-application.members[].fosterCare.exitReason: { type: enum, values: [adopted, reunified, aged_out, emancipated] }
-application.members[].fosterCare.exitState: { type: string }
-application.members[].fosterCare.receivedMedicaidAtAge18: { type: boolean }
-application.members[].fosterCare.returnedAfterAdoption: { type: boolean }
-application.members[].fosterCare.returnDate: { type: date }
-application.members[].military: { type: Military }
-application.members[].military.isVeteran: { type: boolean }
-application.members[].military.isActiveDuty: { type: boolean }
-application.members[].military.dischargeStatus: { type: enum, values: [honorable, general, other_than_honorable, bad_conduct, dishonorable, uncharacterized] }
-application.members[].institutionalStatus: { type: InstitutionalStatus }
-application.members[].institutionalStatus.livesInInstitution: { type: boolean }
-application.members[].institutionalStatus.facilityName: { type: string }
-application.members[].institutionalStatus.facilityType: { type: enum, values: [nursing_home, hospital, incarceration, other] }
-application.members[].institutionalStatus.dateEntered: { type: date }
-application.members[].institutionalStatus.pendingDispositionOfCharges: { type: boolean }
-application.members[].institutionalStatus.mealsProvided: { type: boolean }
-application.members[].priorConvictions: { type: PriorConvictions }
-application.members[].priorConvictions.isFleeingFelon: { type: boolean }
-application.members[].priorConvictions.convictedOfDrugRelatedFelony: { type: boolean }
-application.members[].priorConvictions.convictedDuplicateSnapBenefits: { type: boolean }
-application.members[].priorConvictions.convictedOfSnapTrafficking: { type: boolean }
-application.members[].priorConvictions.convictedTradingSnapForFirearmsOrExplosives: { type: boolean }
-application.members[].priorConvictions.convictedOfDisqualifyingViolentCrime: { type: boolean }
-application.members[].priorConvictions.disqualifiedForIPV: { type: boolean }
-application.members[].priorConvictions.isViolatingProbationOrParole: { type: boolean }
-application.members[].tribalStatus: { type: TribalStatus }
-application.members[].tribalStatus.isAmericanIndianOrAlaskaNative: { type: boolean }
-application.members[].tribalStatus.tribeName: { type: string }
-application.members[].tribalStatus.tribeState: { type: string }
+application.members[].roles[]: { type: enum, values: [primary_applicant, household_member, non_applying_member, authorized_representative, absent_parent], description: Roles this person plays in the application. }
+application.members[].programsAppliedFor[]: { type: enum, values: [snap, medicaid, chip, tanf], description: Programs this member is applying for. }
+application.members[].purchasesAndPreparesFood: { type: boolean, description: Whether this member purchases and prepares food separately from the rest of the household. }
+application.members[].isMigrantFarmWorker: { type: boolean, description: Whether this member is a migrant or seasonal farm worker. }
+application.members[].hasThirdPartyLiabilityClaim: { type: boolean, description: Whether this member has a third-party liability claim that could cover medical costs. }
+application.members[].personalInformation: { type: PersonalInformation, description: 'Core demographic and identity fields for a household member. Collected for all applying members. Used in identity verification, program eligibility calculations, and federal reporting.' }
+application.members[].personalInformation.ssn: { type: string, description: Social Security Number. Required for most program eligibility determinations and SSA/FDSH identity verification. }
+application.members[].personalInformation.dateOfBirth: { type: date, description: Date of birth. Used in age-based rules and as a core identity-matching field for verification calls. }
+application.members[].personalInformation.sexAssignedAtBirth: { type: enum, values: [male, female, intersex, unknown], description: Sex assigned at birth. Used in some program eligibility and reporting contexts. }
+application.members[].personalInformation.genderIdentity: { type: enum, values: [man, woman, non_binary, transgender_man, transgender_woman, prefer_not_to_answer, other], description: Member's self-reported gender identity. Collected for reporting; not used in eligibility calculations. }
+application.members[].personalInformation.maritalStatus: { type: enum, values: [single, married, divorced, separated, widowed, civil_union, domestic_partnership], description: Current marital or partnership status. Affects household composition and tax filing status for Medicaid eligibility. }
+application.members[].personalInformation.races[]: { type: enum, values: [american_indian_alaskan_native, asian, black_african_american, native_hawaiian_pacific_islander, white], description: Self-reported racial categories. Collected for federal civil rights reporting. Not used in eligibility calculations. }
+application.members[].personalInformation.isHispanicOrLatino: { type: boolean, description: Whether the member identifies as Hispanic or Latino. Collected for federal civil rights reporting. }
+application.members[].personalInformation.preferredSpokenLanguage: { type: string, description: BCP 47 language tag for the member's preferred spoken language. Used to route interpreter services. }
+application.members[].personalInformation.preferredWrittenLanguage: { type: string, description: BCP 47 language tag for the member's preferred written language. Used for notice generation. }
+application.members[].contact: { type: MemberContact, description: 'Contact and address information for a household member. Extends the base Contact type with member-specific fields: mailing address, homelessness flag, notice preferences, and alternate notice address. primaryAddress is used to determine county jurisdiction.' }
+application.members[].contact.name: { type: Name, description: Legal name of a person. }
+application.members[].contact.name.firstName: { type: string, description: First name. }
+application.members[].contact.name.middleName: { type: string, description: Middle name. }
+application.members[].contact.name.middleInitial: { type: string, description: Middle initial. }
+application.members[].contact.name.lastName: { type: string, description: Last name. }
+application.members[].contact.name.maidenName: { type: string, description: Maiden name if applicable. }
+application.members[].contact.name.suffix: { type: string, description: 'Name suffix such as Jr., Sr., III, etc.' }
+application.members[].contact.primaryAddress: { type: Address, description: Primary address for this contact. }
+application.members[].contact.primaryAddress.addressLine1: { type: string, description: Primary street address line. }
+application.members[].contact.primaryAddress.addressLine2: { type: string, description: Secondary address line such as apartment or unit. }
+application.members[].contact.primaryAddress.city: { type: string, description: City or locality of residence. }
+application.members[].contact.primaryAddress.state: { type: string, description: 'State, province, or region of residence.' }
+application.members[].contact.primaryAddress.zip: { type: string, description: Postal or ZIP code. }
+application.members[].contact.primaryAddress.county: { type: string, description: County or equivalent administrative region. }
+application.members[].contact.primaryPhone: { type: string, description: Primary phone number. }
+application.members[].contact.email: { type: email, description: Email address. }
+application.members[].contact.mailingAddress: { type: Address, description: Mailing address if different from primary address. Overrides primaryAddress for notice delivery. }
+application.members[].contact.mailingAddress.addressLine1: { type: string, description: Primary street address line. }
+application.members[].contact.mailingAddress.addressLine2: { type: string, description: Secondary address line such as apartment or unit. }
+application.members[].contact.mailingAddress.city: { type: string, description: City or locality of residence. }
+application.members[].contact.mailingAddress.state: { type: string, description: 'State, province, or region of residence.' }
+application.members[].contact.mailingAddress.zip: { type: string, description: Postal or ZIP code. }
+application.members[].contact.mailingAddress.county: { type: string, description: County or equivalent administrative region. }
+application.members[].contact.alternatePhone: { type: string, description: Secondary phone number for the member. }
+application.members[].contact.isExperiencingHomelessness: { type: boolean, description: 'Whether the member lacks a fixed, regular, and adequate nighttime residence.' }
+application.members[].contact.noticePreference: { type: enum, values: [paper, email, both], description: Preferred method for receiving program notices. }
+application.members[].contact.alternateNoticeAddress: { type: Address, description: 'Address for notices when privacy concerns exist (e.g., domestic violence situations).' }
+application.members[].contact.alternateNoticeAddress.addressLine1: { type: string, description: Primary street address line. }
+application.members[].contact.alternateNoticeAddress.addressLine2: { type: string, description: Secondary address line such as apartment or unit. }
+application.members[].contact.alternateNoticeAddress.city: { type: string, description: City or locality of residence. }
+application.members[].contact.alternateNoticeAddress.state: { type: string, description: 'State, province, or region of residence.' }
+application.members[].contact.alternateNoticeAddress.zip: { type: string, description: Postal or ZIP code. }
+application.members[].contact.alternateNoticeAddress.county: { type: string, description: County or equivalent administrative region. }
+application.members[].residency: { type: Residency, description: State residency information for a household member. States must verify residency for most benefit programs. SNAP does not require a minimum residency period (7 CFR § 273.3). }
+application.members[].residency.isStateResident: { type: boolean, description: Whether the member currently resides in the state. }
+application.members[].residency.stateResidencyDate: { type: date, description: Date the member established residency in the state. Used for programs with residency waiting periods. }
+application.members[].citizenship: { type: Citizenship, description: Citizenship and immigration status for a household member. Determines whether immigration verification checks are required and which federal benefit waiting periods apply. Non-citizens face a 5-year bar for SNAP in most cases (8 U.S.C. § 1612) and Medicaid (42 CFR § 435.406). }
+application.members[].citizenship.citizenshipStatus: { type: enum, values: [us_citizen, us_national, non_citizen], description: The member's citizenship status. Determines whether immigration status checks are required via FDSH VLP or USCIS SAVE. }
+application.members[].citizenship.certificateNumber: { type: string, description: U.S. certificate of citizenship or naturalization number. Present when citizenshipStatus is us_citizen and naturalized. }
+application.members[].citizenship.immigrantStatus: { type: enum, values: [lawful_permanent_resident, refugee, asylee, deportation_withheld, parolee, conditional_entrant, cuban_haitian_entrant, amerasian, battered_non_citizen, trafficking_victim, temporary_protected_status, other], description: Specific immigration status per 8 U.S.C. § 1641. Required when citizenshipStatus is non_citizen. }
+application.members[].citizenship.uscisNumberOrI94: { type: string, description: USCIS alien registration number or I-94 admission number. Used for FDSH VLP verification. }
+application.members[].citizenship.document: { type: Document, description: Immigration document details. Present when citizenshipStatus is non_citizen. }
+application.members[].citizenship.document.type: { type: enum, values: [i_551, i_766, i_94, i_327, i_571, foreign_passport, machine_readable_immigrant_visa, other], description: Type of immigration document. Determines which fields FDSH VLP requires. }
+application.members[].citizenship.document.number: { type: string, description: 'Document number (card number, I-94 number, etc.).' }
+application.members[].citizenship.document.expirationDate: { type: date, description: Document expiration date. }
+application.members[].citizenship.document.countryOfIssuance: { type: string, description: ISO 3166-1 alpha-2 country code of the issuing country. }
+application.members[].citizenship.residedInUsSince1996: { type: boolean, description: 'Whether the member has resided in the U.S. continuously since August 22, 1996. Relevant to the 5-year bar under PRWORA.' }
+application.members[].citizenship.hasQualifyingMilitaryConnection: { type: boolean, description: Whether the member or a spouse/parent served honorably in the U.S. military. Exempts from certain waiting periods. }
+application.members[].citizenship.sponsored: { type: Sponsored, description: Sponsor deeming information. Present when the member entered the U.S. as a sponsored immigrant. }
+application.members[].citizenship.sponsored.hasBeenAbandonedBySponsor: { type: boolean, description: Whether the sponsor has abandoned the member. Exempts from sponsor deeming. }
+application.members[].citizenship.sponsored.hasBeenMistreatedBySponsor: { type: boolean, description: Whether the member has been subjected to battery or extreme cruelty by the sponsor or sponsor's household. Exempts from sponsor deeming under VAWA provisions. }
+application.members[].citizenship.sponsored.qualifiesForSponsorDeemingException: { type: boolean, description: 'Whether any other sponsor deeming exception applies (e.g., member is indigent).' }
+application.members[].citizenship.sponsored.receivesInKindSupport: { type: boolean, description: Whether the sponsor is currently providing in-kind support to the member. }
+application.members[].retroactiveMedicalCoverage: { type: RetroactiveMedicalCoverage, description: Retroactive Medicaid coverage request for a household member. Medicaid may cover medical expenses incurred up to 3 months before the application date if the member would have been eligible (42 CFR § 435.914). }
+application.members[].retroactiveMedicalCoverage.isRequested: { type: boolean, description: Whether the member is requesting retroactive Medicaid coverage. }
+application.members[].retroactiveMedicalCoverage.periods[]: { type: list(Period), description: 'Months for which retroactive coverage is requested, with household income for each.' }
+application.members[].retroactiveMedicalCoverage.periods[].month: { type: string, description: 'The month for which coverage is requested, in YYYY-MM format.' }
+application.members[].retroactiveMedicalCoverage.periods[].householdIncome: { type: number, description: Total household income for this month. Used to assess eligibility for the retroactive period. }
+application.members[].disability: { type: Disability, description: 'Disability status for a household member. Affects SNAP medical expense deductions for elderly or disabled members (7 CFR § 273.9(d)(3)), TANF exemptions from work requirements, and Medicaid disability pathways.' }
+application.members[].disability.isDisabled: { type: boolean, description: Whether the member has a disability as defined by the applying program. }
+application.members[].disability.hasLongTermCondition: { type: boolean, description: Whether the disability or health condition is expected to last 12 months or more. }
+application.members[].disability.hasPhysicalDisability: { type: boolean, description: Whether the member has a physical disability. }
+application.members[].disability.hasMentalDisability: { type: boolean, description: Whether the member has a mental health condition or intellectual disability. }
+application.members[].disability.needsHelpWithSelfCare: { type: boolean, description: Whether the member needs assistance with activities of daily living. }
+application.members[].studentStatus: { type: StudentStatus, description: Student enrollment information for a household member. Affects SNAP eligibility — most students enrolled at least half-time at an institution of higher education are ineligible unless they meet an exemption (7 CFR § 273.5). }
+application.members[].studentStatus.enrollmentStatus: { type: enum, values: [full_time, part_time, not_enrolled], description: Current enrollment status at an educational institution. }
+application.members[].studentStatus.institutionType: { type: enum, values: [higher_education, vocational, other], description: Type of educational institution attended. }
+application.members[].studentStatus.schoolName: { type: string, description: Name of the school or institution. }
+application.members[].studentStatus.isParticipatingInWorkStudy: { type: boolean, description: Whether the member is participating in a federal work-study program. Exempts from the SNAP student rule. }
+application.members[].pregnancy: { type: Pregnancy, description: Pregnancy information for a household member. Affects household size calculations for some programs and Medicaid presumptive eligibility. }
+application.members[].pregnancy.isPregnant: { type: boolean, description: Whether the member is currently pregnant. }
+application.members[].pregnancy.dueDate: { type: date, description: Expected due date. }
+application.members[].pregnancy.numberOfBabiesExpected: { type: integer, description: Number of babies expected. Used when calculating household size for programs that count unborn children. }
+application.members[].fosterCare: { type: FosterCare, description: Foster care history for a household member. Young adults who aged out of foster care may qualify for Medicaid coverage up to age 26 regardless of income under the Fostering Connections Act (42 U.S.C. § 675a). }
+application.members[].fosterCare.startDate: { type: date, description: Date the member entered foster care. }
+application.members[].fosterCare.endDate: { type: date, description: Date the member exited foster care. }
+application.members[].fosterCare.exitReason: { type: enum, values: [adopted, reunified, aged_out, emancipated], description: Reason the member exited foster care. aged_out is the primary qualifier for extended Medicaid. }
+application.members[].fosterCare.exitState: { type: string, description: USPS postal abbreviation of the state from which the member exited foster care. Relevant for interstate Medicaid coordination. }
+application.members[].fosterCare.receivedMedicaidAtAge18: { type: boolean, description: Whether the member was receiving Medicaid when they turned 18. Required for the Fostering Connections Medicaid pathway. }
+application.members[].fosterCare.returnedAfterAdoption: { type: boolean, description: Whether the member returned to foster care after an adoption that was subsequently dissolved. }
+application.members[].fosterCare.returnDate: { type: date, description: Date the member returned to foster care after dissolved adoption. }
+application.members[].military: { type: Military, description: Military service information for a household member. Veterans and their families may qualify for additional program pathways. Active duty affects household composition rules for some programs. }
+application.members[].military.isVeteran: { type: boolean, description: Whether the member has served in the U.S. armed forces and has been discharged. }
+application.members[].military.isActiveDuty: { type: boolean, description: Whether the member is currently on active duty. }
+application.members[].military.dischargeStatus: { type: enum, values: [honorable, general, other_than_honorable, bad_conduct, dishonorable, uncharacterized], description: Character of discharge. Affects eligibility for VA benefits and some state programs. }
+application.members[].institutionalStatus: { type: InstitutionalStatus, description: Institutional living status for a household member. Members residing in certain institutions are ineligible for SNAP (7 CFR § 273.1(b)) and may have modified Medicaid eligibility. }
+application.members[].institutionalStatus.livesInInstitution: { type: boolean, description: Whether the member currently resides in an institution. }
+application.members[].institutionalStatus.facilityName: { type: string, description: Name of the institution. }
+application.members[].institutionalStatus.facilityType: { type: enum, values: [nursing_home, hospital, incarceration, other], description: Type of institution. Determines which program exclusions and rules apply. }
+application.members[].institutionalStatus.dateEntered: { type: date, description: Date the member entered the institution. }
+application.members[].institutionalStatus.pendingDispositionOfCharges: { type: boolean, description: Whether the member is a pre-trial detainee (charges pending). Affects SNAP and Medicaid eligibility differently than conviction. }
+application.members[].institutionalStatus.mealsProvided: { type: boolean, description: Whether the institution provides meals as part of the living arrangement. }
+application.members[].priorConvictions: { type: PriorConvictions, description: Criminal history fields affecting program eligibility. Certain drug felony convictions and other offenses create disqualifications or require additional review under federal law. }
+application.members[].priorConvictions.isFleeingFelon: { type: boolean, description: 'Whether the member is fleeing prosecution, custody, or confinement for a felony. Disqualifies from SNAP (7 CFR § 273.11(n)) and TANF (45 CFR § 261.55).' }
+application.members[].priorConvictions.convictedOfDrugRelatedFelony: { type: boolean, description: Whether the member has a state or federal drug-related felony conviction. States may apply a lifetime ban or modified rules under 21 U.S.C. § 862a. }
+application.members[].priorConvictions.convictedDuplicateSnapBenefits: { type: boolean, description: Whether the member has been convicted of fraudulently obtaining SNAP benefits in multiple jurisdictions simultaneously (7 CFR § 273.11(c)). }
+application.members[].priorConvictions.convictedOfSnapTrafficking: { type: boolean, description: Whether the member has been convicted of SNAP benefit trafficking. Permanent disqualification (7 CFR § 273.11(b)). }
+application.members[].priorConvictions.convictedTradingSnapForFirearmsOrExplosives: { type: boolean, description: 'Whether the member has been convicted of trading SNAP benefits for firearms, ammunition, or explosives. Permanent disqualification (7 CFR § 273.11(b)).' }
+application.members[].priorConvictions.convictedOfDisqualifyingViolentCrime: { type: boolean, description: Whether the member has a conviction for a disqualifying violent crime under state law. }
+application.members[].priorConvictions.disqualifiedForIPV: { type: boolean, description: Whether the member has been disqualified for an Intentional Program Violation (IPV) under 7 CFR § 273.16. }
+application.members[].priorConvictions.isViolatingProbationOrParole: { type: boolean, description: Whether the member is in violation of a condition of probation or parole. Disqualifies from SNAP (7 CFR § 273.11(n)). }
+application.members[].tribalStatus: { type: TribalStatus, description: Tribal membership and affiliation information. Members of federally recognized tribes may have access to tribal food programs that interact with SNAP eligibility. Some states provide additional benefits to tribal members. }
+application.members[].tribalStatus.isAmericanIndianOrAlaskaNative: { type: boolean, description: Whether the member is a member of a federally recognized tribe or is an Alaska Native. }
+application.members[].tribalStatus.tribeName: { type: string, description: Name of the federally recognized tribe. }
+application.members[].tribalStatus.tribeState: { type: string, description: USPS postal abbreviation of the state where the tribe is headquartered. }
 application.members[].personMatch: { type: string }
-application.members[].programDeterminations[]: { type: list(ApplicationMemberProgramDetermination) }
-application.members[].programDeterminations[].program: { type: string }
-application.members[].programDeterminations[].outcome: { type: enum, values: [approved, denied] }
-application.members[].programDeterminations[].determinedAt: { type: datetime }
+application.members[].programDeterminations[]: { type: list(ApplicationMemberProgramDetermination), description: 'Per-program eligibility determination results, populated as decisions arrive from the eligibility domain.' }
+application.members[].programDeterminations[].program: { type: string, description: 'Program identifier (e.g., snap, medicaid, tanf).' }
+application.members[].programDeterminations[].outcome: { type: enum, values: [approved, denied], description: Determination outcome for this member/program combination. }
+application.members[].programDeterminations[].determinedAt: { type: datetime, description: When the determination was recorded. }
 
 # ── ApplicationHousehold ────────────────────────────────────────────────────────
 
 application.householdInfo.id: { type: uuid }
 application.householdInfo.applicationId: { type: uuid, relationship: Application }
-application.householdInfo.roomers[]: { type: list(Roomer) }
-application.householdInfo.roomers[].id: { type: uuid }
-application.householdInfo.roomers[].type: { type: enum, values: [member, contact] }
-application.householdInfo.roomers[].amountPaidForRent: { type: number }
-application.householdInfo.roomers[].mealsIncludedWithRent: { type: boolean }
-application.householdInfo.utilitiesIncludedInRent: { type: boolean }
-application.householdInfo.isSubsidizedHousing: { type: boolean }
-application.householdInfo.receivedTanfInAnotherState: { type: boolean }
+application.householdInfo.roomers[]: { type: list(Roomer), description: Non-household members who share the living space and pay rent separately. }
+application.householdInfo.roomers[].id: { type: uuid, description: Identifier of the member or contact record. }
+application.householdInfo.roomers[].type: { type: enum, values: [member, contact], description: Whether the roomer is a household member counted in another capacity or a non-member contact. }
+application.householdInfo.roomers[].amountPaidForRent: { type: number, description: Amount the roomer pays for rent. }
+application.householdInfo.roomers[].mealsIncludedWithRent: { type: boolean, description: Whether meals are included with the roomer's rent payment. }
+application.householdInfo.utilitiesIncludedInRent: { type: boolean, description: Whether utility costs are included in the rent payment. }
+application.householdInfo.isSubsidizedHousing: { type: boolean, description: Whether the household lives in subsidized or public housing. Affects the SNAP utility standard deduction. }
+application.householdInfo.receivedTanfInAnotherState: { type: boolean, description: Whether the household has received TANF benefits in another state. Required for multi-state TANF coordination. }
 
 # ── TaxFiler ────────────────────────────────────────────────────────────────────
 
-application.taxFilers[]: { type: list(TaxFiler) }
+application.taxFilers[]: { type: list(TaxFiler), description: A tax filing status record for an application. }
 application.taxFilers[].id: { type: uuid }
-application.taxFilers[].memberId: { type: uuid, relationship: ApplicationMember }
+application.taxFilers[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member this tax filing record belongs to. }
 application.taxFilers[].applicationId: { type: uuid, relationship: Application }
-application.taxFilers[].filingJointlyWithSpouse: { type: boolean }
-application.taxFilers[].spouse: { type: PersonRef }
-application.taxFilers[].spouse.id: { type: uuid }
-application.taxFilers[].spouse.type: { type: enum, values: [member, contact] }
-application.taxFilers[].claimingDependents: { type: boolean }
-application.taxFilers[].dependents[]: { type: list(PersonRef) }
-application.taxFilers[].dependents[].id: { type: uuid }
-application.taxFilers[].dependents[].type: { type: enum, values: [member, contact] }
-application.taxFilers[].expectedToBeClaimedByNonHouseholdMember: { type: boolean }
-application.taxFilers[].personClaiming: { type: PersonRef }
-application.taxFilers[].personClaiming.id: { type: uuid }
-application.taxFilers[].personClaiming.type: { type: enum, values: [member, contact] }
-application.taxFilers[].isNonCustodialParent: { type: boolean }
-application.taxFilers[].hasDomesticViolenceTaxFilingException: { type: boolean }
+application.taxFilers[].filingJointlyWithSpouse: { type: boolean, description: Whether the member files taxes jointly with a spouse. }
+application.taxFilers[].spouse: { type: PersonRef, description: The spouse the member files with. Present when filingJointlyWithSpouse is true. }
+application.taxFilers[].spouse.id: { type: uuid, description: Identifier of the referenced member or contact. }
+application.taxFilers[].spouse.type: { type: enum, values: [member, contact], description: Whether the referenced person is a household member or a people-registry contact. }
+application.taxFilers[].claimingDependents: { type: boolean, description: Whether the member claims any dependents on their tax return. }
+application.taxFilers[].dependents[]: { type: list(PersonRef), description: People the member claims as dependents on their tax return. }
+application.taxFilers[].dependents[].id: { type: uuid, description: Identifier of the referenced member or contact. }
+application.taxFilers[].dependents[].type: { type: enum, values: [member, contact], description: Whether the referenced person is a household member or a people-registry contact. }
+application.taxFilers[].expectedToBeClaimedByNonHouseholdMember: { type: boolean, description: Whether the member expects to be claimed as a dependent by someone outside the household. }
+application.taxFilers[].personClaiming: { type: PersonRef, description: 'A polymorphic reference to a person in the application. Can be a household member (type: member, id: ApplicationMember.id) or a non-member contact from the application''s people registry (type: contact, id: Person.id). Used throughout the application wherever a reference can point to either a member or a non-member.' }
+application.taxFilers[].personClaiming.id: { type: uuid, description: Identifier of the referenced member or contact. }
+application.taxFilers[].personClaiming.type: { type: enum, values: [member, contact], description: Whether the referenced person is a household member or a people-registry contact. }
+application.taxFilers[].isNonCustodialParent: { type: boolean, description: Whether the member is a non-custodial parent claiming a dependent child under a qualified court order. }
+application.taxFilers[].hasDomesticViolenceTaxFilingException: { type: boolean, description: Whether the member qualifies for the domestic violence exception to the tax-filer household composition rule. }
 
 # ── HealthPlan ──────────────────────────────────────────────────────────────────
 
-application.healthPlans[]: { type: list(HealthPlan) }
-application.healthPlans[].organizationId: { type: uuid, relationship: Organization, appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[]: { type: list(HealthPlan), description: An application-level health coverage record. Shared across members; member enrollment is tracked separately via HealthEnrollment. }
+application.healthPlans[].organizationId: { type: uuid, relationship: Organization, description: The employer organization offering this plan., appliesWhen: 'type in [employer_sponsored, cobra]' }
 application.healthPlans[].id: { type: uuid }
 application.healthPlans[].applicationId: { type: uuid, relationship: Application }
 application.healthPlans[].type: { type: enum, values: [employer_sponsored, cobra, medicare, tricare, va, marketplace, peace_corps, chip, medicaid, tribal_health_services, other_federal, other] }
-application.healthPlans[].typeOther: { type: string }
-application.healthPlans[].premiumAmount: { type: number }
-application.healthPlans[].premiumFrequency: { type: enum, values: [weekly, every_two_weeks, twice_monthly, monthly, yearly] }
-application.healthPlans[].coverageContact: { type: Name, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].coverageContact.firstName: { type: string, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].coverageContact.middleName: { type: string, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].coverageContact.middleInitial: { type: string, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].coverageContact.lastName: { type: string, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].coverageContact.maidenName: { type: string, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].coverageContact.suffix: { type: string, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].hasMinimumValuePlan: { type: boolean, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].lowestCostPlanName: { type: string, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].lowestCostPlanPremium: { type: number, appliesWhen: 'type in [employer_sponsored, cobra]' }
-application.healthPlans[].medicareId: { type: string, appliesWhen: 'type = medicare' }
-application.healthPlans[].partA: { type: MedicarePart, appliesWhen: 'type = medicare' }
-application.healthPlans[].partA.status: { type: enum, values: [entitled, enrolled], appliesWhen: 'type = medicare' }
-application.healthPlans[].partA.startDate: { type: date, appliesWhen: 'type = medicare' }
-application.healthPlans[].partA.isPremiumFree: { type: boolean, appliesWhen: 'type = medicare' }
-application.healthPlans[].partA.premiumAmount: { type: number, appliesWhen: 'type = medicare' }
-application.healthPlans[].partA.premiumPaidBy: { type: enum, values: [self, state, employer, other], appliesWhen: 'type = medicare' }
-application.healthPlans[].partB: { type: MedicarePart, appliesWhen: 'type = medicare' }
-application.healthPlans[].partB.status: { type: enum, values: [entitled, enrolled], appliesWhen: 'type = medicare' }
-application.healthPlans[].partB.startDate: { type: date, appliesWhen: 'type = medicare' }
-application.healthPlans[].partB.isPremiumFree: { type: boolean, appliesWhen: 'type = medicare' }
-application.healthPlans[].partB.premiumAmount: { type: number, appliesWhen: 'type = medicare' }
-application.healthPlans[].partB.premiumPaidBy: { type: enum, values: [self, state, employer, other], appliesWhen: 'type = medicare' }
-application.healthPlans[].partC: { type: MedicarePartC, appliesWhen: 'type = medicare' }
-application.healthPlans[].partC.status: { type: enum, values: [entitled, enrolled], appliesWhen: 'type = medicare' }
-application.healthPlans[].partC.startDate: { type: date, appliesWhen: 'type = medicare' }
-application.healthPlans[].partC.contractId: { type: string, appliesWhen: 'type = medicare' }
-application.healthPlans[].partC.planId: { type: string, appliesWhen: 'type = medicare' }
-application.healthPlans[].partC.planName: { type: string, appliesWhen: 'type = medicare' }
-application.healthPlans[].partC.premiumAmount: { type: number, appliesWhen: 'type = medicare' }
-application.healthPlans[].partC.premiumPaidBy: { type: enum, values: [self, state, employer, other], appliesWhen: 'type = medicare' }
-application.healthPlans[].partD: { type: MedicarePartD, appliesWhen: 'type = medicare' }
-application.healthPlans[].partD.status: { type: enum, values: [entitled, enrolled], appliesWhen: 'type = medicare' }
-application.healthPlans[].partD.startDate: { type: date, appliesWhen: 'type = medicare' }
-application.healthPlans[].partD.planName: { type: string, appliesWhen: 'type = medicare' }
-application.healthPlans[].partD.premiumAmount: { type: number, appliesWhen: 'type = medicare' }
-application.healthPlans[].partD.premiumPaidBy: { type: enum, values: [self, state, employer, other], appliesWhen: 'type = medicare' }
-application.healthPlans[].programType: { type: string, appliesWhen: 'type = tricare' }
-application.healthPlans[].insuranceCompanyName: { type: string, appliesWhen: 'type = tricare' }
-application.healthPlans[].policyNumber: { type: string, appliesWhen: 'type = tricare' }
+application.healthPlans[].typeOther: { type: string, description: Free-text description when type is other. }
+application.healthPlans[].premiumAmount: { type: number, description: Total premium amount for this plan. }
+application.healthPlans[].premiumFrequency: { type: enum, values: [weekly, every_two_weeks, twice_monthly, monthly, yearly], description: How often the premium is paid. }
+application.healthPlans[].coverageContact: { type: Name, description: Legal name of a person., appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].coverageContact.firstName: { type: string, description: First name., appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].coverageContact.middleName: { type: string, description: Middle name., appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].coverageContact.middleInitial: { type: string, description: Middle initial., appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].coverageContact.lastName: { type: string, description: Last name., appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].coverageContact.maidenName: { type: string, description: Maiden name if applicable., appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].coverageContact.suffix: { type: string, description: 'Name suffix such as Jr., Sr., III, etc.', appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].hasMinimumValuePlan: { type: boolean, description: Whether the employer plan meets ACA minimum value standards (60% actuarial value). Affects the Medicaid affordability test (45 CFR § 155.305(f))., appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].lowestCostPlanName: { type: string, description: Name of the lowest-cost self-only plan available to the member through this employer., appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].lowestCostPlanPremium: { type: number, description: Employee-share premium for the lowest-cost self-only plan available to the member., appliesWhen: 'type in [employer_sponsored, cobra]' }
+application.healthPlans[].medicareId: { type: string, description: Medicare Beneficiary Identifier (MBI)., appliesWhen: 'type = medicare' }
+application.healthPlans[].partA: { type: MedicarePart, description: Medicare Part A (hospital insurance) details., appliesWhen: 'type = medicare' }
+application.healthPlans[].partA.status: { type: enum, values: [entitled, enrolled], description: Whether the member is entitled to or actively enrolled in this part., appliesWhen: 'type = medicare' }
+application.healthPlans[].partA.startDate: { type: date, description: Date coverage under this part began., appliesWhen: 'type = medicare' }
+application.healthPlans[].partA.isPremiumFree: { type: boolean, description: Whether Part A is premium-free based on the member's or spouse's work history. Applies to Part A only., appliesWhen: 'type = medicare' }
+application.healthPlans[].partA.premiumAmount: { type: number, description: Monthly premium for this part. Primarily applicable to Part B., appliesWhen: 'type = medicare' }
+application.healthPlans[].partA.premiumPaidBy: { type: enum, values: [self, state, employer, other], description: Who pays the premium for this part., appliesWhen: 'type = medicare' }
+application.healthPlans[].partB: { type: MedicarePart, description: Medicare Part B (medical insurance) details., appliesWhen: 'type = medicare' }
+application.healthPlans[].partB.status: { type: enum, values: [entitled, enrolled], description: Whether the member is entitled to or actively enrolled in this part., appliesWhen: 'type = medicare' }
+application.healthPlans[].partB.startDate: { type: date, description: Date coverage under this part began., appliesWhen: 'type = medicare' }
+application.healthPlans[].partB.isPremiumFree: { type: boolean, description: Whether Part A is premium-free based on the member's or spouse's work history. Applies to Part A only., appliesWhen: 'type = medicare' }
+application.healthPlans[].partB.premiumAmount: { type: number, description: Monthly premium for this part. Primarily applicable to Part B., appliesWhen: 'type = medicare' }
+application.healthPlans[].partB.premiumPaidBy: { type: enum, values: [self, state, employer, other], description: Who pays the premium for this part., appliesWhen: 'type = medicare' }
+application.healthPlans[].partC: { type: MedicarePartC, description: Medicare Part C (Medicare Advantage) details., appliesWhen: 'type = medicare' }
+application.healthPlans[].partC.status: { type: enum, values: [entitled, enrolled], description: Current enrollment status for this Part C plan., appliesWhen: 'type = medicare' }
+application.healthPlans[].partC.startDate: { type: date, description: Date coverage under this plan began., appliesWhen: 'type = medicare' }
+application.healthPlans[].partC.contractId: { type: string, description: CMS contract ID for the Medicare Advantage organization., appliesWhen: 'type = medicare' }
+application.healthPlans[].partC.planId: { type: string, description: Plan ID within the contract., appliesWhen: 'type = medicare' }
+application.healthPlans[].partC.planName: { type: string, description: Name of the Medicare Advantage plan., appliesWhen: 'type = medicare' }
+application.healthPlans[].partC.premiumAmount: { type: number, description: Monthly premium for this plan., appliesWhen: 'type = medicare' }
+application.healthPlans[].partC.premiumPaidBy: { type: enum, values: [self, state, employer, other], description: Who pays the premium for this plan., appliesWhen: 'type = medicare' }
+application.healthPlans[].partD: { type: MedicarePartD, description: Medicare Part D (prescription drug) details., appliesWhen: 'type = medicare' }
+application.healthPlans[].partD.status: { type: enum, values: [entitled, enrolled], description: Current enrollment status for Part D., appliesWhen: 'type = medicare' }
+application.healthPlans[].partD.startDate: { type: date, description: Date Part D coverage began., appliesWhen: 'type = medicare' }
+application.healthPlans[].partD.planName: { type: string, description: Name of the Part D plan., appliesWhen: 'type = medicare' }
+application.healthPlans[].partD.premiumAmount: { type: number, description: Monthly premium for this plan., appliesWhen: 'type = medicare' }
+application.healthPlans[].partD.premiumPaidBy: { type: enum, values: [self, state, employer, other], description: Who pays the Part D premium., appliesWhen: 'type = medicare' }
+application.healthPlans[].programType: { type: string, description: 'TRICARE program variant (e.g., TRICARE Prime, TRICARE Select).', appliesWhen: 'type = tricare' }
+application.healthPlans[].insuranceCompanyName: { type: string, description: Insurance carrier name., appliesWhen: 'type = tricare' }
+application.healthPlans[].policyNumber: { type: string, description: Policy or member ID number., appliesWhen: 'type = tricare' }
 
 # ── HealthEnrollment ────────────────────────────────────────────────────────────
 
-application.healthEnrollments[]: { type: list(HealthEnrollment) }
-application.healthEnrollments[].healthPlanId: { type: uuid, relationship: HealthPlan }
-application.healthEnrollments[].jobId: { type: uuid, relationship: Job }
+application.healthEnrollments[]: { type: list(HealthEnrollment), description: A member's enrollment in a health plan. }
+application.healthEnrollments[].healthPlanId: { type: uuid, relationship: HealthPlan, description: The health plan this enrollment is for. }
+application.healthEnrollments[].jobId: { type: uuid, relationship: Job, description: The job through which this employer-sponsored coverage is offered. Present when the plan is employer_sponsored or cobra. }
 application.healthEnrollments[].id: { type: uuid }
-application.healthEnrollments[].memberId: { type: uuid, relationship: ApplicationMember }
+application.healthEnrollments[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member enrolled in this plan. }
 application.healthEnrollments[].applicationId: { type: uuid, relationship: Application }
-application.healthEnrollments[].role: { type: enum, values: [subscriber, dependent] }
-application.healthEnrollments[].startDate: { type: date }
-application.healthEnrollments[].endDate: { type: date }
-application.healthEnrollments[].eligibleDate: { type: date }
-application.healthEnrollments[].enrollmentStatus: { type: enum, values: [eligible, enrolled, pending, ended] }
-application.healthEnrollments[].prefersSeparateMailing: { type: boolean }
-application.healthEnrollments[].sponsor: { type: PersonRef }
-application.healthEnrollments[].sponsor.id: { type: uuid }
-application.healthEnrollments[].sponsor.type: { type: enum, values: [member, contact] }
+application.healthEnrollments[].role: { type: enum, values: [subscriber, dependent], description: Whether the member is the primary subscriber (policyholder) or a dependent on another member's plan. }
+application.healthEnrollments[].startDate: { type: date, description: Date this member's coverage under the plan began. }
+application.healthEnrollments[].endDate: { type: date, description: Date this member's coverage under the plan ended or is expected to end. }
+application.healthEnrollments[].eligibleDate: { type: date, description: Date the member first became eligible for this plan. }
+application.healthEnrollments[].enrollmentStatus: { type: enum, values: [eligible, enrolled, pending, ended], description: Current enrollment status for this member in this plan. }
+application.healthEnrollments[].prefersSeparateMailing: { type: boolean, description: Whether the member prefers to receive plan notices at a different address than their primary mailing address. }
+application.healthEnrollments[].sponsor: { type: PersonRef, description: 'A polymorphic reference to a person in the application. Can be a household member (type: member, id: ApplicationMember.id) or a non-member contact from the application''s people registry (type: contact, id: Person.id). Used throughout the application wherever a reference can point to either a member or a non-member.' }
+application.healthEnrollments[].sponsor.id: { type: uuid, description: Identifier of the referenced member or contact. }
+application.healthEnrollments[].sponsor.type: { type: enum, values: [member, contact], description: Whether the referenced person is a household member or a people-registry contact. }
 
 # ── ApplicationChildSupport ─────────────────────────────────────────────────────
 
 application.childSupport.id: { type: uuid }
 application.childSupport.applicationId: { type: uuid, relationship: Application }
-application.childSupport.goodCauseChildSupportWaiver: { type: boolean }
-application.childSupport.parentsOutsideHome[]: { type: list(ParentOutsideHome) }
-application.childSupport.parentsOutsideHome[].id: { type: uuid }
-application.childSupport.parentsOutsideHome[].type: { type: enum, values: [member, contact] }
-application.childSupport.parentsOutsideHome[].children[]: { type: list(PersonRef) }
-application.childSupport.parentsOutsideHome[].children[].id: { type: uuid }
-application.childSupport.parentsOutsideHome[].children[].type: { type: enum, values: [member, contact] }
-application.childSupport.parentsOutsideHome[].attemptedMedicalSupportCooperation: { type: boolean }
+application.childSupport.goodCauseChildSupportWaiver: { type: boolean, description: Whether the household is claiming a good cause exemption from child support cooperation requirements. }
+application.childSupport.parentsOutsideHome[]: { type: list(ParentOutsideHome), description: Non-custodial parents outside the household for whom child support cooperation is being tracked. }
+application.childSupport.parentsOutsideHome[].id: { type: uuid, description: Identifier of the member or contact record. }
+application.childSupport.parentsOutsideHome[].type: { type: enum, values: [member, contact], description: Whether the non-custodial parent is a household member or a people-registry contact. }
+application.childSupport.parentsOutsideHome[].children[]: { type: list(PersonRef), description: References to the household members whose non-custodial parent this person is. }
+application.childSupport.parentsOutsideHome[].children[].id: { type: uuid, description: Identifier of the referenced member or contact. }
+application.childSupport.parentsOutsideHome[].children[].type: { type: enum, values: [member, contact], description: Whether the referenced person is a household member or a people-registry contact. }
+application.childSupport.parentsOutsideHome[].attemptedMedicalSupportCooperation: { type: boolean, description: Whether the household has attempted to cooperate with medical child support enforcement for this parent. }
 
 # ── Contact ─────────────────────────────────────────────────────────────────────
 
-application.contacts[]: { type: list(Contact) }
+application.contacts[]: { type: list(Contact), description: A non-member contact record for an application. }
 application.contacts[].id: { type: uuid }
 application.contacts[].applicationId: { type: uuid, relationship: Application }
-application.contacts[].name: { type: Name }
-application.contacts[].name.firstName: { type: string }
-application.contacts[].name.middleName: { type: string }
-application.contacts[].name.middleInitial: { type: string }
-application.contacts[].name.lastName: { type: string }
-application.contacts[].name.maidenName: { type: string }
-application.contacts[].name.suffix: { type: string }
-application.contacts[].primaryAddress: { type: Address }
-application.contacts[].primaryAddress.addressLine1: { type: string }
-application.contacts[].primaryAddress.addressLine2: { type: string }
-application.contacts[].primaryAddress.city: { type: string }
-application.contacts[].primaryAddress.state: { type: string }
-application.contacts[].primaryAddress.zip: { type: string }
-application.contacts[].primaryAddress.county: { type: string }
-application.contacts[].primaryPhone: { type: string }
-application.contacts[].email: { type: email }
+application.contacts[].name: { type: Name, description: Legal name of a person. }
+application.contacts[].name.firstName: { type: string, description: First name. }
+application.contacts[].name.middleName: { type: string, description: Middle name. }
+application.contacts[].name.middleInitial: { type: string, description: Middle initial. }
+application.contacts[].name.lastName: { type: string, description: Last name. }
+application.contacts[].name.maidenName: { type: string, description: Maiden name if applicable. }
+application.contacts[].name.suffix: { type: string, description: 'Name suffix such as Jr., Sr., III, etc.' }
+application.contacts[].primaryAddress: { type: Address, description: Primary address for this contact. }
+application.contacts[].primaryAddress.addressLine1: { type: string, description: Primary street address line. }
+application.contacts[].primaryAddress.addressLine2: { type: string, description: Secondary address line such as apartment or unit. }
+application.contacts[].primaryAddress.city: { type: string, description: City or locality of residence. }
+application.contacts[].primaryAddress.state: { type: string, description: 'State, province, or region of residence.' }
+application.contacts[].primaryAddress.zip: { type: string, description: Postal or ZIP code. }
+application.contacts[].primaryAddress.county: { type: string, description: County or equivalent administrative region. }
+application.contacts[].primaryPhone: { type: string, description: Primary phone number. }
+application.contacts[].email: { type: email, description: Email address. }
 
 # ── Organization ────────────────────────────────────────────────────────────────
 
-application.organizations[]: { type: list(Organization) }
+application.organizations[]: { type: list(Organization), description: 'An organization record for an application (employer, organizational authorized representative, etc.).' }
 application.organizations[].id: { type: uuid }
 application.organizations[].applicationId: { type: uuid, relationship: Application }
-application.organizations[].name: { type: string }
-application.organizations[].ein: { type: string }
-application.organizations[].address: { type: Address }
-application.organizations[].address.addressLine1: { type: string }
-application.organizations[].address.addressLine2: { type: string }
-application.organizations[].address.city: { type: string }
-application.organizations[].address.state: { type: string }
-application.organizations[].address.zip: { type: string }
-application.organizations[].address.county: { type: string }
-application.organizations[].phone: { type: string }
+application.organizations[].name: { type: string, description: Legal name of the organization. }
+application.organizations[].ein: { type: string, description: Employer Identification Number (EIN / Federal Tax ID). }
+application.organizations[].address: { type: Address, description: Organization's primary business address. }
+application.organizations[].address.addressLine1: { type: string, description: Primary street address line. }
+application.organizations[].address.addressLine2: { type: string, description: Secondary address line such as apartment or unit. }
+application.organizations[].address.city: { type: string, description: City or locality of residence. }
+application.organizations[].address.state: { type: string, description: 'State, province, or region of residence.' }
+application.organizations[].address.zip: { type: string, description: Postal or ZIP code. }
+application.organizations[].address.county: { type: string, description: County or equivalent administrative region. }
+application.organizations[].phone: { type: string, description: Organization's primary phone number. }
 
 # ── PersonRelationship ──────────────────────────────────────────────────────────
 
-application.personRelationships[]: { type: list(PersonRelationship) }
+application.personRelationships[]: { type: list(PersonRelationship), description: A directional relationship between two persons in an application. }
 application.personRelationships[].id: { type: uuid }
 application.personRelationships[].applicationId: { type: uuid, relationship: Application }
-application.personRelationships[].from: { type: PersonRef }
-application.personRelationships[].from.id: { type: uuid }
-application.personRelationships[].from.type: { type: enum, values: [member, contact] }
-application.personRelationships[].to: { type: PersonRef }
-application.personRelationships[].to.id: { type: uuid }
-application.personRelationships[].to.type: { type: enum, values: [member, contact] }
-application.personRelationships[].relationshipTypes[]: { type: enum, values: [parent, child, spouse, domestic_partner, sibling, grandparent, grandchild, legal_guardian, caregiver, primary_caregiver, other_relative, unrelated] }
+application.personRelationships[].from: { type: PersonRef, description: 'A polymorphic reference to a person in the application. Can be a household member (type: member, id: ApplicationMember.id) or a non-member contact from the application''s people registry (type: contact, id: Person.id). Used throughout the application wherever a reference can point to either a member or a non-member.' }
+application.personRelationships[].from.id: { type: uuid, description: Identifier of the referenced member or contact. }
+application.personRelationships[].from.type: { type: enum, values: [member, contact], description: Whether the referenced person is a household member or a people-registry contact. }
+application.personRelationships[].to: { type: PersonRef, description: 'A polymorphic reference to a person in the application. Can be a household member (type: member, id: ApplicationMember.id) or a non-member contact from the application''s people registry (type: contact, id: Person.id). Used throughout the application wherever a reference can point to either a member or a non-member.' }
+application.personRelationships[].to.id: { type: uuid, description: Identifier of the referenced member or contact. }
+application.personRelationships[].to.type: { type: enum, values: [member, contact], description: Whether the referenced person is a household member or a people-registry contact. }
+application.personRelationships[].relationshipTypes[]: { type: enum, values: [parent, child, spouse, domestic_partner, sibling, grandparent, grandchild, legal_guardian, caregiver, primary_caregiver, other_relative, unrelated], description: The relationship type(s) from `from`'s perspective relative to `to`. }
 
 # ── AuthorizedRepresentative ────────────────────────────────────────────────────
 
-application.authorizedRepresentatives[]: { type: list(AuthorizedRepresentative) }
+application.authorizedRepresentatives[]: { type: list(AuthorizedRepresentative), description: An authorized representative record for an application. }
 application.authorizedRepresentatives[].id: { type: uuid }
-application.authorizedRepresentatives[].appointedByMemberId: { type: uuid, relationship: ApplicationMember }
+application.authorizedRepresentatives[].appointedByMemberId: { type: uuid, relationship: ApplicationMember, description: The household member who appointed this authorized representative. }
 application.authorizedRepresentatives[].applicationId: { type: uuid, relationship: Application }
-application.authorizedRepresentatives[].type: { type: enum, values: [member, contact, organization] }
-application.authorizedRepresentatives[].inCareOf: { type: PersonRef }
-application.authorizedRepresentatives[].inCareOf.id: { type: uuid }
-application.authorizedRepresentatives[].inCareOf.type: { type: enum, values: [member, contact] }
-application.authorizedRepresentatives[].receivesNotices: { type: boolean }
-application.authorizedRepresentatives[].programs[]: { type: enum, values: [snap, medicaid, chip, tanf, aca] }
+application.authorizedRepresentatives[].type: { type: enum, values: [member, contact, organization], description: 'Whether the authorized representative is a household member, contact, or organization.' }
+application.authorizedRepresentatives[].inCareOf: { type: PersonRef, description: 'A polymorphic reference to a person in the application. Can be a household member (type: member, id: ApplicationMember.id) or a non-member contact from the application''s people registry (type: contact, id: Person.id). Used throughout the application wherever a reference can point to either a member or a non-member.' }
+application.authorizedRepresentatives[].inCareOf.id: { type: uuid, description: Identifier of the referenced member or contact. }
+application.authorizedRepresentatives[].inCareOf.type: { type: enum, values: [member, contact], description: Whether the referenced person is a household member or a people-registry contact. }
+application.authorizedRepresentatives[].receivesNotices: { type: boolean, description: Whether this authorized representative should receive copies of program notices. }
+application.authorizedRepresentatives[].programs[]: { type: enum, values: [snap, medicaid, chip, tanf, aca], description: Programs for which this person or organization is authorized to act. Empty array means authorized for all applied-for programs. }
 
 # ── Signature ───────────────────────────────────────────────────────────────────
 
-application.signatures[]: { type: list(Signature) }
+application.signatures[]: { type: list(Signature), description: A signature record for an application. }
 application.signatures[].id: { type: uuid }
 application.signatures[].applicationId: { type: uuid, relationship: Application }
-application.signatures[].signer: { type: Signer }
-application.signatures[].signer.id: { type: uuid }
-application.signatures[].signer.type: { type: enum, values: [member, contact, organization] }
-application.signatures[].signer.role: { type: enum, values: [applicant, authorized_representative, helper] }
-application.signatures[].purpose: { type: enum, values: [application, authorized_representative_appointment, authorized_representative_acceptance, rights_and_responsibilities, hipaa_consent, other] }
-application.signatures[].signedAt: { type: datetime }
-application.signatures[].signatureMethod: { type: enum, values: [electronic, wet_signature, verbal] }
+application.signatures[].signer: { type: Signer, description: The person or organization providing the signature. }
+application.signatures[].signer.id: { type: uuid, description: 'Identifier of the member, contact, or organization record.' }
+application.signatures[].signer.type: { type: enum, values: [member, contact, organization], description: 'Whether the signer is a household member, contact, or organization.' }
+application.signatures[].signer.role: { type: enum, values: [applicant, authorized_representative, helper], description: The role in which the signer is acting for this signature. }
+application.signatures[].purpose: { type: enum, values: [application, authorized_representative_appointment, authorized_representative_acceptance, rights_and_responsibilities, hipaa_consent, other], description: What the signature covers. }
+application.signatures[].signedAt: { type: datetime, description: Date and time the signature was collected. }
+application.signatures[].signatureMethod: { type: enum, values: [electronic, wet_signature, verbal], description: How the signature was collected. }
 
 # ── Sponsor ─────────────────────────────────────────────────────────────────────
 
-application.sponsors[]: { type: list(Sponsor) }
-application.sponsors[].sponsoredMemberId: { type: uuid, relationship: ApplicationMember }
+application.sponsors[]: { type: list(Sponsor), description: A sponsor record for a non-citizen household member. }
+application.sponsors[].sponsoredMemberId: { type: uuid, relationship: ApplicationMember, description: The household member sponsored by this person. }
 application.sponsors[].id: { type: uuid }
 application.sponsors[].applicationId: { type: uuid, relationship: Application }
-application.sponsors[].type: { type: enum, values: [member, contact] }
-application.sponsors[].ssn: { type: string }
-application.sponsors[].spouse: { type: Spouse }
-application.sponsors[].spouse.id: { type: uuid }
-application.sponsors[].spouse.type: { type: enum, values: [member, contact] }
-application.sponsors[].spouse.ssn: { type: string }
-application.sponsors[].spouse.signedAffidavit: { type: boolean }
-application.sponsors[].householdSize: { type: integer }
-application.sponsors[].income: { type: number }
-application.sponsors[].livesWithSponsored: { type: boolean }
+application.sponsors[].type: { type: enum, values: [member, contact], description: Whether the sponsor is a household member or a people-registry contact. }
+application.sponsors[].ssn: { type: string, description: Sponsor's Social Security Number. Used for income verification and deeming calculations. }
+application.sponsors[].spouse: { type: Spouse, description: 'Sponsor''s spouse information, if the sponsor is married.' }
+application.sponsors[].spouse.id: { type: uuid, description: Identifier of the member or contact record for the spouse. }
+application.sponsors[].spouse.type: { type: enum, values: [member, contact], description: Whether the sponsor's spouse is a household member or a people-registry contact. }
+application.sponsors[].spouse.ssn: { type: string, description: Spouse's Social Security Number. }
+application.sponsors[].spouse.signedAffidavit: { type: boolean, description: Whether the sponsor's spouse has signed an I-864A Household Member Contract. }
+application.sponsors[].householdSize: { type: integer, description: Size of the sponsor's household. Used in sponsor deeming calculations. }
+application.sponsors[].income: { type: number, description: Sponsor's annual income. Used in sponsor deeming calculations. }
+application.sponsors[].livesWithSponsored: { type: boolean, description: Whether the sponsor lives in the same household as the sponsored member. }
 
 # ── Job ─────────────────────────────────────────────────────────────────────────
 
-application.jobs[]: { type: list(Job) }
-application.jobs[].employerId: { type: uuid, relationship: Organization, appliesWhen: 'type = employed' }
+application.jobs[]: { type: list(Job), description: An employment record for an application. }
+application.jobs[].employerId: { type: uuid, relationship: Organization, description: The employer organization for this job., appliesWhen: 'type = employed' }
 application.jobs[].id: { type: uuid }
-application.jobs[].memberId: { type: uuid, relationship: ApplicationMember }
+application.jobs[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member this job record belongs to. }
 application.jobs[].applicationId: { type: uuid, relationship: Application }
 application.jobs[].type: { type: enum, values: [employed, self_employed] }
-application.jobs[].status: { type: enum, values: [active, on_strike, ended] }
-application.jobs[].hoursPerWeek: { type: number }
-application.jobs[].isTemporary: { type: boolean }
-application.jobs[].startDate: { type: date }
-application.jobs[].endDate: { type: date }
-application.jobs[].endReason: { type: enum, values: [voluntary_separation, involuntary_separation] }
-application.jobs[].strikeStartDate: { type: date }
-application.jobs[].lastPaycheckDate: { type: date }
-application.jobs[].lastPaycheckGrossAmount: { type: number }
-application.jobs[].businessName: { type: string, appliesWhen: 'type = self_employed' }
-application.jobs[].businessType: { type: string, appliesWhen: 'type = self_employed' }
-application.jobs[].reportingMonth: { type: date, appliesWhen: 'type = self_employed' }
-application.jobs[].expenses: { type: SelfEmploymentExpenses, appliesWhen: 'type = self_employed' }
-application.jobs[].expenses.utilities: { type: number, appliesWhen: 'type = self_employed' }
-application.jobs[].expenses.taxes: { type: number, appliesWhen: 'type = self_employed' }
-application.jobs[].expenses.interest: { type: number, appliesWhen: 'type = self_employed' }
-application.jobs[].expenses.laborCosts: { type: number, appliesWhen: 'type = self_employed' }
-application.jobs[].expenses.costOfMerchandise: { type: number, appliesWhen: 'type = self_employed' }
-application.jobs[].expenses.other: { type: number, appliesWhen: 'type = self_employed' }
+application.jobs[].status: { type: enum, values: [active, on_strike, ended], description: Current status of the job. active — currently working. on_strike — participating in a labor strike (SNAP eligibility may be affected under 7 CFR § 273.1(f)). ended — employment has concluded. }
+application.jobs[].hoursPerWeek: { type: number, description: Average hours worked per week. Used in TANF work participation rate calculations (45 CFR § 261.22) and CCDF activity eligibility determinations. }
+application.jobs[].isTemporary: { type: boolean, description: Whether the position is temporary or seasonal. }
+application.jobs[].startDate: { type: date, description: Date employment began. }
+application.jobs[].endDate: { type: date, description: Date employment ended or is expected to end. }
+application.jobs[].endReason: { type: enum, values: [voluntary_separation, involuntary_separation], description: Reason employment ended. Present when status is ended. }
+application.jobs[].strikeStartDate: { type: date, description: Date the strike began. Present when status is on_strike. }
+application.jobs[].lastPaycheckDate: { type: date, description: Date of the most recent paycheck received from this employer. }
+application.jobs[].lastPaycheckGrossAmount: { type: number, description: Gross amount of the most recent paycheck from this employer. }
+application.jobs[].businessName: { type: string, description: Business or trade name., appliesWhen: 'type = self_employed' }
+application.jobs[].businessType: { type: string, description: Type of business or industry., appliesWhen: 'type = self_employed' }
+application.jobs[].reportingMonth: { type: date, description: Month for which self-employment income is being reported (first day of the month)., appliesWhen: 'type = self_employed' }
+application.jobs[].expenses: { type: SelfEmploymentExpenses, description: Allowable business expense deductions., appliesWhen: 'type = self_employed' }
+application.jobs[].expenses.utilities: { type: number, description: Utility costs attributable to the business., appliesWhen: 'type = self_employed' }
+application.jobs[].expenses.taxes: { type: number, description: Business taxes paid., appliesWhen: 'type = self_employed' }
+application.jobs[].expenses.interest: { type: number, description: Business loan interest paid., appliesWhen: 'type = self_employed' }
+application.jobs[].expenses.laborCosts: { type: number, description: Wages or contracted labor costs paid to others., appliesWhen: 'type = self_employed' }
+application.jobs[].expenses.costOfMerchandise: { type: number, description: Cost of goods purchased for resale., appliesWhen: 'type = self_employed' }
+application.jobs[].expenses.other: { type: number, description: Other allowable business expenses not captured above., appliesWhen: 'type = self_employed' }
 
 # ── Income ──────────────────────────────────────────────────────────────────────
 
-application.incomes[]: { type: list(Income) }
-application.incomes[].jobId: { type: uuid, relationship: Job, appliesWhen: 'type in [employed, self_employed]' }
+application.incomes[]: { type: list(Income), description: An income record for an application. }
+application.incomes[].jobId: { type: uuid, relationship: Job, description: The job record this income is associated with., appliesWhen: 'type in [employed, self_employed]' }
 application.incomes[].id: { type: uuid }
-application.incomes[].memberId: { type: uuid, relationship: ApplicationMember }
+application.incomes[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member this income record belongs to. }
 application.incomes[].applicationId: { type: uuid, relationship: Application }
-application.incomes[].type: { type: enum, values: [employed, self_employed, unearned, lump_sum, in_kind_support, tribal, education_grant, other, prior_period] }
-application.incomes[].typeOther: { type: string }
-application.incomes[].amount: { type: number }
-application.incomes[].frequency: { type: enum, values: [daily, weekly, every_two_weeks, twice_monthly, monthly, yearly, variable] }
-application.incomes[].dateReceived: { type: date }
-application.incomes[].changeReason: { type: enum, values: [stopped_working, hours_reduced, new_job, change_in_employment, marital_status_change, other] }
-application.incomes[].changeExplanation: { type: string }
-application.incomes[].unearnedType: { type: enum, values: [unemployment, kinship_payment, veterans_programs, adoption_and_refugee_services, ssi_or_ssdi, private_disability, workers_compensation, disability_from_veterans_programs, legal_settlement, scholarship, educational_grant, work_study, spousal_support, child_support, retirement_or_pension, investment_interest_and_dividends, social_security_retirement, rental_income, gambling_or_lottery_winnings, gifts_or_donations, loan_or_mortgage_income, research_participation, other], appliesWhen: 'type = unearned' }
-application.incomes[].inKindSupportType: { type: enum, values: [shelter, food, utilities, other], appliesWhen: 'type = in_kind_support' }
-application.incomes[].payerName: { type: string, appliesWhen: 'type = in_kind_support' }
-application.incomes[].lumpSumType: { type: enum, values: [lawsuit_settlement, insurance_settlement, social_security_ssi_ssdi_payment, veterans, inheritance, surrender_of_annuity, life_insurance_payout, lottery_gambling_winnings, other], appliesWhen: 'type = lump_sum' }
+application.incomes[].type: { type: enum, values: [employed, self_employed, unearned, in_kind_support, lump_sum, tribal, education_grant, other, prior_period] }
+application.incomes[].typeOther: { type: string, description: Free-text description when type is other. }
+application.incomes[].amount: { type: number, description: The income amount for the given frequency period. }
+application.incomes[].frequency: { type: enum, values: [daily, weekly, every_two_weeks, twice_monthly, monthly, yearly, variable], description: How often the income is received or accrues. }
+application.incomes[].dateReceived: { type: date, description: Date the income was received. Used for lump sums and one-time payments. }
+application.incomes[].changeReason: { type: enum, values: [stopped_working, hours_reduced, new_job, change_in_employment, marital_status_change, other], description: Reason for a change in income. Present when reporting an income change. }
+application.incomes[].changeExplanation: { type: string, description: Free-text explanation of the income change. Present when changeReason is other. }
+application.incomes[].unearnedType: { type: enum, values: [unemployment, kinship_payment, veterans_programs, adoption_and_refugee_services, ssi_or_ssdi, private_disability, workers_compensation, disability_from_veterans_programs, legal_settlement, scholarship, educational_grant, work_study, spousal_support, child_support, retirement_or_pension, investment_interest_and_dividends, social_security_retirement, rental_income, gambling_or_lottery_winnings, gifts_or_donations, loan_or_mortgage_income, research_participation, other], description: The specific type of unearned income., appliesWhen: 'type = unearned' }
+application.incomes[].inKindSupportType: { type: enum, values: [shelter, food, utilities, other], description: The category of in-kind support received., appliesWhen: 'type = in_kind_support' }
+application.incomes[].payerName: { type: string, description: Name of the person or organization providing in-kind support., appliesWhen: 'type = in_kind_support' }
+application.incomes[].lumpSumType: { type: enum, values: [lawsuit_settlement, insurance_settlement, social_security_ssi_ssdi_payment, veterans, inheritance, surrender_of_annuity, life_insurance_payout, lottery_gambling_winnings, other], description: The type of lump sum payment., appliesWhen: 'type = lump_sum' }
 
 # ── Asset ───────────────────────────────────────────────────────────────────────
 
-application.assets[]: { type: list(Asset) }
+application.assets[]: { type: list(Asset), description: An asset record for an application. }
 application.assets[].id: { type: uuid }
-application.assets[].memberId: { type: uuid, relationship: ApplicationMember }
+application.assets[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member this asset belongs to. }
 application.assets[].applicationId: { type: uuid, relationship: Application }
-application.assets[].type: { type: enum, values: [liquid, vehicle, real_property, retirement_account, insurance, other] }
-application.assets[].typeOther: { type: string }
-application.assets[].value: { type: number }
-application.assets[].financialInstitutionName: { type: string, appliesWhen: 'type in [liquid, retirement_account]' }
-application.assets[].accountNumber: { type: string, appliesWhen: 'type in [liquid, retirement_account]' }
-application.assets[].year: { type: string, appliesWhen: 'type = vehicle' }
-application.assets[].make: { type: string, appliesWhen: 'type = vehicle' }
-application.assets[].model: { type: string, appliesWhen: 'type = vehicle' }
-application.assets[].policyType: { type: enum, values: [term, permanent, burial, other], appliesWhen: 'type = insurance' }
-application.assets[].companyName: { type: string, appliesWhen: 'type = insurance' }
-application.assets[].policyNumber: { type: string, appliesWhen: 'type = insurance' }
-application.assets[].faceValue: { type: number, appliesWhen: 'type = insurance' }
-application.assets[].isRevocable: { type: boolean, appliesWhen: 'type = insurance' }
-application.assets[].address: { type: Address, appliesWhen: 'type = real_property' }
-application.assets[].address.addressLine1: { type: string, appliesWhen: 'type = real_property' }
-application.assets[].address.addressLine2: { type: string, appliesWhen: 'type = real_property' }
-application.assets[].address.city: { type: string, appliesWhen: 'type = real_property' }
-application.assets[].address.state: { type: string, appliesWhen: 'type = real_property' }
-application.assets[].address.zip: { type: string, appliesWhen: 'type = real_property' }
-application.assets[].address.county: { type: string, appliesWhen: 'type = real_property' }
-application.assets[].primaryUse: { type: enum, values: [primary_residence, rental, self_employment, for_sale, other], appliesWhen: 'type = real_property' }
-application.assets[].primaryUseOther: { type: string, appliesWhen: 'type = real_property' }
+application.assets[].type: { type: enum, values: [liquid, retirement_account, vehicle, insurance, real_property, other] }
+application.assets[].typeOther: { type: string, description: Free-text description when type is other. }
+application.assets[].value: { type: number, description: The current fair market value of the asset. }
+application.assets[].financialInstitutionName: { type: string, description: Name of the financial institution holding the account., appliesWhen: 'type in [liquid, retirement_account]' }
+application.assets[].accountNumber: { type: string, description: Account number., appliesWhen: 'type in [liquid, retirement_account]' }
+application.assets[].year: { type: string, description: Model year., appliesWhen: 'type = vehicle' }
+application.assets[].make: { type: string, description: Vehicle make (manufacturer)., appliesWhen: 'type = vehicle' }
+application.assets[].model: { type: string, description: Vehicle model., appliesWhen: 'type = vehicle' }
+application.assets[].policyType: { type: enum, values: [term, permanent, burial, other], description: Insurance policy type., appliesWhen: 'type = insurance' }
+application.assets[].companyName: { type: string, description: Insurance company name., appliesWhen: 'type = insurance' }
+application.assets[].policyNumber: { type: string, description: Policy or certificate number., appliesWhen: 'type = insurance' }
+application.assets[].faceValue: { type: number, description: Face value of the insurance policy. Life insurance policies with a cash surrender value above the resource limit count toward SNAP and TANF resource tests., appliesWhen: 'type = insurance' }
+application.assets[].isRevocable: { type: boolean, description: Whether the insurance policy is revocable., appliesWhen: 'type = insurance' }
+application.assets[].address: { type: Address, description: Property address., appliesWhen: 'type = real_property' }
+application.assets[].address.addressLine1: { type: string, description: Primary street address line., appliesWhen: 'type = real_property' }
+application.assets[].address.addressLine2: { type: string, description: Secondary address line such as apartment or unit., appliesWhen: 'type = real_property' }
+application.assets[].address.city: { type: string, description: City or locality of residence., appliesWhen: 'type = real_property' }
+application.assets[].address.state: { type: string, description: 'State, province, or region of residence.', appliesWhen: 'type = real_property' }
+application.assets[].address.zip: { type: string, description: Postal or ZIP code., appliesWhen: 'type = real_property' }
+application.assets[].address.county: { type: string, description: County or equivalent administrative region., appliesWhen: 'type = real_property' }
+application.assets[].primaryUse: { type: enum, values: [primary_residence, rental, self_employment, for_sale, other], description: Primary use of the real property., appliesWhen: 'type = real_property' }
+application.assets[].primaryUseOther: { type: string, description: Free-text description when primaryUse is other., appliesWhen: 'type = real_property' }
 
 # ── AssetDisposal ───────────────────────────────────────────────────────────────
 
-application.assetDisposals[]: { type: list(AssetDisposal) }
+application.assetDisposals[]: { type: list(AssetDisposal), description: A disposed asset record for an application. }
 application.assetDisposals[].id: { type: uuid }
-application.assetDisposals[].memberId: { type: uuid, relationship: ApplicationMember }
+application.assetDisposals[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member who disposed of the asset. }
 application.assetDisposals[].applicationId: { type: uuid, relationship: Application }
-application.assetDisposals[].type: { type: enum, values: [liquid, vehicle, real_property, retirement_account, insurance, other] }
-application.assetDisposals[].typeOther: { type: string }
-application.assetDisposals[].dateOfDisposal: { type: date }
-application.assetDisposals[].amountReceived: { type: number }
-application.assetDisposals[].fairMarketValue: { type: number }
+application.assetDisposals[].type: { type: enum, values: [liquid, vehicle, real_property, retirement_account, insurance, other], description: 'The category of asset. liquid (cash, checking, savings) is counted in the SNAP resource test (7 CFR § 273.8) and expedited screening resource threshold. vehicle and real_property treatment varies by program and state policy. retirement_account treatment depends on whether the account is accessible. insurance includes life insurance policies with cash value.' }
+application.assetDisposals[].typeOther: { type: string, description: Free-text description when type is other. }
+application.assetDisposals[].dateOfDisposal: { type: date, description: 'Date the asset was transferred, sold, or otherwise disposed of.' }
+application.assetDisposals[].amountReceived: { type: number, description: Amount actually received from the transfer or sale. }
+application.assetDisposals[].fairMarketValue: { type: number, description: Fair market value of the asset at the time of disposal. }
 
 # ── Expense ─────────────────────────────────────────────────────────────────────
 
-application.expenses[]: { type: list(Expense) }
+application.expenses[]: { type: list(Expense), description: An expense record for an application. }
 application.expenses[].id: { type: uuid }
-application.expenses[].memberId: { type: uuid, relationship: ApplicationMember }
+application.expenses[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member this expense record belongs to. }
 application.expenses[].applicationId: { type: uuid, relationship: Application }
-application.expenses[].type: { type: enum, values: [rent, mortgage, dependent_care, medical, child_support, alimony, other] }
-application.expenses[].typeOther: { type: string }
-application.expenses[].amount: { type: number }
-application.expenses[].legallyObligatedAmount: { type: number }
+application.expenses[].type: { type: enum, values: [rent, mortgage, dependent_care, medical, child_support, alimony, other], description: The category of expense. rent and mortgage are used in the SNAP excess shelter deduction (7 CFR § 273.9(d)(6)). dependent_care covers childcare and adult dependent care deductible under 7 CFR § 273.9(d)(4). medical covers out-of-pocket medical expenses for elderly or disabled members (7 CFR § 273.9(d)(3)). child_support covers legally obligated child support payments (7 CFR § 273.9(d)(5)). }
+application.expenses[].typeOther: { type: string, description: Free-text description when type is other. }
+application.expenses[].amount: { type: number, description: The expense amount. }
+application.expenses[].legallyObligatedAmount: { type: number, description: The legally obligated portion of the expense. Used for child support deductions — only the legally obligated amount is deductible for SNAP (7 CFR § 273.9(d)(5)). }
 
 # ── DisabilityBenefit ───────────────────────────────────────────────────────────
 
-application.disabilityBenefits[]: { type: list(DisabilityBenefit) }
+application.disabilityBenefits[]: { type: list(DisabilityBenefit), description: An SSI/SSDI disability benefit record for an application. }
 application.disabilityBenefits[].id: { type: uuid }
-application.disabilityBenefits[].memberId: { type: uuid, relationship: ApplicationMember }
+application.disabilityBenefits[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member with this disability benefit. }
 application.disabilityBenefits[].applicationId: { type: uuid, relationship: Application }
-application.disabilityBenefits[].programType: { type: enum, values: [ssi, ssdi] }
-application.disabilityBenefits[].status: { type: enum, values: [pending, approved, active, ended, denied, appealed] }
-application.disabilityBenefits[].applicationDate: { type: date }
-application.disabilityBenefits[].startDate: { type: date }
-application.disabilityBenefits[].endDate: { type: date }
+application.disabilityBenefits[].programType: { type: enum, values: [ssi, ssdi], description: Whether this is a Supplemental Security Income (SSI) or Social Security Disability Insurance (SSDI) benefit. }
+application.disabilityBenefits[].status: { type: enum, values: [pending, approved, active, ended, denied, appealed], description: Current status of the SSA benefit application or award. }
+application.disabilityBenefits[].applicationDate: { type: date, description: Date the SSA benefit application was filed. }
+application.disabilityBenefits[].startDate: { type: date, description: Date benefit payments began or are expected to begin. }
+application.disabilityBenefits[].endDate: { type: date, description: 'Date benefit payments ended, if applicable.' }
 
 # ── Deduction ───────────────────────────────────────────────────────────────────
 
-application.deductions[]: { type: list(Deduction) }
+application.deductions[]: { type: list(Deduction), description: An above-the-line tax deduction record for an application. }
 application.deductions[].id: { type: uuid }
-application.deductions[].memberId: { type: uuid, relationship: ApplicationMember }
+application.deductions[].memberId: { type: uuid, relationship: ApplicationMember, description: The household member claiming this deduction. }
 application.deductions[].applicationId: { type: uuid, relationship: Application }
-application.deductions[].type: { type: enum, values: [alimony_paid, capital_losses, early_withdrawal_penalty, student_loan_interest, domestic_production_activities, reimbursement_of_expenses, hsa_deduction, moving_expenses, traditional_ira_contribution, reservist_performing_artist_government_official_expenses, other, prior_period] }
-application.deductions[].typeOther: { type: string }
-application.deductions[].frequency: { type: enum, values: [one_time_only, weekly, every_two_weeks, twice_monthly, monthly, yearly, variable] }
-application.deductions[].amount: { type: number }
-application.deductions[].annualAmount: { type: number }
+application.deductions[].type: { type: enum, values: [alimony_paid, capital_losses, early_withdrawal_penalty, student_loan_interest, domestic_production_activities, reimbursement_of_expenses, hsa_deduction, moving_expenses, traditional_ira_contribution, reservist_performing_artist_government_official_expenses, other, prior_period], description: The type of above-the-line income deduction. Used in MAGI calculations for Medicaid and CHIP (42 CFR § 435.603). }
+application.deductions[].typeOther: { type: string, description: Free-text description when type is other. }
+application.deductions[].frequency: { type: enum, values: [one_time_only, weekly, every_two_weeks, twice_monthly, monthly, yearly, variable], description: How often the deduction occurs. }
+application.deductions[].amount: { type: number, description: The deduction amount for the given frequency period. }
+application.deductions[].annualAmount: { type: number, description: The total annual deduction amount. Used when frequency is variable or one_time_only. }
 
 # ── Verification ────────────────────────────────────────────────────────────────
 
-application.verifications[]: { type: list(Verification) }
+application.verifications[]: { type: list(Verification), description: 'One item on the household''s verification checklist, covering both electronic service check results and paper document requirements on a single lifecycle. Created automatically by state machine event handlers at submission — not manually by caseworkers. The two-phase flow (electronic check first, document request only if inconclusive) directly encodes the ex parte rule (42 CFR § 435.940).' }
 application.verifications[].applicationId: { type: uuid, relationship: Application }
-application.verifications[].sourceId: { type: uuid, relationship: Polymorphic }
-application.verifications[].reviewedBy: { type: uuid }
+application.verifications[].sourceId: { type: uuid, relationship: Polymorphic, description: 'ID of the subject being verified. Points to an ApplicationMember when sourceType is `member`, or to an income record when sourceType is `income`. Null for household-level obligations (e.g., proof of residency).' }
+application.verifications[].reviewedBy: { type: uuid, description: ID of the caseworker who accepted this verification obligation. }
 application.verifications[].id: { type: uuid }
-application.verifications[].status: { type: enum, values: [pending, inconclusive, satisfied, waived, cannot_verify] }
-application.verifications[].evidence[]: { type: string }
-application.verifications[].documentRequests[]: { type: list(VerificationDocumentRequest) }
-application.verifications[].documentRequests[].noticeId: { type: uuid, relationship: External }
-application.verifications[].documentRequests[].type: { type: enum, values: [document_request_citizenship_verification, document_request_identity_verification, document_request_immigration_verification, document_request_income_verification, document_request_residency_verification] }
-application.verifications[].documentRequests[].sentAt: { type: datetime }
-application.verifications[].documentRequests[].dueAt: { type: datetime }
-application.verifications[].documentRequests[].channel: { type: enum, values: [email, in_person, mail, portal, null] }
-application.verifications[].sourceType: { type: enum, values: [member, income] }
-application.verifications[].category: { type: enum, values: [citizenship, identity, immigration, income, residency] }
-application.verifications[].verificationType: { type: enum, values: [document, electronic] }
-application.verifications[].reviewedAt: { type: datetime }
+application.verifications[].status: { type: enum, values: [pending, inconclusive, satisfied, waived, cannot_verify], description: Current status of the verification obligation. }
+application.verifications[].evidence[]: { type: string, description: Electronic and document evidence items accumulated against this obligation. }
+application.verifications[].documentRequests[]: { type: list(VerificationDocumentRequest), description: Outbound document request notices sent to the applicant for this obligation. }
+application.verifications[].documentRequests[].noticeId: { type: uuid, relationship: External, description: ID of the notice in the communication domain. }
+application.verifications[].documentRequests[].type: { type: enum, values: [document_request_citizenship_verification, document_request_identity_verification, document_request_immigration_verification, document_request_income_verification, document_request_residency_verification], description: Template identifier for the notice. Matches the type field on the communication.notice.sent event. }
+application.verifications[].documentRequests[].sentAt: { type: datetime, description: When the notice was sent. }
+application.verifications[].documentRequests[].dueAt: { type: datetime, description: Deadline by which the applicant must respond. }
+application.verifications[].documentRequests[].channel: { type: enum, values: [email, in_person, mail, portal, null], description: Channel through which the notice was sent. }
+application.verifications[].sourceType: { type: enum, values: [member, income], description: Identifies what sourceId refers to. Required when sourceId is set; null for household-level obligations. }
+application.verifications[].category: { type: enum, values: [citizenship, identity, immigration, income, residency], description: Verification obligation category. }
+application.verifications[].verificationType: { type: enum, values: [document, electronic], description: How this verification obligation is to be fulfilled. }
+application.verifications[].reviewedAt: { type: datetime, description: When a caseworker accepted this verification obligation. }
 
 # ── Interview ───────────────────────────────────────────────────────────────────
 
 application.interview.applicationId: { type: uuid, relationship: Application }
-application.interview.appointments[]: { type: uuid, relationship: External }
+application.interview.appointments[]: { type: uuid, relationship: External, description: Appointment IDs from the scheduling domain accumulated for this interview obligation. Populated by the rules engine when scheduling.appointment.created fires. }
 application.interview.id: { type: uuid }
-application.interview.waiverStatus: { type: enum, values: [pending, granted, denied] }
-application.interview.waiverReason: { type: string }
-application.interview.completedAt: { type: datetime }
+application.interview.waiverStatus: { type: enum, values: [pending, granted, denied], description: Status of the interview waiver for this applicant. }
+application.interview.waiverReason: { type: string, description: Reason the interview was waived. Required when waiverStatus is granted; used for audit and supervisory review. }
+application.interview.completedAt: { type: datetime, description: When the caseworker attested the interview obligation was satisfied. Absent until completed. }
 
 # ── ReviewProgressListResponse ──────────────────────────────────────────────────
 
-application.reviewProgress[]: { type: list(ReviewProgressListResponse) }
+application.reviewProgress[]: { type: list(ReviewProgressListResponse), description: Paginated list of reviewProgress state records. }
 application.reviewProgress[].items[]: { type: list(ReviewProgress) }
 application.reviewProgress[].items[].id: { type: uuid }
 application.reviewProgress[].items[].itemId: { type: uuid, relationship: Polymorphic }
-application.reviewProgress[].items[].status: { type: enum, values: [not_started, in_progress, complete, flagged] }
-application.reviewProgress[].items[].notes: { type: object }
-application.reviewProgress[].items[].notes.text: { type: string }
-application.reviewProgress[].items[].notes.textFormat: { type: enum, values: [plain, markdown, html] }
+application.reviewProgress[].items[].status: { type: enum, values: [not_started, in_progress, complete, flagged], description: Caseworker review status for this section. Initialized to not_started when the application transitions to under_review. }
+application.reviewProgress[].items[].notes: { type: object, description: 'Caseworker notes for this review section. Updated via PATCH on the section state endpoint. additionalProperties: true allows states to extend with visibility controls, note types, or other fields via overlay.' }
+application.reviewProgress[].items[].notes.text: { type: string, description: Note content. }
+application.reviewProgress[].items[].notes.textFormat: { type: enum, values: [plain, markdown, html], description: 'Rendering format for the note text. plain: literal text. markdown: rendered as Markdown. html: rendered as HTML.' }
 application.reviewProgress[].items[].section: { type: enum, values: [demographics, identity, income, employment, health-coverage, assets, contact, expenses, household] }
 application.reviewProgress[].total: { type: integer }
 application.reviewProgress[].limit: { type: integer }

@@ -1,28 +1,39 @@
 openapi: 3.1.0
 info:
-  title: Transcription sessions
+  title: Transcription Sessions
   version: 0.1.0
   x-domain: transcription
   x-api: sessions
   x-status: alpha
   description: |
-    The transcription software's connection to its transcription service,
-    for one conversation in one app.
+    Track an app's connection to a transcription service for one
+    conversation. Create a session, then call its start, pause, resume and
+    stop actions to control streaming. Finished lines are saved in the
+    session's transcript.
 servers:
   - url: /transcription
 tags:
-  - name: Transcription sessions
-    description: The transcription software's connection to its transcription service.
+  - name: Transcription Sessions
+    description: |
+      A session is an app's live connection to a speech service for one
+      spoken conversation, such as an interview on a staff member's computer.
+      Create it once everyone has agreed to recording, then start, pause,
+      resume and stop it to control transcribing. A typed chat has no session:
+      the app adds each message to the transcript itself. Unlike the
+      transcript, which keeps the finished lines, a session only runs the
+      connection: it streams the audio to the service and sends each line as
+      it comes in.
 paths:
   /sessions:
     get:
       summary: List transcription sessions
       description: |
-        Retrieve a paginated list of sessions. Filter by `status` to find the
-        ones still running, or by `transcriptId` to find a transcript's.
+        Returns a paginated list of sessions. Filter by `status` to find the
+        ones still running, or by `transcriptId` to find a transcript's
+        sessions.
       operationId: listSessions
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       x-sortable:
         fields:
           - createdAt
@@ -44,18 +55,38 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/BadRequest
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '/transcription/sessions' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from 'PATH_TO_CLIENT';
+
+            const response = await transcription.listSessions({
+              query: {
+                q: '{{$request.query.q}}',
+                limit: {{$request.query.limit}},
+                offset: {{$request.query.offset}},
+                sort: '{{$request.query.sort}}',
+              },
+            });
     post:
-      summary: Start a transcription session
+      summary: Create a transcription session
       description: |
-        Start keeping track of the software's connection, for a transcript.
-        Name an existing transcript with `transcriptId` to carry on after a
-        session failed; otherwise give what a new transcript is started with
-        — `profileId`, `client` and `startedAt`, and `model` unless the
-        profile's service is `none` — and it's started when the session
-        starts. The session begins in `created`.
+        Create a session for a spoken conversation, then call its start
+        action to begin streaming. For a new transcript, give `profileId`,
+        `client`, `startedAt`, `consentGiven` and the speech service's
+        `model`; the transcript is created when the session starts. To
+        continue an existing transcript, such as after a session failed,
+        give its `transcriptId` instead.
       operationId: createSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       requestBody:
         required: true
         content:
@@ -70,7 +101,7 @@ paths:
               consentGiven: true
       responses:
         "201":
-          description: Session started.
+          description: Session created.
           headers:
             Location:
               description: URL of the new session.
@@ -86,24 +117,37 @@ paths:
         "409":
           $ref: ../blueprint-core/components/responses.yaml#/Conflict
           description: |
-            The session is refused: it names a transcript that doesn't exist,
-            or gives neither a transcript nor what to start one with.
+            The request names a transcript that doesn't exist, or gives
+            neither a `transcriptId` nor the fields to start a new transcript.
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/transcription/sessions' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from 'PATH_TO_CLIENT';
+
+            const response = await transcription.createSession({
+              body: {{$request.body}},
+            });
   /sessions/{sessionId}:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
     get:
       summary: Get a transcription session
-      description: Retrieve a session by identifier.
+      description: Returns a session by its id.
       operationId: getSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       responses:
         "200":
-          description: Session retrieved successfully.
+          description: The session.
           content:
             application/json:
               schema:
@@ -112,18 +156,30 @@ paths:
           $ref: ../blueprint-core/components/responses.yaml#/NotFound
         "500":
           $ref: ../blueprint-core/components/responses.yaml#/InternalError
+      x-codeSamples:
+        - lang: curl
+          source: curl '/transcription/sessions/{{$request.path.sessionId}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from 'PATH_TO_CLIENT';
+
+            const response = await transcription.getSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+            });
   /sessions/{sessionId}/start:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
     post:
       summary: Start
       description: |-
-        Start streaming. A new transcript is started, unless the session names one to carry on.
+        Start streaming. Creates a new transcript, unless the session names an existing one to continue.
 
-        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+        This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
       operationId: startSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       responses:
         "200":
           description: Transition applied successfully.
@@ -142,7 +198,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
@@ -152,18 +213,30 @@ paths:
         domain: transcription
         resource: Session
         id: start
+      x-codeSamples:
+        - lang: curl
+          source: curl -X POST '/transcription/sessions/{{$request.path.sessionId}}/start'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from 'PATH_TO_CLIENT';
+
+            const response = await transcription.startSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+            });
   /sessions/{sessionId}/pause:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
     post:
       summary: Pause
       description: |-
-        Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.
+        Take the conversation off the record. The transcript records a pause, and the adapter closes the connection.
 
-        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+        This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
       operationId: pauseSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       requestBody:
         required: true
         content:
@@ -188,7 +261,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
@@ -198,18 +276,34 @@ paths:
         domain: transcription
         resource: Session
         id: pause
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/transcription/sessions/{{$request.path.sessionId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from 'PATH_TO_CLIENT';
+
+            const response = await transcription.pauseSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /sessions/{sessionId}/resume:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
     post:
       summary: Resume
       description: |-
-        Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+        Put the conversation back on the record and restart streaming. Send `consentGiven` to confirm that everyone whose consent is required has agreed again. In a new session, still `created`, call resume instead of start to continue a paused transcript.
 
-        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+        This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
       operationId: resumeSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       requestBody:
         required: true
         content:
@@ -234,7 +328,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
@@ -244,18 +343,34 @@ paths:
         domain: transcription
         resource: Session
         id: resume
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/transcription/sessions/{{$request.path.sessionId}}/resume' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from 'PATH_TO_CLIENT';
+
+            const response = await transcription.resumeSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
   /sessions/{sessionId}/stop:
     parameters:
       - $ref: "#/components/parameters/SessionIdParam"
     post:
       summary: Stop
       description: |-
-        Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.
+        Finish. The adapter sends the end of the audio, publishes the last text, then publishes `ended`, which closes the transcript.
 
-        It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+        This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
       operationId: stopSession
       tags:
-        - Transcription sessions
+        - Transcription Sessions
       requestBody:
         required: true
         content:
@@ -280,7 +395,12 @@ paths:
           content:
             application/json:
               schema:
-                $ref: ../blueprint-core/components/responses.yaml#/Error
+                allOf:
+                  - $ref: ../blueprint-core/components/responses.yaml#/Error
+                  - properties:
+                      code:
+                        enum:
+                          - CONFLICT
         "422":
           $ref: ../blueprint-core/components/responses.yaml#/UnprocessableEntity
         "500":
@@ -290,6 +410,22 @@ paths:
         domain: transcription
         resource: Session
         id: stop
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '/transcription/sessions/{{$request.path.sessionId}}/stop' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+        - lang: TypeScript
+          source: |-
+            import { transcription } from 'PATH_TO_CLIENT';
+
+            const response = await transcription.stopSession({
+              path: {
+                sessionId: '{{$request.path.sessionId}}',
+              },
+              body: {{$request.body}},
+            });
 components:
   parameters:
     SessionIdParam:
@@ -305,23 +441,23 @@ components:
     SessionWritable:
       type: object
       description: |
-        Which transcript the session writes to: `transcriptId` for an existing
-        one, or what to start a new one with, which the session passes to
-        `createTranscript` when it starts.
+        Which transcript the session writes to: give `transcriptId` for an
+        existing one, or the fields to start a new one, which the session
+        passes to `createTranscript` when it starts.
       properties:
         transcriptId:
           type: string
           format: uuid
           description: |
-            The transcript the session writes to. Given to carry on a
-            transcript, after a session failed or in a reopened tab; otherwise
-            set when the session starts a new one. To carry on after a reload,
-            the page keeps this id, in sessionStorage for example, and reads
-            the transcript with getTranscript: one still recording or paused
-            can be carried on. A tab opened again has no id kept, and finds
-            the transcript with listTranscripts, by its subject and status:
-            `q=subjectId:{id} status:recording,paused`. A transcript with no
-            subject can't be found that way.
+            The transcript the session writes to. Give it to continue an
+            existing transcript, such as after a session failed or the page
+            reloaded; otherwise it's set when the session starts a new one.
+
+            To continue after the page reloads, keep this id and check with
+            getTranscript that the transcript is still `recording` or `paused`.
+            Without a saved id, find it with listTranscripts,
+            `q=subjectId:{id} status:recording,paused`; a transcript with no
+            subject can't be found this way.
           x-relationship:
             resource: Transcript
             style: links-only
@@ -334,7 +470,7 @@ components:
             style: links-only
         model:
           type: string
-          description: The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+          description: The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
           example: scribe_v2
         client:
           type: string
@@ -347,7 +483,7 @@ components:
           description: When the conversation began, by the client's clock, for a new transcript.
         consentGiven:
           const: true
-          description: Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+          description: Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
         subjectType:
           $ref: ./transcription-transcripts-openapi.yaml#/components/schemas/TranscriptWritable/properties/subjectType
         subjectId:
@@ -355,7 +491,7 @@ components:
         links:
           type: object
           readOnly: true
-          description: Related resource links.
+          description: Links to the records this one refers to.
           properties:
             transcript:
               type: string
@@ -395,7 +531,7 @@ components:
           type: boolean
           description: Whether more sessions are available beyond this page.
     Session:
-      description: A transcription session, including server-managed fields.
+      description: A transcription session, with its server-set fields.
       unevaluatedProperties: false
       required:
         - id
@@ -410,11 +546,11 @@ components:
               type: string
               format: uuid
               readOnly: true
-              description: Unique identifier, given when the record was created or else generated by the server.
+              description: The session's id, given in the create request or generated by the server.
             status:
               type: string
               readOnly: true
-              description: Where the connection is; see the session's state machine.
+              description: Where the connection stands. Changes only through the session's actions and the adapter's events.
               enum:
                 - created
                 - connecting
@@ -431,16 +567,16 @@ components:
               type: string
               readOnly: true
               description: |
-                The id of the caller who last started or resumed the session,
-                set by start and resume. Its adapter runs for that caller, so
-                the session and the transcript accept the adapter's events
-                only when that caller published them (their `authid`).
-                Absent when the session was started with no caller identified.
+                The id of the caller who last started or resumed the session.
+                The adapter runs as this caller, so the session and transcript
+                accept the adapter's events only when this caller published
+                them (the event's `authid`). Omitted when the session was
+                started without an identified caller.
             createdAt:
               type: string
               format: date-time
               readOnly: true
-              description: When the session was started.
+              description: When the session was created.
             updatedAt:
               type: string
               format: date-time
@@ -453,10 +589,12 @@ components:
         - $ref: ../blueprint-core/defs/operations.yaml#/$defs/NewId
         - type: object
           description: |
-            Payload to start a session: `transcriptId`, or `profileId`,
-            `client`, `startedAt` and `consentGiven` for a new transcript. id, status,
-            createdAt and updatedAt are set by the server.
+            Body to create a session: `transcriptId`, or `profileId`,
+            `client`, `startedAt` and `consentGiven` for a new transcript. The
+            server sets `status`, `createdAt` and `updatedAt`, and the `id`
+            unless you give one.
     AtRequest:
+      title: AtRequest
       type: object
       additionalProperties: false
       required:
@@ -469,6 +607,7 @@ components:
           format: date-time
           description: When it happened, by the client's clock.
     ResumeRequest:
+      title: ResumeRequest
       type: object
       additionalProperties: false
       required:
@@ -484,7 +623,7 @@ components:
           description: When it happened, by the client's clock.
         consentGiven:
           const: true
-          description: Everyone the state requires has consented to recording again.
+          description: Must be `true`, confirming that everyone whose consent is required has agreed to recording again.
   securitySchemes:
     bearerAuth:
       $ref: ../blueprint-core/components/security-schemes.yaml#/bearerAuth

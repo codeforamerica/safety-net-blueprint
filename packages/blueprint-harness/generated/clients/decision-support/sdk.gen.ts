@@ -23,7 +23,7 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
  * List suggestions
  *
  * Retrieve a paginated list of suggestions. Search on `metadata` for the
- * ones proposed during something — `q=metadata.intake.interviewId:…` —
+ * ones proposed during something — `q=metadata.support.conversationId:…` —
  * and on `status` for the ones still open.
  *
  */
@@ -71,7 +71,7 @@ export const listSuggestions = <ThrowOnError extends boolean = false>(options?: 
  * category nor a message, or when its `path` isn't a JSON Pointer.
  *
  * One with a subject and a category whose `subjectType` isn't its
- * category's, such as a `name-mismatch` about an income, is refused with
+ * category's, such as a `name-mismatch` about a ticket, is refused with
  * `409`, as is one with an `evidence` entry whose `path` is no change's
  * path in its patch.
  *
@@ -115,7 +115,7 @@ export const getSuggestion = <ThrowOnError extends boolean = false>(options: Opt
  *
  * Say yes. For an operation suggestion, make its call — or the corrected one sent — as the person accepting.
  *
- * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+ * This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
  */
 export const acceptSuggestion = <ThrowOnError extends boolean = false>(options: Options<AcceptSuggestionData, ThrowOnError>) => (options.client ?? client).post<AcceptSuggestionResponses, AcceptSuggestionErrors, ThrowOnError>({
     requestValidator: async (data) => await zAcceptSuggestionData.parseAsync(data),

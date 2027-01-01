@@ -1,0 +1,38 @@
+overlay: 1.0.0
+info:
+  title: curl samples for packages/@codeforamerica/contracts-transcription/transcription-sessions-adapter-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/transcription/transcription-sessions-adapter-openapi.yaml
+actions:
+  - target: $.paths['/streams'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/streams/{sessionId}/pause'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams/{{$request.path.sessionId}}/pause' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/streams/{sessionId}/stop'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_SESSIONS_ADAPTER_URL}/streams/{{$request.path.sessionId}}/stop' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'
+  - target: $.paths['/credentials'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${TRANSCRIPTION_SESSIONS_ADAPTER_URL}/credentials' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'

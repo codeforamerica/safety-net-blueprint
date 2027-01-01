@@ -42,7 +42,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "description": "A metric's definition and its value, computed when requested.",
+            "description": "A metric's definition and its value, computed at request time.",
             "additionalProperties": false,
             "required": [
               "domain",
@@ -56,7 +56,7 @@
             "properties": {
               "domain": {
                 "type": "string",
-                "description": "The domain that declares the metric, as its metrics file declares it.",
+                "description": "The domain that declares the metric.",
                 "readOnly": true
               },
               "id": {
@@ -76,7 +76,7 @@
                   "ratio",
                   "duration"
                 ],
-                "description": "Aggregation function used to compute the value.",
+                "description": "How the value is computed.",
                 "readOnly": true
               },
               "dimensions": {
@@ -92,7 +92,7 @@
                   "number",
                   "null"
                 ],
-                "description": "Computed scalar value. count: total matching records. ratio: 0–1. duration: median seconds between paired events. null when groupBy is specified.\n",
+                "description": "The computed value. For `count`, the number of matching records; for `ratio`, a number from 0 to 1; for `duration`, the median seconds between the paired events. Null when `groupBy` is given.\n",
                 "readOnly": true
               },
               "breakdown": {
@@ -100,7 +100,7 @@
                   "object",
                   "null"
                 ],
-                "description": "Map of each value of the groupBy dimension to the metric computed over the records that have it. Present when groupBy is specified; null otherwise.\n",
+                "description": "Each value of the `groupBy` dimension, mapped to the metric computed over the records with that value. Present when `groupBy` is given; otherwise null.\n",
                 "additionalProperties": {
                   "type": [
                     "number",
@@ -111,7 +111,7 @@
               },
               "targets": {
                 "type": "array",
-                "description": "Thresholds and goals from the metric definition.",
+                "description": "Thresholds and goals from the metric's definition.",
                 "items": {
                   "type": "object",
                   "description": "A threshold or goal for the metric.",
@@ -119,7 +119,7 @@
                   "properties": {
                     "stat": {
                       "type": "string",
-                      "description": "Statistic type (e.g., p50, ratio, trend)."
+                      "description": "The statistic the target applies to, e.g. `p50`, `ratio` or `trend`."
                     },
                     "operator": {
                       "type": "string",
@@ -130,11 +130,11 @@
                         ">=",
                         "=="
                       ],
-                      "description": "Comparison operator for evaluating the target."
+                      "description": "How the statistic is compared with `amount`."
                     },
                     "amount": {
                       "type": "number",
-                      "description": "Machine-readable threshold value."
+                      "description": "The threshold value, in `unit`."
                     },
                     "unit": {
                       "type": "string",
@@ -145,11 +145,11 @@
                         "percent",
                         "count"
                       ],
-                      "description": "Unit for the amount field."
+                      "description": "The unit of `amount`."
                     },
                     "label": {
                       "type": "string",
-                      "description": "Human-readable target label (e.g., \"4h\", \"10%\")."
+                      "description": "A label for people, e.g. \"4h\" or \"10%\"."
                     },
                     "direction": {
                       "type": "string",
@@ -157,7 +157,7 @@
                         "up",
                         "down"
                       ],
-                      "description": "Desired trend direction (for trend-type targets)."
+                      "description": "The direction the metric should move, for trend targets."
                     }
                   }
                 },
@@ -166,7 +166,7 @@
               "computedAt": {
                 "type": "string",
                 "format": "date-time",
-                "description": "Timestamp when the value was computed.",
+                "description": "When the value was computed.",
                 "readOnly": true
               }
             }

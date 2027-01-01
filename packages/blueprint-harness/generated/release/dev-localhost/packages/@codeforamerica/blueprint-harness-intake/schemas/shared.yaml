@@ -1,5 +1,6 @@
 $defs:
   Address:
+    title: Address
     type: object
     description: Mailing or residential address.
     required:
@@ -24,6 +25,7 @@ $defs:
         pattern: ^\d{5}(-\d{4})?$
         description: ZIP code or ZIP+4.
   ContactInfo:
+    title: ContactInfo
     type: object
     description: Contact details for the primary applicant.
     properties:

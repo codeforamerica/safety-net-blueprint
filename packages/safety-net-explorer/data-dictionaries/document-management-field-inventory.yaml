@@ -4,41 +4,41 @@
 # ── Document ────────────────────────────────────────────────────────────────────
 
 document.id: { type: uuid }
-document.documentTypeId: { type: uuid, relationship: DocumentType }
-document.latestVersionId: { type: uuid, relationship: DocumentVersion }
-document.title: { type: string }
-document.documentDate: { type: date }
-document.lifecycleState: { type: enum, values: [active, retained, pending_disposition, destroyed] }
-document.legalHold: { type: boolean }
-document.retentionDeadline: { type: date }
-document.metadata: { type: object }
-document.dispositionApprovedBy: { type: [string, 'null'] }
-document.dispositionApprovedAt: { type: datetime }
+document.documentTypeId: { type: uuid, relationship: DocumentType, description: Links to the DocumentType governing retention rules for this document. }
+document.latestVersionId: { type: uuid, relationship: DocumentVersion, description: ID of the most recent DocumentVersion. Single authoritative pointer to the current file. }
+document.title: { type: string, description: Human-readable label (e.g. "Jane Smith — Pay Stub March 2026"). Distinct from the upload filename. }
+document.documentDate: { type: date, description: The date on the document's face (e.g. a pay stub date). Required when the document type's retentionTrigger is document_date. }
+document.lifecycleState: { type: enum, values: [active, retained, pending_disposition, destroyed], description: Where the document is in its records management lifecycle. }
+document.legalHold: { type: boolean, description: 'When true, the document cannot advance to pending_disposition regardless of retention schedule.' }
+document.retentionDeadline: { type: date, description: The date when the retention period ends. Null until the document enters retained state. }
+document.metadata: { type: object, description: 'Opaque correlation context structured as nested objects per domain namespace. Example: {"intake":{"verificationId":"ver-abc-123"},"workflow":{"taskId":"tsk-xyz-456"}}' }
+document.dispositionApprovedBy: { type: [string, 'null'], description: Identity of the records manager who authorized destruction. Null until destroyed state. }
+document.dispositionApprovedAt: { type: datetime, description: When destruction was authorized. Null until destroyed state. }
 
 # ── DocumentVersion ─────────────────────────────────────────────────────────────
 
 documentVersion.id: { type: uuid }
-documentVersion.documentId: { type: uuid, relationship: Document }
-documentVersion.versionNumber: { type: integer }
-documentVersion.fileName: { type: string }
-documentVersion.mimeType: { type: string }
-documentVersion.sizeBytes: { type: integer }
-documentVersion.contentHash: { type: string }
-documentVersion.uploadedById: { type: string }
+documentVersion.documentId: { type: uuid, relationship: Document, description: Links to the parent Document. }
+documentVersion.versionNumber: { type: integer, description: Sequential version number. 1 for the first version. }
+documentVersion.fileName: { type: string, description: Original filename as uploaded. }
+documentVersion.mimeType: { type: string, description: MIME type of the uploaded file. }
+documentVersion.sizeBytes: { type: integer, description: File size in bytes. }
+documentVersion.contentHash: { type: string, description: SHA-256 hash of the file bytes. Stored for duplicate detection; baseline enforces nothing. }
+documentVersion.uploadedById: { type: string, description: 'Identity of the uploader, a fact about the document. Helps chain of custody under HIPAA audit controls (45 CFR § 164.312).' }
 
 # ── DocumentType ────────────────────────────────────────────────────────────────
 
 documentType.id: { type: uuid }
 documentType.name: { type: string }
-documentType.retentionYears: { type: integer }
-documentType.retentionTrigger: { type: enum, values: [case_closure, application_denial, document_date, submission_date] }
-documentType.source: { type: enum, values: [system, user] }
+documentType.retentionYears: { type: integer, description: How many years documents of this type must be retained after the retention trigger fires. }
+documentType.retentionTrigger: { type: enum, values: [case_closure, application_denial, document_date, submission_date], description: The event that starts the retention clock for this document type. }
+documentType.source: { type: enum, values: [system, user], description: 'Where a record of a config-seeded resource came from. `system`: the deployment''s config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.' }
 
 # ── DocumentLink ────────────────────────────────────────────────────────────────
 
 documentLink.id: { type: uuid }
 documentLink.documentId: { type: uuid, relationship: Document }
-documentLink.subjectId: { type: uuid, relationship: Polymorphic }
-documentLink.subjectType: { type: enum, values: [application, case] }
-documentLink.linkedBy: { type: string }
-documentLink.closedAt: { type: datetime }
+documentLink.subjectId: { type: uuid, relationship: Polymorphic, description: ID of the linked record. }
+documentLink.subjectType: { type: enum, values: [application, case], description: 'The kind of record this document is linked to (e.g. application, case). States add values via overlay.' }
+documentLink.linkedBy: { type: string, description: 'Identity of who created the link, part of the document''s evidence record. Helps chain of custody under HIPAA audit controls (45 CFR § 164.312).' }
+documentLink.closedAt: { type: datetime, description: Set when the subject closes. Used as the retention trigger timestamp for case_closure and application_denial retention types. }

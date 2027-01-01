@@ -1,4 +1,6 @@
 $schema: https://contracts.codeforamerica.org/decision-support/schemas/suggestion-categories-schema.yaml
 domain: decision-support
 type: suggestion-categories
+description: |
+  The kinds of thing a suggestion points out or proposes, such as a name that doesn't match a document. Add the categories your program reviews, so suggestions can be grouped, counted and handled alike. With none, a suggestion that points something out says it in words of its own, with no category.
 entries: {}

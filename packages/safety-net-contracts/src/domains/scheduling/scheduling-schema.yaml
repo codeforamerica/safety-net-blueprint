@@ -10,6 +10,7 @@ description: >
 
 $defs:
   Appointment:
+    title: Appointment
     type: object
     description: A scheduled interaction between a staff member and a person at a given time.
     properties:

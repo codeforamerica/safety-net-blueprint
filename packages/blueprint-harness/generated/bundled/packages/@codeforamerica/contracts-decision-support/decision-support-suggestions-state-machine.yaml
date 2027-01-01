@@ -4,19 +4,14 @@ machines:
   - object: Suggestion
     states:
       - id: proposed
-        slaClock: stopped
         description: Waiting for a person to decide.
       - id: accepted
-        slaClock: stopped
         description: A person said yes, and for an operation suggestion, the call was made. Terminal.
       - id: refused
-        slaClock: stopped
         description: A person said yes, and the call could not be made. It can be accepted again until it expires.
       - id: dismissed
-        slaClock: stopped
         description: A person said no, with a reason. Terminal.
       - id: expired
-        slaClock: stopped
         description: It stopped applying before anyone decided. Terminal.
     initialState: proposed
     timers:
@@ -35,6 +30,7 @@ machines:
           properties:
             call:
               description: The call that was tried, the corrected one sent or else the one proposed.
+              title: OperationCall
               type: object
               additionalProperties: false
               required:
@@ -70,6 +66,7 @@ machines:
                       value:
                         description: The parameter's value.
                 requestBody:
+                  title: RequestBody
                   type: object
                   description: |
                     The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -82,6 +79,7 @@ machines:
                     payload:
                       description: The request body, in the operation's request schema.
             error:
+              title: CallError
               type: object
               description: |
                 Why a call failed: the HTTP status it answered with, alongside the shared Error shape's code, message and details. What a state machine's catch binds, and what an event about a failed call carries.
@@ -95,10 +93,49 @@ machines:
                   description: The HTTP status the call answered with.
                 code:
                   type: string
-                  description: Machine-readable error code.
+                  description: What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
+                  oneOf:
+                    - const: BAD_REQUEST
+                      description: The request can't be read, such as a body that isn't valid JSON.
+                    - const: INVALID_SORT_FIELD
+                      description: "`sort` is malformed, repeats a field or names too many, or the list can't be sorted."
+                    - const: FIELD_NOT_SORTABLE
+                      description: "`sort` names a field this list can't be sorted by."
+                    - const: IDEMPOTENCY_KEY_MISSING
+                      description: The operation requires an `Idempotency-Key` header and none was sent.
+                    - const: UNAUTHORIZED
+                      description: The caller isn't signed in.
+                    - const: FORBIDDEN
+                      description: The caller isn't allowed to do this. `message` says who is.
+                    - const: NOT_FOUND
+                      description: The record or address doesn't exist.
+                    - const: METHOD_NOT_ALLOWED
+                      description: The address doesn't accept this method, such as a write to a read-only list.
+                    - const: CONFLICT
+                      description: The record's current state doesn't allow this. `message` says which rule wasn't met.
+                    - const: CONFIG_MANAGED
+                      description: The record comes from the deployment's configuration and can't be deleted.
+                    - const: GONE
+                      description: What was asked for is no longer there, such as a destroyed document's file, or the event a stream was asked to resume after.
+                    - const: UNSUPPORTED_MEDIA_TYPE
+                      description: The request body isn't in a format this call accepts, such as a patch not sent as application/json-patch+json.
+                    - const: VALIDATION_ERROR
+                      description: The body doesn't match the schema, such as a missing required field. `details` lists each problem.
+                    - const: IDEMPOTENCY_KEY_REUSED
+                      description: The `Idempotency-Key` was already used for a different request. Use a new key for a new request.
+                    - const: INTERNAL_ERROR
+                      description: Something failed on the server.
+                    - const: NOT_IMPLEMENTED
+                      description: This environment doesn't provide the operation.
+                    - const: BAD_GATEWAY
+                      description: A service this call depends on couldn't be reached or gave an invalid response.
+                    - const: SERVICE_UNAVAILABLE
+                      description: The server is busy. Try again later.
+                    - const: GATEWAY_TIMEOUT
+                      description: A service this call depends on didn't respond in time.
                 message:
                   type: string
-                  description: Human-readable error description.
+                  description: What went wrong, in words, for a person to read.
                 details:
                   type: array
                   description: Additional error details.
@@ -153,11 +190,13 @@ machines:
           to: accepted
         schema:
           request:
+            title: AcceptRequest
             type: object
             additionalProperties: false
             properties:
               call:
                 description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
+                title: OperationCall
                 type: object
                 additionalProperties: false
                 required:
@@ -193,6 +232,7 @@ machines:
                         value:
                           description: The parameter's value.
                   requestBody:
+                    title: RequestBody
                     type: object
                     description: |
                       The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -252,6 +292,7 @@ machines:
           to: dismissed
         schema:
           request:
+            title: DismissRequest
             type: object
             additionalProperties: false
             required:
@@ -317,11 +358,13 @@ machines:
             timerId: decision-support.suggestion_expiry.{$object.id}
 $defs:
   AcceptRequest:
+    title: AcceptRequest
     type: object
     additionalProperties: false
     properties:
       call:
         description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
+        title: OperationCall
         type: object
         additionalProperties: false
         required:
@@ -357,6 +400,7 @@ $defs:
                 value:
                   description: The parameter's value.
           requestBody:
+            title: RequestBody
             type: object
             description: |
               The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
@@ -369,6 +413,7 @@ $defs:
               payload:
                 description: The request body, in the operation's request schema.
   DismissRequest:
+    title: DismissRequest
     type: object
     additionalProperties: false
     required:

@@ -19,7 +19,7 @@
  *
  * Arguments:
  *   --spec=<path>       A compiled graph (*-graph.yaml).
- *   --input=<JSON>      Inline JSON string of named inputs (e.g. '{"household":{...}}').
+ *   --input=<JSON>      Inline JSON string of named inputs (e.g. '{"order":{...}}').
  *                       Defaults to empty inputs.
  *   --examples=<path>   A rules examples file (*-rules-examples.yaml). Each example
  *                       it declares for the graph's ruleset is evaluated in turn.
@@ -110,7 +110,24 @@ function main() {
   const options = parseArgs();
 
   if (options.help) {
-    console.log('Usage: blueprint-evaluate --spec=<graph file> [--input=<JSON> | --examples=<rules examples file>]');
+    console.log(`Evaluate a compiled rules graph
+
+Usage:
+  blueprint-evaluate --spec=<graph file> [--input=<JSON> | --examples=<rules examples file>]
+
+Flags:
+  --spec=<path>      A compiled graph (*-graph.yaml), which blueprint-build writes
+                     for each ruleset (required)
+  --input=<JSON>     The inputs, as JSON (default: none)
+  --examples=<path>  A rules examples file (*-rules-examples.yaml): each example it
+                     declares for the graph's ruleset is evaluated in turn
+  -h, --help         Show this help message
+
+Prints each fact's result as JSON, and exits 1 when any fact is an error.
+
+Example:
+  blueprint-evaluate --spec=./build/orders-shippingQuote-graph.yaml \\
+    --input='{"order":{"subtotal":30,"weightKg":2,"destinationCountry":"US"}}'`);
     process.exit(0);
   }
 

@@ -21,11 +21,11 @@ export const EVENTS_COLLECTION = 'platform/events';
 /**
  * Where an event the system sends is from: the set's `events.source`, from the
  * manifest of the build being served, followed by the API or context sending
- * it (`https://dss.ca.gov/intake`), or that path alone (`/intake`) when the set
+ * it (`https://example.com/tickets`), or that path alone (`/tickets`) when the set
  * gives none.
  *
  * @param {object|null} instance - The mock (instance.js)
- * @param {string} path - The API's base path or the context's name, such as `/intake` or `intake`
+ * @param {string} path - The API's base path or the context's name, such as `/tickets` or `tickets`
  * @returns {string}
  */
 export function sourceOf(instance, path) {

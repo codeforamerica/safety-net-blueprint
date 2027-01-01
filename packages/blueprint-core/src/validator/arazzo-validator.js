@@ -63,7 +63,7 @@ export function validateArazzo(doc, operations, docs = null) {
     }
   }
 
-  // Who takes part (docs/conventions/extensions.yaml, x-actors): listed once
+  // Who takes part (packages/blueprint-core/docs/conventions/extensions.md, x-actors): listed once
   // under info, then named by id on the steps they act in.
   const actors = new Set();
   if (c.info?.['x-actors'] !== undefined && !Array.isArray(c.info['x-actors'])) {

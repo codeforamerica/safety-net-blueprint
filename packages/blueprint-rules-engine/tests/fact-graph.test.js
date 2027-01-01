@@ -25,7 +25,7 @@
  *   other engine cannot represent. Neither engine is the authority; the
  *   contract is, and it lives in tests/conformance/.
  *
- *   Where the two engines differ, and why, is recorded in CONFORMANCE.md —
+ *   Where the two engines differ, and why, is recorded in docs/conformance.md —
  *   not here and not in the contract docs, so there is one place to read it.
  *
  * Coverage limit on `missing`:

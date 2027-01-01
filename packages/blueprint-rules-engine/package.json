@@ -6,7 +6,8 @@
   "files": [
     "src/",
     "dist/",
-    "types.d.ts"
+    "types.d.ts",
+    "docs/"
   ],
   "exports": {
     ".": {

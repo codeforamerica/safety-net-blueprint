@@ -92,7 +92,7 @@ export function withIdempotency(handler, { required }, { store }) {
       if (typeof store.append === 'function') store.append(COLLECTION, record);
       else store.insertResource(COLLECTION, record);
     }
-    // Says whether this response is a replay, as docs/conventions/http.yaml asks.
+    // Says whether this response is a replay, as packages/blueprint-core/docs/conventions/http.md asks.
     const headers = new Headers(response.headers);
     headers.set('Idempotent-Replayed', 'false');
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });

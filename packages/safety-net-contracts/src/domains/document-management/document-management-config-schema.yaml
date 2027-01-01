@@ -41,6 +41,7 @@ unevaluatedProperties: false
 
 $defs:
   DocumentTypeConfig:
+    title: DocumentTypeConfig
     type: object
     description: A document type definition.
     required:

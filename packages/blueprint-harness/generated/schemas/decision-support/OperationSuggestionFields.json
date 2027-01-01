@@ -9,6 +9,7 @@
       "const": "operation"
     },
     "call": {
+      "title": "OperationCall",
       "type": "object",
       "description": "An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.\nA record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.\n",
       "additionalProperties": false,
@@ -52,6 +53,7 @@
           }
         },
         "requestBody": {
+          "title": "RequestBody",
           "type": "object",
           "description": "The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.\n",
           "additionalProperties": false,

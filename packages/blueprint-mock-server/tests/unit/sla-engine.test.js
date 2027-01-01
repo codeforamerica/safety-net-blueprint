@@ -38,72 +38,45 @@ const SLA_TYPES = [
   }
 ];
 
-const STATES = {
-  pending:    { slaClock: 'running' },
-  in_progress: { slaClock: 'running' },
-  completed:  { slaClock: 'stopped' },
-  cancelled:  { slaClock: 'stopped' },
-  awaiting_client: { slaClock: 'paused' }
-};
-
 // =============================================================================
-// updateSlaInfo — slaClock: stopped states
+// updateSlaInfo — completedWhen
 // =============================================================================
 
-test('updateSlaInfo — marks SLA completed when transitioning to completed (slaClock: stopped)', () => {
-  const resource = makeResource('completed');
-  updateSlaInfo(resource, SLA_TYPES, NOW, STATES);
-  assert.strictEqual(resource.slaInfo[0].status, 'completed');
-  assert.strictEqual(resource.slaInfo[0]._pausedSince, null);
-});
+const COMPLETES = [{ id: 'test_sla', duration: { amount: 9, unit: 'days' }, completedWhen: 'object.status in ["completed", "cancelled"]' }];
 
-test('updateSlaInfo — marks SLA completed when transitioning to cancelled (slaClock: stopped)', () => {
-  const resource = makeResource('cancelled');
-  updateSlaInfo(resource, SLA_TYPES, NOW, STATES);
-  assert.strictEqual(resource.slaInfo[0].status, 'completed');
-  assert.strictEqual(resource.slaInfo[0]._pausedSince, null);
-});
-
-test('updateSlaInfo — does not mark SLA completed for running states (pending, in_progress)', () => {
-  for (const status of ['pending', 'in_progress']) {
+test('updateSlaInfo — marks the SLA completed when its completedWhen holds', () => {
+  for (const status of ['completed', 'cancelled']) {
     const resource = makeResource(status);
-    updateSlaInfo(resource, SLA_TYPES, NOW, STATES);
-    assert.strictEqual(resource.slaInfo[0].status, 'active', `expected active for status=${status}`);
+    updateSlaInfo(resource, COMPLETES, NOW);
+    assert.strictEqual(resource.slaInfo[0].status, 'completed', status);
+    assert.strictEqual(resource.slaInfo[0]._pausedSince, null);
   }
 });
 
-test('updateSlaInfo — works without states param (backwards compatible, no crash)', () => {
-  const resource = makeResource('cancelled');
-  // No states passed — cancelled should not stop the clock (no slaClock info available)
-  assert.doesNotThrow(() => updateSlaInfo(resource, SLA_TYPES, NOW));
-  // SLA stays active since engine has no state config to consult
-  assert.strictEqual(resource.slaInfo[0].status, 'active');
+test('updateSlaInfo — leaves the SLA active while its completedWhen does not hold', () => {
+  for (const status of ['pending', 'in_progress']) {
+    const resource = makeResource(status);
+    updateSlaInfo(resource, COMPLETES, NOW);
+    assert.strictEqual(resource.slaInfo[0].status, 'active', status);
+  }
 });
 
-test('updateSlaInfo — completedWhen override takes precedence over slaClock', () => {
-  const slaTypesWithOverride = [
-    {
-      id: 'test_sla',
-      duration: { amount: 9, unit: 'days' },
-      completedWhen: 'object.status == "in_progress"'
-    }
-  ];
-  // in_progress has slaClock: running, but completedWhen says done
-  const resource = makeResource('in_progress');
-  updateSlaInfo(resource, slaTypesWithOverride, NOW, STATES);
-  assert.strictEqual(resource.slaInfo[0].status, 'completed');
+test('updateSlaInfo — an SLA type with no completedWhen completes in no state', () => {
+  const resource = makeResource('cancelled');
+  updateSlaInfo(resource, SLA_TYPES, NOW);
+  assert.strictEqual(resource.slaInfo[0].status, 'active');
 });
 
 test('updateSlaInfo — skips already-terminal SLA entries', () => {
   const resource = makeResource('cancelled', { status: 'breached' });
-  updateSlaInfo(resource, SLA_TYPES, NOW, STATES);
+  updateSlaInfo(resource, SLA_TYPES, NOW);
   // Should remain breached, not flip to completed
   assert.strictEqual(resource.slaInfo[0].status, 'breached');
 });
 
 test('updateSlaInfo — handles resource with no slaInfo gracefully', () => {
   const resource = { id: 'task-1', status: 'cancelled', slaInfo: [] };
-  assert.doesNotThrow(() => updateSlaInfo(resource, SLA_TYPES, NOW, STATES));
+  assert.doesNotThrow(() => updateSlaInfo(resource, SLA_TYPES, NOW));
 });
 
 // =============================================================================
@@ -151,7 +124,7 @@ test('updateSlaInfo — pauseWhen can reference resolved entity field', () => {
   ];
   const resource = makeResource('in_progress');
   const resolvedEntities = { application: { id: 'app-1', pendingDocuments: true } };
-  updateSlaInfo(resource, slaTypesWithPause, NOW, STATES, resolvedEntities);
+  updateSlaInfo(resource, slaTypesWithPause, NOW, resolvedEntities);
   assert.strictEqual(resource.slaInfo[0].status, 'paused');
 });
 
@@ -165,7 +138,7 @@ test('updateSlaInfo — pauseWhen does not fire when resolved entity field is fa
   ];
   const resource = makeResource('in_progress');
   const resolvedEntities = { application: { id: 'app-1', pendingDocuments: false } };
-  updateSlaInfo(resource, slaTypesWithPause, NOW, STATES, resolvedEntities);
+  updateSlaInfo(resource, slaTypesWithPause, NOW, resolvedEntities);
   assert.strictEqual(resource.slaInfo[0].status, 'active');
 });
 
@@ -176,11 +149,11 @@ test('updateSlaInfo — pauseWhen does not fire when resolved entity field is fa
 test('updateSlaInfo — a CEL pauseWhen pauses the clock while it holds, and only then', () => {
   const slaTypes = [{ id: 'test_sla', duration: { amount: 9, unit: 'days' }, pauseWhen: 'object.status in ["awaiting_client", "awaiting_verification"]' }];
   const waiting = makeResource('awaiting_verification');
-  updateSlaInfo(waiting, slaTypes, NOW, STATES);
+  updateSlaInfo(waiting, slaTypes, NOW);
   assert.strictEqual(waiting.slaInfo[0].status, 'paused');
 
   const working = makeResource('in_progress');
-  updateSlaInfo(working, slaTypes, NOW, STATES);
+  updateSlaInfo(working, slaTypes, NOW);
   assert.strictEqual(working.slaInfo[0].status, 'active');
 });
 

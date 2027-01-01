@@ -2,17 +2,19 @@ asyncapi: 3.0.0
 x-relationship:
   type: external
 info:
-  title: Transcription session adapter
+  title: Transcription Session Adapter
   version: 0.1.0
   x-domain: transcription
   x-api: sessions
   x-status: alpha
   description: |
-    The session's events the adapter publishes with `publishEvent`, each with
-    the session's id as its subject and partition key, so one session's
-    events stay in order. The session follows `connected`, `disconnected`,
-    `failed` and `ended`; the transcript follows `line_finished`, and the gap
-    on `connected`; the app shows `line_updated`.
+    The events a transcription session adapter publishes with
+    `publishEvent` while it streams for a session. Set each event's subject
+    and partition key to the session's id, so one session's events stay in
+    order. The session changes status on `connected`, `disconnected`,
+    `failed` and `ended`. The transcript stores each `line_finished` as a
+    line, and the `gap` on `connected` as a gap. `line_updated` is for the
+    app to show a line in progress and isn't stored.
 channels:
   connected:
     $ref: ./transcription-sessions-events-asyncapi.yaml#/channels/transcription.session.connected
@@ -29,12 +31,12 @@ channels:
 operations:
   sendConnected:
     action: send
-    summary: The connection to the service is open, with the stretch nothing was captured in before it as its gap.
+    summary: The connection to the transcription service is open. Include `gap` for the time before it when nothing was captured.
     channel:
       $ref: "#/channels/connected"
   sendDisconnected:
     action: send
-    summary: The connection dropped; the adapter reconnects with a fresh credential and sends connected again.
+    summary: The connection dropped. The adapter reconnects with a fresh credential and sends `connected` again.
     channel:
       $ref: "#/channels/disconnected"
   sendFailed:
@@ -44,16 +46,16 @@ operations:
       $ref: "#/channels/failed"
   sendLineUpdated:
     action: send
-    summary: A line in progress, to show.
+    summary: A line still in progress, for the app to show. Not stored.
     channel:
       $ref: "#/channels/line_updated"
   sendLineFinished:
     action: send
-    summary: A finished line, once for its key; sent again with the same key after a network error.
+    summary: A finished line. Send it once per key; after a network error, send it again with the same key.
     channel:
       $ref: "#/channels/line_finished"
   sendEnded:
     action: send
-    summary: After stopStream, the last line is sent and the connection closed.
+    summary: Sent after stopStream, once the last line is sent and the connection is closed.
     channel:
       $ref: "#/channels/ended"

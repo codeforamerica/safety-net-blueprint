@@ -1,20 +1,20 @@
-# How callers identify themselves, shared by every domain API: resolve makes
-# each one require the schemes here, as alternatives, in whichever environment
-# it's resolved for. A state overlays this file with how its callers sign in,
+# How callers identify themselves, shared by every domain API: the release
+# makes each one require the schemes here, as alternatives, in whichever
+# environment it's released for. A set overlays this file with how its callers sign in,
 # such as OpenID Connect with its identity provider, and an environment's
 # overlay changes it where a deployment differs, such as signing in with no
 # provider in a sandbox. An operation that
 # needs the caller signed in when its API otherwise doesn't, such as an
 # adapter's, names callerId in its own security, and gets the same schemes.
-# See docs/architecture/cross-cutting/identity-access.md.
+# See packages/blueprint-core/docs/concepts/identity-access.md.
 callerId:
   type: apiKey
   in: header
   name: X-Caller-Id
   description: >
-    Who's calling, by the id the records hold, with their roles in
-    X-Caller-Roles. It identifies the caller without proving anything, as
-    the mock does; a deployment overlays it with a scheme that does.
+    The caller's user id, with their roles in the `X-Caller-Roles` header.
+    It says who the caller is but doesn't prove it. The mock server uses
+    it; a deployment replaces it with a scheme that verifies the caller.
   # Where the caller's fields come from: for a scheme in a header, the
   # header's value is the id and roles come from the header named here; for
   # a token, the claims named.

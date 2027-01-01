@@ -71,10 +71,19 @@ test('Overlay Resolver Tests', async (t) => {
     assert.strictEqual(obj.foo.bar.baz, 'value');
   });
 
-  await t.test('setAtPath - replaces array values', () => {
+  await t.test('setAtPath - adds to array values, as the Overlay Specification merges', () => {
     const obj = { foo: { enum: ['a', 'b'] } };
-    setAtPath(obj, '$.foo.enum', ['x', 'y', 'z']);
-    assert.deepStrictEqual(obj.foo.enum, ['x', 'y', 'z']);
+    setAtPath(obj, '$.foo.enum', ['x', 'y']);
+    setAtPath(obj, '$.foo.enum', 'z');
+    assert.deepStrictEqual(obj.foo.enum, ['a', 'b', 'x', 'y', 'z']);
+  });
+
+  await t.test('setAtPath - merges nested objects, and adds to the arrays in them', () => {
+    const obj = { get: { summary: 'Get it', responses: { 200: { description: 'OK' } }, 'x-codeSamples': [{ lang: 'shell', source: 'curl' }] } };
+    setAtPath(obj, '$.get', { responses: { 404: { description: 'Not found' } }, 'x-codeSamples': [{ lang: 'python', source: 'get()' }] });
+    assert.strictEqual(obj.get.summary, 'Get it');
+    assert.deepStrictEqual(Object.keys(obj.get.responses), ['200', '404']);
+    assert.deepStrictEqual(obj.get['x-codeSamples'].map((s) => s.lang), ['shell', 'python']);
   });
 
   await t.test('setAtPath - merges object values', () => {
@@ -235,14 +244,14 @@ test('Overlay Resolver Tests', async (t) => {
       actions: [
         {
           target: '$.Person.properties.status.enum',
-          update: ['enabled', 'disabled', 'pending']
+          update: ['pending']
         }
       ]
     };
 
     const { result, warnings } = applyOverlay(spec, overlay, { silent: true });
 
-    assert.deepStrictEqual(result.Person.properties.status.enum, ['enabled', 'disabled', 'pending']);
+    assert.deepStrictEqual(result.Person.properties.status.enum, ['active', 'inactive', 'pending']);
     assert.strictEqual(warnings.length, 0);
   });
 
@@ -366,7 +375,7 @@ test('Overlay Resolver Tests', async (t) => {
     // Original should be unchanged
     assert.deepStrictEqual(spec.Person.properties.status.enum, ['a', 'b']);
     // Result should have new values
-    assert.deepStrictEqual(result.Person.properties.status.enum, ['x', 'y']);
+    assert.deepStrictEqual(result.Person.properties.status.enum, ['a', 'b', 'x', 'y']);
   });
 
   await t.test('applyOverlay - handles empty overlay', () => {

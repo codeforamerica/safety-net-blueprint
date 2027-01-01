@@ -87,9 +87,9 @@ describe('conformance — invariants that hold for every graph', () => {
   }
 
   test('the caller’s input objects are not mutated', () => {
-    const inputs = { household: { members: [{ age: 30 }], income: 100 }, policy: { limit: 2000 } };
+    const inputs = { order: { items: [{ quantity: 30 }], subtotal: 100 }, terms: { limit: 2000 } };
     const before = JSON.stringify(inputs);
-    evaluate(corpus.graphs.eligibility, inputs);
+    evaluate(corpus.graphs.shipping, inputs);
     assert.equal(JSON.stringify(inputs), before);
   });
 });

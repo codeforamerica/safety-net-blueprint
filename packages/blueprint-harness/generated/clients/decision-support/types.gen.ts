@@ -32,20 +32,22 @@ export type SuggestionCommon = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -60,7 +62,7 @@ export type SuggestionCommon = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -77,6 +79,8 @@ export type SuggestionCommon = {
 export type OperationSuggestionFields = {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -103,6 +107,8 @@ export type OperationSuggestionFields = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -129,7 +135,7 @@ export type OperationSuggestionFields = {
 export type InformingSuggestionFields = unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -138,7 +144,7 @@ export type InformingSuggestionFields = unknown & {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -191,20 +197,22 @@ export type SuggestionEvidence = {
     sourceType: 'transcript_entry';
     /**
      * The record it cites. `sourceType` says what kind, and
-     * `links.source` is where to read it.
+     * `links.source` is where to read it. It's kept at least as long as
+     * the suggestion: deleting it is refused with `409` while this
+     * suggestion cites it.
      *
      */
     sourceId: string;
     /**
      * For a suggestion whose call carries a JSON Patch, the change this
      * backs up: the `path` of one of the patch's changes, such as
-     * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+     * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
      * A path no change in the patch has is refused with `409`.
      *
      */
     path?: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -226,20 +234,22 @@ export type SuggestionCreate = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -254,7 +264,7 @@ export type SuggestionCreate = ({
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -268,12 +278,14 @@ export type SuggestionCreate = ({
     expiresAt?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -300,6 +312,8 @@ export type SuggestionCreate = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -333,20 +347,22 @@ export type SuggestionCreate = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -361,7 +377,7 @@ export type SuggestionCreate = ({
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -375,13 +391,13 @@ export type SuggestionCreate = ({
     expiresAt?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -390,7 +406,7 @@ export type SuggestionCreate = ({
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -423,20 +439,22 @@ export type OperationSuggestionCreate = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -451,7 +469,7 @@ export type OperationSuggestionCreate = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -465,12 +483,14 @@ export type OperationSuggestionCreate = {
     expiresAt?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -497,6 +517,8 @@ export type OperationSuggestionCreate = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -535,20 +557,22 @@ export type InformingSuggestionCreate = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -563,7 +587,7 @@ export type InformingSuggestionCreate = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -577,13 +601,13 @@ export type InformingSuggestionCreate = {
     expiresAt?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -592,7 +616,7 @@ export type InformingSuggestionCreate = {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -622,20 +646,22 @@ export type Suggestion = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -650,7 +676,7 @@ export type Suggestion = ({
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -665,6 +691,8 @@ export type Suggestion = ({
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -691,6 +719,8 @@ export type Suggestion = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -739,6 +769,8 @@ export type Suggestion = ({
     readonly updatedAt: string;
 } & {
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -765,6 +797,8 @@ export type Suggestion = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -791,20 +825,22 @@ export type Suggestion = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -819,7 +855,7 @@ export type Suggestion = ({
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -834,7 +870,7 @@ export type Suggestion = ({
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -843,7 +879,7 @@ export type Suggestion = ({
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -901,20 +937,22 @@ export type OperationSuggestion = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -929,7 +967,7 @@ export type OperationSuggestion = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -944,6 +982,8 @@ export type OperationSuggestion = {
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -970,6 +1010,8 @@ export type OperationSuggestion = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1018,6 +1060,8 @@ export type OperationSuggestion = {
     readonly updatedAt: string;
 } & {
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -1044,6 +1088,8 @@ export type OperationSuggestion = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1075,20 +1121,22 @@ export type InformingSuggestion = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
         path?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1103,7 +1151,7 @@ export type InformingSuggestion = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -1118,7 +1166,7 @@ export type InformingSuggestion = {
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -1127,7 +1175,7 @@ export type InformingSuggestion = {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -1183,20 +1231,22 @@ export type SuggestionList = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -1211,7 +1261,7 @@ export type SuggestionList = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -1226,6 +1276,8 @@ export type SuggestionList = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -1252,6 +1304,8 @@ export type SuggestionList = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -1300,6 +1354,8 @@ export type SuggestionList = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -1326,6 +1382,8 @@ export type SuggestionList = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -1352,20 +1410,22 @@ export type SuggestionList = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -1380,7 +1440,7 @@ export type SuggestionList = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -1395,7 +1455,7 @@ export type SuggestionList = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -1404,7 +1464,7 @@ export type SuggestionList = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -1464,8 +1524,13 @@ export type SuggestionList = {
     hasNext?: boolean;
 };
 
+/**
+ * AcceptRequest
+ */
 export type AcceptRequest = {
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -1492,6 +1557,8 @@ export type AcceptRequest = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1508,6 +1575,9 @@ export type AcceptRequest = {
     };
 };
 
+/**
+ * DismissRequest
+ */
 export type DismissRequest = {
     /**
      * Why the person said no.
@@ -1527,14 +1597,16 @@ export type SuggestionCommonWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1546,7 +1618,7 @@ export type SuggestionCommonWritable = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -1568,14 +1640,16 @@ export type SuggestionEvidenceWritable = {
     sourceType: 'transcript_entry';
     /**
      * The record it cites. `sourceType` says what kind, and
-     * `links.source` is where to read it.
+     * `links.source` is where to read it. It's kept at least as long as
+     * the suggestion: deleting it is refused with `409` while this
+     * suggestion cites it.
      *
      */
     sourceId: string;
     /**
      * For a suggestion whose call carries a JSON Patch, the change this
      * backs up: the `path` of one of the patch's changes, such as
-     * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+     * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
      * A path no change in the patch has is refused with `409`.
      *
      */
@@ -1594,14 +1668,16 @@ export type SuggestionCreateWritable = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1613,7 +1689,7 @@ export type SuggestionCreateWritable = ({
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -1627,12 +1703,14 @@ export type SuggestionCreateWritable = ({
     expiresAt?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -1659,6 +1737,8 @@ export type SuggestionCreateWritable = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1692,14 +1772,16 @@ export type SuggestionCreateWritable = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1711,7 +1793,7 @@ export type SuggestionCreateWritable = ({
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -1725,13 +1807,13 @@ export type SuggestionCreateWritable = ({
     expiresAt?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -1740,7 +1822,7 @@ export type SuggestionCreateWritable = ({
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -1773,14 +1855,16 @@ export type OperationSuggestionCreateWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1792,7 +1876,7 @@ export type OperationSuggestionCreateWritable = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -1806,12 +1890,14 @@ export type OperationSuggestionCreateWritable = {
     expiresAt?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -1838,6 +1924,8 @@ export type OperationSuggestionCreateWritable = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -1876,14 +1964,16 @@ export type InformingSuggestionCreateWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1895,7 +1985,7 @@ export type InformingSuggestionCreateWritable = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -1909,13 +1999,13 @@ export type InformingSuggestionCreateWritable = {
     expiresAt?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -1924,7 +2014,7 @@ export type InformingSuggestionCreateWritable = {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -1954,14 +2044,16 @@ export type SuggestionWritable = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -1973,7 +2065,7 @@ export type SuggestionWritable = ({
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -1988,6 +2080,8 @@ export type SuggestionWritable = ({
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -2014,6 +2108,8 @@ export type SuggestionWritable = ({
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -2047,14 +2143,16 @@ export type SuggestionWritable = ({
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -2066,7 +2164,7 @@ export type SuggestionWritable = ({
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -2081,7 +2179,7 @@ export type SuggestionWritable = ({
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -2090,7 +2188,7 @@ export type SuggestionWritable = ({
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -2123,14 +2221,16 @@ export type OperationSuggestionWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -2142,7 +2242,7 @@ export type OperationSuggestionWritable = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -2157,6 +2257,8 @@ export type OperationSuggestionWritable = {
 } & {
     kind: 'operation';
     /**
+     * OperationCall
+     *
      * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
      * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
      *
@@ -2183,6 +2285,8 @@ export type OperationSuggestionWritable = {
             value: unknown;
         }>;
         /**
+         * RequestBody
+         *
          * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
          *
          */
@@ -2221,14 +2325,16 @@ export type InformingSuggestionWritable = {
         sourceType: 'transcript_entry';
         /**
          * The record it cites. `sourceType` says what kind, and
-         * `links.source` is where to read it.
+         * `links.source` is where to read it. It's kept at least as long as
+         * the suggestion: deleting it is refused with `409` while this
+         * suggestion cites it.
          *
          */
         sourceId: string;
         /**
          * For a suggestion whose call carries a JSON Patch, the change this
          * backs up: the `path` of one of the patch's changes, such as
-         * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+         * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
          * A path no change in the patch has is refused with `409`.
          *
          */
@@ -2240,7 +2346,7 @@ export type InformingSuggestionWritable = {
      */
     confidence?: number;
     /**
-     * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+     * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
      *
      */
     authorType?: 'assistant_session' | 'interview';
@@ -2255,7 +2361,7 @@ export type InformingSuggestionWritable = {
 } & unknown & {
     kind: 'informing';
     /**
-     * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+     * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
      *
      */
     subjectType: 'application_income' | 'application_member';
@@ -2264,7 +2370,7 @@ export type InformingSuggestionWritable = {
      */
     subjectId: string;
     /**
-     * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+     * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
      */
     path?: string;
     /**
@@ -2295,14 +2401,16 @@ export type SuggestionListWritable = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -2314,7 +2422,7 @@ export type SuggestionListWritable = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -2329,6 +2437,8 @@ export type SuggestionListWritable = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -2355,6 +2465,8 @@ export type SuggestionListWritable = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -2388,14 +2500,16 @@ export type SuggestionListWritable = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
@@ -2407,7 +2521,7 @@ export type SuggestionListWritable = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -2422,7 +2536,7 @@ export type SuggestionListWritable = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -2431,7 +2545,7 @@ export type SuggestionListWritable = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -2476,81 +2590,35 @@ export type ListSuggestionsData = {
     path?: never;
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -2563,44 +2631,16 @@ export type ListSuggestionsData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -2610,15 +2650,15 @@ export type ListSuggestionsData = {
 
 export type ListSuggestionsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2627,17 +2667,19 @@ export type ListSuggestionsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -2646,6 +2688,8 @@ export type ListSuggestionsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -2668,20 +2712,22 @@ export type ListSuggestionsResponses = {
                 sourceType: 'transcript_entry';
                 /**
                  * The record it cites. `sourceType` says what kind, and
-                 * `links.source` is where to read it.
+                 * `links.source` is where to read it. It's kept at least as long as
+                 * the suggestion: deleting it is refused with `409` while this
+                 * suggestion cites it.
                  *
                  */
                 sourceId: string;
                 /**
                  * For a suggestion whose call carries a JSON Patch, the change this
                  * backs up: the `path` of one of the patch's changes, such as
-                 * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                 * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                  * A path no change in the patch has is refused with `409`.
                  *
                  */
                 path?: string;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -2696,7 +2742,7 @@ export type ListSuggestionsResponses = {
              */
             confidence?: number;
             /**
-             * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+             * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
              *
              */
             authorType?: 'assistant_session' | 'interview';
@@ -2706,7 +2752,7 @@ export type ListSuggestionsResponses = {
             authorId?: string;
             /**
              * Context from other domains, by the cross-domain pass-through
-             * convention — `intake.interviewId`, say — so everything proposed
+             * convention — `support.conversationId`, say — so everything proposed
              * during something can be listed together.
              *
              */
@@ -2720,6 +2766,8 @@ export type ListSuggestionsResponses = {
         } & {
             kind: 'operation';
             /**
+             * OperationCall
+             *
              * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
              * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
              *
@@ -2746,6 +2794,8 @@ export type ListSuggestionsResponses = {
                     value: unknown;
                 }>;
                 /**
+                 * RequestBody
+                 *
                  * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
                  *
                  */
@@ -2794,6 +2844,8 @@ export type ListSuggestionsResponses = {
             readonly updatedAt: string;
         } & {
             /**
+             * OperationCall
+             *
              * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
              * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
              *
@@ -2820,6 +2872,8 @@ export type ListSuggestionsResponses = {
                     value: unknown;
                 }>;
                 /**
+                 * RequestBody
+                 *
                  * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
                  *
                  */
@@ -2846,20 +2900,22 @@ export type ListSuggestionsResponses = {
                 sourceType: 'transcript_entry';
                 /**
                  * The record it cites. `sourceType` says what kind, and
-                 * `links.source` is where to read it.
+                 * `links.source` is where to read it. It's kept at least as long as
+                 * the suggestion: deleting it is refused with `409` while this
+                 * suggestion cites it.
                  *
                  */
                 sourceId: string;
                 /**
                  * For a suggestion whose call carries a JSON Patch, the change this
                  * backs up: the `path` of one of the patch's changes, such as
-                 * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+                 * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
                  * A path no change in the patch has is refused with `409`.
                  *
                  */
                 path?: string;
                 /**
-                 * Related resource links.
+                 * Links to the records this one refers to.
                  */
                 readonly links?: {
                     /**
@@ -2874,7 +2930,7 @@ export type ListSuggestionsResponses = {
              */
             confidence?: number;
             /**
-             * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+             * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
              *
              */
             authorType?: 'assistant_session' | 'interview';
@@ -2884,7 +2940,7 @@ export type ListSuggestionsResponses = {
             authorId?: string;
             /**
              * Context from other domains, by the cross-domain pass-through
-             * convention — `intake.interviewId`, say — so everything proposed
+             * convention — `support.conversationId`, say — so everything proposed
              * during something can be listed together.
              *
              */
@@ -2898,7 +2954,7 @@ export type ListSuggestionsResponses = {
         } & unknown & {
             kind: 'informing';
             /**
-             * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+             * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
              *
              */
             subjectType: 'application_income' | 'application_member';
@@ -2907,7 +2963,7 @@ export type ListSuggestionsResponses = {
              */
             subjectId: string;
             /**
-             * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+             * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
              */
             path?: string;
             /**
@@ -2983,20 +3039,22 @@ export type CreateSuggestionData = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3011,7 +3069,7 @@ export type CreateSuggestionData = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -3021,7 +3079,7 @@ export type CreateSuggestionData = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3034,12 +3092,14 @@ export type CreateSuggestionData = {
         expiresAt?: string;
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3066,6 +3126,8 @@ export type CreateSuggestionData = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3099,20 +3161,22 @@ export type CreateSuggestionData = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3127,7 +3191,7 @@ export type CreateSuggestionData = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -3137,7 +3201,7 @@ export type CreateSuggestionData = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3150,13 +3214,13 @@ export type CreateSuggestionData = {
         expiresAt?: string;
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -3165,7 +3229,7 @@ export type CreateSuggestionData = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -3189,15 +3253,15 @@ export type CreateSuggestionData = {
 
 export type CreateSuggestionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3206,17 +3270,19 @@ export type CreateSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3225,17 +3291,19 @@ export type CreateSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3244,17 +3312,19 @@ export type CreateSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3263,6 +3333,8 @@ export type CreateSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -3284,20 +3356,22 @@ export type CreateSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3312,7 +3386,7 @@ export type CreateSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -3322,7 +3396,7 @@ export type CreateSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3336,6 +3410,8 @@ export type CreateSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3362,6 +3438,8 @@ export type CreateSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3410,6 +3488,8 @@ export type CreateSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3436,6 +3516,8 @@ export type CreateSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3462,20 +3544,22 @@ export type CreateSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3490,7 +3574,7 @@ export type CreateSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -3500,7 +3584,7 @@ export type CreateSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3514,7 +3598,7 @@ export type CreateSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -3523,7 +3607,7 @@ export type CreateSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -3587,11 +3671,11 @@ export type GetSuggestionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3600,17 +3684,19 @@ export type GetSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3619,6 +3705,8 @@ export type GetSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -3640,20 +3728,22 @@ export type GetSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3668,7 +3758,7 @@ export type GetSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -3678,7 +3768,7 @@ export type GetSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3692,6 +3782,8 @@ export type GetSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3718,6 +3810,8 @@ export type GetSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3766,6 +3860,8 @@ export type GetSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3792,6 +3888,8 @@ export type GetSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3818,20 +3916,22 @@ export type GetSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -3846,7 +3946,7 @@ export type GetSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -3856,7 +3956,7 @@ export type GetSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -3870,7 +3970,7 @@ export type GetSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -3879,7 +3979,7 @@ export type GetSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -3926,8 +4026,13 @@ export type GetSuggestionResponses = {
 export type GetSuggestionResponse = GetSuggestionResponses[keyof GetSuggestionResponses];
 
 export type AcceptSuggestionData = {
+    /**
+     * AcceptRequest
+     */
     body?: {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -3954,6 +4059,8 @@ export type AcceptSuggestionData = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -3981,15 +4088,15 @@ export type AcceptSuggestionData = {
 
 export type AcceptSuggestionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -3998,17 +4105,19 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4017,17 +4126,19 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4036,17 +4147,19 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4055,17 +4168,19 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4074,17 +4189,19 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4093,6 +4210,8 @@ export type AcceptSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -4114,20 +4233,22 @@ export type AcceptSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4142,7 +4263,7 @@ export type AcceptSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -4152,7 +4273,7 @@ export type AcceptSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -4166,6 +4287,8 @@ export type AcceptSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -4192,6 +4315,8 @@ export type AcceptSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -4240,6 +4365,8 @@ export type AcceptSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -4266,6 +4393,8 @@ export type AcceptSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -4292,20 +4421,22 @@ export type AcceptSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4320,7 +4451,7 @@ export type AcceptSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -4330,7 +4461,7 @@ export type AcceptSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -4344,7 +4475,7 @@ export type AcceptSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -4353,7 +4484,7 @@ export type AcceptSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -4400,6 +4531,9 @@ export type AcceptSuggestionResponses = {
 export type AcceptSuggestionResponse = AcceptSuggestionResponses[keyof AcceptSuggestionResponses];
 
 export type DismissSuggestionData = {
+    /**
+     * DismissRequest
+     */
     body: {
         /**
          * Why the person said no.
@@ -4418,15 +4552,15 @@ export type DismissSuggestionData = {
 
 export type DismissSuggestionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4435,17 +4569,19 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4454,17 +4590,19 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4473,17 +4611,19 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4492,17 +4632,19 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4511,17 +4653,19 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4530,6 +4674,8 @@ export type DismissSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -4551,20 +4697,22 @@ export type DismissSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4579,7 +4727,7 @@ export type DismissSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -4589,7 +4737,7 @@ export type DismissSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -4603,6 +4751,8 @@ export type DismissSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -4629,6 +4779,8 @@ export type DismissSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -4677,6 +4829,8 @@ export type DismissSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -4703,6 +4857,8 @@ export type DismissSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -4729,20 +4885,22 @@ export type DismissSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4757,7 +4915,7 @@ export type DismissSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -4767,7 +4925,7 @@ export type DismissSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -4781,7 +4939,7 @@ export type DismissSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -4790,7 +4948,7 @@ export type DismissSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**
@@ -4850,15 +5008,15 @@ export type ExpireSuggestionData = {
 
 export type ExpireSuggestionErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4867,17 +5025,19 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4886,17 +5046,19 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4905,17 +5067,19 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4924,17 +5088,19 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -4943,6 +5109,8 @@ export type ExpireSuggestionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -4964,20 +5132,22 @@ export type ExpireSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -4992,7 +5162,7 @@ export type ExpireSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -5002,7 +5172,7 @@ export type ExpireSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -5016,6 +5186,8 @@ export type ExpireSuggestionResponses = {
     } & {
         kind: 'operation';
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -5042,6 +5214,8 @@ export type ExpireSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -5090,6 +5264,8 @@ export type ExpireSuggestionResponses = {
         readonly updatedAt: string;
     } & {
         /**
+         * OperationCall
+         *
          * An operation and its arguments. The operationId is one the contracts declare, as overlays leave them; the arguments are checked against that operation's parameters and request schema. A stored call leaves out the `Idempotency-Key` header even where its operation requires one: a key guards one request, so whatever makes the call supplies it.
          * A record carrying a call to be made later is refused with 422 when the operation wouldn't accept it. When the call's body is a JSON Patch to an editable composition, the patch is also tried against the composition as it is when the record is made, saving nothing: it's refused with 422 when a `replace`, or a `remove` of a field, doesn't come right after a `test` of the same path, when a record it makes or changes doesn't fit that record's operation, or when it names a record that neither exists nor is made earlier in the patch; and with 409 when a `test` fails, since the data changed after the call was written.
          *
@@ -5116,6 +5292,8 @@ export type ExpireSuggestionResponses = {
                 value: unknown;
             }>;
             /**
+             * RequestBody
+             *
              * The request body a call sends, as an Arazzo step's requestBody: the body itself in `payload`, and the media type in `contentType` when the operation accepts more than one.
              *
              */
@@ -5142,20 +5320,22 @@ export type ExpireSuggestionResponses = {
             sourceType: 'transcript_entry';
             /**
              * The record it cites. `sourceType` says what kind, and
-             * `links.source` is where to read it.
+             * `links.source` is where to read it. It's kept at least as long as
+             * the suggestion: deleting it is refused with `409` while this
+             * suggestion cites it.
              *
              */
             sourceId: string;
             /**
              * For a suggestion whose call carries a JSON Patch, the change this
              * backs up: the `path` of one of the patch's changes, such as
-             * `/incomes/e218…/amount`. Absent, it backs up the whole suggestion.
+             * `/items/e218…/quantity`. Absent, it backs up the whole suggestion.
              * A path no change in the patch has is refused with `409`.
              *
              */
             path?: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -5170,7 +5350,7 @@ export type ExpireSuggestionResponses = {
          */
         confidence?: number;
         /**
-         * What kind of thing proposed it, such as `interview` or `assistant_session`. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
+         * What kind of thing proposed it, such as an interview or an assistant's session. Set when it's proposed; it doesn't change. The kinds are the suggestion-authors registry's, which each package that proposes suggestions, or the set, adds to. With none, the build warns, and no author can be named.
          *
          */
         authorType?: 'assistant_session' | 'interview';
@@ -5180,7 +5360,7 @@ export type ExpireSuggestionResponses = {
         authorId?: string;
         /**
          * Context from other domains, by the cross-domain pass-through
-         * convention — `intake.interviewId`, say — so everything proposed
+         * convention — `support.conversationId`, say — so everything proposed
          * during something can be listed together.
          *
          */
@@ -5194,7 +5374,7 @@ export type ExpireSuggestionResponses = {
     } & unknown & {
         kind: 'informing';
         /**
-         * What kind of record it is about, e.g. `application_member`. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
+         * What kind of record it is about, such as a ticket. The kinds are the suggestion-subjects registry's, which each package whose records suggestions are about, or the set, adds to. With none, the build fails, since an informing suggestion can't be made.
          *
          */
         subjectType: 'application_income' | 'application_member';
@@ -5203,7 +5383,7 @@ export type ExpireSuggestionResponses = {
          */
         subjectId: string;
         /**
-         * The field within the record it is about, as a JSON Pointer — `/income`. Absent, it is about the whole record.
+         * The field within the record it is about, as a JSON Pointer — `/priority`. Absent, it is about the whole record.
          */
         path?: string;
         /**

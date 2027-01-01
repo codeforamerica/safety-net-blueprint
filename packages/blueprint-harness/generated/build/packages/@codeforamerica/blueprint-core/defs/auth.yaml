@@ -2,12 +2,13 @@ $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://contracts.codeforamerica.org/core/defs/auth.yaml
 title: CommonAuth
 description: |
-  Shared connection and credential configuration schemas. Used in domain config files (e.g., data-exchange-config.yaml, eligibility-adapter-config.yaml) to define how adapters connect to external services.
+  Shared connection and credential configuration schemas. Used in domain config files (e.g., orders-config.yaml) to define how adapters connect to external services.
 $defs:
   Endpoint:
+    title: Endpoint
     type: object
     description: |
-      Connection parameters for an external service. States overlay their domain config files (e.g., data-exchange-config.yaml) to fill in these fields for each service. Credentials aren't part of it: the adapter that calls the service holds its own, in its deployment's configuration or secret store.
+      Connection parameters for an external service. A set overlays its domain config files (e.g., orders-config.yaml) to fill in these fields for each service. Credentials aren't part of it: the adapter that calls the service holds its own, in its deployment's configuration or secret store.
     additionalProperties: true
     required:
       - url

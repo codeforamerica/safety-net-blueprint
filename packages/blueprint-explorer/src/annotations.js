@@ -44,6 +44,9 @@ export function citedRegistries(domain, fileMap) {
   return cited;
 }
 
+/** The sections of an annotation file, as core's annotations schema has them. */
+export const SECTIONS = ['schema', 'operations', 'state-machine', 'registry', 'events', 'facts'];
+
 /**
  * Load and merge annotation files for a domain.
  *
@@ -57,10 +60,10 @@ export function citedRegistries(domain, fileMap) {
  *
  * @param {string} domain - Domain name (e.g. 'intake')
  * @param {string|Map} dirOrFileMap - Directory path or fileMap from contractFileMap
- * @returns {{ schema, operations, events, facts, registries: Map<string, string> }}
+ * @returns {{ schema, operations, 'state-machine', registry, events, facts, registries: Map<string, string> }}
  */
 export function loadAnnotations(domain, dirOrFileMap) {
-  const merged = { schema: {}, operations: {}, events: {}, facts: {}, registries: new Map() };
+  const merged = { ...Object.fromEntries(SECTIONS.map((section) => [section, {}])), registries: new Map() };
 
   let contents = [];
   if (dirOrFileMap instanceof Map) {
@@ -82,14 +85,10 @@ export function loadAnnotations(domain, dirOrFileMap) {
   // Deep-merge per entry key so that structured annotations (programs, policies)
   // and docs annotations (reason, modeling) for the same path are combined, not overwritten.
   for (const data of contents) {
-    for (const [key, val] of Object.entries(data.schema || {}))
-      merged.schema[key] = { ...(merged.schema[key] ?? {}), ...val };
-    for (const [key, val] of Object.entries(data.operations || {}))
-      merged.operations[key] = { ...(merged.operations[key] ?? {}), ...val };
-    for (const [key, val] of Object.entries(data.events || {}))
-      merged.events[key] = { ...(merged.events[key] ?? {}), ...val };
-    for (const [key, val] of Object.entries(data.facts || {}))
-      merged.facts[key] = { ...(merged.facts[key] ?? {}), ...val };
+    for (const section of SECTIONS) {
+      for (const [key, val] of Object.entries(data[section] || {}))
+        merged[section][key] = { ...(merged[section][key] ?? {}), ...val };
+    }
   }
   return merged;
 }

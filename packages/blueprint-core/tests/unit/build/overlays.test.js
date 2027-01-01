@@ -123,19 +123,33 @@ describe('applyOverlays', () => {
   // the baseline entries vanish — almost never what was meant.
   // ---------------------------------------------------------------------------
 
-  test('warns when update: replaces an array on an authored document', () => {
+  test('adds to an array with update:, keeping the baseline entries', () => {
     const machine = stateMachine('domains/test/test-state-machine.yaml', {
       domain: 'test',
       states: [{ id: 'draft' }, { id: 'published' }],
     });
 
     const result = applyOverlays([machine], [{
-      actions: [{ target: '$.states', description: 'Replace states', update: [{ id: 'active' }] }],
+      actions: [{ target: '$.states', description: 'Add a state', update: [{ id: 'active' }] }],
     }]);
 
+    assert.deepEqual(result.docs[0].content.states.map((state) => state.id), ['draft', 'published', 'active']);
+    assert.deepEqual(result.warnings, []);
+  });
+
+  test('warns that append: is deprecated', () => {
+    const machine = stateMachine('domains/test/test-state-machine.yaml', {
+      domain: 'test',
+      states: [{ id: 'draft' }],
+    });
+
+    const result = applyOverlays([machine], [{
+      actions: [{ target: '$.states', description: 'Add a state', append: [{ id: 'active' }] }],
+    }]);
+
+    assert.deepEqual(result.docs[0].content.states.map((state) => state.id), ['draft', 'active']);
     assert.equal(result.warnings.length, 1);
-    assert.match(result.warnings[0], /"update:"/);
-    assert.match(result.warnings[0], /append:/);
+    assert.match(result.warnings[0], /"append:" .* is deprecated: "update:" adds to an array/);
   });
 
   test('does not warn when update: sets an object on an authored document', () => {
@@ -149,17 +163,6 @@ describe('applyOverlays', () => {
     }]);
 
     assert.deepEqual(result.warnings, []);
-  });
-
-  test('does not warn about an array update on a standards-defined document', () => {
-    // OpenAPI is not blueprint-authored, so there is no baseline to lose.
-    const spec = apiSpec('domains/intake/intake-openapi.yaml', { '/items': { get: {} } });
-
-    const result = applyOverlays([spec], [{
-      actions: [{ target: '$.servers', add: [{ url: 'https://api.example.com' }] }],
-    }]);
-
-    assert.deepEqual(result.warnings.filter((w) => w.includes('"update:"')), []);
   });
 
   // ---------------------------------------------------------------------------

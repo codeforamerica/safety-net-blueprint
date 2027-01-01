@@ -18,10 +18,9 @@
  *                            settings for the environment
  */
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import yaml from 'js-yaml';
-import { validateRouting } from '@codeforamerica/blueprint-core';
 import { ROUTING } from './environments.js';
 
 /** The folder of a release that holds its config, which its manifest names. */
@@ -50,15 +49,15 @@ export async function writeConfig(environment, docs, releaseDir) {
   };
 
   if (environment.routing) {
+    // Checked when it was released (core's release).
     const document = yaml.load(readFileSync(environment.routing, 'utf8'));
-    const { errors } = validateRouting(document, docs);
-    if (errors.length) throw new Error(`${environment.routing} is not valid for ${environment.name}:\n${errors.map((e) => `  ${e}`).join('\n')}`);
     const { build } = await import('esbuild');
     const bundled = new Map();
     const entries = [];
     for (const entry of document.routing ?? []) {
       if (typeof entry.handler !== 'string') { entries.push(entry); continue; }
       const source = resolve(dirname(environment.routing), entry.handler);
+      if (!existsSync(source)) throw new Error(`${environment.routing} names handler ${entry.handler}, which doesn't exist beside it.`);
       handlers.add(source);
       if (!bundled.has(source)) {
         const stem = basename(source, extname(source));

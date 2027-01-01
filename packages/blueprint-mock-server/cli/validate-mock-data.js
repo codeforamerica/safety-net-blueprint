@@ -23,7 +23,7 @@ Validates *-mock-data.yaml files against their OpenAPI schemas.
 Recursively searches --spec for files matching *-mock-data.yaml.
 
 Usage:
-  node scripts/validate-mock-data.js --spec=<dir>
+  node node_modules/@codeforamerica/blueprint-mock-server/cli/validate-mock-data.js --spec=<dir>
 
 Flags:
   --spec=<dir>  Directory containing contracts and mock data files (required)

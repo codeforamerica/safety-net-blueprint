@@ -11,7 +11,7 @@
  * error, which a condition counts as no match. So where the answer would
  * differ — a comparison to null, `!=`, `!` — the CEL tests for the field with
  * `has()` first, and means what the JSON Logic did. A `where:` of field-value equality
- * pairs — `{ applicationId: $object.id }` — is not JSON Logic, and stays.
+ * pairs — `{ ticketId: $object.id }` — is not JSON Logic, and stays.
  */
 
 /** The SLA type conditions, each a CEL expression over the record as `object`. */

@@ -29,7 +29,11 @@ allOf:
       domain:
         type: string
         description: |
-          The domain that defines and owns this registry (e.g., platform, intake). Used by tooling to show the defining domain in the annotations explorer index.
+          The domain that defines and owns this registry (e.g., platform, tickets). Used by tooling to show the defining domain in the annotations explorer index.
+      description:
+        type: string
+        description: |
+          What the list is for, and what to add to it: guidance for whoever uses the package that declares it, shown with the list in tooling. A package that declares a list for others to fill says here what its entries do, and what goes without them.
       type:
         type: string
         pattern: ^[a-z][a-z0-9]*(-[a-z0-9]+)*$
@@ -42,12 +46,13 @@ allOf:
         propertyNames:
           pattern: ^[a-z][a-z0-9]*((_[a-z0-9]+)*|(-[a-z0-9]+)*)$
         additionalProperties:
+          title: Entry
           type: object
           required:
             - description
           additionalProperties: true
           description: |
-            A named, citable item in the registry. The description field is required and serves as the primary human-readable display text. Additional type-specific fields (e.g., citation, citationUrl, programs for policies) are allowed.
+            A named, citable item in the registry. The description field is required and serves as the primary human-readable display text. Additional type-specific fields (e.g., citation and citationUrl for policies) are allowed.
           properties:
             description:
               type: string
@@ -59,12 +64,13 @@ allOf:
                 When true, tooling should warn when this entry is referenced. Add a deprecation notice to the description explaining what to use instead.
     $defs:
       Entry:
+        title: Entry
         type: object
         required:
           - description
         additionalProperties: true
         description: |
-          A named, citable item in the registry. The description field is required and serves as the primary human-readable display text. Additional type-specific fields (e.g., citation, citationUrl, programs for policies) are allowed.
+          A named, citable item in the registry. The description field is required and serves as the primary human-readable display text. Additional type-specific fields (e.g., citation and citationUrl for policies) are allowed.
         properties:
           description:
             type: string

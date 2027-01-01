@@ -49,12 +49,14 @@ import { selectDocs } from './select.js';
 import { schemasDir } from './paths.js';
 import { runGenerators, addFromGenerators } from './generators.js';
 import { validate } from './validate.js';
+import { packageDocs } from './build/package-docs.js';
 
 /**
  * Build a contract set: put it together (assemble), validate what that gives,
  * and, when it passes, run installed packages' build:validate-phase
  * generators, so a caller writes the result and nothing more. The CLI's build
- * is that caller; it knows nothing about phases or generators.
+ * is that caller; it knows nothing about phases or generators. Each package's
+ * docs/ folder comes with its files (build/package-docs.js).
  *
  * @param {import('../types.js').Doc[]} docs
  * @param {object} [options] - As `assemble` takes them; `settings` defaults to
@@ -69,7 +71,7 @@ export function build(docs, { settings = setSettings(docs), ...options } = {}) {
   // and would otherwise make files from contracts known to be wrong.
   const validation = validate(assembled.docs);
   const passed = validation.results.every((result) => result.errors.length === 0);
-  const files = [...assembled.files, ...(passed ? runGenerators(assembled.docs, 'build:validate', settings) : [])];
+  const files = [...assembled.files, ...packageDocs(assembled.docs), ...(passed ? runGenerators(assembled.docs, 'build:validate', settings) : [])];
   return { ...assembled, validation, files };
 }
 
@@ -126,11 +128,11 @@ export function assemble(docs, { settings = {}, overlays = [], domains = [], ...
   // Order is load-bearing, not incidental:
   //   overlays first, the packages' and then the set's, so every later pass
   //     sees them
-  //   generation next, from the contracts as the state has them, so what a
+  //   generation next, from the contracts as the set has them, so what a
   //     ruleset, state machine or composition implies follows its overlay,
   //     and every later pass covers the generated documents too
   //   choosing after the overlays, so they see the whole set
-  //   graphs after choosing, from the rules as the state has them, and only
+  //   graphs after choosing, from the rules as the set has them, and only
   //     for the rules kept
   //   the build:overlay and build:core generators at the points they're named
   //     for, so what they add joins the set there
@@ -184,25 +186,13 @@ function digestOf(docs) {
 }
 
 /**
- * The build's former name.
- *
- * @deprecated Use `build`. `resolve` will be removed in a future minor version.
- * @param {import('../types.js').Doc[]} docs
- * @param {object} [options]
- * @returns {import('../types.js').BuildResult}
- */
-export function resolve(docs, options) {
-  return build(docs, options);
-}
-
-/**
  * Add what the contracts generate: the API document beside each rules file,
  * the events AsyncAPI beside each OpenAPI document, and the endpoints
  * compositions, rulesets and state machine actions imply, applied as
- * overlays. Run on the overlaid set, so a state that moves a ruleset's
+ * overlays. Run on the overlaid set, so a set that moves a ruleset's
  * endpoint or describes an event differently sees that in what is generated.
  *
- * A state doesn't overlay a generated document; it changes what generation
+ * A set doesn't overlay a generated document; it changes what generation
  * reads.
  *
  * @param {import('../types.js').Doc[]} docs

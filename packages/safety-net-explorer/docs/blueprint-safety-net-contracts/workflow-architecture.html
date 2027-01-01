@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--ink:#1a1a1a;--muted:#555;--faint:#888;--line:#e2e2e2;--bg:#fafafa;--card:#fff;--soft:#f1f4f8;--current:#eef4fb;--accent:#2b6cb0;--ok:#2f7a3f;--bad:#b02b2b;--warm:#8a6d3b;--text:.88rem;--text-sm:.8rem;--text-xs:.7rem;--code:.82rem;--code-sm:.75rem;--text-lg:1.05rem;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Safety Net Blueprint — Workflow Domain</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; width: 100%; max-width: 86rem; margin: 0 auto; padding: 0 1.2rem; }
+    #sidebar {
+      width: 17rem;
+      min-width: 17rem;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      color: var(--ink);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.8rem 0.8rem 1rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 1.4rem 0 5rem 2rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    
+    /* Nav links: muted until hovered; the one for where you are, in the link color */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: .22rem .45rem; font-size: var(--text); line-height: 1.35; border-radius: 4px;
+      color: var(--muted); text-decoration: none;
+    }
+    a.nav-link:hover { background: var(--soft); color: var(--ink); }
+    a.nav-link.nav-active { background: var(--current); color: var(--accent); font-weight: 600; }
+    /* The site's menu (site-menu.js): its items, a domain's pages under it, the page it's on, and that page's own menu under it */
+    .site-menu { padding-bottom: 0.25rem; }
+    .site-menu a.nav-link.nav-current { background: var(--current); color: var(--accent); font-weight: 600; }
+    .nav-under { margin: 0.1rem 0 0.4rem 0.6rem; }
+    .nav-under:not(:has(a)) { display: none; }
+    .nav-apart { margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.25rem; }
+    .page-crumbs a { color: var(--accent); text-decoration: none; }
+    #sidebar a.nav-link code { color: inherit; background: transparent; border: none; font-size: var(--text-sm); }
+    .nav-section-label {
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--faint); padding: 0.7rem 0.45rem 0.1rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    .nav-link.nav-group { font-weight: 700; color: var(--ink); }
+    a.nav-link.nav-group-item { padding-left: 1.1rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 4px; }
+    details.nav-fold > summary:hover { background: var(--soft); }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: var(--faint); font-size: var(--text-sm); width: 1.1rem; text-align: center; }
+    details.nav-fold[open] > summary::before { content: '▾'; }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0; }
+    details.nav-fold > summary > .nav-link:hover { background: none; }
+    /* A fold in a domain, Guides or Reference: its name level with the domain's other items, its pages under it */
+    details.nav-sub > summary { padding-left: 0.6rem; }
+    details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
+    a.nav-link.nav-sub-item { padding-left: 2.2rem; }
+    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
+    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A group inside a section: indented under it, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; }
+
+    .nav-count {
+      font-size: var(--text-xs); font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { background: var(--card); }
+    .content-item > details > summary:hover { background: var(--soft); }
+    details summary:hover { background: var(--soft); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+    .field[id]:target > details > summary, .field[id]:target:not(:has(> details)) { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: var(--text-xs); text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: .88em; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { color: var(--faint); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: var(--text); word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--soft); }
+  .prose { font-size: var(--text); line-height: 1.65; max-width: 860px; }
+  .prose h1 { font-size: 1.5rem; font-weight: 800; color: var(--ink); margin: 0 0 1rem; }
+  .prose h2 { font-size: 1.15rem; font-weight: 800; color: var(--ink); margin: 2rem 0 0.6rem; }
+  .prose h3 { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 1.5rem 0 0.5rem; }
+  .prose h4 { font-size: var(--text); font-weight: 700; color: var(--ink); margin: 1.25rem 0 0.4rem; }
+  .prose p, .prose ul, .prose ol, .prose table, .prose pre, .prose blockquote { margin: 0 0 1rem; }
+  .prose ul, .prose ol { padding-left: 1.5rem; }
+  .prose li { margin: 0.2rem 0; }
+  .prose pre { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: var(--text-xs); }
+  .prose pre code { background: none; padding: 0; }
+  .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
+  .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
+  .prose img { max-width: 100%; }
+  .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
+
+  </style>
+</head>
+<body>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:1.2rem 0.8rem 0.2rem 0;flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.35rem 0.5rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font-size:var(--text-sm);outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Case Management</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_case_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/case-management-cases.html">Cases</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/case-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/case-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Client Management</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_client_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/client-management-persons.html">Persons</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/client-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/client-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Communication</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_communication.html">Overview</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/communication-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Data Exchange</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_data_exchange.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/data-exchange-services.html">Services</a><a class="nav-link nav-sub-item" href="../../api-reference/data-exchange-service-calls.html">Service Calls</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/data-exchange.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/data-exchange-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/document-management-documents.html">Documents</a><a class="nav-link nav-sub-item" href="../../api-reference/document-management-document-versions.html">Document Versions</a><a class="nav-link nav-sub-item" href="../../api-reference/document-management-document-types.html">Document Types</a><a class="nav-link nav-sub-item" href="../../api-reference/document-management-document-links.html">Document Links</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/document-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/document-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/eligibility-determinations.html">Determinations</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/eligibility.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/eligibility-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Identity Access</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_identity_access.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/identity-access-users.html">Users</a><a class="nav-link nav-sub-item" href="../../api-reference/identity-access-token.html">Token</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/identity-access.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/identity-access-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-members.html">Members</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-household-info.html">Household Info</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-tax-filers.html">Tax Filers</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-health-plans.html">Health Plans</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-health-enrollments.html">Health Enrollments</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-child-support.html">Child Support</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-contacts.html">Contacts</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-organizations.html">Organizations</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-person-relationships.html">Person Relationships</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-authorized-representatives.html">Authorized Representatives</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-signatures.html">Signatures</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-sponsors.html">Sponsors</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-jobs.html">Jobs</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-income.html">Income</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-assets.html">Assets</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-asset-disposals.html">Asset Disposals</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-expenses.html">Expenses</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-disability-benefits.html">Disability Benefits</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-deductions.html">Deductions</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-verifications.html">Verifications</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-interviews.html">Interviews</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-review-progress.html">Review Progress</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/intake.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/intake-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Scheduling</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_scheduling.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/scheduling-appointments.html">Appointments</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/scheduling.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/scheduling-architecture.html">Docs</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Workflow</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_workflow.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/workflow-queues.html">Queues</a><a class="nav-link nav-sub-item" href="../../api-reference/workflow-tasks.html">Tasks</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/workflow.html">Data dictionary</a><a class="nav-link nav-group-item nav-current" href="../../docs/blueprint-safety-net-contracts/workflow-architecture.html" aria-current="page">Docs</a><div class="nav-under"><!-- page menu --><div class="page-nav"><details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Administer</span></summary><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/administer/package-details.html">Package details</a></details><details class="nav-section nav-fold"><summary><span class="nav-link nav-group">Decisions</span></summary><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0001-task-state-is-explicit-not-derived.html">Task state is explicit, not derived</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.html">`awaiting_client` and `awaiting_verification` as separate first-class states</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.html">`pending_review` as a dedicated supervisor sign-off state</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0004-calendartype-is-explicit-per-timer-transition.html">`calendarType` is explicit per timer transition</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.html">`cancel` is supervisor-only; no `notify` effect</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.html">Automated verification uses a dedicated system-triggered transition</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.html">Guards on `taskType` enable multiple lifecycles per state machine</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0008-routing-and-priority-procedures-are-independently-replaceable.html">Routing and priority procedures are independently replaceable</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0009-numeric-integer-priority.html">Numeric integer priority</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0010-slaclock-required-on-every-state.html">`slaClock` required on every state</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0011-awaiting-states-pause-the-sla-clock.html">`awaiting_*` states pause the SLA clock</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0012-sla-type-definitions-are-independently-replaceable.html">SLA type definitions are independently replaceable</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0013-multiple-sla-types-can-apply-per-task.html">Multiple SLA types can apply per task</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0014-pausewhen-resumewhen-per-sla-type.html">`pauseWhen`/`resumeWhen` per SLA type</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0015-the-audit-trail-is-immutable.html">The audit trail is immutable</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0016-metrics-as-yaml-contract-artifacts.html">Metrics as YAML contract artifacts</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0017-duration-metrics-via-event-pairs.html">Duration metrics via event pairs</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0018-pre-aggregation-is-an-adapter-layer-concern.html">Pre-aggregation is an adapter-layer concern</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0019-queue-definitions-in-workflow-configyaml.html">Queue definitions in `workflow-config.yaml`</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0020-deadlines-pause-and-complete-through-sla-types.html">Deadlines pause and complete through SLA types</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0021-automated-resume-sends-the-same-resumed-event.html">Automated resume sends the same resumed event</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/workflow-0022-supervisors-and-the-system-can-cancel.html">Supervisors and the system can cancel</a></details></div><!-- /page menu --></div></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../../api-reference/platform-search.html">Search</a><a class="nav-link nav-sub-item" href="../../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/patterns/README.html">Patterns</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/search-architecture.html">Blueprint Safety Net Contracts</a></details></div><!-- /site menu -->
+        
+      </div>
+    </nav>
+    <main id="content">
+      <div class="page-head"><!-- crumbs --><!-- /crumbs --><!-- context header --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../index.html">Safety Net Blueprint</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../context-map/domain_workflow.html">Workflow</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Docs</span></div><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Workflow Domain</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Caseworker tasks: how they're created, assigned, tracked against deadlines and completed.</p></header></div>
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="prose"><p>The Workflow domain manages the lifecycle of caseworker tasks — the discrete units of work generated during benefits processing. This document covers the domain model, task lifecycle, SLA (service-level agreement: here, a deadline a task is tracked against) tracking, domain events, and the design decisions behind them. Systems compared: Atlassian Jira Service Management (JSM), ServiceNow, IBM Cúram, Salesforce Government Cloud, Pegasystems (Pega), Appian, Camunda, WS-HumanTask. Regulatory standards: 7 CFR Part 273 (SNAP), 42 CFR Part 435 (Medicaid/MAGI).</p>
+<h2 id="regulatory-requirements">Regulatory requirements</h2>
+<h3 id="processing-deadlines">Processing deadlines</h3>
+<p>Federal law sets maximum processing timelines that begin at application receipt, not when a caseworker claims the task.</p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Deadline</th>
+<th>Citation</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SNAP standard</td>
+<td>30 calendar days</td>
+<td>7 CFR § 273.2(g)(1)</td>
+<td>From application receipt date</td>
+</tr>
+<tr>
+<td>SNAP expedited</td>
+<td>7 calendar days</td>
+<td>7 CFR § 273.2(i)(3)</td>
+<td>For households meeting expedited criteria</td>
+</tr>
+<tr>
+<td>Medicaid standard</td>
+<td>45 calendar days</td>
+<td>42 CFR § 435.912(c)(3)</td>
+<td>From application receipt date</td>
+</tr>
+<tr>
+<td>Medicaid disability</td>
+<td>90 calendar days</td>
+<td>42 CFR § 435.912(c)(3)</td>
+<td>When the applicant applies on the basis of disability</td>
+</tr>
+</tbody></table>
+<h3 id="quality-control-requirements">Quality control requirements</h3>
+<p>SNAP&#39;s quality control reviews a sample of cases each year (7 CFR Part 275), and Medicaid has a parallel quality control program (42 CFR Part 431, Subpart P). Neither prescribes an approval workflow; many states have supervisors review determinations before they&#39;re final. The workflow domain supports that review as a lifecycle state, <code>pending_review</code>, and keeps each step as an event a reviewer can read back.</p>
+<h2 id="entity-model">Entity model</h2>
+<h3 id="task">Task</h3>
+<p>A task is the atomic unit of caseworker activity — reviewing an application, verifying a document, completing a redetermination. It represents a single, ownable piece of work with a clear beginning and end.</p>
+<p>Key fields:</p>
+<ul>
+<li><code>status</code> — the current lifecycle state; see <a href="decisions/workflow-0001-task-state-is-explicit-not-derived.html">Decision 1</a></li>
+<li><code>assignedToId</code> — the caseworker currently responsible; null when the task is unassigned and in a queue</li>
+<li><code>subjectType</code> / <code>subjectId</code> — polymorphic link to the record the task is about (<code>application</code>, <code>case</code>, <code>document</code>, <code>appointment</code>)</li>
+<li><code>taskType</code> — an open string naming the kind of work, such as <code>application_review</code> or <code>determination_approval</code>; <a href="../blueprint-core/concepts/behavioral-contract-dsl.html#state-machine-files--state-machineyaml">guards</a> can use it for task-type-specific lifecycle branches; see <a href="decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.html">Decision 7</a></li>
+<li><code>programType</code> — the program a standalone task is for; routing uses it when the task isn&#39;t linked to an application</li>
+<li><code>queueId</code> — the queue the task is routed to; determines caseworker visibility</li>
+<li><code>priority</code> — numeric processing urgency (1=expedited, 2=high, 3=normal, 4=low); lower number = higher urgency; see <a href="decisions/workflow-0009-numeric-integer-priority.html">Decision 9</a></li>
+<li><code>isExpedited</code> — whether the household qualifies for the expedited SNAP track; when true, <code>setPriority</code> sets <code>priority</code> to 1, otherwise 3</li>
+<li><code>slaInfo</code> — array of per-SLA-type deadline tracking entries; see <a href="#sla-and-deadline-management">SLA and deadline management</a></li>
+<li><code>slaDeadline</code> — the earliest deadline among the task&#39;s running <code>slaInfo</code> entries; the SLA warning and breach timers are scheduled from it</li>
+<li><code>blockedAt</code> — timestamp set when the task enters an awaiting state; cleared on resume</li>
+<li><code>escalatedAt</code> — timestamp set when the task is escalated: <code>escalate</code> sets it each time, and <code>sla-escalate</code> sets it only if it&#39;s empty; kept through de-escalation for audit</li>
+<li><code>cancelledAt</code> — timestamp set when the task is cancelled; cleared on reopen</li>
+<li><code>outcome</code> / <code>completionNotes</code> / <code>completedAt</code> — recorded on <code>complete</code> or <code>approve</code></li>
+</ul>
+<p>All major platforms have an equivalent task/work item concept with explicit ownership, status, and deadline tracking.</p>
+<h3 id="queue">Queue</h3>
+<p>A queue is a named pool of tasks, typically organized by program type, team, or skill level. The <code>assignToQueue</code> procedure sets a task&#39;s <code>queueId</code> when the task is created, released, de-escalated or reopened, and again when its <code>programType</code> or <code>queueId</code> changes through PATCH. Because it runs on a <code>queueId</code> change, a <code>queueId</code> set by PATCH is replaced by the routing rule&#39;s choice. Supervisors can move a task to another queue with <code>assign</code>, whose change the routing doesn&#39;t undo.</p>
+<p>Key fields:</p>
+<ul>
+<li><code>name</code> — logical identifier used by routing rules (e.g., <code>snap-intake</code>, <code>general-intake</code>)</li>
+<li><code>description</code> — what the queue is for</li>
+</ul>
+<p>Workers are not members of a queue: a task belongs to a queue, and any caseworker can claim it. The baseline queues, <code>snap-intake</code> and <code>general-intake</code>, are deployment-time configuration in <code>workflow-config.yaml</code>. The API also has <code>createQueue</code>, <code>updateQueue</code> and <code>deleteQueue</code> for queues added or changed at runtime. See <a href="decisions/workflow-0019-queue-definitions-in-workflow-configyaml.html">Decision 19</a>.</p>
+<h3 id="sla-types">SLA types</h3>
+<p>Each task carries one <code>slaInfo</code> entry per applicable SLA type, tracking deadline status in real time. <a href="../blueprint-core/concepts/behavioral-contract-dsl.html#sla-types">SLA types</a> define the duration, warning threshold, and the conditions under which the clock pauses and completes. A task gets the SLA types its creator lists in <code>slaInfo</code>, plus any whose <code>autoAssignWhen</code> condition matches it; the baseline types have no <code>autoAssignWhen</code>. Multiple types can apply at once. A task&#39;s SLA types are fixed when it&#39;s created: a SNAP task that becomes expedited later keeps the types it was created with. See <a href="decisions/workflow-0013-multiple-sla-types-can-apply-per-task.html">Decision 13</a>.</p>
+<p>Baseline SLA types derived from federal regulations, in <code>workflow-sla-types.yaml</code>:</p>
+<table>
+<thead>
+<tr>
+<th>SLA type</th>
+<th>Duration</th>
+<th>Warning threshold</th>
+<th>Pauses when</th>
+<th>Completes when</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>snap_expedited</code></td>
+<td>7 days</td>
+<td>75% elapsed</td>
+<td><code>awaiting_client</code> or <code>awaiting_verification</code></td>
+<td><code>completed</code> or <code>cancelled</code></td>
+</tr>
+<tr>
+<td><code>snap_standard</code></td>
+<td>30 days</td>
+<td>75% elapsed</td>
+<td><code>awaiting_client</code> or <code>awaiting_verification</code></td>
+<td><code>completed</code> or <code>cancelled</code></td>
+</tr>
+<tr>
+<td><code>medicaid_standard</code></td>
+<td>45 days</td>
+<td>75% elapsed</td>
+<td><code>awaiting_client</code> or <code>awaiting_verification</code></td>
+<td><code>completed</code> or <code>cancelled</code></td>
+</tr>
+<tr>
+<td><code>medicaid_disability</code></td>
+<td>90 days</td>
+<td>75% elapsed</td>
+<td><code>awaiting_client</code> or <code>awaiting_verification</code></td>
+<td><code>completed</code> or <code>cancelled</code></td>
+</tr>
+</tbody></table>
+<p>The two warning rules are separate: an SLA entry&#39;s status turns to <code>warning</code> once 75% of its duration has passed, while the state machine&#39;s <code>sla_warning</code> timer escalates the task 48 hours before its <code>slaDeadline</code>.</p>
+<h3 id="metrics">Metrics</h3>
+<p>Operational metrics give supervisors visibility into queue health, team performance, and compliance risk. Each metric is defined declaratively as a YAML contract artifact — specifying what data to query, how to aggregate it, what performance target to evaluate against, and which fields it can be filtered and grouped by. Two of them, Tasks in Queue (<code>tasks_in_queue</code>) and SLA Breach Rate (<code>sla_breach_rate</code>), list a task&#39;s <code>queueId</code> and <code>programType</code> as their dimensions, so a supervisor can read one queue&#39;s or one program&#39;s. The platform&#39;s metrics API serves them at <code>/metrics/workflow/{metricId}</code> on the platform API (<code>PLATFORM_URL</code>). See <a href="decisions/workflow-0016-metrics-as-yaml-contract-artifacts.html">Decision 16</a> and <a href="../blueprint-core/administer/configuring.html#add-a-metric">Platform</a>.</p>
+<h2 id="task-lifecycle">Task lifecycle</h2>
+<h3 id="states">States</h3>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>pending</code></td>
+<td>In queue awaiting caseworker claim</td>
+</tr>
+<tr>
+<td><code>in_progress</code></td>
+<td>Claimed; actively being worked</td>
+</tr>
+<tr>
+<td><code>awaiting_client</code></td>
+<td>Waiting for client response; the baseline SLA types pause while a task is here. See <a href="decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.html">Decision 2</a></td>
+</tr>
+<tr>
+<td><code>awaiting_verification</code></td>
+<td>Waiting for a third-party verification result. See <a href="decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.html">Decision 2</a></td>
+</tr>
+<tr>
+<td><code>escalated</code></td>
+<td>Elevated for supervisor attention; agency deadline continues running</td>
+</tr>
+<tr>
+<td><code>pending_review</code></td>
+<td>Submitted for supervisor sign-off before completion. See <a href="decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.html">Decision 3</a></td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td>Work finished</td>
+</tr>
+<tr>
+<td><code>cancelled</code></td>
+<td>Task abandoned; supervisors can reopen</td>
+</tr>
+</tbody></table>
+<p>Each SLA type says when its deadline pauses and completes: every workflow SLA type pauses while a task is <code>awaiting_client</code> or <code>awaiting_verification</code>, and completes when it&#39;s <code>completed</code> or <code>cancelled</code>. See <a href="decisions/workflow-0020-deadlines-pause-and-complete-through-sla-types.html">Decision 20</a>.</p>
+<h3 id="key-transitions">Key transitions</h3>
+<ul>
+<li><strong><code>claim</code></strong>: <code>pending</code> → <code>in_progress</code> — caseworker or supervisor takes an unassigned task; sets <code>assignedToId</code> to the caller</li>
+<li><strong><code>release</code></strong>: <code>in_progress</code> → <code>pending</code> — the assigned worker returns the task to the queue; clears <code>assignedToId</code>, then re-routes and re-prioritizes it</li>
+<li><strong><code>await-client</code></strong>: <code>in_progress</code> → <code>awaiting_client</code> — the assigned worker is waiting on the client; pauses the SLA clock and starts the 30-day client timeout</li>
+<li><strong><code>await-verification</code></strong>: <code>in_progress</code> → <code>awaiting_verification</code> — the assigned worker is waiting on third-party data; pauses the SLA clock and starts the 7-day verification timeout</li>
+<li><strong><code>resume</code></strong>: <code>awaiting_*</code> → <code>in_progress</code> — the assigned worker or a supervisor resumes after receiving external input; the clock resumes</li>
+<li><strong><code>auto-resume</code></strong>: <code>awaiting_verification</code> → <code>in_progress</code> — system only, when the verification timeout fires. Not built yet: resuming when a verification result arrives. See <a href="decisions/workflow-0021-automated-resume-sends-the-same-resumed-event.html">Decision 21</a></li>
+<li><strong><code>escalate</code></strong>: <code>pending</code> | <code>in_progress</code> → <code>escalated</code> — the assigned worker, or any supervisor, escalates with a reason; re-evaluates priority via <code>setPriority</code></li>
+<li><strong><code>sla-escalate</code></strong>: <code>pending</code> | <code>in_progress</code> | <code>escalated</code> → <code>escalated</code> — system only, when a deadline timer fires; emits <code>sla_breached</code> when the breach timer fires (reason <code>sla_deadline_exceeded</code>), otherwise <code>escalated</code></li>
+<li><strong><code>de-escalate</code></strong>: <code>escalated</code> → <code>pending</code> — supervisor resolves escalation; re-routes and re-prioritizes the task for re-claim</li>
+<li><strong><code>submit-for-review</code></strong>: <code>in_progress</code> | <code>escalated</code> → <code>pending_review</code> — the assigned worker, or the system, requests supervisor sign-off</li>
+<li><strong><code>approve</code></strong>: <code>pending_review</code> → <code>completed</code> — supervisor or system approves, recording the outcome</li>
+<li><strong><code>return-to-worker</code></strong>: <code>pending_review</code> → <code>in_progress</code> — supervisor or system returns the task for revision; it stays with the same caseworker</li>
+<li><strong><code>complete</code></strong>: <code>in_progress</code> → <code>completed</code> — the assigned worker, or the system, marks work done without supervisor review; can create a follow-up task for the same subject in the same queue</li>
+<li><strong><code>cancel</code></strong>: <code>pending</code> | <code>in_progress</code> | <code>escalated</code> → <code>cancelled</code> — supervisor or system; see <a href="decisions/workflow-0022-supervisors-and-the-system-can-cancel.html">Decision 22</a></li>
+<li><strong><code>auto-cancel</code></strong>: <code>awaiting_client</code> → <code>cancelled</code> — system only, when the client timeout fires; the reason is <code>client_unresponsive</code></li>
+<li><strong><code>reopen</code></strong>: <code>cancelled</code> → <code>pending</code> — supervisor reinstates; clears <code>cancelledAt</code>, then re-routes and re-prioritizes the task</li>
+<li><strong><code>assign</code></strong>: any state but <code>completed</code> and <code>cancelled</code>, no state change — supervisor assigns the task to a caseworker and can move it to another queue</li>
+<li><strong><code>set-priority</code></strong>: any state but <code>completed</code> and <code>cancelled</code>, no state change — supervisor manually overrides priority</li>
+</ul>
+<h3 id="timers">Timers</h3>
+<p>The state machine schedules five <a href="../blueprint-core/concepts/timers.html">timers</a>. Each fires an event the machine itself handles. See <a href="decisions/workflow-0004-calendartype-is-explicit-per-timer-transition.html">Decision 4</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Timer</th>
+<th>Scheduled</th>
+<th>Fires</th>
+<th>Then</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>creation_deadline</code></td>
+<td>On create</td>
+<td>72 business hours later</td>
+<td><code>sla-escalate</code> with reason <code>deadline_exceeded</code>; claiming the task doesn&#39;t cancel it</td>
+</tr>
+<tr>
+<td><code>sla_warning</code></td>
+<td>On create and on resume, and when <code>slaDeadline</code> changes, if the task has an <code>slaDeadline</code></td>
+<td>48 hours before <code>slaDeadline</code></td>
+<td><code>sla-escalate</code> with reason <code>sla_deadline_approaching</code></td>
+</tr>
+<tr>
+<td><code>sla_breach</code></td>
+<td>Same as <code>sla_warning</code></td>
+<td>At <code>slaDeadline</code></td>
+<td><code>sla-escalate</code> with reason <code>sla_deadline_exceeded</code></td>
+</tr>
+<tr>
+<td><code>client_timeout</code></td>
+<td>On <code>await-client</code></td>
+<td>30 calendar days later</td>
+<td><code>auto-cancel</code></td>
+</tr>
+<tr>
+<td><code>verification_timeout</code></td>
+<td>On <code>await-verification</code></td>
+<td>7 calendar days later</td>
+<td><code>auto-resume</code></td>
+</tr>
+</tbody></table>
+<p>Entering an awaiting state cancels the SLA warning and breach timers; resuming schedules them again at the deadline the pause moved. Resuming also cancels the client and verification timeouts.</p>
+<h3 id="reactive-behavior">Reactive behavior</h3>
+<p>Task creation and field-change reactions are handled via event subscriptions in the state machine&#39;s <a href="../blueprint-core/concepts/behavioral-contract-dsl.html#event-model"><code>on:</code></a> block, not special lifecycle hooks. When a task is created, <code>assignToQueue</code> and <code>setPriority</code> run and its timers are scheduled. When <code>isExpedited</code> or <code>programType</code> changes through PATCH, priority is re-evaluated; when <code>programType</code> or <code>queueId</code> changes, the task is re-routed. Changes an action makes itself do not trigger the update subscription.</p>
+<p>Workflow also reacts to other domains&#39; events:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>What workflow does</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>intake.application.submitted</code></td>
+<td>Creates an <code>application_review</code> task for the application</td>
+</tr>
+<tr>
+<td><code>intake.application.approval_needed</code></td>
+<td>Submits the review task for review and creates a <code>determination_approval</code> task</td>
+</tr>
+<tr>
+<td><code>intake.application.determination_rejected</code></td>
+<td>Returns the review task to the worker and completes the approval task</td>
+</tr>
+<tr>
+<td><code>intake.application.closed</code></td>
+<td>Approves the <code>application_review</code> task if it&#39;s <code>pending_review</code>, completes it if <code>in_progress</code>, cancels it if <code>pending</code>; completes any <code>determination_approval</code> task</td>
+</tr>
+<tr>
+<td><code>eligibility.determination.expedited</code></td>
+<td>Sets <code>isExpedited</code> on the review task</td>
+</tr>
+</tbody></table>
+<h2 id="sla-and-deadline-management">SLA and deadline management</h2>
+<p>Each task carries one <code>slaInfo</code> record per applicable SLA type. The baseline types are derived from federal regulatory deadlines. See <a href="decisions/workflow-0012-sla-type-definitions-are-independently-replaceable.html">Decision 12</a> for why they live in a separate file, <a href="decisions/workflow-0013-multiple-sla-types-can-apply-per-task.html">Decision 13</a> for multiple simultaneous deadlines, <a href="decisions/workflow-0014-pausewhen-resumewhen-per-sla-type.html">Decision 14</a> for per-type pause conditions.</p>
+<h2 id="domain-events">Domain events</h2>
+<p>Every action emits an immutable domain event. Events are the task&#39;s <a href="../blueprint-core/patterns/audit-trail.html">audit trail</a>, which quality control reviews and fair hearings can read, and the integration surface for cross-domain coordination — other domains subscribe to workflow events rather than polling task state. See <a href="decisions/workflow-0015-the-audit-trail-is-immutable.html">Decision 15</a>.</p>
+<h3 id="event-catalog">Event catalog</h3>
+<p>Each event&#39;s full name is <code>workflow.task.</code> followed by the name below. Creating or updating a task also sends <code>workflow.task.created</code> and <code>workflow.task.updated</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Emitted by</th>
+<th>Data</th>
+<th>Subscribers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>claimed</code></td>
+<td><code>claim</code></td>
+<td><code>assignedToId</code></td>
+<td>Intake: opens the application and creates its interview</td>
+</tr>
+<tr>
+<td><code>released</code></td>
+<td><code>release</code></td>
+<td><code>reason</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>assigned</code></td>
+<td><code>assign</code></td>
+<td><code>assignedToId</code>, <code>queueId</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>awaiting_client</code></td>
+<td><code>await-client</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>awaiting_verification</code></td>
+<td><code>await-verification</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>resumed</code></td>
+<td><code>resume</code>, <code>auto-resume</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>escalated</code></td>
+<td><code>escalate</code>, <code>sla-escalate</code></td>
+<td><code>reason</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>sla_breached</code></td>
+<td><code>sla-escalate</code>, when the breach timer fires (reason <code>sla_deadline_exceeded</code>)</td>
+<td><code>reason</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>de_escalated</code></td>
+<td><code>de-escalate</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>submitted_for_review</code></td>
+<td><code>submit-for-review</code></td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>approved</code></td>
+<td><code>approve</code></td>
+<td><code>outcome</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>returned_to_worker</code></td>
+<td><code>return-to-worker</code></td>
+<td><code>reason</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td><code>complete</code></td>
+<td><code>outcome</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>cancelled</code></td>
+<td><code>cancel</code>, <code>auto-cancel</code></td>
+<td><code>reason</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>reopened</code></td>
+<td><code>reopen</code></td>
+<td><code>reason</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>priority_changed</code></td>
+<td><code>set-priority</code></td>
+<td><code>priority</code>, <code>reason</code></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>Workflow&#39;s metrics read these events too; see <a href="#metrics">Metrics</a>.</p>
+<p>Intake subscribes only to <code>claimed</code>. Not built yet: case management and communication reacting to task completion and cancellation, and dashboards and compliance reporting reading escalations, breaches and priority changes. Neither case management nor communication has a state machine yet.</p>
+<h2 id="contract-artifacts">Contract artifacts</h2>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OpenAPI spec</td>
+<td><code>workflow-openapi.yaml</code> — Tasks, Queues</td>
+</tr>
+<tr>
+<td>Schemas</td>
+<td><code>workflow-schema.yaml</code> — Task and Queue fields</td>
+</tr>
+<tr>
+<td>State machine</td>
+<td><code>workflow-state-machine.yaml</code> — States, transitions, guards, steps</td>
+</tr>
+<tr>
+<td>SLA types</td>
+<td><code>workflow-sla-types.yaml</code> — Baseline SLA types for SNAP and Medicaid</td>
+</tr>
+<tr>
+<td>Metrics</td>
+<td><code>workflow-metrics.yaml</code> — Baseline operational metrics</td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>workflow-config.yaml</code> — Queue catalog</td>
+</tr>
+<tr>
+<td>Config schema</td>
+<td><code>workflow-config-schema.yaml</code> — What <code>workflow-config.yaml</code> may hold</td>
+</tr>
+</tbody></table>
+<h2 id="key-design-decisions">Key design decisions</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Summary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="decisions/workflow-0001-task-state-is-explicit-not-derived.html">Task state is explicit, not derived</a></td>
+<td>State is a first-class stored field, changed only via named transitions</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.html"><code>awaiting_client</code> and <code>awaiting_verification</code> as separate states</a></td>
+<td>Federal regulations treat client-caused and agency-caused delays differently</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="decisions/workflow-0003-pendingreview-as-a-dedicated-supervisor-sign-off-state.html"><code>pending_review</code> as dedicated supervisor sign-off state</a></td>
+<td>Many states require supervisor sign-off before a determination is final</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="decisions/workflow-0004-calendartype-is-explicit-per-timer-transition.html"><code>calendarType</code> is explicit per timer transition</a></td>
+<td>Regulatory deadlines are calendar days; staffing SLAs are business hours — conflating them produces incorrect enforcement</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="decisions/workflow-0005-cancel-is-supervisor-only-no-notify-effect.html"><code>cancel</code> is supervisor-only; no <code>notify</code> effect</a></td>
+<td>Cancellation has federal reporting implications; notification is a consumer concern. Superseded by Decision 22.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="decisions/workflow-0006-automated-verification-uses-a-dedicated-system-triggered-transition.html">Automated verification uses a dedicated system-triggered transition</a></td>
+<td>Keeps automated callbacks distinguishable from human actions in the audit trail. Superseded by Decision 21.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.html">Guards on <code>taskType</code> enable multiple lifecycles per state machine</a></td>
+<td>One API surface and shared infrastructure serving multiple task types</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="decisions/workflow-0008-routing-and-priority-procedures-are-independently-replaceable.html">Routing and priority procedures are independently replaceable</a></td>
+<td>Routing logic varies significantly across states</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="decisions/workflow-0009-numeric-integer-priority.html">Numeric integer priority</a></td>
+<td>Integer enables correct sort order; matches JSM, ServiceNow, IBM Cúram</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="decisions/workflow-0010-slaclock-required-on-every-state.html"><code>slaClock</code> required on every state</a></td>
+<td>No default prevents silent regressions when new states are added. Superseded by Decision 20.</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="decisions/workflow-0011-awaiting-states-pause-the-sla-clock.html"><code>awaiting_*</code> states pause the SLA clock</a></td>
+<td>Federal SNAP regulations treat client-caused delays as excluded time. Superseded by Decision 20.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="decisions/workflow-0012-sla-type-definitions-are-independently-replaceable.html">SLA type definitions are independently replaceable</a></td>
+<td>Deadline values vary by program mix</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="decisions/workflow-0013-multiple-sla-types-can-apply-per-task.html">Multiple SLA types can apply per task</a></td>
+<td>A task can track several regulatory deadlines at once</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="decisions/workflow-0014-pausewhen-resumewhen-per-sla-type.html"><code>pauseWhen</code>/<code>resumeWhen</code> per SLA type</a></td>
+<td>Different SLA types can pause on different conditions</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="decisions/workflow-0015-the-audit-trail-is-immutable.html">The audit trail is immutable</a></td>
+<td>Federal QC reviews and fair hearings require an unaltered history</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="decisions/workflow-0016-metrics-as-yaml-contract-artifacts.html">Metrics as YAML contract artifacts</a></td>
+<td>Metric definitions are explicit, versionable, and portable</td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="decisions/workflow-0017-duration-metrics-via-event-pairs.html">Duration metrics via event pairs</a></td>
+<td>New duration measurements can be defined without schema changes</td>
+</tr>
+<tr>
+<td>18</td>
+<td><a href="decisions/workflow-0018-pre-aggregation-is-an-adapter-layer-concern.html">Pre-aggregation is an adapter-layer concern</a></td>
+<td>On-demand computation is simpler for the baseline; states add pre-aggregation in adapters</td>
+</tr>
+<tr>
+<td>19</td>
+<td><a href="decisions/workflow-0019-queue-definitions-in-workflow-configyaml.html">Queue definitions in <code>workflow-config.yaml</code></a></td>
+<td>Queues are deployment-time configuration, not runtime data</td>
+</tr>
+<tr>
+<td>20</td>
+<td><a href="decisions/workflow-0020-deadlines-pause-and-complete-through-sla-types.html">Deadlines pause and complete through SLA types</a></td>
+<td>Each SLA type says when its deadline pauses and completes; states carry no clock setting</td>
+</tr>
+<tr>
+<td>21</td>
+<td><a href="decisions/workflow-0021-automated-resume-sends-the-same-resumed-event.html">Automated resume sends the same resumed event</a></td>
+<td><code>auto-resume</code> is the system&#39;s own action and sends <code>workflow.task.resumed</code>, like <code>resume</code>; the event&#39;s <code>authtype</code> and <code>causationid</code> tell them apart</td>
+</tr>
+<tr>
+<td>22</td>
+<td><a href="decisions/workflow-0022-supervisors-and-the-system-can-cancel.html">Supervisors and the system can cancel</a></td>
+<td><code>cancel</code> admits a supervisor or the system, never a caseworker; no <code>notify</code> effect</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="customization">Customization</h2>
+<h3 id="baseline-constraints">Baseline constraints</h3>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Reason</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>status</code> field on Task</td>
+<td>Required for state machine evaluation; removing it breaks transition enforcement</td>
+<td><a href="decisions/workflow-0001-task-state-is-explicit-not-derived.html">Decision 1</a></td>
+</tr>
+<tr>
+<td><code>slaInfo</code> array on Task</td>
+<td>Required for regulatory deadline tracking; removing it breaks SLA enforcement</td>
+<td><a href="decisions/workflow-0013-multiple-sla-types-can-apply-per-task.html">Decision 13</a></td>
+</tr>
+<tr>
+<td>Named transition endpoints</td>
+<td>Required for audit trail integrity and guard enforcement</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>awaiting_client</code> / <code>awaiting_verification</code> distinction</td>
+<td>Tells caseworkers and reports why a task is waiting. Every baseline SLA type pauses on both states, so the deadline treats them the same</td>
+<td><a href="decisions/workflow-0002-awaitingclient-and-awaitingverification-as-separate-first-class-states.html">Decision 2</a></td>
+</tr>
+</tbody></table>
+<h3 id="state-machine">State machine</h3>
+<p>An adopting state can add transitions, extend guards, add steps to existing transitions, and add task-type-specific states via <a href="../blueprint-core/guides/overlay-guide.html#state-machine-targets">overlay</a>. Task-type-specific transitions should be guarded on <code>object.taskType</code> to scope them appropriately. See <a href="decisions/workflow-0007-guards-on-tasktype-enable-multiple-lifecycles-per-state.html">Decision 7</a>.</p>
+<h3 id="routing-and-priority-rules">Routing and priority rules</h3>
+<p>The <code>assignToQueue</code> and <code>setPriority</code> <a href="../blueprint-core/concepts/behavioral-contract-dsl.html#function-model">procedures</a> — named step lists the state machine runs with <code>call:</code> — are the primary overlay targets for routing behavior. An adopting state replaces individual procedures without modifying lifecycle logic. Each baseline procedure is a single condition: <code>assignToQueue</code> sends SNAP-only work to <code>snap-intake</code> and everything else to <code>general-intake</code>; <code>setPriority</code> sets 1 for an expedited task and 3 otherwise.</p>
+<h3 id="sla-types-1">SLA types</h3>
+<p>An adopting state can change or replace <code>workflow-sla-types.yaml</code>, with an overlay or an SLA types file of its own in the workflow domain; a domain&#39;s SLA types are every one its files define, and validation fails when two files define the same id. Baseline types are illustrative — SNAP and Medicaid deadline values may differ by state based on regulatory interpretation and program waivers. See <a href="decisions/workflow-0012-sla-type-definitions-are-independently-replaceable.html">Decision 12</a>.</p>
+<h3 id="metrics-1">Metrics</h3>
+<p>An adopting state can change or replace <code>workflow-metrics.yaml</code>, with an overlay or a metrics file of its own in the workflow domain; validation fails when two files define the same metric id. <code>targets</code> values can be overridden to reflect state-specific performance goals without changing metric definitions.</p>
+<h2 id="out-of-scope">Out of scope</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Domain</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Eligibility rules and approval/denial decisions</td>
+<td>Eligibility</td>
+<td>Workflow tracks task progress; eligibility determines outcomes</td>
+</tr>
+<tr>
+<td>Notice and letter generation</td>
+<td>Communication</td>
+<td>Planned: communication subscribing to workflow events</td>
+</tr>
+<tr>
+<td>Case data management</td>
+<td>Case Management</td>
+<td>Case Management owns case records; workflow tasks link to them via <code>subjectId</code></td>
+</tr>
+<tr>
+<td>Task notes and comments</td>
+<td>Case Management</td>
+<td>Notes belong on the case, not the task</td>
+</tr>
+<tr>
+<td>Read access logging for PII/PHI</td>
+<td>Platform (cross-cutting)</td>
+<td>HIPAA access logging is a platform infrastructure concern</td>
+</tr>
+</tbody></table>
+<h2 id="capability-coverage">Capability coverage</h2>
+<h3 id="workflow-engine">Workflow engine</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Industry standard</th>
+<th>Blueprint status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>State machine versioning</td>
+<td>All major platforms handle in-flight task migration when definitions change (Pega case type versioning, ServiceNow flow versions)</td>
+<td><strong>Adapter layer</strong> — migration strategy depends on the adapter&#39;s persistence model</td>
+</tr>
+<tr>
+<td>Multi-tier approval chains</td>
+<td>Most platforms support L1 → L2 → director chains (Pega, ServiceNow, Appian)</td>
+<td><strong>Partial</strong> — one approval tier only; states add intermediate states via overlay</td>
+</tr>
+<tr>
+<td>Parallel task processing</td>
+<td>Fork/join for concurrent tasks on one case (ServiceNow, Pega, Appian, IBM Cúram)</td>
+<td><strong>Not in scope</strong> — parallel sub-tasks within a case are a Case Management concern</td>
+</tr>
+<tr>
+<td>Task dependencies</td>
+<td>Blocking one task on completion of another (ServiceNow, JSM, Pega)</td>
+<td><strong>Planned</strong></td>
+</tr>
+</tbody></table>
+<h3 id="routing-and-assignment">Routing and assignment</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Industry standard</th>
+<th>Blueprint status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Skill-based routing</td>
+<td>Route to agents matching required skills (JSM, ServiceNow, Pega, Appian)</td>
+<td><strong>Planned</strong></td>
+</tr>
+<tr>
+<td>Workload-based routing</td>
+<td>Route to least-loaded agent (ServiceNow, Appian, Pega Get Next Work)</td>
+<td><strong>Planned</strong></td>
+</tr>
+<tr>
+<td>Pull routing / Get Next Work</td>
+<td>Worker requests their next best assignment (Pega)</td>
+<td><strong>Planned</strong></td>
+</tr>
+<tr>
+<td>Delegation / out-of-office routing</td>
+<td>Tasks redirect when caseworker is unavailable (JSM, ServiceNow, Pega, Appian)</td>
+<td><strong>Planned</strong></td>
+</tr>
+<tr>
+<td>Bulk reassignment</td>
+<td>Supervisor reassigns multiple tasks at once (JSM, ServiceNow, IBM Cúram)</td>
+<td><strong>Planned</strong></td>
+</tr>
+<tr>
+<td>Weighted priority scoring</td>
+<td>Multi-factor numeric scoring (Pega Urgency 1–100, ServiceNow urgency × impact)</td>
+<td><strong>Planned</strong></td>
+</tr>
+</tbody></table>
+<h3 id="sla-and-deadline-management-1">SLA and deadline management</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Industry standard</th>
+<th>Blueprint status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SLA goal tier</td>
+<td>Soft target separate from hard deadline — Goal / Deadline / Passed Deadline (Pega)</td>
+<td><strong>Planned</strong></td>
+</tr>
+<tr>
+<td>Holiday calendar management</td>
+<td>Agency-specific calendars excluding non-working days (JSM, ServiceNow, Pega)</td>
+<td><strong>Planned</strong> — required for correct regulatory deadline calculation</td>
+</tr>
+<tr>
+<td>SLA retroactive recalculation</td>
+<td>Recalculate deadlines when attributes change after creation (ServiceNow, Pega, IBM Cúram)</td>
+<td><strong>Planned</strong></td>
+</tr>
+<tr>
+<td>Deadline extensions</td>
+<td>Formal extension process with documented justification (ServiceNow, IBM Cúram, Pega)</td>
+<td><strong>Planned</strong></td>
+</tr>
+</tbody></table>
+<h3 id="access-control">Access control</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Industry standard</th>
+<th>Blueprint status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Field-level access control</td>
+<td>Caseworkers see different fields than supervisors (all major platforms)</td>
+<td><strong>Not in scope</strong> — a cross-cutting RBAC platform concern</td>
+</tr>
+<tr>
+<td>Confidential case handling</td>
+<td>Restricted-access cases and need-to-know enforcement (IBM Cúram, ServiceNow, Salesforce)</td>
+<td><strong>Not in scope</strong> — a property of the case, owned by Case Management</td>
+</tr>
+</tbody></table>
+<h3 id="integration-and-events">Integration and events</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Industry standard</th>
+<th>Blueprint status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Real-time event streaming / webhooks</td>
+<td>Push notifications to external subscribers (JSM webhooks, ServiceNow Event Management)</td>
+<td><strong>Not in scope</strong> — a cross-cutting platform concern</td>
+</tr>
+<tr>
+<td>Notification on state change</td>
+<td>Configurable push notifications on escalation, block, completion</td>
+<td><strong>Not in scope</strong> — planned for the Communication domain, subscribing to workflow events</td>
+</tr>
+</tbody></table>
+<h3 id="reporting-and-analytics">Reporting and analytics</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Industry standard</th>
+<th>Blueprint status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Operational reporting</td>
+<td>Built-in reports on caseload, productivity, backlog (JSM, ServiceNow, Pega, Appian, IBM Cúram)</td>
+<td><strong>Not in scope</strong> — outside the contracts; workflow metrics provide the raw data</td>
+</tr>
+<tr>
+<td>Fair hearing / appeals tracking</td>
+<td>Dedicated workflow with hearing date scheduling and statutory deadlines (IBM Cúram, Pega, ServiceNow)</td>
+<td><strong>Planned</strong> — depends on task type as lifecycle discriminator</td>
+</tr>
+</tbody></table>
+<h2 id="references">References</h2>
+<ul>
+<li>Regulatory: <a href="https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273">7 CFR Part 273</a> (SNAP), <a href="https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435">42 CFR Part 435</a> (Medicaid)</li>
+<li>Standards: <a href="https://www.omg.org/spec/BPMN/2.0/">BPMN 2.0</a>, <a href="https://www.oasis-open.org/committees/tc_home.php?wg_abbrev=bpel4people">WS-HumanTask</a>, <a href="https://spec.openapis.org/oas/v3.1.0">OpenAPI 3.x</a></li>
+<li>Related docs: <a href="concepts/domain-design.html">Domain Design Overview</a>, <a href="../blueprint-core/concepts/contract-driven-architecture.html">Contract-Driven Architecture</a>, <a href="../blueprint-core/concepts/behavioral-contract-dsl.html">Behavioral Contract DSL</a> (expression language, rule context, event subscriptions), <a href="case-management-architecture.html">Case Management</a>, <a href="scheduling-architecture.html">Scheduling</a></li>
+</ul>
+<h2>Administer</h2><div style="background:#FFFFFF;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 1.5rem;"><table style="margin:0;border:0;width:100%;">
+      <thead><tr><th>Doc</th><th>What it's about</th></tr></thead>
+      <tbody><tr class="content-item"><td style="white-space:nowrap;"><a href="administer/package-details.html">Package details</a></td><td>What a project sets to use this package, what the package adds, and its files.</td></tr></tbody></table></div></div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar .page-nav a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .page-nav .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .page-nav .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar .page-nav details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .page-nav .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        // Any link to a place on this page, however its href is written.
+        const link = event.target.closest?.('a[href]');
+        if (content && link?.hash && link.origin === location.origin && link.pathname === location.pathname) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<!-- the site's environments -->
+<script src="../../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+<!-- the mock: control panel -->
+<script>
+(() => {
+  let reloaded = false;
+  try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
+  const scope = new URL('../../mock/', location.href).href;
+  try {
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
+      // A switch, not a reload: the records go on (try-it/records.js reads this).
+      document.documentElement.dataset.environmentSwitched = '';
+      return;
+    }
+  } catch { /* not switching */ }
+  if (!reloaded) return;
+  // Each environment's keys have its name after the scope (scope#name).
+  const ours = (key, kind) => key === `${kind}:${scope}` || key.startsWith(`${kind}:${scope}#`);
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (['blueprint-mock-records', 'blueprint-mock-stubs', 'blueprint-mock-server', 'blueprint-mock-sign-in', 'blueprint-mock-activity'].some((kind) => ours(key, kind))
+        || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
+    }
+  } catch { /* nothing saved */ }
+})();
+</script>
+</body>
+</html>

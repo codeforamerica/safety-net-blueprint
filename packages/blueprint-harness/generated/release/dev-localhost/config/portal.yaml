@@ -3,3 +3,7 @@ $schema: https://contracts.codeforamerica.org/explorer/schemas/portal-settings.y
 # localhost:1080, such as the mock server (npm run mock:start). Nothing is
 # mocked in the page; each call goes to its address there.
 mock: false
+notice:
+  type: info
+  label: This machine
+  text: Calls go to a server on this machine at localhost:1080, such as the mock server (npm run mock:start).

@@ -14,8 +14,9 @@ import { everyStep } from '../steps.js';
 import { resolveRef, getPropertyAtPath } from '../json-schema/index.js';
 import { snakeCase } from '../event-names.js';
 import { domainsWithRuleset } from '../indexes.js';
+import { valueList } from '../schema-values.js';
 
-// Generic base roles. Domain packages (e.g. safety-net) pass their own validRoles
+// Generic base roles. A set whose packages add roles passes its own validRoles
 // to validateWithinFile to extend or replace this set.
 export const VALID_ACTOR_ROLES = new Set(['readonly', 'readwrite', 'admin', 'system']);
 
@@ -309,7 +310,7 @@ function* walkAllStrings(node) {
 /**
  * Whether an event is about a machine's own resource: its type ends
  * `{domain}.{resource}.{event}` with the machine's domain and object, which is
- * how every event is named. A state's type prefix, if any, comes before.
+ * how every event is named. A set's type prefix, if any, comes before.
  *
  * @param {string} type - The event type a subscription names
  * @param {string} domain - The machine's domain
@@ -749,7 +750,7 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
         const fieldSchema = getPropertyAtPath(entry.schemaEntry.spec, entry.schemaEntry.schema, field);
         if (!fieldSchema) continue; // Field not found — already caught above
 
-        const enumValues = fieldSchema.enum || fieldSchema.items?.enum;
+        const enumValues = valueList(fieldSchema) ?? valueList(fieldSchema.items);
         if (enumValues && !enumValues.includes(value)) {
           errors.push({
             rule: 'invalid-enum-value',
@@ -858,8 +859,8 @@ export function validateCrossArtifact(filePath, doc, schemaIndex, endpointIndex,
           .map((shape) => getPropertyAtPath(pushSchemaEntry.spec, shape, pushField))
           .filter(Boolean);
         // A shape that takes the field without an enum takes any value.
-        if (fieldSchemas.length === 0 || fieldSchemas.some((field) => !field.enum)) continue;
-        const enumValues = [...new Set(fieldSchemas.flatMap((field) => field.enum))];
+        if (fieldSchemas.length === 0 || fieldSchemas.some((field) => !valueList(field))) continue;
+        const enumValues = [...new Set(fieldSchemas.flatMap((field) => valueList(field)))];
 
         // A variable's value isn't known until the step runs.
         if (pushVal.startsWith('$')) continue;

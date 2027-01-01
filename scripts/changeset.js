@@ -34,8 +34,8 @@ console.log(`
 │    the set to one JSON file it can boot from. (#456)            │
 │                                                                 │
 │  Breaking changes (minor bump):                                 │
-│    **Breaking:** blueprint-scaffold-api no longer accepts       │
-│    --template — use --domain instead. (#456)                    │
+│    **Breaking:** where you called generate(docs, 'examples'),   │
+│    call extract(docs, 'examples'). (#456)                       │
 │                                                                 │
 │  Bump type guide:                                               │
 │    patch  — bug fix, no behavior change for consumers           │

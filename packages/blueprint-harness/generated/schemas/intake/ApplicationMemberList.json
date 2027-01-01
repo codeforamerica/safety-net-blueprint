@@ -53,9 +53,11 @@
                 "description": "Relationship of this member to the primary applicant."
               },
               "incomeSource": {
+                "title": "IncomeSource",
                 "description": "Income reported by a household member. Type discriminator determines the variant.",
                 "oneOf": [
                   {
+                    "title": "EmploymentIncome",
                     "type": "object",
                     "description": "Income from wages or salary employment.",
                     "required": [
@@ -80,6 +82,7 @@
                     }
                   },
                   {
+                    "title": "SelfEmploymentIncome",
                     "type": "object",
                     "description": "Income from self-employment or a sole proprietorship.",
                     "required": [
@@ -104,6 +107,7 @@
                     }
                   },
                   {
+                    "title": "BenefitIncome",
                     "type": "object",
                     "description": "Income from a government benefit program.",
                     "required": [
@@ -193,6 +197,7 @@
                         ]
                       },
                       "address": {
+                        "title": "Address",
                         "type": "object",
                         "description": "Mailing or residential address.",
                         "required": [

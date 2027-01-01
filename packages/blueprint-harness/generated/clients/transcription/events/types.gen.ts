@@ -6,32 +6,10 @@ export type ClientOptions = {
 
 export type TranscriptionTranscriptCreatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -41,7 +19,7 @@ export type TranscriptionTranscriptCreatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -67,66 +45,68 @@ export type TranscriptionTranscriptCreatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
 } & {
     type: 'transcription.transcript.created';
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     data: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
+         *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The transcript's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * The profile it was started under, which says the transcription service. It does not change.
+         * The profile the transcript was started under, which sets the transcription service. Can't change.
          */
         readonly profileId?: string;
         /**
          * `recording` while the conversation is on the record, `paused`
-         * while it is off it, and `closed` once it has ended.
+         * while it's off the record, and `closed` once it has ended.
+         * Changes only through the pause, resume and close actions.
          *
          */
         status: 'recording' | 'paused' | 'closed';
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
@@ -135,11 +115,11 @@ export type TranscriptionTranscriptCreatedEvent = {
          */
         readonly closedAt?: string;
         /**
-         * When the last line or gap ended, by the client's clock. A transcript closed for being idle closes at this time.
+         * When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.
          */
         readonly lastActivityAt?: string;
         /**
-         * When the transcript was started.
+         * When the transcript was created.
          */
         readonly createdAt: string;
         /**
@@ -147,11 +127,11 @@ export type TranscriptionTranscriptCreatedEvent = {
          */
         readonly updatedAt: string;
         /**
-         * A profile, including server-managed fields.
+         * A profile, with its server-set fields.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -159,36 +139,37 @@ export type TranscriptionTranscriptCreatedEvent = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
         } & {
             /**
-             * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+             * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
              */
             readonly id: string;
             /**
+             * ConfigSource
+             *
              * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
              *
              */
@@ -207,32 +188,10 @@ export type TranscriptionTranscriptCreatedEvent = {
 
 export type TranscriptionTranscriptUpdatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -242,7 +201,7 @@ export type TranscriptionTranscriptUpdatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -268,22 +227,22 @@ export type TranscriptionTranscriptUpdatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -291,6 +250,8 @@ export type TranscriptionTranscriptUpdatedEvent = {
 } & {
     type: 'transcription.transcript.updated';
     /**
+     * ResourceUpdatedEvent
+     *
      * Payload for a CRUD-emitted updated event. Contains a field-level diff
      * recording which fields changed and their before/after values.
      *
@@ -323,32 +284,10 @@ export type TranscriptionTranscriptUpdatedEvent = {
 
 export type TranscriptionTranscriptDeletedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -358,7 +297,7 @@ export type TranscriptionTranscriptDeletedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -384,22 +323,22 @@ export type TranscriptionTranscriptDeletedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -407,6 +346,8 @@ export type TranscriptionTranscriptDeletedEvent = {
 } & {
     type: 'transcription.transcript.deleted';
     /**
+     * ResourceDeletedEvent
+     *
      * Payload for a CRUD-emitted deleted event. Carries no data — the entity
      * no longer exists and consumers should treat the subject ID as permanently
      * removed.
@@ -419,32 +360,10 @@ export type TranscriptionTranscriptDeletedEvent = {
 
 export type TranscriptionTranscriptEntryCreatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -454,7 +373,7 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -480,28 +399,28 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
 } & {
     type: 'transcription.transcript_entry.created';
     /**
-     * An entry in a transcript's timeline, including server-managed fields.
+     * An entry in a transcript's timeline, with its server-set fields.
      */
     data: {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The entry's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
@@ -509,18 +428,15 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
          */
         readonly transcriptId: string;
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind: 'line' | 'gap' | 'pause';
         /**
-         * When it began, by the client's clock. Entries are in this order.
+         * When it began, by the client's clock. Entries are listed in this order.
          */
         startedAt: string;
         /**
-         * When it ended, by the client's clock. Null only for a pause still going on.
+         * When it ended, by the client's clock. Null only for a pause that hasn't ended.
          */
         endedAt: string | null;
         /**
@@ -528,13 +444,11 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
          */
         text?: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, by role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
-         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
          */
         speakerLabel?: string;
         /**
@@ -542,6 +456,8 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
          */
         confidence?: number;
         /**
+         * Language
+         *
          * Preferred language (BCP 47 language tag).
          */
         language?: string;
@@ -550,7 +466,7 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
          */
         cause?: 'connection' | 'provider' | 'client' | 'unknown';
         /**
-         * When the entry was recorded, by the server's clock.
+         * When the server stored the entry, by the server's clock.
          */
         readonly createdAt: string;
         /**
@@ -558,7 +474,7 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
          */
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -571,32 +487,10 @@ export type TranscriptionTranscriptEntryCreatedEvent = {
 
 export type TranscriptionTranscriptEntryUpdatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -606,7 +500,7 @@ export type TranscriptionTranscriptEntryUpdatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -632,22 +526,22 @@ export type TranscriptionTranscriptEntryUpdatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -655,6 +549,8 @@ export type TranscriptionTranscriptEntryUpdatedEvent = {
 } & {
     type: 'transcription.transcript_entry.updated';
     /**
+     * ResourceUpdatedEvent
+     *
      * Payload for a CRUD-emitted updated event. Contains a field-level diff
      * recording which fields changed and their before/after values.
      *
@@ -687,32 +583,10 @@ export type TranscriptionTranscriptEntryUpdatedEvent = {
 
 export type TranscriptionTranscriptionProfileCreatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -722,7 +596,7 @@ export type TranscriptionTranscriptionProfileCreatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -748,28 +622,28 @@ export type TranscriptionTranscriptionProfileCreatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
 } & {
     type: 'transcription.transcription_profile.created';
     /**
-     * A profile, including server-managed fields.
+     * A profile, with its server-set fields.
      */
     data: {
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name: string;
         /**
@@ -777,36 +651,37 @@ export type TranscriptionTranscriptionProfileCreatedEvent = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
     } & {
         /**
-         * Unique identifier — given in the config for a seeded profile, and for one added here, given in the request or generated by the server.
+         * The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.
          */
         readonly id: string;
         /**
+         * ConfigSource
+         *
          * Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.
          *
          */
@@ -824,32 +699,10 @@ export type TranscriptionTranscriptionProfileCreatedEvent = {
 
 export type TranscriptionTranscriptionProfileUpdatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -859,7 +712,7 @@ export type TranscriptionTranscriptionProfileUpdatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -885,22 +738,22 @@ export type TranscriptionTranscriptionProfileUpdatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -908,6 +761,8 @@ export type TranscriptionTranscriptionProfileUpdatedEvent = {
 } & {
     type: 'transcription.transcription_profile.updated';
     /**
+     * ResourceUpdatedEvent
+     *
      * Payload for a CRUD-emitted updated event. Contains a field-level diff
      * recording which fields changed and their before/after values.
      *
@@ -940,32 +795,10 @@ export type TranscriptionTranscriptionProfileUpdatedEvent = {
 
 export type TranscriptionTranscriptPausedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -975,7 +808,7 @@ export type TranscriptionTranscriptPausedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1001,22 +834,22 @@ export type TranscriptionTranscriptPausedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1027,32 +860,10 @@ export type TranscriptionTranscriptPausedEvent = {
 
 export type TranscriptionTranscriptResumedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1062,7 +873,7 @@ export type TranscriptionTranscriptResumedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1088,22 +899,22 @@ export type TranscriptionTranscriptResumedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1114,32 +925,10 @@ export type TranscriptionTranscriptResumedEvent = {
 
 export type TranscriptionTranscriptClosedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1149,7 +938,7 @@ export type TranscriptionTranscriptClosedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1175,22 +964,22 @@ export type TranscriptionTranscriptClosedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1201,32 +990,10 @@ export type TranscriptionTranscriptClosedEvent = {
 
 export type TranscriptionTranscriptIdleCheckEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1236,7 +1003,7 @@ export type TranscriptionTranscriptIdleCheckEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1262,22 +1029,22 @@ export type TranscriptionTranscriptIdleCheckEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1285,13 +1052,15 @@ export type TranscriptionTranscriptIdleCheckEvent = {
 } & {
     type: 'transcription.transcript.idle_check';
     /**
+     * TimerCallbackEvent
+     *
      * Payload delivered by the timer service when a timer expires. Contains
      * callback.data from the original platform.timer.requested event, passed
      * through unchanged, with timerId added by the timer service.
      *
      * The timer service adds nothing to the payload but timerId. The event name
      * is the domain-specific name from callback.event in the original request
-     * (e.g., workflow.task.creation_deadline), not a generic scheduler.timer.fired
+     * (e.g., tickets.ticket.response_deadline), not a generic scheduler.timer.fired
      * event.
      *
      * The callback's envelope carries the timer request's subject, the record the
@@ -1309,32 +1078,10 @@ export type TranscriptionTranscriptIdleCheckEvent = {
 
 export type TranscriptionSessionCreatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1344,7 +1091,7 @@ export type TranscriptionSessionCreatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1370,36 +1117,36 @@ export type TranscriptionSessionCreatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
 } & {
     type: 'transcription.session.created';
     /**
-     * A transcription session, including server-managed fields.
+     * A transcription session, with its server-set fields.
      */
     data: {
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -1408,7 +1155,7 @@ export type TranscriptionSessionCreatedEvent = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -1420,20 +1167,21 @@ export type TranscriptionSessionCreatedEvent = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
+         *
          */
         subjectId?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1447,24 +1195,24 @@ export type TranscriptionSessionCreatedEvent = {
         };
     } & {
         /**
-         * Unique identifier, given when the record was created or else generated by the server.
+         * The session's id, given in the create request or generated by the server.
          */
         readonly id: string;
         /**
-         * Where the connection is; see the session's state machine.
+         * Where the connection stands. Changes only through the session's actions and the adapter's events.
          */
         status: 'created' | 'connecting' | 'connected' | 'disconnected' | 'paused' | 'stopping' | 'closed' | 'failed';
         /**
-         * The id of the caller who last started or resumed the session,
-         * set by start and resume. Its adapter runs for that caller, so
-         * the session and the transcript accept the adapter's events
-         * only when that caller published them (their `authid`).
-         * Absent when the session was started with no caller identified.
+         * The id of the caller who last started or resumed the session.
+         * The adapter runs as this caller, so the session and transcript
+         * accept the adapter's events only when this caller published
+         * them (the event's `authid`). Omitted when the session was
+         * started without an identified caller.
          *
          */
         readonly startedById?: string;
         /**
-         * When the session was started.
+         * When the session was created.
          */
         readonly createdAt: string;
         /**
@@ -1476,32 +1224,10 @@ export type TranscriptionSessionCreatedEvent = {
 
 export type TranscriptionSessionConnectingEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1511,7 +1237,7 @@ export type TranscriptionSessionConnectingEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1537,22 +1263,22 @@ export type TranscriptionSessionConnectingEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1563,32 +1289,10 @@ export type TranscriptionSessionConnectingEvent = {
 
 export type TranscriptionSessionConnectedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1598,7 +1302,7 @@ export type TranscriptionSessionConnectedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1624,22 +1328,22 @@ export type TranscriptionSessionConnectedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1648,11 +1352,11 @@ export type TranscriptionSessionConnectedEvent = {
     type: 'transcription.session.connected';
     data: {
         /**
-         * The session's transcript. The transcript refuses an event that names another.
+         * The session's transcript. The transcript rejects an event that names a different one.
          */
         transcriptId: string;
         /**
-         * The stretch nothing was captured in, by the client's clock.
+         * The time when nothing was captured, by the client's clock.
          */
         gap?: {
             startedAt: string;
@@ -1663,32 +1367,10 @@ export type TranscriptionSessionConnectedEvent = {
 
 export type TranscriptionSessionDisconnectedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1698,7 +1380,7 @@ export type TranscriptionSessionDisconnectedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1724,22 +1406,22 @@ export type TranscriptionSessionDisconnectedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1760,32 +1442,10 @@ export type TranscriptionSessionDisconnectedEvent = {
 
 export type TranscriptionSessionFailedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1795,7 +1455,7 @@ export type TranscriptionSessionFailedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1821,22 +1481,22 @@ export type TranscriptionSessionFailedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1849,7 +1509,7 @@ export type TranscriptionSessionFailedEvent = {
          */
         transcriptId: string;
         /**
-         * Why, for people.
+         * Why it failed, in words for people.
          */
         reason?: string;
     };
@@ -1857,32 +1517,10 @@ export type TranscriptionSessionFailedEvent = {
 
 export type TranscriptionSessionLineUpdatedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1892,7 +1530,7 @@ export type TranscriptionSessionLineUpdatedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -1918,22 +1556,22 @@ export type TranscriptionSessionLineUpdatedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -1946,7 +1584,7 @@ export type TranscriptionSessionLineUpdatedEvent = {
          */
         transcriptId: string;
         /**
-         * The line's key, the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so the adapter makes it unique across reconnects, for example by putting the connection's number in front.
+         * The line's key: the same on every update and on the finished line, and unique within the session. A service's own result id is unique only within one connection, so make it unique across reconnects, for example by putting the connection's number in front.
          */
         key: string;
         text: string;
@@ -1963,32 +1601,10 @@ export type TranscriptionSessionLineUpdatedEvent = {
 
 export type TranscriptionSessionLineFinishedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -1998,7 +1614,7 @@ export type TranscriptionSessionLineFinishedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -2024,22 +1640,22 @@ export type TranscriptionSessionLineFinishedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2048,11 +1664,11 @@ export type TranscriptionSessionLineFinishedEvent = {
     type: 'transcription.session.line_finished';
     data: {
         /**
-         * The session's transcript. The transcript refuses an event that names another.
+         * The session's transcript. The transcript rejects an event that names a different one.
          */
         transcriptId: string;
         /**
-         * The line's key, as on its updates. The transcript keeps a line once for the session and its key, so one published again after a network error isn't added twice.
+         * The line's key, as on its updates. The transcript stores a line once per session and key, so a line published again after a network error isn't added twice.
          */
         key: string;
         /**
@@ -2074,7 +1690,7 @@ export type TranscriptionSessionLineFinishedEvent = {
         speakerLabel?: string;
         confidence?: number;
         /**
-         * The line's language, as a BCP 47 tag the Language enum lists.
+         * The line's language, as a BCP 47 tag from the Language enum.
          */
         language?: string;
     };
@@ -2082,32 +1698,10 @@ export type TranscriptionSessionLineFinishedEvent = {
 
 export type TranscriptionSessionEndedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -2117,7 +1711,7 @@ export type TranscriptionSessionEndedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -2143,22 +1737,22 @@ export type TranscriptionSessionEndedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2171,7 +1765,7 @@ export type TranscriptionSessionEndedEvent = {
          */
         transcriptId: string;
         /**
-         * When the last text came in, by the client's clock; the transcript closes at it.
+         * When the last text came in, by the client's clock. The transcript closes at this time.
          */
         at: string;
     };
@@ -2179,32 +1773,10 @@ export type TranscriptionSessionEndedEvent = {
 
 export type TranscriptionSessionPausedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -2214,7 +1786,7 @@ export type TranscriptionSessionPausedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -2240,22 +1812,22 @@ export type TranscriptionSessionPausedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2266,32 +1838,10 @@ export type TranscriptionSessionPausedEvent = {
 
 export type TranscriptionSessionStoppingEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -2301,7 +1851,7 @@ export type TranscriptionSessionStoppingEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -2327,22 +1877,22 @@ export type TranscriptionSessionStoppingEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2353,32 +1903,10 @@ export type TranscriptionSessionStoppingEvent = {
 
 export type TranscriptionSessionClosedEvent = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -2388,7 +1916,7 @@ export type TranscriptionSessionClosedEvent = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -2414,22 +1942,22 @@ export type TranscriptionSessionClosedEvent = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
     /**
-     * Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+     * The event's own content, which depends on its type.
      */
     data?: {
         [key: string]: unknown;
@@ -2440,32 +1968,10 @@ export type TranscriptionSessionClosedEvent = {
 
 export type TranscriptionTranscriptCreatedEventWritable = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -2475,7 +1981,7 @@ export type TranscriptionTranscriptCreatedEventWritable = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -2501,61 +2007,62 @@ export type TranscriptionTranscriptCreatedEventWritable = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
 } & {
     type: 'transcription.transcript.created';
     /**
-     * A transcript, including server-managed fields.
+     * A transcript, with its server-set fields.
      */
     data: {
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
+         *
          */
         subjectId?: string;
         /**
-         * The transcription service's identifier for the model that produced
-         * its lines — e.g. `scribe_v2`. Services change the model behind the
-         * same name, so this is what tells two transcripts made a month apart
-         * apart. Where a service does not report a version, the model the
-         * client requested — e.g. `standard`. Required unless the profile's
-         * service is `none`.
+         * The transcription service's identifier for the model that
+         * produced the lines, e.g. `scribe_v2`. Use the version the service
+         * reports, since services change the model behind a name over time.
+         * If the service doesn't report one, use the model the client
+         * requested, e.g. `standard`. Required unless the profile's service
+         * is `none`.
          *
          */
         model?: string;
         /**
-         * The software that wrote its lines, as `name/version` — a transcription client, or a chat.
+         * The software that wrote the lines, as `name/version`, such as a transcription client or a chat app.
          */
         client?: string;
     } & {
         /**
-         * When the conversation began, by the client's clock — the clock every time on its entries is on. The client sets it when it creates the transcript; it can't change afterward, since an update doesn't take it.
+         * When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.
          *
          */
         startedAt?: string;
         /**
-         * Client-writable fields of a profile.
+         * The fields a client can set on a profile.
          */
         profile?: {
             /**
-             * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+             * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
              */
             name: string;
             /**
@@ -2563,27 +2070,26 @@ export type TranscriptionTranscriptCreatedEventWritable = {
              */
             description?: string;
             /**
-             * The transcription service — an entry of the `transcription-services`
-             * registry, which a contract set extends with a registry file of its
-             * own. `none` for conversations no service transcribes: a chat, or
-             * lines a person types.
+             * The transcription service: one of the services the Transcription
+             * services registry lists. Use `none` when no service transcribes the
+             * conversation, such as a chat or lines a person types.
              *
              */
             provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
             /**
-             * The languages the conversation may be in. One fixes the language;
-             * several let the service tell which is being spoken among them.
-             * Absent, the service detects the language itself — which not every
+             * The languages the conversation may be in. One sets the language;
+             * several let the service detect which of them is being spoken. If
+             * omitted, the service detects the language itself, which not every
              * service can do.
              *
              */
             languages?: Array<string>;
             /**
-             * How long a recording transcript may go without a line or gap before
-             * it closes itself, as an ISO 8601 duration. It is checked when the
-             * time is up and again after any activity since, so a quiet
-             * transcript closes between one and two of these after it was last
-             * heard from. Absent, a transcript never closes for being idle.
+             * How long a recording transcript can go without a new line or gap
+             * before it closes itself, as an ISO 8601 duration. It's checked
+             * when the time is up and again after any activity since, so a quiet
+             * transcript closes between one and two timeouts after its last
+             * activity. If omitted, transcripts never close for being idle.
              *
              */
             idleTimeout?: string;
@@ -2593,32 +2099,10 @@ export type TranscriptionTranscriptCreatedEventWritable = {
 
 export type TranscriptionTranscriptEntryCreatedEventWritable = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -2628,7 +2112,7 @@ export type TranscriptionTranscriptEntryCreatedEventWritable = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -2654,39 +2138,36 @@ export type TranscriptionTranscriptEntryCreatedEventWritable = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
 } & {
     type: 'transcription.transcript_entry.created';
     /**
-     * An entry in a transcript's timeline, including server-managed fields.
+     * An entry in a transcript's timeline, with its server-set fields.
      */
     data: {
         /**
-         * `line`: something said or typed. `gap`: a stretch where nothing was
-         * captured — a dropped connection, a provider failure. `pause`: the
-         * conversation off the record, by choice.
-         *
+         * What the entry is.
          */
         kind: 'line' | 'gap' | 'pause';
         /**
-         * When it began, by the client's clock. Entries are in this order.
+         * When it began, by the client's clock. Entries are listed in this order.
          */
         startedAt: string;
         /**
-         * When it ended, by the client's clock. Null only for a pause still going on.
+         * When it ended, by the client's clock. Null only for a pause that hasn't ended.
          */
         endedAt: string | null;
         /**
@@ -2694,13 +2175,11 @@ export type TranscriptionTranscriptEntryCreatedEventWritable = {
          */
         text?: string;
         /**
-         * Who said a line, as a role. A contract set replaces these by overlay —
-         * safety-net-contracts might say `worker` and `applicant`.
-         *
+         * Who said a line, by role.
          */
         speaker?: 'staff' | 'client' | 'unknown';
         /**
-         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, kept so a mapping mistake can be corrected. Lines only.
+         * The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only.
          */
         speakerLabel?: string;
         /**
@@ -2708,6 +2187,8 @@ export type TranscriptionTranscriptEntryCreatedEventWritable = {
          */
         confidence?: number;
         /**
+         * Language
+         *
          * Preferred language (BCP 47 language tag).
          */
         language?: string;
@@ -2720,32 +2201,10 @@ export type TranscriptionTranscriptEntryCreatedEventWritable = {
 
 export type TranscriptionTranscriptionProfileCreatedEventWritable = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -2755,7 +2214,7 @@ export type TranscriptionTranscriptionProfileCreatedEventWritable = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -2781,28 +2240,28 @@ export type TranscriptionTranscriptionProfileCreatedEventWritable = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
 } & {
     type: 'transcription.transcription_profile.created';
     /**
-     * Client-writable fields of a profile.
+     * The fields a client can set on a profile.
      */
     data: {
         /**
-         * A short handle people tell profiles apart by, e.g. `english-phone`. Nothing checks that it is unique.
+         * A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness.
          */
         name: string;
         /**
@@ -2810,27 +2269,26 @@ export type TranscriptionTranscriptionProfileCreatedEventWritable = {
          */
         description?: string;
         /**
-         * The transcription service — an entry of the `transcription-services`
-         * registry, which a contract set extends with a registry file of its
-         * own. `none` for conversations no service transcribes: a chat, or
-         * lines a person types.
+         * The transcription service: one of the services the Transcription
+         * services registry lists. Use `none` when no service transcribes the
+         * conversation, such as a chat or lines a person types.
          *
          */
         provider: 'assemblyai' | 'aws-transcribe' | 'azure-speech' | 'deepgram' | 'elevenlabs-scribe' | 'fake-secured' | 'gladia' | 'google-cloud-speech' | 'google-gemini-live' | 'none' | 'openai-realtime' | 'soniox' | 'speechmatics' | 'unreachable' | 'whisper';
         /**
-         * The languages the conversation may be in. One fixes the language;
-         * several let the service tell which is being spoken among them.
-         * Absent, the service detects the language itself — which not every
+         * The languages the conversation may be in. One sets the language;
+         * several let the service detect which of them is being spoken. If
+         * omitted, the service detects the language itself, which not every
          * service can do.
          *
          */
         languages?: Array<string>;
         /**
-         * How long a recording transcript may go without a line or gap before
-         * it closes itself, as an ISO 8601 duration. It is checked when the
-         * time is up and again after any activity since, so a quiet
-         * transcript closes between one and two of these after it was last
-         * heard from. Absent, a transcript never closes for being idle.
+         * How long a recording transcript can go without a new line or gap
+         * before it closes itself, as an ISO 8601 duration. It's checked
+         * when the time is up and again after any activity since, so a quiet
+         * transcript closes between one and two timeouts after its last
+         * activity. If omitted, transcripts never close for being idle.
          *
          */
         idleTimeout?: string;
@@ -2839,32 +2297,10 @@ export type TranscriptionTranscriptionProfileCreatedEventWritable = {
 
 export type TranscriptionSessionCreatedEventWritable = {
     /**
-     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., intake.application.submitted): the domain as declared, the resource's schema name in snake_case.
+     * Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource's schema name in snake_case.
      *
      */
     type: string;
-    /**
-     * Human-readable annotation for state machine authors. Not a CloudEvents field.
-     */
-    description?: string;
-} & {
-    /**
-     * CloudEvents subject override. The entity ID the event pertains to. Defaults to the emitting resource's own id when omitted.
-     *
-     */
-    subject?: string;
-    /**
-     * CloudEvents Correlation extension (optional). Value expression resolving to the id of the event that directly caused this one. Use when an event is emitted in response to another event (e.g., auto-resume triggered by a timer callback).
-     *
-     */
-    causationid?: string;
-    /**
-     * Event-specific payload. Field values are value expressions resolved at emit time.
-     */
-    data?: {
-        [key: string]: unknown;
-    };
-} & {
     /**
      * CloudEvents specification version.
      */
@@ -2874,7 +2310,7 @@ export type TranscriptionSessionCreatedEventWritable = {
      */
     id: string;
     /**
-     * Domain base path that produced the event (e.g., /intake, /workflow).
+     * Domain base path that produced the event (e.g., /tickets, /orders).
      */
     source: string;
     /**
@@ -2900,39 +2336,39 @@ export type TranscriptionSessionCreatedEventWritable = {
      */
     causationid?: string | null;
     /**
-     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one application stays in order.
+     * CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.
      *
      */
     partitionkey?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal identifier (userId from JWT claims) of the actor who triggered the event. No PII — user ID only, not name or email. Required for FTI-governed events per IRS Pub. 1075. Omitted when no caller identity is present.
+     * CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.
      *
      */
     authid?: string | null;
     /**
-     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. Required for FTI-governed events per IRS Pub. 1075.
+     * CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present.
      *
      */
     authtype?: 'user' | 'service_account' | 'api_key' | 'system' | 'unauthenticated' | 'unknown' | null;
 } & {
     type: 'transcription.session.created';
     /**
-     * Which transcript the session writes to: `transcriptId` for an existing
-     * one, or what to start a new one with, which the session passes to
-     * `createTranscript` when it starts.
+     * Which transcript the session writes to: give `transcriptId` for an
+     * existing one, or the fields to start a new one, which the session
+     * passes to `createTranscript` when it starts.
      *
      */
     data: {
         /**
-         * The transcript the session writes to. Given to carry on a
-         * transcript, after a session failed or in a reopened tab; otherwise
-         * set when the session starts a new one. To carry on after a reload,
-         * the page keeps this id, in sessionStorage for example, and reads
-         * the transcript with getTranscript: one still recording or paused
-         * can be carried on. A tab opened again has no id kept, and finds
-         * the transcript with listTranscripts, by its subject and status:
-         * `q=subjectId:{id} status:recording,paused`. A transcript with no
-         * subject can't be found that way.
+         * The transcript the session writes to. Give it to continue an
+         * existing transcript, such as after a session failed or the page
+         * reloaded; otherwise it's set when the session starts a new one.
+         *
+         * To continue after the page reloads, keep this id and check with
+         * getTranscript that the transcript is still `recording` or `paused`.
+         * Without a saved id, find it with listTranscripts,
+         * `q=subjectId:{id} status:recording,paused`; a transcript with no
+         * subject can't be found this way.
          *
          */
         transcriptId?: string;
@@ -2941,7 +2377,7 @@ export type TranscriptionSessionCreatedEventWritable = {
          */
         profileId?: string;
         /**
-         * The transcription service's model, for a new transcript. Required unless the profile's service is `none`.
+         * The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`.
          */
         model?: string;
         /**
@@ -2953,16 +2389,17 @@ export type TranscriptionSessionCreatedEventWritable = {
          */
         startedAt?: string;
         /**
-         * Everyone the state requires has consented to recording, for a new transcript; the session passes it to createTranscript.
+         * Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.
          */
         consentGiven?: true;
         /**
-         * What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.
+         * The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.
          *
          */
         subjectType?: 'chat' | 'interview';
         /**
-         * The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind.
+         * The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.
+         *
          */
         subjectId?: string;
     };

@@ -16,13 +16,14 @@ properties:
   domain:
     type: string
     description: |
-      Domain namespace (e.g., intake, eligibility). Must match the domain of the rules contract whose rulesets these examples exercise.
+      Domain namespace (e.g., tickets, orders). Must match the domain of the rules contract whose rulesets these examples exercise.
   rulesets:
     type: object
     description: |
       Examples keyed by ruleset name. Each key must name a ruleset declared in the sibling {domain}-rules.yaml; the validate pipeline checks that.
     minProperties: 1
     additionalProperties:
+      title: RulesetExamples
       type: object
       description: The set of worked examples for one ruleset.
       required:
@@ -35,6 +36,7 @@ properties:
             Input sets to evaluate the ruleset against. Order is not significant.
           minItems: 1
           items:
+            title: Example
             type: object
             description: One worked input set.
             required:
@@ -54,6 +56,7 @@ properties:
                 minProperties: 1
 $defs:
   RulesetExamples:
+    title: RulesetExamples
     type: object
     description: The set of worked examples for one ruleset.
     required:
@@ -66,6 +69,7 @@ $defs:
           Input sets to evaluate the ruleset against. Order is not significant.
         minItems: 1
         items:
+          title: Example
           type: object
           description: One worked input set.
           required:
@@ -84,6 +88,7 @@ $defs:
                 Values keyed by the ruleset's top-level input names. May be partial: partial evaluation is the point, and an example that leaves an input out demonstrates what the ruleset reports as missing.
               minProperties: 1
   Example:
+    title: Example
     type: object
     description: One worked input set.
     required:

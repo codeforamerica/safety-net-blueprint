@@ -1,6 +1,6 @@
 {
   "type": "object",
-  "description": "How the software connects to its transcription service: where, over what, and with what credential, named as OAuth 2.0's token response names it (RFC 6749 §5.1) in the blueprint's camelCase. The software's adapter for the service knows where the credential and the settings go on connecting.\n",
+  "description": "Where the adapter connects, over which protocol, and with what credential. Credential fields follow the OAuth 2.0 token response (RFC 6749 §5.1), in camelCase. The adapter for the service knows how to present the credential and settings when connecting.\n",
   "required": [
     "provider",
     "protocol",
@@ -36,7 +36,7 @@
     },
     "protocol": {
       "type": "string",
-      "description": "How the software connects to the service.",
+      "description": "How the adapter connects to the service.",
       "enum": [
         "websocket",
         "webrtc"
@@ -45,25 +45,25 @@
     "url": {
       "type": "string",
       "format": "uri",
-      "description": "Where to connect. It may carry the credential itself, as Amazon Transcribe's presigned URL does.\n"
+      "description": "The URL to connect to. It may include the credential itself, as Amazon Transcribe's presigned URL does.\n"
     },
     "accessToken": {
       "type": "string",
-      "description": "The short-lived credential to present on connecting. Absent when the URL carries it.\n"
+      "description": "The short-lived credential to present when connecting. Omitted when `url` includes it.\n"
     },
     "tokenType": {
       "type": "string",
-      "description": "The kind of credential accessToken is, as OAuth names it."
+      "description": "The kind of credential `accessToken` is, as OAuth names it. Required when `accessToken` is present."
     },
     "expiresIn": {
       "type": "integer",
       "minimum": 1,
-      "description": "Seconds from now until the credential can no longer start a connection. Asking again before then is how a credential is renewed.\n"
+      "description": "Seconds until the credential can no longer open a connection. To renew it, request credentials again before then.\n"
     },
     "connectionParameters": {
       "type": "object",
       "additionalProperties": true,
-      "description": "Settings the server chose that the software sends on connecting, in its service's own names — the model and language, say — for a service that takes them then rather than when the credential is issued.\n"
+      "description": "Settings to send when connecting, in the service's own names, such as the model and language. Used by services that take them when connecting rather than when the credential is issued.\n"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

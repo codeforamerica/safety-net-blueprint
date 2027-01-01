@@ -3,4 +3,4 @@
 
 # ── Person ──────────────────────────────────────────────────────────────────────
 
-person.id: { type: uuid }
+person.id: { type: uuid, description: Unique identifier for the person record. }

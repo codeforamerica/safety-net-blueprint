@@ -40,7 +40,7 @@ function run(...scripts) {
 const WHISPER = 'routing:\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./whisper.js\n';
 
 test("an environment's routing file and its module are bundled, with its sign-in client", async () => {
-  const script = await routingScript({ name: 'dev-browser', docs: built, routing: routingFile(WHISPER), settings: { oauth: { client_id: 'portal' } } });
+  const script = await routingScript({ name: 'dev-browser', routing: routingFile(WHISPER), settings: { oauth: { client_id: 'portal' } } });
   const environment = run(script).loaded['dev-browser'];
   assert.equal(environment.routing.type, 'mock');
   const [added] = environment.routing.entries;
@@ -50,7 +50,7 @@ test("an environment's routing file and its module are bundled, with its sign-in
 });
 
 test('with its contracts as released, it defines what the mock boots from, with a version of its own', async () => {
-  const routing = await routingScript({ name: 'dev-localhost', docs: built, routing: routingFile(WHISPER), settings: {} });
+  const routing = await routingScript({ name: 'dev-localhost', routing: routingFile(WHISPER), settings: {} });
   const released = discover(releaseDir).map(load);
   const environment = run(routing, contractsScript({ name: 'dev-localhost', docs: released })).loaded['dev-localhost'];
   assert.equal(environment.routing.entries.length, 1, 'its routing stays');
@@ -61,7 +61,7 @@ test('with its contracts as released, it defines what the mock boots from, with 
 });
 
 test("mock: false, in its portal settings, sends its calls to its addresses, with no routing of its own", async () => {
-  const environment = run(await routingScript({ name: 'dev-localhost', docs: built, routing: null, settings: { mock: false } })).loaded['dev-localhost'];
+  const environment = run(await routingScript({ name: 'dev-localhost', routing: null, settings: { mock: false } })).loaded['dev-localhost'];
   assert.equal(JSON.stringify(environment.routing), JSON.stringify({ type: 'env', entries: [] }));
 });
 
@@ -71,12 +71,24 @@ test("contracts alone, with no routing script before them, run the mock and sign
   assert.equal(environment.oauth, null);
 });
 
-test('routing the release refuses fails the portal, naming each problem', async () => {
-  const routing = routingFile('routing:\n  - domain: transcription\n    api: transcriptz\n    to: https://x.example\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./missing.js\n');
-  await assert.rejects(routingScript({ name: 'dev-browser', docs: built, routing, settings: {} }),
-    (error) => /transcription declares no API "transcriptz"/.test(error.message) && /handler \.\/missing\.js, which doesn't exist/.test(error.message));
+test('routing naming a handler module that is not beside it fails the portal', async () => {
+  // Whether it fits the contracts was checked when it was released.
+  const routing = routingFile('routing:\n  - operation: [startStream, pauseStream, stopStream, requestCredentials]\n    match: { provider: whisper }\n    handler: ./missing.js\n');
+  await assert.rejects(routingScript({ name: 'dev-browser', routing, settings: {} }),
+    (error) => /handler \.\/missing\.js, which doesn't exist/.test(error.message));
 });
 
 test('the list every page loads names the environments, the first the default', () => {
-  assert.deepEqual(JSON.parse(JSON.stringify(run(environmentsList(['dev-browser', 'dev-localhost'])).environments)), [{ name: 'dev-browser' }, { name: 'dev-localhost' }]);
+  assert.deepEqual(JSON.parse(JSON.stringify(run(environmentsList([{ name: 'dev-browser' }, { name: 'dev-localhost', settings: {} }])).environments)), [{ name: 'dev-browser' }, { name: 'dev-localhost' }]);
+});
+
+test('an environment\'s notice is in the list, its text as HTML, an info by default', () => {
+  const listed = run(environmentsList([
+    { name: 'dev-browser', settings: { notice: { type: 'warning', label: 'Sandbox', text: 'Fictional *data* only.' } } },
+    { name: 'staging', settings: { notice: { text: 'Shared with testers.' } } },
+  ])).environments;
+  assert.deepEqual(JSON.parse(JSON.stringify(listed)), [
+    { name: 'dev-browser', notice: { type: 'warning', label: 'Sandbox', html: 'Fictional <em>data</em> only.' } },
+    { name: 'staging', notice: { type: 'info', label: null, html: 'Shared with testers.' } },
+  ]);
 });

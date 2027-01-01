@@ -12,8 +12,8 @@
  * What a contract set generates for itself isn't here: the endpoints a
  * composition, ruleset or state machine action implies, the API document
  * beside each rules file, and the events AsyncAPI beside each OpenAPI
- * document. `resolve` adds those after the state's overlays, so they follow
- * what the state changed. generatedOverlays, rulesApis and eventsAsyncapis
+ * document. `build` adds those after the set's overlays, so they follow
+ * what the set changed. generatedOverlays, rulesApis and eventsAsyncapis
  * build them, and only core calls them: built from the contracts as written,
  * they would describe the base contracts.
  *
@@ -48,7 +48,7 @@ import { toDoc } from './doc.js';
  * only the framework builds for itself is an exported function here instead,
  * called from core, not a new type: a public type invites a caller to build
  * it at the wrong moment, as callers once built the endpoint overlays before
- * applying the state's overlays.
+ * applying the set's overlays.
  */
 const BUILDERS = {
   graph: buildGraphs,
@@ -76,9 +76,9 @@ export function generate(docs, type, options) {
 /**
  * The endpoints and schemas compositions, rulesets and state machine actions
  * imply, as overlays on the OpenAPI documents they belong in. Internal:
- * `resolve` applies them after the state's overlays, and the Arazzo validator
+ * `build` applies them after the set's overlays, and the Arazzo validator
  * reads the operation ids they add. A caller never applies them itself, since
- * built before the state's overlays they would describe the base contracts.
+ * built before the set's overlays they would describe the base contracts.
  *
  * @param {import('../types.js').Doc[]} docs
  * @returns {import('../types.js').Overlay[]}
@@ -146,7 +146,7 @@ function buildOverlays(positioned) {
 
 /**
  * The API document each rules file's endpoints are documented in, as Docs
- * positioned beside it — `intake-rules-openapi.yaml` beside `intake-rules.yaml`.
+ * positioned beside it — `tickets-rules-openapi.yaml` beside `tickets-rules.yaml`.
  * `resolve` adds them to the set, so they are validated, written and served
  * like any other OpenAPI document.
  *
@@ -223,7 +223,7 @@ function refuseHandWritten(overlays, docs) {
   }
 }
 
-/** "the intake state machine's submit action", from a generated operation's marker. */
+/** "the tickets state machine's resolve action", from a generated operation's marker. */
 function describeSource({ type, domain, id }) {
   if (type === 'state-machine-action') return `the ${domain} state machine's "${id}" action`;
   if (type === 'composition') return `the ${domain} composition "${id}"`;
@@ -354,10 +354,10 @@ function rulesArtifacts(docs) {
     const owner = docs.find((d) => d.content === rulesDoc);
     const found = followRef(ref, byPath, owner?.relativePath);
     // The schema is handed back with its own refs pointing where they did in
-    // the document it came from: a household's `#/$defs/HouseholdMember` means
+    // the document it came from: an order's `#/$defs/OrderItem` means
     // that file's definition, not the rules file's. Without this the compiler
-    // followed the first ref and stopped at the next, so a member's fields —
-    // a date of birth among them — were never declared.
+    // followed the first ref and stopped at the next, so an item's fields —
+    // its weight among them — were never declared.
     return found ? rebaseRefs(found.node, found.relativePath) : null;
   };
   const byPath = indexByRelativePath(docs);

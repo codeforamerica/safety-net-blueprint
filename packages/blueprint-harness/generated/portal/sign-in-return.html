@@ -4,7 +4,9 @@
 <script>
 // The provider sent the visitor here, with a token or a code after # or ?.
 // The page that opened this window finishes signing in (try-it/sign-in.js).
-if (window.opener) window.opener.postMessage({ blueprintSignIn: { hash: location.hash.slice(1), search: location.search.slice(1) } }, '*');
+// Only a page of this site gets it: any site can open this page, and a code
+// handed to another site could be traded for the visitor's token.
+if (window.opener) window.opener.postMessage({ blueprintSignIn: { hash: location.hash.slice(1), search: location.search.slice(1) } }, '/');
 window.close();
 </script>
 </body></html>

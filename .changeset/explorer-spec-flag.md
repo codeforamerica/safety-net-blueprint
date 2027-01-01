@@ -1,5 +1,5 @@
 ---
-"@codeforamerica/blueprint-explorer": patch
+"@codeforamerica/blueprint-explorer": minor
 ---
 
-**Deprecated:** The explorer's `--resolved` flag, on `build.js` and each tool's script, is now `--spec`, as every other command names the contracts it reads. The old name still works, with a warning, and will be removed in a future minor version. (#473)
+**Breaking:** Where you passed `--resolved` to one of the Explorer's scripts, pass `--spec`, as every other command names the contracts it reads. (#473)

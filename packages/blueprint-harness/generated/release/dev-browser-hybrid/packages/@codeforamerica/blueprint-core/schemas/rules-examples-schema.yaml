@@ -16,7 +16,7 @@ properties:
   domain:
     type: string
     description: |
-      Domain namespace (e.g., intake, eligibility). Must match the domain of the rules contract whose rulesets these examples exercise.
+      Domain namespace (e.g., tickets, orders). Must match the domain of the rules contract whose rulesets these examples exercise.
   rulesets:
     type: object
     description: |
@@ -26,6 +26,7 @@ properties:
       $ref: "#/$defs/RulesetExamples"
 $defs:
   RulesetExamples:
+    title: RulesetExamples
     type: object
     description: The set of worked examples for one ruleset.
     required:
@@ -40,6 +41,7 @@ $defs:
         items:
           $ref: "#/$defs/Example"
   Example:
+    title: Example
     type: object
     description: One worked input set.
     required:

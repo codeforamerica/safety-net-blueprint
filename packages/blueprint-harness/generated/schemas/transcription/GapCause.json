@@ -1,12 +1,24 @@
 {
   "type": "string",
-  "enum": [
-    "connection",
-    "provider",
-    "client",
-    "unknown"
-  ],
   "description": "Why nothing was captured, as far as the client knows.",
+  "oneOf": [
+    {
+      "const": "connection",
+      "description": "The connection to the transcription service dropped."
+    },
+    {
+      "const": "provider",
+      "description": "The transcription service failed."
+    },
+    {
+      "const": "client",
+      "description": "The transcription software stopped sending, such as when its browser tab closed."
+    },
+    {
+      "const": "unknown",
+      "description": "The client can't tell why."
+    }
+  ],
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "#/components/schemas/GapCause"
 }

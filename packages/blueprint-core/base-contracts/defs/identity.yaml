@@ -10,8 +10,8 @@ $defs:
     title: DateOfBirth
     type: string
     format: date
-    description: Date of birth. Used in age-based eligibility criteria and as a
-      core identity-matching field for verification calls.
+    description: Date of birth. Used in age-based rules and as a core
+      identity-matching field for verification calls.
 
   Name:
     title: Name
@@ -48,9 +48,3 @@ $defs:
         type: string
         description: Name suffix such as Jr., Sr., III, etc.
         maxLength: 20
-
-  SocialSecurityNumber:
-    title: SocialSecurityNumber
-    type: string
-    description: Social Security Number for identity verification.
-    pattern: "^\\d{3}-\\d{2}-\\d{4}$"

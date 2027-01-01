@@ -1,6 +1,6 @@
 {
   "type": "object",
-  "description": "When a pause ended. Written by resuming or closing the transcript.",
+  "description": "When a pause ended. Set by resuming or closing the transcript.",
   "additionalProperties": false,
   "required": [
     "endedAt"
@@ -8,7 +8,8 @@
   "properties": {
     "endedAt": {
       "type": "string",
-      "format": "date-time"
+      "format": "date-time",
+      "description": "When the pause ended, by the client's clock."
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",

@@ -1,32 +1,31 @@
 # Base schemas for adapter request/response contracts.
 #
 # All adapter API request and response schemas extend these via allOf.
-# See docs/architecture/cross-cutting/adapters.md for the full pattern.
+# See packages/blueprint-core/docs/concepts/adapters.md for the full pattern.
 #
 # Schemas: AdapterRequest, AdapterResponse
 
 AdapterRequest:
   type: object
   description: >
-    Base schema for all adapter request payloads. Defines the metadata
-    passthrough field that the blueprint sets for correlation. Adapters must
-    echo it back unchanged in the response — they must not inspect or depend
-    on its contents.
+    The base of every adapter request. The blueprint sets `metadata` to
+    match the response to its records; the adapter must return it unchanged
+    in the response and must not read or depend on it.
   properties:
     metadata:
       type: object
       additionalProperties: true
       description: >
-        Opaque correlation context set by the blueprint. Echo back unchanged
-        in the response. The adapter must not inspect or modify this field.
+        Set by the server that calls the adapter. Return it unchanged in the
+        response; don't read or change it.
   additionalProperties: true
 
 AdapterResponse:
   type: object
   description: >
-    Base schema for all adapter response payloads. Requires the metadata
-    field to be echoed back unchanged from the request so the blueprint can
-    correlate the response to internal records.
+    The base of every adapter response. It must include the request's
+    `metadata`, unchanged, so the server can match the response to its
+    records.
   required:
     - metadata
   properties:
@@ -34,7 +33,7 @@ AdapterResponse:
       type: object
       additionalProperties: true
       description: >
-        Echoed back unchanged from the request. The blueprint uses this to
-        map the response to its internal records without exposing resource
-        identities to the adapter.
+        The request's `metadata`, returned unchanged. The blueprint uses it
+        to match the response to its records without giving the adapter
+        their ids.
   additionalProperties: true

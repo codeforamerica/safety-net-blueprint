@@ -2,9 +2,10 @@ $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://contracts.codeforamerica.org/core/defs/validators.yaml
 title: Validators
 description: |
-  What a package's validator is given and what it returns. A package lists its validators in its blueprint.yaml (`validators`): commands, in any language, each reading an Input as JSON on stdin and writing an Output as JSON on stdout. Validation runs every installed package's validators and checks each one's Output against this file. Core's own checks across the set are a validator of the same kind. See docs/guides/contract-types.md, "Checks across contracts".
+  What a package's validator is given and what it returns. A package lists its validators in its blueprint.yaml (`validators`): commands, in any language, each reading an Input as JSON on stdin and writing an Output as JSON on stdout. Validation runs every installed package's validators and checks each one's Output against this file. Core's own checks across the set are a validator of the same kind. See packages/blueprint-core/docs/guides/contract-types.md, "Checks across contracts".
 $defs:
   Input:
+    title: Input
     description: What a validator is given.
     type: object
     required:
@@ -16,6 +17,7 @@ $defs:
         type: array
         description: Every document in the contract set, the packages' included.
         items:
+          title: Document
           description: |
             One document of the contract set: a Doc exactly as core's own code has it (types.d.ts), which is plain data, so a validator in any language reads what core does.
           type: object
@@ -24,6 +26,7 @@ $defs:
             - relativePath
             - url
             - package
+            - repository
             - type
             - domain
             - api
@@ -51,6 +54,20 @@ $defs:
                 - string
                 - "null"
               description: The npm name of the package it comes from, or null.
+            repository:
+              type:
+                - object
+                - "null"
+              description: "Where it is in its package's repository, from the package.json's repository: the repository's web address and the file's path in it. Null when it's in none, such as a file a generator added."
+              required:
+                - url
+                - path
+              additionalProperties: false
+              properties:
+                url:
+                  type: string
+                path:
+                  type: string
             type:
               type: string
               description: |
@@ -80,6 +97,7 @@ $defs:
               description: |
                 Every $ref in the document, each once, in the order written. One into another document is resolved in `extracts.references`.
               items:
+                title: Ref
                 description: One $ref in a document, and what it points at within it.
                 type: object
                 required:
@@ -96,7 +114,7 @@ $defs:
                     description: The ref, as written.
                   pointer:
                     type: string
-                    description: Its fragment, such as `/components/schemas/Application`.
+                    description: Its fragment, such as `/components/schemas/Ticket`.
                   external:
                     type: boolean
                     description: Whether it names another file.
@@ -122,6 +140,7 @@ $defs:
               description: |
                 Its normalized view: for a state machine, its machines with every step's body under `children`; for an OpenAPI document, its servers and resources, each resource naming its parent and children by their collection path and giving its two paths under `paths`; null for anything else, or for content too malformed to read.
       extracts:
+        title: Extracts
         description: |
           What core's extract() reads out of the whole set, one entry for each of its types but `docs`, as types.d.ts describes them; each is null when the set can't produce it, which validation reports where it fails. `operations.byId` gives every operation each id names; an Arazzo step's `$sourceDescriptions.NAME.ID` names ID, in the source's document or another part of its domain's API. `references` resolves every $ref into another document. An entry names a document by its `path`, never carrying it: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for the compositions or rules document itself. Look it up in `docs`.
         type: object
@@ -189,6 +208,7 @@ $defs:
                 target:
                   description: What it points at, or null.
   Document:
+    title: Document
     description: |
       One document of the contract set: a Doc exactly as core's own code has it (types.d.ts), which is plain data, so a validator in any language reads what core does.
     type: object
@@ -197,6 +217,7 @@ $defs:
       - relativePath
       - url
       - package
+      - repository
       - type
       - domain
       - api
@@ -224,6 +245,20 @@ $defs:
           - string
           - "null"
         description: The npm name of the package it comes from, or null.
+      repository:
+        type:
+          - object
+          - "null"
+        description: "Where it is in its package's repository, from the package.json's repository: the repository's web address and the file's path in it. Null when it's in none, such as a file a generator added."
+        required:
+          - url
+          - path
+        additionalProperties: false
+        properties:
+          url:
+            type: string
+          path:
+            type: string
       type:
         type: string
         description: |
@@ -253,6 +288,7 @@ $defs:
         description: |
           Every $ref in the document, each once, in the order written. One into another document is resolved in `extracts.references`.
         items:
+          title: Ref
           description: One $ref in a document, and what it points at within it.
           type: object
           required:
@@ -269,7 +305,7 @@ $defs:
               description: The ref, as written.
             pointer:
               type: string
-              description: Its fragment, such as `/components/schemas/Application`.
+              description: Its fragment, such as `/components/schemas/Ticket`.
             external:
               type: boolean
               description: Whether it names another file.
@@ -295,6 +331,7 @@ $defs:
         description: |
           Its normalized view: for a state machine, its machines with every step's body under `children`; for an OpenAPI document, its servers and resources, each resource naming its parent and children by their collection path and giving its two paths under `paths`; null for anything else, or for content too malformed to read.
   Ref:
+    title: Ref
     description: One $ref in a document, and what it points at within it.
     type: object
     required:
@@ -311,7 +348,7 @@ $defs:
         description: The ref, as written.
       pointer:
         type: string
-        description: Its fragment, such as `/components/schemas/Application`.
+        description: Its fragment, such as `/components/schemas/Ticket`.
       external:
         type: boolean
         description: Whether it names another file.
@@ -334,6 +371,7 @@ $defs:
       target:
         description: What it points at within the document, or null.
   Extracts:
+    title: Extracts
     description: |
       What core's extract() reads out of the whole set, one entry for each of its types but `docs`, as types.d.ts describes them; each is null when the set can't produce it, which validation reports where it fails. `operations.byId` gives every operation each id names; an Arazzo step's `$sourceDescriptions.NAME.ID` names ID, in the source's document or another part of its domain's API. `references` resolves every $ref into another document. An entry names a document by its `path`, never carrying it: `apiPath` for the OpenAPI document a state machine, composition or config catalog is about, and `filePath` for the compositions or rules document itself. Look it up in `docs`.
     type: object
@@ -401,9 +439,11 @@ $defs:
             target:
               description: What it points at, or null.
   Output:
+    title: Output
     description: What a validator returns. Empty when it finds nothing.
     type: array
     items:
+      title: Finding
       description: One problem a validator found in one document.
       type: object
       required:
@@ -433,6 +473,7 @@ $defs:
           default: error
           description: An error fails validation; a warning is reported without failing it.
   Finding:
+    title: Finding
     description: One problem a validator found in one document.
     type: object
     required:

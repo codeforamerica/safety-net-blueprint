@@ -576,6 +576,9 @@ export const zSuggestionList = z.object({
     hasNext: z.optional(z.boolean())
 });
 
+/**
+ * AcceptRequest
+ */
 export const zAcceptRequest = z.object({
     call: z.optional(z.object({
         operationId: z.string(),
@@ -596,6 +599,9 @@ export const zAcceptRequest = z.object({
     }))
 });
 
+/**
+ * DismissRequest
+ */
 export const zDismissRequest = z.object({
     reason: z.string().min(1)
 });

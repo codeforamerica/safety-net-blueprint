@@ -407,7 +407,7 @@ workflows:
         description: |
           Remove a member
 
-          - One change removes Maria, through `deleteApplicationMember`. Her income goes with her: the income's `memberId` declares onDelete: cascade, as OData's OnDelete does.
+          - One change removes Maria, through `deleteApplicationMember`. Her income goes with her: the income's `memberId` declares onDelete: cascade, as SQL's ON DELETE CASCADE does.
           - The patch didn't have to name the income. The data model says it belongs to her.
         operationId: $sourceDescriptions.intake.updateApplicationDetails
         parameters:

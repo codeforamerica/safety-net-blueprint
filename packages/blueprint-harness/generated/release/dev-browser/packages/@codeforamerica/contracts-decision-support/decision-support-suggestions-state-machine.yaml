@@ -4,19 +4,14 @@ machines:
   - object: Suggestion
     states:
       - id: proposed
-        slaClock: stopped
         description: Waiting for a person to decide.
       - id: accepted
-        slaClock: stopped
         description: A person said yes, and for an operation suggestion, the call was made. Terminal.
       - id: refused
-        slaClock: stopped
         description: A person said yes, and the call could not be made. It can be accepted again until it expires.
       - id: dismissed
-        slaClock: stopped
         description: A person said no, with a reason. Terminal.
       - id: expired
-        slaClock: stopped
         description: It stopped applying before anyone decided. Terminal.
     initialState: proposed
     timers:
@@ -192,6 +187,7 @@ machines:
             timerId: decision-support.suggestion_expiry.{$object.id}
 $defs:
   AcceptRequest:
+    title: AcceptRequest
     type: object
     additionalProperties: false
     properties:
@@ -199,6 +195,7 @@ $defs:
         $ref: ../blueprint-core/defs/operations.yaml#/$defs/OperationCall
         description: The call corrected before accepting, for an operation suggestion. It must name the same operation.
   DismissRequest:
+    title: DismissRequest
     type: object
     additionalProperties: false
     required:

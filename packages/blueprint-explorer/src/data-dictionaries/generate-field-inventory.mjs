@@ -59,7 +59,7 @@ function hasProps(schema) {
 }
 
 /** Build a leaf entry for a scalar field. */
-function buildLeaf(schema, descriptionOverride) {
+export function buildLeaf(schema, descriptionOverride) {
   if (!schema || typeof schema !== 'object') return { type: 'string' };
   const entry = {};
 
@@ -75,7 +75,9 @@ function buildLeaf(schema, descriptionOverride) {
   } else if (schema.format === 'email') {
     entry.type = 'email';
   } else {
-    entry.type = schema.type || 'string';
+    // A field with one fixed value, such as `const: true`, has that value's type.
+    const fixed = schema.const === undefined || schema.const === null ? null : typeof schema.const;
+    entry.type = schema.type || (fixed === 'boolean' || fixed === 'number' || fixed === 'string' ? fixed : null) || 'string';
   }
 
   const rel = schema['x-relationship'];
@@ -94,45 +96,43 @@ function isDiscriminatedOneOf(schema) {
 }
 
 /**
- * Walk a discriminated oneOf schema, emitting base fields plain and variant-specific
- * fields annotated with appliesWhen.
- *
- * Expects each variant to follow the allOf: [base, specific] pattern:
- *   allOf[0] — shared base schema (walked once for shared fields)
- *   allOf[1] — variant additions, with a constrained type enum
+ * Walk a discriminated oneOf schema, emitting the fields every variant has
+ * plain, and the rest annotated with appliesWhen: the discriminator's values
+ * of the variants that have them. A variant's value is its discriminator
+ * property's enum, or else its key in the discriminator's mapping, which
+ * follows the oneOf's order. A variant may be made of any number of allOf
+ * parts, such as a shared base, its own fields and the server's.
  */
 function walkDiscriminatedOneOf(schema, prefix, entries, visited) {
   const discriminatorProp = schema.discriminator.propertyName;
+  const mapped = Object.keys(schema.discriminator.mapping ?? {});
+  const variants = schema.oneOf.map((variant, i) => {
+    const props = collectProps(variant);
+    return { props, values: props[discriminatorProp]?.enum ?? (mapped[i] ? [mapped[i]] : []) };
+  });
+  const names = [...new Set(variants.flatMap(({ props }) => Object.keys(props)))];
 
-  // Emit shared/base fields from the first variant's allOf[0]
-  const firstVariant = schema.oneOf[0];
-  const baseSchema = firstVariant?.allOf?.[0];
-  if (baseSchema) {
-    walkSchema(baseSchema, prefix, entries, visited);
-  }
-
-  // Emit variant-specific fields with appliesWhen
-  for (const variant of schema.oneOf) {
-    const variantAdditions = variant.allOf?.[1];
-    if (!variantAdditions) continue;
-
-    const typeEnums = variantAdditions.properties?.[discriminatorProp]?.enum;
-    if (!typeEnums?.length) continue; // catch-all variant — no specific constraint
-
-    const appliesWhen = typeEnums.length === 1
-      ? `${discriminatorProp} = ${typeEnums[0]}`
-      : `${discriminatorProp} in [${typeEnums.join(', ')}]`;
-
-    for (const [name, propSchema] of Object.entries(collectProps(variantAdditions))) {
-      if (isInfraField(name)) continue;
-      if (name === discriminatorProp) continue; // type constraint itself is handled by base
-
-      const variantEntries = new Map();
-      emitField(propSchema, `${prefix}.${name}`, variantEntries, new WeakSet());
-      for (const [path, entry] of variantEntries) {
-        entries.set(path, { ...entry, appliesWhen });
-      }
+  for (const name of names) {
+    if (isInfraField(name)) continue;
+    const having = variants.filter(({ props }) => name in props);
+    if (name === discriminatorProp) {
+      // The discriminator itself, with every variant's value.
+      const values = [...new Set(variants.flatMap((variant) => variant.values))];
+      emitField(values.length ? { ...having[0].props[name], enum: values } : having[0].props[name], `${prefix}.${name}`, entries, visited);
+      continue;
     }
+    if (having.length === variants.length) {
+      emitField(having[0].props[name], `${prefix}.${name}`, entries, visited);
+      continue;
+    }
+    const values = [...new Set(having.flatMap((variant) => variant.values))];
+    if (!values.length) continue; // only in a catch-all variant
+    const appliesWhen = values.length === 1
+      ? `${discriminatorProp} = ${values[0]}`
+      : `${discriminatorProp} in [${values.join(', ')}]`;
+    const variantEntries = new Map();
+    emitField(having[0].props[name], `${prefix}.${name}`, variantEntries, new WeakSet());
+    for (const [path, entry] of variantEntries) entries.set(path, { ...entry, appliesWhen });
   }
 }
 
@@ -148,6 +148,12 @@ function walkSchema(schema, prefix, entries, visited) {
   if (!schema || typeof schema !== 'object') return;
   if (visited.has(schema)) return;
   visited.add(schema);
+
+  // A record that is one of several kinds, such as a suggestion.
+  if (isDiscriminatedOneOf(schema)) {
+    walkDiscriminatedOneOf(schema, prefix, entries, visited);
+    return;
+  }
 
   // Check allOf parts for any discriminated oneOf sub-schemas
   for (const part of schema.allOf || []) {
@@ -180,7 +186,7 @@ function emitField(schema, path, entries, visited) {
     } else if (hasProps(items)) {
       // Array of objects — recurse with [] suffix; always emit header
       const listTypeName = items.title ?? items['x-schema-name'];
-      entries.set(`${path}[]`, listTypeName ? { type: `list(${listTypeName})` } : { type: 'list' });
+      entries.set(`${path}[]`, { type: listTypeName ? `list(${listTypeName})` : 'list', ...(schema.description ? { description: schema.description } : {}) });
       if (!visited.has(items)) walkSchema(items, `${path}[]`, entries, visited);
     } else {
       // Array of scalars
@@ -205,7 +211,7 @@ function emitField(schema, path, entries, visited) {
   if (hasProps(schema)) {
     // Nested object — always emit type header, then recurse
     const typeName = schema['x-schema-name'] ?? schema.title;
-    entries.set(path, typeName ? { type: typeName } : { type: 'object' });
+    entries.set(path, { type: typeName ?? 'object', ...(schema.description ? { description: schema.description } : {}) });
     if (!visited.has(schema)) walkSchema(schema, path, entries, visited);
     return;
   }
@@ -258,11 +264,8 @@ function hoistIds(entries) {
   return out;
 }
 
-/** Strip description from an entry, returning [modelEntry, description]. */
-function splitEntry(entry) {
-  const { description, ...rest } = entry;
-  return [rest, description];
-}
+/** An entry as the inventory writes it: its description on one line. */
+const oneLine = (entry) => (entry.description ? { ...entry, description: String(entry.description).replace(/\s+/g, ' ').trim() } : entry);
 
 /** Serialize an entry to compact inline YAML matching the hand-written format: { key: value } */
 function serializeEntry(entry) {
@@ -502,7 +505,10 @@ async function processSpec(specPath, outputPath, ctx = {}) {
       walkSchema(schemas[info.schemaName], prefix, rawEntries, new WeakSet());
       const hoisted = hoistIds(rawEntries);
       const entries = new Map();
-      if (info.isCollection) entries.set(prefix, { type: `list(${info.schemaName})` });
+      if (info.isCollection) {
+        const about = schemas[info.schemaName].description;
+        entries.set(prefix, { type: `list(${info.schemaName})`, ...(about ? { description: about } : {}) });
+      }
       for (const [k, v] of hoisted) entries.set(k, v);
       if (entries.size > 0) sections.push({ title: info.schemaName, entries });
     }
@@ -530,7 +536,7 @@ async function processSpec(specPath, outputPath, ctx = {}) {
     if (currentTitle !== null) existingSections.set(currentTitle, currentLines);
   }
 
-  // ── Write field inventory (no descriptions) ───────────────────────────────
+  // ── Write field inventory ─────────────────────────────────────────────────
   const header = existingSections.size === 0 ? [
     `# ${xDomain} field inventory`,
     `# Do not edit — regenerate with: node generate-field-inventory.mjs --domain=${xDomain}`,
@@ -543,8 +549,7 @@ async function processSpec(specPath, outputPath, ctx = {}) {
     newSectionLines.push(section(title));
     newSectionLines.push('');
     for (const [path, entry] of entries) {
-      const [modelEntry] = splitEntry(entry);
-      newSectionLines.push(`${path}: ${serializeEntry(modelEntry)}`);
+      newSectionLines.push(`${path}: ${serializeEntry(oneLine(entry))}`);
     }
     newSectionLines.push('');
   }

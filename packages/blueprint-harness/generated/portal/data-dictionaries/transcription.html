@@ -1,62 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--ink:#1a1a1a;--muted:#555;--faint:#888;--line:#e2e2e2;--bg:#fafafa;--card:#fff;--soft:#f1f4f8;--current:#eef4fb;--accent:#2b6cb0;--ok:#2f7a3f;--bad:#b02b2b;--warm:#8a6d3b;--text:.88rem;--text-sm:.8rem;--text-xs:.7rem;--code:.82rem;--code-sm:.75rem;--text-lg:1.05rem;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Blueprint Harness — Data Dictionary — Transcription</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
-    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #F3F3F3; color: #1a1a1a; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
     details summary::-webkit-details-marker { display: none; }
 
     /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
     #page-header { flex-shrink: 0; }
-    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; width: 100%; max-width: 86rem; margin: 0 auto; padding: 0 1.2rem; }
     #sidebar {
-      width: 240px;
-      min-width: 240px;
-      background: #2B1A78;
-      color: white;
+      width: 17rem;
+      min-width: 17rem;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      color: var(--ink);
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    #sidebar-nav { padding: 0.5rem 0; overflow-y: auto; flex: 1; min-height: 0; }
-    #content { flex: 1; min-width: 0; padding: 2rem 2.5rem 4rem; overflow-y: auto; }
+    #sidebar-nav { padding: 0.8rem 0.8rem 1rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 1.4rem 0 5rem 2rem; overflow-y: auto; }
     mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
     #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
 
-    /* Nav links */
-    a.nav-link {
+    
+    /* Nav links: muted until hovered; the one for where you are, in the link color */
+    a.nav-link, span.nav-link {
       display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      padding: 4px 0.75rem; font-size: 11px;
-      color: rgba(255,255,255,0.65); text-decoration: none;
-      transition: background 0.1s;
+      padding: .22rem .45rem; font-size: var(--text); line-height: 1.35; border-radius: 4px;
+      color: var(--muted); text-decoration: none;
     }
-    a.nav-link:hover { background: rgba(255,255,255,0.08); color: white; }
-    a.nav-link.nav-active { background: rgba(255,255,255,0.15); color: white; font-weight: 700; }
-    /* Make inline code readable on the dark sidebar */
-    #sidebar a.nav-link code {
-      color: rgba(255,255,255,0.55); background: transparent; border: none; font-size: 10px;
-    }
+    a.nav-link:hover { background: var(--soft); color: var(--ink); }
+    a.nav-link.nav-active { background: var(--current); color: var(--accent); font-weight: 600; }
+    /* The site's menu (site-menu.js): its items, a domain's pages under it, the page it's on, and that page's own menu under it */
+    .site-menu { padding-bottom: 0.25rem; }
+    .site-menu a.nav-link.nav-current { background: var(--current); color: var(--accent); font-weight: 600; }
+    .nav-under { margin: 0.1rem 0 0.4rem 0.6rem; }
+    .nav-under:not(:has(a)) { display: none; }
+    .nav-apart { margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.25rem; }
+    .page-crumbs a { color: var(--accent); text-decoration: none; }
+    #sidebar a.nav-link code { color: inherit; background: transparent; border: none; font-size: var(--text-sm); }
     .nav-section-label {
-      font-size: 9px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
-      color: rgba(255,255,255,0.35); padding: 0.75rem 0.75rem 0.2rem;
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--faint); padding: 0.7rem 0.45rem 0.1rem;
     }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    .nav-link.nav-group { font-weight: 700; color: var(--ink); }
+    a.nav-link.nav-group-item { padding-left: 1.1rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 4px; }
+    details.nav-fold > summary:hover { background: var(--soft); }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: var(--faint); font-size: var(--text-sm); width: 1.1rem; text-align: center; }
+    details.nav-fold[open] > summary::before { content: '▾'; }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0; }
+    details.nav-fold > summary > .nav-link:hover { background: none; }
+    /* A fold in a domain, Guides or Reference: its name level with the domain's other items, its pages under it */
+    details.nav-sub > summary { padding-left: 0.6rem; }
+    details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
+    a.nav-link.nav-sub-item { padding-left: 2.2rem; }
+    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
+    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A group inside a section: indented under it, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; }
+
     .nav-count {
-      font-size: 0.65rem; font-weight: 400;
+      font-size: var(--text-xs); font-weight: 400;
       background: rgba(255,255,255,0.15); border-radius: 8px;
       padding: 0.1rem 0.35rem; margin-left: auto;
     }
 
     /* Interactive element hover states — applied centrally so all tools get consistent behavior */
-    .content-item { transition: border-color 0.1s; }
-    .content-item:hover { border-color: #5650BE; }
-    .content-item > details > summary:hover { background: #E6EBF9; }
-    details summary { transition: background 0.1s; }
-    details summary:hover { background: #F7EDE8; }
+    .content-item { background: var(--card); }
+    .content-item > details > summary:hover { background: var(--soft); }
+    details summary:hover { background: var(--soft); }
     [data-expand-id] { transition: opacity 0.1s; }
     [data-expand-id]:hover { opacity: 0.75; }
 
@@ -66,32 +91,33 @@
     tr[id]:target td { animation: target-fade 4s ease forwards; }
     .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
     .content-item[id]:target { animation: target-fade 4s ease forwards; }
+    .field[id]:target > details > summary, .field[id]:target:not(:has(> details)) { animation: target-fade 4s ease forwards; }
 
     /* Permalink anchors — hidden until parent is hovered */
-    .permalink { opacity: 0; font-size: 10px; text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    .permalink { opacity: 0; font-size: var(--text-xs); text-decoration: none; color: inherit; transition: opacity 0.1s; }
     tr:hover .permalink,
     .content-item:hover .permalink,
     summary:hover .permalink { opacity: 0.4; }
     
 :root {
-  --blue-dark:   #2B1A78;
-  --blue-mid:    #5650BE;
-  --blue-light:  #C2C0E8;
-  --sand:        #E9CCBE;
+  --blue-dark:   var(--color-primary);
+  --blue-mid:    var(--color-secondary);
+  --blue-light:  var(--color-secondary-light);
+  --sand:        var(--line);
   --sand-light:  #F5F0ED;
-  --lb-light:    #E6EBF9;
-  --green-dark:  #006152;
-  --green-light: #E2F9F6;
-  --yellow-light:#FFF3E0;
-  --red-dark:    #AF121D;
-  --red-light:   #F9C8CB;
+  --lb-light:    var(--color-secondary-lighter);
+  --green-dark:  var(--color-success);
+  --green-light: var(--color-success-lighter);
+  --yellow-light:var(--color-warning-lighter);
+  --red-dark:    var(--color-error);
+  --red-light:   var(--color-error-lighter);
 }
 .csv-btn {
-  font-size: 0.78rem; padding: 0.25rem 0.65rem;
-  border: 1px solid rgba(255,255,255,0.3); border-radius: 4px;
-  background: rgba(255,255,255,0.1); color: white; cursor: pointer; white-space: nowrap;
+  font-size: var(--text-sm); padding: 0.25rem 0.65rem;
+  border: 1px solid var(--color-secondary); border-radius: 4px;
+  background: #FFFFFF; color: var(--color-primary); cursor: pointer; white-space: nowrap;
 }
-.csv-btn:hover { background: rgba(255,255,255,0.2); }
+.csv-btn:hover { background: var(--color-base-lightest); }
 .no-results { padding: 2rem; text-align: center; color: #888; font-style: italic; }
 .hidden { display: none !important; }
 .dict-section { margin-bottom: 2.5rem; scroll-margin-top: 1rem; }
@@ -107,36 +133,44 @@
 }
 .card.hidden { display: none; }
 .card-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0.75rem; background: var(--lb-light); }
-.field-path { font-size: 0.82rem; font-weight: 600; color: var(--blue-dark); flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.field-path { font-size: var(--text-sm); font-weight: 600; color: var(--blue-dark); flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .type-badge {
-  flex-shrink: 0; font-size: 0.65rem; font-weight: 600;
+  flex-shrink: 0; font-size: var(--text-xs); font-weight: 600;
   background: var(--blue-light); color: var(--blue-dark);
   border-radius: 4px; padding: 0.1rem 0.4rem; text-transform: uppercase; letter-spacing: 0.03em;
 }
 .rel-badge {
-  flex-shrink: 0; font-size: 0.65rem; font-weight: 600;
+  flex-shrink: 0; font-size: var(--text-xs); font-weight: 600;
   background: var(--green-light); color: var(--green-dark);
   border-radius: 4px; padding: 0.1rem 0.4rem; letter-spacing: 0.02em;
 }
-.applies-expr { font-size: 0.72rem; background: var(--yellow-light); border-radius: 3px; padding: 0.05rem 0.4rem; color: #5a4000; }
+.applies-expr { font-size: var(--text-xs); background: var(--yellow-light); border-radius: 3px; padding: 0.05rem 0.4rem; color: #5a4000; }
 .card-body { padding: 0.5rem 0.75rem; display: flex; flex-direction: column; gap: 0.4rem; }
-.ann-reason { font-size: 0.78rem; color: #333; line-height: 1.5; margin: 0; }
-.ann-modeling { font-size: 0.75rem; color: #555; line-height: 1.5; margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
+.field-desc { font-size: var(--text-sm); line-height: 1.5; }
+.ann-modeling { font-size: var(--text-xs); color: #555; line-height: 1.5; margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
 .ann-modeling .ann-label { flex-shrink: 0; }
+.badge { font-size: var(--text-xs); font-weight: 600; border-radius: 3px; padding: 0.1rem 0.35rem; letter-spacing: 0.03em; background: #e8e8e8; color: #444; }
+
 .card-ann { display: flex; flex-direction: column; gap: 0.3rem; }
-.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: 0.75rem; }
+.ann-reason { font-size: var(--text-sm); color: #333; line-height: 1.5; margin: 0; }
+.ann-row { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; font-size: var(--text-xs); }
 .ann-row--col { align-items: flex-start; }
+.ann-list { margin: 0; padding-left: 1.2rem; }
 .ann-label {
-  display: inline-block; font-size: 0.6rem; font-weight: 700;
+  display: inline-block; font-size: var(--text-xs); font-weight: 700;
   text-transform: uppercase; letter-spacing: 0.05em;
   border-radius: 3px; padding: 0.1rem 0.35rem; margin-right: 0.1rem;
   vertical-align: middle; white-space: nowrap; flex-shrink: 0;
-  background: var(--sand-light); color: #6b4c3b; border: 1px solid var(--sand);
+  background: #F5F0ED; color: #6b4c3b; border: 1px solid var(--line);
 }
-.badge { font-size: 0.65rem; font-weight: 600; border-radius: 3px; padding: 0.1rem 0.35rem; letter-spacing: 0.03em; background: #e8e8e8; color: #444; }
-.ann-chip { text-decoration: none; background: var(--lb-light); color: var(--blue-mid); border: 1px solid var(--blue-light); }
-.ann-chip:hover { background: var(--blue-light); }
-.val-list code { font-size: 0.72rem; background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+.ann-from { font-size: var(--text-xs); color: #666; }
+.ann-chip { text-decoration: none; background: var(--color-secondary-lighter); color: var(--color-secondary); border: 1px solid var(--color-secondary-light); }
+.ann-chip:hover { background: var(--color-secondary-light); }
+.val-list code { font-size: var(--text-xs); background: #f0f0f0; border-radius: 3px; padding: 0.05rem 0.3rem; color: #444; }
+.ann-key { display: grid; grid-template-columns: minmax(12rem, max-content) 1fr; gap: 0.75rem; align-items: baseline; padding: 0.3rem 0; border-top: 1px solid #f0f0f0; }
+.ann-key:first-of-type { border-top: 0; }
+.ann-key > code { font-size: var(--text-xs); color: #555; }
+
 @keyframes field-highlight {
   0%   { background: #fef9c3; border-left-color: #ca8a04; }
   100% { background: #fff;    border-left-color: var(--blue-mid); }
@@ -146,42 +180,35 @@
   </style>
 </head>
 <body>
-  <div id="page-header">
-    <div class="page-crumbs" style="background:#2B1A78;padding:0.5rem 1.25rem;display:flex;align-items:center;gap:0.5rem;font-size:12px;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:#C2C0E8;"><a href="../index.html" style="color:#C2C0E8;text-decoration:none;">Explorer</a><span style="opacity:0.5;">/</span><a href="index.html" style="color:#C2C0E8;text-decoration:none;">Data Dictionary</a><span style="opacity:0.5;">/</span><a href="#" style="color:#FFFFFF;text-decoration:none;">Transcription</a></div>
-    <div style="background:#2B1A78;color:white;">
-    <div style="padding:0.625rem 1.25rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:0.9375rem;font-weight:800;">Transcription</span>
-      <span style="font-size:11px;color:rgba(255,255,255,0.45);font-family:monospace;">46 fields</span>
-      <button class="csv-btn" onclick="exportCsv()" style="margin-left:auto;">Export CSV</button>
-    </div>
-    <div style="padding:0.2rem 1.25rem 0.45rem;font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:6px;flex-wrap:wrap;">Domain: <code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">transcription</code> · Annotations: <a href="https://github.com/codeforamerica/safety-net-blueprint/blob/main/packages/blueprint-harness/contracts/domains/transcription/transcription-annotations.yaml" style="color:rgba(255,255,255,0.8);text-decoration:none;"><code style="color:rgba(255,255,255,0.8);background:rgba(255,255,255,0.12);border:none;border-radius:3px;padding:0 4px;font-size:10px;">transcription-annotations.yaml</code></a></div>
-  </div>
-  </div>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Blueprint Harness" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Blueprint Harness</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
   <div class="page-layout">
     <nav id="sidebar">
       
-      <div style="padding:0.5rem 0.75rem;border-bottom:1px solid rgba(255,255,255,0.1);flex-shrink:0;">
+      <div style="padding:1.2rem 0.8rem 0.2rem 0;flex-shrink:0;">
         <input id="nav-search" type="search" placeholder="Filter…"
-          style="width:100%;padding:0.3rem 0.5rem;border:1px solid rgba(255,255,255,0.2);border-radius:4px;background:rgba(255,255,255,0.1);color:white;font-size:0.75rem;outline:none;"
+          style="width:100%;padding:0.35rem 0.5rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font-size:var(--text-sm);outline:none;"
           aria-label="Filter navigation" />
       </div>
       <div id="sidebar-nav">
-        <a href="#sec-Session" class="nav-link">Session <span class="nav-count">14</span></a><a href="#sec-Transcript" class="nav-link">Transcript <span class="nav-count">11</span></a><a href="#sec-TranscriptEntry" class="nav-link">TranscriptEntry <span class="nav-count">14</span></a><a href="#sec-TranscriptionProfile" class="nav-link">TranscriptionProfile <span class="nav-count">7</span></a>
+        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Decision Support</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_decision_support.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Guides</span></summary><a class="nav-link nav-sub-item" href="../scenarios/decision-support.html#tour=scenarios%2Fsuggestion-lifecycle.arazzo.yaml">A suggestion, from proposal to decision</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestions.html">Suggestions</a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-authors-registry.html">Suggestion Authors <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-categories-registry.html">Suggestion Categories <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-evidence-sources-registry.html">Suggestion Evidence Sources <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/decision-support-suggestion-subjects-registry.html">Suggestion Subjects <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/decision-support.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/contracts-decision-support/decision-support.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/document-management-documents.html">Documents</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/document-management.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/eligibility-determinations.html">Determinations</a><a class="nav-link nav-sub-item" href="../api-reference/eligibility-decisions.html">Decisions</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../rules-docs/eligibility-expeditedSnap.html">Expedited snap</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/eligibility.html">Data dictionary</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../api-reference/intake-household-members.html">Household Members</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../api-reference/intake-review-progress.html">Review Progress</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Rules</span></summary><a class="nav-link nav-sub-item" href="../rules-docs/intake-interviewFlags.html">Interview flags</a></details><a class="nav-link nav-group-item" href="../data-dictionaries/intake.html">Data dictionary</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Transcription</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_transcription.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Guides</span></summary><a class="nav-link nav-sub-item" href="../scenarios/transcription.html#tour=packages%2F%40codeforamerica%2Fcontracts-transcription%2Fscenarios%2Ftranscription-chat.arazzo.yaml">Transcribing a typed conversation (a chat)</a><a class="nav-link nav-sub-item" href="../scenarios/transcription.html#tour=packages%2F%40codeforamerica%2Fcontracts-transcription%2Fscenarios%2Ftranscription.arazzo.yaml">Transcribing a spoken conversation</a></details><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcripts.html">Transcripts</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-entries.html">Transcript Entries</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-profiles.html">Transcription Profiles</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-sessions.html">Transcription Sessions</a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcript-subjects-registry.html">Transcript Subjects <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/transcription-transcription-services-registry.html">Transcription Services <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item nav-current" href="../data-dictionaries/transcription.html" aria-current="page">Data dictionary</a><div class="nav-under"><!-- page menu --><div class="page-nav"><a href="#sec-Session" class="nav-link">Session <span class="nav-count">14</span></a><a href="#sec-Transcript" class="nav-link">Transcript <span class="nav-count">11</span></a><a href="#sec-TranscriptEntry" class="nav-link">TranscriptEntry <span class="nav-count">14</span></a><a href="#sec-TranscriptionProfile" class="nav-link">TranscriptionProfile <span class="nav-count">7</span></a></div><!-- /page menu --></div><a class="nav-link nav-group-item" href="../playground/transcription.html">Playground</a><a class="nav-link nav-group-item" href="../docs/contracts-transcription/transcription.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../api-reference/platform-patterns-registry.html">Patterns <span class="nav-kind">registry</span></a><a class="nav-link nav-sub-item" href="../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../docs/blueprint-core/patterns/README.html">Patterns</a></details></div><!-- /site menu -->
+        
       </div>
     </nav>
     <main id="content">
+      <div class="page-head"><!-- crumbs --><!-- /crumbs --><!-- context header --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../index.html">Blueprint Harness</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../context-map/domain_transcription.html">Transcription</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Data dictionary</span></div><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Data dictionary</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"><!-- end -->46 fields <button class="csv-btn" onclick="exportCsv()">Export CSV</button><!-- /end --></span></div></header><!-- /context header --></div>
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
       <section class="dict-section" id="sec-Session">
       <h2 class="section-title">Session</h2>
-      <div class="cards-grid"><div class="card content-item" id="field-session.transcriptId" data-path="session.transcriptId"><div class="card-header"><code class="field-path">session.transcriptId</code><span class="type-badge">uuid(Transcript)</span></div></div><div class="card content-item" id="field-session.profileId" data-path="session.profileId"><div class="card-header"><code class="field-path">session.profileId</code><span class="type-badge">uuid(TranscriptionProfile)</span></div></div><div class="card content-item" id="field-session.subjectId" data-path="session.subjectId"><div class="card-header"><code class="field-path">session.subjectId</code><span class="type-badge">uuid(Polymorphic)</span></div></div><div class="card content-item" id="field-session.id" data-path="session.id"><div class="card-header"><code class="field-path">session.id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-session.model" data-path="session.model"><div class="card-header"><code class="field-path">session.model</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-session.client" data-path="session.client"><div class="card-header"><code class="field-path">session.client</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-session.startedAt" data-path="session.startedAt"><div class="card-header"><code class="field-path">session.startedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-session.consentGiven" data-path="session.consentGiven"><div class="card-header"><code class="field-path">session.consentGiven</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-session.subjectType" data-path="session.subjectType"><div class="card-header"><code class="field-path">session.subjectType</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>chat</code> <code>interview</code></span></div></div></div><div class="card content-item" id="field-session.links" data-path="session.links"><div class="card-header"><code class="field-path">session.links</code><span class="type-badge">object</span></div></div><div class="card content-item" id="field-session.links.transcript" data-path="session.links.transcript"><div class="card-header"><code class="field-path">session.links.transcript</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-session.links.profile" data-path="session.links.profile"><div class="card-header"><code class="field-path">session.links.profile</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-session.status" data-path="session.status"><div class="card-header"><code class="field-path">session.status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>created</code> <code>connecting</code> <code>connected</code> <code>disconnected</code> <code>paused</code> <code>stopping</code> <code>closed</code> <code>failed</code></span></div></div></div><div class="card content-item" id="field-session.startedById" data-path="session.startedById"><div class="card-header"><code class="field-path">session.startedById</code><span class="type-badge">string</span></div></div></div>
+      <div class="cards-grid"><div class="card content-item" id="field-session.id" data-path="session.id" data-type="uuid" data-description="The session's id, given in the create request or generated by the server." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.id</code><span class="type-badge">uuid</span></div><div class="card-body"><div class="field-desc">The session's id, given in the create request or generated by the server.</div></div></div><div class="card content-item" id="field-session.client" data-path="session.client" data-type="string" data-description="The transcription software, as `name/version`, for a new transcript." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.client</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">The transcription software, as <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name/version</code>, for a new transcript.</div></div></div><div class="card content-item" id="field-session.consentGiven" data-path="session.consentGiven" data-type="boolean" data-description="Must be `true`, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.consentGiven</code><span class="type-badge">boolean</span></div><div class="card-body"><div class="field-desc">Must be <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">true</code>, confirming that everyone whose consent is required has agreed to recording. Required for a new transcript, which the session creates with it.</div></div></div><div class="card content-item" id="field-session.links" data-path="session.links" data-type="object" data-description="Links to the records this one refers to." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.links</code><span class="type-badge">object</span></div><div class="card-body"><div class="field-desc">Links to the records this one refers to.</div></div></div><div class="card content-item" id="field-session.links.profile" data-path="session.links.profile" data-type="string" data-description="Link to the related TranscriptionProfile resource." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.links.profile</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">Link to the related TranscriptionProfile resource.</div></div></div><div class="card content-item" id="field-session.links.transcript" data-path="session.links.transcript" data-type="string" data-description="Link to the related Transcript resource." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.links.transcript</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">Link to the related Transcript resource.</div></div></div><div class="card content-item" id="field-session.model" data-path="session.model" data-type="string" data-description="The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is `none`." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.model</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">The transcription service's model, for a new transcript. Required for a new transcript unless the profile's service is <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">none</code>.</div></div></div><div class="card content-item" id="field-session.profileId" data-path="session.profileId" data-type="uuid(TranscriptionProfile)" data-description="The profile to start a new transcript under." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.profileId</code><span class="type-badge">uuid(TranscriptionProfile)</span></div><div class="card-body"><div class="field-desc">The profile to start a new transcript under.</div></div></div><div class="card content-item" id="field-session.startedAt" data-path="session.startedAt" data-type="datetime" data-description="When the conversation began, by the client's clock, for a new transcript." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.startedAt</code><span class="type-badge">datetime</span></div><div class="card-body"><div class="field-desc">When the conversation began, by the client's clock, for a new transcript.</div></div></div><div class="card content-item" id="field-session.startedById" data-path="session.startedById" data-type="string" data-description="The id of the caller who last started or resumed the session. The adapter runs as this caller, so the session and transcript accept the adapter's events only when this caller published them (the event's `authid`). Omitted when the session was started without an identified caller." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.startedById</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">The id of the caller who last started or resumed the session. The adapter runs as this caller, so the session and transcript accept the adapter's events only when this caller published them (the event's <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">authid</code>). Omitted when the session was started without an identified caller.</div></div></div><div class="card content-item" id="field-session.status" data-path="session.status" data-type="enum" data-description="Where the connection stands. Changes only through the session's actions and the adapter's events." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="field-desc">Where the connection stands. Changes only through the session's actions and the adapter's events.</div><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>created</code> <code>connecting</code> <code>connected</code> <code>disconnected</code> <code>paused</code> <code>stopping</code> <code>closed</code> <code>failed</code></span></div></div></div><div class="card content-item" id="field-session.subjectId" data-path="session.subjectId" data-type="uuid(Polymorphic)" data-description="The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.subjectId</code><span class="type-badge">uuid(Polymorphic)</span></div><div class="card-body"><div class="field-desc">The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">q=subjectId:{id}</code>. Optional; <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">subjectType</code> says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.</div></div></div><div class="card content-item" id="field-session.subjectType" data-path="session.subjectType" data-type="enum" data-description="The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.subjectType</code><span class="type-badge">enum</span></div><div class="card-body"><div class="field-desc">The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">subjectId</code>. One of the record kinds in the <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">transcript-subjects</code> list, which your contracts fill in.</div><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>chat</code> <code>interview</code></span></div></div></div><div class="card content-item" id="field-session.transcriptId" data-path="session.transcriptId" data-type="uuid(Transcript)" data-description="The transcript the session writes to. Give it to continue an existing transcript, such as after a session failed or the page reloaded; otherwise it's set when the session starts a new one. To continue after the page reloads, keep this id and check with getTranscript that the transcript is still `recording` or `paused`. Without a saved id, find it with listTranscripts, `q=subjectId:{id} status:recording,paused`; a transcript with no subject can't be found this way." data-policies="" data-classification=""><div class="card-header"><code class="field-path">session.transcriptId</code><span class="type-badge">uuid(Transcript)</span></div><div class="card-body"><div class="field-desc">The transcript the session writes to. Give it to continue an existing transcript, such as after a session failed or the page reloaded; otherwise it's set when the session starts a new one. To continue after the page reloads, keep this id and check with getTranscript that the transcript is still <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">recording</code> or <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">paused</code>. Without a saved id, find it with listTranscripts, <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">q=subjectId:{id} status:recording,paused</code>; a transcript with no subject can't be found this way.</div></div></div></div>
     </section><section class="dict-section" id="sec-Transcript">
       <h2 class="section-title">Transcript</h2>
-      <div class="cards-grid"><div class="card content-item" id="field-transcript.subjectId" data-path="transcript.subjectId"><div class="card-header"><code class="field-path">transcript.subjectId</code><span class="type-badge">uuid(Polymorphic)</span></div></div><div class="card content-item" id="field-transcript.id" data-path="transcript.id"><div class="card-header"><code class="field-path">transcript.id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-transcript.profileId" data-path="transcript.profileId"><div class="card-header"><code class="field-path">transcript.profileId</code><span class="type-badge">uuid(TranscriptionProfile)</span></div></div><div class="card content-item" id="field-transcript.subjectType" data-path="transcript.subjectType"><div class="card-header"><code class="field-path">transcript.subjectType</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>chat</code> <code>interview</code></span></div></div></div><div class="card content-item" id="field-transcript.model" data-path="transcript.model"><div class="card-header"><code class="field-path">transcript.model</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-transcript.client" data-path="transcript.client"><div class="card-header"><code class="field-path">transcript.client</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-transcript.status" data-path="transcript.status"><div class="card-header"><code class="field-path">transcript.status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>recording</code> <code>paused</code> <code>closed</code></span></div></div></div><div class="card content-item" id="field-transcript.startedAt" data-path="transcript.startedAt"><div class="card-header"><code class="field-path">transcript.startedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-transcript.closedAt" data-path="transcript.closedAt"><div class="card-header"><code class="field-path">transcript.closedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-transcript.lastActivityAt" data-path="transcript.lastActivityAt"><div class="card-header"><code class="field-path">transcript.lastActivityAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-transcript.profile" data-path="transcript.profile"><div class="card-header"><code class="field-path">transcript.profile</code><span class="type-badge">string</span><span class="rel-badge">→ TranscriptionProfile</span></div></div></div>
+      <div class="cards-grid"><div class="card content-item" id="field-transcript.id" data-path="transcript.id" data-type="uuid" data-description="The transcript's id, given in the create request or generated by the server." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.id</code><span class="type-badge">uuid</span></div><div class="card-body"><div class="field-desc">The transcript's id, given in the create request or generated by the server.</div></div></div><div class="card content-item" id="field-transcript.client" data-path="transcript.client" data-type="string" data-description="The software that wrote the lines, as `name/version`, such as a transcription client or a chat app." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.client</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">The software that wrote the lines, as <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">name/version</code>, such as a transcription client or a chat app.</div></div></div><div class="card content-item" id="field-transcript.closedAt" data-path="transcript.closedAt" data-type="datetime" data-description="When the transcript was closed, by the client's clock." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.closedAt</code><span class="type-badge">datetime</span></div><div class="card-body"><div class="field-desc">When the transcript was closed, by the client's clock.</div></div></div><div class="card content-item" id="field-transcript.lastActivityAt" data-path="transcript.lastActivityAt" data-type="datetime" data-description="When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.lastActivityAt</code><span class="type-badge">datetime</span></div><div class="card-body"><div class="field-desc">When the last line or gap ended, by the client's clock. A transcript closed for being idle is closed at this time.</div></div></div><div class="card content-item" id="field-transcript.model" data-path="transcript.model" data-type="string" data-description="The transcription service's identifier for the model that produced the lines, e.g. `scribe_v2`. Use the version the service reports, since services change the model behind a name over time. If the service doesn't report one, use the model the client requested, e.g. `standard`. Required unless the profile's service is `none`." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.model</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">The transcription service's identifier for the model that produced the lines, e.g. <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">scribe_v2</code>. Use the version the service reports, since services change the model behind a name over time. If the service doesn't report one, use the model the client requested, e.g. <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">standard</code>. Required unless the profile's service is <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">none</code>.</div></div></div><div class="card content-item" id="field-transcript.profile" data-path="transcript.profile" data-type="string" data-description="A profile, with its server-set fields." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.profile</code><span class="type-badge">string</span><span class="rel-badge">→ TranscriptionProfile</span></div><div class="card-body"><div class="field-desc">A profile, with its server-set fields.</div></div></div><div class="card content-item" id="field-transcript.profileId" data-path="transcript.profileId" data-type="uuid(TranscriptionProfile)" data-description="The profile the transcript was started under, which sets the transcription service. Can't change." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.profileId</code><span class="type-badge">uuid(TranscriptionProfile)</span></div><div class="card-body"><div class="field-desc">The profile the transcript was started under, which sets the transcription service. Can't change.</div></div></div><div class="card content-item" id="field-transcript.startedAt" data-path="transcript.startedAt" data-type="datetime" data-description="When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.startedAt</code><span class="type-badge">datetime</span></div><div class="card-body"><div class="field-desc">When the conversation began, by the client's clock. All times on the transcript's entries use the same clock. Set when the transcript is created; it can't be changed afterward.</div></div></div><div class="card content-item" id="field-transcript.status" data-path="transcript.status" data-type="enum" data-description="`recording` while the conversation is on the record, `paused` while it's off the record, and `closed` once it has ended. Changes only through the pause, resume and close actions." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.status</code><span class="type-badge">enum</span></div><div class="card-body"><div class="field-desc"><code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">recording</code> while the conversation is on the record, <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">paused</code> while it's off the record, and <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">closed</code> once it has ended. Changes only through the pause, resume and close actions.</div><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>recording</code> <code>paused</code> <code>closed</code></span></div></div></div><div class="card content-item" id="field-transcript.subjectId" data-path="transcript.subjectId" data-type="uuid(Polymorphic)" data-description="The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.subjectId</code><span class="type-badge">uuid(Polymorphic)</span></div><div class="card-body"><div class="field-desc">The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">q=subjectId:{id}</code>. Optional; <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">subjectType</code> says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.</div></div></div><div class="card content-item" id="field-transcript.subjectType" data-path="transcript.subjectType" data-type="enum" data-description="The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.subjectType</code><span class="type-badge">enum</span></div><div class="card-body"><div class="field-desc">The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">subjectId</code>. One of the record kinds in the <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">transcript-subjects</code> list, which your contracts fill in.</div><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>chat</code> <code>interview</code></span></div></div></div></div>
     </section><section class="dict-section" id="sec-TranscriptEntry">
       <h2 class="section-title">TranscriptEntry</h2>
-      <div class="cards-grid"><div class="card content-item" id="field-transcript.entries[]" data-path="transcript.entries[]"><div class="card-header"><code class="field-path">transcript.entries[]</code><span class="type-badge">list(TranscriptEntry)</span></div></div><div class="card content-item" id="field-transcript.entries[].id" data-path="transcript.entries[].id"><div class="card-header"><code class="field-path">transcript.entries[].id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-transcript.entries[].transcriptId" data-path="transcript.entries[].transcriptId"><div class="card-header"><code class="field-path">transcript.entries[].transcriptId</code><span class="type-badge">uuid(Transcript)</span></div></div><div class="card content-item" id="field-transcript.entries[].kind" data-path="transcript.entries[].kind"><div class="card-header"><code class="field-path">transcript.entries[].kind</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>line</code> <code>gap</code> <code>pause</code></span></div></div></div><div class="card content-item" id="field-transcript.entries[].startedAt" data-path="transcript.entries[].startedAt"><div class="card-header"><code class="field-path">transcript.entries[].startedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-transcript.entries[].endedAt" data-path="transcript.entries[].endedAt"><div class="card-header"><code class="field-path">transcript.entries[].endedAt</code><span class="type-badge">datetime</span></div></div><div class="card content-item" id="field-transcript.entries[].text" data-path="transcript.entries[].text"><div class="card-header"><code class="field-path">transcript.entries[].text</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-transcript.entries[].speaker" data-path="transcript.entries[].speaker"><div class="card-header"><code class="field-path">transcript.entries[].speaker</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>staff</code> <code>client</code> <code>unknown</code></span></div></div></div><div class="card content-item" id="field-transcript.entries[].speakerLabel" data-path="transcript.entries[].speakerLabel"><div class="card-header"><code class="field-path">transcript.entries[].speakerLabel</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-transcript.entries[].confidence" data-path="transcript.entries[].confidence"><div class="card-header"><code class="field-path">transcript.entries[].confidence</code><span class="type-badge">number</span></div></div><div class="card content-item" id="field-transcript.entries[].language" data-path="transcript.entries[].language"><div class="card-header"><code class="field-path">transcript.entries[].language</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-transcript.entries[].cause" data-path="transcript.entries[].cause"><div class="card-header"><code class="field-path">transcript.entries[].cause</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>connection</code> <code>provider</code> <code>client</code> <code>unknown</code></span></div></div></div><div class="card content-item" id="field-transcript.entries[].links" data-path="transcript.entries[].links"><div class="card-header"><code class="field-path">transcript.entries[].links</code><span class="type-badge">object</span></div></div><div class="card content-item" id="field-transcript.entries[].links.transcript" data-path="transcript.entries[].links.transcript"><div class="card-header"><code class="field-path">transcript.entries[].links.transcript</code><span class="type-badge">string</span></div></div></div>
+      <div class="cards-grid"><div class="card content-item" id="field-transcript.entries[]" data-path="transcript.entries[]" data-type="list(TranscriptEntry)" data-description="An entry in a transcript's timeline, with its server-set fields." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[]</code><span class="type-badge">list(TranscriptEntry)</span></div><div class="card-body"><div class="field-desc">An entry in a transcript's timeline, with its server-set fields.</div></div></div><div class="card content-item" id="field-transcript.entries[].id" data-path="transcript.entries[].id" data-type="uuid" data-description="The entry's id, given in the create request or generated by the server." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].id</code><span class="type-badge">uuid</span></div><div class="card-body"><div class="field-desc">The entry's id, given in the create request or generated by the server.</div></div></div><div class="card content-item" id="field-transcript.entries[].cause" data-path="transcript.entries[].cause" data-type="enum" data-description="Why nothing was captured, as far as the client knows." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].cause</code><span class="type-badge">enum</span></div><div class="card-body"><div class="field-desc">Why nothing was captured, as far as the client knows.</div><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>connection</code> <code>provider</code> <code>client</code> <code>unknown</code></span></div></div></div><div class="card content-item" id="field-transcript.entries[].confidence" data-path="transcript.entries[].confidence" data-type="number" data-description="The transcription service's confidence in the line. Spoken lines only." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].confidence</code><span class="type-badge">number</span></div><div class="card-body"><div class="field-desc">The transcription service's confidence in the line. Spoken lines only.</div></div></div><div class="card content-item" id="field-transcript.entries[].endedAt" data-path="transcript.entries[].endedAt" data-type="datetime" data-description="When it ended, by the client's clock. Null only for a pause that hasn't ended." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].endedAt</code><span class="type-badge">datetime</span></div><div class="card-body"><div class="field-desc">When it ended, by the client's clock. Null only for a pause that hasn't ended.</div></div></div><div class="card content-item" id="field-transcript.entries[].kind" data-path="transcript.entries[].kind" data-type="enum" data-description="What the entry is." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].kind</code><span class="type-badge">enum</span></div><div class="card-body"><div class="field-desc">What the entry is.</div><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>line</code> <code>gap</code> <code>pause</code></span></div></div></div><div class="card content-item" id="field-transcript.entries[].language" data-path="transcript.entries[].language" data-type="string" data-description="Preferred language (BCP 47 language tag)." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].language</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">Preferred language (BCP 47 language tag).</div></div></div><div class="card content-item" id="field-transcript.entries[].links" data-path="transcript.entries[].links" data-type="object" data-description="Links to the records this one refers to." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].links</code><span class="type-badge">object</span></div><div class="card-body"><div class="field-desc">Links to the records this one refers to.</div></div></div><div class="card content-item" id="field-transcript.entries[].links.transcript" data-path="transcript.entries[].links.transcript" data-type="string" data-description="Link to the related Transcript resource." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].links.transcript</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">Link to the related Transcript resource.</div></div></div><div class="card content-item" id="field-transcript.entries[].speaker" data-path="transcript.entries[].speaker" data-type="enum" data-description="Who said a line, by role." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].speaker</code><span class="type-badge">enum</span></div><div class="card-body"><div class="field-desc">Who said a line, by role.</div><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>staff</code> <code>client</code> <code>unknown</code></span></div></div></div><div class="card content-item" id="field-transcript.entries[].speakerLabel" data-path="transcript.entries[].speakerLabel" data-type="string" data-description="The transcription service's own label for the speaker, e.g. `spk_0` or `ch_1`, saved so a wrongly assigned speaker can be corrected. Lines only." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].speakerLabel</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">The transcription service's own label for the speaker, e.g. <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">spk_0</code> or <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">ch_1</code>, saved so a wrongly assigned speaker can be corrected. Lines only.</div></div></div><div class="card content-item" id="field-transcript.entries[].startedAt" data-path="transcript.entries[].startedAt" data-type="datetime" data-description="When it began, by the client's clock. Entries are listed in this order." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].startedAt</code><span class="type-badge">datetime</span></div><div class="card-body"><div class="field-desc">When it began, by the client's clock. Entries are listed in this order.</div></div></div><div class="card content-item" id="field-transcript.entries[].text" data-path="transcript.entries[].text" data-type="string" data-description="What was said or typed. Lines only." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].text</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">What was said or typed. Lines only.</div></div></div><div class="card content-item" id="field-transcript.entries[].transcriptId" data-path="transcript.entries[].transcriptId" data-type="uuid(Transcript)" data-description="The transcript it belongs to." data-policies="" data-classification=""><div class="card-header"><code class="field-path">transcript.entries[].transcriptId</code><span class="type-badge">uuid(Transcript)</span></div><div class="card-body"><div class="field-desc">The transcript it belongs to.</div></div></div></div>
     </section><section class="dict-section" id="sec-TranscriptionProfile">
       <h2 class="section-title">TranscriptionProfile</h2>
-      <div class="cards-grid"><div class="card content-item" id="field-profile.id" data-path="profile.id"><div class="card-header"><code class="field-path">profile.id</code><span class="type-badge">uuid</span></div></div><div class="card content-item" id="field-profile.name" data-path="profile.name"><div class="card-header"><code class="field-path">profile.name</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-profile.description" data-path="profile.description"><div class="card-header"><code class="field-path">profile.description</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-profile.provider" data-path="profile.provider"><div class="card-header"><code class="field-path">profile.provider</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>assemblyai</code> <code>aws-transcribe</code> <code>azure-speech</code> <code>deepgram</code> <code>elevenlabs-scribe</code> <code>fake-secured</code> <code>gladia</code> <code>google-cloud-speech</code> <code>google-gemini-live</code> <code>none</code> <code>openai-realtime</code> <code>soniox</code> <code>speechmatics</code> <code>unreachable</code> <code>whisper</code></span></div></div></div><div class="card content-item" id="field-profile.languages[]" data-path="profile.languages[]"><div class="card-header"><code class="field-path">profile.languages[]</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-profile.idleTimeout" data-path="profile.idleTimeout"><div class="card-header"><code class="field-path">profile.idleTimeout</code><span class="type-badge">string</span></div></div><div class="card content-item" id="field-profile.source" data-path="profile.source"><div class="card-header"><code class="field-path">profile.source</code><span class="type-badge">enum</span></div><div class="card-body"><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>system</code> <code>user</code></span></div></div></div></div>
+      <div class="cards-grid"><div class="card content-item" id="field-profile.id" data-path="profile.id" data-type="uuid" data-description="The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server." data-policies="" data-classification=""><div class="card-header"><code class="field-path">profile.id</code><span class="type-badge">uuid</span></div><div class="card-body"><div class="field-desc">The profile's id. Set in the config for a seeded profile; for one added through the API, given in the request or generated by the server.</div></div></div><div class="card content-item" id="field-profile.description" data-path="profile.description" data-type="string" data-description="What the profile is for." data-policies="" data-classification=""><div class="card-header"><code class="field-path">profile.description</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">What the profile is for.</div></div></div><div class="card content-item" id="field-profile.idleTimeout" data-path="profile.idleTimeout" data-type="string" data-description="How long a recording transcript can go without a new line or gap before it closes itself, as an ISO 8601 duration. It's checked when the time is up and again after any activity since, so a quiet transcript closes between one and two timeouts after its last activity. If omitted, transcripts never close for being idle." data-policies="" data-classification=""><div class="card-header"><code class="field-path">profile.idleTimeout</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">How long a recording transcript can go without a new line or gap before it closes itself, as an ISO 8601 duration. It's checked when the time is up and again after any activity since, so a quiet transcript closes between one and two timeouts after its last activity. If omitted, transcripts never close for being idle.</div></div></div><div class="card content-item" id="field-profile.languages[]" data-path="profile.languages[]" data-type="string" data-description="The languages the conversation may be in. One sets the language; several let the service detect which of them is being spoken. If omitted, the service detects the language itself, which not every service can do." data-policies="" data-classification=""><div class="card-header"><code class="field-path">profile.languages[]</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">The languages the conversation may be in. One sets the language; several let the service detect which of them is being spoken. If omitted, the service detects the language itself, which not every service can do.</div></div></div><div class="card content-item" id="field-profile.name" data-path="profile.name" data-type="string" data-description="A short name to tell profiles apart, e.g. `english-phone`. Lowercase letters, digits and hyphens. Not checked for uniqueness." data-policies="" data-classification=""><div class="card-header"><code class="field-path">profile.name</code><span class="type-badge">string</span></div><div class="card-body"><div class="field-desc">A short name to tell profiles apart, e.g. <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">english-phone</code>. Lowercase letters, digits and hyphens. Not checked for uniqueness.</div></div></div><div class="card content-item" id="field-profile.provider" data-path="profile.provider" data-type="enum" data-description="The transcription service: one of the services the Transcription services registry lists. Use `none` when no service transcribes the conversation, such as a chat or lines a person types." data-policies="" data-classification=""><div class="card-header"><code class="field-path">profile.provider</code><span class="type-badge">enum</span></div><div class="card-body"><div class="field-desc">The transcription service: one of the services the Transcription services registry lists. Use <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">none</code> when no service transcribes the conversation, such as a chat or lines a person types.</div><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>assemblyai</code> <code>aws-transcribe</code> <code>azure-speech</code> <code>deepgram</code> <code>elevenlabs-scribe</code> <code>fake-secured</code> <code>gladia</code> <code>google-cloud-speech</code> <code>google-gemini-live</code> <code>none</code> <code>openai-realtime</code> <code>soniox</code> <code>speechmatics</code> <code>unreachable</code> <code>whisper</code></span></div></div></div><div class="card content-item" id="field-profile.source" data-path="profile.source" data-type="enum" data-description="Where a record of a config-seeded resource came from. `system`: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. `user`: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first." data-policies="" data-classification=""><div class="card-header"><code class="field-path">profile.source</code><span class="type-badge">enum</span></div><div class="card-body"><div class="field-desc">Where a record of a config-seeded resource came from. <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">system</code>: the deployment's config file, which seeds it once; afterwards it can be changed through the API, but not deleted. <code style="font-size:.9em;background:#f0f0f0;padding:0 3px;border-radius:2px;font-family:var(--font-mono);">user</code>: added through the API, and deletable where the API allows it. A client can use it to leave out a delete it would be refused, without trying it first.</div><div class="ann-row"><span class="ann-label ann-label--values">Values</span><span class="val-list"><code>system</code> <code>user</code></span></div></div></div></div>
     </section>
     </main>
   </div>
@@ -194,6 +221,17 @@
         const ch = d.querySelector('.chevron');
         if (ch) ch.textContent = d.open ? '▼' : '▶';
       });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
     });
     // data-expand-id toggles — click any [data-expand-id] element to show/hide the
     // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
@@ -209,7 +247,7 @@
     });
     // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
     (function () {
-      const links = Array.from(document.querySelectorAll('#sidebar a.nav-link[href^="#"]'));
+      const links = Array.from(document.querySelectorAll('#sidebar .page-nav a.nav-link[href^="#"]'));
       if (!links.length) return;
       function setActive(id) {
         links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
@@ -267,9 +305,14 @@
           parent?.normalize();
         });
       }
-      // Only highlight text in visible nodes (skip closed <details> bodies)
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
       function highlightInElement(root, q) {
         function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
           if (node.tagName === 'DETAILS' && !node.open) {
             // Only walk the summary
             const summary = node.querySelector('summary');
@@ -302,7 +345,8 @@
       document.getElementById('nav-search')?.addEventListener('input', function () {
         const q = this.value.trim().toLowerCase();
         clearHighlights();
-        document.querySelectorAll('#sidebar .nav-link[href^="#"]').forEach(a => {
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]').forEach(a => {
           const id = a.getAttribute('href').slice(1);
           const el = document.getElementById(id);
           const items = el ? [...el.querySelectorAll('.content-item')] : [];
@@ -322,23 +366,69 @@
             }
           }
         });
-        document.querySelectorAll('#sidebar .nav-section').forEach(sec => {
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .page-nav .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .page-nav .nav-section').forEach(sec => {
           const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
           sec.style.display = any ? '' : 'none';
         });
-        if (q) {
-          // Highlight within visible content items; fall back to top-level id'd sections without content items
-          document.querySelectorAll('#content .content-item:not([style*="display: none"])').forEach(el => highlightInElement(el, q));
-          document.querySelectorAll('#content > *[id]:not([style*="display: none"])').forEach(el => {
-            if (!el.querySelector('.content-item')) highlightInElement(el, q);
-          });
-        }
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar .page-nav details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .page-nav .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
       });
     })();
     // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
     // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
     (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        // Any link to a place on this page, however its href is written.
+        const link = event.target.closest?.('a[href]');
+        if (content && link?.hash && link.origin === location.origin && link.pathname === location.pathname) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
       function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
         const hash = window.location.hash;
         if (!hash) return;
         const el = document.getElementById(decodeURIComponent(hash.slice(1)));
@@ -367,17 +457,15 @@
   setTimeout(function() { el.classList.remove('field-highlight'); }, 2000);
 })();
 
+// The fields shown, the search's matches when there is one (layout.js hides
+// the rest, and sections with none, with style.display), each from the
+// values its card carries (renderFieldCard).
 function exportCsv() {
-  const rows = [['path', 'type', 'programs', 'policies', 'dataClassification']];
-  document.querySelectorAll('.card:not(.hidden)').forEach(card => {
-    const path = card.dataset.path ?? '';
-    const type = card.querySelector('.type-badge')?.textContent ?? '';
-    const getAnnRow = label => [...card.querySelectorAll('.ann-row')]
-      .find(r => r.querySelector('.ann-label')?.textContent.trim().toLowerCase() === label);
-    const programs = [...(getAnnRow('programs')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    const policies = [...(getAnnRow('policies')?.querySelectorAll('code') ?? [])].map(b => b.textContent).join(';');
-    const dc = [...(getAnnRow('classification')?.querySelectorAll('.badge') ?? [])].map(b => b.textContent).join(';');
-    rows.push([path, type, programs, policies, dc]);
+  const rows = [['path', 'type', 'description', 'policies', 'dataClassification']];
+  document.querySelectorAll('.card').forEach(card => {
+    if (card.style.display === 'none' || card.closest('.dict-section')?.style.display === 'none') return;
+    const d = card.dataset;
+    rows.push([d.path ?? '', d.type ?? '', d.description ?? '', d.policies ?? '', d.classification ?? '']);
   });
   const csv = rows.map(r => r.map(v => JSON.stringify(v)).join(',')).join('\n');
   const a = document.createElement('a');
@@ -398,8 +486,8 @@ function exportCsv() {
   try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
   const scope = new URL('../mock/', location.href).href;
   try {
-    if (sessionStorage.getItem('blueprint-mock-switching:' + scope)) {
-      sessionStorage.removeItem('blueprint-mock-switching:' + scope);
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
       // A switch, not a reload: the records go on (try-it/records.js reads this).
       document.documentElement.dataset.environmentSwitched = '';
       return;

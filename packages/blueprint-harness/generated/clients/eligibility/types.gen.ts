@@ -10,7 +10,7 @@ export type DeterminationWritable = {
      */
     applicationId?: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -50,7 +50,7 @@ export type Determination = {
      */
     readonly updatedAt: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -66,7 +66,7 @@ export type DeterminationCreate = {
      */
     applicationId?: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -76,7 +76,7 @@ export type DeterminationCreate = {
     };
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -87,7 +87,7 @@ export type DeterminationUpdate = {
      */
     applicationId?: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -128,7 +128,7 @@ export type DeterminationList = {
          */
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -171,7 +171,7 @@ export type Decision = {
     readonly createdAt: string;
     readonly updatedAt: string;
     /**
-     * Related resource links.
+     * Links to the records this one refers to.
      */
     readonly links?: {
         /**
@@ -210,7 +210,7 @@ export type DecisionList = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -358,7 +358,7 @@ export type DeterminationCreateWritable = {
     applicationId?: string;
 } & {
     /**
-     * The new record's id, a UUID (RFC 9562).
+     * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
      */
     id?: string;
 };
@@ -450,81 +450,35 @@ export type ListDeterminationsData = {
     path?: never;
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -537,44 +491,16 @@ export type ListDeterminationsData = {
          */
         offset?: number;
         /**
-         * Comma-separated list of fields to sort the response by. Prefix a field
-         * with `-` for descending order. The first field is the primary sort;
-         * subsequent fields are tie-breakers in declaration order.
+         * Fields to sort by, separated by commas. Put `-` before a field for
+         * descending order; later fields break ties. Use dots for nested fields.
+         * Each list operation has its own sortable fields and default order.
          *
-         * ## Examples
+         * Examples, with fields a resource might have:
          *
-         * - `sort=createdAt` — oldest first
-         * - `sort=-createdAt` — newest first
-         * - `sort=-priority,dueDate` — highest priority first, then oldest due date
-         * - `sort=name.lastName,name.firstName` — alphabetical by surname, then given name
-         *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `fieldName` | Ascending | `sort=createdAt` |
-         * | `-fieldName` | Descending | `sort=-createdAt` |
-         * | `field1,field2` | Multi-field | `sort=status,-priority` |
-         * | `nested.field` | Nested field via dot notation | `sort=name.lastName` |
-         *
-         * ## Allowed fields
-         *
-         * Which fields a given list endpoint allows is declared in the operation's
-         * `x-sortable.fields` extension. Sending a field name not present in that
-         * list returns `400 FIELD_NOT_SORTABLE`. Sending a field name that doesn't
-         * exist on the resource schema returns `400 INVALID_SORT_FIELD`. When this
-         * parameter is omitted, the operation's `x-sortable.default` (if declared)
-         * is applied; otherwise no client-driven sort is applied. A configured
-         * tie-breaker (default `id`) is always appended for stable pagination.
-         *
-         * See `api-patterns.yaml#sorting` for the full convention and
-         * `docs/architecture/x-extensions.md` for the extension shape.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples above show human-readable syntax for
-         * clarity.
+         * - `createdAt`: oldest first
+         * - `-createdAt`: newest first
+         * - `-priority,dueDate`: highest priority first, then earliest due date
+         * - `name.lastName,name.firstName`: by surname, then given name
          *
          */
         sort?: string;
@@ -592,15 +518,15 @@ export type ListDeterminationsData = {
 
 export type ListDeterminationsErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -609,17 +535,19 @@ export type ListDeterminationsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -628,6 +556,8 @@ export type ListDeterminationsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -668,7 +598,7 @@ export type ListDeterminationsResponses = {
              */
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -693,7 +623,7 @@ export type CreateDeterminationData = {
          */
         applicationId?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -703,7 +633,7 @@ export type CreateDeterminationData = {
         };
     } & {
         /**
-         * The new record's id, a UUID (RFC 9562).
+         * The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one.
          */
         id?: string;
     } & {
@@ -716,15 +646,15 @@ export type CreateDeterminationData = {
 
 export type CreateDeterminationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -733,17 +663,19 @@ export type CreateDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * A conflict occurred with the current state of the resource.
+     * The request conflicts with the current state of the resource.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -752,17 +684,19 @@ export type CreateDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT' | 'CONFIG_MANAGED';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -771,17 +705,19 @@ export type CreateDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -790,6 +726,8 @@ export type CreateDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -829,7 +767,7 @@ export type CreateDeterminationResponses = {
          */
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -860,11 +798,11 @@ export type GetDeterminationErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -873,17 +811,19 @@ export type GetDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -892,6 +832,8 @@ export type GetDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -931,7 +873,7 @@ export type GetDeterminationResponses = {
          */
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -951,7 +893,7 @@ export type UpdateDeterminationData = {
          */
         applicationId?: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -972,15 +914,15 @@ export type UpdateDeterminationData = {
 
 export type UpdateDeterminationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -989,17 +931,19 @@ export type UpdateDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1008,17 +952,19 @@ export type UpdateDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
-     * The request was well-formed but contained semantic errors.
+     * The request is well-formed, but its content isn't valid.
      */
     422: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1027,17 +973,19 @@ export type UpdateDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'VALIDATION_ERROR';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1046,6 +994,8 @@ export type UpdateDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1085,7 +1035,7 @@ export type UpdateDeterminationResponses = {
          */
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1108,81 +1058,35 @@ export type ListDecisionsData = {
     };
     query?: {
         /**
-         * Search query using field:value syntax. Multiple conditions separated by
-         * spaces are ANDed together.
+         * Filter results with conditions in `field:value` form. Conditions
+         * separated by spaces must all match.
          *
-         * ## Examples
+         * The examples use sample field names.
          *
-         * - `john` — exact match for "john" in searchable fields
-         * - `*john*` — contains "john" in searchable fields
-         * - `name:*smith*` — name contains "smith" (case-insensitive)
-         * - `email:*@example.com` — email ends with "@example.com"
-         * - `status:approved` — exact match on status field
-         * - `status:approved,pending` — status is "approved" OR "pending"
-         * - `income:>=1000` — income greater than or equal to 1000
-         * - `created:>2024-01-01` — created after January 1, 2024
-         * - `status:approved income:>=1000` — approved AND income >= 1000 (multiple conditions)
-         * - `-status:denied` — exclude records with status "denied"
-         * - `-deletedAt:*` — only records where deletedAt does not exist
+         * | Pattern | Matches | Example |
+         * | --- | --- | --- |
+         * | `term` | Any text field equals the term | `printer` |
+         * | `*term*` | Any text field contains it | `*print*` |
+         * | `term*` | Any text field starts with it | `print*` |
+         * | `*term` | Any text field ends with it | `*jam` |
+         * | `field:value` | Field equals value | `status:open` |
+         * | `field:*value*` | Field contains value | `name:*printer*` |
+         * | `field:value*` | Field starts with value | `name:printer*` |
+         * | `field:*value` | Field ends with value | `email:*@example.com` |
+         * | `field:"value"` | A value with spaces, in double or single quotes | `name:"printer jam"` |
+         * | `field:>value` | Greater than | `priority:>2` |
+         * | `field:>=value` | Greater than or equal | `priority:>=2` |
+         * | `field:<value` | Less than | `createdAt:<2026-01-01` |
+         * | `field:<=value` | Less than or equal | `createdAt:<=2026-01-01` |
+         * | `field:val1,val2` | Any of the values | `status:open,resolved` |
+         * | `-field:value` | Not this value | `-status:resolved` |
+         * | `field:*` | Field has a value | `assigneeId:*` |
+         * | `-field:*` | Field has no value | `-assigneeId:*` |
+         * | `field.nested:value` | A nested field, with dots | `requester.email:*@example.com` |
          *
-         * ## Syntax
-         *
-         * | Pattern | Description | Example |
-         * |---------|-------------|---------|
-         * | `term` | Full-text exact match | `john` |
-         * | `*term*` | Full-text contains | `*john*` |
-         * | `term*` | Full-text starts with | `john*` |
-         * | `*term` | Full-text ends with | `*smith` |
-         * | `field:value` | Exact match on field | `status:approved` |
-         * | `field:*value*` | Contains (case-insensitive) | `name:*john*` |
-         * | `field:value*` | Starts with | `name:john*` |
-         * | `field:*value` | Ends with | `email:*@example.com` |
-         * | `field:"value"` | Quoted value (for spaces) | `name:"john doe"` |
-         * | `field.nested:value` | Nested field (dot notation) | `address.state:CA` |
-         * | `field:>value` | Greater than | `income:>1000` |
-         * | `field:>=value` | Greater than or equal | `income:>=1000` |
-         * | `field:<value` | Less than | `income:<5000` |
-         * | `field:<=value` | Less than or equal | `income:<=5000` |
-         * | `field:val1,val2` | Match any value (OR) | `status:approved,pending` |
-         * | `-field:value` | Exclude / negate | `-status:denied` |
-         * | `field:*` | Field exists (not null) | `email:*` |
-         * | `-field:*` | Field does not exist | `-deletedAt:*` |
-         *
-         * ## Lists
-         *
-         * A condition on a list matches when any item matches. That holds for a list
-         * of values (`programs:snap`) and for a list of objects anywhere along a
-         * dotted path (`members.firstName:Jo`, any member named Jo).
-         *
-         * Each condition is checked on its own. `members.firstName:Jo members.age:>60`
-         * matches when some member is named Jo and some member, not necessarily the
-         * same one, is over 60. There is no way to require the same item.
-         *
-         * ## URL encoding
-         *
-         * This parameter must be URL-encoded when sent over HTTP. Most HTTP clients
-         * handle this automatically. Examples in this documentation show
-         * human-readable syntax for clarity.
-         * - `applicant.state:CA` — nested field filter
-         *
-         * ## URL Encoding Reference
-         *
-         * When manually constructing URLs, encode these characters:
-         *
-         * | Character | Encoded |
-         * |-----------|---------|
-         * | (space) | `%20` or `+` |
-         * | `"` | `%22` |
-         * | `:` | `%3A` |
-         * | `>` | `%3E` |
-         * | `<` | `%3C` |
-         * | `,` | `%2C` |
-         *
-         * **Example:**
-         * ```
-         * Human-readable: q=status:approved income:>=1000
-         * URL-encoded:    q=status%3Aapproved%20income%3A%3E%3D1000
-         * ```
+         * An exact match on a field (`field:value`) is case-sensitive; every other
+         * text match ignores case. A condition on a list matches when any item
+         * matches.
          *
          */
         q?: string;
@@ -1204,11 +1108,11 @@ export type ListDecisionsErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1217,17 +1121,19 @@ export type ListDecisionsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1236,6 +1142,8 @@ export type ListDecisionsErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1274,7 +1182,7 @@ export type ListDecisionsResponses = {
             readonly createdAt: string;
             readonly updatedAt: string;
             /**
-             * Related resource links.
+             * Links to the records this one refers to.
              */
             readonly links?: {
                 /**
@@ -1314,11 +1222,11 @@ export type GetDecisionErrors = {
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1327,17 +1235,19 @@ export type GetDecisionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1346,6 +1256,8 @@ export type GetDecisionErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1383,7 +1295,7 @@ export type GetDecisionResponses = {
         readonly createdAt: string;
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1410,15 +1322,15 @@ export type CompleteDeterminationData = {
 
 export type CompleteDeterminationErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1427,17 +1339,19 @@ export type CompleteDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
-     * The authenticated user does not have permission to perform this action.
+     * The caller doesn't have permission to do this.
      */
     403: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1446,17 +1360,19 @@ export type CompleteDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'FORBIDDEN';
     };
     /**
      * The requested resource was not found.
      */
     404: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1465,17 +1381,19 @@ export type CompleteDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'NOT_FOUND';
     };
     /**
      * The record is in a state this action can't start from, or one of its guards isn't met.
      */
     409: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1484,17 +1402,19 @@ export type CompleteDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'CONFLICT';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1503,6 +1423,8 @@ export type CompleteDeterminationErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 
@@ -1542,7 +1464,7 @@ export type CompleteDeterminationResponses = {
          */
         readonly updatedAt: string;
         /**
-         * Related resource links.
+         * Links to the records this one refers to.
          */
         readonly links?: {
             /**
@@ -1599,15 +1521,15 @@ export type EvaluateExpeditedSnapData = {
 
 export type EvaluateExpeditedSnapErrors = {
     /**
-     * The request is malformed or contains invalid parameters.
+     * The request is malformed or has invalid parameters.
      */
     400: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1616,17 +1538,19 @@ export type EvaluateExpeditedSnapErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING';
     };
     /**
      * An unexpected error occurred on the server.
      */
     500: {
         /**
-         * Machine-readable error code.
+         * What went wrong, as a fixed code to check in your code. Each response lists the codes it can carry.
          */
-        code: string;
+        code: 'BAD_REQUEST' | 'INVALID_SORT_FIELD' | 'FIELD_NOT_SORTABLE' | 'IDEMPOTENCY_KEY_MISSING' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'NOT_FOUND' | 'METHOD_NOT_ALLOWED' | 'CONFLICT' | 'CONFIG_MANAGED' | 'GONE' | 'UNSUPPORTED_MEDIA_TYPE' | 'VALIDATION_ERROR' | 'IDEMPOTENCY_KEY_REUSED' | 'INTERNAL_ERROR' | 'NOT_IMPLEMENTED' | 'BAD_GATEWAY' | 'SERVICE_UNAVAILABLE' | 'GATEWAY_TIMEOUT';
         /**
-         * Human-readable error description.
+         * What went wrong, in words, for a person to read.
          */
         message: string;
         /**
@@ -1635,6 +1559,8 @@ export type EvaluateExpeditedSnapErrors = {
         details?: Array<{
             [key: string]: unknown;
         }>;
+    } & {
+        code?: 'INTERNAL_ERROR';
     };
 };
 

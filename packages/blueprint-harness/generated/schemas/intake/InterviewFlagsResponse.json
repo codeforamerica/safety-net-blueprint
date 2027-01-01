@@ -1,11 +1,14 @@
 {
   "allOf": [
     {
+      "title": "EvaluationResult",
       "type": "object",
-      "description": "The ruleset's output facts, keyed by output name, so a result is read by name — `#/eligible/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.\n",
+      "description": "The ruleset's output facts, keyed by output name, so a result is read by name — `#/freeShipping/value`. Only output facts are included; intermediate facts are not returned. Each ruleset's response schema names its outputs and the type of each one's value.\n",
       "additionalProperties": {
+        "title": "EvaluationFact",
         "oneOf": [
           {
+            "title": "EvaluationFactComplete",
             "type": "object",
             "required": [
               "state",
@@ -24,6 +27,7 @@
             }
           },
           {
+            "title": "EvaluationFactPlaceholder",
             "type": "object",
             "required": [
               "state",
@@ -42,6 +46,7 @@
             }
           },
           {
+            "title": "EvaluationFactMissing",
             "type": "object",
             "required": [
               "state",
@@ -68,6 +73,7 @@
             }
           },
           {
+            "title": "EvaluationFactError",
             "type": "object",
             "required": [
               "state",
@@ -119,8 +125,10 @@
         "flagged.earnedIncomeVaries": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -139,6 +147,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -157,6 +166,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -183,6 +193,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -229,8 +240,10 @@
         "flagged.cashOrSelfEmploymentIncome": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -249,6 +262,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -267,6 +281,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -293,6 +308,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -339,8 +355,10 @@
         "flagged.incomeDiffersFromPayStub": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -359,6 +377,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -377,6 +396,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -403,6 +423,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -460,8 +481,10 @@
         "risks.earnedIncomeVaries": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -480,6 +503,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -498,6 +522,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -524,6 +549,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -567,8 +593,10 @@
         "risks.cashOrSelfEmploymentIncome": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -587,6 +615,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -605,6 +634,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -631,6 +661,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -674,8 +705,10 @@
         "risks.incomeChangedSincePrevious": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -694,6 +727,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -712,6 +746,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -738,6 +773,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -781,8 +817,10 @@
         "risks.householdChangedSincePrevious": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -801,6 +839,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -819,6 +858,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -845,6 +885,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -888,8 +929,10 @@
         "risks.shelterCostsCarriedOver": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -908,6 +951,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -926,6 +970,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -952,6 +997,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -995,8 +1041,10 @@
         "risks.elderlyOrDisabledWithoutMedicalCosts": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1015,6 +1063,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1033,6 +1082,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -1059,6 +1109,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -1102,8 +1153,10 @@
         "risks.childrenAndEarnersWithoutDependentCare": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1122,6 +1175,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1140,6 +1194,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -1166,6 +1221,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -1209,8 +1265,10 @@
         "risks.multipleProgramsApplied": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1229,6 +1287,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1247,6 +1306,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -1273,6 +1333,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -1316,8 +1377,10 @@
         "inconsistencies.incomeBelowExpenses": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1336,6 +1399,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1354,6 +1418,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -1380,6 +1445,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -1423,8 +1489,10 @@
         "inconsistencies.wagesDifferFromWageRecords": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1443,6 +1511,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1461,6 +1530,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -1487,6 +1557,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -1530,8 +1601,10 @@
         "inconsistencies.incomeDiffersFromPayStub": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1550,6 +1623,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1568,6 +1642,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -1594,6 +1669,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -1637,8 +1713,10 @@
         "inconsistencies.householdSizeDiffersFromMembers": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1657,6 +1735,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1675,6 +1754,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -1701,6 +1781,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -1744,8 +1825,10 @@
         "inconsistencies.jobWithoutEarnedIncome": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1764,6 +1847,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1782,6 +1866,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -1808,6 +1893,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -1851,8 +1937,10 @@
         "inconsistencies.earnedIncomeWithoutJob": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1871,6 +1959,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1889,6 +1978,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -1915,6 +2005,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",
@@ -1958,8 +2049,10 @@
         "inconsistencies.utilitiesIncludedButBilled": {
           "allOf": [
             {
+              "title": "EvaluationFact",
               "oneOf": [
                 {
+                  "title": "EvaluationFactComplete",
                   "type": "object",
                   "required": [
                     "state",
@@ -1978,6 +2071,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactPlaceholder",
                   "type": "object",
                   "required": [
                     "state",
@@ -1996,6 +2090,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactMissing",
                   "type": "object",
                   "required": [
                     "state",
@@ -2022,6 +2117,7 @@
                   }
                 },
                 {
+                  "title": "EvaluationFactError",
                   "type": "object",
                   "required": [
                     "state",

@@ -3,6 +3,7 @@
 
 $defs:
   Address:
+    title: Address
     type: object
     description: Mailing or residential address.
     required: [street, city, state, zip]
@@ -24,6 +25,7 @@ $defs:
         description: ZIP code or ZIP+4.
 
   ContactInfo:
+    title: ContactInfo
     type: object
     description: Contact details for the primary applicant.
     properties:

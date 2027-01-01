@@ -32,11 +32,11 @@ info:
 tags:
   - name: Documents
     description: Document records and file upload.
-  - name: DocumentVersions
+  - name: Document Versions
     description: Immutable version history for documents.
-  - name: DocumentTypes
+  - name: Document Types
     description: Document type catalog — retention rules and classification.
-  - name: DocumentLinks
+  - name: Document Links
     description: Associations between documents and program records (applications, cases, etc.).
 
 paths:
@@ -283,7 +283,7 @@ paths:
         code `file_rejected_by_virus_scan` and no version is created.
       operationId: uploadDocumentVersion
       tags:
-        - DocumentVersions
+        - Document Versions
       requestBody:
         required: true
         content:
@@ -325,7 +325,7 @@ paths:
       description: Retrieve metadata for a specific document version. Does not return file bytes — use the content endpoint for that.
       operationId: getDocumentVersion
       tags:
-        - DocumentVersions
+        - Document Versions
       responses:
         "200":
           description: Document version retrieved successfully.
@@ -345,9 +345,8 @@ paths:
     get:
       summary: Get file content
       description: |
-        Retrieve the file bytes for a document version. Emits a
-        `document_version.accessed` audit event on every call (required by
-        HIPAA 45 CFR § 164.312).
+        Retrieve the file bytes for a document version. Not built yet: a
+        `document_version.accessed` audit event on every call.
 
         The baseline response is `200` with the file streamed as
         `application/octet-stream` (proxy delivery). States that prefer
@@ -356,7 +355,7 @@ paths:
         Both response shapes are documented here so clients handle either.
       operationId: getDocumentVersionContent
       tags:
-        - DocumentVersions
+        - Document Versions
       responses:
         "200":
           description: File content (proxy delivery).
@@ -379,7 +378,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
+                allOf:
+                  - $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/Error"
+                  - properties:
+                      code: {enum: [GONE]}
         "500":
           $ref: "https://contracts.codeforamerica.org/core/components/responses.yaml#/InternalError"
 
@@ -393,7 +395,7 @@ paths:
       description: Retrieve the catalog of document types. Includes both config-seeded (system) and runtime-created (user) types.
       operationId: listDocumentTypes
       tags:
-        - DocumentTypes
+        - Document Types
       x-sortable:
         fields: [name, retentionYears, retentionTrigger]
         default: name
@@ -422,7 +424,7 @@ paths:
         `source: user` and can be deleted via the API. Config-seeded types cannot be deleted.
       operationId: createDocumentType
       tags:
-        - DocumentTypes
+        - Document Types
       requestBody:
         required: true
         content:
@@ -457,7 +459,7 @@ paths:
       description: Retrieve a single document type by identifier.
       operationId: getDocumentType
       tags:
-        - DocumentTypes
+        - Document Types
       responses:
         "200":
           description: Document type retrieved successfully.
@@ -477,7 +479,7 @@ paths:
         config-seeded (`source: system`) or if documents of this type exist.
       operationId: deleteDocumentType
       tags:
-        - DocumentTypes
+        - Document Types
       responses:
         "204":
           description: Document type deleted successfully.
@@ -498,7 +500,7 @@ paths:
       description: Retrieve document-subject associations. Filter by documentId or subjectId to find all documents for a subject or all subjects for a document.
       operationId: listDocumentLinks
       tags:
-        - DocumentLinks
+        - Document Links
       x-sortable:
         fields: [createdAt, subjectType, role]
         default: -createdAt
@@ -545,7 +547,7 @@ paths:
         for multiple programs without duplication.
       operationId: createDocumentLink
       tags:
-        - DocumentLinks
+        - Document Links
       requestBody:
         required: true
         content:
@@ -582,7 +584,7 @@ paths:
       description: Retrieve a single document-subject association by identifier.
       operationId: getDocumentLink
       tags:
-        - DocumentLinks
+        - Document Links
       responses:
         "200":
           description: Document link retrieved successfully.
@@ -790,7 +792,7 @@ components:
           description: SHA-256 hash of the file bytes. Stored for duplicate detection; baseline enforces nothing.
         uploadedById:
           type: string
-          description: Identity of the uploader. Required for HIPAA chain-of-custody (45 CFR § 164.312).
+          description: Identity of the uploader, a fact about the document. Helps chain of custody under HIPAA audit controls (45 CFR § 164.312).
           x-data-classification: [pii]
         createdAt:
           type: string
@@ -921,7 +923,7 @@ components:
                 case: { resource: Case, domain: case-management }
         linkedBy:
           type: string
-          description: Identity of who created the link. Required for HIPAA chain-of-custody (45 CFR § 164.312).
+          description: Identity of who created the link, part of the document's evidence record. Helps chain of custody under HIPAA audit controls (45 CFR § 164.312).
           x-data-classification: [pii]
         closedAt:
           type: [string, "null"]

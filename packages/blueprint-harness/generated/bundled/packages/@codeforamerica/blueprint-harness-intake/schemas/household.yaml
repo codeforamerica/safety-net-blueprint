@@ -1,5 +1,6 @@
 $defs:
   Household:
+    title: Household
     type: object
     description: A household's circumstances at one point in time.
     properties:
@@ -21,6 +22,7 @@ $defs:
       members:
         type: array
         items:
+          title: HouseholdMember
           type: object
           required:
             - id
@@ -37,6 +39,7 @@ $defs:
       jobs:
         type: array
         items:
+          title: HouseholdJob
           type: object
           required:
             - id
@@ -53,6 +56,7 @@ $defs:
       incomes:
         type: array
         items:
+          title: HouseholdIncome
           type: object
           required:
             - id
@@ -97,6 +101,7 @@ $defs:
       expenses:
         type: array
         items:
+          title: HouseholdExpense
           type: object
           required:
             - type
@@ -123,6 +128,7 @@ $defs:
                 - semimonthly
                 - monthly
   HouseholdMember:
+    title: HouseholdMember
     type: object
     required:
       - id
@@ -137,6 +143,7 @@ $defs:
         type: boolean
         description: Whether the member is disabled.
   HouseholdJob:
+    title: HouseholdJob
     type: object
     required:
       - id
@@ -151,6 +158,7 @@ $defs:
       employer:
         type: string
   HouseholdIncome:
+    title: HouseholdIncome
     type: object
     required:
       - id
@@ -193,6 +201,7 @@ $defs:
         type: boolean
         description: Whether the amount changes from one payment to the next, as with irregular hours or tips.
   HouseholdExpense:
+    title: HouseholdExpense
     type: object
     required:
       - type

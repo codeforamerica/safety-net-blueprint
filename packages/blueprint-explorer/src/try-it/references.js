@@ -20,10 +20,24 @@ const bySet = new WeakMap();
  * @returns {*}
  */
 export function followedInto(doc, ref, docs) {
+  return followedTo(doc, ref, docs).node;
+}
+
+/**
+ * What a `$ref` in a document points at in another document of the set, and
+ * that document, for following the refs in what it points at from there.
+ *
+ * @param {object} doc - The document the ref is in
+ * @param {string} ref - The ref, as written
+ * @param {object[]} docs - The set
+ * @returns {{ doc: object|null, node: * }} The node an empty object, and no document, when it points at nothing the set has
+ */
+export function followedTo(doc, ref, docs) {
   let targets = bySet.get(docs);
   if (!targets) {
-    targets = new Map(extract(docs, 'references').map((r) => [`${r.from}\n${r.ref}`, r.target]));
+    targets = new Map(extract(docs, 'references').map((r) => [`${r.from}\n${r.ref}`, r]));
     bySet.set(docs, targets);
   }
-  return targets.get(`${doc.path}\n${ref}`) ?? {};
+  const found = targets.get(`${doc.path}\n${ref}`);
+  return found ? { doc: docs.find((each) => each.path === found.document) ?? null, node: found.target } : { doc: null, node: {} };
 }

@@ -7,15 +7,15 @@ machines:
   # ---------------------------------------------------------------------------
   - object: Determination
     states:
-      - {id: in_progress, slaClock: running,  description: "Eligibility determination underway; awaiting program-level decisions"}
-      - {id: completed,   slaClock: stopped,  description: "All program decisions resolved; eligibility determination finalized"}
-      - {id: withdrawn,   slaClock: stopped,  description: "Determination closed because the associated application was withdrawn"}
+      - {id: in_progress, description: "Eligibility determination underway; awaiting program-level decisions"}
+      - {id: completed,   description: "All program decisions resolved; eligibility determination finalized"}
+      - {id: withdrawn,   description: "Determination closed because the associated application was withdrawn"}
     initialState: in_progress
     emits:
       - id: expedited
         description: >-
-          Intake stores the flag; Workflow switches the intake task to the expedited SLA track (7 CFR §
-          273.2(i)).
+          Intake stores the flag; Workflow sets isExpedited on the intake review task and raises its
+          priority (7 CFR § 273.2(i)).
       - id: completed
         description: Signals all program Decisions are resolved; Intake subscribes to close the application.
       - id: withdrawn
@@ -30,7 +30,7 @@ machines:
         transition: {from: in_progress}
         steps:
           - set: {field: expeditedFlagged, value: true, description: Record that the household qualifies for expedited SNAP processing}
-          - emit: {event: expedited, subject: $object.applicationId, description: "Emit eligibility.determination.expedited — Intake stores the flag; Workflow switches the intake task to the expedited SLA track (7 CFR § 273.2(i))"}
+          - emit: {event: expedited, subject: $object.applicationId, description: "Emit eligibility.determination.expedited — Intake stores the flag; Workflow sets isExpedited on the intake review task and raises its priority (7 CFR § 273.2(i))"}
       - id: complete
         description: "POST /determinations/{determinationId}/complete — System marks a Determination as complete after all program Decisions are resolved"
         guards:
@@ -80,10 +80,10 @@ machines:
   # ---------------------------------------------------------------------------
   - object: Decision
     states:
-      - {id: pending,    slaClock: running,  description: "Program eligibility decision awaiting automatic or caseworker review"}
-      - {id: approved,   slaClock: stopped,  description: "Member approved for the program based on eligibility criteria"}
-      - {id: denied,     slaClock: stopped,  description: "Member denied for the program based on eligibility criteria"}
-      - {id: ineligible, slaClock: stopped,  description: "Member found categorically ineligible for the program"}
+      - {id: pending,    description: "Program eligibility decision awaiting automatic or caseworker review"}
+      - {id: approved,   description: "Member approved for the program based on eligibility criteria"}
+      - {id: denied,     description: "Member denied for the program based on eligibility criteria"}
+      - {id: ineligible, description: "Member found categorically ineligible for the program"}
     initialState: pending
     emits:
       - id: completed
@@ -156,7 +156,7 @@ machines:
         steps:
           - set: {field: decidedAt, value: $now}
           - set: {field: path, value: $request.path}
-          - set: {field: denialReasonCode, value: $request.denialReasonCode, description: "Store the machine-readable denial reason; required for the Notice of Action and appeal basis (7 CFR § 273.2(h), 42 CFR § 435.917)"}
+          - set: {field: denialReasonCode, value: $request.denialReasonCode, description: "Store the machine-readable denial reason; required for the Notice of Action and appeal basis (7 CFR § 273.10(g)(1)(ii), 42 CFR § 435.917)"}
           - emit: {event: completed, data: {determinationId: $object.determinationId, memberId: $object.memberId, program: $object.program, status: denied, path: $request.path, denialReasonCode: $request.denialReasonCode}}
       - id: mark-ineligible
         description: "POST /determinations/{determinationId}/decisions/{decisionId}/mark-ineligible — System marks a Decision as categorically ineligible"
@@ -188,7 +188,7 @@ machines:
         description: "Call the SNAP expedited screening adapter; if criteria are met, the adapter triggers flag-expedited on the Determination (7 CFR § 273.2(i))"
         call: {operationId: evaluateExpeditedScreening, requestBody: {payload: {decisionId: $object.id, determinationId: $object.determinationId, applicationId: $object.applicationId}}}
       - id: initiateMedicaidDataExchange
-        description: Initiate async data exchange for Medicaid ex parte — MAGI income check (FDSH FTI) and existing enrollment checks (FDSH Medicare and FDSH VCI) (42 CFR § 435.940, 42 CFR § 435.916)
+        description: Initiate async data exchange for Medicaid ex parte — income checks (FDSH FTI for tax data, FDSH VCI for current wages) and an existing Medicare enrollment check (FDSH Medicare) (42 CFR §§ 435.940–435.965)
         steps:
           - call: {operationId: createServiceCall, requestBody: {payload: {serviceType: fdsh_fti, requestingResourceId: $object.memberId, requestingResourceType: member, metadata: {eligibility: {decisionId: $object.id, applicationId: $object.applicationId}}}}}
           - call: {operationId: createServiceCall, requestBody: {payload: {serviceType: fdsh_medicare, requestingResourceId: $object.memberId, requestingResourceType: member, metadata: {eligibility: {decisionId: $object.id, applicationId: $object.applicationId}}}}}
@@ -204,6 +204,7 @@ machines:
 
 $defs:
   ApproveDecisionRequest:
+    title: ApproveDecisionRequest
     type: object
     required:
       - path
@@ -216,6 +217,7 @@ $defs:
         description: Whether the Decision was reached automatically (ex parte) or by a caseworker
 
   DenyDecisionRequest:
+    title: DenyDecisionRequest
     type: object
     required:
       - path
@@ -232,6 +234,7 @@ $defs:
         description: Machine-readable denial reason code. Program-specific — defined at implementation from FNS code sets (SNAP) or CMS code sets (Medicaid)
 
   MarkIneligibleRequest:
+    title: MarkIneligibleRequest
     type: object
     required:
       - path

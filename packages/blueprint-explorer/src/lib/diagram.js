@@ -7,20 +7,18 @@
  * ever folded into packages/explorer alongside context-map/state-machine-docs.
  */
 
+import { color, FONT, MONO } from './theme.js';
 
-export const FONT = "'Helvetica Neue', Helvetica, Arial, sans-serif";
-export const MONOSPACE = 'ui-monospace,SFMono-Regular,Menlo,monospace';
-
-// Raw palette values, matching context-map's own colors. Each visualizer assigns
-// its own semantic meaning to these (see each script's own COLOR mapping) --
-// kept here just so the actual hex values live in one place.
+// The palette, from the site's theme colors (theme.js), matching context-map's
+// own. Each visualizer assigns its own meaning to these (see each script's own
+// COLOR mapping). As CSS, so it goes in an element's style, not an attribute.
 export const PALETTE = {
-  teal: { fill: '#E2F9F6', stroke: '#00AD93' },
-  purple: { fill: '#E6EBF9', stroke: '#5650BE' },
-  navy: { fill: 'rgba(43,26,120,0.08)', stroke: '#2B1A78' },
+  teal: { fill: color('success-lighter'), stroke: color('accent-cool') },
+  purple: { fill: color('secondary-lighter'), stroke: color('secondary') },
+  navy: { fill: `color-mix(in srgb, ${color('primary')} 8%, transparent)`, stroke: color('primary') },
   amber: { fill: '#FFF8E1', stroke: '#E65100' },
-  tan: { fill: '#F3F3F3', stroke: '#E9CCBE' },
-  flag: '#AF121D',
+  tan: { fill: color('base-lightest'), stroke: color('accent-warm') },
+  flag: color('error'),
 };
 
 export function escapeXml(str) {
@@ -82,7 +80,7 @@ export function box(x, y, width, title, sublabel, bodyLines, style, dashed) {
   const parts = [];
   const height = HEADER_H + (sublabel ? SUBLABEL_H : 0) + bodyLines.length * LINE_H + BOX_PAD_V * 2;
   parts.push(
-    `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" fill="${style.fill}" stroke="${style.stroke}" stroke-width="1.5"${dashed ? ' stroke-dasharray="5,4"' : ''}/>`
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="6" style="fill:${style.fill};stroke:${style.stroke}" stroke-width="1.5"${dashed ? ' stroke-dasharray="5,4"' : ''}/>`
   );
   let ty = y + BOX_PAD_V + 14;
   parts.push(`<text x="${x + 12}" y="${ty}" font-size="13" font-weight="700" fill="#111827" font-family="${FONT}">${escapeXml(title)}</text>`);
@@ -92,7 +90,7 @@ export function box(x, y, width, title, sublabel, bodyLines, style, dashed) {
   }
   for (const line of bodyLines) {
     ty += LINE_H;
-    parts.push(`<text x="${x + 12}" y="${ty}" font-size="10.5" fill="#1f2937" font-family="${MONOSPACE}">${escapeXml(line)}</text>`);
+    parts.push(`<text x="${x + 12}" y="${ty}" font-size="10.5" fill="#1f2937" font-family="${MONO}">${escapeXml(line)}</text>`);
   }
   return { svg: parts.join('\n'), height };
 }
@@ -142,7 +140,7 @@ export function layoutAttributeStrip(attrPaths, stripLabel, originX, originY) {
     if (line.isHeader) {
       svg.push(`<text x="${x}" y="${y}" font-size="10.5" font-weight="700" fill="#6b7280" font-family="${FONT}">${escapeXml(line.text)}</text>`);
     } else {
-      svg.push(`<text x="${x}" y="${y}" font-size="10.5" fill="#1f2937" font-family="${MONOSPACE}">${escapeXml(line.text)}</text>`);
+      svg.push(`<text x="${x}" y="${y}" font-size="10.5" fill="#1f2937" font-family="${MONO}">${escapeXml(line.text)}</text>`);
     }
   });
 

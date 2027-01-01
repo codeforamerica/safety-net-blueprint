@@ -17,11 +17,12 @@
  * This is how Swagger UI's Authorize works with its initOAuth settings.
  */
 
-const keyFor = (scope) => `blueprint-mock-sign-in:${scope}`;
-
 import { extract } from '@codeforamerica/blueprint-core/browser';
 import { currentEnvironment } from './environments.js';
 import { followedInto } from './references.js';
+import { signedIn, signOut, keepSignIn } from './signed-in.js';
+
+export { signedIn, signOut };
 
 /**
  * The picked environment's oauth settings (environments.js). Null when it
@@ -29,27 +30,6 @@ import { followedInto } from './references.js';
  */
 export const signInSettings = () => currentEnvironment()?.oauth ?? null;
 
-/** Who is signed in, for the tab: `{ accessToken, name, expiresAt }`, or null. */
-export function signedIn({ scope }) {
-  try {
-    const kept = JSON.parse(sessionStorage.getItem(keyFor(scope)) ?? 'null');
-    if (!kept?.accessToken) return null;
-    if (kept.expiresAt && Date.parse(kept.expiresAt) <= Date.now()) return null;
-    return kept;
-  } catch { return null; }
-}
-
-/** Sign out, for the tab. */
-export function signOut({ scope }) {
-  try { sessionStorage.removeItem(keyFor(scope)); } catch { /* nothing kept */ }
-  dispatchEvent(new Event('blueprint-sign-in'));
-}
-
-const keep = ({ scope }, token) => {
-  try { sessionStorage.setItem(keyFor(scope), JSON.stringify(token)); } catch { /* kept for this page only */ }
-  // The page's header says who's signed in (lib/control-panel.js).
-  dispatchEvent(new Event('blueprint-sign-in'));
-};
 
 /** A same-document `$ref` followed, or one into another document of the set. */
 const followed = (doc, node, docs) => {
@@ -87,6 +67,27 @@ export function anyScheme(docs) {
     for (const node of Object.values(doc.content?.components?.securitySchemes ?? {})) {
       const scheme = followed(doc, node, docs);
       if (signsIn(scheme)) return scheme;
+    }
+  }
+  return null;
+}
+
+/**
+ * The headers a caller says who they are in, from the first scheme in the
+ * contract set that identifies them by a header (core's callerId): its own
+ * header for their id, and the one its `x-caller` names for their roles, each
+ * with what the scheme says about it. Null when no scheme does.
+ *
+ * @param {object[]} docs
+ * @returns {{ id: string, roles: string|null, description: string }|null}
+ */
+export function callerHeaderScheme(docs) {
+  for (const doc of docs.filter((d) => d.type === 'openapi')) {
+    for (const node of Object.values(doc.content?.components?.securitySchemes ?? {})) {
+      const scheme = followed(doc, node, docs);
+      if (scheme?.type === 'apiKey' && scheme.in === 'header' && scheme.name) {
+        return { id: scheme.name, roles: scheme['x-caller']?.roles ?? null, description: String(scheme.description ?? '').trim().replace(/\s+/g, ' ') };
+      }
     }
   }
   return null;
@@ -154,7 +155,8 @@ export async function signIn(scheme, where) {
     popup.location.href = url.href;
     const answer = await new Promise((resolve, reject) => {
       const heard = (event) => {
-        if (event.source !== popup || !event.data?.blueprintSignIn) return;
+        // Only from this site's return page, in the popup this page opened.
+        if (event.origin !== location.origin || event.source !== popup || !event.data?.blueprintSignIn) return;
         removeEventListener('message', heard);
         clearInterval(watching);
         resolve(new URLSearchParams(event.data.blueprintSignIn.hash || event.data.blueprintSignIn.search));
@@ -184,7 +186,7 @@ export async function signIn(scheme, where) {
     }
     if (!accessToken) throw new Error('the provider gave no token');
     const token = { accessToken, name: nameOf(accessToken), expiresAt: expiresIn ? new Date(Date.now() + expiresIn * 1000).toISOString() : null };
-    keep(where, token);
+    keepSignIn(where, token);
     return token;
   } finally {
     if (!popup.closed) popup.close();
@@ -210,6 +212,6 @@ export function canSignIn(site) {
  */
 export function signInFromHeader(site) {
   const scheme = canSignIn(site);
-  if (!scheme) return Promise.reject(new Error('the contracts say no way to sign in'));
+  if (!scheme) return Promise.reject(new Error("the contracts don't define a sign-in method"));
   return signIn(scheme, { scope: site.scope });
 }

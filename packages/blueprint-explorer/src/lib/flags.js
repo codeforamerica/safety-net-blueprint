@@ -6,14 +6,9 @@
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
 
-/** Warn that a flag or option was renamed. */
-export function warnDeprecated(former, current) {
-  console.warn(`${former} is deprecated and will be removed in a future minor version: use ${current}.`);
-}
-
 /**
- * The flags a script takes, with `--spec` and its former name `--resolved`,
- * which warns. Paths given for `content` and `spec` come back absolute.
+ * The flags a script takes, with `--content` and `--spec`. Paths given for
+ * `content` and `spec` come back absolute.
  *
  * @param {string} usage - Printed, with exit 1, when a required flag is missing
  * @param {object} [settings]
@@ -26,18 +21,13 @@ export function scriptFlags(usage, { options = {}, required = [] } = {}) {
   try {
     ({ values } = parseArgs({
       args: process.argv.slice(2),
-      options: { content: { type: 'string' }, spec: { type: 'string' }, resolved: { type: 'string' }, ...options },
+      options: { content: { type: 'string' }, spec: { type: 'string' }, ...options },
       strict: true,
     }));
   } catch (error) {
     console.error(`${error.message}\n${usage}`);
     process.exit(1);
   }
-  if (values.resolved !== undefined) {
-    warnDeprecated('--resolved', '--spec');
-    values.spec ??= values.resolved;
-  }
-  delete values.resolved;
   if (required.some((name) => values[name] === undefined)) {
     console.error(usage);
     process.exit(1);

@@ -9,7 +9,7 @@
  * import a module; and its portal settings, the release's config/portal.yaml
  * (contracts/schemas/portal-settings.yaml): whether the page runs the mock,
  * and the OAuth client it signs in as. The routing is checked against the release
- * (core's validateRouting), so a mistake fails the portal, not a visitor's page.
+ * (core's release), so a mistake fails the release, not a visitor's page.
  *
  * environments.js lists the environments, by name, the first the default, as
  * a single-page app loads its configuration for the deployment it's in. Every
@@ -21,8 +21,14 @@ import { createHash } from 'crypto';
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import { basename, dirname, relative, resolve, sep } from 'path';
 import yaml from 'js-yaml';
-import { generate, validateRouting } from '@codeforamerica/blueprint-core';
+import { buildSync } from 'esbuild';
+import { generate } from '@codeforamerica/blueprint-core';
 import { pagesUnder } from './paths.js';
+import { inlineMd } from './markdown.js';
+import { fileURLToPath } from 'url';
+
+/** The top bar every page of a portal runs, bundled into environments.js. */
+const TOP_BAR = fileURLToPath(new URL('../try-it/top-bar.js', import.meta.url));
 
 /** The list of environments, in a built portal. */
 export const ENVIRONMENTS = 'environments.js';
@@ -45,19 +51,20 @@ export const NEEDS_ENVIRONMENTS = 'data-needs-environments';
  * @returns {{ imports: string[], routes: string, modules: number }}
  * @throws {Error} Naming every problem
  */
-function routingCode(file, named, docs, first) {
-  if (!existsSync(file)) throw new Error(`The explorer's settings name routing: ${named}, but ${file} doesn't exist.`);
+function routingCode(file, named, first) {
+  if (!existsSync(file)) throw new Error(`The Explorer's settings name routing: ${named}, but ${file} doesn't exist.`);
   const text = readFileSync(file, 'utf8');
   const document = file.endsWith('.json') ? JSON.parse(text) : yaml.load(text);
 
-  const { errors, warnings } = validateRouting(document, docs);
+  // Checked against the contracts when it was released (core's release); what's
+  // left is that each handler module it names is beside it.
+  const errors = [];
   const entries = Array.isArray(document?.routing) ? document.routing : [];
   for (const entry of entries) {
     if (typeof entry?.handler === 'string' && !existsSync(resolve(dirname(file), entry.handler))) {
       errors.push(`${named} names handler ${entry.handler}, which doesn't exist beside it`);
     }
   }
-  for (const warning of warnings) console.warn(`  Warning (${named}): ${warning}`);
   if (errors.length) throw new Error(`${named} is not valid:\n${errors.map((e) => `  ${e}`).join('\n')}`);
 
   // One import per module, and the entries as written, each module in place of its path.
@@ -82,16 +89,15 @@ function routingCode(file, named, docs, first) {
  *
  * @param {object} options
  * @param {string} options.name - The environment's name
- * @param {import('@codeforamerica/blueprint-core').Doc[]} options.docs - Its release, which the routing is checked against
  * @param {string|null} options.routing - Its routing file, or null for none
  * @param {{ mock?: boolean, oauth?: object }} options.settings - Its portal settings
  * @returns {Promise<string>}
  * @throws {Error} Naming every problem, when a module is missing or the routing is wrong
  */
-export async function routingScript({ name, docs, routing, settings }) {
+export async function routingScript({ name, routing, settings }) {
   // The page's routing types: mock, answered in the page, or env, sent to the release's addresses.
   const type = settings.mock === false ? 'env' : 'mock';
-  const code = routing ? routingCode(routing, basename(routing), docs, 0) : { imports: [], routes: '[]' };
+  const code = routing ? routingCode(routing, basename(routing), 0) : { imports: [], routes: '[]' };
   const configDir = routing ? dirname(routing) : process.cwd();
   const entry = `${code.imports.join('\n')}
 globalThis.BlueprintExplorer ??= {};
@@ -115,7 +121,7 @@ globalThis.BlueprintExplorer.loaded[${JSON.stringify(name)}] = {
     // release's config, wherever the portal is put together.
     absWorkingDir: configDir,
   });
-  return `// The ${name} environment's routing and sign-in, bundled by the explorer.
+  return `// The ${name} environment's routing and sign-in, bundled by the Explorer.
 ${bundled.outputFiles[0].text}`;
 }
 
@@ -142,16 +148,32 @@ globalThis.BlueprintExplorer.loaded[${key}].contracts = ${contracts};
 }
 
 /**
- * The list of environments every page of a portal loads, the first the default.
+ * The list of environments every page of a portal loads, the first the
+ * default: each with its notice, if its portal settings give one
+ * (portal-settings.yaml), and whether calls in it need someone signed in,
+ * when its portal settings name a sign-in client and its contracts say how
+ * (try-it/sign-in.js, anyScheme). After it, the top bar that reads it
+ * (try-it/top-bar.js): the picker, who's signed in, and the picked one's
+ * notice.
  *
- * @param {string[]} names
+ * @param {Array<{ name: string, settings?: { notice?: { type?: string, label?: string, text: string }, oauth?: object }, signIn?: boolean }>} environments
  * @returns {string}
  */
-export function environmentsList(names) {
-  return `// The environments released, the first the default, put together by the explorer.
+export function environmentsList(environments) {
+  const listed = environments.map(({ name, settings, signIn }) => {
+    const notice = settings?.notice;
+    return {
+      name,
+      ...(notice ? { notice: { type: notice.type ?? 'info', label: notice.label ?? null, html: inlineMd(notice.text) } } : {}),
+      ...(signIn ? { signIn: true } : {}),
+    };
+  });
+  const topBar = buildSync({ entryPoints: [TOP_BAR], bundle: true, format: 'iife', platform: 'browser', target: 'es2022', write: false, logLevel: 'error' });
+  return `// The environments released, the first the default, put together by the Explorer.
 globalThis.BlueprintExplorer ??= {};
-globalThis.BlueprintExplorer.environments = ${JSON.stringify(names.map((name) => ({ name })))};
-`;
+globalThis.BlueprintExplorer.environments = ${JSON.stringify(listed)};
+// The top bar that shows them (try-it/top-bar.js).
+${topBar.outputFiles[0].text}`;
 }
 
 /** Marks where a page removes what runs the contracts when it has no environments. */

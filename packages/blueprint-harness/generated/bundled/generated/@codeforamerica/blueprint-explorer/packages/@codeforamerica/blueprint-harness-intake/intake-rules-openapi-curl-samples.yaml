@@ -1,0 +1,14 @@
+overlay: 1.0.0
+info:
+  title: curl samples for packages/@codeforamerica/blueprint-harness-intake/intake-rules-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/harness/intake/intake-rules-openapi.yaml
+actions:
+  - target: $.paths['/applications/evaluate-interview-flags'].post
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -X POST '${INTAKE_URL}/applications/evaluate-interview-flags' \
+              -H 'Content-Type: application/json' \
+              -d '{{$request.body}}'

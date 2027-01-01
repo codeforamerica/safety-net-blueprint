@@ -33,7 +33,7 @@ import { join, posix } from 'path';
 import { readYaml } from './load.js';
 import { baseContractsDir } from './paths.js';
 import yaml from 'js-yaml';
-import { FRAMEWORK, docIn, addressOf, generatedFolder, distFolder } from './manifest.js';
+import { FRAMEWORK, docIn, addressOf, generatedFolder, distFolder, setPackage } from './manifest.js';
 import { load, withRefsRead } from './load.js';
 import { replacementIn } from './overlay/load-ref.js';
 import { applyOverlays } from './build/overlays.js';
@@ -52,13 +52,16 @@ function frameworkDefinitions() {
 
 /**
  * Every installed package's generators, each with the folder it runs in.
+ * They're in the order the packages' overlays apply: each package's after
+ * those of the packages it uses (discover), and the set's own last.
  *
  * @param {import('../types.js').Doc[]} docs
  * @returns {{ package: string, command: string[], phase: string, dir: string }[]}
  * @throws {Error} When a package with generators has no name or isn't installed
  */
 function packageGenerators(docs) {
-  return docs
+  const set = setPackage(docs);
+  return [...docs.filter((doc) => doc !== set), ...(set ? [set] : [])]
     .filter((doc) => doc.type === 'package' && Array.isArray(doc.content?.generators))
     .flatMap((doc) => {
       if (!doc.package) {

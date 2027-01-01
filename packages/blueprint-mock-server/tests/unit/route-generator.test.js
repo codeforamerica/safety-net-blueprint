@@ -87,16 +87,16 @@ const op = (operationId, schema, status = 200) => ({
  * is what says whether a path is a collection, an item or a singleton.
  *
  * @param {object} paths - OpenAPI paths, relative to the server
- * @param {{ domain?: string }} [options]
+ * @param {{ domain?: string, server?: string }} [options]
  */
-function loadedApi(paths, { domain = 'intake' } = {}) {
+function loadedApi(paths, { domain = 'intake', server = `http://localhost:1080/${domain}` } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'route-generator-'));
   try {
     const path = join(dir, `${domain}-openapi.yaml`);
     writeFileSync(path, yaml.dump({
       openapi: '3.1.0',
       info: { title: domain, version: '1', 'x-domain': domain },
-      servers: [{ url: `http://localhost:1080/${domain}` }],
+      servers: [{ url: server }],
       paths,
     }));
     return apiSpecsFromDocs([load({ path, relativePath: basename(path) })])[0];
@@ -670,12 +670,26 @@ test('registerRulesRoutes', async (t) => {
     assert.strictEqual(result.length, 0);
   });
 
-  await t.test('serves every ruleset, at /{domain} and the path it declares', () => {
+  await t.test('with no rules API loaded, serves every ruleset at /{domain} and the path it declares', () => {
     const table = new Map();
     registerRulesRoutes(table, rulesEntry(minimalRulesDoc), [], graphsFor(minimalRulesDoc));
     assert.deepStrictEqual(listRoutes(table).map((r) => `${r.method} ${r.path}`), [
       'POST /eligibility/assess-snap-eligibility',
       'POST /eligibility/assess-gross-income',
+    ]);
+  });
+
+  await t.test('serves a ruleset where its domain\'s rules API is served, as every other operation is', () => {
+    const table = new Map();
+    const evaluates = (id) => ({ post: { operationId: id, 'x-relationship': { type: 'ruleset', domain: 'eligibility', id }, responses: { 200: { description: 'ok' } } } });
+    const rulesApi = loadedApi({
+      '/assess-snap-eligibility': evaluates('snapEligibility'),
+      '/assess-gross-income': evaluates('grossIncome'),
+    }, { domain: 'eligibility', server: 'http://localhost:1080/benefits/eligibility' });
+    registerRulesRoutes(table, rulesEntry(minimalRulesDoc), [rulesApi], graphsFor(minimalRulesDoc));
+    assert.deepStrictEqual(listRoutes(table).map((r) => `${r.method} ${r.path}`), [
+      'POST /benefits/eligibility/assess-snap-eligibility',
+      'POST /benefits/eligibility/assess-gross-income',
     ]);
   });
 

@@ -10,6 +10,7 @@ description: >
 
 $defs:
   Case:
+    title: Case
     type: object
     description: >
       A case represents the ongoing relationship with a client or household. It spans
@@ -54,6 +55,7 @@ $defs:
           domain: identity-access
 
   CaseMember:
+    title: CaseMember
     type: object
     description: A person associated with a case and their relationship to the primary applicant.
     additionalProperties: false

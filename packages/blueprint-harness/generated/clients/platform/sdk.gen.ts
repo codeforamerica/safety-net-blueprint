@@ -22,12 +22,10 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * List events
  *
- * Queryable log of all domain events across the blueprint. Supports
- * REST polling as an integration pattern and provides permanent audit
- * history regardless of whether a message broker is in use.
- *
- * Events are returned in ascending time order (oldest first) to support
- * cursor-based polling.
+ * Returns events from every domain, oldest first, so you can poll for
+ * new ones with `start` set to the time of the last event you read. Use
+ * `sort=-time` for newest first. The log keeps the history,
+ * whether or not a message broker is in use.
  *
  */
 export const listEvents = <ThrowOnError extends boolean = false>(options?: Options<ListEventsData, ThrowOnError>) => (options?.client ?? client).get<ListEventsResponses, ListEventsErrors, ThrowOnError>({
@@ -42,8 +40,8 @@ export const listEvents = <ThrowOnError extends boolean = false>(options?: Optio
 /**
  * Publish an event
  *
- * Publish a CloudEvents 1.0 envelope to the event log. Used by domain
- * producers to record state transitions and significant data mutations.
+ * Add a CloudEvents 1.0 envelope to the event log. Domain producers
+ * use it to record state changes and significant data changes.
  *
  */
 export const publishEvent = <ThrowOnError extends boolean = false>(options: Options<PublishEventData, ThrowOnError>) => (options.client ?? client).post<PublishEventResponses, PublishEventErrors, ThrowOnError>({
@@ -62,28 +60,26 @@ export const publishEvent = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Stream domain events (SSE)
  *
- * Real-time stream of domain events delivered as Server-Sent Events (SSE).
+ * A live stream of domain events, as Server-Sent Events (SSE). Connect
+ * with `Accept: text/event-stream`. Each event is one SSE message: an
+ * `id:` line with the event's `id`, and a `data:` line with the
+ * JSON-encoded `Event`. The filters are the same as listEvents'.
  *
- * Connect with `Accept: text/event-stream`. Each event is one SSE
- * message: an `id:` line with the event's `id`, and a `data:` line with
- * the JSON-encoded `Event`.
+ * To resume after a dropped connection, reconnect with the last `id`
+ * you received in the `Last-Event-ID` header, as a browser's
+ * `EventSource` does automatically. The stream first sends every
+ * matching event after that one, in order, then continues live. If the
+ * log no longer has that event, the response is `410 Gone`, so you
+ * never miss events without knowing: reload what you need and reconnect
+ * without `Last-Event-ID`.
  *
- * To pick up after a dropped connection, reconnect with the last `id`
- * received in `Last-Event-ID`, as a browser's `EventSource` does on its
- * own: the stream first sends every matching event after that one, in
- * the order they happened, then carries on live. An `id` the log no
- * longer has is answered `410 Gone`, so a reader never quietly misses
- * events; it reads what it needs afresh and connects again without one.
+ * A server that can't hold a connection open, such as one behind an API
+ * gateway that ends requests early, may not offer the stream and
+ * returns `501`. Poll listEvents instead, with the same filters and
+ * `start`; every server supports it.
  *
- * The filters are the ones listing events takes.
- *
- * A server that can't hold a connection open — behind an API gateway
- * that ends requests early, say — may leave the stream out and answer
- * `501`. Readers then poll listing events, with the same filters and
- * `start`, which every server serves.
- *
- * The stream stays open until the client disconnects. A `: heartbeat` comment
- * is sent every 30 seconds to prevent proxy timeouts.
+ * The stream stays open until the client disconnects. A `: heartbeat`
+ * comment is sent every 30 seconds so proxies don't time out.
  *
  */
 export const streamEvents = <ThrowOnError extends boolean = false>(options?: Options<StreamEventsData, ThrowOnError>) => (options?.client ?? client).sse.get<StreamEventsResponses, StreamEventsErrors, ThrowOnError>({
@@ -112,10 +108,10 @@ export const getEvent = <ThrowOnError extends boolean = false>(options: Options<
 /**
  * List metrics
  *
- * Every metric the contracts declare, each with its value computed over
- * the time window, by domain and then id. `q` matches a metric's domain,
- * id or name. A list can't be grouped, since each metric has its own
- * dimensions; get one metric to group it.
+ * Returns every declared metric with its value computed over the time
+ * window, sorted by domain and then id. `q` matches a metric's domain,
+ * id or name. To group a metric, get it on its own: a list can't be
+ * grouped, since each metric has its own dimensions.
  *
  */
 export const listMetrics = <ThrowOnError extends boolean = false>(options?: Options<ListMetricsData, ThrowOnError>) => (options?.client ?? client).get<ListMetricsResponses, ListMetricsErrors, ThrowOnError>({
@@ -130,12 +126,12 @@ export const listMetrics = <ThrowOnError extends boolean = false>(options?: Opti
 /**
  * Get a metric
  *
- * One domain's metric, by its id, with its value computed over the
- * records that match `q` within the time window.
+ * Returns one metric, by its domain and id, with its value computed
+ * over the records that match `q` within the time window.
  *
- * `q` and `groupBy` take only the metric's dimensions, listed in its
+ * `q` and `groupBy` accept only the fields in the metric's
  * `dimensions`. A request that names any other field, or a `q` term
- * with no field, is refused with 400.
+ * with no field, is rejected with 400.
  *
  */
 export const getMetric = <ThrowOnError extends boolean = false>(options: Options<GetMetricData, ThrowOnError>) => (options.client ?? client).get<GetMetricResponses, GetMetricErrors, ThrowOnError>({
@@ -150,10 +146,10 @@ export const getMetric = <ThrowOnError extends boolean = false>(options: Options
 /**
  * List registries
  *
- * Every registry the contracts declare: the domain that owns it, its
- * type and how many entries it has, by domain and then type. A registry
- * is a domain's list, so two domains can each have one of a type. `q`
- * matches a domain or a type.
+ * Returns every declared registry with the domain that owns it, its
+ * type and its number of entries, sorted by domain and then type. Two
+ * domains can each have a registry of the same type. `q` matches a
+ * domain or a type.
  *
  */
 export const listRegistryTypes = <ThrowOnError extends boolean = false>(options?: Options<ListRegistryTypesData, ThrowOnError>) => (options?.client ?? client).get<ListRegistryTypesResponses, ListRegistryTypesErrors, ThrowOnError>({
@@ -168,8 +164,9 @@ export const listRegistryTypes = <ThrowOnError extends boolean = false>(options?
 /**
  * List a registry's entries
  *
- * Every entry of one domain's registry of a type, from every file of it,
- * in id order. `q` matches an entry's id or description.
+ * Returns every entry in one domain's registry of a type, combined from
+ * all of its files, in id order. `q` matches an entry's id or
+ * description.
  *
  */
 export const listRegistryEntries = <ThrowOnError extends boolean = false>(options: Options<ListRegistryEntriesData, ThrowOnError>) => (options.client ?? client).get<ListRegistryEntriesResponses, ListRegistryEntriesErrors, ThrowOnError>({
@@ -184,7 +181,7 @@ export const listRegistryEntries = <ThrowOnError extends boolean = false>(option
 /**
  * Get a registry entry
  *
- * One entry of a domain's registry, by its id.
+ * Returns one entry of a domain's registry, by its id.
  */
 export const getRegistryEntry = <ThrowOnError extends boolean = false>(options: Options<GetRegistryEntryData, ThrowOnError>) => (options.client ?? client).get<GetRegistryEntryResponses, GetRegistryEntryErrors, ThrowOnError>({
     requestValidator: async (data) => await zGetRegistryEntryData.parseAsync(data),

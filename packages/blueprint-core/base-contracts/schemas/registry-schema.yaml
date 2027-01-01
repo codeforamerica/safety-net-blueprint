@@ -3,7 +3,7 @@
 #
 # Each registry file defines a named set of reusable, citable items keyed by stable ID.
 # Annotation files reference registry entries by ID using the registry type as the field name
-# (e.g., policies: [snap-processing-clock], patterns: [external-ref-defs-oneOf]).
+# (e.g., policies: [resolution_notice], patterns: [external-ref-defs-oneOf]).
 
 $schema: "https://json-schema.org/draft/2020-12/schema"
 $id: "https://contracts.codeforamerica.org/core/schemas/registry-schema.yaml"
@@ -40,9 +40,17 @@ properties:
   domain:
     type: string
     description: >
-      The domain that defines and owns this registry (e.g., platform, intake).
+      The domain that defines and owns this registry (e.g., platform, tickets).
       Used by tooling to show the defining domain in the annotations explorer index.
 
+
+  description:
+    type: string
+    description: >
+      What the list is for, and what to add to it: guidance for whoever uses
+      the package that declares it, shown with the list in tooling. A package
+      that declares a list for others to fill says here what its entries do,
+      and what goes without them.
 
   type:
     type: string
@@ -69,6 +77,7 @@ properties:
 
 $defs:
   Entry:
+    title: Entry
     type: object
     required:
       - description
@@ -76,7 +85,7 @@ $defs:
     description: >
       A named, citable item in the registry. The description field is required and
       serves as the primary human-readable display text. Additional type-specific
-      fields (e.g., citation, citationUrl, programs for policies) are allowed.
+      fields (e.g., citation and citationUrl for policies) are allowed.
     properties:
       description:
         type: string

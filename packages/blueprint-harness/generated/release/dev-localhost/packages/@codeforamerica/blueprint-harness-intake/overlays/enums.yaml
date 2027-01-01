@@ -6,10 +6,10 @@ extends: https://contracts.codeforamerica.org/core/defs/enums.yaml
 actions:
   - target: $.$defs.RoleType.enum
     description: Add intake's roles to RoleType
-    append:
+    update:
       - applicant
       - case_worker
   - target: $.$defs.MetricCollection.enum
     description: Add applications to MetricCollection
-    append:
+    update:
       - applications

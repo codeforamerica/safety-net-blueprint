@@ -17,7 +17,7 @@ info:
     Each call represents one evaluation for one application and one program.
     All request schemas extend AdapterRequest, which includes a metadata passthrough
     field the blueprint sets for correlation. Adapters must echo metadata back
-    unchanged in the response. See docs/architecture/cross-cutting/adapters.md.
+    unchanged in the response. See packages/blueprint-core/docs/concepts/adapters.md.
   contact:
     name: API Support
     email: support@example.com
@@ -65,8 +65,9 @@ paths:
         Determines Medicaid eligibility for one applicant using electronic data
         exchange results, without requiring applicant-provided documentation.
         Called once per applicant after all Medicaid electronic checks complete.
-        Applications that can be fully determined ex parte are closed automatically
-        without caseworker intervention (42 CFR § 435.916).
+        Applicants whose electronic data is reasonably compatible with what they
+        reported are determined without asking them for more (42 CFR §§ 435.911,
+        435.952).
       operationId: evaluateMedicaidExParte
       tags:
         - Evaluate
@@ -325,7 +326,7 @@ components:
               items:
                 $ref: "#/components/schemas/ElectronicCheckResult"
               description: >
-                Results from FDSH FTI, FDSH Medicare/VCI, and other Medicaid
+                Results from FDSH FTI, FDSH VCI, FDSH Medicare, and other Medicaid
                 data exchange calls for this applicant.
 
     # -------------------------------------------------------------------------

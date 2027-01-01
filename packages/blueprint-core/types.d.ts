@@ -1,14 +1,14 @@
 /**
  * The contract pipeline.
  *
- *   discover → load → resolve → validate, with generate() alongside
+ *   discover → load → build → validate, with generate() alongside
  *
  * Only `discover` reads a directory, and nothing here writes: the caller
  * decides where output goes. Everything between operates on documents
  * already in memory, which is what makes each stage testable without a
  * filesystem.
  *
- * `generate`, `resolve` and `validate` take the whole document set rather
+ * `generate`, `build` and `validate` take the whole document set rather
  * than one document, because the questions they answer are cross-file. A
  * composition projects into a sibling spec, an enum is injected from another
  * document, a state machine's references resolve against schemas declared
@@ -20,6 +20,7 @@
 export type ContractType =
   | 'openapi'
   | 'asyncapi'
+  | 'arazzo'
   | 'state-machine'
   | 'rules'
   | 'rules-examples'
@@ -66,6 +67,17 @@ export interface DiscoveredFile {
    * build, for the set's own files when its `blueprint.yaml` gives no URL.
    */
   package: string | null;
+  /**
+   * Where the file is in its package's repository: the web address its
+   * package.json's `repository` gives, written as a browser opens it, and the
+   * file's path there, the package's `directory` followed by its path in the
+   * package, such as `packages/blueprint-core/base-contracts/components/responses.yaml`.
+   * In a build, from its manifest; a package with several source folders
+   * gives its files the package's folder, since the build doesn't say which
+   * holds each. Null for a file in no package, one whose package.json names
+   * no repository, or one a generator added.
+   */
+  repository: { url: string; path: string } | null;
   type: ContractType;
   /**
    * Which domain the file belongs to: `info.x-domain`, then a top-level
@@ -125,6 +137,8 @@ export interface Doc {
   url: string | null;
   /** The npm name of the package it comes from. From `DiscoveredFile`. */
   package: string | null;
+  /** Where it is in its package's repository. From `DiscoveredFile`. */
+  repository: { url: string; path: string } | null;
   type: ContractType;
   /** Same derivation as `DiscoveredFile`; falls back to what the content states. */
   domain: string | null;
@@ -145,7 +159,7 @@ export interface Doc {
   /**
    * Whether the document is an adapter's: an OpenAPI or AsyncAPI document
    * whose root has `x-relationship: { type: external }`, so something outside
-   * the contract set, such as a state's service, answers every operation. False for every other document. A single operation can be external too, in an API that
+   * the contract set, such as the deployment's own service, answers every operation. False for every other document. A single operation can be external too, in an API that
    * isn't: its own `x-relationship` says so.
    */
   adapter: boolean;
@@ -154,13 +168,14 @@ export interface Doc {
   refs: RefEntry[];
   /**
    * Normalized view of blueprint-authored types; for an OpenAPI document, the
-   * resources it serves; null for AsyncAPI and JSON Schema. The OpenAPI model
-   * is a read-only view of what the document states, never written back —
-   * the document stays the source, and tools that speak OpenAPI read it as
-   * before. Null too for content too malformed to read, which validation
-   * reports.
+   * resources it serves and its schemas with a fixed set of values; for an
+   * AsyncAPI document or a file of schemas, those schemas. A model is a
+   * read-only view of what the document states, never written back — the
+   * document stays the source, and tools that speak OpenAPI read it as
+   * before. Null for other types, and for content too malformed to read,
+   * which validation reports.
    */
-  model: StateMachineModel | ApiModel | null;
+  model: StateMachineModel | ApiModel | SchemasModel | null;
 }
 
 /**
@@ -177,6 +192,27 @@ export interface ApiModel {
   servers: Array<{ url: string; base: string }>;
   /** Every resource, nested ones included, parents before children. */
   resources: ApiResource[];
+  /** Its schemas with a fixed set of values (SchemasModel). */
+  schemas: Record<string, SchemaValues>;
+}
+
+/** What a document of schemas, an AsyncAPI document's or a file of them, says about them. */
+export interface SchemasModel {
+  /**
+   * Each schema that allows only a fixed set of values, by where it is in the
+   * document, the pointer a `$ref` to it uses: `#/components/schemas/Speaker`,
+   * `#/$defs/RoleType`, or a field's own,
+   * `#/components/schemas/Task/properties/status`.
+   */
+  schemas: Record<string, SchemaValues>;
+}
+
+/**
+ * A schema's values, in order, from its `enum` or from a `oneOf` of `const`
+ * values, each with what it means when the contract gives a `description`.
+ */
+export interface SchemaValues {
+  values: Array<{ value: string | number | boolean | null; description?: string }>;
 }
 
 /**
@@ -273,7 +309,7 @@ export interface ContractsArtifact {
   artifactVersion: number;
   /** As a build's, so `extract(artifact, 'docs')` gives each document its URL. */
   manifest: BuildManifest;
-  docs: Array<Omit<Doc, 'path' | 'url' | 'package' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
+  docs: Array<Omit<Doc, 'path' | 'url' | 'package' | 'repository' | 'refs' | 'externalRefs' | 'resolveRef' | 'model'>>;
 }
 
 /** One example record, as `extract(docs, 'examples')` groups them. */
@@ -309,7 +345,7 @@ export interface Overlay {
 
 /** A set's settings, as its blueprint.yaml makes them (schemas/blueprint-schema.yaml). */
 export interface BuildSettings {
-  /** The URL the system's events are from, such as `https://dss.ca.gov/`: each event's `source` is it followed by its context's name. */
+  /** The URL the system's events are from, such as `https://example.com/`: each event's `source` is it followed by its context's name. */
   events?: { source?: string };
   /** How every x-relationship without a style of its own is written. `include` and `embed` aren't implemented yet. */
   relationships?: { style?: 'links-only' | 'expand' | 'include' | 'embed' };
@@ -329,7 +365,7 @@ export interface BuildOptions {
    */
   settings?: BuildSettings;
   /**
-   * The state's overlays, applied in order. Not the generated ones: resolve
+   * The set's overlays, applied in order. Not the generated ones: the build
    * generates the rules API, events AsyncAPI and endpoint overlays itself,
    * from the contracts as these overlays leave them.
    */
@@ -367,7 +403,9 @@ export interface BuildResult {
    * build:validate phase's, only when validation reported no error, since
    * they run only on a set that passed; and what the build:load,
    * build:overlay and build:core phases' return that isn't `.yaml`, since
-   * their contracts join `docs`.
+   * their contracts join `docs`. And each package's `docs/` folder, beside
+   * its `blueprint.yaml`, under the package's folder in the build, the set's
+   * own at the build's root.
    * `encoding` is `base64` for a binary file, whose `content` is its bytes in
    * base64; otherwise `content` is the file's text.
    */
@@ -382,7 +420,7 @@ export interface BuildResult {
 export interface BuildManifest {
   /** Where the system's events are from. Absent when the set's blueprint.yaml says nothing about them. */
   events?: {
-    /** The set's `events.source`, such as `https://dss.ca.gov/`. */
+    /** The set's `events.source`, such as `https://example.com/`. */
     source?: string;
   };
   packages: Array<{
@@ -453,12 +491,12 @@ export function load(file: DiscoveredFile | string | (Partial<DiscoveredFile> & 
  * Generate an artifact from a contract set.
  *
  * `graph` produces one compiled decision graph per ruleset, with where each
- * should be written; pass it the resolved documents, so a state's overlays
+ * should be written; pass it the built documents, so the set's overlays
  * reach the graph. `build` adds the same graphs to the set, so call this
  * only to compile rules without building. What a contract set generates for itself — the endpoints
  * compositions, rulesets and state machine actions imply, the API document
  * beside each rules file, the events AsyncAPI beside each OpenAPI document —
- * isn't generated here: `resolve` adds it after the state's overlays.
+ * isn't generated here: `build` adds it after the set's overlays.
  *
  * @throws If a document has no `relativePath`, since generated artifacts are
  *   positioned beside the documents they come from.
@@ -489,24 +527,17 @@ export function generate(
 ): ContractsArtifact;
 
 /**
- * The build: apply the state's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it.
+ * The build: apply the set's overlays, add generated documents and endpoints, inject enums, prefix event types. `release` releases it.
  *
  * @throws When a domain chosen is none the set declares.
  * @throws When an `x-enum-source` names no values, listing every one that doesn't.
  */
 export function build(docs: Doc[], options?: BuildOptions): BuildResult;
 
-/** @deprecated Use `build`. `resolve` will be removed in a future minor version. */
-export function resolve(docs: Doc[], options?: BuildOptions): BuildResult;
-
-/** @deprecated Use `BuildOptions`. */
-export type ResolveOptions = BuildOptions;
-
-/** @deprecated Use `BuildResult`. */
-export type ResolveResult = BuildResult;
 
 /** Check the document set. Every type is checked or reported as unchecked. */
 export function validate(docs: Doc[]): ValidationResult;
+
 
 // ---------------------------------------------------------------------------
 // Reads over an already-loaded document set.
@@ -618,18 +649,6 @@ export type RouteHandler = (
 ) => Response | Promise<Response>;
 
 /**
- * Check routing against its schema and against the contracts it routes:
- * every domain, API, operation and except it names exists, each field a match
- * names is in a request it routes with a value that field allows, and each
- * route has one answer. Warns when a single operation is routed apart from
- * its resource's other operations. Runs in a browser too.
- */
-export function validateRouting(
-  document: { routing: Route[] },
-  docs: Doc[],
-): { errors: string[]; warnings: string[] };
-
-/**
  * Release a build for one environment, without building again: the release
  * step of the Twelve-Factor App's build, release, run. Applies the
  * environment's overlay, which may change only how callers sign in
@@ -641,7 +660,10 @@ export function validateRouting(
  * release-phase generators. Generators are commands, so it runs in Node only.
  *
  * @throws When the overlay changes anything but how callers sign in, an
- *   action of it doesn't apply, or a `${VAR}` has no value
+ *   action of it doesn't apply, a `${VAR}` has no value, or the routing isn't
+ *   valid for the released contracts: a domain, API, operation or except it
+ *   names doesn't exist, a field a match names isn't in a request it routes,
+ *   or a route has no one answer
  */
 export function release(
   docs: Doc[],
@@ -652,6 +674,8 @@ export function release(
     envFile?: string;
     /** Values that override the env file's, for the names it declares, such as `process.env`. */
     env?: Record<string, string | undefined>;
+    /** Where its calls go (base-contracts/schemas/routing-schema.yaml), checked against the released contracts. */
+    routing?: { routing: Route[] };
   },
 ): ReleaseResult;
 

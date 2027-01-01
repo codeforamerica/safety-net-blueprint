@@ -53,8 +53,8 @@ const TREE = {
       object: 'Application',
       initialState: 'draft',
       states: [
-        { id: 'draft', slaClock: 'stopped' },
-        { id: 'submitted', slaClock: 'running' },
+        { id: 'draft' },
+        { id: 'submitted' },
       ],
       actions: [{
         id: 'submit',

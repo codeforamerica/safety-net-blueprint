@@ -4,13 +4,14 @@
       "type": "object",
       "allOf": [
         {
+          "title": "NewId",
           "type": "object",
           "description": "The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.\n",
           "properties": {
             "id": {
               "type": "string",
               "format": "uuid",
-              "description": "The new record's id, a UUID (RFC 9562)."
+              "description": "The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one."
             }
           }
         }
@@ -36,7 +37,7 @@
         "endedAt": {
           "type": "string",
           "format": "date-time",
-          "description": "When it ended. For a typed line, the same as startedAt."
+          "description": "When it ended. For a typed line, the same as `startedAt`."
         },
         "text": {
           "type": "string",
@@ -44,12 +45,21 @@
         },
         "speaker": {
           "type": "string",
-          "enum": [
-            "staff",
-            "client",
-            "unknown"
-          ],
-          "description": "Who said a line, as a role. A contract set replaces these by overlay —\nsafety-net-contracts might say `worker` and `applicant`.\n"
+          "description": "Who said a line, by role.",
+          "oneOf": [
+            {
+              "const": "staff",
+              "description": "The staff member."
+            },
+            {
+              "const": "client",
+              "description": "The person the staff member is helping."
+            },
+            {
+              "const": "unknown",
+              "description": "The service couldn't tell who spoke."
+            }
+          ]
         },
         "speakerLabel": {
           "type": "string"
@@ -60,6 +70,7 @@
           "maximum": 1
         },
         "language": {
+          "title": "Language",
           "type": "string",
           "description": "Preferred language (BCP 47 language tag).",
           "pattern": "^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$"
@@ -70,18 +81,19 @@
       "type": "object",
       "allOf": [
         {
+          "title": "NewId",
           "type": "object",
           "description": "The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.\n",
           "properties": {
             "id": {
               "type": "string",
               "format": "uuid",
-              "description": "The new record's id, a UUID (RFC 9562)."
+              "description": "The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one."
             }
           }
         }
       ],
-      "description": "A stretch where nothing was captured, recorded once transcription works again or the transcript closes.",
+      "description": "A time when nothing was captured. Add it once transcription works again, or when the transcript closes.",
       "unevaluatedProperties": false,
       "required": [
         "kind",
@@ -102,13 +114,25 @@
         },
         "cause": {
           "type": "string",
-          "enum": [
-            "connection",
-            "provider",
-            "client",
-            "unknown"
-          ],
-          "description": "Why nothing was captured, as far as the client knows."
+          "description": "Why nothing was captured, as far as the client knows.",
+          "oneOf": [
+            {
+              "const": "connection",
+              "description": "The connection to the transcription service dropped."
+            },
+            {
+              "const": "provider",
+              "description": "The transcription service failed."
+            },
+            {
+              "const": "client",
+              "description": "The transcription software stopped sending, such as when its browser tab closed."
+            },
+            {
+              "const": "unknown",
+              "description": "The client can't tell why."
+            }
+          ]
         }
       }
     }

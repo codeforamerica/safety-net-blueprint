@@ -14,9 +14,9 @@ actions:
   # The roles intake's state machine guards name.
   - target: "$.$defs.RoleType.enum"
     description: Add intake's roles to RoleType
-    append: [applicant, case_worker]
+    update: [applicant, case_worker]
 
   # The collection intake's metrics count, besides the base audit events.
   - target: "$.$defs.MetricCollection.enum"
     description: Add applications to MetricCollection
-    append: [applications]
+    update: [applications]

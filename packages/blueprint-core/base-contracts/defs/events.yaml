@@ -1,13 +1,9 @@
 # Platform event schemas — CloudEvents base envelope and shared platform event payloads.
 #
-# $defs/EventBase — the author-specified fields of a CloudEvents envelope.
-#   Used as the schema for state machine emit steps (EmitStep.emit).
-#   Required: type. Optional: subject, causationid, data, description.
-#   Platform-generated fields (id, specversion, source, time, datacontenttype)
-#   are intentionally absent — emitEventEnvelope populates them at runtime.
+# $defs/EventRef — an event's type, as a state machine's subscription names it.
 #
-# $defs/Event — the full CloudEvents 1.0 envelope. Extends EventBase with
-#   platform-generated fields. All domain AsyncAPI event schemas extend this.
+# $defs/Event — the full CloudEvents 1.0 envelope, as subscribers get it.
+#   All domain AsyncAPI event schemas extend this.
 #
 # All other schemas here define the data payloads for:
 #   - CRUD lifecycle events (updated, deleted) emitted automatically by all REST handlers
@@ -25,13 +21,13 @@ $id: "https://contracts.codeforamerica.org/core/defs/events.yaml"
 $defs:
   # Minimum event reference — just the type identifier and an optional annotation.
   # Used as the schema for state machine onEvent handlers (OnEvent.type).
-  # Also the base for EventBase and Event.
   #
   # Example (onEvent subscription):
-  #   - type: intake.application.submitted
-  #     description: Start the regulatory clock when an application is submitted.
+  #   - type: tickets.ticket.opened
+  #     description: Start the response clock when a ticket is opened.
   #     steps: [...]
   EventRef:
+    title: EventRef
     type: object
     required:
       - type
@@ -40,54 +36,23 @@ $defs:
         type: string
         description: >
           Fully qualified CloudEvents event type, {domain}.{resource}.{event}
-          (e.g., intake.application.submitted): the domain as declared, the
+          (e.g., tickets.ticket.opened): the domain as declared, the
           resource's schema name in snake_case.
       description:
         type: string
         description: Human-readable annotation for state machine authors. Not a CloudEvents field.
 
-  # The author-specified fields of a CloudEvents envelope.
-  # Extends EventRef with optional emit-time overrides.
-  # Used as the schema for state machine emit steps (EmitStep.emit).
-  # Platform-generated fields are absent — emitEventEnvelope populates them at runtime.
-  #
-  # Example (emit step):
-  #   - emit:
-  #       type: intake.application.submitted
-  #       subject: $object.applicationId   # optional; overrides default resourceId
-  #       data:
-  #         programs: $object.programs
-  EventBase:
-    allOf:
-      - $ref: '#/$defs/EventRef'
-      - type: object
-        properties:
-          subject:
-            type: string
-            description: >
-              CloudEvents subject override. The entity ID the event pertains to.
-              Defaults to the emitting resource's own id when omitted.
-          causationid:
-            type: string
-            description: >
-              CloudEvents Correlation extension (optional). Value expression resolving to the id
-              of the event that directly caused this one. Use when an event is emitted in
-              response to another event (e.g., auto-resume triggered by a timer callback).
-          data:
-            type: object
-            additionalProperties: true
-            description: Event-specific payload. Field values are value expressions resolved at emit time.
-
-  # Full CloudEvents 1.0 envelope. Extends EventBase with platform-generated fields.
+  # Full CloudEvents 1.0 envelope, as a subscriber or the event log gets it.
   # All domain AsyncAPI event schemas extend this via allOf.
   # The `type` field in each concrete event carries a `const` value with
-  # the fully qualified event type (e.g., intake.application.submitted). Which
+  # the fully qualified event type (e.g., tickets.ticket.opened). Which
   # deployment sent an event is its `source`, from the set's events.source.
   Event:
+    title: Event
     allOf:
-      - $ref: '#/$defs/EventBase'
       - type: object
         required:
+          - type
           - specversion
           - id
           - source
@@ -95,6 +60,12 @@ $defs:
           - time
           - datacontenttype
         properties:
+          type:
+            type: string
+            description: >
+              Fully qualified CloudEvents event type, {domain}.{resource}.{event}
+              (e.g., tickets.ticket.opened): the domain as declared, the
+              resource's schema name in snake_case.
           specversion:
             type: string
             const: "1.0"
@@ -109,8 +80,8 @@ $defs:
               events with the same `source` and `id` as one (CloudEvents 1.0).
           source:
             type: string
-            description: Domain base path that produced the event (e.g., /intake, /workflow).
-            example: /intake
+            description: Domain base path that produced the event (e.g., /tickets, /orders).
+            example: /tickets
           subject:
             type: string
             format: uuid
@@ -152,16 +123,16 @@ $defs:
               must be handled in order: a subscriber handles events with the same
               partitionkey one at a time, in the order they occurred. The producer
               chooses the key — typically the id of the record that owns the
-              others, so everything about one application stays in order.
+              others, so everything about one order stays in order.
           authid:
             type:
               - string
               - "null"
             description: >
               CloudEvents Auth Context extension (optional). Principal identifier
-              (userId from JWT claims) of the actor who triggered the event. No PII —
-              user ID only, not name or email. Required for FTI-governed events per
-              IRS Pub. 1075. Omitted when no caller identity is present.
+              of the actor who triggered the event, such as their user id. No PII —
+              user ID only, not name or email. Omitted when no caller identity
+              is present.
           authtype:
             type:
               - string
@@ -177,12 +148,12 @@ $defs:
             description: >
               CloudEvents Auth Context extension (optional). Principal type of the
               actor who triggered the event. Required when authid is present.
-              Required for FTI-governed events per IRS Pub. 1075.
           data:
             type: object
-            description: Event-specific payload. Schema is defined per event type in each domain's AsyncAPI file.
+            description: The event's own content, which depends on its type.
 
   FieldChange:
+    title: FieldChange
     type: object
     description: A single field change recorded in an updated event.
     additionalProperties: false
@@ -204,6 +175,7 @@ $defs:
         description: Value of the field after the update.
 
   ResourceUpdatedEvent:
+    title: ResourceUpdatedEvent
     type: object
     description: |
       Payload for a CRUD-emitted updated event. Contains a field-level diff
@@ -222,6 +194,7 @@ $defs:
           $ref: "#/$defs/FieldChange"
 
   ResourceDeletedEvent:
+    title: ResourceDeletedEvent
     type: object
     description: |
       Payload for a CRUD-emitted deleted event. Carries no data — the entity
@@ -230,6 +203,7 @@ $defs:
     properties: {}
 
   TimerCancelledEvent:
+    title: TimerCancelledEvent
     type: object
     description: |
       Payload for a timer cancellation request sent to the timer service.
@@ -242,6 +216,7 @@ $defs:
         description: The timer to cancel.
 
   TimerRequestedEvent:
+    title: TimerRequestedEvent
     type: object
     description: |
       Payload for a timer request sent to the timer service. The timer
@@ -260,7 +235,7 @@ $defs:
         type: string
         description: >
           Deterministic timer identifier in the form domain.timerType.objectId
-          (e.g., workflow.creation_deadline.task-123).
+          (e.g., tickets.response_deadline.ticket-123).
           Used as the cancellation key — safe to register idempotently with the same ID.
       fireAfter:
         type: string
@@ -294,7 +269,7 @@ $defs:
             type: string
             description: >
               CloudEvents type of the domain-specific event to emit when the timer expires
-              (e.g., workflow.task.creation_deadline). The timer service passes this through
+              (e.g., tickets.ticket.response_deadline). The timer service passes this through
               unchanged — it does not derive or modify the event name.
           data:
             type: object
@@ -302,6 +277,7 @@ $defs:
             additionalProperties: true
 
   TimerCallbackEvent:
+    title: TimerCallbackEvent
     type: object
     description: |
       Payload delivered by the timer service when a timer expires. Contains
@@ -310,7 +286,7 @@ $defs:
 
       The timer service adds nothing to the payload but timerId. The event name
       is the domain-specific name from callback.event in the original request
-      (e.g., workflow.task.creation_deadline), not a generic scheduler.timer.fired
+      (e.g., tickets.ticket.response_deadline), not a generic scheduler.timer.fired
       event.
 
       The callback's envelope carries the timer request's subject, the record the

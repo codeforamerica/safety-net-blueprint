@@ -3,11 +3,11 @@
   "allOf": [
     {
       "type": "object",
-      "description": "Client-writable fields of a transcript.",
+      "description": "The fields a client can set on a transcript.",
       "properties": {
         "subjectType": {
           "type": "string",
-          "description": "What kind of thing the transcript records, e.g. `interview` or `call`. The kinds are the transcript-subjects registry's, which each package whose records are transcribed, or the set, adds to. With none, the build warns, and a transcript names nothing it records.\n",
+          "description": "The kind of record the transcript belongs to, such as an interview or a phone call. Optional; set it together with `subjectId`. One of the record kinds in the `transcript-subjects` list, which your contracts fill in.\n",
           "enum": [
             "chat",
             "interview"
@@ -16,33 +16,34 @@
         "subjectId": {
           "type": "string",
           "format": "uuid",
-          "description": "The record of the conversation it transcribes — an interview's id, say. `subjectType` says what kind."
+          "description": "The id of the record the transcript belongs to, such as an interview, so you can find its transcripts later with `q=subjectId:{id}`. Optional; `subjectType` says what kind of record it is. Several transcripts can share one, such as an interview recorded in two parts.\n"
         },
         "model": {
           "type": "string",
-          "description": "The transcription service's identifier for the model that produced\nits lines — e.g. `scribe_v2`. Services change the model behind the\nsame name, so this is what tells two transcripts made a month apart\napart. Where a service does not report a version, the model the\nclient requested — e.g. `standard`. Required unless the profile's\nservice is `none`.\n"
+          "description": "The transcription service's identifier for the model that\nproduced the lines, e.g. `scribe_v2`. Use the version the service\nreports, since services change the model behind a name over time.\nIf the service doesn't report one, use the model the client\nrequested, e.g. `standard`. Required unless the profile's service\nis `none`.\n"
         },
         "client": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9.-]*/[0-9A-Za-z.+-]+$",
-          "description": "The software that wrote its lines, as `name/version` — a transcription client, or a chat."
+          "description": "The software that wrote the lines, as `name/version`, such as a transcription client or a chat app."
         }
       }
     },
     {
+      "title": "NewId",
       "type": "object",
       "description": "The id a caller may choose for a record it creates, following JSON:API's client-generated ids. Every create schema references it. Without an id, the server sets one. An id another record already has is refused with 409. Choosing the id lets one request name a record another change in it creates, as a JSON Patch to a composition does.\n",
       "properties": {
         "id": {
           "type": "string",
           "format": "uuid",
-          "description": "The new record's id, a UUID (RFC 9562)."
+          "description": "The new record's id, a UUID (RFC 9562). Optional; leave it out and the server sets one."
         }
       }
     },
     {
       "type": "object",
-      "description": "Payload to start a transcript. What produced it is required — the\nprofile, which says the transcription service; the client; and the\nmodel unless the profile's service is `none` — so every transcript\nsays where its lines came from — and when it started, by the\nclient's clock. id, status, createdAt and updatedAt are set by the\nserver.\n",
+      "description": "Body to start a transcript. Required: the profile, which sets\nthe transcription service; the client; `startedAt`, by the\nclient's clock; `consentGiven`; and `model` unless the profile's\nservice is `none`. The server sets `id` (unless you give one),\n`status`, `createdAt` and `updatedAt`.\n",
       "required": [
         "profileId",
         "client",
@@ -53,12 +54,12 @@
         "consentGiven": {
           "const": true,
           "writeOnly": true,
-          "description": "Everyone the state requires has consented to recording, one-party or all-party, as the client applies its state's policy. It isn't stored: the transcript's created event, and each resumed one, are the record that it was stated, by whom and when.\n"
+          "description": "Must be `true`, confirming that everyone whose consent is required has agreed to recording, under whichever rule applies (one-party or all-party consent). Not stored on the transcript; the created event, and each resumed event, record who confirmed it and when.\n"
         },
         "profileId": {
           "type": "string",
           "format": "uuid",
-          "description": "The profile to start it under."
+          "description": "The profile to start the transcript under."
         },
         "startedAt": {
           "type": "string",

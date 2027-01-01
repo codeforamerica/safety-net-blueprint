@@ -2,14 +2,11 @@
 
 import { z } from 'zod';
 
+/**
+ * Event
+ */
 export const zEvent = z.object({
     type: z.string(),
-    description: z.optional(z.string())
-}).and(z.object({
-    subject: z.optional(z.string()),
-    causationid: z.optional(z.string()),
-    data: z.optional(z.record(z.string(), z.unknown()))
-})).and(z.object({
     specversion: z.literal('1.0'),
     id: z.uuid(),
     source: z.string(),
@@ -41,7 +38,7 @@ export const zEvent = z.object({
         'unknown'
     ]))),
     data: z.optional(z.record(z.string(), z.unknown()))
-}));
+});
 
 /**
  * Paginated list of domain events.
@@ -54,12 +51,6 @@ export const zEventList = z.object({
 }).and(z.object({
     items: z.array(z.object({
         type: z.string(),
-        description: z.optional(z.string())
-    }).and(z.object({
-        subject: z.optional(z.string()),
-        causationid: z.optional(z.string()),
-        data: z.optional(z.record(z.string(), z.unknown()))
-    })).and(z.object({
         specversion: z.literal('1.0'),
         id: z.uuid(),
         source: z.string(),
@@ -91,11 +82,11 @@ export const zEventList = z.object({
             'unknown'
         ]))),
         data: z.optional(z.record(z.string(), z.unknown()))
-    })))
+    }))
 }));
 
 /**
- * A metric's definition and its value, computed when requested.
+ * A metric's definition and its value, computed at request time.
  */
 export const zMetric = z.object({
     domain: z.string().readonly(),
@@ -267,7 +258,7 @@ export const zRegistryEntryList = z.object({
 }));
 
 /**
- * A metric's definition and its value, computed when requested.
+ * A metric's definition and its value, computed at request time.
  */
 export const zMetricWritable = z.record(z.string(), z.never());
 
@@ -284,18 +275,18 @@ export const zMetricListWritable = z.object({
 }));
 
 /**
- * Filter by CloudEvents type. Supports prefix matching with a trailing wildcard (e.g., `intake.*`).
+ * Return only events of this CloudEvents type. End it with `*` to match a prefix, e.g. `tickets.*`.
  *
  */
 export const zTypeFilter = z.string();
 
 /**
- * Filter by CloudEvents source (the domain that produced the event, e.g., `/intake`, `/workflow`).
+ * Return only events from this CloudEvents source, the domain that produced them, e.g. `/tickets`.
  */
 export const zSourceFilter = z.string();
 
 /**
- * Filter by CloudEvents subject — the entity ID the event pertains to. Because every domain uses the same subject for the same entity, this returns a complete cross-domain timeline for that entity.
+ * Return only events whose CloudEvents subject is this id: the record the event is about. Shows what happened to that record in every domain whose events name it.
  *
  */
 export const zSubjectFilter = z.uuid();
@@ -311,18 +302,18 @@ export const zMetricDomainParam = z.string();
 export const zMetricIdParam = z.string();
 
 /**
- * Which records the metric counts, in the `q` search syntax, on the
- * metric's dimensions only. For example,
- * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab programType:snap,tanf`
- * counts the records in that queue for SNAP or TANF.
+ * Which records the metric counts, in the `q` search syntax, using only
+ * the metric's dimensions. For example,
+ * `queueId:c1d2e3f4-a5b6-7890-cdef-1234567890ab priority:high,urgent`
+ * counts the records in that queue with high or urgent priority.
  *
  */
 export const zMetricQueryParam = z.string();
 
 /**
  * One of the metric's dimensions to group by. The response's `value`
- * is then null, and `breakdown` maps each value of the dimension to the
- * metric computed over the records that have it.
+ * is then null, and `breakdown` maps each value of that dimension to the
+ * metric computed over the records with that value.
  *
  */
 export const zMetricGroupByParam = z.string();
@@ -376,12 +367,6 @@ export const zListEventsResponse = z.object({
 }).and(z.object({
     items: z.array(z.object({
         type: z.string(),
-        description: z.optional(z.string())
-    }).and(z.object({
-        subject: z.optional(z.string()),
-        causationid: z.optional(z.string()),
-        data: z.optional(z.record(z.string(), z.unknown()))
-    })).and(z.object({
         specversion: z.literal('1.0'),
         id: z.uuid(),
         source: z.string(),
@@ -413,18 +398,12 @@ export const zListEventsResponse = z.object({
             'unknown'
         ]))),
         data: z.optional(z.record(z.string(), z.unknown()))
-    })))
+    }))
 }));
 
 export const zPublishEventData = z.object({
     body: z.object({
         type: z.string(),
-        description: z.optional(z.string())
-    }).and(z.object({
-        subject: z.optional(z.string()),
-        causationid: z.optional(z.string()),
-        data: z.optional(z.record(z.string(), z.unknown()))
-    })).and(z.object({
         specversion: z.literal('1.0'),
         id: z.uuid(),
         source: z.string(),
@@ -456,22 +435,18 @@ export const zPublishEventData = z.object({
             'unknown'
         ]))),
         data: z.optional(z.record(z.string(), z.unknown()))
-    })),
+    }),
     path: z.optional(z.never()),
     query: z.optional(z.never())
 });
 
 /**
+ * Event
+ *
  * Event published successfully.
  */
 export const zPublishEventResponse = z.object({
     type: z.string(),
-    description: z.optional(z.string())
-}).and(z.object({
-    subject: z.optional(z.string()),
-    causationid: z.optional(z.string()),
-    data: z.optional(z.record(z.string(), z.unknown()))
-})).and(z.object({
     specversion: z.literal('1.0'),
     id: z.uuid(),
     source: z.string(),
@@ -503,7 +478,7 @@ export const zPublishEventResponse = z.object({
         'unknown'
     ]))),
     data: z.optional(z.record(z.string(), z.unknown()))
-}));
+});
 
 export const zStreamEventsData = z.object({
     body: z.optional(z.never()),
@@ -519,16 +494,12 @@ export const zStreamEventsData = z.object({
 });
 
 /**
+ * Event
+ *
  * SSE stream of domain events.
  */
 export const zStreamEventsResponse = z.object({
     type: z.string(),
-    description: z.optional(z.string())
-}).and(z.object({
-    subject: z.optional(z.string()),
-    causationid: z.optional(z.string()),
-    data: z.optional(z.record(z.string(), z.unknown()))
-})).and(z.object({
     specversion: z.literal('1.0'),
     id: z.uuid(),
     source: z.string(),
@@ -560,7 +531,7 @@ export const zStreamEventsResponse = z.object({
         'unknown'
     ]))),
     data: z.optional(z.record(z.string(), z.unknown()))
-}));
+});
 
 export const zGetEventData = z.object({
     body: z.optional(z.never()),
@@ -571,16 +542,12 @@ export const zGetEventData = z.object({
 });
 
 /**
+ * Event
+ *
  * Domain event retrieved successfully.
  */
 export const zGetEventResponse = z.object({
     type: z.string(),
-    description: z.optional(z.string())
-}).and(z.object({
-    subject: z.optional(z.string()),
-    causationid: z.optional(z.string()),
-    data: z.optional(z.record(z.string(), z.unknown()))
-})).and(z.object({
     specversion: z.literal('1.0'),
     id: z.uuid(),
     source: z.string(),
@@ -612,7 +579,7 @@ export const zGetEventResponse = z.object({
         'unknown'
     ]))),
     data: z.optional(z.record(z.string(), z.unknown()))
-}));
+});
 
 export const zListMetricsData = z.object({
     body: z.optional(z.never()),
@@ -696,7 +663,7 @@ export const zGetMetricData = z.object({
 });
 
 /**
- * A metric's definition and its value, computed when requested.
+ * A metric's definition and its value, computed at request time.
  */
 export const zGetMetricResponse = z.object({
     domain: z.string().readonly(),

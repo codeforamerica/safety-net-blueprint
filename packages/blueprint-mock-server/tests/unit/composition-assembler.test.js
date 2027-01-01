@@ -15,6 +15,7 @@ import { createMemoryStore } from '../../src/stores/memory-store.js';
 const store = createMemoryStore();
 import {
   assemblePlainComposition,
+  bindFilter,
   assembleSectionIndex as assembleSectionIndexWithStore,
   assembleSectionPanel as assembleSectionPanelWithStore,
   deriveStateResource,
@@ -183,6 +184,45 @@ describe('assembleSectionIndex', () => {
       assert.ok(section.href.includes(APP_ID), `href should contain applicationId: ${section.href}`);
       assert.ok(section.href.endsWith(`/${section.name}`), `href should end with section name: ${section.href}`);
     }
+  });
+
+  test('pages the sections with limit and offset, as any list', () => {
+    const result = assembleSectionIndex(
+      SIMPLE_COMPOSITION,
+      { applicationId: APP_ID },
+      '/applications/:applicationId/review',
+      {},
+      { queryParams: { limit: '2', offset: '1' } }
+    );
+    assert.deepStrictEqual(result.sections.map(s => s.name), ['identity', 'contact']);
+    assert.strictEqual(result.total, 4);
+    assert.strictEqual(result.limit, 2);
+    assert.strictEqual(result.offset, 1);
+    assert.strictEqual(result.hasNext, true);
+  });
+
+  test('narrows the sections with q', () => {
+    const result = assembleSectionIndex(
+      SIMPLE_COMPOSITION,
+      { applicationId: APP_ID },
+      '/applications/:applicationId/review',
+      {},
+      { queryParams: { q: 'name:contact' } }
+    );
+    assert.deepStrictEqual(result.sections.map(s => s.name), ['contact']);
+    assert.strictEqual(result.total, 1);
+    assert.strictEqual(result.hasNext, false);
+  });
+
+  test('refuses a sort, as an endpoint with no x-sortable does', () => {
+    const result = assembleSectionIndex(
+      SIMPLE_COMPOSITION,
+      { applicationId: APP_ID },
+      '/applications/:applicationId/review',
+      {},
+      { queryParams: { sort: 'name' } }
+    );
+    assert.strictEqual(result.error.code, 'INVALID_SORT_FIELD');
   });
 });
 
@@ -749,6 +789,17 @@ describe('assembleSectionPanel — state embedding', () => {
     store.insertResource('application-members', { id: MEMBER_ID_2, applicationId: APP_ID, firstName: 'Bob' });
   });
 
+  test('state that flattens puts its fields on the item and the panel, not under its name', () => {
+    upsertStateRecord(STATE_COLL, 'applicationId', APP_ID, 'demographics', MEMBER_ID_1, { status: 'complete' });
+    const flat = { ...STATE_COMPOSITION, state: { ...STATE_COMPOSITION.state, flatten: true } };
+    const panel = assembleSectionPanel(flat, 'demographics', { applicationId: APP_ID }, { status: 'not_started' });
+    const alice = panel.items.find(i => i.id === MEMBER_ID_1);
+    assert.strictEqual(alice.status, 'complete');
+    assert.strictEqual(alice.reviewProgress, undefined);
+    assert.strictEqual(panel.status, 'not_started');
+    assert.strictEqual(panel.reviewProgress, undefined);
+  });
+
   test('embeds state from DB under camelKey when record exists', () => {
     upsertStateRecord(STATE_COLL, 'applicationId', APP_ID, 'demographics', MEMBER_ID_1, { status: 'complete' });
     const panel = assembleSectionPanel(STATE_COMPOSITION, 'demographics', { applicationId: APP_ID });
@@ -1003,5 +1054,114 @@ describe('a plain composition with aliased fields', () => {
       { store },
     );
     assert.deepStrictEqual(result, { asOf: '2026-10-01', size: 4, status: 'open' });
+  });
+});
+
+describe('a plain composition: nested includes, flatten and compound bind', () => {
+  // The schema allows all three; the mock applied none of them. Includes read
+  // only path parameters, so one nested under another had nothing to bind
+  // to, and a compound bind was used as a single field named "a,b".
+  const PATH = '/apps/{appId}/view';
+  beforeEach(() => {
+    for (const c of ['apps', 'members', 'incomes', 'contacts', 'enrollments']) store.clearAll(c);
+    store.insertResource('apps', { id: 'a1', programId: 'p1', status: 'open' });
+    store.insertResource('members', { id: 'm1', appId: 'a1', name: 'Rosa' });
+    store.insertResource('members', { id: 'm2', appId: 'a1', name: 'Luis' });
+    store.insertResource('members', { id: 'm3', appId: 'other', name: 'Not here' });
+    store.insertResource('incomes', { id: 'i1', memberId: 'm1', appId: 'a1', amount: 100 });
+    store.insertResource('incomes', { id: 'i2', memberId: 'm2', appId: 'a1', amount: 200 });
+    store.insertResource('contacts', { id: 'c1', appId: 'a1', phone: '555-0100', kind: 'primary' });
+    store.insertResource('enrollments', { id: 'e1', appId: 'a1', programId: 'p1' });
+    store.insertResource('enrollments', { id: 'e2', appId: 'a1', programId: 'p2' });
+  });
+  const assemble = (composition) =>
+    assemblePlainComposition({ resource: 'apps', endpoint: { path: PATH }, ...composition }, { appId: 'a1' }, { store });
+
+  test('an include nested in another binds to each record of its parent', () => {
+    const result = assemble({
+      include: {
+        members: {
+          resource: 'members', bind: 'appId', fields: ['name'],
+          include: { incomes: { resource: 'incomes', bind: 'memberId', fields: ['amount'] } },
+        },
+      },
+    });
+    assert.deepStrictEqual(result.members.sort((a, b) => a.name.localeCompare(b.name)), [
+      { name: 'Luis', incomes: [{ amount: 200 }] },
+      { name: 'Rosa', incomes: [{ amount: 100 }] },
+    ]);
+  });
+
+  test('flatten puts the first record\'s fields on the parent, which keeps its own', () => {
+    const result = assemble({
+      fields: ['id', 'status'],
+      include: { contact: { resource: 'contacts', bind: 'appId', flatten: true, fields: ['id', 'phone'] } },
+    });
+    assert.deepStrictEqual(result, { id: 'a1', status: 'open', phone: '555-0100' });
+  });
+
+  test('a flattened include that finds nothing adds nothing', () => {
+    const result = assemble({
+      fields: ['id'],
+      include: { contact: { resource: 'contacts', bind: 'appId', filter: "item.kind == 'mailing'", flatten: true } },
+    });
+    assert.deepStrictEqual(result, { id: 'a1' });
+  });
+
+  test('a compound bind joins on every field it names', () => {
+    // appId from the path, programId from the root record's own field.
+    const result = assemble({
+      fields: ['id'],
+      include: { enrollments: { resource: 'enrollments', bind: ['appId', 'programId'], fields: ['id'] } },
+    });
+    assert.deepStrictEqual(result.enrollments, [{ id: 'e1' }]);
+  });
+});
+
+describe('a plain composition: every field, and singleton includes', () => {
+  const PATH = '/apps/{appId}/view';
+  beforeEach(() => {
+    for (const c of ['apps', 'members', 'households']) store.clearAll(c);
+    store.insertResource('apps', { id: 'a1', status: 'open', programId: 'p1' });
+    store.insertResource('members', { id: 'm1', appId: 'a1', name: 'Rosa' });
+  });
+  const assemble = (composition, opts = {}) =>
+    assemblePlainComposition({ resource: 'apps', endpoint: { path: PATH }, ...composition }, { appId: 'a1' }, { store, ...opts });
+
+  test("fields: ['*'] returns every field, on the root and on an include", () => {
+    const result = assemble({ fields: ['*'], include: { members: { resource: 'members', bind: 'appId', fields: ['*'] } } });
+    assert.deepStrictEqual(result, { ...store.findById('apps', 'a1'), members: [store.findById('members', 'm1')] });
+  });
+
+  test("'*' with an alias adds the alias beside every field", () => {
+    const result = assemble({ fields: ['*', 'status as state'] });
+    assert.deepStrictEqual(result, { ...store.findById('apps', 'a1'), state: 'open' });
+  });
+
+  test('an include of a singleton resource gives its one record, or null, or {} with missing: empty', () => {
+    const singletonResources = new Set(['households']);
+    const include = { household: { resource: 'households', bind: 'appId', fields: ['size'] } };
+    assert.strictEqual(assemble({ fields: ['id'], include }, { singletonResources }).household, null);
+    assert.deepStrictEqual(
+      assemble({ fields: ['id'], include: { household: { ...include.household, missing: 'empty' } } }, { singletonResources }).household,
+      {},
+    );
+    store.insertResource('households', { id: 'h1', appId: 'a1', size: 3 });
+    assert.deepStrictEqual(assemble({ fields: ['id'], include }, { singletonResources }).household, { size: 3 });
+  });
+});
+
+describe('bindFilter', () => {
+  test('each field takes the parent\'s own, then the path parameter, then the parent\'s id', () => {
+    const parent = { id: 'm1', appId: 'a1' };
+    assert.deepStrictEqual(bindFilter('appId', parent, { appId: 'from-path' }), { appId: 'a1' });
+    assert.deepStrictEqual(bindFilter('programId', parent, { programId: 'p1' }), { programId: 'p1' });
+    assert.deepStrictEqual(bindFilter('memberId', parent, {}), { memberId: 'm1' });
+    assert.deepStrictEqual(bindFilter(['appId', 'memberId'], parent, {}), { appId: 'a1', memberId: 'm1' });
+  });
+
+  test('no bind joins on nothing; a field with no value finds nothing', () => {
+    assert.deepStrictEqual(bindFilter(undefined, null, {}), {});
+    assert.strictEqual(bindFilter('appId', null, {}), null);
   });
 });

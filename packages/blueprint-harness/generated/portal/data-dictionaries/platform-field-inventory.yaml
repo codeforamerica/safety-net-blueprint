@@ -3,17 +3,16 @@
 
 # ── Event ───────────────────────────────────────────────────────────────────────
 
-event.subject: { type: uuid }
-event.causationid: { type: uuid }
-event.id: { type: uuid }
-event.type: { type: string }
-event.description: { type: string }
-event.data: { type: object }
-event.specversion: { type: string }
-event.source: { type: string }
-event.time: { type: datetime }
-event.datacontenttype: { type: string }
-event.traceparent: { type: [string, 'null'] }
-event.partitionkey: { type: [string, 'null'] }
-event.authid: { type: [string, 'null'] }
-event.authtype: { type: enum, values: [user, service_account, api_key, system, unauthenticated, unknown, null] }
+event.id: { type: uuid, description: 'Unique event identifier, set by the publisher when it makes the event. `source` plus `id` is unique for each distinct event; a publish retried sends the same id, so subscribers may treat events with the same `source` and `id` as one (CloudEvents 1.0).' }
+event.subject: { type: uuid, description: Entity ID the event pertains to. }
+event.causationid: { type: uuid, description: 'CloudEvents Correlation extension (optional). The `id` of the event that directly caused this one. Use when an event is emitted in direct response to another event (e.g., a task auto-resumed because a timer fired). Allows consumers to trace the immediate cause without inspecting the full distributed trace.' }
+event.type: { type: string, description: 'Fully qualified CloudEvents event type, {domain}.{resource}.{event} (e.g., tickets.ticket.opened): the domain as declared, the resource''s schema name in snake_case.' }
+event.specversion: { type: string, description: CloudEvents specification version. }
+event.source: { type: string, description: 'Domain base path that produced the event (e.g., /tickets, /orders).' }
+event.time: { type: datetime, description: When the event occurred. }
+event.datacontenttype: { type: string, description: Media type of the event payload. }
+event.traceparent: { type: [string, 'null'], description: W3C Trace Context header (optional). Propagated from the triggering request or event. The trace ID component is stable across the full causal chain. }
+event.partitionkey: { type: [string, 'null'], description: 'CloudEvents Partitioning extension (optional). Groups events that must be handled in order: a subscriber handles events with the same partitionkey one at a time, in the order they occurred. The producer chooses the key — typically the id of the record that owns the others, so everything about one order stays in order.' }
+event.authid: { type: [string, 'null'], description: 'CloudEvents Auth Context extension (optional). Principal identifier of the actor who triggered the event, such as their user id. No PII — user ID only, not name or email. Omitted when no caller identity is present.' }
+event.authtype: { type: enum, values: [user, service_account, api_key, system, unauthenticated, unknown, null], description: CloudEvents Auth Context extension (optional). Principal type of the actor who triggered the event. Required when authid is present. }
+event.data: { type: object, description: 'The event''s own content, which depends on its type.' }

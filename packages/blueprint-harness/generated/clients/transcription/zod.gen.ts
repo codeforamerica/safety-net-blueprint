@@ -3,7 +3,7 @@
 import { z } from 'zod';
 
 /**
- * What to stream for: the session and its transcript, whose ids the adapter puts on the events it publishes, and what its credential is requested for, from the transcript and its profile.
+ * What to stream for: the session and its transcript, whose ids go on every event the adapter publishes, and the service, model and languages to request a credential for, taken from the transcript and its profile.
  *
  */
 export const zStreamRequest = z.object({
@@ -38,7 +38,7 @@ export const zStreamRequest = z.object({
 }));
 
 /**
- * Base schema for all adapter response payloads. Requires the metadata field to be echoed back unchanged from the request so the blueprint can correlate the response to internal records.
+ * The base of every adapter response. It must include the request's `metadata`, unchanged, so the server can match the response to its records.
  *
  */
 export const zStreamResponse = z.object({
@@ -46,7 +46,7 @@ export const zStreamResponse = z.object({
 });
 
 /**
- * What the service needs to issue a credential: the service, model and languages the adapter was started with, and the audio and protocols the adapter streams with.
+ * What the credential service needs to issue a credential: the service, model and languages the adapter was started with, and the audio format and protocols the adapter streams with.
  *
  */
 export const zCredentialsRequest = z.object({
@@ -91,7 +91,7 @@ export const zCredentialsRequest = z.object({
 }));
 
 /**
- * Where and how the adapter connects, with metadata echoed back.
+ * Where and how the adapter connects, with the request's `metadata` returned unchanged.
  */
 export const zCredentialsResponse = z.object({
     metadata: z.record(z.string(), z.unknown())
@@ -122,7 +122,7 @@ export const zCredentialsResponse = z.object({
 }));
 
 /**
- * How the audio is encoded, by Google Cloud Speech-to-Text's encoding names in the blueprint's casing, which fix the bit depth: linear16 is 16-bit signed little-endian PCM.
+ * How the audio is encoded, using Google Cloud Speech-to-Text's encoding names in lowercase. Each name sets the bit depth: `linear16` is 16-bit signed little-endian PCM.
  *
  */
 export const zAudioEncoding = z.enum([
@@ -139,7 +139,7 @@ export const zAudioEncoding = z.enum([
 ]);
 
 /**
- * The audio the software will send. Some services fix it into the credential — Amazon Transcribe signs the sample rate into its URL — so the software says it before connecting, in a format its service takes.
+ * The audio the adapter will send, in a format its service accepts. Give it before connecting, since some services build it into the credential: Amazon Transcribe signs the sample rate into its URL.
  *
  */
 export const zAudioFormat = z.object({
@@ -160,12 +160,12 @@ export const zAudioFormat = z.object({
 });
 
 /**
- * How the software connects to the service.
+ * How the adapter connects to the service.
  */
 export const zStreamProtocol = z.enum(['websocket', 'webrtc']);
 
 /**
- * How the software connects to its transcription service: where, over what, and with what credential, named as OAuth 2.0's token response names it (RFC 6749 §5.1) in the blueprint's camelCase. The software's adapter for the service knows where the credential and the settings go on connecting.
+ * Where the adapter connects, over which protocol, and with what credential. Credential fields follow the OAuth 2.0 token response (RFC 6749 §5.1), in camelCase. The adapter for the service knows how to present the credential and settings when connecting.
  *
  */
 export const zStreamConnectionFields = z.object({
@@ -195,9 +195,9 @@ export const zStreamConnectionFields = z.object({
 });
 
 /**
- * Which transcript the session writes to: `transcriptId` for an existing
- * one, or what to start a new one with, which the session passes to
- * `createTranscript` when it starts.
+ * Which transcript the session writes to: give `transcriptId` for an
+ * existing one, or the fields to start a new one, which the session
+ * passes to `createTranscript` when it starts.
  *
  */
 export const zSessionWritable = z.object({
@@ -252,7 +252,7 @@ export const zSessionList = z.object({
 });
 
 /**
- * A transcription session, including server-managed fields.
+ * A transcription session, with its server-set fields.
  */
 export const zSession = z.object({
     transcriptId: z.optional(z.uuid()),
@@ -301,17 +301,23 @@ export const zSessionCreate = z.object({
     id: z.optional(z.uuid())
 }));
 
+/**
+ * AtRequest
+ */
 export const zAtRequest = z.object({
     at: z.iso.datetime({ offset: true })
 });
 
+/**
+ * ResumeRequest
+ */
 export const zResumeRequest = z.object({
     at: z.iso.datetime({ offset: true }),
     consentGiven: z.literal(true)
 });
 
 /**
- * Client-writable fields of a transcript.
+ * The fields a client can set on a transcript.
  */
 export const zTranscriptWritable = z.object({
     subjectType: z.optional(z.enum(['chat', 'interview'])),
@@ -321,7 +327,7 @@ export const zTranscriptWritable = z.object({
 });
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export const zTranscript = z.object({
     subjectType: z.optional(z.enum(['chat', 'interview'])),
@@ -445,10 +451,7 @@ export const zTranscriptList = z.object({
 });
 
 /**
- * `line`: something said or typed. `gap`: a stretch where nothing was
- * captured — a dropped connection, a provider failure. `pause`: the
- * conversation off the record, by choice.
- *
+ * What the entry is.
  */
 export const zTranscriptEntryKind = z.enum([
     'line',
@@ -457,9 +460,7 @@ export const zTranscriptEntryKind = z.enum([
 ]);
 
 /**
- * Who said a line, as a role. A contract set replaces these by overlay —
- * safety-net-contracts might say `worker` and `applicant`.
- *
+ * Who said a line, by role.
  */
 export const zSpeaker = z.enum([
     'staff',
@@ -478,7 +479,7 @@ export const zGapCause = z.enum([
 ]);
 
 /**
- * An entry in a transcript's timeline, including server-managed fields.
+ * An entry in a transcript's timeline, with its server-set fields.
  */
 export const zTranscriptEntry = z.object({
     id: z.uuid().readonly(),
@@ -568,7 +569,7 @@ export const zTranscriptLineCreate = z.object({
 }));
 
 /**
- * A stretch where nothing was captured, recorded once transcription works again or the transcript closes.
+ * A time when nothing was captured. Add it once transcription works again, or when the transcript closes.
  */
 export const zTranscriptGapCreate = z.object({
     id: z.optional(z.uuid())
@@ -585,7 +586,7 @@ export const zTranscriptGapCreate = z.object({
 }));
 
 /**
- * When a pause ended. Written by resuming or closing the transcript.
+ * When a pause ended. Set by resuming or closing the transcript.
  */
 export const zTranscriptEntryUpdate = z.object({
     endedAt: z.iso.datetime({ offset: true })
@@ -633,7 +634,7 @@ export const zTranscriptEntryList = z.object({
 });
 
 /**
- * Client-writable fields of a profile.
+ * The fields a client can set on a profile.
  */
 export const zTranscriptionProfileWritable = z.object({
     name: z.optional(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)),
@@ -660,7 +661,7 @@ export const zTranscriptionProfileWritable = z.object({
 });
 
 /**
- * A profile, including server-managed fields.
+ * A profile, with its server-set fields.
  */
 export const zTranscriptionProfile = z.object({
     name: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
@@ -777,7 +778,7 @@ export const zTranscriptionProfileList = z.object({
 });
 
 /**
- * What to stream for: the session and its transcript, whose ids the adapter puts on the events it publishes, and what its credential is requested for, from the transcript and its profile.
+ * What to stream for: the session and its transcript, whose ids go on every event the adapter publishes, and the service, model and languages to request a credential for, taken from the transcript and its profile.
  *
  */
 export const zStreamRequestWritable = z.object({
@@ -808,9 +809,9 @@ export const zStreamRequestWritable = z.object({
 }));
 
 /**
- * Which transcript the session writes to: `transcriptId` for an existing
- * one, or what to start a new one with, which the session passes to
- * `createTranscript` when it starts.
+ * Which transcript the session writes to: give `transcriptId` for an
+ * existing one, or the fields to start a new one, which the session
+ * passes to `createTranscript` when it starts.
  *
  */
 export const zSessionWritableWritable = z.object({
@@ -842,9 +843,9 @@ export const zSessionListWritable = z.object({
 });
 
 /**
- * Which transcript the session writes to: `transcriptId` for an existing
- * one, or what to start a new one with, which the session passes to
- * `createTranscript` when it starts.
+ * Which transcript the session writes to: give `transcriptId` for an
+ * existing one, or the fields to start a new one, which the session
+ * passes to `createTranscript` when it starts.
  *
  */
 export const zSessionWritable2 = z.object({
@@ -872,7 +873,7 @@ export const zSessionCreateWritable = z.object({
 }));
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export const zTranscriptWritable2 = z.object({
     subjectType: z.optional(z.enum(['chat', 'interview'])),
@@ -958,7 +959,7 @@ export const zTranscriptListWritable = z.object({
 });
 
 /**
- * An entry in a transcript's timeline, including server-managed fields.
+ * An entry in a transcript's timeline, with its server-set fields.
  */
 export const zTranscriptEntryWritable = z.object({
     kind: z.enum([
@@ -1023,7 +1024,7 @@ export const zTranscriptEntryListWritable = z.object({
 });
 
 /**
- * Client-writable fields of a profile.
+ * The fields a client can set on a profile.
  */
 export const zTranscriptionProfileWritable2 = z.object({
     name: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
@@ -1080,7 +1081,7 @@ export const zTranscriptionProfileListWritable = z.object({
 });
 
 /**
- * The session being streamed for.
+ * The id of the session to stream for.
  */
 export const zSessionIdParam = z.uuid();
 
@@ -1135,7 +1136,7 @@ export const zStartStreamData = z.object({
 });
 
 /**
- * Base schema for all adapter response payloads. Requires the metadata field to be echoed back unchanged from the request so the blueprint can correlate the response to internal records.
+ * The base of every adapter response. It must include the request's `metadata`, unchanged, so the server can match the response to its records.
  *
  */
 export const zStartStreamResponse = z.object({
@@ -1153,7 +1154,7 @@ export const zPauseStreamData = z.object({
 });
 
 /**
- * Base schema for all adapter response payloads. Requires the metadata field to be echoed back unchanged from the request so the blueprint can correlate the response to internal records.
+ * The base of every adapter response. It must include the request's `metadata`, unchanged, so the server can match the response to its records.
  *
  */
 export const zPauseStreamResponse = z.object({
@@ -1171,7 +1172,7 @@ export const zStopStreamData = z.object({
 });
 
 /**
- * Base schema for all adapter response payloads. Requires the metadata field to be echoed back unchanged from the request so the blueprint can correlate the response to internal records.
+ * The base of every adapter response. It must include the request's `metadata`, unchanged, so the server can match the response to its records.
  *
  */
 export const zStopStreamResponse = z.object({
@@ -1224,7 +1225,7 @@ export const zRequestCredentialsData = z.object({
 });
 
 /**
- * Where and how the adapter connects, with metadata echoed back.
+ * Where and how the adapter connects, with the request's `metadata` returned unchanged.
  */
 export const zRequestCredentialsResponse = z.object({
     metadata: z.record(z.string(), z.unknown())
@@ -1326,7 +1327,7 @@ export const zCreateSessionData = z.object({
 });
 
 /**
- * A transcription session, including server-managed fields.
+ * A transcription session, with its server-set fields.
  */
 export const zCreateSessionResponse = z.object({
     transcriptId: z.optional(z.uuid()),
@@ -1367,7 +1368,7 @@ export const zGetSessionData = z.object({
 });
 
 /**
- * A transcription session, including server-managed fields.
+ * A transcription session, with its server-set fields.
  */
 export const zGetSessionResponse = z.object({
     transcriptId: z.optional(z.uuid()),
@@ -1408,7 +1409,7 @@ export const zStartSessionData = z.object({
 });
 
 /**
- * A transcription session, including server-managed fields.
+ * A transcription session, with its server-set fields.
  */
 export const zStartSessionResponse = z.object({
     transcriptId: z.optional(z.uuid()),
@@ -1451,7 +1452,7 @@ export const zPauseSessionData = z.object({
 });
 
 /**
- * A transcription session, including server-managed fields.
+ * A transcription session, with its server-set fields.
  */
 export const zPauseSessionResponse = z.object({
     transcriptId: z.optional(z.uuid()),
@@ -1495,7 +1496,7 @@ export const zResumeSessionData = z.object({
 });
 
 /**
- * A transcription session, including server-managed fields.
+ * A transcription session, with its server-set fields.
  */
 export const zResumeSessionResponse = z.object({
     transcriptId: z.optional(z.uuid()),
@@ -1538,7 +1539,7 @@ export const zStopSessionData = z.object({
 });
 
 /**
- * A transcription session, including server-managed fields.
+ * A transcription session, with its server-set fields.
  */
 export const zStopSessionResponse = z.object({
     transcriptId: z.optional(z.uuid()),
@@ -1656,7 +1657,7 @@ export const zCreateTranscriptData = z.object({
 });
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export const zCreateTranscriptResponse = z.object({
     subjectType: z.optional(z.enum(['chat', 'interview'])),
@@ -1728,7 +1729,7 @@ export const zGetTranscriptData = z.object({
 });
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export const zGetTranscriptResponse = z.object({
     subjectType: z.optional(z.enum(['chat', 'interview'])),
@@ -1792,7 +1793,7 @@ export const zUpdateTranscriptData = z.object({
 });
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export const zUpdateTranscriptResponse = z.object({
     subjectType: z.optional(z.enum(['chat', 'interview'])),
@@ -1946,7 +1947,7 @@ export const zAddTranscriptEntryData = z.object({
 });
 
 /**
- * An entry in a transcript's timeline, including server-managed fields.
+ * An entry in a transcript's timeline, with its server-set fields.
  */
 export const zAddTranscriptEntryResponse = z.object({
     id: z.uuid().readonly(),
@@ -1993,7 +1994,7 @@ export const zGetTranscriptEntryData = z.object({
 });
 
 /**
- * An entry in a transcript's timeline, including server-managed fields.
+ * An entry in a transcript's timeline, with its server-set fields.
  */
 export const zGetTranscriptEntryResponse = z.object({
     id: z.uuid().readonly(),
@@ -2042,7 +2043,7 @@ export const zUpdateTranscriptEntryData = z.object({
 });
 
 /**
- * An entry in a transcript's timeline, including server-managed fields.
+ * An entry in a transcript's timeline, with its server-set fields.
  */
 export const zUpdateTranscriptEntryResponse = z.object({
     id: z.uuid().readonly(),
@@ -2159,7 +2160,7 @@ export const zCreateTranscriptionProfileData = z.object({
 });
 
 /**
- * A profile, including server-managed fields.
+ * A profile, with its server-set fields.
  */
 export const zCreateTranscriptionProfileResponse = z.object({
     name: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
@@ -2199,7 +2200,7 @@ export const zGetTranscriptionProfileData = z.object({
 });
 
 /**
- * A profile, including server-managed fields.
+ * A profile, with its server-set fields.
  */
 export const zGetTranscriptionProfileResponse = z.object({
     name: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
@@ -2261,7 +2262,7 @@ export const zUpdateTranscriptionProfileData = z.object({
 });
 
 /**
- * A profile, including server-managed fields.
+ * A profile, with its server-set fields.
  */
 export const zUpdateTranscriptionProfileResponse = z.object({
     name: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
@@ -2303,7 +2304,7 @@ export const zPauseTranscriptData = z.object({
 });
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export const zPauseTranscriptResponse = z.object({
     subjectType: z.optional(z.enum(['chat', 'interview'])),
@@ -2365,7 +2366,7 @@ export const zResumeTranscriptData = z.object({
 });
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export const zResumeTranscriptResponse = z.object({
     subjectType: z.optional(z.enum(['chat', 'interview'])),
@@ -2426,7 +2427,7 @@ export const zCloseTranscriptData = z.object({
 });
 
 /**
- * A transcript, including server-managed fields.
+ * A transcript, with its server-set fields.
  */
 export const zCloseTranscriptResponse = z.object({
     subjectType: z.optional(z.enum(['chat', 'interview'])),

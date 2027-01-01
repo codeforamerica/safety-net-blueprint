@@ -1,4 +1,6 @@
 $schema: https://contracts.codeforamerica.org/core/schemas/record-kinds-schema.yaml
 domain: transcription
 type: transcript-subjects
+description: |
+  The kinds of record a transcript can belong to, such as an interview. Add an entry, naming its resource, for each kind of your own record whose conversations you transcribe. With no entries, transcripts have no subject.
 entries: {}

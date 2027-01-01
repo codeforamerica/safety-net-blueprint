@@ -13,7 +13,7 @@
  * `(docs, ...) => { docs, warnings, applied }` instead of one pass needing a
  * wider return so it can hand state to a later one.
  *
- * Runs after overlays, so a state's customizations are annotated, and before
+ * Runs after overlays, so the set's customizations are annotated, and before
  * environment filtering, so removed nodes are not resolved first.
  */
 

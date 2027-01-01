@@ -5,142 +5,187 @@ url: https://contracts.codeforamerica.org/explorer/
 settingsSchema:
   type: object
   additionalProperties: false
+  required:
+    - menu
   properties:
-    name:
-      description: Display name for the project (used in hub title and footer).
-      type: string
-    title:
-      description: The site's title on its home page (e.g. AI Services Developer Portal). Defaults to "<name> Explorer".
-      type: string
-      minLength: 1
-    tagline:
-      description: What the site is, a sentence or two of Markdown, shown under its title on the home page. Defaults to "Reference and tools for the <name> contracts."
-      type: string
-      minLength: 1
-    logo:
-      description: An image of the site's own, relative to the set's blueprint.yaml (e.g. logo.svg), shown beside its name in the home page's header in place of the Blueprint mark. The build copies it into the site.
-      type: string
-      pattern: ^(?!/)(?!.*\.\.).+\.(svg|png|jpg|jpeg|webp)$
-    organization:
-      description: Who publishes the site, named in the footer. Defaults to Code for America.
+    brand:
+      description: "What brands every page: the name and logo in its header, the publisher in its footer, and its colors."
       type: object
-      required:
-        - name
       additionalProperties: false
       properties:
         name:
+          description: Display name for the project (used in hub title and footer).
           type: string
-          minLength: 1
-        url:
+        logo:
+          description: An image of the site's own, relative to the set's blueprint.yaml (e.g. logo.svg), shown beside its name in the home page's header in place of the Blueprint mark. The build copies it into the site.
           type: string
-          format: uri
-    annotations:
-      description: Allowlist of annotation field types to display across all explorer views (data dictionary, annotations explorer, etc.). If absent, all annotation fields are shown. Use this to suppress internal or structural annotation types that are not meaningful to your audience.
-      type: array
-      items:
-        type: string
-      minItems: 1
-    repo:
-      description: Source repository configuration for generating spec links in the explorer.
+          pattern: ^(?!/)(?!.*\.\.).+\.(svg|png|jpg|jpeg|webp)$
+        colors:
+          description: "The site's colors, named as the U.S. Web Design System names a theme's colors (https://designsystem.digital.gov/design-tokens/color/theme-tokens/): primary for the header and headings, secondary for links and buttons, accent-cool and accent-warm beside them, base for text and the page, and info, success, warning, error and emergency for what each says, such as a notice (portal-settings.yaml). Each defaults to Code for America's. A lighter version a set doesn't give is worked out from its color, when the set gives that."
+          type: object
+          additionalProperties: false
+          properties:
+            primary:
+              $ref: "#/settingsSchema/$defs/color"
+            secondary:
+              $ref: "#/settingsSchema/$defs/color"
+            secondary-light:
+              $ref: "#/settingsSchema/$defs/color"
+            secondary-lighter:
+              $ref: "#/settingsSchema/$defs/color"
+            accent-cool:
+              $ref: "#/settingsSchema/$defs/color"
+            accent-warm:
+              $ref: "#/settingsSchema/$defs/color"
+            accent-warm-lighter:
+              $ref: "#/settingsSchema/$defs/color"
+            base:
+              $ref: "#/settingsSchema/$defs/color"
+            base-light:
+              $ref: "#/settingsSchema/$defs/color"
+            base-lightest:
+              $ref: "#/settingsSchema/$defs/color"
+            info:
+              $ref: "#/settingsSchema/$defs/color"
+            info-lighter:
+              $ref: "#/settingsSchema/$defs/color"
+            success:
+              $ref: "#/settingsSchema/$defs/color"
+            success-lighter:
+              $ref: "#/settingsSchema/$defs/color"
+            warning:
+              $ref: "#/settingsSchema/$defs/color"
+            warning-lighter:
+              $ref: "#/settingsSchema/$defs/color"
+            error:
+              $ref: "#/settingsSchema/$defs/color"
+            error-lighter:
+              $ref: "#/settingsSchema/$defs/color"
+            emergency:
+              $ref: "#/settingsSchema/$defs/color"
+            emergency-lighter:
+              $ref: "#/settingsSchema/$defs/color"
+        organization:
+          description: Who publishes the site, named in the footer. Defaults to Code for America.
+          type: object
+          required:
+            - name
+          additionalProperties: false
+          properties:
+            name:
+              type: string
+              minLength: 1
+            url:
+              type: string
+              format: uri
+    home:
+      description: The home page.
       type: object
       additionalProperties: false
       properties:
-        url:
-          description: Repository base URL.
+        title:
+          description: The site's title on its home page (e.g. AI Services Developer Portal). Defaults to "<name> Explorer".
           type: string
-          format: uri
-        branch:
-          description: Branch to link to. Defaults to 'main' if omitted.
+          minLength: 1
+        tagline:
+          description: What the site is, a sentence or two of Markdown, shown under its title on the home page. Defaults to "Reference and tools for the <name> contracts."
           type: string
-        spec_path:
-          description: Path from the repository root to the source contracts directory.
-          type: string
-        link_template:
-          description: "URL template for spec links. Placeholders: {url}, {branch}, {spec_path}. Defaults to '{url}/blob/{branch}/{spec_path}'."
-          type: string
+          minLength: 1
+        links:
+          description: Buttons on the home page's banner, under the tagline. The first is the primary button. Each links to one of the site's own pages (e.g. pages/getting-started.html) or anywhere else, such as a live demo. None by default.
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+              - label
+              - href
+            additionalProperties: false
+            properties:
+              label:
+                type: string
+                minLength: 1
+              href:
+                type: string
+                minLength: 1
+    pages:
+      description: A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each Markdown page is rendered in the Explorer's layout as an HTML page of the same name, titled by its first heading; anything else is copied as it is. Link a page from home.links (e.g. pages/getting-started.html).
+      type: string
+      pattern: ^(?!/)(?!.*\.\.)[^/]+(/[^/]+)*/?$
     script:
       description: A JavaScript file of the site's own, relative to the set's blueprint.yaml (e.g. portal.js). The build copies it into the site and loads it on every page, before the mock starts, for what only code can do, such as setting BlueprintExplorer.routing.
       type: string
       pattern: ^(?!/)(?!.*\.\.).+\.js$
-    pages:
-      description: A folder of the site's own pages, relative to the set's blueprint.yaml (e.g. pages). Each Markdown page is rendered in the explorer's layout as an HTML page of the same name, titled by its first heading; anything else is copied as it is. Link a page from featured_links (e.g. pages/getting-started.html).
-      type: string
-      pattern: ^(?!/)(?!.*\.\.)[^/]+(/[^/]+)*/?$
-    blueprint_pages:
-      description: Whether the site includes the Blueprint's own pages for state leadership (executive summary, adoption model, architecture principles), under authored/. Defaults to false.
-      type: boolean
-    hide:
-      description: "Sections the site leaves out: they aren't built, and the home page has no card for them."
+    annotations:
+      description: Allowlist of annotation field types to display across all Explorer views (data dictionary, the annotations pages, etc.). If absent, all annotation fields are shown. Use this to suppress internal or structural annotation types that are not meaningful to your audience.
       type: array
       items:
-        enum:
-          - annotations-explorer
-          - context-map
-          - data-dictionaries
-          - state-machine-docs
-          - rules-docs
-          - event-catalog
-          - api-reference
-          - scenarios
-          - playground
-      uniqueItems: true
-    first_tour:
-      description: The scenario the Scenarios page opens with, by its path in the contract set (e.g. scenarios/framework-features.arazzo.yaml). Defaults to the first.
-      type: string
-    playground:
-      description: "The playground: a page for each moment it lists, where a designer tries what the contracts can do as it's used."
-      type: object
-      additionalProperties: false
-      properties:
-        moments:
-          type: object
-          additionalProperties: false
-          properties:
-            conversation:
-              description: Two people talk or type, and the conversation is kept as a transcript.
-              type: object
-              additionalProperties: false
-              properties:
-                title:
-                  type: string
-                  description: What the site calls the moment. Defaults to "A conversation".
-                description:
-                  type: string
-                  description: A sentence on what the moment is, in the site's terms.
-                spoken:
-                  type: string
-                  description: The id of a transcription profile the site's environments transcribe, for a spoken conversation.
-                typed:
-                  type: string
-                  description: The id of a transcription profile with no service, for a typed conversation.
-                sample:
-                  type: string
-                  description: An audio file of a conversation, relative to the set's blueprint.yaml, offered beside the microphone for a spoken conversation and picked to start with.
-              anyOf:
-                - required:
-                    - spoken
-                - required:
-                    - typed
-    featured_links:
-      description: "Optional links shown under the tagline on the home page: the site's own pages, or anything else, such as live demos."
+        type: string
+      minItems: 1
+    menu:
+      description: "The menu down the left of every page, under Home, which is always first, top to bottom: the site's own pages, groups of them, and what the Explorer builds from the contracts and the packages' docs, in the order given. A page in the pages folder the menu doesn't name is still in the site, for whatever links to it, such as a stand-in sign-in page or a page linked from the home page."
       type: array
+      minItems: 1
       items:
-        type: object
-        required:
-          - label
-          - href
-        additionalProperties: false
-        properties:
-          label:
-            type: string
-          href:
-            type: string
-    featured_heading:
-      description: A label before the featured links (e.g. For state leadership). None by default.
+        oneOf:
+          - $ref: "#/settingsSchema/$defs/page"
+          - type: object
+            description: A group of the site's own pages, under a label (e.g. Help).
+            required:
+              - label
+              - items
+            additionalProperties: false
+            properties:
+              label:
+                type: string
+                minLength: 1
+              items:
+                type: array
+                minItems: 1
+                items:
+                  $ref: "#/settingsSchema/$defs/page"
+          - type: object
+            description: "What the Explorer builds: domains, each domain's pages, from the contracts, its docs among them; or docs, every other doc of the set's packages, such as the framework's, by section."
+            required:
+              - autogenerate
+            additionalProperties: false
+            properties:
+              autogenerate:
+                type: string
+                enum:
+                  - domains
+                  - docs
+              hide:
+                description: "What to leave out of what it builds, each by its place in the menu, from inside this item: its items' names in lower case, words joined by dashes, as a path. Under domains, a domain (platform), one of its pages (platform/rules), or what's in one (platform/resources/metrics, platform/docs/administer); * for every domain (*/rules). Under docs, a section (conventions) or a doc in one (guides/explorer-settings). What's hidden isn't in the site, and links to it are plain text. A path the menu doesn't have fails the build."
+                type: array
+                minItems: 1
+                uniqueItems: true
+                items:
+                  type: string
+                  pattern: ^(\*|[a-z0-9-]+)(/[a-z0-9-]+)*$
+  $defs:
+    page:
+      description: One of the site's own pages, by its name in the pages folder without .md or .html (getting-started, or help/access for one in a subfolder), titled by its first heading.
       type: string
-      minLength: 1
+      pattern: ^[a-z0-9_-]+(/[a-z0-9_-]+)*$
+    color:
+      title: color
+      description: A CSS hex color, such as "#1d4f91".
+      type: string
+      pattern: ^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$
 generators:
+  - command:
+      - node
+      - generators/curl-samples.js
+    phase: build:core
+    description: Adds a curl sample to every operation.
+  - command:
+      - node
+      - generators/typescript-samples.js
+    phase: build:core
+    description: Adds a TypeScript sample to every operation, a call through the generated client.
   - command:
       - node
       - generators/site.js
     phase: build:validate
+    description: Writes a site documenting the contracts, with a mock that runs them in the page.

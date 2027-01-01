@@ -89,14 +89,16 @@ test('one refused change keeps none of them, and sends no events', async () => {
   assert.strictEqual((await events()).length, before.length);
 });
 
-test('a failed test, or a path that names nothing, is a 409 and changes nothing', async () => {
+test('a failed test is a 409, and a path that names nothing a 422; neither changes anything', async () => {
   const stale = await patch([
     { op: 'test', path: `/incomes/${SALARY}/amount`, value: 999 },
     { op: 'replace', path: `/incomes/${SALARY}/amount`, value: 1250 },
   ]);
   assert.strictEqual(stale.status, 409, JSON.stringify(stale.body));
   const gone = await patch([{ op: 'replace', path: '/incomes/44444444-4444-4444-8444-000000000000/amount', value: 1 }]);
-  assert.strictEqual(gone.status, 409, JSON.stringify(gone.body));
+  assert.strictEqual(gone.status, 422, JSON.stringify(gone.body));
+  const testsNothing = await patch([{ op: 'test', path: '/incomes/44444444-4444-4444-8444-000000000000/amount', value: 1 }]);
+  assert.strictEqual(testsNothing.status, 422, JSON.stringify(testsNothing.body));
   assert.strictEqual((await send('GET', DETAILS)).body.incomes[SALARY].amount, 1100);
 });
 

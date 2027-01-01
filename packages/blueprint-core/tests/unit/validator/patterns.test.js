@@ -19,6 +19,7 @@ import {
   validateRootRelationship,
   validateSpec,
   validateEventStreamResponses,
+  validateOperationIdCase,
 } from '../../../src/validator/pattern-validator.js';
 
 test('Pattern Validator Tests', async (t) => {
@@ -188,32 +189,43 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.strictEqual(errors.length, 0);
     console.log('  ✓ Passes with valid list response schema');
   });
 
-  await t.test('validateListResponseSchema - skips validation for $ref schema', () => {
+  await t.test('validateListResponseSchema - follows a $ref into the document', () => {
+    const operation = {
+      responses: { '200': { content: { 'application/json': { schema: { $ref: '#/components/schemas/PersonList' } } } } }
+    };
+    const paginated = {
+      components: { schemas: { PersonList: {
+        allOf: [
+          { $ref: 'https://contracts.codeforamerica.org/core/components/pagination.yaml#/Pagination' },
+          { type: 'object', properties: { items: { type: 'array', items: { type: 'object' } } } }
+        ]
+      } } }
+    };
+    const errors = [];
+    validateListResponseSchema(paginated, '/persons', operation, errors);
+    assert.deepStrictEqual(errors, []);
+
+    const bare = { components: { schemas: { PersonList: { type: 'object', properties: { items: { type: 'array' } } } } } };
+    const found = [];
+    validateListResponseSchema(bare, '/persons', operation, found);
+    assert.deepStrictEqual(found.map((e) => e.rule).sort(), [
+      'list-endpoint-response-has-next', 'list-endpoint-response-limit', 'list-endpoint-response-offset', 'list-endpoint-response-total'
+    ]);
+  });
+
+  await t.test('validateListResponseSchema - leaves a ref to another document alone', () => {
     const errors = [];
     const operation = {
-      responses: {
-        '200': {
-          content: {
-            'application/json': {
-              schema: {
-                $ref: '#/components/schemas/PersonList'
-              }
-            }
-          }
-        }
-      }
+      responses: { '200': { content: { 'application/json': { schema: { $ref: './people.yaml#/PersonList' } } } } }
     };
-
-    validateListResponseSchema('/persons', operation, errors);
-
+    validateListResponseSchema({}, '/persons', operation, errors);
     assert.strictEqual(errors.length, 0);
-    console.log('  ✓ Skips validation for $ref schemas');
   });
 
   await t.test('validateListResponseSchema - fails missing 200 response', () => {
@@ -224,7 +236,7 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.strictEqual(errors.length, 1);
     assert.strictEqual(errors[0].rule, 'list-endpoint-200-response');
@@ -243,7 +255,7 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.strictEqual(errors.length, 1);
     assert.strictEqual(errors[0].rule, 'list-endpoint-response-schema');
@@ -269,7 +281,7 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     // Should detect missing items, total, limit, offset, hasNext (warning)
     const errorRules = errors.map(e => e.rule);
@@ -303,11 +315,11 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.strictEqual(errors.length, 1);
-    assert.strictEqual(errors[0].rule, 'list-endpoint-response-hasNext');
-    assert.strictEqual(errors[0].severity, 'warn');
+    assert.strictEqual(errors[0].rule, 'list-endpoint-response-has-next');
+    assert.strictEqual(errors[0].severity, 'warning');
     console.log('  ✓ Warns on missing hasNext (not error)');
   });
 
@@ -334,7 +346,7 @@ test('Pattern Validator Tests', async (t) => {
       }
     };
 
-    validateListResponseSchema('/persons', operation, errors);
+    validateListResponseSchema({}, '/persons', operation, errors);
 
     assert.ok(errors.some(e => e.rule === 'list-endpoint-items-array'));
     console.log('  ✓ Detects items not being an array');
@@ -392,7 +404,7 @@ test('Pattern Validator Tests', async (t) => {
     validatePostEndpoint('/persons', operation, errors);
 
     assert.ok(errors.some(e => e.rule === 'post-location-header'));
-    assert.ok(errors.some(e => e.severity === 'warn'));
+    assert.ok(errors.some(e => e.severity === 'warning'));
     console.log('  ✓ Warns on missing Location header');
   });
 
@@ -504,7 +516,7 @@ test('Pattern Validator Tests', async (t) => {
 
     assert.strictEqual(errors.length, 1);
     assert.strictEqual(errors[0].rule, 'shared-400-response');
-    assert.strictEqual(errors[0].severity, 'warn');
+    assert.strictEqual(errors[0].severity, 'warning');
     console.log('  ✓ Warns on inline 400 response');
   });
 
@@ -1059,6 +1071,30 @@ test('a streamed response describes one event, not the stream as a string', () =
   assert.strictEqual(asString.length, 1);
   assert.strictEqual(asString[0].rule, 'event-stream-message-schema');
   assert.strictEqual(check(stream(undefined))[0]?.rule, 'event-stream-message-schema');
+});
+
+test('a POST that creates a record answers 201, and a DELETE 204', () => {
+  const rules = (spec, name = 'things-openapi.yaml') => validateSpec(spec, name).map((e) => e.rule);
+  const ok = { responses: { 201: { headers: { Location: {} } } }, requestBody: {} };
+  const answers = (code) => ({ responses: { [code]: {} }, requestBody: {} });
+
+  assert.ok(!rules({ paths: { '/things': { post: ok } } }).includes('post-201-response'));
+  assert.ok(rules({ paths: { '/things': { post: answers(200) } } }).includes('post-201-response'));
+  // Not an action, a generated operation or an adapter's, which do work rather than create a record.
+  assert.ok(!rules({ paths: { '/things/{thingId}/approve': { post: answers(200) } } }).includes('post-201-response'));
+  assert.ok(!rules({ paths: { '/things': { post: { ...answers(200), 'x-relationship': { type: 'ruleset', domain: 'd', id: 'r' } } } } }).includes('post-201-response'));
+  assert.ok(!rules({ 'x-relationship': { type: 'external' }, paths: { '/streams': { post: answers(202) } } }, 'things-adapter-openapi.yaml').includes('post-201-response'));
+
+  assert.ok(!rules({ paths: { '/things/{thingId}': { delete: { responses: { 204: {} } } } } }).includes('delete-204-response'));
+  assert.ok(rules({ paths: { '/things/{thingId}': { delete: { responses: { 200: {} } } } } }).includes('delete-204-response'));
+});
+
+test('an operationId is camelCase', () => {
+  const check = (operationId) => { const errors = []; validateOperationIdCase('get', '/things', { operationId }, errors); return errors; };
+  assert.strictEqual(check('listThings').length, 0);
+  assert.strictEqual(check('getApplicationReviewHealth-coverageSection')[0]?.rule, 'operation-id-camel-case');
+  assert.strictEqual(check('ListThings')[0]?.rule, 'operation-id-camel-case');
+  assert.strictEqual(check(undefined).length, 0);
 });
 
 console.log('\n✓ All pattern validator tests passed\n');

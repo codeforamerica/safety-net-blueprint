@@ -1,23 +1,5 @@
 $schema: https://contracts.codeforamerica.org/core/schemas/annotations-schema.yaml
 domain: transcription
-operations:
-  session.start:
-    label: Start
-  session.pause:
-    label: Pause
-  session.resume:
-    label: Resume
-  session.stop:
-    label: Stop
-  transcript.pause:
-    label: Pause
-  transcript.resume:
-    label: Resume
-  transcript.close:
-    label: Stop
-schema:
-  transcriptEntry.speaker:
-    labels:
-      staff: Staff
-      client: Person
-      unknown: Unknown
+registry:
+  transcription-services.fake-secured:
+    label: Fake service with sign-in

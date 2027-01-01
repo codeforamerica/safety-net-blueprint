@@ -2,9 +2,10 @@ $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://contracts.codeforamerica.org/core/defs/generators.yaml
 title: Generators
 description: |
-  What a package's generator returns. A package lists its generators in its blueprint.yaml (`generators`): commands, in any language, each reading the contract set as JSON on stdin, an Input, and writing an Output as JSON on stdout. Each names the phase it runs in. The build checks each one's Output against this file. See docs/guides/contract-packages.md, "Adding to the build".
+  What a package's generator returns. A package lists its generators in its blueprint.yaml (`generators`): commands, in any language, each reading the contract set as JSON on stdin, an Input, and writing an Output as JSON on stdout. Each names the phase it runs in. The build checks each one's Output against this file. See packages/blueprint-core/docs/guides/contract-packages.md, "Adding to the build".
 $defs:
   Input:
+    title: Input
     description: |
       What a generator is given: what a validator is given (https://contracts.codeforamerica.org/core/defs/validators.yaml#/$defs/Input), and the set's settings for the generator's package.
     type: object
@@ -23,12 +24,14 @@ $defs:
         description: |
           The set's section for the package, under its npm name in the set's blueprint.yaml (`packages`), checked against the package's `settingsSchema`. `{}` when the set has none.
   Output:
+    title: Output
     description: |
       What a generator returns. Empty when it has nothing to add. In the build:load, build:overlay and build:core phases, each `.yaml` file is a contract that joins the set, and one that's an overlay changes documents already in it, the way a generator changes one; other files are only written. In build:validate and release, every file is only written, for people and tools, in the output's dist folder.
     type: array
     items:
       $ref: "#/$defs/File"
   File:
+    title: File
     description: One file a generator adds to the build.
     type: object
     required:

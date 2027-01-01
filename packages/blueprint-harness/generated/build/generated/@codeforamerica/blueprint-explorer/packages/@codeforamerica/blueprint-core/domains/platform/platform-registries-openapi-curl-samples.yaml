@@ -1,0 +1,31 @@
+overlay: 1.0.0
+info:
+  title: curl samples for packages/@codeforamerica/blueprint-core/domains/platform/platform-registries-openapi.yaml
+  version: 1.0.0
+extends: https://contracts.codeforamerica.org/core/domains/platform/platform-registries-openapi.yaml
+actions:
+  - target: $.paths['/registry'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${PLATFORM_URL}/registry' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+  - target: $.paths['/registry/{domain}/{type}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: |-
+            curl -G '${PLATFORM_URL}/registry/{{$request.path.domain}}/{{$request.path.type}}' \
+              --data-urlencode 'q={{$request.query.q}}' \
+              --data-urlencode 'limit={{$request.query.limit}}' \
+              --data-urlencode 'offset={{$request.query.offset}}' \
+              --data-urlencode 'sort={{$request.query.sort}}'
+  - target: $.paths['/registry/{domain}/{type}/{entryId}'].get
+    update:
+      x-codeSamples:
+        - lang: curl
+          source: curl '${PLATFORM_URL}/registry/{{$request.path.domain}}/{{$request.path.type}}/{{$request.path.entryId}}'

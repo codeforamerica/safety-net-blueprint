@@ -1,5 +1,5 @@
 ---
-"@codeforamerica/blueprint-cli": patch
+"@codeforamerica/blueprint-cli": minor
 ---
 
-**Deprecated:** `blueprint-resolve` is now `blueprint-build`, with the same flags, and always builds, so `--resolve` is ignored. `blueprint-validate --resolved` is now `--spec`, as every other command names the contracts it reads. The old names still work, with a warning, and will be removed in a future minor version. (#473)
+**Breaking:** Where you ran `blueprint-resolve`, run `blueprint-build`, which takes the same flags but `--resolve`, since it always builds. Where you ran `blueprint-validate --resolved`, pass `--spec`, as every other command names the contracts it reads. (#473)

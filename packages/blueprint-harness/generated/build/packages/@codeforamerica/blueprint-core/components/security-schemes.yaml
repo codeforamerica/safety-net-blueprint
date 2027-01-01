@@ -3,6 +3,6 @@ callerId:
   in: header
   name: X-Caller-Id
   description: |
-    Who's calling, by the id the records hold, with their roles in X-Caller-Roles. It identifies the caller without proving anything, as the mock does; a deployment overlays it with a scheme that does.
+    The caller's user id, with their roles in the `X-Caller-Roles` header. It says who the caller is but doesn't prove it. The mock server uses it; a deployment replaces it with a scheme that verifies the caller.
   x-caller:
     roles: X-Caller-Roles

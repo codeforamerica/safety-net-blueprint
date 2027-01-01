@@ -17,26 +17,20 @@
  * days, hours, minutes and seconds are fixed lengths. The @HH:MM pin is the
  * DSL's own; it uses setHours(), in local server time.
  *
- * The old offsets — $now+2d, $now-8h, $now+30m, $now+1w — still resolve, with
- * a warning naming the ISO form, and will be removed in a later release.
- *
  * Unrecognised $now... expressions (e.g. $now+7dasys) throw — fail loudly
  * rather than silently writing raw tokens into the database.
  */
 
 const ISO_RE = /^\$now(?:([+-])P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?)?(?:@(\d{1,2}):(\d{2}))?$/;
-const OLD_RE = /^\$now([+-])(\d+)([dhwm])(?:@(\d{1,2}):(\d{2}))?$/;
-const OLD_AS_ISO = { d: (n) => `P${n}D`, w: (n) => `P${n}W`, h: (n) => `PT${n}H`, m: (n) => `PT${n}M` };
-const warned = new Set();
 
 /**
- * Whether a string is a $now token this resolver reads, in either form.
+ * Whether a string is a $now token this resolver reads.
  *
  * @param {*} value
  * @returns {boolean}
  */
 export function isTimeToken(value) {
-  return typeof value === 'string' && (isIso(value) || OLD_RE.test(value));
+  return typeof value === 'string' && isIso(value);
 }
 
 function isIso(value) {
@@ -78,17 +72,6 @@ export function resolveTimeToken(value, now = new Date()) {
   if (typeof value !== 'string') return value;
   if (value !== '$now' && !value.startsWith('$now+') && !value.startsWith('$now-') && !value.startsWith('$now@')) {
     return value;
-  }
-
-  const old = OLD_RE.exec(value);
-  if (old) {
-    const [, sign, amount, unit, hh, mm] = old;
-    const iso = `$now${sign}${OLD_AS_ISO[unit](amount)}${hh !== undefined ? `@${hh}:${mm}` : ''}`;
-    if (!warned.has(value)) {
-      warned.add(value);
-      console.warn(`Time token "${value}" is deprecated: write "${iso}". The old form will be removed in a later release.`);
-    }
-    return resolveTimeToken(iso, now);
   }
 
   if (!isIso(value)) {

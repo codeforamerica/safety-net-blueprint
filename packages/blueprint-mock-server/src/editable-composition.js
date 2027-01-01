@@ -24,6 +24,7 @@ import {
   extractExpandFields, applyExpand, extractLinksFields, applyLinks, extractDerivedFields, applyDerivedFields,
 } from './handlers/expand-utils.js';
 import { eventDomainOf } from './collection-utils.js';
+import { bindFilter } from './composition-assembler.js';
 
 /**
  * What the mock needs about each resource a composition can name, by domain
@@ -118,9 +119,11 @@ export function assembleEditable(composition, params, { resources, store, primar
   const document = { [rootKeyOf(composition)]: present(root, rootInfo, instance) };
   for (const [key, include] of Object.entries(composition.include ?? {})) {
     const info = resources.get(include.resource);
-    const bind = typeof include.bind === 'string' ? include.bind : primaryParam;
-    const { items } = info?.collection
-      ? store.findAll(info.collection, { [bind]: params[bind] ?? params[primaryParam] }, { limit: null })
+    // Bound to the root as a view's include is (bindFilter); with no bind, on
+    // the root's id under the endpoint's primary parameter.
+    const bound = bindFilter(include.bind ?? primaryParam, root, params);
+    const { items } = info?.collection && bound
+      ? store.findAll(info.collection, bound, { limit: null })
       : { items: [] };
     document[key] = info?.singleton
       ? (items[0] ? present(items[0], info, instance) : null)
@@ -153,6 +156,30 @@ function mentions(value, id) {
 }
 
 /**
+ * Why a patch didn't apply to the document, as an error response's status,
+ * code, message and details, or null when every operation applied. A `test`
+ * whose value differs means the data changed since it was read (409); any
+ * other failure, a test included, is a path that names nothing in the
+ * document, which makes the patch invalid (422), as RFC 5789 sets out.
+ *
+ * @param {object[]} patch - The operations
+ * @param {object} after - The document the patch was applied to
+ * @param {Array<Error|null>} results - What applyPatch returned, one per operation
+ * @returns {{ status: number, code: string, message: string, details: object[] } | null}
+ */
+function patchFailure(patch, after, results) {
+  const i = results.findIndex(Boolean);
+  if (i < 0) return null;
+  const error = results[i];
+  const details = [{ index: i, field: patch[i].path, message: error.message }];
+  const tested = patch[i].path.split('/').slice(1).map((part) => part.replace(/~1/g, '/').replace(/~0/g, '~'))
+    .reduce((node, key) => (node && typeof node === 'object' ? node[key] : undefined), after);
+  return error.name === 'TestError' && tested !== undefined
+    ? { status: 409, code: 'CONFLICT', message: `A test failed: the data changed since it was read. ${error.message}`, details }
+    : { status: 422, code: 'VALIDATION_ERROR', message: `The patch names something the composition doesn't have: ${error.message}`, details };
+}
+
+/**
  * The calls a patch amounts to, in the order to make them: creates first, a
  * record after any new one it names; then updates; then deletes. Returns a
  * refusal instead when a change can't be made through any operation.
@@ -180,7 +207,10 @@ function plan(composition, before, after, { resources, params, primaryParam }) {
   const creates = [];
   for (const [key, include] of Object.entries(composition.include ?? {})) {
     const info = resources.get(include.resource);
-    const bind = typeof include.bind === 'string' ? include.bind : primaryParam;
+    // Every field the include binds on (one, or several for a compound bind)
+    // is fixed: a change to one would move the record to another root.
+    const bound = bindFilter(include.bind ?? primaryParam, before[rootKey], params) ?? {};
+    const binds = [].concat(include.bind ?? primaryParam);
     const hidden = shownOnly(info);
 
     if (info?.singleton) {
@@ -190,7 +220,7 @@ function plan(composition, before, after, { resources, params, primaryParam }) {
       if (was === null) continue;
       const change = changedFields(was, now);
       if (Object.keys(change).length === 0) continue;
-      const fixed = Object.keys(change).find((f) => f === 'id' || f === bind || hidden.has(f));
+      const fixed = Object.keys(change).find((f) => f === 'id' || binds.includes(f) || hidden.has(f));
       if (fixed) return refuse(`/${key}/${fixed}`, `${fixed} can't be changed through this composition.`);
       if (!info.update) return refuse(`/${key}`, `${include.resource} has no update operation.`);
       steps.push({ kind: 'update', path: `/${key}`, operation: info.update, ids: {}, body: change });
@@ -205,18 +235,23 @@ function plan(composition, before, after, { resources, params, primaryParam }) {
       const path = `/${key}/${id}`;
       if (!record || typeof record !== 'object') return refuse(path, 'A record must be an object.');
       if ('id' in record && record.id !== id) return refuse(`${path}/id`, 'A record\'s id must match its key.');
-      if (bind in record && record[bind] !== params[bind]) return refuse(`${path}/${bind}`, `${bind} can't move a record to another ${composition.resource}.`);
+      const moved = binds.find((f) => f in record && record[f] !== bound[f]);
+      if (moved) return refuse(`${path}/${moved}`, `${moved} can't move a record to another ${composition.resource}.`);
       if (!(id in was)) {
         if (!info?.create) return refuse(path, `${include.resource} has no create operation.`);
         const fixed = Object.keys(record).find((f) => hidden.has(f));
         if (fixed) return refuse(`${path}/${fixed}`, `${fixed} is shown, not stored, and can't be written.`);
-        const { [bind]: _bound, ...body } = record;
+        // A bind field the create's path names is filled from it; any other,
+        // as a compound bind may have, is sent in the body with its bound value.
+        const fromPath = new Set([...info.create.path.matchAll(/\{([^}]+)\}/g)].map((m) => m[1]));
+        const body = Object.fromEntries(Object.entries(record).filter(([f]) => !binds.includes(f)));
+        for (const f of binds) if (!fromPath.has(f) && bound[f] !== undefined) body[f] = bound[f];
         creates.push({ kind: 'create', path, operation: info.create, ids: {}, body: { ...body, id } });
         continue;
       }
       const change = changedFields(was[id], record);
       if (Object.keys(change).length === 0) continue;
-      const fixed = Object.keys(change).find((f) => f === 'id' || f === bind || hidden.has(f));
+      const fixed = Object.keys(change).find((f) => f === 'id' || binds.includes(f) || hidden.has(f));
       if (fixed) return refuse(`${path}/${fixed}`, `${fixed} can't be changed through this composition.`);
       if (!info?.update) return refuse(path, `${include.resource} has no update operation.`);
       steps.push({ kind: 'update', path, operation: info.update, ids: { [info.itemParameter]: id }, body: change });
@@ -255,8 +290,7 @@ export function registerEditableOperation(operationId, composition, options) {
 /**
  * What a patch would do to an editable composition as it is now, saving
  * nothing: the document before and after, and the calls the patch becomes.
- * Refused as the composition's PATCH refuses it, except that a failed `test`
- * is told apart (409) from a path that names nothing (422).
+ * Refused as the composition's PATCH refuses it.
  *
  * @param {object} instance - The mock serving it (instance.js)
  * @param {string} operationId - The composition's update
@@ -275,18 +309,8 @@ export async function previewPatch(instance, operationId, params, patch) {
   if (!before) return no(422, 'VALIDATION_ERROR', `No ${composition.resource} has the id "${params[options.primaryParam]}".`);
 
   const after = structuredClone(before);
-  const results = applyPatch(after, patch);
-  const i = results.findIndex(Boolean);
-  if (i >= 0) {
-    const error = results[i];
-    // A test of a path that isn't there names nothing; one of a value that
-    // changed is a conflict.
-    const tested = patch[i].path.split('/').slice(1).map((part) => part.replace(/~1/g, '/').replace(/~0/g, '~'))
-      .reduce((node, key) => (node && typeof node === 'object' ? node[key] : undefined), after);
-    return error.name === 'TestError' && tested !== undefined
-      ? no(409, 'CONFLICT', `A test failed: the data changed since it was read. ${error.message}`, [{ index: i, field: patch[i].path, message: error.message }])
-      : no(422, 'VALIDATION_ERROR', `The patch names something the composition doesn't have: ${error.message}`, [{ index: i, field: patch[i].path, message: error.message }]);
-  }
+  const failure = patchFailure(patch, after, applyPatch(after, patch));
+  if (failure) return no(failure.status, failure.code, failure.message, failure.details);
 
   const planned = plan(composition, before, after, { ...options, params });
   if (planned.refused) return { refused: { status: planned.refused.status, body: await planned.refused.json() } };
@@ -345,11 +369,8 @@ export function createEditablePatchHandler(composition, { resources, store, inst
     if (!before) return refusal(404, 'NOT_FOUND', `${composition.resource} not found.`);
 
     const after = structuredClone(before);
-    const failed = applyPatch(after, patch).map((error, i) => ({ error, i })).find(({ error }) => error);
-    if (failed) {
-      return refusal(409, 'CONFLICT', `The patch doesn't apply to the document as it is now: ${failed.error.message}`,
-        [{ field: patch[failed.i].path, message: failed.error.message }]);
-    }
+    const failure = patchFailure(patch, after, applyPatch(after, patch));
+    if (failure) return refusal(failure.status, failure.code, failure.message, failure.details);
 
     const planned = plan(composition, before, after, { resources, params, primaryParam });
     if (planned.refused) return planned.refused;

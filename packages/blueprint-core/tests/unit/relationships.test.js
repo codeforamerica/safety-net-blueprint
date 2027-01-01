@@ -2485,6 +2485,67 @@ test('relationship-resolver tests', async (t) => {
     assert.deepStrictEqual(schemas.ApplicationCreate.required, ['householdId'], 'required array unchanged on request schema');
   });
 
+  await t.test('a base the request bodies compose keeps plain ids under the set\'s style', () => {
+    // TicketWritable is composed by TicketCreate and TicketUpdate, the request
+    // bodies, and by Ticket, the read. The set's expand style written into
+    // the base reached the create body, which then required a whole Agent.
+    const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
+    const json = (name) => ({ content: { 'application/json': { schema: ref(name) } } });
+    const spec = {
+      paths: {
+        '/tickets': { post: { requestBody: json('TicketCreate'), responses: { 201: json('Ticket') } } },
+        '/tickets/{ticketId}': { patch: { requestBody: json('TicketUpdate'), responses: { 200: json('Ticket') } } },
+      },
+      components: {
+        schemas: {
+          TicketWritable: {
+            type: 'object',
+            required: ['assigneeId'],
+            properties: {
+              assigneeId: { type: 'string', format: 'uuid', 'x-relationship': { resource: 'Agent' } },
+              watcherId: { type: 'string', format: 'uuid', 'x-relationship': { resource: 'Agent', style: 'links-only' } },
+            },
+          },
+          Ticket: { allOf: [ref('TicketWritable'), { type: 'object', properties: { id: { type: 'string' } } }] },
+          TicketCreate: { allOf: [ref('TicketWritable')] },
+          TicketUpdate: { allOf: [ref('TicketWritable')] },
+          Agent: { type: 'object', properties: { id: { type: 'string', format: 'uuid' } } },
+        },
+      },
+    };
+
+    const { result } = resolveRelationships(spec, 'expand', buildSchemaIndex(new Map([['spec.yaml', spec]])));
+    const { TicketWritable, Ticket } = result.components.schemas;
+
+    assert.strictEqual(TicketWritable.properties.assignee, undefined, 'no expanded record on the base');
+    assert.deepStrictEqual(TicketWritable.required, ['assigneeId'], 'the expanded record is not required of a create');
+    assert.deepStrictEqual(Ticket.allOf[1].properties.assignee, { $ref: '#/components/schemas/Agent', 'x-relationship': { resource: 'Agent', style: 'expand' } },
+      "the read adds the related record, in Ticket's own part");
+    assert.deepStrictEqual(Ticket.required, ['assignee'], 'required on the read, as the id is on the base');
+    assert.ok(TicketWritable.properties.links?.properties?.watcher, "a field's own style still applies where it's declared");
+    assert.strictEqual(Ticket.allOf[1].properties.links, undefined, "and isn't written again on the read");
+  });
+
+  await t.test("the set's links-only style goes on the read schema, in a part of its own when it has none", () => {
+    const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
+    const json = (name) => ({ content: { 'application/json': { schema: ref(name) } } });
+    const spec = {
+      paths: { '/tickets': { post: { requestBody: json('TicketCreate'), responses: { 201: json('Ticket') } } } },
+      components: {
+        schemas: {
+          TicketWritable: { type: 'object', properties: { assigneeId: { type: 'string', 'x-relationship': { resource: 'Agent' } } } },
+          Ticket: { allOf: [ref('TicketWritable')] },
+          TicketCreate: { allOf: [ref('TicketWritable')] },
+          Agent: { type: 'object', properties: { id: { type: 'string' } } },
+        },
+      },
+    };
+    const { result } = resolveRelationships(spec, 'links-only', buildSchemaIndex(new Map([['spec.yaml', spec]])));
+    const { TicketWritable, Ticket } = result.components.schemas;
+    assert.strictEqual(TicketWritable.properties.links, undefined);
+    assert.strictEqual(Ticket.allOf[1].properties.links.properties.assignee.format, 'uri-reference');
+  });
+
   // ===========================================================================
   // resolveRelationships — polymorphic references
   // ===========================================================================

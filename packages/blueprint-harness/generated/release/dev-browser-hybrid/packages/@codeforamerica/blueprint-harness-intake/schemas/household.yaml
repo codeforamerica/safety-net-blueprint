@@ -1,5 +1,6 @@
 $defs:
   Household:
+    title: Household
     type: object
     description: A household's circumstances at one point in time.
     properties:
@@ -35,6 +36,7 @@ $defs:
         items:
           $ref: "#/$defs/HouseholdExpense"
   HouseholdMember:
+    title: HouseholdMember
     type: object
     required:
       - id
@@ -49,6 +51,7 @@ $defs:
         type: boolean
         description: Whether the member is disabled.
   HouseholdJob:
+    title: HouseholdJob
     type: object
     required:
       - id
@@ -63,6 +66,7 @@ $defs:
       employer:
         type: string
   HouseholdIncome:
+    title: HouseholdIncome
     type: object
     required:
       - id
@@ -105,6 +109,7 @@ $defs:
         type: boolean
         description: Whether the amount changes from one payment to the next, as with irregular hours or tips.
   HouseholdExpense:
+    title: HouseholdExpense
     type: object
     required:
       - type

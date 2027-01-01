@@ -9,6 +9,7 @@ actions:
   - target: "$.$defs.MetricCollection"
     description: Add workflow task records collection for safety net metrics
     replace:
+      title: MetricCollection
       type: string
       description: >
         Safety Net metric collections. Extends the blueprint-core base MetricCollection
@@ -20,6 +21,7 @@ actions:
   - target: "$.$defs.RoleType"
     description: Add safety net program roles
     replace:
+      title: RoleType
       type: string
       description: >
         Safety Net authorization roles. Extends the blueprint-core base RoleType

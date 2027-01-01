@@ -4,3 +4,7 @@ $schema: https://contracts.codeforamerica.org/explorer/schemas/portal-settings.y
 # page in explorer/pages/, as this client.
 oauth:
   client_id: blueprint-harness
+notice:
+  type: warning
+  label: Sandbox
+  text: Fictional data only. Calls go to a mock in your browser, and signing in uses a stand-in.

@@ -20,13 +20,11 @@
  * the same schema, so a bad array and a file with a typo fail the same way.
  */
 
-import { validateRouting } from '@codeforamerica/blueprint-core/browser';
-
 /**
  * Request headers that travel without being named.
  *
  * Only what describes the request itself: content negotiation, the
- * concurrency and retry headers `docs/conventions/http.yaml` defines, and W3C
+ * concurrency and retry headers `packages/blueprint-core/docs/conventions/http.md` defines, and W3C
  * trace context. Everything else is dropped unless `includeHeaders` names it.
  *
  * An allowlist rather than a list of credentials to strip, because the caller
@@ -193,8 +191,8 @@ function entryName(entry, index) {
  * The entries a routing file declares. The file is the whole document, so an
  * empty file or a misspelled top-level key fails here rather than loading as
  * nothing to route, which would boot a server that looks configured and routes
- * nothing. Everything else is checked against the contracts when the mock
- * starts (planRouting, with core's validateRouting).
+ * nothing. Everything else was checked against the contracts when the
+ * routing was released (core's release).
  *
  * @param {unknown} document - The parsed file
  * @returns {Array}
@@ -223,14 +221,34 @@ const EVERY_DOMAIN = '*';
 const narrowness = (entry) => (entry.operation ? 2 : entry.api ? 1 : entry.domain === EVERY_DOMAIN ? -1 : 0);
 
 /**
- * Check configuration against the schema and against what the contracts
- * declare, and resolve it to who answers each route and each received event.
+ * Each entry with the operations it names, and what its except names, found
+ * by id among the contracts' operations (core's extract, 'operations'). The
+ * routing was checked against the contracts when it was released (core's
+ * release); an id that names nothing, or more than one, still fails here,
+ * since routing given in code wasn't.
  *
- * Checks the schema cannot make: an entry naming nothing is the failure this
- * repository keeps finding — a declaration nobody reads, which looks
- * configured and does nothing — so it fails at boot. So does the same name
- * twice, an `except` naming something outside its entry, a send operation,
- * which is the domain's own to send, and one of the mock's own routes.
+ * @param {Array} routing
+ * @param {{ byId: Record<string, object[]> }} operations
+ * @returns {Array<{ entry: object, name: string, operations: object[], except: object[] }>}
+ */
+function routingEntries(routing, operations) {
+  return routing.map((entry, index) => {
+    const name = entryName(entry, index);
+    const lookUp = (id) => {
+      const found = operations?.byId?.[id] ?? [];
+      if (found.length !== 1) throw new Error(`${name} names ${found.length ? 'more than one operation' : 'no operation the contracts declare'}: "${id}"`);
+      return found[0];
+    };
+    const named = entry.operation === undefined ? [] : [entry.operation].flat().map(lookUp);
+    const except = (entry.except ?? []).map((item) => (item.operation ? { operation: lookUp(item.operation) }
+      : { domain: item.domain, ...(item.api ? { api: item.api } : {}) }));
+    return { entry, name, operations: named, except };
+  });
+}
+
+/**
+ * Resolve configuration to who answers each route and each received event.
+ * An operation entry naming one of the mock's own routes fails at boot.
  *
  * @param {Array} routing
  * @param {object} context
@@ -238,14 +256,8 @@ const narrowness = (entry) => (entry.operation ? 2 : entry.api ? 1 : entry.domai
  * @param {object} context.operations - From extract(docs, 'operations'), each with its domain and API
  * @returns {{ byRoute: Map<string, object>, receives: Array<{ domain: string, api: string|null, event: string, id: string, entry: object }> }}
  */
-export function planRouting(routing, { routes, operations, docs }) {
-  // What routing names, checked against its schema and the contracts by core,
-  // so the mock, the explorer and `blueprint validate` say the same thing.
-  // Without the contract set, as in a test, what's known of it.
-  const contracts = docs ?? { operations, requestFields: new Map(), external: new Set() };
-  const { errors, warnings, entries } = validateRouting({ routing }, contracts);
-  if (errors.length) throw new Error(errors.join('\n'));
-  for (const warning of warnings) console.warn(`  Warning: ${warning}`);
+export function planRouting(routing, { routes, operations }) {
+  const entries = routingEntries(routing, operations);
 
   /**
    * The narrowest entry that covers a thing, unless its except takes it back;

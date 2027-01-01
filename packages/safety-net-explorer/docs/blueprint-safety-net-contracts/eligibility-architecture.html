@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><!-- the site's colors --><style>:root{--color-primary:#2B1A78;--color-secondary:#5650BE;--color-secondary-light:#C2C0E8;--color-secondary-lighter:#E6EBF9;--color-accent-cool:#00AD93;--color-accent-warm:#E9CCBE;--color-accent-warm-lighter:#F7EDE8;--color-base:#1a1a1a;--color-base-light:#666666;--color-base-lightest:#F3F3F3;--color-info:#5650BE;--color-info-lighter:#E6EBF9;--color-success:#006152;--color-success-lighter:#E2F9F6;--color-warning:#FFB446;--color-warning-lighter:#FFF3E0;--color-error:#AF121D;--color-error-lighter:#F9C8CB;--color-emergency:#9C3D10;--color-emergency-lighter:#F4E3DB;--ink:#1a1a1a;--muted:#555;--faint:#888;--line:#e2e2e2;--bg:#fafafa;--card:#fff;--soft:#f1f4f8;--current:#eef4fb;--accent:#2b6cb0;--ok:#2f7a3f;--bad:#b02b2b;--warm:#8a6d3b;--text:.88rem;--text-sm:.8rem;--text-xs:.7rem;--code:.82rem;--code-sm:.75rem;--text-lg:1.05rem;--font-sans:'Helvetica Neue', Helvetica, Arial, sans-serif;--font-mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;}</style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Safety Net Blueprint — Eligibility Domain</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+    code, pre, kbd, samp { font-family: var(--font-mono); } button, input, select, textarea { font-family: inherit; }
+    details summary::-webkit-details-marker { display: none; }
+
+    /* Full-viewport layout: header pinned, sidebar + content fill remaining height */
+    #page-header { flex-shrink: 0; }
+    .page-layout { display: flex; flex: 1; min-height: 0; overflow: hidden; width: 100%; max-width: 86rem; margin: 0 auto; padding: 0 1.2rem; }
+    #sidebar {
+      width: 17rem;
+      min-width: 17rem;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      color: var(--ink);
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #sidebar-nav { padding: 0.8rem 0.8rem 1rem 0; overflow-y: auto; flex: 1; min-height: 0; }
+    #content { flex: 1; min-width: 0; padding: 1.4rem 0 5rem 2rem; overflow-y: auto; }
+    mark.search-hl { background: #fff176; color: inherit; border-radius: 2px; padding: 0 1px; }
+    #content [id]:target { scroll-margin-top: 1rem; outline: none; box-shadow: none; }
+
+    
+    /* Nav links: muted until hovered; the one for where you are, in the link color */
+    a.nav-link, span.nav-link {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: .22rem .45rem; font-size: var(--text); line-height: 1.35; border-radius: 4px;
+      color: var(--muted); text-decoration: none;
+    }
+    a.nav-link:hover { background: var(--soft); color: var(--ink); }
+    a.nav-link.nav-active { background: var(--current); color: var(--accent); font-weight: 600; }
+    /* The site's menu (site-menu.js): its items, a domain's pages under it, the page it's on, and that page's own menu under it */
+    .site-menu { padding-bottom: 0.25rem; }
+    .site-menu a.nav-link.nav-current { background: var(--current); color: var(--accent); font-weight: 600; }
+    .nav-under { margin: 0.1rem 0 0.4rem 0.6rem; }
+    .nav-under:not(:has(a)) { display: none; }
+    .nav-apart { margin-top: 0.5rem; border-top: 1px solid var(--line); padding-top: 0.25rem; }
+    .page-crumbs a { color: var(--accent); text-decoration: none; }
+    #sidebar a.nav-link code { color: inherit; background: transparent; border: none; font-size: var(--text-sm); }
+    .nav-section-label {
+      font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--faint); padding: 0.7rem 0.45rem 0.1rem;
+    }
+    /* A group's name in a menu in groups (groupedMenu in html.js), and its items under it */
+    .nav-link.nav-group { font-weight: 700; color: var(--ink); }
+    a.nav-link.nav-group-item { padding-left: 1.1rem; }
+    /* A group that folds: its name, with a mark that turns when it's open */
+    details.nav-fold > summary { list-style: none; cursor: pointer; display: flex; align-items: center; border-radius: 4px; }
+    details.nav-fold > summary:hover { background: var(--soft); }
+    details.nav-fold > summary::-webkit-details-marker { display: none; }
+    details.nav-fold > summary::before { content: '▸'; color: var(--faint); font-size: var(--text-sm); width: 1.1rem; text-align: center; }
+    details.nav-fold[open] > summary::before { content: '▾'; }
+    details.nav-fold > summary > .nav-link { flex: 1; padding-left: 0; }
+    details.nav-fold > summary > .nav-link:hover { background: none; }
+    /* A fold in a domain, Guides or Reference: its name level with the domain's other items, its pages under it */
+    details.nav-sub > summary { padding-left: 0.6rem; }
+    details.nav-sub > summary > .nav-link.nav-group-item { padding-left: 0; font-weight: 600; }
+    a.nav-link.nav-sub-item { padding-left: 2.2rem; }
+    /* What a page in the menu is, when it isn't what the items around it are, such as a registry among resources */
+    .nav-kind { font-size: var(--text-xs); color: var(--faint); border: 1px solid var(--line); border-radius: 3px; padding: 0 .25rem; margin-left: .2rem; white-space: nowrap; }
+    /* A group inside a section: indented under it, so it reads as part of the section */
+    details.nav-subsection > summary { padding-left: 0.5rem; }
+    .nav-link.nav-subgroup { font-weight: 600; }
+
+    .nav-count {
+      font-size: var(--text-xs); font-weight: 400;
+      background: rgba(255,255,255,0.15); border-radius: 8px;
+      padding: 0.1rem 0.35rem; margin-left: auto;
+    }
+
+    /* Interactive element hover states — applied centrally so all tools get consistent behavior */
+    .content-item { background: var(--card); }
+    .content-item > details > summary:hover { background: var(--soft); }
+    details summary:hover { background: var(--soft); }
+    [data-expand-id] { transition: opacity 0.1s; }
+    [data-expand-id]:hover { opacity: 0.75; }
+
+    /* Deep-link target highlighting — fades out after arrival so it doesn't persist */
+    @keyframes target-fade { 0%,60% { background: #fff9c4; } 100% { background: transparent; } }
+    [id]:target { scroll-margin-top: 1rem; }
+    tr[id]:target td { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target > details > summary { animation: target-fade 4s ease forwards; }
+    .content-item[id]:target { animation: target-fade 4s ease forwards; }
+    .field[id]:target > details > summary, .field[id]:target:not(:has(> details)) { animation: target-fade 4s ease forwards; }
+
+    /* Permalink anchors — hidden until parent is hovered */
+    .permalink { opacity: 0; font-size: var(--text-xs); text-decoration: none; color: inherit; transition: opacity 0.1s; }
+    tr:hover .permalink,
+    .content-item:hover .permalink,
+    summary:hover .permalink { opacity: 0.4; }
+    
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--font-mono); font-size: .88em; color: inherit; }
+    table { border-collapse: collapse; width: 100%; }
+    th { color: var(--faint); font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: var(--text); word-break: break-word; overflow-wrap: anywhere; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--soft); }
+  .prose { font-size: var(--text); line-height: 1.65; max-width: 860px; }
+  .prose h1 { font-size: 1.5rem; font-weight: 800; color: var(--ink); margin: 0 0 1rem; }
+  .prose h2 { font-size: 1.15rem; font-weight: 800; color: var(--ink); margin: 2rem 0 0.6rem; }
+  .prose h3 { font-size: 1rem; font-weight: 700; color: var(--ink); margin: 1.5rem 0 0.5rem; }
+  .prose h4 { font-size: var(--text); font-weight: 700; color: var(--ink); margin: 1.25rem 0 0.4rem; }
+  .prose p, .prose ul, .prose ol, .prose table, .prose pre, .prose blockquote { margin: 0 0 1rem; }
+  .prose ul, .prose ol { padding-left: 1.5rem; }
+  .prose li { margin: 0.2rem 0; }
+  .prose pre { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 0.6rem 0.8rem; overflow-x: auto; font-size: var(--text-xs); }
+  .prose pre code { background: none; padding: 0; }
+  .prose blockquote { border-left: 3px solid var(--line); padding: 0.25rem 1rem; color: var(--color-base-light); }
+  .prose table { width: auto; background: #FFFFFF; border: 1px solid var(--line); }
+  /* Whole words: a column is never narrower than its longest word, so none splits mid-word. */
+  .prose td, .prose th { word-break: normal; overflow-wrap: normal; }
+  .prose img { max-width: 100%; }
+  .prose > :first-child { margin-top: 0; }
+
+  .ctx-tree { border-collapse:collapse; margin:0 0 .75rem; width:auto; }
+  .ctx-tree td { padding:2px 0; border:none; vertical-align:top; line-height:1.6; }
+  .ctx-tree .ctx-file { font-family:var(--font-mono); font-size:var(--code-sm); padding-right:2rem; }
+  .ctx-tree .ctx-about { font-size:var(--text-sm); color:var(--color-base-light); min-width:18rem; }
+  .ctx-tree tr:hover td { background:none; }
+  .ctx-tree tr:target td { background:var(--color-warning-lighter); }
+
+  </style>
+</head>
+<body>
+  <div id="page-header"><!-- site bar --><nav class="site-bar" aria-label="Safety Net Blueprint" style="background:var(--color-primary);border-bottom:3px solid var(--color-secondary);padding:0.5rem 1rem;display:flex;align-items:center;gap:0.75rem;font-size:var(--text);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><a href="../../index.html" style="color:#FFFFFF;font-weight:800;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:0.85rem;">Safety Net Blueprint</a><span class="page-controls" style="margin-left:auto;display:flex;align-items:center;gap:0.5rem;"><a href="https://github.com/codeforamerica/safety-net-blueprint" style="color:var(--color-secondary-light);text-decoration:none;font-size:var(--text-xs);">GitHub</a></span></nav><!-- /site bar --></div>
+  <div class="page-layout">
+    <nav id="sidebar">
+      
+      <div style="padding:1.2rem 0.8rem 0.2rem 0;flex-shrink:0;">
+        <input id="nav-search" type="search" placeholder="Filter…"
+          style="width:100%;padding:0.35rem 0.5rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font-size:var(--text-sm);outline:none;"
+          aria-label="Filter navigation" />
+      </div>
+      <div id="sidebar-nav">
+        <!-- site menu --><div class="site-menu"><a class="nav-link nav-top" href="../../index.html">Home</a><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Case Management</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_case_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/case-management-cases.html">Cases</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/case-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/case-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Client Management</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_client_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/client-management-persons.html">Persons</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/client-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/client-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Communication</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_communication.html">Overview</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/communication-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Data Exchange</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_data_exchange.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/data-exchange-services.html">Services</a><a class="nav-link nav-sub-item" href="../../api-reference/data-exchange-service-calls.html">Service Calls</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/data-exchange.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/data-exchange-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Document Management</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_document_management.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/document-management-documents.html">Documents</a><a class="nav-link nav-sub-item" href="../../api-reference/document-management-document-versions.html">Document Versions</a><a class="nav-link nav-sub-item" href="../../api-reference/document-management-document-types.html">Document Types</a><a class="nav-link nav-sub-item" href="../../api-reference/document-management-document-links.html">Document Links</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/document-management.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/document-management-architecture.html">Docs</a></details><details class="nav-fold nav-domain" open><summary><span class="nav-link nav-group">Eligibility</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_eligibility.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/eligibility-determinations.html">Determinations</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/eligibility.html">Data dictionary</a><a class="nav-link nav-group-item nav-current" href="../../docs/blueprint-safety-net-contracts/eligibility-architecture.html" aria-current="page">Docs</a><div class="nav-under"><!-- page menu --><div class="page-nav"><details class="nav-section nav-fold" open><summary><span class="nav-link nav-group">Administer</span></summary><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/administer/package-details.html">Package details</a></details><details class="nav-section nav-fold"><summary><span class="nav-link nav-group">Decisions</span></summary><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0001-eligibility-trigger-at-submission.html">Eligibility trigger at submission</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0002-determination-entity-model.html">Determination entity model</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0003-ownership-of-expedited-screening.html">Ownership of expedited screening</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0004-submission-time-electronic-evaluation-scope.html">Submission-time electronic evaluation scope</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0005-all-determined-tracking.html">All-determined tracking</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0006-conditions-for-automatic-decision-resolution.html">Conditions for automatic Decision resolution</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0007-determination-rest-query-surface.html">Determination REST query surface</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0008-eligibility-trust-boundary-with-intake.html">Eligibility trust boundary with Intake</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0009-data-exchange-service-call-ownership.html">Data exchange service call ownership</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0010-notice-of-action-trigger.html">Notice of Action trigger</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0011-eligibility-rules-engine-scope.html">Eligibility rules engine scope</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0012-who-creates-determination-and-decision-records.html">Who creates Determination and Decision records</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0013-application-data-snapshot.html">Application data snapshot</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0014-evaluation-trigger-alignment.html">Evaluation trigger alignment</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0015-evaluation-runs-and-history.html">Evaluation runs and history</a><a class="nav-link nav-group-item" href="../blueprint-safety-net-contracts/decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.html">Eligibility creates the Determination, Intake creates the Decisions</a></details></div><!-- /page menu --></div></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Identity Access</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_identity_access.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/identity-access-users.html">Users</a><a class="nav-link nav-sub-item" href="../../api-reference/identity-access-token.html">Token</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/identity-access.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/identity-access-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Intake</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_intake.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/intake-applications.html">Applications</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-members.html">Members</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-household-info.html">Household Info</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-tax-filers.html">Tax Filers</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-health-plans.html">Health Plans</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-health-enrollments.html">Health Enrollments</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-child-support.html">Child Support</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-contacts.html">Contacts</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-organizations.html">Organizations</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-person-relationships.html">Person Relationships</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-authorized-representatives.html">Authorized Representatives</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-signatures.html">Signatures</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-sponsors.html">Sponsors</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-jobs.html">Jobs</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-income.html">Income</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-assets.html">Assets</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-asset-disposals.html">Asset Disposals</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-expenses.html">Expenses</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-disability-benefits.html">Disability Benefits</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-deductions.html">Deductions</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-verifications.html">Verifications</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-interviews.html">Interviews</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-review.html">Review</a><a class="nav-link nav-sub-item" href="../../api-reference/intake-review-progress.html">Review Progress</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/intake.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/intake-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Scheduling</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_scheduling.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/scheduling-appointments.html">Appointments</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/scheduling.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/scheduling-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Workflow</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_workflow.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/workflow-queues.html">Queues</a><a class="nav-link nav-sub-item" href="../../api-reference/workflow-tasks.html">Tasks</a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/workflow.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/workflow-architecture.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Platform</span></summary><a class="nav-link nav-group-item" href="../../context-map/domain_platform.html">Overview</a><details class="nav-fold nav-sub" open><summary><span class="nav-link nav-group-item">Resources</span></summary><a class="nav-link nav-sub-item" href="../../api-reference/platform-events.html">Events</a><a class="nav-link nav-sub-item" href="../../api-reference/platform-metrics.html">Metrics</a><a class="nav-link nav-sub-item" href="../../api-reference/platform-registries.html">Registries</a><a class="nav-link nav-sub-item" href="../../api-reference/platform-search.html">Search</a><a class="nav-link nav-sub-item" href="../../api-reference/platform-policies-registry.html">Policies <span class="nav-kind">registry</span></a></details><a class="nav-link nav-group-item" href="../../data-dictionaries/platform.html">Data dictionary</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/platform.html">Docs</a></details><details class="nav-fold nav-domain"><summary><span class="nav-link nav-group">Docs</span></summary><a class="nav-link nav-group-item" href="../../docs/index.html">Overview</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/getting-started/README.html">Getting started</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/guides/README.html">Guides</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/concepts/README.html">Concepts</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/conventions/README.html">Conventions</a><a class="nav-link nav-group-item" href="../../docs/blueprint-core/patterns/README.html">Patterns</a><a class="nav-link nav-group-item" href="../../docs/blueprint-safety-net-contracts/search-architecture.html">Blueprint Safety Net Contracts</a></details></div><!-- /site menu -->
+        
+      </div>
+    </nav>
+    <main id="content">
+      <div class="page-head"><!-- crumbs --><!-- /crumbs --><!-- context header --><div class="page-crumbs" style="padding:0 0 0.4rem;font-size:var(--text-sm);font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;color:var(--faint);"><a href="../../index.html">Safety Net Blueprint</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><a href="../../context-map/domain_eligibility.html">Eligibility</a><span style="opacity:0.5;margin:0 0.4rem;">/</span><span>Docs</span></div><!-- /context header --><header class="title-band" style="padding:0 0 0.8rem;font-family:'Helvetica Neue', Helvetica, Arial, sans-serif;"><div style="display:flex;align-items:baseline;gap:0.6rem;flex-wrap:wrap;"><h1 style="font-size:1.4rem;font-weight:700;color:var(--ink);margin:0;">Eligibility Domain</h1><span class="title-end" style="margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--text-xs);color:var(--faint);white-space:nowrap;"></span></div><p style="font-size:.95rem;color:var(--muted);margin:.3rem 0 0;max-width:46rem;">Deciding whether each household member qualifies for each program they applied for.</p></header></div>
+      <p id="nav-search-none" hidden style="color:var(--color-base-light);font-style:italic;"></p>
+      <div class="prose"><p>The Eligibility domain covers the process of determining whether a household and its members qualify for benefits — from the moment an application is submitted through the final per-person, per-program Decision. Regulatory context references 7 CFR § 273.2 (SNAP) and 42 CFR Part 435 (Medicaid/MAGI — Modified Adjusted Gross Income, the income rules for most Medicaid eligibility); TANF&#39;s eligibility rules are largely set by each state.</p>
+<h2 id="regulatory-requirements">Regulatory requirements</h2>
+<h3 id="processing-clocks">Processing clocks</h3>
+<p>Eligibility determinations must be completed within the regulatory deadlines that start at application filing — not when a caseworker picks up the application or when all documents are received.</p>
+<table>
+<thead>
+<tr>
+<th>Program</th>
+<th>Deadline</th>
+<th>Citation</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SNAP standard</td>
+<td>30 calendar days</td>
+<td>7 CFR § 273.2(g)(1)</td>
+<td>From application receipt date</td>
+</tr>
+<tr>
+<td>SNAP expedited</td>
+<td>7 calendar days</td>
+<td>7 CFR § 273.2(i)(3)</td>
+<td>For households meeting expedited criteria</td>
+</tr>
+<tr>
+<td>Medicaid standard</td>
+<td>45 calendar days</td>
+<td>42 CFR § 435.912(c)(3)</td>
+<td>From application receipt date</td>
+</tr>
+<tr>
+<td>Medicaid disability</td>
+<td>90 calendar days</td>
+<td>42 CFR § 435.912(c)(3)</td>
+<td>When the applicant applies on the basis of disability</td>
+</tr>
+<tr>
+<td>TANF</td>
+<td>State-defined</td>
+<td>—</td>
+<td>No federal deadline</td>
+</tr>
+</tbody></table>
+<h3 id="medicaid-ex-parte-rule">Medicaid ex parte rule</h3>
+<p>Medicaid rules require the agency to determine eligibility from the information it can get electronically when that information is reasonably compatible with what the applicant reported, and not to ask the applicant for more unless the information can&#39;t be obtained electronically or isn&#39;t reasonably compatible. (42 CFR §§ 435.911, 435.952(b)–(c)) &quot;Ex parte,&quot; acting on data the agency already has without asking the person, is the term for the same approach at renewal (42 CFR § 435.916(a)(2)); this doc uses it for application-time determinations too. The blueprint resolves such Decisions without a caseworker; the regulations don&#39;t require that part, only that the applicant not be asked for what the data already answers.</p>
+<p>This rule applies only to Medicaid. It governs the determination step; related rules (42 CFR §§ 435.940–435.965) govern the electronic verification step in Intake.</p>
+<h3 id="snap-expedited-screening">SNAP expedited screening</h3>
+<p>Federal rules require the agency to identify households that qualify for expedited (7-day) processing when they apply. (7 CFR § 273.2(i)(2)) This screening uses only submitted income and resource data. For households that qualify, the applicant&#39;s identity must still be verified before benefits are issued (7 CFR § 273.2(i)(4)(i)(A)); other verification can be postponed (7 CFR § 273.2(i)(4)). The only submission-time evaluation for SNAP is this binary expedited flag; there is no equivalent electronic determination step for SNAP at submission.</p>
+<p>Expedited criteria: households with gross monthly income below $150 and liquid resources at or below $100; migrant or seasonal farm workers with resources at or below $100; households whose combined income and resources fall below the monthly rent or mortgage and utility costs.</p>
+<h2 id="entity-model">Entity model</h2>
+<h3 id="determination">Determination</h3>
+<p>The root entity tracking the eligibility outcome for one application. Created when the application is submitted and stays open until all person-program combinations are resolved. Its <code>complete</code> action runs when the last of its Decisions is resolved.</p>
+<p>Key fields:</p>
+<ul>
+<li><code>applicationId</code> — links the Determination to its application</li>
+<li><code>status</code> — overall resolution state: <code>in_progress</code> | <code>completed</code> | <code>withdrawn</code></li>
+<li><code>expeditedFlagged</code> — whether the household qualifies for expedited SNAP processing, as determined by SNAP expedited screening; false when created, set by <code>flag-expedited</code>. This is a household-level result — it evaluates the household&#39;s combined income and resources, not individual members — which is why it sits on the Determination rather than on any individual Decision. When true, Intake stores a copy on the Application for caseworker-facing display. See <a href="decisions/eligibility-0003-ownership-of-expedited-screening.html">Decision 3</a>.</li>
+</ul>
+<p>Not built yet: <code>householdSnapshot</code> — point-in-time copy of household-level application data (household composition, shelter costs, utilities, migrant/seasonal worker status, housing type) assembled by Intake when this record is created. Provides the data needed for expedited SNAP screening and household-level program evaluations without a live cross-domain query. See <a href="decisions/eligibility-0013-application-data-snapshot.html">Decision 13</a>.</p>
+<p>See <a href="decisions/eligibility-0002-determination-entity-model.html">Decision 2</a>, <a href="decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.html">Decision 16</a>, <a href="decisions/eligibility-0013-application-data-snapshot.html">Decision 13</a>.</p>
+<h3 id="decision">Decision</h3>
+<p>A per-person, per-program outcome within a Determination. Intake creates one Decision for each combination of household member and program applied for when the Determination is created; each is resolved independently as the adapter evaluates it.</p>
+<p>A two-level model (Determination → Decision) is used because eligibility criteria, processing paths, timelines, and denial reasons differ by person and by program.</p>
+<p>Key fields:</p>
+<ul>
+<li><code>determinationId</code>, <code>applicationId</code>, <code>memberId</code>, <code>program</code> — links the Decision to its Determination, its application, the specific household member, and the program (e.g., <code>snap</code>, <code>medicaid</code>, <code>tanf</code>)</li>
+<li><code>status</code> — current evaluation state: <code>pending</code> (not yet evaluated or electronic checks were inconclusive) | <code>approved</code> (member meets program criteria) | <code>denied</code> (evaluated; did not meet eligibility criteria — has appeal rights) | <code>ineligible</code> (categorically excluded before eligibility criteria apply, e.g., citizenship status for SNAP, age for TANF). <code>approved</code>, <code>denied</code>, and <code>ineligible</code> are terminal — no further evaluation occurs once a Decision reaches one of these states. <code>pending</code> is the only non-terminal state.</li>
+<li><code>path</code> — which evaluation path reached this decision: <code>auto</code> (ex parte, no caseworker) or <code>manual</code> (caseworker review completed). Lets audits and reports tell determinations made from electronic data apart from caseworker-reviewed ones.</li>
+<li><code>decidedAt</code> — when the decision was finalized; used to verify regulatory deadline compliance</li>
+<li><code>denialReasonCode</code> — coded value required when status is <code>denied</code> or <code>ineligible</code>; used to generate the Notice of Action (NOA) and establish the basis for any appeal. Codes are program-specific and defined at implementation from federal reporting code sets (FNS for SNAP, CMS for Medicaid).</li>
+<li><code>electronicChecks</code> — records of the electronic data calls made for this Decision (service queried, result received, timestamp); meant for Medicaid Decisions where ex parte evaluation was attempted. Keeps the electronically obtained information the case record must hold (42 CFR § 431.17(b)(1)(iii)) and supports caseworker review of why a Decision was auto-resolved or left pending. Not built yet: nothing writes it.</li>
+</ul>
+<p>Not built yet:</p>
+<ul>
+<li><code>memberSnapshot</code> — point-in-time copy of this member&#39;s application data (demographics, income, expenses, assets, employment, health coverage) assembled by Intake when this record is created. Decision links back to its Determination for household-level data when the adapter needs it. See <a href="decisions/eligibility-0013-application-data-snapshot.html">Decision 13</a>.</li>
+<li><code>verificationSummary</code> on the Decision — verification obligation statuses for this member and program; populated by Intake at record creation and refreshed from current Intake data at each evaluate call. The adapter&#39;s final determination request has a <code>verificationSummary</code>, but nothing fills it. See <a href="decisions/eligibility-0013-application-data-snapshot.html">Decision 13</a>, <a href="decisions/eligibility-0015-evaluation-runs-and-history.html">Decision 15</a>.</li>
+</ul>
+<p>See <a href="decisions/eligibility-0002-determination-entity-model.html">Decision 2</a>, <a href="decisions/eligibility-0004-submission-time-electronic-evaluation-scope.html">Decision 4</a>, <a href="decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.html">Decision 16</a>, <a href="decisions/eligibility-0013-application-data-snapshot.html">Decision 13</a>.</p>
+<h2 id="determination-lifecycle">Determination lifecycle</h2>
+<h3 id="states">States</h3>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>in_progress</code></td>
+<td>Created at submission; eligibility evaluation underway — screening and electronic checks as Decisions are created, then final determination after caseworker review</td>
+</tr>
+<tr>
+<td><code>completed</code></td>
+<td>All person-program Decisions resolved</td>
+</tr>
+<tr>
+<td><code>withdrawn</code></td>
+<td>Application withdrawn before all Decisions resolved; pending Decisions are moot</td>
+</tr>
+</tbody></table>
+<h3 id="key-transitions">Key transitions</h3>
+<ul>
+<li><strong>Application submitted → <code>in_progress</code></strong> — Eligibility creates the Determination when it receives <code>intake.application.submitted</code>; Intake creates one Decision per member per applied-for program when it receives <code>eligibility.determination.created</code>. Expedited SNAP screening begins on each SNAP Decision&#39;s creation; Medicaid electronic checks begin on each Medicaid Decision&#39;s creation. See <a href="decisions/eligibility-0001-eligibility-trigger-at-submission.html">Decision 1</a>, <a href="decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.html">Decision 16</a>, <a href="decisions/eligibility-0014-evaluation-trigger-alignment.html">Decision 14</a>.</li>
+<li><strong><code>flag-expedited</code></strong> (system only, no state change) — sets <code>expeditedFlagged</code> and emits <code>eligibility.determination.expedited</code></li>
+<li><strong>Caseworker review completed → final determination</strong> — when Intake signals that review is complete, Eligibility calls the adapter for each Decision still <code>pending</code></li>
+<li><strong><code>complete</code></strong>: <code>in_progress</code> → <code>completed</code> (system only) — when the last pending Decision reaches a terminal state, the Determination moves to <code>completed</code> and <code>eligibility.determination.completed</code> is sent. See <a href="decisions/eligibility-0005-all-determined-tracking.html">Decision 5</a>.</li>
+<li><strong><code>withdraw</code></strong>: <code>in_progress</code> → <code>withdrawn</code> (system only) — when Intake signals that the application has been withdrawn, the Determination moves to <code>withdrawn</code> regardless of how many Decisions are still pending; any already-resolved Decisions remain as the audit record.</li>
+</ul>
+<p>A Decision moves from <code>pending</code> to <code>approved</code> (<code>approve</code>), <code>denied</code> (<code>deny</code>) or <code>ineligible</code> (<code>mark-ineligible</code>). All three are system only, record <code>decidedAt</code> and <code>path</code>, and emit <code>eligibility.decision.completed</code>; <code>deny</code> and <code>mark-ineligible</code> also record <code>denialReasonCode</code>.</p>
+<p>Not built yet: caseworker-initiated evaluation. A caseworker could trigger the rules engine at any point during review, either against all pending Decisions for a Determination (<code>POST /determinations/{determinationId}/evaluate</code>) or against a single Decision (<code>POST /determinations/{determinationId}/decisions/{decisionId}/evaluate</code>). Trial runs would return projected outcomes without updating Decision status or firing downstream events; official runs would do both. Snapshots would be refreshed from current Intake data before each run. See <a href="decisions/eligibility-0015-evaluation-runs-and-history.html">Decision 15</a>.</p>
+<h2 id="sla-and-deadline-management">SLA and deadline management</h2>
+<p>Regulatory processing deadlines apply to the application as a whole — they run from the date of filing and govern how quickly the agency must complete the full process, not just the eligibility evaluation step. SLA definition, tracking, breach alerts, and escalation are owned by the Workflow domain. Eligibility&#39;s role is to say when the expedited track applies: it fires the expedited flag event, and Workflow sets <code>isExpedited</code> on the intake review task, which raises its priority. The task&#39;s SLA types don&#39;t change: they&#39;re fixed when the task is created.</p>
+<table>
+<thead>
+<tr>
+<th>Regulatory deadline</th>
+<th>Starts when</th>
+<th>Deadline</th>
+<th>Citation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Standard SNAP</td>
+<td>Application filed</td>
+<td>30 calendar days</td>
+<td>7 CFR § 273.2(g)(1)</td>
+</tr>
+<tr>
+<td>Expedited SNAP</td>
+<td>Application filed</td>
+<td>7 calendar days</td>
+<td>7 CFR § 273.2(i)(3)</td>
+</tr>
+<tr>
+<td>Standard Medicaid</td>
+<td>Application filed</td>
+<td>45 calendar days</td>
+<td>42 CFR § 435.912(c)(3)</td>
+</tr>
+<tr>
+<td>Disability Medicaid</td>
+<td>Application filed</td>
+<td>90 calendar days</td>
+<td>42 CFR § 435.912(c)(3)</td>
+</tr>
+</tbody></table>
+<h2 id="domain-events">Domain events</h2>
+<h3 id="event-types">Event types</h3>
+<p>The Eligibility domain emits six events. Two are sent when a Determination or Decision is created. One fires when a Determination is flagged expedited. One fires each time a Decision reaches a terminal state, which is meant to include Medicaid Decisions resolved automatically from electronic data once that path is built. One fires when all Decisions in a Determination are resolved, and one when a Determination is withdrawn. All events follow the platform&#39;s <a href="https://cloudevents.io/">CloudEvents</a> format.</p>
+<h3 id="event-catalog">Event catalog</h3>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Why it&#39;s needed</th>
+<th>Trigger</th>
+<th>Primary consumers</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>eligibility.determination.created</code></td>
+<td>Intake needs to know the Determination exists to create its Decisions</td>
+<td>Eligibility creating the Determination; the public API has no create operation</td>
+<td>Intake (create one Decision per member per program)</td>
+</tr>
+<tr>
+<td><code>eligibility.determination.expedited</code></td>
+<td>SNAP requires expedited households to be identified when they apply and served within 7 days (7 CFR § 273.2(i)), so the application must be prioritized</td>
+<td><code>flag-expedited</code>, when expedited screening finds the household meets the criteria</td>
+<td>Intake (sets <code>isExpedited</code> on the application), Workflow (sets <code>isExpedited</code> on the review task, raising its priority)</td>
+</tr>
+<tr>
+<td><code>eligibility.decision.created</code></td>
+<td>Screening and electronic checks start per Decision</td>
+<td><code>POST /determinations/{determinationId}/decisions</code></td>
+<td>Eligibility (SNAP: expedited screening; Medicaid: data exchange calls)</td>
+</tr>
+<tr>
+<td><code>eligibility.decision.completed</code></td>
+<td>Intake must record each decision outcome per-person per-program as it resolves; this event may fire multiple times. It is also meant to fire for Medicaid Decisions resolved automatically from electronic data, once that path is built. Carries <code>determinationId</code>, <code>memberId</code>, <code>program</code>, <code>status</code>, <code>path</code> and, when denied or ineligible, <code>denialReasonCode</code></td>
+<td>A Decision transitions to a terminal state (<code>approved</code>, <code>denied</code>, <code>ineligible</code>)</td>
+<td>Intake (append to the member&#39;s <code>programDeterminations</code>), Eligibility (complete the Determination when none is still pending)</td>
+</tr>
+<tr>
+<td><code>eligibility.determination.completed</code></td>
+<td>Intake requires a single signal that the application is fully determined before closing it. See <a href="decisions/eligibility-0005-all-determined-tracking.html">Decision 5</a>.</td>
+<td><code>complete</code>, when all Decisions in a Determination reach a terminal state</td>
+<td>Intake (close the application; routing it for supervisor approval instead is a placeholder condition that&#39;s false unless a state&#39;s overlay enables it)</td>
+</tr>
+<tr>
+<td><code>eligibility.determination.withdrawn</code></td>
+<td>Records that the Determination was closed because its application was withdrawn</td>
+<td><code>withdraw</code></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>The expedited, completed and withdrawn events take the application&#39;s id as their subject.</p>
+<p>Eligibility also subscribes to events from other domains:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>intake.application.submitted</code></td>
+<td>Create the Determination</td>
+</tr>
+<tr>
+<td><code>intake.application.review_completed</code></td>
+<td>Call the adapter&#39;s final determination for each pending Decision</td>
+</tr>
+<tr>
+<td><code>intake.application.withdrawn</code></td>
+<td>Withdraw the Determination; any already-resolved Decisions remain as the audit record</td>
+</tr>
+<tr>
+<td><code>data-exchange.call.completed</code></td>
+<td>Call the adapter&#39;s Medicaid ex parte evaluation once no service call for the Decision is still pending</td>
+</tr>
+</tbody></table>
+<h2 id="contract-artifacts">Contract artifacts</h2>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>OpenAPI spec</td>
+<td><code>eligibility-openapi.yaml</code> — Determinations and their Decisions</td>
+</tr>
+<tr>
+<td>Adapter spec</td>
+<td><code>eligibility-adapter-openapi.yaml</code> — expedited screening, Medicaid ex parte and final determination, answered by the state&#39;s adapter</td>
+</tr>
+<tr>
+<td>State machine</td>
+<td><code>eligibility-state-machine.yaml</code></td>
+</tr>
+<tr>
+<td>Schemas</td>
+<td><code>eligibility-schema.yaml</code> — Decision status and path, shared by the domain and the adapter</td>
+</tr>
+<tr>
+<td>Events</td>
+<td><code>eligibility-asyncapi.yaml</code> — <code>eligibility.determination.created</code></td>
+</tr>
+</tbody></table>
+<p>Not built yet: a rules file, <code>eligibility-rules.yaml</code>, as a baseline states customize via overlay. Evaluation is the adapter&#39;s.</p>
+<h2 id="key-design-decisions">Key design decisions</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Decision</th>
+<th>Summary</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td><a href="decisions/eligibility-0001-eligibility-trigger-at-submission.html">Eligibility trigger at submission</a></td>
+<td>Eligibility subscribes to the application submitted event rather than being called directly by Intake</td>
+</tr>
+<tr>
+<td>2</td>
+<td><a href="decisions/eligibility-0002-determination-entity-model.html">Determination entity model</a></td>
+<td>Two-level: Determination per application contains Decisions per person per program</td>
+</tr>
+<tr>
+<td>3</td>
+<td><a href="decisions/eligibility-0003-ownership-of-expedited-screening.html">Ownership of expedited screening</a></td>
+<td>Eligibility owns the expedited screening evaluation; Intake and Workflow react to the result via event</td>
+</tr>
+<tr>
+<td>4</td>
+<td><a href="decisions/eligibility-0004-submission-time-electronic-evaluation-scope.html">Submission-time electronic evaluation scope</a></td>
+<td>Electronic eligibility evaluation at submission applies to Medicaid only; SNAP has the binary expedited flag; other programs get neither</td>
+</tr>
+<tr>
+<td>5</td>
+<td><a href="decisions/eligibility-0005-all-determined-tracking.html">All-determined tracking</a></td>
+<td>Eligibility tracks Decision terminal states internally and fires one all-determined event when the last resolves</td>
+</tr>
+<tr>
+<td>6</td>
+<td><a href="decisions/eligibility-0006-conditions-for-automatic-decision-resolution.html">Conditions for automatic Decision resolution</a></td>
+<td>Automatic Decision resolution applies to Medicaid only when all electronic checks at submission return conclusive results</td>
+</tr>
+<tr>
+<td>7</td>
+<td><a href="decisions/eligibility-0007-determination-rest-query-surface.html">Determination REST query surface</a></td>
+<td>Determination and Decision are exposed as queryable REST resources; Eligibility is the authoritative record</td>
+</tr>
+<tr>
+<td>8</td>
+<td><a href="decisions/eligibility-0008-eligibility-trust-boundary-with-intake.html">Eligibility trust boundary with Intake</a></td>
+<td>Eligibility trusts Intake&#39;s ready-for-determination signal and does not independently verify application completeness</td>
+</tr>
+<tr>
+<td>9</td>
+<td><a href="decisions/eligibility-0009-data-exchange-service-call-ownership.html">Data exchange service call ownership</a></td>
+<td>Intake calls verification-oriented services; Eligibility calls determination-oriented services</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="decisions/eligibility-0010-notice-of-action-trigger.html">Notice of Action trigger</a></td>
+<td>NOA triggered at <code>intake.application.closed</code> — fires after all post-determination steps including supervisor approval</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="decisions/eligibility-0011-eligibility-rules-engine-scope.html">Eligibility rules engine scope</a></td>
+<td>Rules contracts provide a baseline authoring format states customize; adapter-layer evaluation remains available for states with existing rules engines. Not built yet: rules contracts for eligibility.</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="decisions/eligibility-0012-who-creates-determination-and-decision-records.html">Who creates Determination and Decision records</a></td>
+<td>Intake creates both at submission; Eligibility owns and evaluates them. Superseded by Decision 16.</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="decisions/eligibility-0013-application-data-snapshot.html">Application data snapshot</a></td>
+<td>Determination and Decision carry a point-in-time snapshot of application data populated by Intake at creation, refreshed at each evaluate call. Not built yet.</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="decisions/eligibility-0014-evaluation-trigger-alignment.html">Evaluation trigger alignment</a></td>
+<td>Each submission-time evaluation fires on the event that guarantees its required data exists</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="decisions/eligibility-0015-evaluation-runs-and-history.html">Evaluation runs and history</a></td>
+<td>Evaluate endpoints support trial and official runs; platform entity lifecycle events provide the audit history. Not built yet: the evaluate endpoints.</td>
+</tr>
+<tr>
+<td>16</td>
+<td><a href="decisions/eligibility-0016-eligibility-creates-the-determination-intake-creates-the-decisions.html">Eligibility creates the Determination, Intake creates the Decisions</a></td>
+<td>Eligibility creates the Determination on <code>intake.application.submitted</code>; Intake creates the Decisions on <code>eligibility.determination.created</code></td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="customization">Customization</h2>
+<h3 id="baseline-constraints">Baseline constraints</h3>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Reason</th>
+<th>Decision</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Decision.path</code> field</td>
+<td>Federal audit and CMS reporting requirement: ex parte determinations must be distinguishable from caseworker-reviewed determinations</td>
+<td><a href="decisions/eligibility-0006-conditions-for-automatic-decision-resolution.html">Decision 6</a></td>
+</tr>
+<tr>
+<td><code>Decision.denialReasonCode</code></td>
+<td>Required for the Notice of Action and the appeals record; removal would prevent the agency from meeting the written notice requirement (7 CFR § 273.10(g)(1)(ii), 42 CFR § 435.917)</td>
+<td><a href="decisions/eligibility-0002-determination-entity-model.html">Decision 2</a></td>
+</tr>
+<tr>
+<td>Medicaid auto-determination</td>
+<td>Medicaid rules require determining eligibility from electronic data when it&#39;s reasonably compatible, without asking the applicant for more (42 CFR §§ 435.911, 435.952); resolving those Decisions without a caseworker is the blueprint&#39;s choice</td>
+<td><a href="decisions/eligibility-0006-conditions-for-automatic-decision-resolution.html">Decision 6</a></td>
+</tr>
+<tr>
+<td>SNAP manual path</td>
+<td>An interview is required at initial certification (7 CFR § 273.2(e)(1)), so a SNAP Decision isn&#39;t reached from electronic data alone</td>
+<td><a href="decisions/eligibility-0006-conditions-for-automatic-decision-resolution.html">Decision 6</a></td>
+</tr>
+</tbody></table>
+<h3 id="determination-and-decision-entity-fields">Determination and Decision entity fields</h3>
+<p>States may add fields to Determination and Decision to track state-specific data — for example, additional denial reason detail, program-specific flags, or audit annotations. Fields listed in <a href="#baseline-constraints">Baseline constraints</a> may not be removed or renamed. Other baseline fields may be renamed to match state terminology via <a href="../blueprint-core/guides/overlay-guide.html#rename-properties">overlay</a>, except fields the state machine or other domains&#39; handlers read, such as <code>status</code>, <code>applicationId</code>, <code>determinationId</code>, <code>memberId</code> and <code>program</code>, unless the overlay changes those too.</p>
+<h3 id="decision-revision-and-correction">Decision revision and correction</h3>
+<p>The baseline treats terminal Decision states (<code>approved</code>, <code>denied</code>, <code>ineligible</code>) as final — once set, no further evaluation occurs. This is the correct default for the standard processing path.</p>
+<p>States that need caseworkers to correct terminal Decisions — for example, overriding an ex parte auto-determination that was incorrectly resolved before caseworker review — can add a revision path with a state machine overlay: an action that returns a Decision to <code>pending</code> and re-evaluates it via the planned evaluate path (see <a href="decisions/eligibility-0015-evaluation-runs-and-history.html">Decision 15</a>). Two constraints apply: (1) <code>Decision.path</code> must be updated to <code>manual</code> when a caseworker overrides an auto-determined result, to preserve the regulatory distinction between ex parte and caseworker-reviewed determinations required for CMS reporting; (2) entity lifecycle events on the relevant Decision and Determination provide the before-and-after audit trail for any oversight or appeals review.</p>
+<h3 id="submission-time-electronic-evaluation-for-non-medicaid-programs">Submission-time electronic evaluation for non-Medicaid programs</h3>
+<p>The baseline runs electronic eligibility checks at submission only for Medicaid, where the federal ex parte rule requires it. States that want submission-time evaluation for SNAP, TANF, or other programs can overlay the state machine to query additional data sources at submission and either resolve Decisions immediately or leave them pending based on results. For determination-oriented checks — those that evaluate program eligibility criteria directly — results are stored in <code>Decision.electronicChecks</code>, which every Decision already has; no schema change is required for that path. Verification-oriented checks at submission (producing evidence against a document requirement) remain Intake&#39;s responsibility per <a href="decisions/eligibility-0009-data-exchange-service-call-ownership.html">Decision 9</a>. See <a href="decisions/eligibility-0004-submission-time-electronic-evaluation-scope.html">Decision 4</a> for why the baseline does not include this.</p>
+<h2 id="out-of-scope">Out of scope</h2>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Domain</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Benefit amount calculation</td>
+<td>Benefits &amp; Payments</td>
+<td>Eligibility determines approved/denied; calculating the benefit amount (grant, allotment, benefit level) is a downstream function after determination</td>
+</tr>
+<tr>
+<td>Ongoing redetermination (renewals, recertification)</td>
+<td>Case Management</td>
+<td>Triggered by an existing case nearing its review date, not by a new application submission; belongs in Case Management</td>
+</tr>
+<tr>
+<td>Appeals and fair hearings</td>
+<td>Appeals &amp; Hearings</td>
+<td>Review of adverse determination decisions; separate domain not yet designed</td>
+</tr>
+<tr>
+<td>Application data collection and verification</td>
+<td>Intake</td>
+<td>Eligibility receives structured, verified data from Intake — it does not collect or verify it</td>
+</tr>
+<tr>
+<td>Evidence tracking (documents linked to specific criteria)</td>
+<td>Intake</td>
+<td>Evidence collection and linkage to verification items is owned by Intake; Eligibility reads the completed record</td>
+</tr>
+<tr>
+<td>Notice of Action generation</td>
+<td>Communication</td>
+<td>Eligibility supplies the determination result; the notice itself is to be assembled and sent by Communication. Not built yet: Communication has no state machine.</td>
+</tr>
+</tbody></table>
+<h2 id="capability-coverage">Capability coverage</h2>
+<h3 id="determination-1">Determination</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Industry standard</th>
+<th>Blueprint status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Per-person per-program determinations</td>
+<td>All major government benefits platforms (IBM Cúram, Salesforce Government Cloud, Pega) produce eligibility outcomes per member per program; Medicaid requires written notice of each decision affecting an applicant&#39;s eligibility (42 CFR § 435.917(a)); SNAP&#39;s notices go to the household (7 CFR § 273.10(g)(1))</td>
+<td><strong>Built</strong> — one Decision per member per program</td>
+</tr>
+<tr>
+<td>Medicaid real-time eligibility (RTE) / ex parte auto-determination</td>
+<td>Determination from electronic data is required by 42 CFR §§ 435.911, 435.952; resolving it without a caseworker is the blueprint&#39;s choice</td>
+<td><strong>Partly built</strong> — the data exchange calls are made; the ex parte evaluation isn&#39;t called, and its answer wouldn&#39;t be acted on</td>
+</tr>
+<tr>
+<td>Expedited SNAP screening</td>
+<td>Required by 7 CFR § 273.2(i)</td>
+<td><strong>Partly built</strong> — the adapter is called on SNAP Decision creation; its answer isn&#39;t acted on</td>
+</tr>
+<tr>
+<td>Denial reason codes</td>
+<td>Required for the Notice of Action (NOA) and appeals (7 CFR § 273.10(g)(1)(ii), 42 CFR § 435.917)</td>
+<td><strong>Built</strong> — <code>denialReasonCode</code></td>
+</tr>
+<tr>
+<td>Determination path tracking (auto vs. manual)</td>
+<td>Required for CMS reporting; distinguishes ex parte from caseworker-reviewed determinations</td>
+<td><strong>Built</strong> — <code>path</code></td>
+</tr>
+<tr>
+<td>Queryable Determination and Decision REST API</td>
+<td>Required for audit, appeals, and federal reporting; avoids distributed state duplication across consumers</td>
+<td><strong>Built</strong> — <code>/determinations</code> and <code>/determinations/{determinationId}/decisions</code>; see <a href="decisions/eligibility-0007-determination-rest-query-surface.html">Decision 7</a></td>
+</tr>
+</tbody></table>
+<h3 id="submission-time-evaluation">Submission-time evaluation</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Industry standard</th>
+<th>Blueprint status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Medicaid electronic evaluation at submission (ex parte)</td>
+<td>Electronic data must be used before asking the applicant for more (42 CFR §§ 435.911, 435.952)</td>
+<td><strong>Partly built</strong> — see Medicaid RTE above</td>
+</tr>
+<tr>
+<td>Submission-time evaluation for SNAP and TANF</td>
+<td>No federal mandate for these programs</td>
+<td><strong>Not in scope</strong> — state overlay option; see <a href="#submission-time-electronic-evaluation-for-non-medicaid-programs">Submission-time electronic evaluation for non-Medicaid programs</a></td>
+</tr>
+</tbody></table>
+<h3 id="rules-engine">Rules engine</h3>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Industry standard</th>
+<th>Blueprint status</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Configurable program eligibility rules</td>
+<td>Standard in government benefits platforms</td>
+<td><strong>Not built yet</strong> — <a href="../blueprint-core/concepts/rules-contracts.html">rules contracts</a> would provide a baseline authoring format that states customize via overlay; states with existing rules engines can still implement evaluation at the adapter layer. See <a href="decisions/eligibility-0011-eligibility-rules-engine-scope.html">Decision 11</a></td>
+</tr>
+<tr>
+<td>Categorical eligibility (SSI linkage, TANF-linked categorical SNAP)</td>
+<td>Regulatory option for SNAP (7 CFR § 273.2(j))</td>
+<td><strong>Not built yet</strong> — expressible as facts in a rules contract. See <a href="decisions/eligibility-0011-eligibility-rules-engine-scope.html">Decision 11</a></td>
+</tr>
+<tr>
+<td>Mixed-program household handling</td>
+<td>Required by multi-program application support</td>
+<td><strong>Partly built</strong> — the per-person per-program Decision model holds it; the program-specific groupings (SNAP household, Medicaid tax unit) aren&#39;t built</td>
+</tr>
+</tbody></table>
+<h2 id="references">References</h2>
+<ul>
+<li><strong>Regulatory:</strong> 7 CFR § 273.2 (SNAP processing timelines and expedited screening), 42 CFR § 435.912 (Medicaid processing timelines), 42 CFR § 435.911 (Medicaid determination of eligibility), 42 CFR § 435.952 (use of electronic information), 42 CFR § 435.916 (Medicaid renewal), 42 CFR § 431.17 (Medicaid case records), 42 CFR § 435.940–965 (Medicaid electronic verification)</li>
+<li><strong>Standards:</strong> <a href="https://cloudevents.io/">CloudEvents</a> spec, MITA 3.0 eligibility framework (the Medicaid Information Technology Architecture, CMS&#39;s reference for state Medicaid systems)</li>
+<li><strong>Related docs:</strong> <a href="intake-architecture.html">Intake Domain</a>, <a href="data-exchange-architecture.html">Data Exchange Domain</a>, <a href="workflow-architecture.html">Workflow Domain</a></li>
+</ul>
+<h2>Administer</h2><div style="background:#FFFFFF;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 1.5rem;"><table style="margin:0;border:0;width:100%;">
+      <thead><tr><th>Doc</th><th>What it's about</th></tr></thead>
+      <tbody><tr class="content-item"><td style="white-space:nowrap;"><a href="administer/package-details.html">Package details</a></td><td>What a project sets to use this package, what the package adds, and its files.</td></tr></tbody></table></div></div>
+    </main>
+  </div>
+  <script>
+    // Chevron toggle for <details> — set initial state and keep in sync on toggle
+    document.querySelectorAll('details').forEach(d => {
+      const ch = d.querySelector('.chevron');
+      if (ch) ch.textContent = d.open ? '▼' : '▶';
+      d.addEventListener('toggle', () => {
+        const ch = d.querySelector('.chevron');
+        if (ch) ch.textContent = d.open ? '▼' : '▶';
+      });
+    });
+    // Show less folds its description again (moreHtml), and puts the reader
+    // back on Show more, scrolling to it if it is above the window.
+    document.addEventListener('click', (event) => {
+      const less = event.target.closest('details.more button.show-less');
+      if (!less) return;
+      const fold = less.closest('details.more');
+      fold.open = false;
+      const summary = fold.querySelector(':scope > summary');
+      summary.focus();
+      if (summary.getBoundingClientRect().top < 0) summary.scrollIntoView({ block: 'nearest' });
+    });
+    // data-expand-id toggles — click any [data-expand-id] element to show/hide the
+    // element with the matching id. Works for any target element type (<div>, <tr>, etc.)
+    document.querySelectorAll('[data-expand-id]').forEach(btn => {
+      const target = document.getElementById(btn.getAttribute('data-expand-id'));
+      if (!target) return;
+      btn.addEventListener('click', () => {
+        const visible = target.style.display !== 'none';
+        target.style.display = visible ? 'none' : '';
+        const ch = btn.querySelector('.chevron, .chip-arrow');
+        if (ch) ch.textContent = visible ? '▶' : '▼';
+      });
+    });
+    // Active nav highlighting — click sets immediately; IntersectionObserver keeps it current on scroll
+    (function () {
+      const links = Array.from(document.querySelectorAll('#sidebar .page-nav a.nav-link[href^="#"]'));
+      if (!links.length) return;
+      function setActive(id) {
+        links.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href') === '#' + id));
+      }
+      // Highlight immediately on click so there's instant feedback
+      links.forEach(a => a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1))));
+      const sections = links
+        .map(a => document.getElementById(a.getAttribute('href').slice(1)))
+        .filter(Boolean);
+      if (!sections.length) return;
+      // Opening or closing a row is choosing it: highlight it. Closing one also
+      // pulls the next row up into view, which the observer would otherwise
+      // take for scrolling to it, so the shift a toggle causes is ignored.
+      let toggledAt = 0;
+      document.addEventListener('toggle', (event) => {
+        const item = event.target.parentElement?.closest('.content-item[id]');
+        if (!item || event.target.parentElement !== item || !sections.includes(item)) return;
+        toggledAt = performance.now();
+        setActive(item.id);
+      }, true);
+      // The current section is the one at the top of the content area: the
+      // last whose top has scrolled up to it. The observer says when sections
+      // cross the top of the area, but several can cross at once after a jump,
+      // listed in no useful order, so it's worked out from where they are.
+      const content = document.getElementById('content');
+      const io = new IntersectionObserver(() => {
+        if (performance.now() - toggledAt < 400) return;
+        const line = content.getBoundingClientRect().top + 60;
+        // The sidebar's order needn't be the page's, so it's the lowest top above the line.
+        let current = null, best = -Infinity;
+        for (const s of sections) {
+          const top = s.getBoundingClientRect().top;
+          if (s.offsetParent && top <= line && top > best) { current = s; best = top; }
+        }
+        if (current) setActive(current.id);
+      }, { root: content, rootMargin: '0px 0px -70% 0px', threshold: 0 });
+      sections.forEach(s => io.observe(s));
+      setActive(sections[0].id);
+    })();
+    
+    (function () {
+      // Returns only text that is currently visible — skips content inside closed <details>
+      function visibleText(node) {
+        if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+        if (node.tagName === 'DETAILS' && !node.open) {
+          const summary = node.querySelector('summary');
+          return summary ? summary.textContent : '';
+        }
+        return [...node.childNodes].map(visibleText).join('');
+      }
+      function clearHighlights() {
+        document.querySelectorAll('#content mark.search-hl').forEach(el => {
+          const parent = el.parentNode;
+          el.replaceWith(document.createTextNode(el.textContent));
+          parent?.normalize();
+        });
+      }
+      // What isn't text to read on the page: code that runs, drawings, and
+      // form controls, where a mark would break them.
+      const NOT_TEXT = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'SELECT', 'svg']);
+      // Only highlight text in visible nodes: not in what the filter hid, nor
+      // in closed <details> bodies
+      function highlightInElement(root, q) {
+        function walk(node) {
+          if (node.nodeType === Node.ELEMENT_NODE && (NOT_TEXT.has(node.tagName) || node.hidden || node.style.display === 'none')) return;
+          if (node.tagName === 'DETAILS' && !node.open) {
+            // Only walk the summary
+            const summary = node.querySelector('summary');
+            if (summary) walk(summary);
+            return;
+          }
+          if (node.nodeType === Node.TEXT_NODE) {
+            const text = node.textContent;
+            const lower = text.toLowerCase();
+            if (!lower.includes(q)) return;
+            const frag = document.createDocumentFragment();
+            let last = 0, idx = lower.indexOf(q);
+            while (idx !== -1) {
+              if (idx > last) frag.appendChild(document.createTextNode(text.slice(last, idx)));
+              const mark = document.createElement('mark');
+              mark.className = 'search-hl';
+              mark.textContent = text.slice(idx, idx + q.length);
+              frag.appendChild(mark);
+              last = idx + q.length;
+              idx = lower.indexOf(q, last);
+            }
+            if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+            node.parentNode.replaceChild(frag, node);
+            return;
+          }
+          for (const child of [...node.childNodes]) walk(child);
+        }
+        walk(root);
+      }
+      document.getElementById('nav-search')?.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+        clearHighlights();
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => { sec.style.display = ''; });
+        document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]').forEach(a => {
+          const id = a.getAttribute('href').slice(1);
+          const el = document.getElementById(id);
+          const items = el ? [...el.querySelectorAll('.content-item')] : [];
+          const navMatches = !q || a.textContent.toLowerCase().includes(q);
+          const anyItemMatches = q && items.some(item => visibleText(item).toLowerCase().includes(q));
+          // Section visible if nav label matches, any item matches, or (no items) visible section text matches
+          const sectionMatches = !q || navMatches || anyItemMatches ||
+            (el && !items.length && visibleText(el).toLowerCase().includes(q));
+          a.style.display = sectionMatches ? '' : 'none';
+          if (el) {
+            el.style.display = sectionMatches ? '' : 'none';
+            if (items.length > 0) {
+              items.forEach(item => {
+                // Show all items when nav label matched; otherwise filter by visible text only
+                item.style.display = (!q || navMatches || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+              });
+            }
+          }
+        });
+        // Items no link in the menu leads to, such as an index's rows, by
+        // their own text.
+        const led = [...document.querySelectorAll('#sidebar .page-nav .nav-link[href^="#"]')]
+          .map(a => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+        document.querySelectorAll('#content .content-item').forEach(item => {
+          if (led.some(el => el.contains(item))) return;
+          item.style.display = (!q || visibleText(item).toLowerCase().includes(q)) ? '' : 'none';
+        });
+        // A link in the menu to another page shows while its label matches,
+        // or while an item shown leads where it does.
+        const shownLinks = [...document.querySelectorAll('#content .content-item')]
+          .filter(item => item.style.display !== 'none').flatMap(item => [...item.querySelectorAll('a[href]')]);
+        document.querySelectorAll('#sidebar .page-nav .nav-link:not([href^="#"])').forEach(a => {
+          const same = (link) => link.href === a.href || (!a.hash && link.href.split('#')[0] === a.href);
+          a.style.display = (!q || a.textContent.toLowerCase().includes(q) || shownLinks.some(same)) ? '' : 'none';
+        });
+        // A section or group of rows of items, when the nav links to the
+        // items themselves, hides with the last of them.
+        document.querySelectorAll('#content section, #content tbody').forEach(sec => {
+          const items = [...sec.querySelectorAll('.content-item')];
+          if (q && items.length && items.every(item => item.style.display === 'none')) sec.style.display = 'none';
+        });
+        document.querySelectorAll('#sidebar .page-nav .nav-section').forEach(sec => {
+          const any = [...sec.querySelectorAll('.nav-link')].some(a => a.style.display !== 'none');
+          sec.style.display = any ? '' : 'none';
+        });
+        // Groups that fold open while a search shows what's in them, and go
+        // back as they were when it's cleared.
+        document.querySelectorAll('#sidebar .page-nav details.nav-fold').forEach(d => {
+          if (q) { if (d.dataset.wasOpen === undefined) d.dataset.wasOpen = String(d.open); d.open = true; }
+          else if (d.dataset.wasOpen !== undefined) { d.open = d.dataset.wasOpen === 'true'; delete d.dataset.wasOpen; }
+        });
+        if (q) highlightInElement(document.getElementById('content'), q);
+        // Say so when nothing matches, rather than leave the page blank.
+        const none = document.getElementById('nav-search-none');
+        none.hidden = !q || !!document.querySelector('#content mark.search-hl')
+          || [...document.querySelectorAll('#sidebar .page-nav .nav-link')].some(a => a.style.display !== 'none');
+        none.textContent = 'No matches for “' + this.value.trim() + '”.';
+      });
+    })();
+    // Fragment navigation — body has overflow:hidden so the browser cannot scroll to
+    // anchors natively. Read the hash and scroll #content to the target element instead.
+    // Back and Forward return #content to where it was, as a browser does for
+    // a page that scrolls the window: following a link within the page
+    // remembers where #content was in the history entry it leaves.
+    (function () {
+      let restored = false;
+      document.addEventListener('click', (event) => {
+        const content = document.getElementById('content');
+        // Any link to a place on this page, however its href is written.
+        const link = event.target.closest?.('a[href]');
+        if (content && link?.hash && link.origin === location.origin && link.pathname === location.pathname) {
+          history.replaceState({ ...(history.state ?? {}), contentScroll: content.scrollTop }, '');
+        }
+      }, true);
+      window.addEventListener('popstate', (event) => {
+        const content = document.getElementById('content');
+        restored = content && typeof event.state?.contentScroll === 'number';
+        if (restored) content.scrollTop = event.state.contentScroll;
+      });
+      function scrollToHash() {
+        // Back to a place the reader was: it's already there.
+        if (restored) { restored = false; return; }
+        const hash = window.location.hash;
+        if (!hash) return;
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (!el) return;
+        // A link to a collapsed card (an endpoint, say) should show the card,
+        // not its one-line summary — open it and anything it sits inside.
+        const own = el.matches('details') ? el : el.querySelector(':scope > details');
+        if (own) own.open = true;
+        for (let d = el.parentElement?.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true;
+        const content = document.getElementById('content');
+        if (!content) { el.scrollIntoView(); return; }
+        const top = el.getBoundingClientRect().top - content.getBoundingClientRect().top + content.scrollTop - 16;
+        content.scrollTop = top;
+      }
+      document.addEventListener('DOMContentLoaded', scrollToHash);
+      window.addEventListener('hashchange', scrollToHash);
+    })();
+    
+  </script>
+<!-- the site's environments -->
+<script src="../../environments.js"></script>
+<!-- what runs the contracts, removed without environments -->
+<script>if (!globalThis.BlueprintExplorer?.environments?.length) for (const part of document.querySelectorAll('[data-needs-environments]')) part.remove();</script>
+<!-- the mock: control panel -->
+<script>
+(() => {
+  let reloaded = false;
+  try { reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload'; } catch { /* not known */ }
+  const scope = new URL('../../mock/', location.href).href;
+  try {
+    if (sessionStorage.getItem("blueprint-mock-switching:" + scope)) {
+      sessionStorage.removeItem("blueprint-mock-switching:" + scope);
+      // A switch, not a reload: the records go on (try-it/records.js reads this).
+      document.documentElement.dataset.environmentSwitched = '';
+      return;
+    }
+  } catch { /* not switching */ }
+  if (!reloaded) return;
+  // Each environment's keys have its name after the scope (scope#name).
+  const ours = (key, kind) => key === `${kind}:${scope}` || key.startsWith(`${kind}:${scope}#`);
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (['blueprint-mock-records', 'blueprint-mock-stubs', 'blueprint-mock-server', 'blueprint-mock-sign-in', 'blueprint-mock-activity'].some((kind) => ours(key, kind))
+        || key.startsWith(`blueprint-try-results:${scope}`)) sessionStorage.removeItem(key);
+    }
+  } catch { /* nothing saved */ }
+})();
+</script>
+</body>
+</html>

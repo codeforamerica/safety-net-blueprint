@@ -22,29 +22,32 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
 /**
  * Start streaming for a session
  *
- * Called by the session when it starts, and again when it resumes.
- * Answers at once; the work goes on after it. The adapter gets a
- * credential from requestCredentials when its service takes one,
- * connects to the service, streams the audio, and publishes the
- * session's events as things happen, each with the session's id as its
- * subject and partition key, so one session's events stay in order.
- * What it sends is
- * transcription-sessions-adapter-asyncapi.yaml:
+ * Start streaming audio to the transcription service for a session.
+ * The session calls this when it starts, and again when it resumes.
+ * Return 202 right away and do the work after: get a credential from
+ * requestCredentials if the service needs one, connect, stream the
+ * audio, and publish the session's events as things happen. Set each
+ * event's subject and partition key to the session's id, so one
+ * session's events stay in order.
  *
- * - `connected` when the connection opens, with the stretch nothing
- * was captured in as `gap`: after a reconnect, from when it dropped;
- * on the first connection, when `lastActivityAt` is given, from then.
- * - `disconnected` when it drops. It then reconnects with a fresh
- * credential and publishes `connected` again.
- * - `failed` when it gives up connecting.
- * - `line_updated` for a line in progress, and `line_finished` once,
- * for each finished line. A line is published again after a network
- * error, with the same key; the transcript keeps it once, and its
- * entry's created event names the `line_finished` it came from as its
- * cause (`causationid`).
+ * Publish:
+ *
+ * - `connected` when the connection opens. Include `gap` for the time
+ * when nothing was captured: after a reconnect, from when the
+ * connection dropped; on the first connection, from `lastActivityAt`,
+ * if the request gives it.
+ * - `disconnected` when the connection drops. Then reconnect with a
+ * fresh credential and publish `connected` again.
+ * - `failed` when you give up connecting.
+ * - `line_updated` for a line in progress, and `line_finished` once for
+ * each finished line. After a network error, publish the line again
+ * with the same key; the transcript stores it once, and the created
+ * event of its entry names the `line_finished` event in
+ * `causationid`.
  * - `ended` after stopStream, once the last line is published.
  *
- * It renews its credential before it runs out, the same way.
+ * Renew the credential before it expires by calling requestCredentials
+ * again.
  *
  */
 export const startStream = <ThrowOnError extends boolean = false>(options: Options<StartStreamData, ThrowOnError>) => (options.client ?? client).post<StartStreamResponses, StartStreamErrors, ThrowOnError>({
@@ -62,10 +65,11 @@ export const startStream = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Pause streaming
  *
- * Called by the session when the conversation goes off the record.
- * The adapter stops sending audio and closes the connection, so
- * no audio goes to the service. A line already finished may still be
- * published. Starting again is startStream.
+ * Stop sending audio while the conversation is off the record. The
+ * session calls this when it pauses. The adapter stops sending audio and
+ * closes the connection, so no audio goes to the service. It may still
+ * publish a line that had already finished. To start again, the session
+ * calls startStream.
  *
  */
 export const pauseStream = <ThrowOnError extends boolean = false>(options: Options<PauseStreamData, ThrowOnError>) => (options.client ?? client).post<PauseStreamResponses, PauseStreamErrors, ThrowOnError>({
@@ -83,11 +87,12 @@ export const pauseStream = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * Stop streaming
  *
- * Called by the session when the conversation is over. The adapter
- * sends the end of the audio, waits for the last text, publishes the
- * last `line_finished`, closes the connection, and publishes `ended`.
- * With no connection open, paused or disconnected, it publishes
- * `ended` at once.
+ * Finish streaming when the conversation is over. The session calls
+ * this when it stops. The adapter sends the end of the audio, waits for
+ * the last text, publishes the last `line_finished`, closes the
+ * connection, and publishes `ended`. If no connection is open, because
+ * the session is paused or disconnected, it publishes `ended` right
+ * away.
  *
  */
 export const stopStream = <ThrowOnError extends boolean = false>(options: Options<StopStreamData, ThrowOnError>) => (options.client ?? client).post<StopStreamResponses, StopStreamErrors, ThrowOnError>({
@@ -105,16 +110,16 @@ export const stopStream = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Request credentials for a transcription service
  *
- * Answers with where the adapter connects and a credential
- * that starts one connection, for the service the request names. Every
- * service fits the one answer: a URL that may carry the credential, as
- * Amazon Transcribe's presigned URL does, or a token, as ElevenLabs,
- * Deepgram and AssemblyAI issue.
+ * Get the URL and short-lived credential the adapter uses to open one
+ * connection to the transcription service the request names. The URL
+ * may include the credential, as Amazon Transcribe's presigned URL
+ * does; otherwise the response has an `accessToken`, like the tokens
+ * ElevenLabs, Deepgram and AssemblyAI issue.
  *
- * Called by the adapter. Asked again, it issues a fresh
- * credential: that is how the adapter renews one, and how it
- * reconnects. Check the caller's sign-in before
- * issuing one: the credential spends the state's account with the service.
+ * The adapter calls this. Each call issues a fresh credential, which is
+ * how the adapter renews a credential and reconnects. Requires a
+ * signed-in caller: check it before issuing a credential, since the
+ * service bills the organization's account for its use.
  *
  */
 export const requestCredentials = <ThrowOnError extends boolean = false>(options: Options<RequestCredentialsData, ThrowOnError>) => (options.client ?? client).post<RequestCredentialsResponses, RequestCredentialsErrors, ThrowOnError>({
@@ -133,8 +138,9 @@ export const requestCredentials = <ThrowOnError extends boolean = false>(options
 /**
  * List transcription sessions
  *
- * Retrieve a paginated list of sessions. Filter by `status` to find the
- * ones still running, or by `transcriptId` to find a transcript's.
+ * Returns a paginated list of sessions. Filter by `status` to find the
+ * ones still running, or by `transcriptId` to find a transcript's
+ * sessions.
  *
  */
 export const listSessions = <ThrowOnError extends boolean = false>(options?: Options<ListSessionsData, ThrowOnError>) => (options?.client ?? client).get<ListSessionsResponses, ListSessionsErrors, ThrowOnError>({
@@ -146,14 +152,14 @@ export const listSessions = <ThrowOnError extends boolean = false>(options?: Opt
 });
 
 /**
- * Start a transcription session
+ * Create a transcription session
  *
- * Start keeping track of the software's connection, for a transcript.
- * Name an existing transcript with `transcriptId` to carry on after a
- * session failed; otherwise give what a new transcript is started with
- * — `profileId`, `client` and `startedAt`, and `model` unless the
- * profile's service is `none` — and it's started when the session
- * starts. The session begins in `created`.
+ * Create a session for a spoken conversation, then call its start
+ * action to begin streaming. For a new transcript, give `profileId`,
+ * `client`, `startedAt`, `consentGiven` and the speech service's
+ * `model`; the transcript is created when the session starts. To
+ * continue an existing transcript, such as after a session failed,
+ * give its `transcriptId` instead.
  *
  */
 export const createSession = <ThrowOnError extends boolean = false>(options: Options<CreateSessionData, ThrowOnError>) => (options.client ?? client).post<CreateSessionResponses, CreateSessionErrors, ThrowOnError>({
@@ -171,7 +177,7 @@ export const createSession = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Get a transcription session
  *
- * Retrieve a session by identifier.
+ * Returns a session by its id.
  */
 export const getSession = <ThrowOnError extends boolean = false>(options: Options<GetSessionData, ThrowOnError>) => (options.client ?? client).get<GetSessionResponses, GetSessionErrors, ThrowOnError>({
     requestValidator: async (data) => await zGetSessionData.parseAsync(data),
@@ -184,9 +190,9 @@ export const getSession = <ThrowOnError extends boolean = false>(options: Option
 /**
  * Start
  *
- * Start streaming. A new transcript is started, unless the session names one to carry on.
+ * Start streaming. Creates a new transcript, unless the session names an existing one to continue.
  *
- * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+ * This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
  */
 export const startSession = <ThrowOnError extends boolean = false>(options: Options<StartSessionData, ThrowOnError>) => (options.client ?? client).post<StartSessionResponses, StartSessionErrors, ThrowOnError>({
     requestValidator: async (data) => await zStartSessionData.parseAsync(data),
@@ -199,9 +205,9 @@ export const startSession = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Pause
  *
- * Take the conversation off the record. The transcript keeps the pause; the adapter closes the connection.
+ * Take the conversation off the record. The transcript records a pause, and the adapter closes the connection.
  *
- * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+ * This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
  */
 export const pauseSession = <ThrowOnError extends boolean = false>(options: Options<PauseSessionData, ThrowOnError>) => (options.client ?? client).post<PauseSessionResponses, PauseSessionErrors, ThrowOnError>({
     requestValidator: async (data) => await zPauseSessionData.parseAsync(data),
@@ -218,9 +224,9 @@ export const pauseSession = <ThrowOnError extends boolean = false>(options: Opti
 /**
  * Resume
  *
- * Put the conversation back on the record, once everyone the state requires has consented again, and start the adapter streaming again. From created, a new session carries on a paused transcript.
+ * Put the conversation back on the record and restart streaming. Send `consentGiven` to confirm that everyone whose consent is required has agreed again. In a new session, still `created`, call resume instead of start to continue a paused transcript.
  *
- * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+ * This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
  */
 export const resumeSession = <ThrowOnError extends boolean = false>(options: Options<ResumeSessionData, ThrowOnError>) => (options.client ?? client).post<ResumeSessionResponses, ResumeSessionErrors, ThrowOnError>({
     requestValidator: async (data) => await zResumeSessionData.parseAsync(data),
@@ -237,9 +243,9 @@ export const resumeSession = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Stop
  *
- * Finish. The adapter sends the end of the audio and publishes the last text, then ended, which closes the transcript.
+ * Finish. The adapter sends the end of the audio, publishes the last text, then publishes `ended`, which closes the transcript.
  *
- * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+ * This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
  */
 export const stopSession = <ThrowOnError extends boolean = false>(options: Options<StopSessionData, ThrowOnError>) => (options.client ?? client).post<StopSessionResponses, StopSessionErrors, ThrowOnError>({
     requestValidator: async (data) => await zStopSessionData.parseAsync(data),
@@ -256,8 +262,9 @@ export const stopSession = <ThrowOnError extends boolean = false>(options: Optio
 /**
  * List transcripts
  *
- * Retrieve a paginated list of transcripts. Filter by `subjectId` to find
- * the transcripts of one interview or call.
+ * Returns a paginated list of transcripts. Filter with
+ * `q=subjectId:{id}` to find the transcripts of one record, such as an
+ * interview.
  *
  */
 export const listTranscripts = <ThrowOnError extends boolean = false>(options?: Options<ListTranscriptsData, ThrowOnError>) => (options?.client ?? client).get<ListTranscriptsResponses, ListTranscriptsErrors, ThrowOnError>({
@@ -271,10 +278,12 @@ export const listTranscripts = <ThrowOnError extends boolean = false>(options?: 
 /**
  * Start a transcript
  *
- * Start recording a conversation, under a profile, once everyone the
- * state requires has consented: `consentGiven: true`, or it is refused
- * with `422`. The transcript begins in `recording`. It is refused when
- * the profile does not exist, or when the profile names a transcription
+ * Start a transcript for a typed chat, under a profile. For a spoken
+ * conversation, start a session instead, which starts the transcript
+ * for you. Send `consentGiven: true` to confirm that everyone whose consent is
+ * required has agreed to recording; without it, the request is rejected
+ * with 422. The transcript begins in `recording`. Rejected with 409 if
+ * the profile doesn't exist, or if the profile names a transcription
  * service and no `model` is given.
  *
  */
@@ -293,8 +302,8 @@ export const createTranscript = <ThrowOnError extends boolean = false>(options: 
 /**
  * Delete a transcript
  *
- * Permanently remove a transcript. The `transcription.transcript.deleted`
- * event records which transcript was removed and who removed it.
+ * Permanently delete a transcript. The `transcription.transcript.deleted`
+ * event records which transcript was deleted and who deleted it.
  *
  */
 export const deleteTranscript = <ThrowOnError extends boolean = false>(options: Options<DeleteTranscriptData, ThrowOnError>) => (options.client ?? client).delete<DeleteTranscriptResponses, DeleteTranscriptErrors, ThrowOnError>({
@@ -307,7 +316,7 @@ export const deleteTranscript = <ThrowOnError extends boolean = false>(options: 
 /**
  * Get a transcript
  *
- * Retrieve a single transcript by identifier.
+ * Returns a transcript by its id.
  */
 export const getTranscript = <ThrowOnError extends boolean = false>(options: Options<GetTranscriptData, ThrowOnError>) => (options.client ?? client).get<GetTranscriptResponses, GetTranscriptErrors, ThrowOnError>({
     requestValidator: async (data) => await zGetTranscriptData.parseAsync(data),
@@ -320,9 +329,9 @@ export const getTranscript = <ThrowOnError extends boolean = false>(options: Opt
 /**
  * Update a transcript
  *
- * Correct what a transcript records — its subject, model or client. Its
- * profile does not change, and its status changes only through `pause`,
- * `resume` and `close`.
+ * Correct a transcript's subject, model or client. Send only the fields
+ * to change. The profile can't change, and the status changes only
+ * through the pause, resume and close actions.
  *
  */
 export const updateTranscript = <ThrowOnError extends boolean = false>(options: Options<UpdateTranscriptData, ThrowOnError>) => (options.client ?? client).patch<UpdateTranscriptResponses, UpdateTranscriptErrors, ThrowOnError>({
@@ -340,14 +349,19 @@ export const updateTranscript = <ThrowOnError extends boolean = false>(options: 
 /**
  * List a transcript's entries
  *
- * A transcript's timeline, in the order things happened — by `startedAt`.
- * Filter by `kind` for only its lines, gaps or pauses.
+ * Returns a transcript's timeline in the order things happened, by
+ * `startedAt`. Filter by `kind` to get only lines, gaps or pauses.
  *
- * To fetch only entries added since the last read, search on `createdAt`,
- * which the server sets when it stores an entry: `q=createdAt:>=<the
- * newest createdAt already read>`, skipping ids already read. `startedAt`
- * is the client's clock, so a line can arrive after one that started
- * later than it; `createdAt` still puts it after the last read.
+ * To fetch only entries added since your last read, search on
+ * `createdAt`, the time the server stored each one, and skip ids you
+ * already have:
+ *
+ * ```
+ * GET /transcripts/{transcriptId}/entries?q=createdAt:>=2026-03-01T14:05:09Z
+ * ```
+ *
+ * Don't use `startedAt`: it's the app's clock, so a line can arrive
+ * after one that started later.
  *
  */
 export const listTranscriptEntries = <ThrowOnError extends boolean = false>(options: Options<ListTranscriptEntriesData, ThrowOnError>) => (options.client ?? client).get<ListTranscriptEntriesResponses, ListTranscriptEntriesErrors, ThrowOnError>({
@@ -361,13 +375,13 @@ export const listTranscriptEntries = <ThrowOnError extends boolean = false>(opti
 /**
  * Add an entry to a transcript
  *
- * Add a finished line, or a gap where nothing was captured. Pauses are not
- * added here: pausing the transcript adds one.
+ * Add a finished line, or a gap when nothing was captured. Pauses can't
+ * be added here; pausing the transcript adds one.
  *
- * Send an `Idempotency-Key` with every add, and the same key when retrying
- * one, so a retry is not a second line. The transcript refuses an entry
- * that started while it was paused or after it closed, an entry that ends
- * before it starts, and a gap that overlaps a pause.
+ * Send an `Idempotency-Key` with every request, and the same key when
+ * retrying, so a retry doesn't add a second entry. Rejected with 409 if
+ * the entry started while the transcript was paused or after it closed,
+ * ends before it starts, or is a gap that overlaps a pause.
  *
  */
 export const addTranscriptEntry = <ThrowOnError extends boolean = false>(options: Options<AddTranscriptEntryData, ThrowOnError>) => (options.client ?? client).post<AddTranscriptEntryResponses, AddTranscriptEntryErrors, ThrowOnError>({
@@ -385,7 +399,7 @@ export const addTranscriptEntry = <ThrowOnError extends boolean = false>(options
 /**
  * Get a transcript entry
  *
- * Retrieve a single entry by identifier.
+ * Returns an entry by its id.
  */
 export const getTranscriptEntry = <ThrowOnError extends boolean = false>(options: Options<GetTranscriptEntryData, ThrowOnError>) => (options.client ?? client).get<GetTranscriptEntryResponses, GetTranscriptEntryErrors, ThrowOnError>({
     requestValidator: async (data) => await zGetTranscriptEntryData.parseAsync(data),
@@ -398,9 +412,9 @@ export const getTranscriptEntry = <ThrowOnError extends boolean = false>(options
 /**
  * End a pause entry
  *
- * Set when a pause ended. Only the system may — resuming or closing the
- * transcript does it. Nothing else about an entry changes once it is
- * written, and entries are never deleted.
+ * Set when a pause ended. Only the system can call this; resuming or
+ * closing the transcript does it. No other field of an entry can change
+ * once it's written, and there is no way to delete an entry.
  *
  */
 export const updateTranscriptEntry = <ThrowOnError extends boolean = false>(options: Options<UpdateTranscriptEntryData, ThrowOnError>) => (options.client ?? client).patch<UpdateTranscriptEntryResponses, UpdateTranscriptEntryErrors, ThrowOnError>({
@@ -418,7 +432,7 @@ export const updateTranscriptEntry = <ThrowOnError extends boolean = false>(opti
 /**
  * List transcription profiles
  *
- * Retrieve a paginated list of profiles, by name.
+ * Returns a paginated list of profiles, sorted by name.
  */
 export const listTranscriptionProfiles = <ThrowOnError extends boolean = false>(options?: Options<ListTranscriptionProfilesData, ThrowOnError>) => (options?.client ?? client).get<ListTranscriptionProfilesResponses, ListTranscriptionProfilesErrors, ThrowOnError>({
     requestValidator: async (data) => await zListTranscriptionProfilesData.parseAsync(data),
@@ -431,8 +445,9 @@ export const listTranscriptionProfiles = <ThrowOnError extends boolean = false>(
 /**
  * Add a transcription profile
  *
- * Add a profile beside the ones the deployment's config seeds. It is
- * marked `source: user`.
+ * Add a profile alongside the ones your organization's config sets up.
+ * It gets `source: user`, and the ones the config sets up have
+ * `source: system`, so you can tell them apart.
  *
  */
 export const createTranscriptionProfile = <ThrowOnError extends boolean = false>(options: Options<CreateTranscriptionProfileData, ThrowOnError>) => (options.client ?? client).post<CreateTranscriptionProfileResponses, CreateTranscriptionProfileErrors, ThrowOnError>({
@@ -450,7 +465,7 @@ export const createTranscriptionProfile = <ThrowOnError extends boolean = false>
 /**
  * Get a transcription profile
  *
- * Retrieve a single profile by identifier.
+ * Returns a profile by its id.
  */
 export const getTranscriptionProfile = <ThrowOnError extends boolean = false>(options: Options<GetTranscriptionProfileData, ThrowOnError>) => (options.client ?? client).get<GetTranscriptionProfileResponses, GetTranscriptionProfileErrors, ThrowOnError>({
     requestValidator: async (data) => await zGetTranscriptionProfileData.parseAsync(data),
@@ -463,10 +478,11 @@ export const getTranscriptionProfile = <ThrowOnError extends boolean = false>(op
 /**
  * Change a transcription profile
  *
- * Change a profile, including one the config seeded. The change applies to
- * transcripts started from now on; the update event records each field
- * before and after, so what the profile said when an earlier transcript
- * started can still be looked up. Profiles are never deleted.
+ * Change a profile, including one seeded from config. The change
+ * applies to transcripts started afterward. The update event records
+ * each changed field before and after, so you can look up what the
+ * profile said when an earlier transcript started. Profiles can't be
+ * deleted.
  *
  */
 export const updateTranscriptionProfile = <ThrowOnError extends boolean = false>(options: Options<UpdateTranscriptionProfileData, ThrowOnError>) => (options.client ?? client).patch<UpdateTranscriptionProfileResponses, UpdateTranscriptionProfileErrors, ThrowOnError>({
@@ -484,9 +500,9 @@ export const updateTranscriptionProfile = <ThrowOnError extends boolean = false>
 /**
  * Pause
  *
- * Take the conversation off the record, at the time the client says.
+ * Go off the record as of the time in `at`, by the client's clock. Adds a pause entry.
  *
- * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+ * This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
  */
 export const pauseTranscript = <ThrowOnError extends boolean = false>(options: Options<PauseTranscriptData, ThrowOnError>) => (options.client ?? client).post<PauseTranscriptResponses, PauseTranscriptErrors, ThrowOnError>({
     requestValidator: async (data) => await zPauseTranscriptData.parseAsync(data),
@@ -503,9 +519,9 @@ export const pauseTranscript = <ThrowOnError extends boolean = false>(options: O
 /**
  * Resume
  *
- * Put the conversation back on the record, at the time the client says, once everyone the state requires has consented again. Already recording, nothing changes.
+ * Put the conversation back on the record at `at`, by the client's clock. Send `consentGiven` to confirm that everyone whose consent is required has agreed again. Ends the open pause. If the transcript is already recording, nothing changes and the call succeeds.
  *
- * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+ * This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
  */
 export const resumeTranscript = <ThrowOnError extends boolean = false>(options: Options<ResumeTranscriptData, ThrowOnError>) => (options.client ?? client).post<ResumeTranscriptResponses, ResumeTranscriptErrors, ThrowOnError>({
     requestValidator: async (data) => await zResumeTranscriptData.parseAsync(data),
@@ -522,9 +538,9 @@ export const resumeTranscript = <ThrowOnError extends boolean = false>(options: 
 /**
  * Close
  *
- * End the transcript, at the time the client says. A pause still open ends then too.
+ * End the transcript at `at`, by the client's clock. An open pause ends at the same time.
  *
- * It calls another operation. When that call fails, the action answers with the call's own status and error, so a 404 or 422 can be about the record the call names. When the action catches the failure, `details[0]` is this record as it now is.
+ * This action makes another call. If that call fails, the action answers with its status and error, so a 404 or 422 may be about that call's record, not this one. If the action handles the failure itself, `details[0]` is this record as it is now.
  */
 export const closeTranscript = <ThrowOnError extends boolean = false>(options: Options<CloseTranscriptData, ThrowOnError>) => (options.client ?? client).post<CloseTranscriptResponses, CloseTranscriptErrors, ThrowOnError>({
     requestValidator: async (data) => await zCloseTranscriptData.parseAsync(data),

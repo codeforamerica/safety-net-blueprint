@@ -11,7 +11,7 @@ extends: https://contracts.codeforamerica.org/transcription/transcription-transc
 actions:
   - target: "$.profiles.entries"
     description: An interview in Spanish, as an example of another language and another service
-    append:
+    update:
       - id: 7a1e0c2d-0000-4000-8000-0000000000c1
         name: spanish-interviews
         description: An interview in Spanish, transcribed by an unreachable service.
